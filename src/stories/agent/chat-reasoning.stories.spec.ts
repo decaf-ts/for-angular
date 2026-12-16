@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-reasoning.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Reasoning meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Reasoning');
+    expect(stories.title).toBe('Libraries/Agent/Chat Reasoning');
     expect(stories.component).toBe(DcfChatReasoningComponent);
     expect(collapsed).toBeDefined();
     expect(expanded).toBeDefined();

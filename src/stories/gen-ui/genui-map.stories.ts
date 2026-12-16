@@ -47,7 +47,7 @@ function selectedState(id: string): GenuiBlockState {
 }
 
 const meta: Meta<GenuiMapComponent> = {
-  title: 'Components/Gen UI/Map',
+  title: 'Libraries/Gen UI/Map',
   component: GenuiMapComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

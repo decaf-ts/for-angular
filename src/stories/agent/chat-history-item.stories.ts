@@ -19,7 +19,7 @@ const ENTRY: AgentChatHistoryEntry = {
   visibility: 'private',
 };
 const meta: Meta<DcfChatHistoryItemComponent> = {
-  title: 'Components/Agent/Chat History Item',
+  title: 'Libraries/Agent/Chat History Item',
   component: DcfChatHistoryItemComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

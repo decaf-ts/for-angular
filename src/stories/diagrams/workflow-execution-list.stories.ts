@@ -32,7 +32,7 @@ const RUNS: GraphRunRow[] = [
 ];
 
 const meta: Meta<WorkflowExecutionListPage> = {
-  title: 'Components/Diagrams/Workflow Execution List',
+  title: 'Libraries/Diagrams/Workflow Execution List',
   component: WorkflowExecutionListPage,
   ...getStoryMeta(
     [],

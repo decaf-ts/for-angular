@@ -30,7 +30,7 @@ import { getStoryMeta } from './utils/story-meta';
  */
 
 const meta: Meta<DcfRendererComponent> = {
-  title: 'Components/Renderer',
+  title: 'For Angular/Renderer',
   component: DcfRendererComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {}),
 };

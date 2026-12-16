@@ -39,7 +39,7 @@ const config: KanbanConfig<Task> = {
   columns,
 };
 const meta: Meta<DcfKanbanBoardComponent<Task>> = {
-  title: 'Components/Kanban',
+  title: 'Libraries/Kanban',
   component: DcfKanbanBoardComponent,
   ...getStoryMeta(
     [DcfKanbanBoardComponent, DcfKanbanColumnHeaderDirective, DcfThemeToggleButtonComponent],

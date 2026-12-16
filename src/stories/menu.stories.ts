@@ -145,7 +145,7 @@ const menuStateFor = (args: { collapsed?: boolean; fixed?: boolean }) => ({
 });
 
 const meta: Meta<DcfMenuComponent> = {
-  title: 'Components/Menu',
+  title: 'For Angular/Menu',
   component: DcfMenuComponent,
   ...getStoryMeta(
     [],

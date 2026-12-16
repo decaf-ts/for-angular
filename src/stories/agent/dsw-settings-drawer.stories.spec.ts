@@ -17,7 +17,7 @@ function argsOf(story: unknown): any {
 
 describe('dsw-settings-drawer.stories — Storybook contract', () => {
   it('exposes the Agent/DSW Settings Drawer meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/DSW Settings Drawer');
+    expect(stories.title).toBe('Libraries/Agent/DSW Settings Drawer');
     expect(stories.component).toBe(DcfDswSettingsDrawerComponent);
     expect(Default).toBeDefined();
     expect(DrawerVariant).toBeDefined();

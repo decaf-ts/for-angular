@@ -62,7 +62,7 @@ class GraphParameterRendererHostComponent {
 
 const component = getStoryMeta([GraphParameterRendererHostComponent]);
 const meta: Meta<GraphParameterRendererHostComponent> = {
-  title: 'Components/Diagrams/Renderers',
+  title: 'Libraries/Diagrams/Renderers',
   component: GraphParameterRendererHostComponent,
   ...component,
   argTypes: {

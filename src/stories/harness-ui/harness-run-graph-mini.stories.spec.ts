@@ -17,7 +17,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-run-graph-mini.stories — Storybook contract', () => {
   it('exposes the Harness/Run Graph Mini meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Run Graph Mini');
+    expect(stories.title).toBe('Libraries/Harness/Run Graph Mini');
     expect(stories.component).toBe(RunGraphMini);
     expect(Default).toBeDefined();
     expect(SuppliedGraph).toBeDefined();

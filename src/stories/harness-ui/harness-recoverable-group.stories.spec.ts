@@ -14,7 +14,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-recoverable-group.stories — Storybook contract', () => {
   it('exposes the Harness/Recoverable Group meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Recoverable Group');
+    expect(stories.title).toBe('Libraries/Harness/Recoverable Group');
     expect(stories.component).toBe(HarnessRecoverableGroupComponent);
     expect(Default).toBeDefined();
     expect(Empty).toBeDefined();

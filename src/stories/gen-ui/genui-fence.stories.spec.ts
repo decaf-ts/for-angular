@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-fence.stories — Storybook contract', () => {
   it('exposes the Gen UI/Fence meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Fence');
+    expect(stories.title).toBe('Libraries/Gen UI/Fence');
     expect(stories.component).toBe(GenuiFenceComponent);
     expect(Default).toBeDefined();
     expect(PlainText).toBeDefined();

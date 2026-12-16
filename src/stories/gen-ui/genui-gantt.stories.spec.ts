@@ -8,7 +8,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-gantt.stories — Storybook contract', () => {
   it('exposes the Gen UI/Gantt meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Gantt');
+    expect(stories.title).toBe('Libraries/Gen UI/Gantt');
     expect(stories.component).toBe(GenuiGanttComponent);
     expect(Default).toBeDefined();
     expect(GroupedAxis).toBeDefined();

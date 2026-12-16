@@ -18,7 +18,7 @@ import { hr, ops } from '../utils/harness-story-data';
 const TABS = ['overview', 'cases', 'runs', 'datasets', 'graders', 'settings'] as const;
 
 const meta: Meta<HarnessEvalsPage> = {
-  title: 'Components/Harness/Evals',
+  title: 'Libraries/Harness/Evals',
   component: HarnessEvalsPage,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

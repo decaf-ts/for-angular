@@ -17,7 +17,7 @@ import { getStoryMeta } from './utils/story-meta';
  * closing `Dark mode` story. Every output is wired with `fn()` for the Actions panel.
  */
 const meta: Meta<DcfPinComponent> = {
-  title: 'Form Elements/Pin',
+  title: 'For Angular/Form Elements/Pin',
   component: DcfPinComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

@@ -40,7 +40,7 @@ const diagram: GenuiNode = {
 } as GenuiNode;
 
 const meta: Meta<GenuiDiagramComponent> = {
-  title: 'Components/Gen UI/Diagram',
+  title: 'Libraries/Gen UI/Diagram',
   component: GenuiDiagramComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

@@ -23,7 +23,7 @@ const INSTRUCTIONS = [
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 const meta: Meta<DcfChatSkillRowComponent> = {
-  title: 'Components/Agent/Chat Skill Row',
+  title: 'Libraries/Agent/Chat Skill Row',
   component: DcfChatSkillRowComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

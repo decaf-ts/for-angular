@@ -24,7 +24,7 @@ const FILES: AtFileEntry[] = [
 ];
 
 const meta: Meta<AtFilePickerComponent> = {
-  title: 'Components/Files/At File Picker',
+  title: 'Libraries/Files/At File Picker',
   component: AtFilePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

@@ -14,7 +14,7 @@ import { getStoryMeta } from '../utils/story-meta';
  */
 
 const meta: Meta<HarnessShellComponent> = {
-  title: 'Components/Harness/Shell',
+  title: 'Libraries/Harness/Shell',
   component: HarnessShellComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

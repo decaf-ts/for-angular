@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-nested-agent.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Nested Agent meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Nested Agent');
+    expect(stories.title).toBe('Libraries/Agent/Chat Nested Agent');
     expect(stories.component).toBe(DcfChatNestedAgentComponent);
     expect(succeeded).toBeDefined();
     expect(streaming).toBeDefined();

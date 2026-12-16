@@ -18,7 +18,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
  */
 
 const meta: Meta<HarnessWorkspaceFilesTab> = {
-  title: 'Components/Harness/Workspace Files Tab',
+  title: 'Libraries/Harness/Workspace Files Tab',
   component: HarnessWorkspaceFilesTab,
   ...getStoryMeta([DcfThemeToggleButtonComponent], harnessStoryProviders(createHarnessStoryApi()), {
     argTypes: {

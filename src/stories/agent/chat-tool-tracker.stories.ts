@@ -5,7 +5,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatToolTrackerComponent> = {
-  title: 'Components/Agent/Chat Tool Tracker',
+  title: 'Libraries/Agent/Chat Tool Tracker',
   component: DcfChatToolTrackerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

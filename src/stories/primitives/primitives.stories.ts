@@ -42,7 +42,7 @@ class PrimitiveStoryModel {
 const TONES: PrimitiveTone[] = ['neutral', 'accent', 'success', 'warning', 'danger', 'muted'];
 
 const meta: Meta<PrimitiveModelComponent> = {
-  title: 'Components/Primitives/Model',
+  title: 'Libraries/Primitives/Model',
   component: PrimitiveModelComponent,
   ...getStoryMeta([PrimitiveBadgeComponent, PrimitiveStackComponent], [], {
     args: {

@@ -9,7 +9,7 @@ import stories, { multipleNotes, stickyNote } from './graph-sticky-note.stories'
 
 describe('graph-sticky-note.stories — Storybook contract', () => {
   it('exposes the canvas sticky-note story host and both stories', () => {
-    expect(stories.title).toBe('Components/Diagrams/Canvas/Sticky note');
+    expect(stories.title).toBe('Libraries/Diagrams/Canvas/Sticky note');
     expect(stories.component).toBeDefined();
     expect(typeof stories.component).toBe('function');
     expect(stickyNote).toBeDefined();

@@ -22,7 +22,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-provider-manager.stories — Storybook contract', () => {
   it('exposes the Harness/Provider Manager meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Provider Manager');
+    expect(stories.title).toBe('Libraries/Harness/Provider Manager');
     expect(stories.component).toBe(HarnessProviderManagerComponent);
     expect(Default).toBeDefined();
     expect(HrScenario).toBeDefined();

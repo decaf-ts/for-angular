@@ -4,7 +4,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatToolWeatherComponent> = {
-  title: 'Components/Agent/Chat Tool Weather',
+  title: 'Libraries/Agent/Chat Tool Weather',
   component: DcfChatToolWeatherComponent,
   ...getStoryMeta([], [], {
     args: {

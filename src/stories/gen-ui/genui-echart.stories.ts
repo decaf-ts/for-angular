@@ -53,7 +53,7 @@ function presetNode(preset: string, title: string): GenuiNode {
 }
 
 const meta: Meta<GenuiEchartComponent> = {
-  title: 'Components/Gen UI/Echart',
+  title: 'Libraries/Gen UI/Echart',
   component: GenuiEchartComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [echartsLoader], {
     argTypes: {

@@ -21,7 +21,7 @@ import { getStoryMeta } from './utils/story-meta';
  * locale follow the app's `TranslateService` language; they are not separate component inputs.
  */
 const meta: Meta<DcfDatePickerComponent> = {
-  title: 'Form Elements/Date Picker',
+  title: 'For Angular/Form Elements/Date Picker',
   component: DcfDatePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

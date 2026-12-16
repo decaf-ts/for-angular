@@ -29,7 +29,7 @@ class GraphSidebarMenuHostComponent {
 }
 
 const meta: Meta<GraphSidebarMenuHostComponent> = {
-  title: 'Components/Diagrams/Sidebar Menu',
+  title: 'Libraries/Diagrams/Sidebar Menu',
   component: GraphSidebarMenuHostComponent,
   ...getStoryMeta(),
 };

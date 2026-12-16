@@ -33,7 +33,7 @@ const LONG_WORKSPACES = [
 ];
 
 const meta: Meta<HarnessWorkspacePickerComponent> = {
-  title: 'Components/Harness/Workspace Picker',
+  title: 'Libraries/Harness/Workspace Picker',
   component: HarnessWorkspacePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, ReactiveFormsModule], [], {
     argTypes: {

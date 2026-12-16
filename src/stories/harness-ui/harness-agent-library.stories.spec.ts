@@ -15,7 +15,7 @@ import stories, {
 
 describe('harness-agent-library.stories — Storybook contract', () => {
   it('exposes the Harness/Agent Library meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Agent Library');
+    expect(stories.title).toBe('Libraries/Harness/Agent Library');
     expect(stories.component).toBe(HarnessAgentLibrary);
     expect(Default).toBeDefined();
     expect(Selection).toBeDefined();

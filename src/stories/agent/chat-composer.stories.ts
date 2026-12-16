@@ -13,7 +13,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatComposerComponent> = {
-  title: 'Components/Agent/Chat Composer',
+  title: 'Libraries/Agent/Chat Composer',
   component: DcfChatComposerComponent,
   ...getStoryMeta(
     [

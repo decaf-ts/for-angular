@@ -118,7 +118,7 @@ class GraphNodeInspectionStatusHostComponent implements OnInit, OnDestroy {
 
 const component = getStoryMeta<GraphNodeInspectionStatusHostComponent>([]);
 const meta: Meta<GraphNodeInspectionStatusHostComponent> = {
-  title: 'Components/Diagrams/Nodes/Node Inspection Status',
+  title: 'Libraries/Diagrams/Nodes/Node Inspection Status',
   component: GraphNodeInspectionStatusHostComponent,
   ...component,
 };

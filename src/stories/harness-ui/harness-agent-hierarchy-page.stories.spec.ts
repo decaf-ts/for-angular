@@ -18,7 +18,7 @@ import stories, {
 
 describe('harness-agent-hierarchy-page.stories — Storybook contract', () => {
   it('exposes the Harness/Agent Hierarchy meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Agent Hierarchy');
+    expect(stories.title).toBe('Libraries/Harness/Agent Hierarchy');
     expect(stories.component).toBe(HarnessAgentHierarchyPage);
     expect(Default).toBeDefined();
     expect(SelectHierarchy).toBeDefined();

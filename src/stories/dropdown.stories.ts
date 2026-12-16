@@ -28,7 +28,7 @@ import { getStoryMeta } from './utils/story-meta';
  * and output of both components is exercised.
  */
 const meta: Meta<DcfDropdownComponent> = {
-  title: 'Components/Dropdown',
+  title: 'For Angular/Dropdown',
   component: DcfDropdownComponent,
   ...getStoryMeta(
     [DcfDropdownItemComponent, DcfThemeToggleButtonComponent],

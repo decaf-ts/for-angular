@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-code-block.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Code Block meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Code Block');
+    expect(stories.title).toBe('Libraries/Agent/Code Block');
     expect(stories.component).toBe(DcfChatCodeBlockComponent);
     expect(typescript).toBeDefined();
     expect(python).toBeDefined();

@@ -8,7 +8,7 @@ import { getStoryMeta } from '../utils/story-meta';
 
 /** @module stories/chat-artifact-version-footer @description Artifact version navigation. @summary Covers boundaries, labels, output Actions and dark palette. */
 const meta: Meta<DcfChatArtifactVersionFooterComponent> = {
-  title: 'Components/Agent/Artifact Version Footer',
+  title: 'Libraries/Agent/Artifact Version Footer',
   component: DcfChatArtifactVersionFooterComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

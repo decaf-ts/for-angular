@@ -55,7 +55,7 @@ const HISTORY: AgentChatHistoryEntry[] = [
   },
 ];
 const meta: Meta<DcfChatHistoryComponent> = {
-  title: 'Components/Agent/Chat History',
+  title: 'Libraries/Agent/Chat History',
   component: DcfChatHistoryComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

@@ -12,7 +12,7 @@ const prompts = [
   'Which invoices are overdue?',
 ];
 const meta: Meta<DcfChatSuggestedActionsComponent> = {
-  title: 'Components/Agent/Suggested Actions',
+  title: 'Libraries/Agent/Suggested Actions',
   component: DcfChatSuggestedActionsComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

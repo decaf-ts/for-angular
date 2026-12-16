@@ -17,7 +17,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const DISABLED_COMMANDS = ops.commandPalette.commands.filter((command) => command.disabled);
 
 const meta: Meta<HarnessCommandPaletteComponent> = {
-  title: 'Components/Harness/Command Palette',
+  title: 'Libraries/Harness/Command Palette',
   component: HarnessCommandPaletteComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-diagram.stories — Storybook contract', () => {
   it('exposes the Gen UI/Diagram meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Diagram');
+    expect(stories.title).toBe('Libraries/Gen UI/Diagram');
     expect(stories.component).toBe(GenuiDiagramComponent);
     expect(Default).toBeDefined();
     expect(Empty).toBeDefined();

@@ -13,7 +13,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-social-post.stories — Storybook contract', () => {
   it('exposes the Gen UI/Social Post meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Social Post');
+    expect(stories.title).toBe('Libraries/Gen UI/Social Post');
     expect(stories.component).toBe(GenuiSocialPostComponent);
     expect(Default).toBeDefined();
     expect(Single).toBeDefined();

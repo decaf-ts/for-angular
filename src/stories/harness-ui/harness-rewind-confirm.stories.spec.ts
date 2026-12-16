@@ -22,7 +22,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-rewind-confirm.stories — Storybook contract', () => {
   it('exposes the Harness/Rewind Confirm meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Rewind Confirm');
+    expect(stories.title).toBe('Libraries/Harness/Rewind Confirm');
     expect(stories.component).toBe(HarnessRewindConfirmComponent);
     expect(Default).toBeDefined();
     expect(Running).toBeDefined();

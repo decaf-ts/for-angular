@@ -63,7 +63,7 @@ function withLogs(
 
 const component = getStoryMeta([GraphLogsWidgetComponent]);
 const meta: Meta<GraphLogsWidgetComponent> = {
-  title: 'Components/Diagrams/Run Logs Widget',
+  title: 'Libraries/Diagrams/Run Logs Widget',
   component: GraphLogsWidgetComponent,
   ...component,
 };

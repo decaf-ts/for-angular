@@ -16,7 +16,7 @@ import { hr, ops } from '../utils/harness-story-data';
  */
 
 const meta: Meta<HarnessPromptEvalPage> = {
-  title: 'Components/Harness/Prompt Eval',
+  title: 'Libraries/Harness/Prompt Eval',
   component: HarnessPromptEvalPage,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

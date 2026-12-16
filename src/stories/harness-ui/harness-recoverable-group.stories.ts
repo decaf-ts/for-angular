@@ -24,7 +24,7 @@ const ITEMS: SessionAutoResumeItem[] = [
 ];
 
 const meta: Meta<HarnessRecoverableGroupComponent> = {
-  title: 'Components/Harness/Recoverable Group',
+  title: 'Libraries/Harness/Recoverable Group',
   component: HarnessRecoverableGroupComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

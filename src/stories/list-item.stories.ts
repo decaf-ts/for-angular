@@ -12,7 +12,7 @@ import { fn } from 'storybook/test';
 import { DcfListItemComponent } from '../lib/components/list/list-item/list-item.component';
 
 const meta: Meta<DcfListItemComponent> = {
-  title: 'Components/List/List Item',
+  title: 'For Angular/List/List Item',
   component: DcfListItemComponent,
   decorators: [
     applicationConfig({ providers: [provideRouter([])] }),

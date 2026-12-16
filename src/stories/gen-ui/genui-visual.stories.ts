@@ -32,7 +32,7 @@ const VISUAL_HTML = `<style>
 const OVERSIZED = 'x'.repeat(GENUI_LIMITS.maxCode + 1);
 
 const meta: Meta<GenuiVisualComponent> = {
-  title: 'Components/Gen UI/Visual',
+  title: 'Libraries/Gen UI/Visual',
   component: GenuiVisualComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

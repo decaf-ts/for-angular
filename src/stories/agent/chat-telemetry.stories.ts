@@ -40,7 +40,7 @@ const rows: AgentChatRoundtripTelemetry[] = [
   },
 ];
 const meta: Meta<DcfChatTelemetryComponent> = {
-  title: 'Components/Agent/Chat Telemetry',
+  title: 'Libraries/Agent/Chat Telemetry',
   component: DcfChatTelemetryComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

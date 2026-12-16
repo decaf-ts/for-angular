@@ -173,7 +173,7 @@ class GraphNodePinHostComponent implements OnInit, OnDestroy {
 
 const component = getStoryMeta<GraphNodePinHostComponent>([]);
 const meta: Meta<GraphNodePinHostComponent> = {
-  title: 'Components/Diagrams/Nodes/Node Pin',
+  title: 'Libraries/Diagrams/Nodes/Node Pin',
   component: GraphNodePinHostComponent,
   ...component,
 };

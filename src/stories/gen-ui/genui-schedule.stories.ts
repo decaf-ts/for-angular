@@ -46,7 +46,7 @@ function state(): GenuiBlockState {
 }
 
 const meta: Meta<GenuiScheduleComponent> = {
-  title: 'Components/Gen UI/Schedule',
+  title: 'Libraries/Gen UI/Schedule',
   component: GenuiScheduleComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

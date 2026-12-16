@@ -10,7 +10,7 @@ import stories, {
 
 describe('genui-panel-dock.stories — Storybook contract', () => {
   it('exposes the Gen UI/Panel Dock meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Panel Dock');
+    expect(stories.title).toBe('Libraries/Gen UI/Panel Dock');
     expect(stories.component).toBe(GenuiPanelDockComponent);
     expect(Default).toBeDefined();
     expect(Empty).toBeDefined();

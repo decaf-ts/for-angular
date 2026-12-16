@@ -13,7 +13,7 @@ import { AtFileComposerComponent, AtFileSettingsComponent } from '@decaf-ts/for-
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<AtFileComposerComponent> = {
-  title: 'Components/Files/At File Composer',
+  title: 'Libraries/Files/At File Composer',
   component: AtFileComposerComponent,
   ...getStoryMeta([AtFileSettingsComponent], [provideHttpClient()], {
     args: {

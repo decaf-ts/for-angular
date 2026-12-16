@@ -18,7 +18,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const SAMPLE_MESSAGE = 'Please revert the last migration and retry with the safe defaults.';
 
 const meta: Meta<HarnessRewindConfirmComponent> = {
-  title: 'Components/Harness/Rewind Confirm',
+  title: 'Libraries/Harness/Rewind Confirm',
   component: HarnessRewindConfirmComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

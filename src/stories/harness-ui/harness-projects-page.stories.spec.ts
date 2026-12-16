@@ -13,7 +13,7 @@ import stories, {
 
 describe('harness-projects-page.stories — Storybook contract', () => {
   it('exposes the Harness/Projects meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Projects');
+    expect(stories.title).toBe('Libraries/Harness/Projects');
     expect(stories.component).toBe(HarnessProjectsPage);
     expect(Default).toBeDefined();
     expect(Selection).toBeDefined();

@@ -9,7 +9,7 @@ const STORIES = ['codeEditor', 'textEditor', 'sheetEditor', 'readOnly', 'imageEd
 describe('chat-artifact-editor.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Editor meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Editor');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Editor');
     expect(meta.component).toBe(DcfChatArtifactEditorComponent);
     expect(meta.args).toBeDefined();
   });

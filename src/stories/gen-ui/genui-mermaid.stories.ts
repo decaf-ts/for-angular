@@ -44,7 +44,7 @@ const CODE = `flowchart LR
   C -->|fail| B`;
 
 const meta: Meta<GenuiMermaidComponent> = {
-  title: 'Components/Gen UI/Mermaid',
+  title: 'Libraries/Gen UI/Mermaid',
   component: GenuiMermaidComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [renderingLoader], {
     argTypes: {

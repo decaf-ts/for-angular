@@ -7,7 +7,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatSuggestionDialogComponent> = {
-  title: 'Components/Agent/Chat Suggestion Dialog',
+  title: 'Libraries/Agent/Chat Suggestion Dialog',
   component: DcfChatSuggestionDialogComponent,
   ...getStoryMeta([DcfChatSuggestionDialogComponent, DcfButtonComponent, DcfThemeToggleButtonComponent], [], {
     args: {

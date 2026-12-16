@@ -44,7 +44,7 @@ function provenanceProvider(record: GenuiActionProvenance | null) {
 }
 
 const meta: Meta<GenuiActionProvenanceComponent> = {
-  title: 'Components/Gen UI/Action provenance',
+  title: 'Libraries/Gen UI/Action provenance',
   component: GenuiActionProvenanceComponent,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

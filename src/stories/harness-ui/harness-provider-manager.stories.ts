@@ -17,7 +17,7 @@ import { hr, ops } from '../utils/harness-story-data';
  */
 
 const meta: Meta<HarnessProviderManagerComponent> = {
-  title: 'Components/Harness/Provider Manager',
+  title: 'Libraries/Harness/Provider Manager',
   component: HarnessProviderManagerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

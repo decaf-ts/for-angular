@@ -24,7 +24,7 @@ const PROVIDER_LIMITS: HarnessProviderLimit[] = [
 ];
 
 const meta: Meta<HarnessCostAttributionPage> = {
-  title: 'Components/Harness/Cost Attribution',
+  title: 'Libraries/Harness/Cost Attribution',
   component: HarnessCostAttributionPage,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

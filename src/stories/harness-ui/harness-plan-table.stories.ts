@@ -25,7 +25,7 @@ const LONG_STEPS: HarnessPlanStep[] = [
 ];
 
 const meta: Meta<HarnessPlanTableComponent> = {
-  title: 'Components/Harness/Plan Table',
+  title: 'Libraries/Harness/Plan Table',
   component: HarnessPlanTableComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

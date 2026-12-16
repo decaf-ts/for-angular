@@ -18,7 +18,7 @@ import { getStoryMeta } from './utils/story-meta';
  */
 
 const meta: Meta<DcfBadgeComponent> = {
-  title: 'Components/Badge',
+  title: 'For Angular/Badge',
   component: DcfBadgeComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

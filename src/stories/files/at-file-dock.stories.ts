@@ -20,7 +20,7 @@ const DRAFT = 'Review @src/index.ts and @src/files/utils.ts before updating @mis
 const INDEXED = ['src/index.ts', 'src/files/utils.ts'];
 
 const meta: Meta<AtFileDockComponent> = {
-  title: 'Components/Files/At File Dock',
+  title: 'Libraries/Files/At File Dock',
   component: AtFileDockComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

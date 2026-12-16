@@ -72,7 +72,7 @@ const APPROVAL: TerminalInteractionSnapshot = interaction({
 });
 
 const meta: Meta<TerminalSurfaceComponent> = {
-  title: 'Components/Terminal/Surface',
+  title: 'Libraries/Terminal/Surface',
   component: TerminalSurfaceComponent,
   ...getStoryMeta([], [], {
     args: {

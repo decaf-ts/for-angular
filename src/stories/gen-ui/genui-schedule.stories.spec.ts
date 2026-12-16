@@ -8,7 +8,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-schedule.stories — Storybook contract', () => {
   it('exposes the Gen UI/Schedule meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Schedule');
+    expect(stories.title).toBe('Libraries/Gen UI/Schedule');
     expect(stories.component).toBe(GenuiScheduleComponent);
     expect(Default).toBeDefined();
     expect(Timeline).toBeDefined();

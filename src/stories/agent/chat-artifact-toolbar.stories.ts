@@ -7,7 +7,7 @@ import { getStoryMeta } from '../utils/story-meta';
 
 /** @module stories/chat-artifact-toolbar @description Artifact kind toolbar stories. @summary Covers default tools, selected states, disabled and custom tool entries. */
 const meta: Meta<DcfChatArtifactToolbarComponent> = {
-  title: 'Components/Agent/Artifact Toolbar',
+  title: 'Libraries/Agent/Artifact Toolbar',
   component: DcfChatArtifactToolbarComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

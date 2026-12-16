@@ -221,7 +221,7 @@ const REGISTRY_REGION_OPTIONS: InputOption[] = [
 ];
 
 const meta: Meta<DcfCrudFieldComponent> = {
-  title: 'Components/Crud Field',
+  title: 'For Angular/Crud Field',
   component: DcfCrudFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, DcfCrudFormComponent], [], {
     args: {

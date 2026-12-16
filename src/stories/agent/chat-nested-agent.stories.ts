@@ -4,7 +4,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatNestedAgentComponent> = {
-  title: 'Components/Agent/Chat Nested Agent',
+  title: 'Libraries/Agent/Chat Nested Agent',
   component: DcfChatNestedAgentComponent,
   ...getStoryMeta([], [], {
     args: {

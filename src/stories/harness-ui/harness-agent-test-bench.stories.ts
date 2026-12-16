@@ -17,7 +17,7 @@ import { Agents, createHarnessStoryApi, harnessStoryProviders } from '../utils/h
  */
 
 const meta: Meta<HarnessAgentTestBench> = {
-  title: 'Components/Harness/Agent Test Bench',
+  title: 'Libraries/Harness/Agent Test Bench',
   component: HarnessAgentTestBench,
   ...getStoryMeta([DcfThemeToggleButtonComponent], harnessStoryProviders(createHarnessStoryApi()), {
     argTypes: {

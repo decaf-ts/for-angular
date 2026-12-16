@@ -139,7 +139,7 @@ const STATUS_FILTER_OPTIONS: SelectOption[] = [
 ];
 
 const meta: Meta<DcfTableComponent> = {
-  title: 'Components/Table',
+  title: 'For Angular/Table',
   component: DcfTableComponent,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

@@ -58,7 +58,7 @@ type Story = StoryObj<DcfScrumBacklogComponent<DemoTask>>;
 type StoryArgs = Record<string, unknown>;
 
 const meta: Meta<DcfScrumBacklogComponent<DemoTask>> = {
-  title: 'Components/Scrum',
+  title: 'Libraries/Scrum',
   component: DcfScrumBacklogComponent,
   ...getStoryMeta(
     [DcfScrumBacklogComponent, DcfScrumSprintBoardComponent, DcfSprintSelectorComponent, DcfKanbanCardDirective],

@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-progress.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Progress meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Progress');
+    expect(stories.title).toBe('Libraries/Agent/Progress');
     expect(stories.component).toBe(DcfChatProgressComponent);
     expect(running).toBeDefined();
     expect(done).toBeDefined();

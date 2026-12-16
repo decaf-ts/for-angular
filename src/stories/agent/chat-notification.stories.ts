@@ -27,7 +27,7 @@ const STACK: AgentChatNotification[] = [
   },
 ];
 const meta: Meta<DcfChatNotificationComponent> = {
-  title: 'Components/Agent/Chat Notification',
+  title: 'Libraries/Agent/Chat Notification',
   component: DcfChatNotificationComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: { notifications: STACK, autoDismissMs: 0, dismissible: true, dismissed: fn(), action: fn() },

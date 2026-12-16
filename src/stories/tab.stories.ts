@@ -13,7 +13,7 @@ import { getStoryMeta } from './utils/story-meta';
  * projected per-item panels and the dark palette.
  */
 const meta: Meta<DcfTabComponent> = {
-  title: 'Components/Tab',
+  title: 'For Angular/Tab',
   component: DcfTabComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

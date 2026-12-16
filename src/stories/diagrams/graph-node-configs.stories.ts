@@ -3494,7 +3494,7 @@ function wrapperManifestOf(kind: string): GraphNodeManifest {
 
 const component = getStoryMeta([GraphNodeEditModalComponent]);
 const meta: Meta<GraphNodeEditModalComponent> = {
-  title: 'Components/Diagrams/Node Configurations',
+  title: 'Libraries/Diagrams/Node Configurations',
   component: GraphNodeEditModalComponent,
   ...component,
   // The P3-08a/P3-08b/P3-08c type/contract seeds are imported by the workflow

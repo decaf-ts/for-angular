@@ -51,7 +51,7 @@ const LINKEDIN: GenuiNode = {
 } as GenuiNode;
 
 const meta: Meta<GenuiSocialPostComponent> = {
-  title: 'Components/Gen UI/Social Post',
+  title: 'Libraries/Gen UI/Social Post',
   component: GenuiSocialPostComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

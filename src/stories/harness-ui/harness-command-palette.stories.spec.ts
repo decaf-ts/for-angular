@@ -18,7 +18,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-command-palette.stories — Storybook contract', () => {
   it('exposes the Harness/Command Palette meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Command Palette');
+    expect(stories.title).toBe('Libraries/Harness/Command Palette');
     expect(stories.component).toBe(HarnessCommandPaletteComponent);
     expect(Default).toBeDefined();
     expect(Closed).toBeDefined();

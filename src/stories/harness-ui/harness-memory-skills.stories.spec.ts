@@ -21,7 +21,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-memory-skills.stories — Storybook contract', () => {
   it('exposes the Harness/Memory Skills meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Memory Skills');
+    expect(stories.title).toBe('Libraries/Harness/Memory Skills');
     expect(stories.component).toBe(HarnessMemorySkillsComponent);
     expect(Default).toBeDefined();
     expect(Unavailable).toBeDefined();

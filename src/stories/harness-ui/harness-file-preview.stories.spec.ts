@@ -20,7 +20,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-file-preview.stories — Storybook contract', () => {
   it('exposes the Harness/File Preview meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/File Preview');
+    expect(stories.title).toBe('Libraries/Harness/File Preview');
     expect(stories.component).toBe(HarnessFilePreviewComponent);
     expect(Default).toBeDefined();
     expect(Markdown).toBeDefined();

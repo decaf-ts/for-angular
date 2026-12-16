@@ -31,7 +31,7 @@ function buildFormState(name: string, value = ''): { formGroup: FormGroup; formC
 }
 
 const meta: Meta<DcfCronSelectorFieldComponent> = {
-  title: 'Components/Cron Selector Field',
+  title: 'Libraries/Cron/Cron Selector Field',
   component: DcfCronSelectorFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     render: (args) => {

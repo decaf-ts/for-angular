@@ -44,7 +44,7 @@ const SETTINGS_MODEL = new DswWorkspaceSettingsModel({
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 const meta: Meta<DcfDswSettingsDrawerComponent> = {
-  title: 'Components/Agent/DSW Settings Drawer',
+  title: 'Libraries/Agent/DSW Settings Drawer',
   component: DcfDswSettingsDrawerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

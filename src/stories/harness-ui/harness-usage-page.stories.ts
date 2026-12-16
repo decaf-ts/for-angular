@@ -26,7 +26,7 @@ const MULTI_CURRENCY_ROWS = [
 ];
 
 const meta: Meta<HarnessUsagePage> = {
-  title: 'Components/Harness/Usage',
+  title: 'Libraries/Harness/Usage',
   component: HarnessUsagePage,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

@@ -56,7 +56,7 @@ const openFirst = ({ canvasElement }: { canvasElement: HTMLElement }): void => {
  * `ReadOnly`) were absorbed into the `States` gallery.
  */
 const meta: Meta<DcfSelectComponent> = {
-  title: 'Form Elements/Select',
+  title: 'For Angular/Form Elements/Select',
   component: DcfSelectComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

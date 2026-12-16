@@ -165,7 +165,7 @@ const scene: GenuiScene3D = {
 };
 
 const meta: Meta<GenuiScene3dComponent> = {
-  title: 'Components/Gen UI/Scene 3D',
+  title: 'Libraries/Gen UI/Scene 3D',
   component: GenuiScene3dComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [threeLoader], {
     argTypes: {

@@ -11,7 +11,7 @@ import stories, {
 
 describe('harness-agent-test-bench.stories — Storybook contract', () => {
   it('exposes the Harness/Agent Test Bench meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Agent Test Bench');
+    expect(stories.title).toBe('Libraries/Harness/Agent Test Bench');
     expect(stories.component).toBe(HarnessAgentTestBench);
     expect(Default).toBeDefined();
     expect(RunResult).toBeDefined();

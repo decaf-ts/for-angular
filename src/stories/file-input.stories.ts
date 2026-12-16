@@ -21,7 +21,7 @@ import { getStoryMeta } from './utils/story-meta';
  * change/validation flow (no static file fixture can drive a native file picker).
  */
 const meta: Meta<DcfFileInputComponent> = {
-  title: 'Form Elements/File Input',
+  title: 'For Angular/Form Elements/File Input',
   component: DcfFileInputComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

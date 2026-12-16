@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-agent-editor.stories — Storybook contract', () => {
   it('exposes the Harness/Agent Editor meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Agent Editor');
+    expect(stories.title).toBe('Libraries/Harness/Agent Editor');
     expect(stories.component).toBe(HarnessAgentEditor);
     expect(Default).toBeDefined();
     expect(Draft).toBeDefined();

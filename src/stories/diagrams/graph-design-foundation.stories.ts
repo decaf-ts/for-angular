@@ -345,7 +345,7 @@ class GraphDesignFoundationStoryComponent {
 
 const component = getStoryMeta<GraphDesignFoundationStoryComponent>([]);
 const meta: Meta<GraphDesignFoundationStoryComponent> = {
-  title: 'Components/Diagrams/Foundation/Design Tokens',
+  title: 'Libraries/Diagrams/Foundation/Design Tokens',
   component: GraphDesignFoundationStoryComponent,
   ...component,
   parameters: {

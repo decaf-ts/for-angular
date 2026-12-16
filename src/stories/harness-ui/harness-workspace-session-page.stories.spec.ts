@@ -15,7 +15,7 @@ import stories, {
 
 describe('harness-workspace-session-page.stories — Storybook contract', () => {
   it('exposes the Harness/Workspace Session meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Workspace Session');
+    expect(stories.title).toBe('Libraries/Harness/Workspace Session');
     expect(stories.component).toBe(HarnessWorkspaceSessionPage);
     expect(Default).toBeDefined();
     expect(SessionSwitch).toBeDefined();

@@ -36,7 +36,7 @@ const TERMINAL_INTERACTIONS: TerminalInteractionSnapshot[] = [
 ];
 
 const meta: Meta<HarnessWorkspacesPage> = {
-  title: 'Components/Harness/Workspaces',
+  title: 'Libraries/Harness/Workspaces',
   component: HarnessWorkspacesPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

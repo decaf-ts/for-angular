@@ -24,7 +24,7 @@ import { getStoryMeta } from './utils/story-meta';
  */
 
 const meta: Meta<DcfImageComponent> = {
-  title: 'Components/Image',
+  title: 'For Angular/Image',
   component: DcfImageComponent,
   ...getStoryMeta(
     [

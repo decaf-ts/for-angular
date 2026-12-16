@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-prompt-eval-page.stories — Storybook contract', () => {
   it('exposes the Harness/Prompt Eval meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Prompt Eval');
+    expect(stories.title).toBe('Libraries/Harness/Prompt Eval');
     expect(stories.component).toBe(HarnessPromptEvalPage);
     expect(Default).toBeDefined();
     expect(HrScenario).toBeDefined();

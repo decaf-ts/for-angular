@@ -21,7 +21,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
 const LAST_WORKFLOW_KEY = 'decaf.harness.workflow.last';
 
 const meta: Meta<HarnessWorkflowCanvas> = {
-  title: 'Components/Harness/Workflow Canvas',
+  title: 'Libraries/Harness/Workflow Canvas',
   component: HarnessWorkflowCanvas,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

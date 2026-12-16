@@ -65,7 +65,7 @@ const TOOL_SESSION_EVENTS = [
 ];
 
 const meta: Meta<HarnessWorkspaceSessionPage> = {
-  title: 'Components/Harness/Workspace Session',
+  title: 'Libraries/Harness/Workspace Session',
   component: HarnessWorkspaceSessionPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

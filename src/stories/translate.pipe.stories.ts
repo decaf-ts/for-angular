@@ -22,7 +22,7 @@ interface TranslateStoryArgs {
 }
 
 const meta: Meta<TranslateStoryArgs> = {
-  title: 'Pipes/Translate',
+  title: 'For Angular/Pipes/Translate',
   component: DcfTranslatePipe,
   ...getStoryMeta<TranslateStoryArgs>([DcfThemeToggleButtonComponent, DcfTranslatePipe], [], {
     render: (args) => ({

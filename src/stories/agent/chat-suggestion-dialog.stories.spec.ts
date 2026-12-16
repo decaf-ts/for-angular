@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-suggestion-dialog.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Suggestion Dialog host meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Suggestion Dialog');
+    expect(stories.title).toBe('Libraries/Agent/Chat Suggestion Dialog');
     expect(stories.component).toBeDefined();
     expect(typeof stories.component).toBe('function');
     expect(stories.component).toBe(DcfChatSuggestionDialogComponent);

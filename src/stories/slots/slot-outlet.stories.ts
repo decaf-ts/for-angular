@@ -60,7 +60,7 @@ function populatedRegistry(): SlotRegistry {
 }
 
 const meta: Meta<SlotOutletComponent> = {
-  title: 'Components/Slots/Outlet',
+  title: 'Libraries/Slots/Outlet',
   component: SlotOutletComponent,
   ...getStoryMeta([StorySlotEntryComponent], [{ provide: SLOT_REGISTRY, useFactory: populatedRegistry }], {
     args: {

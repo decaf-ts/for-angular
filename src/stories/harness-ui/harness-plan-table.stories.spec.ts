@@ -13,7 +13,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-plan-table.stories — Storybook contract', () => {
   it('exposes the Harness/Plan Table meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Plan Table');
+    expect(stories.title).toBe('Libraries/Harness/Plan Table');
     expect(stories.component).toBe(HarnessPlanTableComponent);
     expect(Default).toBeDefined();
     expect(Empty).toBeDefined();

@@ -38,7 +38,7 @@ const UNSAFE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"
 </svg>`;
 
 const meta: Meta<GenuiSvgComponent> = {
-  title: 'Components/Gen UI/Svg',
+  title: 'Libraries/Gen UI/Svg',
   component: GenuiSvgComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

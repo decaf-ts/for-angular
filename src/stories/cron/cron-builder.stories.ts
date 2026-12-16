@@ -6,7 +6,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfCronBuilderComponent> = {
-  title: 'Components/Cron Builder',
+  title: 'Libraries/Cron/Cron Builder',
   component: DcfCronBuilderComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

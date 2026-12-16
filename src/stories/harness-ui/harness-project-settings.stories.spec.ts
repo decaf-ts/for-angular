@@ -12,7 +12,7 @@ import stories, {
 
 describe('harness-project-settings.stories — Storybook contract', () => {
   it('exposes the Harness/Project Settings meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Project Settings');
+    expect(stories.title).toBe('Libraries/Harness/Project Settings');
     expect(stories.component).toBe(HarnessProjectSettings);
     expect(Default).toBeDefined();
     expect(EditPanel).toBeDefined();

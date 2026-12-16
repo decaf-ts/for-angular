@@ -47,7 +47,7 @@ function streamApi(url: string) {
 }
 
 const meta: Meta<HarnessAgenticRunPage> = {
-  title: 'Components/Harness/Agentic Run',
+  title: 'Libraries/Harness/Agentic Run',
   component: HarnessAgenticRunPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

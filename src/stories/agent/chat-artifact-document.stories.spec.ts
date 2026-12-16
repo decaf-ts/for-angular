@@ -9,7 +9,7 @@ const STORIES = ['fetched', 'pendingToolCall', 'loading', 'resultPreview', 'fail
 describe('chat-artifact-document.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Document meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Document');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Document');
     expect(meta.component).toBe(DcfChatArtifactDocumentComponent);
     expect(meta.args).toBeDefined();
   });

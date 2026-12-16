@@ -14,7 +14,7 @@ import { getStoryMeta } from './utils/story-meta';
  * interaction test, and the closing `Dark mode` story (enters in dark, carries the toggle).
  */
 const meta: Meta<DcfAlertComponent> = {
-  title: 'Components/Alert',
+  title: 'For Angular/Alert',
   component: DcfAlertComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

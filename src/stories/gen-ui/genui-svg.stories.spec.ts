@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-svg.stories — Storybook contract', () => {
   it('exposes the Gen UI/Svg meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Svg');
+    expect(stories.title).toBe('Libraries/Gen UI/Svg');
     expect(stories.component).toBe(GenuiSvgComponent);
     expect(Default).toBeDefined();
     expect(Sanitized).toBeDefined();

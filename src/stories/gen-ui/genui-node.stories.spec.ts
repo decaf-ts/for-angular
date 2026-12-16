@@ -14,7 +14,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-node.stories — Storybook contract', () => {
   it('exposes the Gen UI/Node meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Node');
+    expect(stories.title).toBe('Libraries/Gen UI/Node');
     expect(stories.component).toBe(GenuiNodeComponent);
     expect(Default).toBeDefined();
     expect(Container).toBeDefined();

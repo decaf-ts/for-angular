@@ -8,7 +8,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-map.stories — Storybook contract', () => {
   it('exposes the Gen UI/Map meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Map');
+    expect(stories.title).toBe('Libraries/Gen UI/Map');
     expect(stories.component).toBe(GenuiMapComponent);
     expect(Default).toBeDefined();
     expect(Selection).toBeDefined();

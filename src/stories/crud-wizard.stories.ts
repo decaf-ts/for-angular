@@ -127,7 +127,7 @@ const toChildren = (fields: WizardField[]): KeyValue[] =>
   );
 
 const meta: Meta<DcfCrudWizardComponent> = {
-  title: 'Components/Crud Wizard',
+  title: 'For Angular/Crud Wizard',
   component: DcfCrudWizardComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

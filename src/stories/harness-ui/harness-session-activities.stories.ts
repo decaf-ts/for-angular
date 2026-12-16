@@ -92,7 +92,7 @@ const HIDDEN: HarnessSessionActivitySection[] = [
 ];
 
 const meta: Meta<HarnessSessionActivitiesComponent> = {
-  title: 'Components/Harness/Session Activities',
+  title: 'Libraries/Harness/Session Activities',
   component: HarnessSessionActivitiesComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

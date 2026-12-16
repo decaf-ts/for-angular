@@ -41,7 +41,7 @@ const GATED_NODE: GenuiNode = {
 const UNKNOWN_NODE = { type: 'unknown-widget' } as unknown as GenuiNode;
 
 const meta: Meta<GenuiNodeComponent> = {
-  title: 'Components/Gen UI/Node',
+  title: 'Libraries/Gen UI/Node',
   component: GenuiNodeComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [provideHttpClient(), ...provideGenui({ autoRelay: false })], {
     argTypes: {

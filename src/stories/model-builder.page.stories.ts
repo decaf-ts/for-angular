@@ -14,7 +14,7 @@ import { provideDecafDbAdapter, SessionRamAdapter } from '../lib/engine';
 import { getStoryMeta } from './utils/story-meta';
 
 const meta: Meta<DcfPageComponent> = {
-  title: 'Pages/Model Builder',
+  title: 'For Angular/Pages/Model Builder',
   component: DcfPageComponent,
   ...getStoryMeta([DcfModelBuilderComponent], [provideDecafDbAdapter(SessionRamAdapter)], {
     render: () => ({

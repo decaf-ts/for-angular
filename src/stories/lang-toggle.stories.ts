@@ -20,7 +20,7 @@ import { getStoryMeta } from './utils/story-meta';
  */
 
 const meta: Meta<DcfLangToggleButtonComponent> = {
-  title: 'Utils/Lang Toggle',
+  title: 'For Angular/Utils/Lang Toggle',
   component: DcfLangToggleButtonComponent,
   ...getStoryMeta([DcfHeaderComponent, DcfThemeToggleButtonComponent], [], {
     parameters: {

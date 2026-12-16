@@ -12,7 +12,7 @@ import { getStoryMeta } from './utils/story-meta';
  * the closing dark-palette story.
  */
 const meta: Meta<DcfProgressComponent> = {
-  title: 'Components/Progress',
+  title: 'For Angular/Progress',
   component: DcfProgressComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

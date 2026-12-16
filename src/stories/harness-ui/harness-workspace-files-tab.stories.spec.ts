@@ -14,7 +14,7 @@ import stories, {
 
 describe('harness-workspace-files-tab.stories — Storybook contract', () => {
   it('exposes the Harness/Workspace Files Tab meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Workspace Files Tab');
+    expect(stories.title).toBe('Libraries/Harness/Workspace Files Tab');
     expect(stories.component).toBe(HarnessWorkspaceFilesTab);
     expect(Default).toBeDefined();
     expect(DirectoryNavigation).toBeDefined();

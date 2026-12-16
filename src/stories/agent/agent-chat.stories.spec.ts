@@ -120,7 +120,7 @@ const ANSWER_SCRIPT: TransportStub['script']['steps'] = [
 
 describe('agent-chat.stories — smoke contract', () => {
   it('exposes the Agent/Chat story file with its stories', () => {
-    expect(stories.title).toBe('Components/Agent/Agent Chat');
+    expect(stories.title).toBe('Libraries/Agent/Agent Chat');
     expect(stories.component).toBeDefined();
     expect(Default).toBeDefined();
     expect(DarkMode).toBeDefined();

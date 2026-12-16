@@ -17,7 +17,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
  */
 
 const meta: Meta<HarnessProjectsPage> = {
-  title: 'Components/Harness/Projects',
+  title: 'Libraries/Harness/Projects',
   component: HarnessProjectsPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

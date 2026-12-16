@@ -9,7 +9,7 @@ const STORIES = ['fullPanel', 'inline', 'longDocument', 'customLabel'];
 describe('chat-artifact-skeleton.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Skeleton meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Skeleton');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Skeleton');
     expect(meta.component).toBe(DcfChatArtifactSkeletonComponent);
     expect(meta.args).toBeDefined();
   });

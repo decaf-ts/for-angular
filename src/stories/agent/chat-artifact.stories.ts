@@ -8,7 +8,7 @@ import { getStoryMeta } from '../utils/story-meta';
 
 /** @module stories/chat-artifact @description Agent artifact shell examples. @summary Covers projected slots, kinds, visibility, images, streaming and dark palette. */
 const meta: Meta<DcfChatArtifactComponent> = {
-  title: 'Components/Agent/Artifact',
+  title: 'Libraries/Agent/Artifact',
   component: DcfChatArtifactComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, DcfButtonComponent], [], {
     argTypes: {

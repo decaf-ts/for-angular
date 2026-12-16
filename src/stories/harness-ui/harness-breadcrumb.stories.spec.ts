@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-breadcrumb.stories — Storybook contract', () => {
   it('exposes the Harness/Breadcrumb meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Breadcrumb');
+    expect(stories.title).toBe('Libraries/Harness/Breadcrumb');
     expect(stories.component).toBe(HarnessBreadcrumbComponent);
     expect(Default).toBeDefined();
     expect(Buttons).toBeDefined();

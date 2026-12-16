@@ -25,7 +25,7 @@ const plot: GenuiPlot = {
 };
 
 const meta: Meta<GenuiPlotComponent> = {
-  title: 'Components/Gen UI/Plot',
+  title: 'Libraries/Gen UI/Plot',
   component: GenuiPlotComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

@@ -56,7 +56,7 @@ const MULTIPLE_TEXT = [
 ].join('\n');
 
 const meta: Meta<GenuiFenceComponent> = {
-  title: 'Components/Gen UI/Fence',
+  title: 'Libraries/Gen UI/Fence',
   component: GenuiFenceComponent,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

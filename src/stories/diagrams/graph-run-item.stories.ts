@@ -10,7 +10,7 @@ import '../setup';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<GraphRunItemComponent> = {
-  title: 'Components/Diagrams/Graph Run Item',
+  title: 'Libraries/Diagrams/Graph Run Item',
   component: GraphRunItemComponent,
   ...getStoryMeta([], [], {
     args: {

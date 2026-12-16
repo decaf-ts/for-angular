@@ -22,7 +22,7 @@ import { getStoryMeta } from './utils/story-meta';
  * `color` value, the image `imagePosition` treatments and the empty-title edge case.
  */
 const meta: Meta<DcfCardComponent> = {
-  title: 'Components/Card',
+  title: 'For Angular/Card',
   component: DcfCardComponent,
   ...getStoryMeta(
     [

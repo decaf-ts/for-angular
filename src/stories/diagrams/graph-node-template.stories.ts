@@ -163,7 +163,7 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
 
 const component = getStoryMeta([GraphNodeTemplateHostComponent]);
 const meta: Meta<GraphNodeTemplateHostComponent> = {
-  title: 'Components/Diagrams/Node Template',
+  title: 'Libraries/Diagrams/Node Template',
   component: GraphNodeTemplateHostComponent,
   ...component,
   argTypes: {

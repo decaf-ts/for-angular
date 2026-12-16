@@ -20,7 +20,7 @@ const failedSteps: AgentChatWorkflowStep[] = [
   },
 ];
 const meta: Meta<DcfChatWorkflowStatusComponent> = {
-  title: 'Components/Agent/Chat Workflow Status',
+  title: 'Libraries/Agent/Chat Workflow Status',
   component: DcfChatWorkflowStatusComponent,
   ...getStoryMeta([], [], {
     args: {

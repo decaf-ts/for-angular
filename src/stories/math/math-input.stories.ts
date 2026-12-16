@@ -12,7 +12,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * the dark palette.
  */
 const meta: Meta<DcfMathInputComponent> = {
-  title: 'Components/Math Input',
+  title: 'Libraries/Math/Math Input',
   component: DcfMathInputComponent,
   ...getStoryMeta([DcfMathInputComponent], [], {
     args: {

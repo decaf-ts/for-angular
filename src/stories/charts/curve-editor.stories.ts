@@ -16,7 +16,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * `formulaChanged`) is exercised through Meta args and Controls.
  */
 const meta: Meta<DcfCurveEditorComponent> = {
-  title: 'Components/Curve Editor',
+  title: 'Libraries/Charts/Curve Editor',
   component: DcfCurveEditorComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

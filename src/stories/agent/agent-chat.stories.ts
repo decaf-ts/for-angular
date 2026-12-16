@@ -304,7 +304,7 @@ const scriptedTransportProviders = [
 ];
 
 const meta: Meta<AgentChatHostComponent> = {
-  title: 'Components/Agent/Agent Chat',
+  title: 'Libraries/Agent/Agent Chat',
   component: AgentChatHostComponent,
   ...getStoryMeta([DcfAgentChatComponent, DcfThemeToggleButtonComponent], scriptedTransportProviders, {
     args: {

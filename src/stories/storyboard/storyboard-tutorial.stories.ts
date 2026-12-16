@@ -770,7 +770,7 @@ const MATRIX = `
 `;
 
 const meta: Meta<TutorialStoryHostComponent> = {
-  title: 'Components/Storyboard Tutorial',
+  title: 'Libraries/Storyboard/Storyboard Tutorial',
   component: TutorialStoryHostComponent,
   ...getStoryMeta([DcfStoryboardTutorialComponent], [], {
     parameters: {

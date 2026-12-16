@@ -12,7 +12,7 @@ import { DcfModelBuilderComponent } from '../lib/components/builders/model/model
 import { getStoryMeta } from './utils/story-meta';
 
 const meta: Meta<DcfModelBuilderComponent> = {
-  title: 'Components/Model Builder',
+  title: 'For Angular/Model Builder',
   component: DcfModelBuilderComponent,
   ...getStoryMeta([], [], {
     args: {

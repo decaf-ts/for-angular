@@ -38,7 +38,7 @@ const POPULATED_METADATA: SwitchNodeMetadata = {
 };
 
 const meta: Meta<GraphSwitchEditModalComponent> = {
-  title: 'Components/Diagrams/Switch Edit Modal',
+  title: 'Libraries/Diagrams/Switch Edit Modal',
   component: GraphSwitchEditModalComponent,
   ...getStoryMeta([], [], {
     argTypes: { initialSwitchMetadata: { control: false, table: { disable: true } } },

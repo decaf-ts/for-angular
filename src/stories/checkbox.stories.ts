@@ -34,7 +34,7 @@ const groupOptions = [
  * `ReadOnlySwitch`) were absorbed into the galleries above.
  */
 const meta: Meta<DcfCheckboxComponent> = {
-  title: 'Form Elements/Checkbox',
+  title: 'For Angular/Form Elements/Checkbox',
   component: DcfCheckboxComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

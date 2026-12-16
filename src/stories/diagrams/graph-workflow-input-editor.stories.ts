@@ -28,7 +28,7 @@ function fieldOf(
 }
 
 const meta: Meta<GraphWorkflowInputEditorComponent> = {
-  title: 'Components/Diagrams/Workflow Input Editor',
+  title: 'Libraries/Diagrams/Workflow Input Editor',
   component: GraphWorkflowInputEditorComponent,
   ...getStoryMeta([], [], {
     argTypes: {

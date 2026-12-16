@@ -10,7 +10,7 @@ import stories, {
 
 describe('genui-action-provenance.stories — Storybook contract', () => {
   it('exposes the Gen UI/Action provenance meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Action provenance');
+    expect(stories.title).toBe('Libraries/Gen UI/Action provenance');
     expect(stories.component).toBe(GenuiActionProvenanceComponent);
     expect(Default).toBeDefined();
     expect(Pending).toBeDefined();

@@ -16,7 +16,7 @@ import { getStoryMeta } from './utils/story-meta';
  * on mount) and carries the in-canvas theme toggle button.
  */
 const meta: Meta<DcfLabelComponent> = {
-  title: 'Form Elements/Label',
+  title: 'For Angular/Form Elements/Label',
   component: DcfLabelComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

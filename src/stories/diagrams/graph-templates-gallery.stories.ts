@@ -21,7 +21,7 @@ const importRequested = fn();
 const dismissed = fn();
 
 const meta: Meta<GraphTemplatesGalleryComponent> = {
-  title: 'Components/Diagrams/Graph Templates Gallery',
+  title: 'Libraries/Diagrams/Graph Templates Gallery',
   component: GraphTemplatesGalleryComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

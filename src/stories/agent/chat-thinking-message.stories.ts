@@ -5,7 +5,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatThinkingMessageComponent> = {
-  title: 'Components/Agent/Thinking Message',
+  title: 'Libraries/Agent/Thinking Message',
   component: DcfChatThinkingMessageComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

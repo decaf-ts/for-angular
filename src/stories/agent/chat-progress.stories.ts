@@ -27,7 +27,7 @@ const doneEvents: AgentChatProgressEvent[] = [
 ];
 
 const meta: Meta<DcfChatProgressComponent> = {
-  title: 'Components/Agent/Progress',
+  title: 'Libraries/Agent/Progress',
   component: DcfChatProgressComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], { args: { events: runningEvents } }),
 };

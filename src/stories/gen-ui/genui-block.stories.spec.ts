@@ -8,7 +8,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-block.stories — Storybook contract', () => {
   it('exposes the Gen UI/Block meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Block');
+    expect(stories.title).toBe('Libraries/Gen UI/Block');
     expect(stories.component).toBe(GenuiBlockComponent);
     expect(Default).toBeDefined();
     expect(Panel).toBeDefined();

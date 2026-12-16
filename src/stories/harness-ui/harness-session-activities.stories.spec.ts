@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-session-activities.stories — Storybook contract', () => {
   it('exposes the Harness/Session Activities meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Session Activities');
+    expect(stories.title).toBe('Libraries/Harness/Session Activities');
     expect(stories.component).toBe(HarnessSessionActivitiesComponent);
     expect(Default).toBeDefined();
     expect(Statuses).toBeDefined();

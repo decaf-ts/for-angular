@@ -14,7 +14,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-mermaid.stories — Storybook contract', () => {
   it('exposes the Gen UI/Mermaid meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Mermaid');
+    expect(stories.title).toBe('Libraries/Gen UI/Mermaid');
     expect(stories.component).toBe(GenuiMermaidComponent);
     expect(Default).toBeDefined();
     expect(Loading).toBeDefined();

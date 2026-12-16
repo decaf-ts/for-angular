@@ -20,7 +20,7 @@ const SKILL = ops.memorySkills.skills[0];
 const CUSTOM_SKILL = ops.memorySkills.skills[1];
 
 const meta: Meta<HarnessMemorySkillsComponent> = {
-  title: 'Components/Harness/Memory Skills',
+  title: 'Libraries/Harness/Memory Skills',
   component: HarnessMemorySkillsComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

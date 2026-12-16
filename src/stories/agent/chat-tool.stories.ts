@@ -8,7 +8,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const input = { status: 'delayed', limit: 3 };
 const output = { count: 3, orders: ['ORD-2026-0114', 'ORD-2026-0117', 'ORD-2026-0121'] };
 const meta: Meta<DcfChatToolComponent> = {
-  title: 'Components/Agent/Chat Tool',
+  title: 'Libraries/Agent/Chat Tool',
   component: DcfChatToolComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

@@ -159,7 +159,7 @@ class GraphNodeDebugHostComponent implements OnInit, OnDestroy {
 
 const component = getStoryMeta<GraphNodeDebugHostComponent>([]);
 const meta: Meta<GraphNodeDebugHostComponent> = {
-  title: 'Components/Diagrams/Nodes/Node Run From Node',
+  title: 'Libraries/Diagrams/Nodes/Node Run From Node',
   component: GraphNodeDebugHostComponent,
   ...component,
 };

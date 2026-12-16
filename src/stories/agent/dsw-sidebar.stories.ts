@@ -31,7 +31,7 @@ const ERROR_PLUGINS: DswSidebarPluginStatus[] = [
  * in-canvas theme toggle.
  */
 const meta: Meta<DcfDswSidebarComponent> = {
-  title: 'Components/Agent/DSW Sidebar',
+  title: 'Libraries/Agent/DSW Sidebar',
   component: DcfDswSidebarComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

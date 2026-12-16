@@ -35,7 +35,7 @@ class GraphHeaderbarHostComponent implements AfterViewInit {
 }
 
 const meta: Meta<GraphHeaderbarHostComponent> = {
-  title: 'Components/Diagrams/Header Bar',
+  title: 'Libraries/Diagrams/Header Bar',
   component: GraphHeaderbarHostComponent,
   ...getStoryMeta(),
 };

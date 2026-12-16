@@ -11,7 +11,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-workflow-status.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Workflow Status meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Workflow Status');
+    expect(stories.title).toBe('Libraries/Agent/Chat Workflow Status');
     expect(stories.component).toBe(DcfChatWorkflowStatusComponent);
     expect(defaultState).toBeDefined();
     expect(failed).toBeDefined();

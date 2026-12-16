@@ -22,7 +22,7 @@ import { getStoryMeta } from './utils/story-meta';
  * `WithWrapper`) were absorbed into the galleries/states above.
  */
 const meta: Meta<DcfSearchbarComponent> = {
-  title: 'Components/Searchbar',
+  title: 'For Angular/Searchbar',
   component: DcfSearchbarComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

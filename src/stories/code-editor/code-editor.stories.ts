@@ -11,7 +11,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * classes and a closing dark-palette story. Meta args expose the signal inputs and model in Controls.
  */
 const meta: Meta<DcfCodeEditorComponent> = {
-  title: 'Components/Code Editor',
+  title: 'Libraries/Code Editor',
   component: DcfCodeEditorComponent,
   ...getStoryMeta([], [], {
     args: {

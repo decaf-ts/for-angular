@@ -20,7 +20,7 @@ function argsOf(story: unknown): any {
 
 describe('dsw-sidebar.stories — Storybook contract', () => {
   it('exposes the Agent/DSW Sidebar meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/DSW Sidebar');
+    expect(stories.title).toBe('Libraries/Agent/DSW Sidebar');
     expect(stories.component).toBe(DcfDswSidebarComponent);
     expect(Default).toBeDefined();
     expect(Collapsed).toBeDefined();

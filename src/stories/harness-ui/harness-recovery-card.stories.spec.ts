@@ -17,7 +17,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-recovery-card.stories — Storybook contract', () => {
   it('exposes the Harness/Recovery Card meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Recovery Card');
+    expect(stories.title).toBe('Libraries/Harness/Recovery Card');
     expect(stories.component).toBe(HarnessRecoveryCardComponent);
     expect(Default).toBeDefined();
     expect(CrashLoop).toBeDefined();

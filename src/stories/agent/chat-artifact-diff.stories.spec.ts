@@ -9,7 +9,7 @@ const STORIES = ['sideBySide', 'inline', 'unchanged', 'longDocument', 'withoutTo
 describe('chat-artifact-diff.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Diff meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Diff');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Diff');
     expect(meta.component).toBe(DcfChatArtifactDiffComponent);
     expect(meta.args).toBeDefined();
   });

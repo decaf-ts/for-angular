@@ -52,7 +52,7 @@ class GraphParameterFieldHostComponent {
 
 const component = getStoryMeta([GraphParameterFieldHostComponent]);
 const meta: Meta<GraphParameterFieldHostComponent> = {
-  title: 'Components/Diagrams/Parameter Field',
+  title: 'Libraries/Diagrams/Parameter Field',
   component: GraphParameterFieldHostComponent,
   ...component,
   argTypes: {

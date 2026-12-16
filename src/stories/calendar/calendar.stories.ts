@@ -18,7 +18,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * locales, caller classes and the dark palette.
  */
 const meta: Meta<DcfCalendarComponent> = {
-  title: 'Components/Calendar',
+  title: 'Libraries/Calendar',
   component: DcfCalendarComponent,
   ...getStoryMeta([DcfCalendarComponent], [], {
     args: {

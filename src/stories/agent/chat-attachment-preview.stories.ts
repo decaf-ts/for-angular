@@ -30,7 +30,7 @@ const FILE_ATTACHMENT: AgentChatStagedAttachment = {
 const ALL_ATTACHMENTS = [IMAGE_ATTACHMENT, TEXT_ATTACHMENT, FILE_ATTACHMENT];
 
 const meta: Meta<DcfChatAttachmentPreviewComponent> = {
-  title: 'Components/Agent/Chat Attachment Preview',
+  title: 'Libraries/Agent/Chat Attachment Preview',
   component: DcfChatAttachmentPreviewComponent,
   ...getStoryMeta([DcfChatAttachmentPreviewComponent, DcfThemeToggleButtonComponent], [], {
     args: {

@@ -55,7 +55,7 @@ const EARLIER_RUNS: SessionAutoResumeEarlierRun[] = [
 ];
 
 const meta: Meta<HarnessRecoveryCardComponent> = {
-  title: 'Components/Harness/Recovery Card',
+  title: 'Libraries/Harness/Recovery Card',
   component: HarnessRecoveryCardComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

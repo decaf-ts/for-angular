@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-echart.stories — Storybook contract', () => {
   it('exposes the Gen UI/Echart meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Echart');
+    expect(stories.title).toBe('Libraries/Gen UI/Echart');
     expect(stories.component).toBe(GenuiEchartComponent);
     expect(Default).toBeDefined();
     expect(Presets).toBeDefined();

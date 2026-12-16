@@ -11,7 +11,7 @@ import { DcfPageComponent } from '../lib/components/page/page.component';
 import { getStoryMeta } from './utils/story-meta';
 
 const meta: Meta<DcfPageComponent> = {
-  title: 'Components/Page',
+  title: 'For Angular/Page',
   component: DcfPageComponent,
   ...getStoryMeta([], [], {
     args: { fullscreen: false, size: 'expand', className: '' },

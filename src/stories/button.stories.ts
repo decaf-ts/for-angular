@@ -19,7 +19,7 @@ import { getStoryMeta } from './utils/story-meta';
  * `clickEvent` is wired with `fn()` for the Actions panel.
  */
 const meta: Meta<DcfButtonComponent> = {
-  title: 'Components/Button',
+  title: 'For Angular/Button',
   component: DcfButtonComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

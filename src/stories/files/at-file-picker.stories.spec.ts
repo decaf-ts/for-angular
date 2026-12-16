@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('at-file-picker.stories — Storybook contract', () => {
   it('exposes the Files/At File Picker meta and every story', () => {
-    expect(stories.title).toBe('Components/Files/At File Picker');
+    expect(stories.title).toBe('Libraries/Files/At File Picker');
     expect(stories.component).toBe(AtFilePickerComponent);
     expect(Default).toBeDefined();
     expect(Query).toBeDefined();

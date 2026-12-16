@@ -24,7 +24,7 @@ import {
 const storyGraph = harnessStoryValue(createHarnessStoryApi().graph());
 
 const meta: Meta<GraphCanvas> = {
-  title: 'Components/Harness/Graph Canvas',
+  title: 'Libraries/Harness/Graph Canvas',
   component: GraphCanvas,
   ...getStoryMeta([DcfThemeToggleButtonComponent], harnessStoryProviders(createHarnessStoryApi()), {
     argTypes: {

@@ -96,7 +96,7 @@ const CONFIG: GanttConfig<DemoTask> = {
 };
 
 const meta: Meta<DcfGanttComponent<DemoTask>> = {
-  title: 'Components/Gantt',
+  title: 'Libraries/Gantt',
   component: DcfGanttComponent,
   ...getStoryMeta([DcfGanttComponent, DcfGanttBarDirective, DcfGanttTaskDetailDirective, DcfGanttEmptyDirective], [], {
     args: {

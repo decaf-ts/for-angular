@@ -15,7 +15,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * toggle.
  */
 const meta: Meta<DcfDswComposerShellComponent> = {
-  title: 'Components/Agent/DSW Composer Shell',
+  title: 'Libraries/Agent/DSW Composer Shell',
   component: DcfDswComposerShellComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, DswComposerSlotDirective], [], {
     argTypes: {

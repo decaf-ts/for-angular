@@ -52,7 +52,7 @@ const EMPTY_SPEC: GenuiSpec = {
 };
 
 const meta: Meta<GenuiBlockComponent> = {
-  title: 'Components/Gen UI/Block',
+  title: 'Libraries/Gen UI/Block',
   component: GenuiBlockComponent,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

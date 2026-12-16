@@ -9,7 +9,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-message-actions.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Message Actions host meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Message Actions');
+    expect(stories.title).toBe('Libraries/Agent/Message Actions');
     expect(stories.component).toBeDefined();
     expect(typeof stories.component).toBe('function');
     expect(stories.component).toBe(DcfChatMessageActionsComponent);

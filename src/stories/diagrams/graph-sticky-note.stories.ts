@@ -96,7 +96,7 @@ class GraphStickyNoteHostComponent implements AfterViewInit {
 
 const component = getStoryMeta<GraphStickyNoteHostComponent>([]);
 const meta: Meta<GraphStickyNoteHostComponent> = {
-  title: 'Components/Diagrams/Canvas/Sticky note',
+  title: 'Libraries/Diagrams/Canvas/Sticky note',
   component: GraphStickyNoteHostComponent,
   ...component,
 };

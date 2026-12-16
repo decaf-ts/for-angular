@@ -20,7 +20,7 @@ import { getStoryMeta } from './utils/story-meta';
  * token treatments. `buttonEvent` is wired with `fn()` for the Actions panel.
  */
 const meta: Meta<DcfEmptyStateComponent> = {
-  title: 'Feedback/Empty State',
+  title: 'For Angular/Feedback/Empty State',
   component: DcfEmptyStateComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

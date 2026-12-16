@@ -63,7 +63,7 @@ function state(): GenuiBlockState {
 }
 
 const meta: Meta<GenuiGanttComponent> = {
-  title: 'Components/Gen UI/Gantt',
+  title: 'Libraries/Gen UI/Gantt',
   component: GenuiGanttComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

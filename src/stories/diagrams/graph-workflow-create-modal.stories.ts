@@ -10,7 +10,7 @@ import '../setup';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<GraphWorkflowCreateModalComponent> = {
-  title: 'Components/Diagrams/Graph Workflow Create Modal',
+  title: 'Libraries/Diagrams/Graph Workflow Create Modal',
   component: GraphWorkflowCreateModalComponent,
   ...getStoryMeta([], [], {
     args: {

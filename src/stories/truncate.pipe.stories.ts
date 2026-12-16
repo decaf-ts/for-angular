@@ -25,7 +25,7 @@ interface TruncateStoryArgs {
 }
 
 const meta: Meta<TruncateStoryArgs> = {
-  title: 'Pipes/Truncate',
+  title: 'For Angular/Pipes/Truncate',
   component: DcfTruncatePipe,
   ...getStoryMeta<TruncateStoryArgs>([DcfThemeToggleButtonComponent, DcfTruncatePipe], [], {
     render: (args) => ({

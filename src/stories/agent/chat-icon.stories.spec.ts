@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-icon.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Icon meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Icon');
+    expect(stories.title).toBe('Libraries/Agent/Chat Icon');
     expect(stories.component).toBe(DcfChatIconComponent);
     expect(bot).toBeDefined();
     expect(user).toBeDefined();

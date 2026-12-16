@@ -18,7 +18,7 @@ function argsOf(story: unknown): any {
 
 describe('dsw-session-header.stories — Storybook contract', () => {
   it('exposes the Agent/DSW Session Header meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/DSW Session Header');
+    expect(stories.title).toBe('Libraries/Agent/DSW Session Header');
     expect(stories.component).toBe(DcfDswSessionHeaderComponent);
     expect(Default).toBeDefined();
     expect(Statuses).toBeDefined();

@@ -16,7 +16,7 @@ import { getStoryMeta } from './utils/story-meta';
  * in-canvas theme toggle button.
  */
 const meta: Meta<DcfLogoComponent> = {
-  title: 'Components/Logo',
+  title: 'For Angular/Logo',
   component: DcfLogoComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('graph-templates-gallery.stories — Storybook contract', () => {
   it('exposes the Diagrams/Graph Templates Gallery meta and every story', () => {
-    expect(stories.title).toBe('Components/Diagrams/Graph Templates Gallery');
+    expect(stories.title).toBe('Libraries/Diagrams/Graph Templates Gallery');
     expect(stories.component).toBe(GraphTemplatesGalleryComponent);
     expect(Default).toBeDefined();
     expect(Closed).toBeDefined();

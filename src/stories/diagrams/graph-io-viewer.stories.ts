@@ -43,7 +43,7 @@ class GraphIoViewerHostComponent implements AfterViewInit {
 }
 
 const meta: Meta<GraphIoViewerHostComponent> = {
-  title: 'Components/Diagrams/IO Viewer',
+  title: 'Libraries/Diagrams/IO Viewer',
   component: GraphIoViewerHostComponent,
   ...getStoryMeta([], [], {
     argTypes: {

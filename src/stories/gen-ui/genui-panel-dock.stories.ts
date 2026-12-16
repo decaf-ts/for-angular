@@ -70,7 +70,7 @@ function panelDecorator(spec: GenuiSpec) {
 }
 
 const meta: Meta<GenuiPanelDockComponent> = {
-  title: 'Components/Gen UI/Panel Dock',
+  title: 'Libraries/Gen UI/Panel Dock',
   component: GenuiPanelDockComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [provideHttpClient(), ...provideGenui({ autoRelay: false })], {
     argTypes: {

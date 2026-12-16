@@ -103,7 +103,7 @@ const toChildren = (fields: DemoField[]): KeyValue[] =>
   }));
 
 const meta: Meta<DcfCrudFormComponent> = {
-  title: 'Components/Crud Form',
+  title: 'For Angular/Crud Form',
   component: DcfCrudFormComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

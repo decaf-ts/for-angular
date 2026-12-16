@@ -13,7 +13,7 @@ import { getStoryMeta } from '../utils/story-meta';
  */
 
 const meta: Meta<HarnessBlockPalette> = {
-  title: 'Components/Harness/Block Palette',
+  title: 'Libraries/Harness/Block Palette',
   component: HarnessBlockPalette,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

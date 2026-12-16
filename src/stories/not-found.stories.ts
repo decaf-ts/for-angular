@@ -21,7 +21,7 @@ import { getStoryMeta } from './utils/story-meta';
  */
 
 const meta: Meta<DcfNotFoundComponent> = {
-  title: 'Feedback/Not Found',
+  title: 'For Angular/Feedback/Not Found',
   component: DcfNotFoundComponent,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],
