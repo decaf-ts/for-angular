@@ -11,9 +11,11 @@ The three newest screens follow the repository component contract like `src/lib`
 `HarnessFilePreviewComponent` (`workspaces/harness-file-preview/`),
 `HarnessRewindConfirmComponent` (`chat/harness-rewind-confirm/`) and
 `HarnessSessionActivitiesComponent` (`chat/session-activities/`) carry `theme.ts` Tailwind
-slots, external template/styles, `IDecafComponent` + `@Dynamic()` and a component README. The
-remaining screens keep **inline component styles** (deliberate, upstream parity — upstream
-styling is not ported beyond the shared `_tokens.scss`) until their own specs convert them.
+slots, external template/styles, `IDecafComponent` + `@Dynamic()` and a component README.
+`HarnessProviderManagerComponent` (`providers/harness-provider-manager/`) follows the same
+contract. The remaining screens keep **inline component styles** (deliberate, upstream
+parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
+specs convert them.
 
 ## Catalog contract (consumer-supplied strings)
 
