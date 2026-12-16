@@ -355,3 +355,14 @@ ion-loading.dcf-loading-component .loading-content:empty {
   white-space: nowrap;
   border: 0;
 }
+
+ion-modal {
+  ::ng-deep {
+    .dcf-safe-parsed-image img {
+      width: 100%;
+      height: auto;
+      position: relative;
+      top: 1rem;
+    }
+  }
+}
