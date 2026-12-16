@@ -1,5 +1,20 @@
 import { NgClass } from '@angular/common';
-import { Component, forwardRef, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+} from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { IGenuiNodeTheme } from './theme';
+import { genuiNodeTheme } from './theme';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { isNodeEnabled, isNodeVisible } from '../../conditions';
 import { GENUI_LIMITS } from '../../limits';
@@ -33,16 +48,25 @@ interface QuizGrade {
  * applies sanitizers to links/media, and fires model-defined actions through
  * `state.fire`. Template helper methods intentionally accept loose shapes
  * because the server guard, not the renderer, performs full validation.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiNodeTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiNodeComponent
  * @example
  * ```html
  * <ngx-decaf-genui-node [node]="node" [state]="state" [depth]="0" />
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-node',
   templateUrl: './genui-node.component.html',
-  styleUrls: ['./genui-node.component.scss'],
+  styleUrl: './genui-node.component.scss',
   imports: [
     NgClass,
     forwardRef(() => GenuiNodeComponent),
@@ -60,8 +84,12 @@ interface QuizGrade {
   ],
   standalone: true,
 })
-export class GenuiNodeComponent {
+export class GenuiNodeComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the node renderer. */
+  protected readonly theme: IGenuiNodeTheme = genuiNodeTheme;
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description Node to render. */
   readonly node = input.required<GenuiNode>();
@@ -69,6 +97,20 @@ export class GenuiNodeComponent {
   readonly state = input.required<GenuiBlockState>();
   /** @description Current nesting depth, checked against the render limit. */
   readonly depth = input<number>(0);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-node-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
   /** @description Active tab index for tabs/radio nodes. */
   readonly tabIndex = signal(0);
@@ -426,6 +468,15 @@ export class GenuiNodeComponent {
   // Radio nodes without a `group` keep a local selection.
   /** @description Local radio selection for ungrouped radio nodes. */
   readonly localRadio = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
+
   /**
    * @description Whether a local radio option is selected
    * @param {string} label The option label.
@@ -634,7 +685,14 @@ export class GenuiNodeComponent {
     const total = data.reduce((sum, datum) => sum + Math.max(0, datum.value), 0) || 1;
     let cursor = 0;
     const stops: string[] = [];
-    const palette = ['#3b5bdb', '#22a06b', '#e8590c', '#9c36b5', '#1f9ed4', '#c2255c'];
+    const palette = [
+      'var(--dcf-color-primary, currentColor)',
+      'var(--dcf-color-success, currentColor)',
+      'var(--dcf-color-warning, currentColor)',
+      'var(--dcf-color-danger, currentColor)',
+      'var(--decaf-accent-color, currentColor)',
+      'var(--decaf-text-color, currentColor)',
+    ];
     data.forEach((datum, index) => {
       const start = cursor;
       cursor += (Math.max(0, datum.value) / total) * 100;

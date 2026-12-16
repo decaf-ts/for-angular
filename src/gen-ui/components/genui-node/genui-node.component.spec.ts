@@ -1,6 +1,10 @@
-import { signal, type WritableSignal } from '@angular/core';
+import { ElementRef, isSignal, signal, type WritableSignal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
 import { GenuiBlockState } from '../../render-context';
+import type { GenuiNode } from '../../types';
 import { GenuiNodeComponent } from './genui-node.component';
+import { genuiNodeTheme } from './theme';
 
 type StepState = 'done' | 'current' | 'todo';
 
@@ -159,5 +163,136 @@ describe('GenuiNodeComponent stepState', () => {
     expect(proto.stepState.call(harness, 1, 2)).toBe('done');
     expect(proto.stepState.call(harness, 2, 2)).toBe('current');
     expect(proto.stepState.call(harness, 3, 2)).toBe('todo');
+  });
+});
+
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
+function mountNode(
+  node: GenuiNode,
+  state: GenuiBlockState = new GenuiBlockState()
+): ComponentFixture<GenuiNodeComponent> {
+  const fixture = TestBed.createComponent(GenuiNodeComponent);
+  fixture.componentRef.setInput('node', node);
+  fixture.componentRef.setInput('state', state);
+  fixture.componentRef.setInput('depth', 0);
+  fixture.detectChanges();
+  return fixture;
+}
+
+function el(fixture: ComponentFixture<GenuiNodeComponent>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
+
+describe('GenuiNodeComponent render contract', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [GenuiNodeComponent], providers: [mediaProvider()] });
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('renders the root slot from the theme constant around a text node', () => {
+    const fixture = mountNode({ type: 'text', content: 'Hello node' } as GenuiNode);
+
+    const root = el(fixture).querySelector(`.${genuiNodeTheme.root}`);
+    expect(root).not.toBeNull();
+    expect(root?.tagName.toLowerCase()).toBe('div');
+    expect(el(fixture).querySelector('.genui-text')?.textContent?.trim()).toBe('Hello node');
+  });
+
+  it('renders a card container and recurses into its children', () => {
+    const fixture = mountNode({
+      type: 'card',
+      title: 'Card title',
+      items: [{ type: 'text', content: 'child leaf' }],
+    } as GenuiNode);
+
+    expect(el(fixture).querySelector('.genui-card')).not.toBeNull();
+    expect(el(fixture).querySelector('.genui-card .genui-text')?.textContent?.trim()).toBe('child leaf');
+    expect(el(fixture).querySelector('.genui-card ngx-decaf-genui-node')).not.toBeNull();
+  });
+
+  it('renders the gate slot and aria-disabled for an unmet enableWhen', () => {
+    const fixture = mountNode({
+      type: 'text',
+      content: 'locked',
+      enableWhen: { field: 'plan', op: 'eq', value: 'pro' },
+    } as GenuiNode);
+
+    const gate = el(fixture).querySelector(`.${genuiNodeTheme.gate}`);
+    expect(gate).not.toBeNull();
+    expect(gate?.textContent).toContain('Not available yet');
+    expect(el(fixture).querySelector(`.${genuiNodeTheme.root}`)?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('renders the given disabledReason on a gated node', () => {
+    const fixture = mountNode({
+      type: 'text',
+      content: 'locked',
+      enableWhen: { field: 'plan', op: 'eq', value: 'pro' },
+      disabledReason: 'Choose the Pro plan first',
+    } as GenuiNode);
+
+    expect(el(fixture).querySelector(`.${genuiNodeTheme.gate}`)?.textContent).toContain(
+      'Choose the Pro plan first'
+    );
+  });
+
+  it('renders the fallback slot for an unknown node type', () => {
+    const fixture = mountNode({ type: 'not-a-vocabulary-type' } as unknown as GenuiNode);
+
+    const fallback = el(fixture).querySelector(`.${genuiNodeTheme.fallback}`);
+    expect(fallback).not.toBeNull();
+    expect(fallback?.textContent).toContain('Unsupported component: not-a-vocabulary-type');
+  });
+
+  it('exposes the IDecafComponent surface, a generated uid and the caller class merge', () => {
+    const fixture = mountNode({ type: 'text', content: 'Hello' } as GenuiNode);
+    const component = fixture.componentInstance;
+
+    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+      expect(isSignal(component[name]), name).toBe(true);
+    }
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-genui-node-/);
+    expect(component.elementClass()).toContain(genuiNodeTheme.root);
+
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+    const root = el(fixture).querySelector(`.${genuiNodeTheme.root}`)!;
+    expect(root.classList.contains('caller-class')).toBe(true);
+    expect(root.classList.contains(genuiNodeTheme.root)).toBe(true);
+  });
+
+  it('toggles the dark palette class from the media signal', () => {
+    const fixture = mountNode({ type: 'text', content: 'Hello' } as GenuiNode);
+    const host = el(fixture);
+
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+  });
+
+  it('registers with the rendering engine under its tag', () => {
+    expect(NgxRenderingEngine.components('ngx-decaf-genui-node').constructor).toBe(GenuiNodeComponent);
   });
 });

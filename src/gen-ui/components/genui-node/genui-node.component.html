@@ -1,13 +1,13 @@
 @if (visible(node())) {
   <div
-    class="genui-node"
+    [class]="elementClass()"
     [class.genui-node--gated]="gated(node())"
     [attr.inert]="gated(node()) ? '' : null"
     [attr.aria-disabled]="gated(node()) ? 'true' : null"
     [attr.data-genui-type]="n().type"
   >
     @if (gated(node())) {
-      <p class="genui-node__gate">{{ n().disabledReason || t("block.gateReason") }}</p>
+      <p [class]="theme.gate">{{ n().disabledReason || t("block.gateReason") }}</p>
     }
     @if (withinDepth()) {
       @switch (n().type) {
@@ -796,7 +796,7 @@
         }
 
         @default {
-          <p class="genui-fallback">{{ t("block.fallback", { type: n().type }) }}</p>
+          <p [class]="theme.fallback">{{ t("block.fallback", { type: n().type }) }}</p>
         }
       }
     }
