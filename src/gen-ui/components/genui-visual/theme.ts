@@ -12,13 +12,16 @@
 /**
  * @description Class slots rendered by the freeform visual renderer.
  * @summary The five published hooks of the `visual` node: the figure root, its
- * heading, the sandboxed frame, the relayed error line and the structured
- * rejection. They are stable selectors, not Tailwind utilities.
+ * heading, the sandboxed frame, the relayed error surface and the structured
+ * rejection. They are stable selectors, not Tailwind utilities. The `error` and
+ * `invalid` hooks are passed as the `className` of the library
+ * `ngx-decaf-alert`, so they sit on the alert surface that also carries its
+ * `role` and palette.
  * @property {string} root - Figure root hook of the card surface.
  * @property {string} title - Heading hook of the optional figcaption.
  * @property {string} frame - Sandboxed iframe hook.
- * @property {string} error - Child-reported error line hook.
- * @property {string} invalid - Structured rejection hook.
+ * @property {string} error - Child-reported error alert hook.
+ * @property {string} invalid - Structured rejection alert hook.
  * @interface IGenuiVisualTheme
  * @memberOf module:gen-ui/components/genui-visual/theme
  */

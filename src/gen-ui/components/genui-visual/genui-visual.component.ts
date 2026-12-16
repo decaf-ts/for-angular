@@ -15,7 +15,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfAlertComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { IGenuiVisualTheme } from './theme';
 import { genuiVisualTheme } from './theme';
@@ -38,7 +44,10 @@ import {
  * source-checked `postMessage`. The component relays theme tokens down, clamps
  * and applies the child-reported height, surfaces child errors, and shows a
  * localized structured rejection for blank, non-string, or oversized input
- * without ever executing it.
+ * without ever executing it. Both alert surfaces render through the library
+ * `ngx-decaf-alert` (permanent and unanimated), so the `error` and `invalid`
+ * hooks, their `role="alert"` and their palette live on the alert surface; the
+ * component stylesheet only spaces them under the frame.
  *
  * The component renders through an external template and stylesheet, takes its
  * class hooks from {@link genuiVisualTheme}, implements {@link IDecafComponent},
@@ -91,6 +100,7 @@ import {
   selector: 'ngx-decaf-genui-visual',
   templateUrl: './genui-visual.component.html',
   styleUrl: './genui-visual.component.scss',
+  imports: [DcfAlertComponent],
   standalone: true,
 })
 export class GenuiVisualComponent implements IDecafComponent, OnInit, OnDestroy {

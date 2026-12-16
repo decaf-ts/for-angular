@@ -21,13 +21,9 @@
   color-scheme: light dark;
 }
 
-.genui-visual__error,
-.genui-visual__invalid {
-  margin: 0.5rem 0 0;
-  color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
-  font-size: 0.875rem;
-}
-
-.genui-visual__error {
-  color: var(--dsl-g-danger, var(--dcf-color-danger, currentColor));
+/* The error and invalid surfaces are library alerts; only the separation from
+   the frame belongs here, since their palette comes from the alert theme. */
+figure > ngx-decaf-alert {
+  display: block;
+  margin-top: 0.5rem;
 }

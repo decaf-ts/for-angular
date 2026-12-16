@@ -65,8 +65,8 @@ stylesheet compiles the entry's `_genui-palette.scss` dark mixin.
 | `genui-visual` | Figure root, joined with `className`. |
 | `genui-visual__title` | Optional `figcaption`. |
 | `genui-visual__frame` | The sandboxed iframe. |
-| `genui-visual__error` | Child-reported error line, `role="alert"`. |
-| `genui-visual__invalid` | Structured rejection, `role="alert"`. |
+| `genui-visual__error` | Child-reported error, rendered by the library `ngx-decaf-alert` (`danger`, permanent, unanimated); the hook is its `className`, so it sits on the alert surface that carries `role="alert"`. |
+| `genui-visual__invalid` | Structured rejection, rendered by the library `ngx-decaf-alert` (`warning`, permanent, unanimated); the hook is its `className`, so it sits on the alert surface that carries `role="alert"`. |
 
 The hooks are the published selector contract: the gen-ui wiring spec
 (`genui-visual-wiring.spec.ts`) and the story `play` functions query them verbatim.
@@ -75,6 +75,10 @@ The hooks are the published selector contract: the gen-ui wiring spec
 
 - **Never rename the published class hooks.** Consumers and specs select on
   `genui-visual*`; renaming breaks the wiring spec and the stories.
+- **The alert surfaces are library components.** `error` and `invalid` bind `[className]` on
+  `ngx-decaf-alert`; renaming the hooks is forbidden, but their look (icon, border, palette, role)
+  belongs to the alert theme. Do not restyle them from this stylesheet: the hook class lands on the
+  alert's inner surface, which the component's scoped CSS cannot reach.
 - **Colors live in the stylesheet, not in `theme.ts`.** The slot values are the hook class names;
   the `.scss` resolves colors through `--dsl-g-*` → `--decaf-*` / `--dcf-color-*` and compiles
   `_genui-palette.scss`, which is what gives the published package its dark vocabulary. A literal
