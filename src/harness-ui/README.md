@@ -24,6 +24,8 @@ contract as well.
 `HarnessWorkspacePickerComponent` (`projects/harness-workspace-picker/`) follows the same contract.
 `HarnessAgentEditor` (`studio/harness-agent-editor/`) and `HarnessAgentLibrary`
 (`studio/harness-agent-library/`) follow the same contract.
+`HarnessAgentTestBench` (`studio/harness-agent-test-bench/`) and `HarnessBlockInspector`
+(`workflow/harness-block-inspector/`) follow the same contract.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.

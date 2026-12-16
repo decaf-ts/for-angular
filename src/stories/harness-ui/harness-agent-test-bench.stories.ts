@@ -107,7 +107,7 @@ export const Error: Story = {
     await userEvent.type(input, 'Classify the latest ticket.');
     await userEvent.click(canvasElement.querySelector('[data-testid="agent-test-run"]') as HTMLButtonElement);
     await waitFor(() => {
-      const alert = canvasElement.querySelector('.harness-test-bench__error');
+      const alert = canvasElement.querySelector('[data-testid="agent-test-error"]');
       expect(alert?.getAttribute('role')).toBe('alert');
       expect(alert?.textContent).toContain('Test bench unavailable.');
     });
