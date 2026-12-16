@@ -10,7 +10,7 @@ component README (`<lib-repo>/src/lib/components/<name>/README.md`) before bindi
 | Entity screen (list + create/read/update/delete) | Model with `@uilistmodel('ngx-decaf-list-item', ...)`, `@uilistprop('title' / 'description' / 'uid')`, `@uielement('ngx-decaf-crud-field', ...)` fields, plus one `@uipage` with a lazy `model` loader; CRUD children expand under it | `src/app/models/CategoryModel.ts`, `categories` in `src/app/AppRoutes.ts` |
 | Form screen | `@uimodel('ngx-decaf-crud-form', { buttons })` fields model + `@uihandlers({ <event>: Handler })`; route with `isCrud: false` | `src/app/forms/LoginForm.ts`, `src/app/handlers/LoginHandler.ts`, `login-form` route |
 | Form with no list mode | `@uimodel` without `@uilistmodel`: resolves to CREATE, standard submit persists | `src/app/models/NoOperationDemoModel.ts` |
-| Composed screen (blocks, columns, header row) | Root `@uilayout('ngx-decaf-layout', cols, rows, props)` with `@uichild(Model.name, '<tag>', props)` children and `@uilayoutprop(col, row)` | `src/app/layouts/ProductGridLayout.ts` (not the `ngx-decaf-section` models: see gaps) |
+| Composed screen (blocks, columns, header row) | Root `@uilayout('ngx-decaf-layout', cols, rows, props)` with `@uichild(Model.name, '<tag>', props)` children and `@uilayoutprop(col, row)` | `src/app/layouts/ProductGridLayout.ts` |
 | Existing component as a whole page | Bare `@uimodel('<tag>', { ...inputs })` model, route with `isCrud: false` and `title` | `src/app/models/KanbanPageModel.ts`; `decaf-angular-pages/references/route-declaration-variants.md` |
 | Custom page component | `loadComponent: () => import(...)` on the route; the class may extend `DcfPageDirective<M>` | `decaf-angular-pages` SKILL.md, "Route examples" |
 | Page without card padding | route `page: { fullscreen: true }`; other page keys: `card` (card size), `size` (container width), `className` | `<lib-repo>/src/lib/components/page/page.component.ts` |
@@ -70,4 +70,4 @@ its component module evaluated once, which runs its `@Dynamic()`:
 property, never a bare method.
 
 **Events from app components.** An app component rendered by the engine reaches handlers through its outputs; the
-output key is the event name. Do not emit a payload with a `name` property (see gaps).
+output key is the event name.
