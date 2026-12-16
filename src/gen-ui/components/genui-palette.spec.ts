@@ -9,7 +9,7 @@ import { GenuiFenceComponent } from './genui-fence/genui-fence.component';
 import { GenuiNodeComponent } from './genui-node/genui-node.component';
 import { GenuiPanelDockComponent } from './genui-panel-dock/genui-panel-dock.component';
 import { GenuiVisualComponent } from './genui-visual/genui-visual.component';
-import { GenuiGanttComponent } from './renderers/genui-gantt.component';
+import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from './renderers/genui-social-post.component';
 

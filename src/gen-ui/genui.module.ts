@@ -5,7 +5,7 @@ import { GenuiFenceComponent } from './components/genui-fence/genui-fence.compon
 import { GenuiNodeComponent } from './components/genui-node/genui-node.component';
 import { GenuiVisualComponent } from './components/genui-visual/genui-visual.component';
 import { GenuiPanelDockComponent } from './components/genui-panel-dock/genui-panel-dock.component';
-import { GenuiGanttComponent } from './components/renderers/genui-gantt.component';
+import { GenuiGanttComponent } from './components/genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './components/genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from './components/renderers/genui-social-post.component';
 

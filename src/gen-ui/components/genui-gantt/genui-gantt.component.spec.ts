@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ElementRef, isSignal, signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgxMediaService } from '@decaf-ts/for-angular';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { GENUI_LIMITS } from '../../limits';
@@ -8,6 +10,7 @@ import { GenuiBlockState } from '../../render-context';
 import { repairSchedule } from '../../schedule-data';
 import type { GenuiNode } from '../../types';
 import { GenuiGanttComponent } from './genui-gantt.component';
+import { genuiGanttTheme } from './theme';
 
 function state(): GenuiBlockState {
   const value = new GenuiBlockState();
@@ -51,8 +54,23 @@ function cssVar(element: Element | null, name: string): string {
 
 const TRANSPARENT_FILLS = ['', 'transparent', 'rgba(0, 0, 0, 0)', 'rgba(0,0,0,0)'];
 
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 function stylesheetText(): string {
-  return readFileSync(join(process.cwd(), 'src/gen-ui/components/renderers/genui-gantt.component.scss'), 'utf8');
+  return readFileSync(join(process.cwd(), 'src/gen-ui/components/genui-gantt/genui-gantt.component.scss'), 'utf8');
 }
 
 function stylesheetDefault(property: string): string {
@@ -71,6 +89,14 @@ function resolvedFill(element: HTMLElement, defaultTone: string): string {
     current = next;
   }
   return current.trim();
+}
+
+function expectSlotRendered(fixture: ComponentFixture<GenuiGanttComponent>, slot: string, label: string): void {
+  const tokens = slot.split(' ').filter(Boolean);
+  const match = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(match, `slot ${label} (${slot}) is not rendered`).not.toBeUndefined();
 }
 
 const CLOCK_SPEC = {
@@ -103,7 +129,7 @@ describe('GenuiGanttComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [GenuiGanttComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), mediaProvider()],
     });
   });
 
@@ -348,5 +374,85 @@ describe('GenuiGanttComponent', () => {
   it('renders the empty state when there are no rows', () => {
     const fixture = mount({ type: 'gantt', axis: { start: '08:00', end: '12:00' }, rows: [] });
     expect(root(fixture).querySelector('.genui-gantt__empty')?.textContent).toContain('No tasks scheduled');
+  });
+
+  it('renders every theme slot through the DOM', () => {
+    const clock = mount(CLOCK_SPEC);
+    for (const slot of [
+      'root',
+      'header',
+      'title',
+      'summary',
+      'summaryNow',
+      'shell',
+      'viewport',
+      'board',
+      'ruler',
+      'tick',
+      'taskRow',
+      'taskTime',
+      'track',
+      'guide',
+      'nowLine',
+      'nowDot',
+      'bar',
+      'barBody',
+    ] as const) {
+      expectSlotRendered(clock, genuiGanttTheme[slot], slot);
+    }
+
+    const date = mount(DATE_SPEC);
+    for (const slot of [
+      'dayLabel',
+      'weekend',
+      'group',
+      'groupToggle',
+      'groupCount',
+      'barProgress',
+      'milestone',
+      'diamond',
+    ] as const) {
+      expectSlotRendered(date, genuiGanttTheme[slot], slot);
+    }
+
+    const qaPass = Array.from(root(date).querySelectorAll('.genui-gantt__bar')).find((bar) =>
+      bar.getAttribute('aria-label')?.startsWith('QA pass')
+    ) as HTMLButtonElement;
+    qaPass.click();
+    date.detectChanges();
+    expectSlotRendered(date, genuiGanttTheme.tooltip, 'tooltip');
+
+    const collapsed = mount(DATE_SPEC);
+    (root(collapsed).querySelector('.genui-gantt__group-toggle') as HTMLButtonElement).click();
+    collapsed.detectChanges();
+    expectSlotRendered(collapsed, genuiGanttTheme.summaryBracket, 'summaryBracket');
+
+    const empty = mount({ type: 'gantt', axis: { start: '08:00', end: '12:00' }, rows: [] });
+    expectSlotRendered(empty, genuiGanttTheme.empty, 'empty');
+  });
+
+  it('exposes the IDecafComponent surface and follows the media service dark palette', () => {
+    const fixture = mount(CLOCK_SPEC);
+    const component = fixture.componentInstance;
+    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+      expect(isSignal(component[name]), name).toBe(true);
+    }
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-genui-gantt-/);
+
+    const figure = root(fixture).querySelector(`figure.${genuiGanttTheme.root}`) as HTMLElement;
+    expect(figure.classList.contains('caller-class')).toBe(false);
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+    expect(figure.classList.contains('caller-class')).toBe(true);
+
+    const host = root(fixture);
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
   });
 });

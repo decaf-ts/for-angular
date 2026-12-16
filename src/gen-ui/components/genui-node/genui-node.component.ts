@@ -14,7 +14,7 @@ import { GenuiPlotComponent } from '../engines/genui-plot.component';
 import { GenuiScene3dComponent } from '../engines/genui-scene3d.component';
 import { GenuiSvgComponent } from '../engines/genui-svg.component';
 import { GenuiVisualComponent } from '../genui-visual/genui-visual.component';
-import { GenuiGanttComponent } from '../renderers/genui-gantt.component';
+import { GenuiGanttComponent } from '../genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from '../genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from '../renderers/genui-social-post.component';
 

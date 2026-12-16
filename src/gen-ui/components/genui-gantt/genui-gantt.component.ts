@@ -1,5 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import type { GenuiBlockState } from '../../render-context';
@@ -19,6 +21,8 @@ import {
   type TimeScale,
 } from '../../schedule-data';
 import type { GenuiGantt, GenuiGanttEvent, GenuiGanttRow, GenuiNode, GenuiScheduleRange } from '../../types';
+import type { IGenuiGanttTheme } from './theme';
+import { genuiGanttTheme } from './theme';
 
 interface ResolvedAxis {
   range: GenuiScheduleRange;
@@ -110,6 +114,16 @@ function eventEndPct(event: GenuiGanttEvent, axis: ResolvedAxis): number {
   return axis.at(event.end);
 }
 
+/**
+ * @description Pick the palette ink that stays readable on a task bar
+ * @summary Computes the WCAG relative luminance of a literal `#rgb`/`#rrggbb`
+ * fill and returns the library contrast token above the unchanged `0.179`
+ * threshold. Non-literal fills (tokens, functions) get no ink override and keep
+ * the stylesheet's `--bar-ink` default.
+ * @param {string|undefined} fill Task fill colour as supplied by the model.
+ * @returns {string|undefined} `var(--dcf-color-contrast-black)`,
+ * `var(--dcf-color-contrast-white)`, or `undefined` when the fill is not a hex.
+ */
 function readableOn(fill: string | undefined): string | undefined {
   const value = (fill ?? '').trim();
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
@@ -124,7 +138,7 @@ function readableOn(fill: string | undefined): string | undefined {
   const channel = (raw: number): number => (raw <= 0.04045 ? raw / 12.92 : ((raw + 0.055) / 1.055) ** 2.4);
   const luminance =
     0.2126 * channel(channels[0] ?? 0) + 0.7152 * channel(channels[1] ?? 0) + 0.0722 * channel(channels[2] ?? 0);
-  return luminance > 0.179 ? '#0d0d0d' : '#ffffff';
+  return luminance > 0.179 ? 'var(--dcf-color-contrast-black)' : 'var(--dcf-color-contrast-white)';
 }
 
 function isGroup(row: GenuiGanttRow): row is Extract<GenuiGanttRow, { group: string }> {
@@ -137,22 +151,51 @@ function isGroup(row: GenuiGanttRow): row is Extract<GenuiGanttRow, { group: str
  * {@link GenuiGantt}, including progress overlays, milestones, collapsible
  * groups with optional per-group axes, and an optional "now" marker. A chosen
  * task either fires its GenUI action or expands its detail.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiGanttTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. Model-supplied bar colours get
+ * their ink from the `--dcf-color-contrast-*` palette tokens. The stylesheet
+ * compiles the `_genui-palette.scss` dark mixin, so the published package
+ * carries the dark `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiGanttComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-gantt [node]="node" [state]="state" />
+ * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-gantt',
   templateUrl: './genui-gantt.component.html',
-  styleUrls: ['./genui-gantt.component.scss'],
+  styleUrl: './genui-gantt.component.scss',
   imports: [NgTemplateOutlet],
   standalone: true,
 })
-export class GenuiGanttComponent {
+export class GenuiGanttComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the gantt renderer. */
+  protected readonly theme: IGenuiGanttTheme = genuiGanttTheme;
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description The `gantt` node to render. */
   readonly node = input.required<GenuiNode>();
   /** @description Block state used to fire task actions. */
   readonly state = input.required<GenuiBlockState>();
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-gantt-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** @description Collapsed state keyed by group row index. */
   readonly collapsed = signal<Record<number, boolean>>({});
@@ -162,6 +205,17 @@ export class GenuiGanttComponent {
   readonly openTask = signal<string | null>(null);
   /** @description Key of the task currently hovered. */
   readonly hoveredTask = signal<string | null>(null);
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   /** @description The node narrowed to its {@link GenuiGantt} shape. */
   readonly gantt = computed<GenuiGantt>(() => this.node() as unknown as GenuiGantt);
@@ -348,8 +402,8 @@ export class GenuiGanttComponent {
   /**
    * @description Pick a readable ink colour for a task bar
    * @param {GenuiGanttEvent} event Task whose fill the ink must contrast with.
-   * @returns {string|undefined} A contrasting `#rrggbb` colour, or `undefined`
-   * when no safe fill colour is available.
+   * @returns {string|undefined} A `--dcf-color-contrast-*` palette token, or
+   * `undefined` when no safe fill colour is available.
    */
   ink(event: GenuiGanttEvent): string | undefined {
     return readableOn(this.eventColor(event) ?? undefined);

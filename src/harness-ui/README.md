@@ -37,6 +37,8 @@ contract as well.
 `HarnessWorkspacesPage` (`workspaces/harness-workspaces-page/`) follows the same contract.
 `HarnessCommandPaletteComponent` (`command-palette/`) and `HarnessBreadcrumbComponent`
 (`shell/harness-breadcrumb/`) follow the same contract.
+`HarnessRailComponent` (`shell/harness-rail/`) and `HarnessShellComponent`
+(`shell/harness-shell/`) follow the same contract.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.

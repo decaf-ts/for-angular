@@ -17,10 +17,13 @@
  * dark:border-gray-700` and the text `text-gray-900 dark:text-white`. The `root` slot carries the
  * literal four-column/three-row grid read through the geometry custom properties, with the
  * 1280px (three columns plus the fixed inspector overlay), 1024px (56px rail) and 768px (single
- * column topbar/main/rail) variants. `sidebarTrackHidden` and `inspectorTrackHidden` zero their
- * track through the same custom properties; `inspectorDrawer` repeats the base `inspector` classes
- * without the mobile hide, so the closed and open inspector are mutually exclusive class sets (a
- * variant slot never stacks a display reset with a display state).
+ * column topbar/main/rail) variants. Regions are placed with explicit `[grid-column]`/`[grid-row]`
+ * utilities instead of `grid-template-areas`: this Tailwind pipeline drops a `grid-template-areas`
+ * arbitrary declaration (the compiled rule is empty), so named areas would leave every region
+ * auto-placed. `sidebarTrackHidden` and `inspectorTrackHidden` zero their track through the same
+ * custom properties; `inspectorDrawer` repeats the base `inspector` classes without the mobile
+ * hide, so the closed and open inspector are mutually exclusive class sets (a variant slot never
+ * stacks a display reset with a display state).
  * @property {string} root - Shell root: full-viewport grid, page surface, text colour and the
  * geometry-driven responsive layout.
  * @property {string} sidebarTrackHidden - Sidebar track collapse: zeroes the sidebar width.
@@ -66,20 +69,20 @@ export interface IHarnessShellTheme {
  * @memberOf module:harness-ui/shell/harness-shell/theme
  */
 export const harnessShellTheme = {
-  root: 'dcf-harness-shell grid h-dvh max-h-dvh bg-gray-50 text-gray-900 [grid-template-columns:var(--dcf-harness-shell-rail-width,64px)_var(--dcf-harness-shell-sidebar-width,264px)_minmax(0,1fr)_var(--dcf-harness-shell-inspector-width,336px)] [grid-template-rows:var(--dcf-harness-shell-topbar-height,52px)_minmax(0,1fr)_auto] [grid-template-areas:\'rail_topbar_topbar_topbar\'_\'rail_sidebar_main_inspector\'_\'rail_dock_dock_dock\'] max-[1280px]:[grid-template-columns:var(--dcf-harness-shell-rail-width,64px)_minmax(220px,248px)_minmax(0,1fr)] max-[1280px]:[grid-template-areas:\'rail_topbar_topbar\'_\'rail_sidebar_main\'_\'rail_dock_dock\'] max-[1024px]:[--dcf-harness-shell-rail-width:56px] max-[768px]:[grid-template-columns:minmax(0,1fr)] max-[768px]:[grid-template-rows:var(--dcf-harness-shell-topbar-height,52px)_minmax(0,1fr)_auto] max-[768px]:[grid-template-areas:\'topbar\'_\'main\'_\'rail\'] dark:bg-gray-950 dark:text-white',
+  root: 'dcf-harness-shell grid h-dvh max-h-dvh bg-gray-50 text-gray-900 [grid-template-columns:var(--dcf-harness-shell-rail-width,64px)_var(--dcf-harness-shell-sidebar-width,264px)_minmax(0,1fr)_var(--dcf-harness-shell-inspector-width,336px)] [grid-template-rows:var(--dcf-harness-shell-topbar-height,52px)_minmax(0,1fr)_auto] max-[1280px]:[grid-template-columns:var(--dcf-harness-shell-rail-width,64px)_minmax(220px,248px)_minmax(0,1fr)] max-[1024px]:[--dcf-harness-shell-rail-width:56px] max-[768px]:[grid-template-columns:minmax(0,1fr)] dark:bg-gray-950 dark:text-white',
   sidebarTrackHidden: 'dcf-harness-shell--sidebar-track-hidden [--dcf-harness-shell-sidebar-width:0px]',
   inspectorTrackHidden: 'dcf-harness-shell--inspector-track-hidden [--dcf-harness-shell-inspector-width:0px]',
-  rail: 'dcf-harness-shell__rail flex min-h-0 min-w-0 overflow-hidden [grid-area:rail] max-[768px]:border-t max-[768px]:border-gray-200 dark:max-[768px]:border-gray-700',
+  rail: 'dcf-harness-shell__rail flex min-h-0 min-w-0 overflow-hidden [grid-column:1] [grid-row:1/4] max-[768px]:[grid-row:3] max-[768px]:border-t max-[768px]:border-gray-200 dark:max-[768px]:border-gray-700',
   topbar:
-    'dcf-harness-shell__topbar flex min-w-0 items-center gap-2 border-b border-gray-200 bg-white px-3 [grid-area:topbar] dark:border-gray-700 dark:bg-white/[0.03]',
+    'dcf-harness-shell__topbar flex min-w-0 items-center gap-2 border-b border-gray-200 bg-white px-3 [grid-column:2/5] [grid-row:1] max-[1280px]:[grid-column:2/4] max-[768px]:[grid-column:1] dark:border-gray-700 dark:bg-white/[0.03]',
   sidebar:
-    'dcf-harness-shell__sidebar min-h-0 min-w-0 overflow-y-auto border-r border-gray-200 bg-white [grid-area:sidebar] max-[768px]:hidden dark:border-gray-700 dark:bg-white/[0.03]',
-  main: 'dcf-harness-shell__main min-h-0 min-w-0 overflow-auto [grid-area:main]',
+    'dcf-harness-shell__sidebar min-h-0 min-w-0 overflow-y-auto border-r border-gray-200 bg-white [grid-column:2] [grid-row:2] max-[768px]:hidden dark:border-gray-700 dark:bg-white/[0.03]',
+  main: 'dcf-harness-shell__main min-h-0 min-w-0 overflow-auto [grid-column:3] [grid-row:2] max-[768px]:[grid-column:1]',
   inspector:
-    'dcf-harness-shell__inspector min-h-0 min-w-0 overflow-y-auto border-l border-gray-200 bg-white [grid-area:inspector] max-[1280px]:fixed max-[1280px]:inset-y-0 max-[1280px]:end-0 max-[1280px]:z-[1000] max-[1280px]:w-[min(var(--dcf-harness-shell-inspector-width,336px),92vw)] max-[1280px]:shadow-2xl max-[768px]:hidden dark:border-gray-700 dark:bg-white/[0.03]',
+    'dcf-harness-shell__inspector min-h-0 min-w-0 overflow-y-auto border-l border-gray-200 bg-white [grid-column:4] [grid-row:2] max-[1280px]:fixed max-[1280px]:inset-y-0 max-[1280px]:end-0 max-[1280px]:z-[1000] max-[1280px]:w-[min(var(--dcf-harness-shell-inspector-width,336px),92vw)] max-[1280px]:shadow-2xl max-[768px]:hidden dark:border-gray-700 dark:bg-white/[0.03]',
   inspectorDrawer:
-    'dcf-harness-shell__inspector dcf-harness-shell__inspector--drawer min-h-0 min-w-0 overflow-y-auto border-l border-gray-200 bg-white [grid-area:inspector] max-[1280px]:fixed max-[1280px]:inset-y-0 max-[1280px]:end-0 max-[1280px]:z-[1000] max-[1280px]:w-[min(var(--dcf-harness-shell-inspector-width,336px),92vw)] max-[1280px]:shadow-2xl dark:border-gray-700 dark:bg-white/[0.03]',
-  dock: 'dcf-harness-shell__dock max-h-[40vh] min-w-0 overflow-auto border-t border-gray-200 bg-white [grid-area:dock] max-[768px]:hidden dark:border-gray-700 dark:bg-white/[0.03]',
+    'dcf-harness-shell__inspector dcf-harness-shell__inspector--drawer min-h-0 min-w-0 overflow-y-auto border-l border-gray-200 bg-white [grid-column:4] [grid-row:2] max-[1280px]:fixed max-[1280px]:inset-y-0 max-[1280px]:end-0 max-[1280px]:z-[1000] max-[1280px]:w-[min(var(--dcf-harness-shell-inspector-width,336px),92vw)] max-[1280px]:shadow-2xl dark:border-gray-700 dark:bg-white/[0.03]',
+  dock: 'dcf-harness-shell__dock max-h-[40vh] min-w-0 overflow-auto border-t border-gray-200 bg-white [grid-column:2/5] [grid-row:3] max-[1280px]:[grid-column:2/4] max-[768px]:hidden dark:border-gray-700 dark:bg-white/[0.03]',
   toggle:
     'dcf-harness-shell__inspector-toggle hidden size-11 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white font-[inherit] text-lg text-gray-900 shadow-2xl focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 max-[768px]:fixed max-[768px]:end-3 max-[768px]:z-[1001] max-[768px]:inline-flex max-[768px]:top-[calc(var(--dcf-harness-shell-topbar-height,52px)+0.5rem)] dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus-visible:outline-primary-400',
   close:

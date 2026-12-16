@@ -183,12 +183,22 @@ describe('HarnessShellComponent', () => {
     expect(region(fixture, 'harness-shell-dock')?.classList.contains('hidden')).toBe(true);
   });
 
-  it('carries the six desktop grid areas, the geometry properties and the three breakpoint variants', () => {
+  it('carries the desktop grid placement, the geometry properties and the three breakpoint variants', () => {
     const root = harnessShellTheme.root;
 
-    expect(root).toContain("'rail_topbar_topbar_topbar'");
-    expect(root).toContain("'rail_sidebar_main_inspector'");
-    expect(root).toContain("'rail_dock_dock_dock'");
+    // Regions are placed with explicit grid lines because the grid-template-areas arbitrary
+    // declaration is dropped by this Tailwind pipeline.
+    expect(harnessShellTheme.rail).toContain('[grid-column:1]');
+    expect(harnessShellTheme.rail).toContain('[grid-row:1/4]');
+    expect(harnessShellTheme.topbar).toContain('[grid-column:2/5]');
+    expect(harnessShellTheme.topbar).toContain('[grid-row:1]');
+    expect(harnessShellTheme.sidebar).toContain('[grid-column:2]');
+    expect(harnessShellTheme.sidebar).toContain('[grid-row:2]');
+    expect(harnessShellTheme.main).toContain('[grid-column:3]');
+    expect(harnessShellTheme.inspector).toContain('[grid-column:4]');
+    expect(harnessShellTheme.inspectorDrawer).toContain('[grid-column:4]');
+    expect(harnessShellTheme.dock).toContain('[grid-column:2/5]');
+    expect(harnessShellTheme.dock).toContain('[grid-row:3]');
     for (const property of [
       '--dcf-harness-shell-rail-width',
       '--dcf-harness-shell-sidebar-width',
@@ -200,7 +210,10 @@ describe('HarnessShellComponent', () => {
     for (const variant of ['max-[1280px]:', 'max-[1024px]:', 'max-[768px]:']) {
       expect(root).toContain(variant);
     }
-    expect(root).toContain("max-[768px]:[grid-template-areas:'topbar'_'main'_'rail']");
+    expect(harnessShellTheme.topbar).toContain('max-[1280px]:[grid-column:2/4]');
+    expect(harnessShellTheme.topbar).toContain('max-[768px]:[grid-column:1]');
+    expect(harnessShellTheme.rail).toContain('max-[768px]:[grid-row:3]');
+    expect(root).toContain('max-[768px]:[grid-template-columns:minmax(0,1fr)]');
   });
 
   it('collapses to topbar/main/rail below 768px with the sidebar, inspector and dock hidden', () => {
