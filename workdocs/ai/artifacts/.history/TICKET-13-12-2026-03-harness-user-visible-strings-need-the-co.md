@@ -1,3 +1,11 @@
+---
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by 10bfa585: harness-ui README carries the self-contained consumer catalog contract (1066 keys, 145 missing, 19 prefixes), scan-verified; reviewer APPROVED"
+---
+
 # TICKET-13-12-2026-03: harness user-visible strings need the consumer catalog
 
 Found while reviewing `upstream-sync-150` (REVIEW.md H1), 2026-12-13.
