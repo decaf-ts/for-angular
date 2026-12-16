@@ -27,6 +27,24 @@ export class AppModule {}
 
 The `agent` entry point uses `ngx-decaf-genui-fence` for text parts and
 `ngx-decaf-genui-block` for `meta.presentationMeta` on `render_ui` tool rows.
+`ngx-decaf-genui-fence` is rendered by `GenuiFenceComponent` (`components/genui-fence/`), which
+splits the message and re-emits each inline block's outputs; every block node is rendered by
+`GenuiNodeComponent` (`components/genui-node/`), the switch over the whole node vocabulary.
+
+The block renderer is `GenuiBlockComponent` (`components/genui-block/`); it owns the block
+interaction state and always closes with the action-provenance line rendered by
+`GenuiActionProvenanceComponent` (`components/genui-action-provenance/`). Both are exported
+from the entry point, carry `@Dynamic()` and the `IDecafComponent` surface, take their class
+hooks from their folder `theme.ts`, compile the `_genui-palette.scss` dark mixin, and each has a
+dedicated story set under `src/stories/gen-ui/`.
+
+A `panel: true` fence publishes its spec to `GenuiPanelService` instead of rendering inline. The
+session panel is docked by `GenuiPanelDockComponent` (`components/genui-panel-dock/`), which reads
+the published spec for its `context.sessionId`, renders it through the block renderer inside a
+header/badge/body shell, falls back to a localized empty state, and clears the session panel when
+its close button emits `closed`. It is exported from the entry point, carries `@Dynamic()` and the
+`IDecafComponent` surface, takes its class hooks from its folder `theme.ts` and compiles the same
+`_genui-palette.scss` dark mixin.
 
 ## Additive renderers (schedule, gantt, x-post, linkedin-post)
 
@@ -127,6 +145,11 @@ The `scene3d` and `svg` renderers follow the same contract: `GenuiScene3dCompone
 hooks from their folder `theme.ts`, keep their stylesheets layout-only, compile the same
 `_genui-palette.scss` dark mixin, and toggle `dcf-palette-dark` from the media service through
 `@Dynamic()`/`IDecafComponent`.
+
+The fence and node renderers follow it too: `GenuiFenceComponent` (`components/genui-fence/`) and
+`GenuiNodeComponent` (`components/genui-node/`) take their class hooks from their folder `theme.ts`
+(four fence slots, three node slots), resolve every colour through the same token chain with the
+`_genui-palette.scss` mixin compiled in, and keep the per-type node hooks as rendering vocabulary.
 
 ## Freeform `visual` renderer (P1-1 / D1)
 
