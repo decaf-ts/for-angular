@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfButtonComponent } from '../lib/components/button/button.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from './utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
 
 const meta: Meta<DcfButtonComponent> = {
@@ -61,23 +61,15 @@ type Story = StoryObj<DcfButtonComponent>;
 3. **`States`** — boolean/expand inputs side by side (`strong`, `expand="block"`, `expand="full"`,
    `disabled`), inside a padded dashed frame when width matters.
 
-4. **`DarkMode`** — closing story, export `DarkMode`, `name: 'Dark mode'`. ENTERS in dark: a
-   story-level decorator forces the palette on mount (same contract as the toolbar global), and
-   the content is framed by `darkModeTemplate(inner, '<Component> Theme Colors')` which carries
-   the in-canvas theme toggle button:
+4. **`DarkMode`** — closing story, export `DarkMode`, `name: 'Dark mode'`. ENTERS in dark:
+   `enterDarkMode()` forces the palette on mount (same contract as the toolbar global), and the
+   content is framed by the full-canvas-width `darkModeTemplate(inner, '<Component> Theme Colors')`
+   card, which carries the in-canvas theme toggle button:
 
    ```ts
    export const DarkMode: Story = {
      name: 'Dark mode',
-     decorators: [
-       (Story) => {
-         const root = document.documentElement;
-         root.classList.add('dcf-palette-dark');
-         root.style.colorScheme = 'dark';
-         localStorage.setItem('dcf-color-scheme', 'dark');
-         return Story();
-       },
-     ],
+     decorators: [enterDarkMode()],
      render: () =>
        darkModeTemplate(`
          @for (fill of ['outline', 'clear', 'light', 'solid']; track fill) {

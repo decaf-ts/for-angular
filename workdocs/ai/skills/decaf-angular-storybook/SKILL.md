@@ -153,6 +153,24 @@ template })` — the template is the story, no class.
   `component.list.x` string in the canvas is a bug in the catalogs, not in the story.
 - Update `src/stories/utils/story-meta.spec.ts` when the helper's contract changes.
 
+## Canvas layout — one standard for every story
+
+- **The canvas shell is owned by `getStoryMeta(shell)`.** Stories never wrap content in
+  `<ion-app>`, `ion-content` or their own page containers.
+- **The only frame for sample/theme content is the shared `darkModeTemplate` card**
+  (`src/stories/utils/dark-mode.ts`): full canvas width, padding and spacing owned by the helper.
+  Story templates must NOT add their own `p-*`/`max-w-*` root wrappers.
+- **A narrow max-width is allowed only when the component's own contract is narrow** (an input, a
+  chip, a small popover) and must never clip or overflow the component. Full-width/layout
+  components (shells, docks, canvases, pages, tables, wide headers) always take the full canvas.
+- **The closing `Dark mode` story uses `enterDarkMode()`** from
+  `src/stories/utils/dark-mode.ts` (`decorators: [enterDarkMode()]`) plus the in-canvas toggle —
+  never a hand-rolled decorator.
+- **Responsive gate for every story:** no horizontal overflow at 1280 px and 390 px
+  (`scrollWidth === clientWidth` on the canvas), light and dark.
+- Narrow frames made the component surface shrink and the dark card overflow (owner report,
+  2026-12-16).
+
 ## Conventions
 
 - Format follows `references/template.md`: `@module` JSDoc header, `Meta<Component>` built through
