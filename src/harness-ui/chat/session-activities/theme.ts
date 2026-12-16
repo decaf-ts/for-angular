@@ -58,7 +58,7 @@ export const harnessSessionActivitiesTheme = {
   root: 'dcf-harness-session-activities flex flex-col gap-1.5 rounded-[10px] border border-gray-200 bg-white px-2 pt-1.5 pb-2 dark:border-gray-700 dark:bg-white/[0.03]',
   header: 'dcf-harness-session-activities__head flex items-center',
   toggle:
-    'dcf-harness-session-activities__toggle flex w-full cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-0 py-0.5 text-[11px] font-bold tracking-[0.03em] text-gray-500 uppercase hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:text-gray-200 dark:focus-visible:outline-primary-400',
+    'dcf-harness-session-activities__toggle flex min-h-6 w-full cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-0 py-0.5 text-[11px] font-bold tracking-[0.03em] text-gray-500 uppercase hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:text-gray-200 dark:focus-visible:outline-primary-400',
   chevron: 'dcf-harness-session-activities__chevron w-[10px] text-[9px] leading-none',
   total:
     'dcf-harness-session-activities__total ml-auto rounded-full bg-gray-100 px-[7px] text-[10px] text-gray-500 dark:bg-white/10 dark:text-gray-400',

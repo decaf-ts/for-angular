@@ -7,9 +7,13 @@ workspace screens (board, projects, workspaces, integrations, providers, runners
 studio, shell, chat, evals, usage, command palette) over the REST/SSE client in `api/`. Ported
 from upstream 1.5.0 with `Dcf*`/`ngx-decaf-*` names; `public-api.ts` is the entry surface.
 
-The screens keep **inline component styles** (deliberate, upstream parity — they are not
-rebuilt on Tailwind `theme.ts` like `src/lib` components, and upstream styling is not ported
-beyond the shared `_tokens.scss`).
+The three newest screens follow the repository component contract like `src/lib` components:
+`HarnessFilePreviewComponent` (`workspaces/harness-file-preview/`),
+`HarnessRewindConfirmComponent` (`chat/harness-rewind-confirm/`) and
+`HarnessSessionActivitiesComponent` (`chat/session-activities/`) carry `theme.ts` Tailwind
+slots, external template/styles, `IDecafComponent` + `@Dynamic()` and a component README. The
+remaining screens keep **inline component styles** (deliberate, upstream parity — upstream
+styling is not ported beyond the shared `_tokens.scss`) until their own specs convert them.
 
 ## Catalog contract (consumer-supplied strings)
 
