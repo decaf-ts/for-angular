@@ -89,6 +89,7 @@ const VIEW_TYPES: Record<GanttViewScale, GanttViewType> = {
   month: GanttViewType.month,
   quarter: GanttViewType.quarter,
   year: GanttViewType.year,
+  hour: GanttViewType.hour,
 };
 
 /**

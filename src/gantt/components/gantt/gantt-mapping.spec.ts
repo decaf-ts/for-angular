@@ -61,8 +61,9 @@ describe('gantt-mapping', () => {
       expect(ganttViewType('month')).toBe(GanttViewType.month);
       expect(ganttViewType('quarter')).toBe(GanttViewType.quarter);
       expect(ganttViewType('year')).toBe(GanttViewType.year);
+      expect(ganttViewType('hour')).toBe(GanttViewType.hour);
       expect(ganttViewScale(GanttViewType.month)).toBe('month');
-      expect(ganttViewScale(GanttViewType.hour)).toBeNull();
+      expect(ganttViewScale(GanttViewType.hour)).toBe('hour');
     });
   });
 });

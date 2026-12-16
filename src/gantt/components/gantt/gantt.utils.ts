@@ -11,6 +11,7 @@ import type {
   GanttModelIssue,
   GanttModelIssueCode,
   GanttTaskDateRange,
+  GanttViewScale,
 } from './theme';
 import { GANTT_DEPENDENCY_TYPES } from './theme';
 
@@ -229,9 +230,14 @@ export interface GanttDurationParts {
  */
 export function ganttDurationParts(
   start: Date | null,
-  end: Date | null
+  end: Date | null,
+  scale: GanttViewScale
 ): GanttDurationParts | null {
   if (!start || !end || end.getTime() < start.getTime()) return null;
+  if (scale === 'hour') {
+    const totalMinutes = Math.max(1, Math.round((end.getTime() - start.getTime()) / 60_000));
+    return { unit: 'hours', hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 };
+  }
   const startDay = startOfGanttDay(start).getTime();
   const endDay = startOfGanttDay(end).getTime();
   // the local calendar subtraction absorbs DST shifts; the inclusive count keeps a one-day task at 1
@@ -260,6 +266,7 @@ export interface GanttBarTagLabels {
  *
  * @param start - Normalized start instant, or `null`.
  * @param end - Normalized end instant, or `null`.
+ * @param scale - Timeline scale; `hour` uses the minute precision, every other scale uses days.
  * @param progressPercent - Progress percentage (0-100), or `null` when the task tracks none.
  * @param labels - Localized fragments (see {@link GanttBarTagLabels}).
  * @returns The tag text, or `null` when there is no duration to show.
@@ -269,10 +276,11 @@ export interface GanttBarTagLabels {
 export function ganttBarTag(
   start: Date | null,
   end: Date | null,
+  scale: GanttViewScale,
   progressPercent: number | null,
   labels: GanttBarTagLabels
 ): string | null {
-  const parts = ganttDurationParts(start, end);
+  const parts = ganttDurationParts(start, end, scale);
   if (!parts) return null;
   const duration =
     parts.unit === 'hours'

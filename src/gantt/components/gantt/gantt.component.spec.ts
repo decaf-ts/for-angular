@@ -399,6 +399,23 @@ describe('DcfGanttComponent', () => {
     expect(stylesheet).toContain('--gantt-bar-height: 22px');
   });
 
+  it('exposes the hour scale as the sixth control and marks the root view class', () => {
+    const fixture = render();
+    expect(
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-gantt-view]')
+      ).map((button) => button.getAttribute('data-gantt-view'))
+    ).toEqual(['day', 'week', 'month', 'quarter', 'year', 'hour']);
+    const root = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(root.classList.contains('dcf-gantt-view-hour')).toBe(false);
+    fixture.componentInstance.viewType.set('hour');
+    fixture.detectChanges();
+    expect(root.classList.contains('dcf-gantt-view-hour')).toBe(true);
+    expect(
+      fixture.nativeElement.querySelector('[data-gantt-view="hour"] button').getAttribute('aria-pressed')
+    ).toBe('true');
+  });
+
   it('binds readOnly through the readonly template alias and viewType two-way', () => {
     const fixture = render();
     fixture.componentRef.setInput('readonly', true);
@@ -412,9 +429,9 @@ describe('DcfGanttComponent', () => {
   });
 
   describe('states', () => {
-    it('shows the toolbar with five scale buttons and hides it when showToolbar is false, loading or error', () => {
+    it('shows the toolbar with six scale buttons and hides it when showToolbar is false, loading or error', () => {
       const fixture = render();
-      expect(fixture.nativeElement.querySelectorAll('[data-gantt-view]')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('[data-gantt-view]')).toHaveLength(6);
       fixture.componentRef.setInput('showToolbar', false);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[role="toolbar"]')).toBeNull();
@@ -1057,7 +1074,7 @@ describe('DcfGanttComponent', () => {
   describe('lib components', () => {
     it('renders ngx-decaf-button for scales, retry and close, ngx-decaf-spinner for loading and ngx-decaf-empty-state for the empty state', () => {
       const fixture = render();
-      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view]')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view]')).toHaveLength(6);
       fixture.componentRef.setInput('loading', true);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('ngx-decaf-spinner [role="status"]')).not.toBeNull();
@@ -1076,7 +1093,7 @@ describe('DcfGanttComponent', () => {
       expect(
         fixture.nativeElement.querySelector('ngx-decaf-button[data-gantt-view] button')?.getAttribute('aria-pressed')
       ).toBe('false');
-      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view] button')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view] button')).toHaveLength(6);
     });
   });
 

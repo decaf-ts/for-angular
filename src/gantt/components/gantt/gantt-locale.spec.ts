@@ -26,5 +26,6 @@ describe('gantt-locale', () => {
     expect(GANTT_PT_LOCALE.id).toBe('pt');
     expect(Object.keys(GANTT_PT_LOCALE.views).sort()).toEqual(Object.keys(enUsLocale.views).sort());
     expect(GANTT_PT_LOCALE.views[GanttViewType.day].label).toBe('Diário');
+    expect(GANTT_PT_LOCALE.views[GanttViewType.hour].tickFormats.unit).toBe('HH:mm');
   });
 });

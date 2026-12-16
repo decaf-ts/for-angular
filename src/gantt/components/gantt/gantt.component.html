@@ -4,6 +4,7 @@
   [class.dcf-gantt-disabled]="disabled()"
   [class.dcf-gantt-busy]="loading() || refreshing()"
   [class.dcf-gantt-today-marker-off]="!showTodayMarker()"
+  [class.dcf-gantt-view-hour]="viewType() === 'hour'"
   role="region"
   tabindex="-1"
   [attr.aria-label]="labelText(label(), 'label')"

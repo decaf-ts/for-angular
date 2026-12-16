@@ -11,14 +11,21 @@ export type GanttDateInput = Date | string | number;
  *
  * @category Gantt
  */
-export type GanttViewScale = 'day' | 'week' | 'month' | 'quarter' | 'year';
+export type GanttViewScale = 'day' | 'week' | 'month' | 'quarter' | 'year' | 'hour';
 
 /**
  * All {@link GanttViewScale} values in rendering order, used by the toolbar scale picker.
  *
  * @category Gantt
  */
-export const GANTT_VIEW_SCALES: readonly GanttViewScale[] = ['day', 'week', 'month', 'quarter', 'year'];
+export const GANTT_VIEW_SCALES: readonly GanttViewScale[] = [
+  'day',
+  'week',
+  'month',
+  'quarter',
+  'year',
+  'hour',
+];
 
 /**
  * Finish/start dependency semantics between two tasks: `fs` (finish-to-start),

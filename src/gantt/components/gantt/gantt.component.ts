@@ -863,11 +863,17 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected barTag(context: GanttBarTemplateContext<T>): string | null {
     if (context.milestone) return null;
     const progress = this.mapping().byId.get(context.taskId)?.progress ?? null;
-    return ganttBarTag(context.start, context.end, progress === null ? null : Math.round(progress * 100), {
-      days: (value) => this.text('duration_days', { value }),
-      hours: (hours, minutes) => this.text('duration_hours', { hours, minutes }),
-      percent: (value) => this.text('progress_value', { value }),
-    });
+    return ganttBarTag(
+      context.start,
+      context.end,
+      this.viewType(),
+      progress === null ? null : Math.round(progress * 100),
+      {
+        days: (value) => this.text('duration_days', { value }),
+        hours: (hours, minutes) => this.text('duration_hours', { hours, minutes }),
+        percent: (value) => this.text('progress_value', { value }),
+      }
+    );
   }
 
   /** Side of the bar the duration tag renders on, from the vendor bar geometry. */

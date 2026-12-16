@@ -120,11 +120,18 @@ describe('gantt.utils', () => {
     it('renders the duration and progress, the duration alone, and the hour precision', () => {
       const start = new Date(2024, 2, 1);
       const twoDays = new Date(2024, 2, 2);
-      expect(ganttBarTag(start, twoDays, 55, labels)).toBe('2 d · 55%');
-      expect(ganttBarTag(start, twoDays, null, labels)).toBe('2 d');
-      expect(ganttDurationParts(start, twoDays)).toEqual({ unit: 'days', days: 2 });
-      expect(ganttBarTag(start, twoDays, 10, labels)).toBe('2 d · 10%');
-      expect(ganttBarTag(start, null, 10, labels)).toBeNull();
+      expect(ganttBarTag(start, twoDays, 'day', 55, labels)).toBe('2 d · 55%');
+      expect(ganttBarTag(start, twoDays, 'day', null, labels)).toBe('2 d');
+      expect(ganttDurationParts(start, twoDays, 'week')).toEqual({ unit: 'days', days: 2 });
+      expect(ganttBarTag(start, twoDays, 'month', 10, labels)).toBe('2 d · 10%');
+      expect(ganttBarTag(start, null, 'day', 10, labels)).toBeNull();
+      expect(ganttBarTag(start, new Date(2024, 2, 1, 1, 30), 'hour', 30, labels)).toBe('1h 30m · 30%');
+      expect(ganttBarTag(start, new Date(2024, 2, 1, 2, 0), 'hour', null, labels)).toBe('2h 0m');
+      expect(ganttDurationParts(start, new Date(2024, 2, 1, 2, 0), 'hour')).toEqual({
+        unit: 'hours',
+        hours: 2,
+        minutes: 0,
+      });
     });
 
     it('flips the tag side when the bar ends in the right third of the track', () => {

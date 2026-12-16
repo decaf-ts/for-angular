@@ -82,7 +82,7 @@ const GANTT_CONFIG: GanttConfig<GanttTask> = {
   tooltip: (task) => `${task.title} (${task.progress * 100}%)`,
 };
 
-const VIEW_SCALES: GanttViewScale[] = ['day', 'week', 'month', 'quarter', 'year'];
+const VIEW_SCALES: GanttViewScale[] = ['day', 'week', 'month', 'quarter', 'year', 'hour'];
 
 /** Gantt demo page. */
 @Component({
