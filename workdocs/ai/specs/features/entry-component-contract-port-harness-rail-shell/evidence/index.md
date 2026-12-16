@@ -94,16 +94,18 @@ green, so no detached worktree baseline was needed.
 
 ## Implementation gate block (filled by the implementer at the reviewed HEAD)
 
-Run 2026-12-16 on branch `newForAngularMigrations`; three slices, one commit each
-(`6c6ae49` rail, `0c53564` shell, S3 evidence).
+Run 2026-12-16 on branch `newForAngularMigrations`; three slices. Commits `6c6ae49` (S1 rail) and
+`0c53564` (S2 shell); the S3 content (this evidence block, REPORT, entry README, roadmap/inventory
+assignment, gate corrections and the grid-placement fix) landed at `954e255b` because a concurrent
+session's commit swept the shared index and my own S3 `git commit` lost the HEAD ref race.
 
-- unit-lib: `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` — 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); `Duration 3.97s`; exit 0.
+- unit-lib: `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` — 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); re-run green at HEAD; exit 0.
 - lint: `rtk proxy npm run lint` — `All files pass linting.`; exit 0.
 - spec-types: `npx tsc -p tsconfig.spec.json --noEmit` — `TypeScript: No errors found`; exit 0.
-- lib-types: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` — exit 0 after slice 2 (green on the committed tree). At the final working tree it reports 3 `TS2307` errors confined to the in-flight sibling move of `src/gen-ui/components/renderers/genui-schedule.component.ts` -> `src/gen-ui/components/genui-schedule/` (staged renames under `src/gen-ui`, importer `genui-node.component.ts:18` not yet re-pointed; no file of this spec involved). Re-run at the reviewed HEAD once the sibling commits its move.
+- lib-types: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` — `TypeScript: No errors found`; exit 0 at HEAD (the 3 transient `TS2307` errors seen mid-run were the in-flight sibling moves under `src/gen-ui`, no file of this spec involved, and cleared when those commits landed).
 - contract (default): `node workdocs/ai/specs/features/entry-component-contract-port-harness-rail-shell/check-harness-rail-shell-contract.mjs` — `check-harness-rail-shell-contract: rows 91-92 assigned to this spec`; exit 0.
 - contract (`--contract`): same command `--contract` — `check-harness-rail-shell-contract: rows 91-92 assigned to this spec, contract green`; exit 0.
-- roadmap: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` — `check-roadmap: 173 rows, 48 ported, 46 pending, 3 done, 39 in spec, 37 excluded`; exit 0 (the counts moved with the sibling rows 83-90 deliveries; the gate compares roadmap and inventory).
+- roadmap: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` — `check-roadmap: 173 rows, 48 ported, 64 pending, 3 done, 21 in spec, 37 excluded`; exit 0 (the counts move with the concurrent sessions' rows; the gate compares roadmap and inventory).
 
 ### Gate corrections applied during implementation
 

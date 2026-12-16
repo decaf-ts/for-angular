@@ -162,11 +162,14 @@ one play are re-pointed. No stored data, no new dependency, no behavior change.
 
 ## Implementation (2026-12-16, three slices)
 
-Three commits on `newForAngularMigrations`: `6c6ae49` (S1, rail), `0c53564` (S2, shell) and the
-S3 commit carrying this report, the evidence gate block, the entry README sentence and two gate
-corrections. Every commit was made with the repository pre-commit hook active (lefthook:
-clean-temp, graphify update, codegraph sync); the hook's regenerated `graphify-out/` pair lands in
-each commit by hook design.
+Commits on `newForAngularMigrations`: `6c6ae49` (S1, rail), `0c53564` (S2, shell) and the S3
+content (this report, the evidence gate block, the entry README sentence, the two gate corrections,
+the roadmap/inventory assignment and the grid-placement correction) at `954e255b`. The S3 content
+had no commit of its own: a concurrent session committed from the same shared index while my own
+`git commit` was running and won the HEAD ref race (`cannot lock ref 'HEAD'`), so its
+`refactor(genui-gantt)` commit carries the S3 files. Every commit was made with the repository
+pre-commit hook active (lefthook: clean-temp, graphify update, codegraph sync); the hook's
+regenerated `graphify-out/` pair lands in each commit by hook design.
 
 - **S1 — `HarnessRailComponent`.** Moved from the flat `shell/` into `shell/harness-rail/`:
   `harness-rail.component.{ts,html,scss,spec.ts}`, `theme.ts` (7 scalar slots `root`, `list`,
@@ -301,26 +304,50 @@ Every line is a file opened in this run.
 - Deterministic surface: the scoped lib run renders both components for real (projection into the
   six regions, drawer open/close/backdrop, visibility combinations, active rail item, badge,
   disabled guard), and the contract gate passes in both modes.
-- Visual check: **not visually verified** — the shared Storybook dev server on port 6006 (started
-  by another session, reused, never restarted) fails to load any story while the in-flight
-  `src/gen-ui` schedule move leaves
-  `src/gen-ui/components/renderers/genui-schedule.component.ts` as a 404 in its module graph
-  (`Failed to fetch dynamically imported module: .../harness-shell.stories.ts`); both the shell
-  and the rail story iframes were reloaded and failed the same way with the story never mounting.
-  Nothing about either component is implicated in that error; re-run the visual walk after the
-  sibling's gen-ui move lands.
+- Visual check, rail: **verified** in the shared Storybook dev server on port 6006 (started by
+  another session, reused, never restarted). `Components/Harness/Rail` at 1280px renders the four
+  buttons with icon glyphs and the letter fallback, the badge `3` on the badged item, the active
+  item in the brand pair (background `bg-primary-50`, text `rgb(91,46,204)`) and the last item
+  disabled; at 390px the rail turns `flex-direction: row` with `space-around`, no right border and
+  8px horizontal padding. Both readings come from the live computed styles (`getComputedStyle`) of
+  the rendered story, not from source.
+- Visual check, shell: **partially verified / not re-verified after the correction**. The shell
+  story rendered live with the six regions, the four root state attributes
+  (`data-sidebar`/`data-inspector`/`data-dock` = `open`, `data-drawer` = `closed`) and the toggle
+  hidden at desktop; the same live check exposed the dropped `grid-template-areas` declaration
+  (every region at the same rect), which the grid-placement correction fixes. The corrected layout
+  could not be re-read live: the shared Storybook browser is being driven by the concurrent
+  gen-ui session (its tab navigation replaces mine) and HMR was churning through that session's
+  moves. **To check after the sibling settles:** shell `Default` at 1280px showing the four
+  columns (rail 64 / sidebar 264 / main flexible / inspector 336, topbar and dock spanning), the
+  inspector fixed overlay at 1280px and below, `Sidebar hidden` / `Inspector hidden` /
+  `Dock hidden` collapsing their track, `Mobile drawer` opening from the toggle and closing from
+  the close button and the backdrop at 390px, and both `Dark mode` stories rendering dark. The
+  placement utilities and their breakpoint variants compile (the rules are present in the served
+  stylesheet) but jsdom and the specs cannot prove geometry; only the browser can.
 
 ## Gates at the implementation HEAD
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Scoped lib unit | `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` | 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); 3.97 s |
+| Scoped lib unit | `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` | 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); 3.97 s first run, re-run green at HEAD |
 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, exit 0 |
-| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | exit 0 after slice 2; 3 `TS2307` errors at the final shared tree, all inside the sibling's in-flight `src/gen-ui` schedule move (no spec file involved) — re-run at the reviewed HEAD |
+| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, exit 0 at HEAD (the earlier `TS2307` errors were the sibling's in-flight `src/gen-ui` moves and cleared when those commits landed) |
 | Contract gate (default) | `node .../check-harness-rail-shell-contract.mjs` | `rows 91-92 assigned to this spec`, exit 0 |
 | Contract gate (`--contract`) | same, `--contract` | `rows 91-92 assigned to this spec, contract green`, exit 0 |
-| Parent roadmap | `node .../check-roadmap.mjs` | `173 rows, 48 ported, 46 pending, 3 done, 39 in spec, 37 excluded`, exit 0 |
+| Parent roadmap | `node .../check-roadmap.mjs` | `173 rows, 48 ported, 64 pending, 3 done, 21 in spec, 37 excluded`, exit 0 (counts move with the concurrent sessions' rows; the gate compares roadmap and inventory) |
+
+## Concurrency notes (shared checkout)
+
+- A concurrent session reverted the planner's rows 91/92 assignment and this spec's entry-README
+  sentence from the working tree mid-run. Both were restored to the planner's exact values and are
+  committed at HEAD; nothing else in the shared files was reworded or reordered.
+- The shared Storybook browser and dev server on port 6006 are used by the concurrent gen-ui
+  session; the browser tab navigation is shared, which is why the shell's post-fix visual check is
+  reported as pending above.
+- The S3 commit lost the HEAD ref race against a concurrent session's commit (see the commit note);
+  the content is at HEAD under `954e255b`.
 
 ## Changed files
 
