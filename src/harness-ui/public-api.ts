@@ -227,7 +227,7 @@ export type {
   SessionAutoResumeStatus,
   SessionAutoResumeView,
 } from './recovery/harness-recovery.types';
-export { HarnessRecoveryCardComponent } from './recovery/harness-recovery-card.component';
+export { HarnessRecoveryCardComponent } from './recovery/harness-recovery-card/harness-recovery-card.component';
 export { HarnessRecoverableGroupComponent } from './recovery/harness-recoverable-group/harness-recoverable-group.component';
 export type {
   EvalCaseResultView,

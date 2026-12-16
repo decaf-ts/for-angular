@@ -8,7 +8,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { HarnessRecoveryCardComponent } from '../../../../harness-ui/recovery/harness-recovery-card.component';
+import { HarnessRecoveryCardComponent } from '../../../../harness-ui/recovery/harness-recovery-card/harness-recovery-card.component';
 import type {
   SessionAutoResumeItem,
   SessionAutoResumeView,

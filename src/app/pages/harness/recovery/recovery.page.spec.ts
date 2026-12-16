@@ -11,7 +11,7 @@ import { TranslateLoader, TranslateModule, TranslateParser, TranslateService } f
 import type { TranslationObject } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
-import { HarnessRecoveryCardComponent } from '../../../../harness-ui/recovery/harness-recovery-card.component';
+import { HarnessRecoveryCardComponent } from '../../../../harness-ui/recovery/harness-recovery-card/harness-recovery-card.component';
 import { I18nParser } from '../../../../lib/i18n/Loader';
 import { RecoveryPage } from './recovery.page';
 
