@@ -185,6 +185,10 @@ template })` — the template is the story, no class.
 - Format follows `references/template.md`: `@module` JSDoc header, `Meta<Component>` built through
   `getStoryMeta` (see the Meta pattern above), `type Story = StoryObj<...>`, `name: 'Human name'`
   for multi-word stories, `argTypes` only for what Controls cannot infer.
+- Class maps a story relies on are OOCSS utility-first, same vocabulary as the component's `theme.ts`
+  (`decaf-angular-component`): every entry is a Tailwind utility (or a stable `dcf-*` hook of an
+  already-shipped component), never a new semantic/BEM class acting as a styling hook. Story-only
+  wrapper classes are Tailwind utilities too.
 - Imports use relative paths to `../lib/...` for the primary library; a secondary entry component is imported
   from its entry (`import { DcfCameraComponent } from '@decaf-ts/for-angular/camera'`, resolved by the tsconfig
   alias). Story-local children go in the helper's `imports`.
