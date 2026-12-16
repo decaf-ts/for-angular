@@ -13,8 +13,9 @@ The three newest screens follow the repository component contract like `src/lib`
 `HarnessSessionActivitiesComponent` (`chat/session-activities/`) carry `theme.ts` Tailwind
 slots, external template/styles, `IDecafComponent` + `@Dynamic()` and a component README.
 `HarnessProviderManagerComponent` (`providers/harness-provider-manager/`) follows the same
-contract. `HarnessMemorySkillsComponent` (`memory/harness-memory-skills/`) and
-`HarnessRecoverableGroupComponent` (`recovery/harness-recoverable-group/`) follow it too.
+contract. `HarnessMemorySkillsComponent` (`memory/harness-memory-skills/`),
+`HarnessRecoverableGroupComponent` (`recovery/harness-recoverable-group/`) and
+`HarnessRecoveryCardComponent` (`recovery/harness-recovery-card/`) follow it too.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.
