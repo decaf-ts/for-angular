@@ -36,7 +36,7 @@ const diagram: GenuiNode = {
     { from: 'engine', to: 'mail', label: 'notifies', kind: 'dashed' },
     { from: 'gateway', to: 'auth', label: 'tokens' },
   ],
-  zones: [{ label: 'Cluster', x: 120, y: 20, w: 380, h: 240 }],
+  zones: [{ label: 'Cluster', x: 4, y: 62, w: 306, h: 148 }],
 } as GenuiNode;
 
 const meta: Meta<GenuiDiagramComponent> = {
