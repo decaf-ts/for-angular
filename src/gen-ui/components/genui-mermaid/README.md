@@ -81,8 +81,10 @@ function query them verbatim. `theme.ts` holds class names only — never colour
 The stylesheet owns the presentation inside the component's own view (Angular's view
 encapsulation, so the hosting `GenuiNodeComponent` stylesheet cannot reach it): the host is
 `display: block`, the figure drops its default margin, the rendered SVG is a block box with
-`max-width: 100%` and `height: auto`, and `genui-empty` is a muted 0.8rem status line on
-`--decaf-surface-alt` at `--dcf-radius-sm`.
+`max-width: 100%` and `height: auto`, and `genui-empty` is a muted 0.8rem status line at
+`--dcf-radius-sm`. The muted step and the status surface fall back to the palette tokens
+`--dcf-color-gray-6` and `--dcf-color-gray-1` in light, where `--decaf-muted-color` /
+`--decaf-surface-alt` are not defined.
 
 ## Gotchas
 

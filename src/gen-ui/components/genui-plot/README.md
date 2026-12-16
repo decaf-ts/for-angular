@@ -84,9 +84,11 @@ function query them verbatim. `theme.ts` holds class names only — never colour
 The stylesheet owns the presentation inside the component's own view (Angular's view
 encapsulation, so the hosting `GenuiNodeComponent` stylesheet cannot reach it): the figure drops
 its default margin, the `figcaption` is the 0.85rem/600 title step in `--decaf-text-color`, the
-legend is a wrapping `inline-flex` row at 0.75rem in `--decaf-muted-color` with a 0.6rem rounded
-swatch, and `genui-empty` is a muted 0.8rem status line on `--decaf-surface-alt` at
-`--dcf-radius-sm`.
+legend is a wrapping flex row of `inline-flex` items at 0.75rem in the muted step with a 0.6rem
+rounded swatch, and `genui-empty` is a muted 0.8rem status line at `--dcf-radius-sm`. The muted
+step and the status surface fall back to the palette tokens `--dcf-color-gray-6` and
+`--dcf-color-gray-1` in light, where `--decaf-muted-color` / `--decaf-surface-alt` are not
+defined.
 
 ## Gotchas
 
