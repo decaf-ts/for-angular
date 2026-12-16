@@ -117,7 +117,7 @@ export { HarnessRunnersPage } from './runners/harness-runners.page';
 export { HarnessUsagePage } from './usage/harness-usage.page';
 export { HarnessCostAttributionPage } from './usage/harness-cost-attribution.page';
 export type { HarnessProviderLimit, HarnessBudgetGuardrails } from './usage/harness-cost-attribution.page';
-export { HarnessDecisionsComponent, type HarnessDecision } from './chat/harness-decisions.component';
+export { HarnessDecisionsComponent, type HarnessDecision } from './chat/harness-decisions/harness-decisions.component';
 export {
   HarnessProviderManagerComponent,
   HarnessProviderManager,
