@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { expect, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import {
   GenuiBlockState,
   GenuiNodeComponent,
@@ -15,10 +15,12 @@ import { getStoryMeta } from '../utils/story-meta';
  * @module stories/gen-ui/genui-node
  * @description Storybook stories for `GenuiNodeComponent` (`ngx-decaf-genui-node`).
  * @summary Covers the renderer switch on a text node, a `card` container recursing into its child
- * nodes, an unmet `enableWhen` rendering the localized gate line with `aria-disabled`, an unknown
- * type rendering the localized fallback with the type in the message, and the closing `Dark mode`
- * story — it enters in dark and carries the in-canvas theme toggle. Every story shares a fresh
- * `GenuiBlockState`, so no interaction state leaks between canvases.
+ * nodes, the library primitives (every callout tone through `ngx-decaf-alert`, every badge tone
+ * through `ngx-decaf-badge`, and a `tabs` node through `ngx-decaf-tab`), an unmet `enableWhen`
+ * rendering the localized gate line with `aria-disabled`, an unknown type rendering the localized
+ * fallback with the type in the message, and the closing `Dark mode` story — it enters in dark and
+ * carries the in-canvas theme toggle. Every story shares a fresh `GenuiBlockState`, so no
+ * interaction state leaks between canvases.
  */
 const TEXT_NODE: GenuiNode = { type: 'text', content: 'GenUI renders this text node.' } as GenuiNode;
 
@@ -36,6 +38,33 @@ const GATED_NODE: GenuiNode = {
   type: 'text',
   content: 'This content unlocks when the plan answer is Pro.',
   enableWhen: { field: 'plan', op: 'eq', value: 'pro' },
+} as GenuiNode;
+
+const PRIMITIVES_NODE: GenuiNode = {
+  type: 'col',
+  gap: 12,
+  items: [
+    { type: 'callout', tone: 'info', title: 'Info', content: 'Library alert, info tone.' },
+    { type: 'callout', tone: 'success', content: 'Library alert, success tone.' },
+    { type: 'callout', tone: 'warning', title: 'Warning', content: 'Library alert, warning tone.' },
+    { type: 'callout', tone: 'error', content: 'Library alert, error tone.' },
+    {
+      type: 'row',
+      items: [
+        { type: 'badge', label: 'Accent' },
+        { type: 'badge', label: 'Success', tone: 'success' },
+        { type: 'badge', label: 'Warn', tone: 'warn' },
+        { type: 'badge', label: 'Danger', tone: 'danger' },
+      ],
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        { label: 'Summary', items: [{ type: 'text', content: 'Summary tab node.' }] },
+        { label: 'Checks', items: [{ type: 'callout', tone: 'success', content: 'All checks are green.' }] },
+      ],
+    },
+  ],
 } as GenuiNode;
 
 const UNKNOWN_NODE = { type: 'unknown-widget' } as unknown as GenuiNode;
@@ -72,6 +101,34 @@ export const Container: Story = {
   name: 'Container',
   args: {
     node: CONTAINER_NODE,
+  },
+};
+
+export const Primitives: Story = {
+  name: 'Library primitives',
+  args: {
+    node: PRIMITIVES_NODE,
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('ngx-decaf-alert')).toHaveLength(5));
+    expect(
+      Array.from(canvasElement.querySelectorAll('ngx-decaf-alert'))
+        .slice(0, 4)
+        .map((alert) => alert.getAttribute('data-tone'))
+    ).toEqual(['info', 'success', 'warning', 'error']);
+    expect(canvasElement.querySelectorAll('ngx-decaf-badge')).toHaveLength(4);
+
+    const tabs = canvasElement.querySelectorAll('[role="tablist"] [role="tab"]');
+    expect(tabs).toHaveLength(2);
+    expect(canvasElement.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain(
+      'Summary tab node.'
+    );
+    await userEvent.click(tabs[1] as HTMLButtonElement);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain(
+        'All checks are green.'
+      )
+    );
   },
 };
 
