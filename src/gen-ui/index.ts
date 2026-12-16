@@ -45,7 +45,7 @@ export * from './components/engines/genui-echart.component';
 export * from './components/engines/genui-plot.component';
 export * from './components/engines/genui-scene3d.component';
 export * from './components/engines/genui-map.component';
-export * from './components/engines/genui-diagram.component';
+export * from './components/genui-diagram/genui-diagram.component';
 export * from './schedule-data';
 export * from './social-text';
 export * from './components/genui-schedule/genui-schedule.component';

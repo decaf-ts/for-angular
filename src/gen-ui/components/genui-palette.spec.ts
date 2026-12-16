@@ -9,6 +9,7 @@ import { GenuiFenceComponent } from './genui-fence/genui-fence.component';
 import { GenuiNodeComponent } from './genui-node/genui-node.component';
 import { GenuiPanelDockComponent } from './genui-panel-dock/genui-panel-dock.component';
 import { GenuiVisualComponent } from './genui-visual/genui-visual.component';
+import { GenuiDiagramComponent } from './genui-diagram/genui-diagram.component';
 import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from './genui-social-post/genui-social-post.component';
@@ -41,6 +42,7 @@ const COMPONENTS: Array<[string, Type<unknown>]> = [
   ['GenuiPanelDockComponent', GenuiPanelDockComponent],
   ['GenuiVisualComponent', GenuiVisualComponent],
   ['GenuiGanttComponent', GenuiGanttComponent],
+  ['GenuiDiagramComponent', GenuiDiagramComponent],
   ['GenuiScheduleComponent', GenuiScheduleComponent],
   ['GenuiSocialPostComponent', GenuiSocialPostComponent],
 ];

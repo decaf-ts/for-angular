@@ -47,6 +47,7 @@ describe('genui-diagram.stories — Storybook contract', () => {
       'security',
     ]);
     expect(argsOf(LongLabels).node.title).toBe('Long labels and bilingual text');
+    expect(typeof (Default as any).play).toBe('function');
     expect(typeof (Variants as any).render).toBe('function');
     expect(typeof (DarkMode as any).render).toBe('function');
   });

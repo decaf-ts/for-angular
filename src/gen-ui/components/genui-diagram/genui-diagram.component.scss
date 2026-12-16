@@ -1,0 +1,74 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+/* Diagram canvas. Surfaces, borders, text and connector accents resolve through
+   the entry token chain (`--dsl-g-*` / `--dsw-alias-*` / `--decaf-*`) and end in
+   a `--dcf-color-*` palette token, so no literal colour is carried here. */
+.genui-diagram {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.genui-diagram__title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, var(--decaf-text-color, var(--dcf-color-gray-9)));
+}
+
+.genui-empty {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
+}
+
+.genui-diagram svg {
+  width: 100%;
+  height: auto;
+  background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, var(--dcf-color-gray-0)));
+  border-radius: 8px;
+}
+.genui-diagram__zone rect {
+  fill: none;
+  stroke: var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
+  stroke-dasharray: 4 3;
+}
+.genui-diagram__zone text {
+  font-size: 9px;
+  fill: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.genui-diagram__edge {
+  stroke: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
+  stroke-width: 1.2;
+}
+.genui-diagram__edge[data-kind='dashed'] {
+  stroke-dasharray: 4 3;
+}
+.genui-diagram__edge[data-kind='accent'] {
+  stroke: var(--dsw-alias-state-warn-primary, var(--dcf-color-warning-shade));
+}
+.genui-diagram__edge[data-kind='link'] {
+  stroke: var(--dcf-color-tertiary-shade);
+}
+.genui-diagram__edge-label {
+  font-size: 8px;
+  fill: var(--dcf-color-gray-6);
+  text-anchor: middle;
+}
+.genui-diagram__label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--dsw-alias-label-primary, var(--decaf-text-color, var(--dcf-color-gray-9)));
+}
+.genui-diagram__sub {
+  font-size: 8px;
+  fill: var(--dcf-color-gray-6);
+}
+.genui-diagram__tag {
+  font-size: 7px;
+  fill: var(--dcf-color-gray-6);
+}
+.genui-diagram__node[data-type='focal'] .genui-diagram__label {
+  fill: var(--dcf-color-contrast-white);
+}
