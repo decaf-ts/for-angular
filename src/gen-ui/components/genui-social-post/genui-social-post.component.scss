@@ -10,10 +10,6 @@
   --social-muted: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
   --social-border: var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
   --social-surface: var(--dsl-g-surface, var(--decaf-surface-color, var(--dcf-color-contrast-white)));
-  /* The warn step darkened against the contrast token keeps the near state above 4.5:1 on the
-     light surface; the ring takes the same ink so it clears the 3:1 non-text floor. */
-  --social-near-ink: color-mix(in srgb, var(--dcf-color-warning-shade) 70%, var(--dcf-color-contrast-black));
-  --social-error-ink: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
   box-sizing: border-box;
   min-width: 0;
   color: var(--social-text);
@@ -23,9 +19,20 @@
   text-align: left;
 }
 
+/* State inks. The over-limit note and the summary live outside the article (the fold bar sits in
+   the wrapper), so the tokens are declared on both scopes and inherit down each subtree. */
+.genui-social,
+.genui-social__li-wrap {
+  /* The warn step darkened against the contrast token keeps the near state above 4.5:1 on the
+     light surface; the ring takes the same ink so it clears the 3:1 non-text floor. */
+  --social-near-ink: color-mix(in srgb, var(--dcf-color-warning-shade) 70%, var(--dcf-color-contrast-black));
+  --social-error-ink: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
+}
+
 /* Dark palette: the light warn step and a lightened danger step keep the near/over inks above
    4.5:1 on the dark surface; the warn step itself (stroke and dot) stays at or above 3:1. */
-:host-context(.dcf-palette-dark) .genui-social {
+:host-context(.dcf-palette-dark) .genui-social,
+:host-context(.dcf-palette-dark) .genui-social__li-wrap {
   --social-near-ink: var(--dcf-color-warning);
   --social-error-ink: color-mix(in srgb, var(--dcf-color-danger) 60%, var(--dcf-color-contrast-white));
 }

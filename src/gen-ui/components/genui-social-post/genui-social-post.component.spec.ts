@@ -261,6 +261,33 @@ describe('GenuiSocialPostComponent', () => {
       expect(over?.textContent).toContain('3100 / 3000 characters');
     });
 
+    it('declares the state inks on the fold-bar scope so the over-limit note resolves them', () => {
+      const fixture = mount({
+        type: 'linkedin-post',
+        author: { name: 'Sam Sample' },
+        text: 'a'.repeat(3100),
+      });
+      const over = root(fixture).querySelector('.genui-social__fold-note[data-level="over"]');
+      expect(over).not.toBeNull();
+      expect(over?.closest(`.${genuiSocialPostTheme.liWrap}`), 'over-limit note is outside the ink scope').not.toBeNull();
+
+      const declarations = [...stylesheet().matchAll(/([^{}]+)\{([^}]*)\}/g)]
+        .filter((match) => /--social-error-ink\s*:/.test(match[2] ?? ''))
+        .map((match) => (match[1] ?? '').replace(/\s+/g, ' ').trim());
+      const wrapScope = `.${genuiSocialPostTheme.liWrap}`;
+      const darkWrapScope = `:host-context(.dcf-palette-dark) ${wrapScope}`;
+      const parts = (selector: string): string[] => selector.split(',').map((part) => part.trim());
+
+      expect(
+        declarations.some((selector) => parts(selector).includes(wrapScope)),
+        'no base rule declares --social-error-ink on the fold-bar scope'
+      ).toBe(true);
+      expect(
+        declarations.some((selector) => parts(selector).includes(darkWrapScope)),
+        'no dark rule declares --social-error-ink on the fold-bar scope'
+      ).toBe(true);
+    });
+
     it('drops unsafe image and avatar sources', () => {
       const fixture = mount({
         type: 'linkedin-post',
