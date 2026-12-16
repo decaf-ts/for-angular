@@ -137,3 +137,20 @@ specs contribute 43 tests (31 behavior and state tests plus the theme-slot, sour
 
 The visual check is recorded as prose in `REPORT.md` (POLICY 2026-12-16); no screenshot was
 produced, stored or indexed.
+
+## Review round 1 gates
+
+Coordinator review on head `96a264b8` requested two fixes: commit the roadmap/inventory
+assignment (B1) and correct the provider bound in both component READMEs (B2). Both landed
+(`8eed55f`, `5125ab0`); the gates below reran at the committed tree with no pending change under
+this spec's paths.
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| Scoped lib unit | `npm run test:fast -- --include='**/harness-scoped-*.spec.ts' --include='**/harness-project-settings*.spec.ts' --include='**/harness-integrations*.spec.ts' --include='**/harness-workspaces-page*.spec.ts'` | `Test Files 11 passed (11)`, `Tests 124 passed (124)`, exit 0 |
+| Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
+| Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, exit 0 |
+| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, exit 0 |
+| Contract (state) | `node workdocs/ai/specs/features/entry-component-contract-port-scoped-credentials-integrations/check-scoped-credentials-integrations-contract.mjs` | `check-scoped-credentials-integrations-contract: rows 11 and 12 assigned to this spec`, exit 0 |
+| Contract (gate) | `node workdocs/ai/specs/features/entry-component-contract-port-scoped-credentials-integrations/check-scoped-credentials-integrations-contract.mjs --contract` | `check-scoped-credentials-integrations-contract: rows 11 and 12 assigned to this spec, contract green`, exit 0 |
+| Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 70 pending, 3 done, 15 in spec, 37 excluded`, exit 0 |
