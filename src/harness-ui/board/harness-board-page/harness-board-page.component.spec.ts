@@ -1,11 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import type { Mock } from 'vitest';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { HarnessBoardPage } from '@decaf-ts/for-angular/harness-ui';
-import type { TaskView } from '../api/types';
+import type { BoardView, TaskView } from '../../api/types';
+import type { HarnessCostRow } from '../../ai/types';
 import {
   agentProfileView,
   boardColumn,
@@ -20,7 +24,8 @@ import {
   taskRouteView,
   taskView,
   workflowView,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import { harnessBoardPageTheme } from './theme';
 
 function runTask(status: TaskView['status']): TaskView {
   return taskView({ id: 't1', title: 'Ship the board', status });
@@ -30,6 +35,79 @@ function viewFor(task: TaskView) {
   return boardView([boardColumn(task.status, [task.status], [task])]);
 }
 
+function expectSlotRendered(fixture: ComponentFixture<HarnessBoardPage>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+const COST_ROWS: HarnessCostRow[] = [
+  {
+    provider: 'mock',
+    model: 'mock-model',
+    inputTokens: 1200,
+    outputTokens: 300,
+    totalCost: 1.25,
+    currency: 'USD',
+    taskId: 'task-run',
+    createdAt: 1700000000000,
+  },
+];
+
+function richBoardView(): BoardView {
+  const done = taskView({
+    id: 'task-done',
+    title: 'Done task',
+    status: 'done',
+    priority: 'high',
+    source: 'jira',
+    externalId: 'SAA-1',
+  });
+  const run = taskView({
+    id: 'task-run',
+    title: 'Running task',
+    status: 'in_progress',
+    priority: 'critical',
+    source: 'github',
+    parentId: 'task-parent',
+    agentProfileId: 'agent-1',
+    branch: 'feature/board',
+  });
+  const childDone = taskView({ id: 'task-child-done', title: 'Child done', status: 'done', parentId: 'task-run' });
+  const childRun = taskView({
+    id: 'task-child-run',
+    title: 'Child running',
+    status: 'in_progress',
+    parentId: 'task-run',
+  });
+  return boardView(
+    [
+      boardColumn('done', ['done'], [done, childDone]),
+      boardColumn('in_progress', ['in_progress'], [run, childRun]),
+      boardColumn('blocked', ['blocked'], [taskView({ id: 'task-blocked', title: 'Blocked task', status: 'blocked' })]),
+      boardColumn('in_review', ['in_review'], [taskView({ id: 'task-review', title: 'Review task', status: 'in_review' })]),
+      boardColumn('todo', ['todo'], [taskView({ id: 'task-todo', title: 'Todo task', status: 'todo' })]),
+    ],
+    [{ id: 'jira-1', title: 'Jira', provider: 'jira' }]
+  );
+}
+
+let mediaDark: WritableSignal<boolean>;
+
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('HarnessBoardPage', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
@@ -37,7 +115,7 @@ describe('HarnessBoardPage', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessBoardPage],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), mediaProvider()],
     });
   });
 
@@ -53,13 +131,29 @@ describe('HarnessBoardPage', () => {
     return fixture;
   }
 
+  function mountRich(): ComponentFixture<HarnessBoardPage> {
+    api.board.mockReturnValue(of(richBoardView()));
+    api.agents.mockReturnValue(of([agentProfileView({ id: 'agent-1', name: 'Routing Reviewer' })]));
+    api.aiCostRows.mockReturnValue(of(COST_ROWS));
+    const fixture = mount({ projectId: 'project-ops' });
+    fixture.componentInstance.selectedId.set('task-run');
+    fixture.detectChanges();
+    // Written after the selection-sync effect so the drawer feedback survives.
+    fixture.componentInstance.busy.set(true);
+    fixture.componentInstance.actionError.set('Intake failed');
+    fixture.componentInstance.routeStatus.set('Routed to agent');
+    fixture.componentInstance.routeError.set('Agent run failed');
+    fixture.detectChanges();
+    return fixture;
+  }
+
   it('renders the loading state while the board request is in flight', () => {
     const pending = new Subject<never>();
     api.board.mockReturnValue(pending.asObservable());
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const section = root.querySelector('.harness-board') as HTMLElement;
+    const section = root.querySelector('[data-testid="board-page"]') as HTMLElement;
 
     expect(fixture.componentInstance.loading()).toBe(true);
     expect(section.getAttribute('aria-busy')).toBe('true');
@@ -86,7 +180,7 @@ describe('HarnessBoardPage', () => {
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const alert = root.querySelector('.harness-board__state--error') as HTMLElement;
+    const alert = root.querySelector('[data-testid="board-error"]') as HTMLElement;
 
     expect(alert.getAttribute('role')).toBe('alert');
     expect(normalizeText(alert.textContent)).toContain('boom');
@@ -639,5 +733,151 @@ describe('HarnessBoardPage', () => {
     fixture.detectChanges();
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it('renders every scalar theme slot through the rendered DOM', () => {
+    const fixture = mountRich();
+    const theme = harnessBoardPageTheme;
+
+    for (const slot of [
+      theme.root,
+      theme.header,
+      theme.title,
+      theme.toolbar,
+      theme.chip,
+      theme.chipAction,
+      theme.sources,
+      theme.newTask,
+      theme.alert,
+      theme.alertClose,
+      theme.workarea,
+      theme.board,
+      theme.card,
+      theme.cardBusy,
+      theme.cardSelected,
+      theme.cardTop,
+      theme.cardId,
+      theme.priority,
+      theme.spacer,
+      theme.source,
+      theme.cardTitle,
+      theme.cardMeta,
+      theme.subs,
+      theme.bar,
+      theme.barFill,
+      theme.cardFoot,
+      theme.avatarSm,
+      theme.cardAssignee,
+      theme.pill,
+      theme.pillRun,
+      theme.pillCost,
+      theme.drawer,
+      theme.drawerHead,
+      theme.drawerClose,
+      theme.drawerTitle,
+      theme.drawerMeta,
+      theme.dotSep,
+      theme.drawerSection,
+      theme.fieldLabel,
+      theme.assignee,
+      theme.avatar,
+      theme.assigneeName,
+      theme.routeChip,
+      theme.graphNode,
+      theme.graphIcon,
+      theme.graphTitle,
+      theme.timeline,
+      theme.tl,
+      theme.tlTime,
+      theme.cost,
+      theme.costRow,
+      theme.costValue,
+      theme.select,
+      theme.routeActions,
+      theme.routeStatus,
+      theme.routeError,
+      theme.drawerText,
+      theme.budgetRow,
+      theme.mono,
+      theme.drawerActions,
+      theme.action,
+      theme.actionPrimary,
+      theme.actionGhost,
+    ]) {
+      expectSlotRendered(fixture, slot);
+    }
+
+    api.board.mockReturnValue(throwError(() => ({ status: 500, error: 'boom' })));
+    const errorFixture = mount();
+    expectSlotRendered(errorFixture, theme.state);
+    expectSlotRendered(errorFixture, theme.stateError);
+  });
+
+  it('renders every keyed theme record entry through the rendered DOM', () => {
+    const theme = harnessBoardPageTheme;
+
+    const rich = mountRich();
+    expectSlotRendered(rich, theme.priorityTone.high);
+    expectSlotRendered(rich, theme.priorityTone.critical);
+    expectSlotRendered(rich, theme.sourceTone.jira);
+    expectSlotRendered(rich, theme.sourceTone.github);
+    expectSlotRendered(rich, theme.pillTone.success);
+    expectSlotRendered(rich, theme.pillTone.brand);
+    expectSlotRendered(rich, theme.pillTone.danger);
+    expectSlotRendered(rich, theme.pillTone.violet);
+    expectSlotRendered(rich, theme.routeTone.agent);
+    expectSlotRendered(rich, theme.nodeTone.done);
+    expectSlotRendered(rich, theme.nodeTone.in_progress);
+    expectSlotRendered(rich, theme.nodeIcon.done);
+    expectSlotRendered(rich, theme.nodeIcon.in_progress);
+    expectSlotRendered(rich, theme.tlTone.done);
+    expectSlotRendered(rich, theme.tlTone.run);
+
+    const workflowTask = taskView({ id: 'task-wf', title: 'Workflow task', status: 'todo', workflowId: 'wf-1' });
+    api.board.mockReturnValue(of(boardView([boardColumn('todo', ['todo'], [workflowTask])])));
+    api.workflows.mockReturnValue(of([workflowView({ id: 'wf-1', name: 'Routing Notify' })]));
+    const workflowFixture = mount();
+    workflowFixture.componentInstance.selectedId.set('task-wf');
+    workflowFixture.detectChanges();
+    expectSlotRendered(workflowFixture, theme.routeTone.workflow);
+
+    const chatTask = taskView({ id: 'task-chat', title: 'Chat task', status: 'todo', sessionId: 'session-9' });
+    api.board.mockReturnValue(of(boardView([boardColumn('todo', ['todo'], [chatTask])])));
+    const chatFixture = mount();
+    chatFixture.componentInstance.selectedId.set('task-chat');
+    chatFixture.detectChanges();
+    expectSlotRendered(chatFixture, theme.routeTone.chat);
+  });
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    api.board.mockReturnValue(of(boardView([])));
+    const mounted = mount({ className: 'caller-class' });
+    const component = mounted.componentInstance;
+
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-board-page-/);
+
+    const root = harnessRoot(mounted).querySelector('[data-testid="board-page"]') as HTMLElement;
+    expect(root.classList.contains('caller-class')).toBe(true);
+    expect(root.classList.contains('dcf-harness-board-page')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    api.board.mockReturnValue(of(boardView([])));
+    const mounted = mount();
+    const host = harnessRoot(mounted);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    mounted.componentRef.setInput('enableDarkMode', false);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });

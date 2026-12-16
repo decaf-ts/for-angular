@@ -11,7 +11,7 @@ import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-transla
 import type { TranslationObject } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
-import { HarnessBoardPage } from '../../../../harness-ui/board/harness-board-page.component';
+import { HarnessBoardPage } from '../../../../harness-ui/board/harness-board-page/harness-board-page.component';
 import { BoardPage } from './board.page';
 
 /** Loads the English app catalog so page labels assert as the user reads them. */
@@ -107,7 +107,7 @@ describe('BoardPage — Page contract', () => {
     await vi.waitFor(() => {
       detect();
       expect(query('[data-testid="board-card-task-intake-jira"]')).not.toBeNull();
-      expect(query('.harness-board__alert')).toBeNull();
+      expect(query('[data-testid="board-alert"]')).toBeNull();
     });
   });
 });

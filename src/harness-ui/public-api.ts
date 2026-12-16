@@ -251,7 +251,7 @@ export type {
 export * from './ai/types';
 export * from './ai/cost-client';
 
-export { HarnessBoardPage } from './board/harness-board-page.component';
+export { HarnessBoardPage } from './board/harness-board-page/harness-board-page.component';
 export { HarnessProjectsPage } from './projects/harness-projects-page.component';
 export { HarnessProjectSettings } from './projects/harness-project-settings.component';
 export { HarnessWorkspacePickerComponent } from './projects/harness-workspace-picker/harness-workspace-picker.component';
