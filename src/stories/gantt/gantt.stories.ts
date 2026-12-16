@@ -16,6 +16,7 @@ import type {
 } from '@decaf-ts/for-angular/gantt';
 import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
+import { TODAY_ANCHORED_DAY_ARGS } from './gantt-story-range';
 
 /**
  * @module stories/gantt
@@ -246,7 +247,8 @@ export const Dependencies: Story = {
 };
 export const DayScale: Story = {
   name: 'Day scale',
-  args: { viewType: 'day' },
+  // anchored to today so the today marker and its tick render deterministically
+  args: TODAY_ANCHORED_DAY_ARGS,
   render: (args) => controlledRender(args),
 };
 export const HourScale: Story = {

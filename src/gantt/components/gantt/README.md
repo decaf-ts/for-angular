@@ -101,6 +101,8 @@ border, and the progress amount is the solid primary fill (dark palette: 70% pri
 contrast-white). The default bar content renders its title and a duration tag to the right of the
 bar: `<duration> · <progress>%` (for example `2 d · 55%`); a task without progress renders the
 duration alone and a milestone renders a 12 px warning-mix diamond with its date (no duration tag).
+The title sits on a 90 % surface scrim so it clears 4.5:1 over both the light track and the primary
+progress fill (and over the dark 70 % fill), where no single ink clears both.
 On the hour scale the duration reads `1h 30m` and the tag moves to the bar's left when the bar ends
 in the right third of the track. Every token is a palette variable or a `color-mix` over one; the
 five gantt source files carry no literal color (enforced by the contract gate's palette scan).

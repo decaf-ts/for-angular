@@ -225,6 +225,7 @@ export interface GanttDurationParts {
  *
  * @param start - Normalized start instant, or `null`.
  * @param end - Normalized end instant, or `null`.
+ * @param scale - Timeline scale; `hour` uses the minute precision, every other scale uses days.
  * @returns The duration parts, or `null` when the range is unreadable or inverted.
  *
  * @category Gantt

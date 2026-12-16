@@ -229,6 +229,32 @@ Limitation observed at 390 px: the vendor side table keeps its configured 280 px
 title and range truncate inside the 184 px task column; both stay rendered and the page does not
 scroll.
 
+### Fix round 1 (review)
+
+1. **P1 bar title contrast.** Removing the vendor chip left `rgb(16,24,40)` on the primary fill at
+   2.29:1 (light) and white on the dark fill at 3.94:1. No single ink clears 4.5:1 against both the
+   light track and the primary fill (nor against the dark track and the dark 70 % fill), so the
+   title now sits on a 90 % surface scrim (`color-mix(background 90 %, transparent)`, 3 px radius,
+   0.25 rem inline padding) in `gantt-theme.scss`; the scrim composites with whichever fill is under
+   the glyphs. Measured live with the canvas compositor at 1280 px: light title 14.4:1 over the
+   fill / 16.6:1 over the track (a 99 % progress bar included), dark 15.81:1 over the fill /
+   17.7:1 over the track, both palettes above the 4.5:1 text floor.
+2. **P2 deterministic today marker.** The `Day scale` story now spreads `TODAY_ANCHORED_DAY_ARGS`
+   (`ganttTodayRange()`: today − 7 through today + 14 days), so the today marker and its tick render
+   without URL args. `src/stories/gantt/gantt-story-range.spec.ts` asserts the range boundaries and
+   that the story args are a `day` range containing today. Live: marker shown at 3 px, tick `16`,
+   no marker-off class, no overflow at 1280 or 390 px.
+3. **P2 `ganttDurationParts` JSDoc** documents `@param scale`.
+4. **P2 timeline group caret.** `#groupHeader` renders a state-reflecting caret
+   (`data-gantt-group-caret`, `data-expanded`, rotated when expanded, `aria-hidden`) matching the
+   side-table caret; the vendor's side-row toggle stays the only click handler (AC 23), and the
+   component spec asserts the caret flips with that toggle. Live: two timeline carets, `Delivery 4`
+   and `Release 2`.
+
+Gates after the fix round: scoped suite `Test Files 5 passed (5)` / `Tests 90 passed (90)` (the new
+`gantt-story-range.spec.ts` adds 2), `rtk proxy npm run lint` green, both `tsc` exit 0, contract gate
+state and `--contract` green, `npm run storybook:build` and `npm run build:lib` exit 0.
+
 ## Tokens
 
 - planner: not available (this harness exposes no per-run token counters to the planner)

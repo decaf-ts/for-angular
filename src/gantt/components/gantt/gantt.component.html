@@ -246,6 +246,13 @@
           >
             @let header = groupContext(group);
             <span [ngClass]="ganttTheme.groupRow">
+              <span
+                class="block size-0 shrink-0 border-y-[4px] border-l-[5px] border-y-transparent [border-left-color:currentColor]"
+                [class.rotate-90]="header.expanded"
+                data-gantt-group-caret
+                [attr.data-expanded]="header.expanded"
+                aria-hidden="true"
+              ></span>
               <span [ngClass]="ganttTheme.groupTitle">{{ header.title }}</span>
               <span [ngClass]="ganttTheme.groupCount">{{ header.count }}</span>
             </span>

@@ -1199,9 +1199,20 @@ describe('DcfGanttComponent', () => {
         '.gantt-table-group .gantt-table-group-title'
       ) as HTMLElement;
       expect(title.classList.contains('expanded')).toBe(true);
+      const caret = (fixture.nativeElement as HTMLElement).querySelector(
+        '.gantt-group [data-gantt-group-caret]'
+      ) as HTMLElement;
+      expect(caret).not.toBeNull();
+      expect(caret.getAttribute('data-expanded')).toBe('true');
+      expect(caret.classList.contains('rotate-90')).toBe(true);
       title.click();
       fixture.detectChanges();
       expect(title.classList.contains('expanded')).toBe(false);
+      const collapsed = (fixture.nativeElement as HTMLElement).querySelector(
+        '.gantt-group [data-gantt-group-caret]'
+      ) as HTMLElement;
+      expect(collapsed.getAttribute('data-expanded')).toBe('false');
+      expect(collapsed.classList.contains('rotate-90')).toBe(false);
       title.click();
       fixture.detectChanges();
       expect(title.classList.contains('expanded')).toBe(true);
