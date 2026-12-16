@@ -16,7 +16,9 @@
       // same radius as the card (`rounded-lg`); `--dcf-border-radius-sm` is not defined here
       border-radius: var(--radius-lg);
       border: 1px solid var(--dcf-color-gray-2);
-      background: var(--dcf-card-background) !important;
+      // transparent: the frame is the border only; upstream painted `--dcf-card-background`, a token
+      // its library never defined, so the column was transparent there too
+      background: transparent;
     }
   }
 
