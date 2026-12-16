@@ -125,7 +125,7 @@ flowchart LR
 | domain | none - both selectors, the `code`/`node` inputs, every public signal/computed/method, every class hook, every `aria-*` binding and every i18n key keep their names, types and behavior; the plot default series colors become palette token expressions while an explicit `entry.color` still wins |
 | stored data | nothing to migrate - both renderers are presentation-only: the mermaid reads Mermaid source and holds local signals, the plot reads a validated `GenuiPlot` node and renders sampled SVG |
 | readers | `src/gen-ui/index.ts` and `src/gen-ui/components/genui-node/genui-node.component.ts` import the same classes from their folder paths; `genui-palette.spec.ts` imports both and lists them in its component table; the moved/new component specs read their folder paths; both story files and the entry README are updated readers |
-| palette | the mermaid stylesheet compiles `_genui-palette.scss` and introduces no colour literal; `GenuiPlotComponent`'s six default series colors resolve through `--dsl-g-chart-N` → `--dsw-alias-chart-N` → `--dcf-color-*` token expressions with no literal hex |
+| palette | the mermaid stylesheet compiles `_genui-palette.scss` and introduces no colour literal; `GenuiPlotComponent`'s six default series colors resolve through `--dsl-g-chart-N` → `--dsw-alias-chart-N` → `--dcf-color-*` token expressions with no literal hex, every ink clears the WCAG 2.2 1.4.11 3:1 floor on `#fff`, gray-8 and gray-9, and the one ink that cannot pass in dark (primary) has a `:host-context(.dcf-palette-dark)` token override |
 
 Data: none - both components render caller-supplied data and keep local UI state; nothing is
 persisted, fetched or seeded by this slice (the mermaid fetches its engine through the existing
@@ -179,8 +179,9 @@ The in-flight harness-ui rows share no file: they touch `src/harness-ui/**`,
    `genui-plot.component.spec.ts` (empty and invalid-expression fallbacks, figure/title/aria/legend
    rendering, sampling and projection math, line/area/scatter rendering, color override and token
    palette cycle, theme-slot walk, contract surface, renderable registration and dark reaction);
-   convert the six default `PALETTE` hexes to palette token expressions and bind series colors
-   through SVG style bindings; add `@Dynamic()`, the `IDecafComponent` surface and the dark-palette
+   convert the six default `PALETTE` hexes to the palette-compliant token chains of criterion 14,
+   add the `:host-context(.dcf-palette-dark)` `--genui-plot-chart-4` override to the stylesheet, and
+   bind series colors through SVG style bindings; add `@Dynamic()`, the `IDecafComponent` surface and the dark-palette
    effect; update the three wiring files for the plot; add the `Default` play to the existing plot
    story and pin it in its 3-test story spec. Runs after S1. Verification: the scoped lib unit run
    and the contract gate.
@@ -270,8 +271,12 @@ keeps its lazy engine, security boundary and retry behavior unchanged.
    the `Default`, `Loading`, `UnsupportedKind`, `Failure` and closing `Dark mode` exports (the dark
    story entering dark with the in-canvas theme toggle), and the existing loader providers; a
    `Default` play SHALL assert the rendered `figure.genui-mermaid` contains the stub SVG and the
-   text `Storybook Mermaid stub`; and `genui-mermaid.stories.spec.ts` SHALL keep its 3 tests
-   pinning the meta, every export, the wired args/providers and the `Default` play.
+   text `Storybook Mermaid stub`; the `UnsupportedKind` story SHALL keep its pre-existing
+   `unknownKind\n  A --> B` args, whose flowchart edge is inferred into an allowlisted `graph`, so
+   that story renders the stub figure — the pre-existing allowlist behaviour, not a failure; the
+   localized `mermaid.unsupported` branch is proved by the component spec, never by that story; and
+   `genui-mermaid.stories.spec.ts` SHALL keep its 3 tests pinning the meta, every export, the wired
+   args/providers and the `Default` play.
 9. The folder `README.md` SHALL document what it is, the Consumer API (input, public
    signals/computed and contract members), the lazy engine load, the kind detection and allowlist,
    the Sankey label handling, the repair-retry rule, the trusted-SVG root rule and security
@@ -330,17 +335,25 @@ keeping its sampling, projection, series-kind and color-override behavior.
     except `#fff`, `#ffffff`, `#000`, `#000000`; the six `PALETTE` occurrences `#3b5bdb`, `#22a06b`,
     `#e8590c`, `#9c36b5`, `#1f9ed4` and `#c2255c` at current line 22 must be resolved), zero
     `rgb()`/`rgba()`/`hsl()`/`hsla()` literal other than pure black or white alpha, and zero
-    relative `src/lib` imports; the six default series colors SHALL resolve through the entry
-    token chain — index 0 `var(--dsl-g-chart-1, var(--dsw-alias-chart-1, var(--decaf-accent-color, var(--dcf-color-secondary))))`,
-    index 1 `var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success)))`,
-    index 2 `var(--dsl-g-chart-3, var(--dsw-alias-chart-3, var(--dcf-color-warning)))`,
-    index 3 `var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--dcf-color-primary)))`,
+    relative `src/lib` imports; the six default series colors SHALL be exactly these
+    palette-compliant chains — index 0
+    `var(--dsl-g-chart-1, var(--dsw-alias-chart-1, var(--decaf-accent-color, var(--dcf-color-secondary))))`,
+    index 1 `var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success-shade)))`,
+    index 2
+    `var(--dsl-g-chart-3, var(--dsw-alias-chart-3, color-mix(in srgb, var(--dcf-color-warning-shade) 85%, var(--dcf-color-contrast-black))))`,
+    index 3 `var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--genui-plot-chart-4, var(--dcf-color-primary))))`,
     index 4 `var(--dsl-g-chart-5, var(--dsw-alias-chart-5, var(--dcf-color-tertiary)))`,
     index 5 `var(--dsl-g-chart-6, var(--dsw-alias-chart-6, var(--dcf-color-danger)))` — with no
-    literal hex; an explicit `entry.color` SHALL still win unchanged; SVG shapes and legend swatches
-    SHALL paint the series color through style bindings so the token expressions resolve; and the
-    component spec SHALL read the moved stylesheet path proving the palette mixin and the absence of
-    off-palette literals and SHALL assert the six token expressions and the override precedence.
+    literal hex; EVERY default series ink SHALL clear the WCAG 2.2 SC 1.4.11 3:1 non-text floor on
+    the light surface `#fff`, the dark card gray-8 `#1e293b` and the dark page gray-9 `#111827`
+    (measured values and the full probe are in `## Decision`); the `.scss` SHALL add
+    `:host-context(.dcf-palette-dark) { --genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white)); }`
+    after the palette mixin and before the `.genui-plot svg` rule, so the primary ink passes on the
+    dark surfaces; an explicit `entry.color` SHALL still win unchanged; SVG shapes and legend
+    swatches SHALL paint the series color through style bindings so the token expressions resolve;
+    and the component spec SHALL read the moved stylesheet path proving the palette mixin, the
+    absence of off-palette literals, the exact six chains and the dark override, SHALL read each
+    `PALETTE` entry from the component and SHALL assert the override precedence.
 15. The component SHALL implement `IDecafComponent` with a `className` input, a `uid` input
     defaulting to `dcf-genui-plot-<generated value>`, a `locale` model, a `refreshing` model, an
     `enableDarkMode` input defaulting to `true`, and an `elementClass` computed joining the root
@@ -355,7 +368,8 @@ keeping its sampling, projection, series-kind and color-override behavior.
     projection with the default bounds (160 points per series, coordinates within `0..100` and
     `2..58`), custom `xMin`/`xMax`/`yMin`/`yMax` and series `params`; line, area and scatter
     rendering with area remaining an open `fill="none"` path; explicit color precedence and the
-    six-entry token palette cycle (including index 6 wrapping); the Portuguese locale; the theme
+    six-entry token palette cycle (including index 6 wrapping) with the exact criterion-14 chains
+    and the stylesheet's `--genui-plot-chart-4` dark override; the Portuguese locale; the theme
     slots; the contract surface; the renderable registration; and the dark reaction.
 17. The existing `src/stories/gen-ui/genui-plot.stories.ts` SHALL keep meta title
     `Components/Gen UI/Plot`, `component: GenuiPlotComponent`, its module JSDoc `@summary`, the
@@ -368,8 +382,10 @@ keeping its sampling, projection, series-kind and color-override behavior.
 18. The folder `README.md` SHALL document what it is, the Consumer API (input, public
     field/computeds and contract members), the sampling and projection math with its defaults, the
     line/area/scatter rendering (including the current open-path area behavior), the token palette
-    cycle and explicit color precedence, the `plot.failed` i18n key, the theme-slot class contract,
-    the dark mixin, the gotchas and the scoped spec command.
+    cycle with its 3:1 surfaces and explicit color precedence, the `plot.failed` i18n key, the
+    theme-slot class contract, the dark mixin, the gotchas and the scoped spec command; its colour
+    audit wording SHALL be accurate: the contract gate scans the component `.ts`, `.html`, `.scss`
+    and `theme.ts`, while the component spec scans only the stylesheet.
 
 ### S3: entry README, evidence, roadmap and gates (P1)
 
@@ -433,7 +449,7 @@ commands, with the entry README and the series guide kept current.
 | Folder layout | `src/gen-ui/components/genui-mermaid/` and `src/gen-ui/components/genui-plot/` | The roadmap rule moves a flat component into its own `<area>/<name>/` folder so `theme.ts` and the README live with it; `engines/` keeps scene3d and svg after rows 110-114 move | n |
 | Theme shape | Class-name slots (2 mermaid: `root`, `empty`; 4 plot: `root`, `empty`, `legend`, `swatch`) whose values are the current hooks byte for byte; colours stay out of `theme.ts` | Matches the delivered `genui-visual` precedent: gen-ui styling is design-system token SCSS, not Tailwind utilities; the slots are the hooks the specs and consumers already select | n |
 | Mermaid shared empty slot | One `empty` slot (`genui-empty`) binds both the failure and loading paragraphs | Both paragraphs already carry the single `genui-empty` hook; splitting it would invent a loading hook nobody selects | n |
-| Plot palette conversion | The six default series colors become `--dsl-g-chart-N` → `--dsw-alias-chart-N` → `--dcf-color-*` token expressions (secondary, success, warning, primary, tertiary, danger; index 0 also falls through `--decaf-accent-color`), no literal hex | The program's palette-only rule bans the six hex literals; semantic `--dcf-color-*` tokens preserve six distinct series hues and the optional host tokens keep the host override chain; the inventory listed four hexes but all six occur at line 22 | n |
+| Plot palette conversion (revised, review round 2) | The six default series colors become `--dsl-g-chart-N` → `--dsw-alias-chart-N` → token expressions: index 0 secondary (dark `--decaf-accent-color`), index 1 success-shade, index 2 85% warning-shade + contrast-black, index 3 primary with a dark `--genui-plot-chart-4` lift, index 4 tertiary, index 5 danger; no literal hex | The program's palette-only rule bans the six hex literals, and the first conversion failed WCAG 2.2 1.4.11 on the real surfaces (success 2.33 and warning 1.98 on `#fff`; primary 1.89 on gray-8 and 2.30 on gray-9). Shade tokens fix success and a black mix fixes warning on light; only primary needs the dark override because no semantic primary variant clears 3:1 on gray-8. Full numbers and rationale in `## Decision` | n |
 | Plot color binding | Series colors paint through SVG style bindings (`[style.fill]`/`[style.stroke]`) and the existing `[style.background]` swatch | CSS `var()` token expressions resolve reliably as inline style values; attribute fill/stroke bindings are less predictable with custom properties; explicit `entry.color` keeps winning | n |
 | Plot area rendering | Keep line and area as open `fill="none"` paths and scatter as circles | Preserves the current template behavior exactly; adding an area fill is an unrequested visual change | n |
 | Mermaid security path | Keep `securityLevel: 'strict'`, the trimmed `<svg` root check and `bypassSecurityTrustHtml` unchanged | The engine renders untrusted source at strict level; the current trust rule is documented as the security boundary and must not be weakened or widened | n |
@@ -453,6 +469,37 @@ shares no file.
 **Open questions:** none blocking - the pairing, the sequential slices, the folder layout, the
 theme shapes, the palette conversion, the plot color binding and the story strengthening are
 recorded above and do not stop the deliverable.
+
+## Decision
+
+**Review round 2 — chart ink palette (planner, 2026-12-16).** Review round 1 (finding B1) measured
+the default series chains pinned by criterion 14 below the WCAG 2.2 SC 1.4.11 3:1 non-text floor on
+the surfaces the plot actually paints: success `#00bfa5` 2.33:1 and warning `#ffa420` 1.98:1 on the
+light `#fff`, primary `#5b2ecc` 1.89:1 on gray-8 and 2.30:1 on gray-9. No single semantic token
+clears both a white and a dark surface, so the cycle keeps the host override chain and resolves a
+surface-aware ink per series: the light-passing token is the chain fallback, and the one series that
+cannot pass in dark (primary) is lifted by a `:host-context(.dcf-palette-dark)` token override. No
+new token and no literal colour are introduced; the precedence is unchanged (an explicit
+`entry.color` still wins).
+
+Surfaces: light `#fff` (the gen-ui block/normal surface), dark card gray-8 `#1e293b`
+(`--decaf-surface-color`) and dark page gray-9 `#111827` (`--decaf-surface-alt`). Contrast is the
+WCAG relative-luminance ratio on the resolved token values (computed 2026-12-16 with a script;
+the `oklch` grays were converted to sRGB):
+
+| # | Light ink | on `#fff` | Dark ink | on gray-8 | on gray-9 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | `--dcf-color-secondary` `#2563eb` | 5.17 | `--decaf-accent-color` `#87a9f4` | 6.28 | 7.61 |
+| 1 | `--dcf-color-success-shade` `#009e89` | 3.36 | same `#009e89` | 4.36 | 5.28 |
+| 2 | 85% `--dcf-color-warning-shade` + `--dcf-color-contrast-black` `#c07200` | 3.72 | same `#c07200` | 3.93 | 4.77 |
+| 3 | `--dcf-color-primary` `#5b2ecc` | 7.76 | 55% primary + `--dcf-color-contrast-white` `#a58ce3` | 5.20 | 6.30 |
+| 4 | `--dcf-color-tertiary` `#0891b2` | 3.68 | same `#0891b2` | 3.97 | 4.82 |
+| 5 | `--dcf-color-danger` `#dc2626` | 4.83 | same `#dc2626` | 3.03 | 3.67 |
+
+Every row clears 3:1 on all three surfaces. Index 5 on gray-8 is the thinnest margin (3.03) and is
+still above the floor, so no lighter danger variant is added. A host `--dsl-g-chart-N` /
+`--dsw-alias-chart-N` override still wins first in every chain; criterion 14 pins only the fallback
+semantics.
 
 ## Differences from the source
 

@@ -48,6 +48,35 @@ contract in three sequential slices; their theme contract, stories, READMEs, evi
 shared roadmap state ship with them. No screenshot evidence is produced or required (`POLICY.md`,
 2026-12-16).
 
+## Revision — review round 1 → round 2 (planner decision, 2026-12-16)
+
+Review round 1 returned CHANGES REQUESTED with one blocking finding routed to the planner: **B1**,
+the criterion-14 default series chains fail WCAG 2.2 SC 1.4.11 (3:1 non-text). Measured at the
+reviewed head: success `#00bfa5` 2.33:1 and warning `#ffa420` 1.98:1 on light `#fff`; primary
+`#5b2ecc` 1.89:1 on dark card gray-8 `#1e293b` and 2.30:1 on dark page gray-9 `#111827`. The base
+palette it replaced cleared 3:1 on white, so the change newly introduced the failure.
+
+**Decision (round 2):** replace the six chains with surface-aware palette-only inks: the
+light-passing token is the chain fallback, and only primary (which no semantic variant clears on
+gray-8) gets a `:host-context(.dcf-palette-dark)` override. Re-measured WCAG contrast (script,
+relative luminance) on every default series:
+
+| # | Light ink | `#fff` | Dark ink | gray-8 | gray-9 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | secondary `#2563eb` | 5.17 | `--decaf-accent-color` `#87a9f4` | 6.28 | 7.61 |
+| 1 | success-shade `#009e89` | 3.36 | same | 4.36 | 5.28 |
+| 2 | 85% warning-shade + contrast-black `#c07200` | 3.72 | same | 3.93 | 4.77 |
+| 3 | primary `#5b2ecc` | 7.76 | 55% primary + contrast-white `#a58ce3` | 5.20 | 6.30 |
+| 4 | tertiary `#0891b2` | 3.68 | same | 3.97 | 4.82 |
+| 5 | danger `#dc2626` | 4.83 | same | 3.03 | 3.67 |
+
+Every row clears 3:1 on all three surfaces (thinnest: danger 3.03 on gray-8). Criteria 14, 16 and
+18, the contract gate (exact chains + override + numeric table), the implementer/reviewer prompts
+and the two documentation defects (the `Unsupported kind` live scenario and the plot README audit
+wording) were revised accordingly; the implementation is otherwise unchanged (precedence,
+sampling/projection, kinds and the mermaid security path). The implementer must re-prove C14, C16,
+C18, C22 and C23 at the new HEAD.
+
 ## Trace
 
 - Mermaid current state: `src/gen-ui/components/engines/genui-mermaid.component.ts` (186 lines;
@@ -199,12 +228,15 @@ gate pins row 113, row 114, the classes, the tags or the old paths.
 Open Storybook (`npm run storybook`, reuse a server of this repository that is already up) and read
 `Components/Gen UI/Mermaid` and `Components/Gen UI/Plot` in light and dark: the mermaid `Default`
 renders the stub SVG in the centered figure, `Loading` shows the localized loading text,
-`Unsupported kind` shows the localized unsupported message with the kind, `Failure` shows the
-localized failure message, and `Dark mode` enters dark with the in-canvas toggle; the plot `Default`
-renders the `Waveforms` title, the SVG with paths and scatter circles and the three legend items,
-`Series kinds` shows the three kind panels, `Axes`, `Params` and `Long labels` render their nodes,
-`Empty` and `Failure` show the localized `plot.failed` fallback, and `Dark mode` enters dark with
-the in-canvas toggle. It passes when the scoped spec runs are green and the contract gate exits 0
+`Unsupported kind` renders the stub figure (its pre-existing edge-bearing args are inferred into an
+allowlisted `graph`, so this is the pre-existing allowlist behaviour; the localized unsupported
+message is proved by the mermaid component spec, not by that story), `Failure` shows the localized
+failure message, and `Dark mode` enters dark with the in-canvas toggle; the plot `Default` renders
+the `Waveforms` title, the SVG with paths and scatter circles in the criterion-14 inks and the
+three legend items, `Series kinds` shows the three kind panels, `Axes`, `Params` and `Long labels`
+render their nodes, `Empty` and `Failure` show the localized `plot.failed` fallback, and `Dark mode`
+enters dark with the in-canvas toggle and the primary series paints the lifted
+`--genui-plot-chart-4` ink. It passes when the scoped spec runs are green and the contract gate exits 0
 in both modes; the visual check is recorded as prose only, with no PNG
 (`workdocs/ai/specs/features/entry-component-contract-port-program/POLICY.md`, 2026-12-16).
 
@@ -265,7 +297,8 @@ the slices; no route, persistence or public symbol change.
 
 None blocking — the pairing, the sequential slices, the folder moves, the theme shapes, the plot
 palette conversion and color bindings, the area-rendering preservation, the story plays and the
-module decision are flagged above for the owner and do not stop the deliverable.
+module decision are flagged above for the owner and do not stop the deliverable. The round-1
+palette finding B1 is closed by the round-2 decision (`## Revision`); no question is left open.
 
 ## Implementation (implementer report)
 
@@ -334,8 +367,9 @@ no other file outside the spec's list was committed.
 
 ### Flagged decisions (implementation)
 
-DECISION FLAGGED FOR REVIEW: the contract-pinned plot token chains leave some series inks under the
-WCAG 2.2 non-text 3:1 floor on their surface (light, on `#ffffff`: success `#00bfa5` 2.33:1, warning
+**SUPERSEDED in review round 2 — see `## Revision` above; the chains were revised and now clear
+3:1 on every surface.** Original implementation flag: the contract-pinned plot token chains leave
+some series inks under the WCAG 2.2 non-text 3:1 floor on their surface (light, on `#ffffff`: success `#00bfa5` 2.33:1, warning
 `#ffa420` 1.98:1; dark, on `--decaf-surface-color` = gray-800 `#1e293b`: primary `#5b2ecc` 1.89:1,
 tertiary `#0891b2` 3.97:1 passes, danger `#dc2626` 3.03:1 passes; on gray-900 `#0f172a`: primary
 2.30:1, danger 3.70:1) versus adding a `--decaf-*`/`--dsl-g-*` dark step or different `--dcf-color-*`
@@ -358,7 +392,7 @@ and `graphify-out/GRAPH_REPORT.md` into the S1 commit automatically; this is the
 stage only the spec's paths. The orchestrator's reconciliation batch still owns the roadmap and
 inventory files, which were not touched.
 
-### Contrast probes (every ink introduced or converted)
+### Contrast probes (round 1, superseded by `## Revision`)
 
 Inks: the six converted plot series colors (mermaid introduces no colour; its two paragraphs and
 figure inherit host text and paint no ink). Surfaces: the light gen-ui block surface (`#ffffff`
@@ -375,11 +409,11 @@ with the WCAG relative-luminance formula.
 | 4 tertiary | `--dcf-color-tertiary` `#0891b2` | 3.68:1 | 3.97:1 | 4.85:1 |
 | 5 danger | `--dcf-color-danger` `#dc2626` | 4.83:1 | 3.03:1 | 3.70:1 |
 
-Verdict: index 0 (light and dark), index 4 and index 5 pass 3:1 on every surface; index 1 and index
-2 fail on the light surface; index 3 fails on both dark surfaces. Reported, not changed (the chains
-are pinned by criterion 14); the host override tokens `--dsl-g-chart-N` / `--dsw-alias-chart-N` are
-the supported remedy. No new colour, no `rgb()`/`hsl()` literal, no off-palette hex exists in the
-eight audited files.
+Verdict (round 1): index 0 (light and dark), index 4 and index 5 pass 3:1 on every surface; index 1
+and index 2 fail on the light surface; index 3 fails on both dark surfaces. **Round 2 replaced the
+chains** (see `## Revision`): every index now clears 3:1 on `#fff`, gray-8 and gray-9, and the
+contract gate asserts the exact chains, the dark override and the numeric table. No new colour, no
+`rgb()`/`hsl()` literal and no off-palette hex exists in the eight audited files.
 
 ### Live scenario (prose only, no PNG - `POLICY.md` 2026-12-16)
 
@@ -453,8 +487,8 @@ deterministically by the two component specs and by the `Default` plays recorded
   figure branches kept and proven by the specs. **verified** (spec runs).
 - Accessibility: plot `svg[role="img"]` + `aria-label` with the `'plot'` fallback; mermaid
   figure/status text localized; no focusable controls added; no keyboard path changed.
-  **verified** (specs + template read). Contrast: computed probe above; the pinned chains leave
-  success/warning (light) and primary (dark) under 3:1 — reported as a flagged decision.
+  **verified** (specs + template read). Contrast: round 2 re-measured every default series ink at
+  3:1 or better on `#fff`, gray-8 and gray-9 (`## Revision`); the contract gate pins the table.
 - Dark palette: both components compile the 12-token mixin (palette spec green) and toggle
   `dcf-palette-dark` from the media signal (specs drive it on/off). **verified** (specs). Visual
   dark render: **not checked** (Storybook preview broken, see above).

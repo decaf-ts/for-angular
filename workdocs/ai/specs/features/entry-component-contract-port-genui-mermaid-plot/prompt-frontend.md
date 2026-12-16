@@ -93,13 +93,16 @@ in this run.
     overflow: visible; }`; prepend `@use "../genui-palette";` and
     `@include genui-palette.dark-palette;` as the first two rules. No colour literal exists in the
     stylesheet; the six palette literals are in `PALETTE` at `:22`.
-  - Token palette to implement (criterion 14): index 0
+  - Palette-compliant token palette to implement (criterion 14, review round 2; exact chains and
+    the measured 3:1 table are in `IMPLEMENTER-PROMPT.md`, "Plot palette defaults"): index 0
     `var(--dsl-g-chart-1, var(--dsw-alias-chart-1, var(--decaf-accent-color, var(--dcf-color-secondary))))`;
-    index 1 `var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success)))`;
-    index 2 `var(--dsl-g-chart-3, var(--dsw-alias-chart-3, var(--dcf-color-warning)))`;
-    index 3 `var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--dcf-color-primary)))`;
+    index 1 `var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success-shade)))`;
+    index 2 `var(--dsl-g-chart-3, var(--dsw-alias-chart-3, color-mix(in srgb, var(--dcf-color-warning-shade) 85%, var(--dcf-color-contrast-black))))`;
+    index 3 `var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--genui-plot-chart-4, var(--dcf-color-primary))))`;
     index 4 `var(--dsl-g-chart-5, var(--dsw-alias-chart-5, var(--dcf-color-tertiary)))`;
-    index 5 `var(--dsl-g-chart-6, var(--dsw-alias-chart-6, var(--dcf-color-danger)))`.
+    index 5 `var(--dsl-g-chart-6, var(--dsw-alias-chart-6, var(--dcf-color-danger)))`. Add
+    `:host-context(.dcf-palette-dark) { --genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white)); }`
+    to the stylesheet after the mixin. Every ink clears 3:1 on `#fff`, gray-8 and gray-9.
   - Helpers that stay unchanged: `src/gen-ui/safe-math.ts:405` (`sampleExpr`);
     `src/gen-ui/limits.ts:102-103` (`maxPlotSeries`, `maxPlotParams`); i18n
     `src/gen-ui/i18n/genui-i18n.ts:42` (`plot.failed`), pt `:161`; types
@@ -143,10 +146,13 @@ in this run.
 - **BROWSER:** `delegate verifies` - run `npm run storybook` (reuse a server of this repository that
   is already up; never start a second one) and walk `Components/Gen UI/Mermaid` and
   `Components/Gen UI/Plot` in light and dark, plus a 390 px width layout check; walk the mermaid
-  `Default`, `Loading`, `Unsupported kind`, `Failure` and `Dark mode`; walk the plot `Default`,
-  `Series kinds`, `Custom axes`, `Expression params`, `Long labels`, `Empty`, `Failure` and
-  `Dark mode`. Record the result as prose in `REPORT.md` (no screenshots, per `POLICY.md`,
-  2026-12-16). A state that cannot be reached is reported, never faked.
+  `Default`, `Loading`, `Unsupported kind`, `Failure` and `Dark mode` (the `Unsupported kind`
+  story keeps its pre-existing edge-bearing args and renders the stub figure by the allowlist
+  behaviour; the unsupported message branch is proved by the component spec, not that story); walk
+  the plot `Default`, `Series kinds`, `Custom axes`, `Expression params`, `Long labels`, `Empty`,
+  `Failure` and `Dark mode` (in dark, confirm the primary series paints the lifted
+  `--genui-plot-chart-4` ink). Record the result as prose in `REPORT.md` (no screenshots, per
+  `POLICY.md`, 2026-12-16). A state that cannot be reached is reported, never faked.
 - **GATES:** `npm run test:fast -- --include='**/genui-mermaid*.spec.ts' --include='**/genui-plot*.spec.ts' --include='**/genui-palette.spec.ts'`;
   `rtk proxy npm run lint`; `npx tsc -p tsconfig.spec.json --noEmit`;
   `npx tsc -p tsconfig.lib.json --noEmit --sourceMap`;

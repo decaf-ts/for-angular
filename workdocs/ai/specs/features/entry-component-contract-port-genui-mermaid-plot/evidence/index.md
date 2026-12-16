@@ -121,6 +121,15 @@ produced, stored or indexed.
 | 6 | Contract (gate) | `node workdocs/ai/specs/features/entry-component-contract-port-genui-mermaid-plot/check-genui-mermaid-plot-contract.mjs --contract` | exit 0 after the implementation |
 | 7 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows`, exit 0 |
 
+## Review round 2 revision (planner, 2026-12-16)
+
+The plot default series chains were revised for WCAG 2.2 SC 1.4.11 (criterion 14, see `plan.md`
+`## Decision` and `REPORT.md` `## Revision`): success-shade, an 85% warning-shade + contrast-black
+mix, and a `--genui-plot-chart-4` dark override for primary. The gate below also asserts the exact
+six chains, the override and the numeric 3:1 table. **The implementer must re-run every gate and
+replace the implementation block below with the output at the new HEAD** (checks C14, C16, C18,
+C22, C23 in `checks.md`, "Re-prove after review round 2").
+
 ## Implementation evidence (implementer, 2026-12-16)
 
 - Delivered commits on `newForAngularMigrations` (no push): S1 mermaid `c2227867`, S2 plot

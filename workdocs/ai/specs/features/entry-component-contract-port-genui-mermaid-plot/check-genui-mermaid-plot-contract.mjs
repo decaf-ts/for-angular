@@ -92,13 +92,15 @@ const CHOSEN = [
       '--dsl-g-chart-1',
       '--dsl-g-chart-6',
       '--dcf-color-secondary',
-      '--dcf-color-success',
-      '--dcf-color-warning',
+      '--dcf-color-success-shade',
+      '--dcf-color-warning-shade',
+      '--dcf-color-contrast-black',
       '--dcf-color-primary',
       '--dcf-color-tertiary',
       '--dcf-color-danger',
+      '--genui-plot-chart-4',
     ],
-    requiredScss: ['height: 220px'],
+    requiredScss: ['height: 220px', '--genui-plot-chart-4', '--dcf-color-contrast-white'],
     specStylesheet: 'src/gen-ui/components/genui-plot/genui-plot.component.scss',
     requiredSpec: ['NgxRenderingEngine', '--dcf-color-'],
     requireDefaultPlay: true,
@@ -120,6 +122,73 @@ const WIRING = [
     oldPlot: `'../engines/genui-plot.component'`,
   },
 ];
+/**
+ * Exact default series chains (criterion 14, review round 2). They are pinned because the first
+ * conversion failed WCAG 2.2 SC 1.4.11: the light-passing token is the chain fallback and only
+ * primary needs a dark override.
+ */
+const PLOT_PALETTE_CHAINS = [
+  'var(--dsl-g-chart-1, var(--dsw-alias-chart-1, var(--decaf-accent-color, var(--dcf-color-secondary))))',
+  'var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success-shade)))',
+  'var(--dsl-g-chart-3, var(--dsw-alias-chart-3, color-mix(in srgb, var(--dcf-color-warning-shade) 85%, var(--dcf-color-contrast-black))))',
+  'var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--genui-plot-chart-4, var(--dcf-color-primary))))',
+  'var(--dsl-g-chart-5, var(--dsw-alias-chart-5, var(--dcf-color-tertiary)))',
+  'var(--dsl-g-chart-6, var(--dsw-alias-chart-6, var(--dcf-color-danger)))',
+];
+const PLOT_DARK_OVERRIDE =
+  '--genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white));';
+/** Resolved inks per series on the light surface and on the dark surfaces (criterion 14). */
+const PLOT_INKS = [
+  { index: 0, light: '#2563eb', dark: '#87a9f4' },
+  { index: 1, light: '#009e89', dark: '#009e89' },
+  { index: 2, light: '#c07200', dark: '#c07200' },
+  { index: 3, light: '#5b2ecc', dark: '#a58ce3' },
+  { index: 4, light: '#0891b2', dark: '#0891b2' },
+  { index: 5, light: '#dc2626', dark: '#dc2626' },
+];
+/** The real surfaces: light gen-ui block, dark card gray-8, dark page gray-9. */
+const PLOT_SURFACES = [
+  { name: 'light #fff', hex: '#ffffff' },
+  { name: 'dark gray-8 #1e293b', hex: '#1e293b' },
+  { name: 'dark gray-9 #111827', hex: '#111827' },
+];
+
+function channelLuminance(channel) {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(hex) {
+  const value = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16));
+  return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+}
+
+function contrastRatio(a, b) {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function checkPlotPalette(text, scss) {
+  for (const chain of PLOT_PALETTE_CHAINS) {
+    if (!text.includes(chain)) fail(`contract: plot default chain missing '${chain}'`);
+  }
+  if (!/:\s*host-context\(\.dcf-palette-dark\)/.test(scss))
+    fail('contract: plot stylesheet has no :host-context(.dcf-palette-dark) override');
+  if (!scss.includes(PLOT_DARK_OVERRIDE))
+    fail('contract: plot stylesheet has no --genui-plot-chart-4 dark override');
+  for (const ink of PLOT_INKS) {
+    for (const surface of PLOT_SURFACES) {
+      const color = surface.name.startsWith('light') ? ink.light : ink.dark;
+      const ratio = contrastRatio(color, surface.hex);
+      if (ratio < 3)
+        fail(
+          `contract: plot series ${ink.index} ink ${color} is ${ratio.toFixed(2)}:1 on ${surface.name}, below the 3:1 floor`
+        );
+    }
+  }
+}
+
 const PALETTE_SPEC = 'src/gen-ui/components/genui-palette.spec.ts';
 const PALETTE_IMPORTS = [
   { cls: 'GenuiMermaidComponent', base: 'genui-mermaid' },
@@ -310,6 +379,7 @@ function checkContract() {
       fail(`contract: ${chosen.cls} does not compile genui-palette.dark-palette`);
     for (const needle of chosen.requiredScss)
       if (!scss.includes(needle)) fail(`contract: ${chosen.cls} scss lacks '${needle}'`);
+    if (chosen.cls === 'GenuiPlotComponent') checkPlotPalette(text, scss);
 
     if (exists(theme)) {
       if (!themeText.includes(chosen.themeInterface))
