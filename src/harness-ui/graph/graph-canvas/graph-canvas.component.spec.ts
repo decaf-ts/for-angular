@@ -1,10 +1,14 @@
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { GraphCanvas } from '@decaf-ts/for-angular/harness-ui';
-import type { TaskGraphView } from '../api/types';
+import type { TaskGraphView } from '../../api/types';
+import { TASK_PRIORITIES, TASK_STATUSES } from '../../api/types';
 import {
-  componentStyles,
   createFakeHarnessApi,
   expectNoAxeViolations,
   graphView,
@@ -12,7 +16,9 @@ import {
   harnessTestProviders,
   mountHarness,
   normalizeText,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import type { IHarnessGraphCanvasTheme } from './theme';
+import { harnessGraphCanvasTheme } from './theme';
 
 const KEYBOARD_GRAPH: TaskGraphView = graphView({
   nodes: [
@@ -63,6 +69,63 @@ const TITLE_GRAPH: TaskGraphView = graphView({
   order: ['long', 'short'],
 });
 
+const ALL_GRAPH: TaskGraphView = graphView({
+  nodes: [
+    { id: 'n1', title: 'Backlog task', status: 'backlog' },
+    { id: 'n2', title: 'Todo task', status: 'todo', priority: 'low', parentId: 'n1' },
+    { id: 'n3', title: 'Done task', status: 'done', priority: 'medium' },
+    { id: 'n4', title: LONG_TITLE, status: 'blocked', priority: 'critical', parentId: 'n1', assignee: 'Ada' },
+    { id: 'n5', title: 'Review task', status: 'in_review' },
+    { id: 'n6', title: 'Progress task', status: 'in_progress', priority: 'high' },
+    { id: 'n7', title: 'Cancelled task', status: 'cancelled' },
+  ],
+  edges: [
+    { id: 'e1', from: 'n1', to: 'n2', kind: 'decomposes' },
+    { id: 'e2', from: 'n4', to: 'n5', kind: 'decomposes' },
+    { id: 'e3', from: 'n4', to: 'n3', kind: 'depends' },
+    { id: 'e4', from: 'n6', to: 'n4', kind: 'depends' },
+    { id: 'e5', from: 'n1', to: 'n6', kind: 'decomposes' },
+  ],
+  order: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'],
+});
+
+/** Node id holding each task status in {@link ALL_GRAPH}. */
+const STATUS_NODE: Record<(typeof TASK_STATUSES)[number], string> = {
+  backlog: 'n1',
+  todo: 'n2',
+  in_progress: 'n6',
+  in_review: 'n5',
+  done: 'n3',
+  blocked: 'n4',
+  cancelled: 'n7',
+};
+
+/** Node id holding each task priority in {@link ALL_GRAPH}. */
+const PRIORITY_NODE: Record<(typeof TASK_PRIORITIES)[number], string> = {
+  low: 'n2',
+  medium: 'n3',
+  high: 'n6',
+  critical: 'n4',
+};
+
+let mediaDark: WritableSignal<boolean>;
+
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
+function byTestId(fixture: ComponentFixture<GraphCanvas>, testId: string): Element | null {
+  return harnessRoot(fixture).querySelector(`[data-testid="${testId}"]`);
+}
+
 function nodeIds(fixture: ComponentFixture<GraphCanvas>): string[] {
   return Array.from(harnessRoot(fixture).querySelectorAll('[data-graph-node]')).map(
     (node) => node.getAttribute('data-graph-node') ?? ''
@@ -71,6 +134,14 @@ function nodeIds(fixture: ComponentFixture<GraphCanvas>): string[] {
 
 function node(fixture: ComponentFixture<GraphCanvas>, id: string): SVGElement {
   return harnessRoot(fixture).querySelector(`[data-graph-node="${id}"]`) as SVGElement;
+}
+
+function nodeByStatus(fixture: ComponentFixture<GraphCanvas>, status: string): SVGElement {
+  return harnessRoot(fixture).querySelector(`[data-status="${status}"]`) as SVGElement;
+}
+
+function nodeByPriority(fixture: ComponentFixture<GraphCanvas>, priority: string): SVGElement {
+  return harnessRoot(fixture).querySelector(`[data-priority="${priority}"]`) as SVGElement;
 }
 
 function keydown(target: Element, key: string): KeyboardEvent {
@@ -83,25 +154,88 @@ function keydown(target: Element, key: string): KeyboardEvent {
   return event;
 }
 
+function click(target: Element): void {
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+}
+
 function edgePaths(fixture: ComponentFixture<GraphCanvas>): SVGPathElement[] {
-  return Array.from(harnessRoot(fixture).querySelectorAll('.harness-graph__edge')) as SVGPathElement[];
+  return Array.from(
+    (byTestId(fixture, 'graph-canvas-svg') as SVGElement).querySelectorAll('path[marker-end]')
+  ) as SVGPathElement[];
 }
 
 function zoomButtons(fixture: ComponentFixture<GraphCanvas>): HTMLButtonElement[] {
-  return Array.from(harnessRoot(fixture).querySelectorAll('.harness-graph__zoom-button')) as HTMLButtonElement[];
+  return Array.from((byTestId(fixture, 'graph-canvas-zoom') as Element).querySelectorAll('button')) as HTMLButtonElement[];
 }
 
 function zoomByLabel(fixture: ComponentFixture<GraphCanvas>, label: string): HTMLButtonElement {
   return zoomButtons(fixture).find((button) => button.getAttribute('aria-label') === label) as HTMLButtonElement;
 }
 
-function nodeTitleRules(css: string): string[] {
-  return Array.from(css.matchAll(/\.harness-graph__node-title[^{]*\{([^}]*)\}/g)).map((match) => match[1]);
+function expectTokens(element: Element | null, classes: string, message: string): void {
+  expect(element, message).not.toBeNull();
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  for (const token of tokens) {
+    expect(element?.classList.contains(token), `${message}: ${token}`).toBe(true);
+  }
 }
 
-function fontSizes(rule: string): number[] {
-  return Array.from(rule.matchAll(/font-size:\s*([\d.]+)px/g)).map((match) => Number(match[1]));
+function expectSlotRendered(fixture: ComponentFixture<GraphCanvas>, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<Element>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `${message} theme slot classes: ${classes}`).toBeTruthy();
 }
+
+type ScalarSlot = Exclude<keyof IHarnessGraphCanvasTheme, 'nodeBox' | 'priorityAccent'>;
+
+const BASE_SLOTS: ScalarSlot[] = [
+  'root',
+  'header',
+  'title',
+  'actions',
+  'button',
+  'buttonGhost',
+  'srOnly',
+  'toolbar',
+  'legend',
+  'legendItem',
+  'legendLine',
+  'legendLineDashed',
+  'zoom',
+  'zoomButton',
+  'zoomValue',
+  'stage',
+  'viewport',
+  'svg',
+  'edge',
+  'arrow',
+  'node',
+  'nodeAccent',
+  'nodeTitle',
+  'nodeStatus',
+];
+
+const INSPECTOR_SLOTS: ScalarSlot[] = [
+  'stageInspector',
+  'nodePicked',
+  'inspector',
+  'inspectorHead',
+  'inspectorTitle',
+  'inspectorClose',
+  'inspectorMeta',
+  'inspectorMetaTerm',
+  'inspectorMetaValue',
+  'inspectorPriorityCritical',
+  'inspectorGroup',
+  'inspectorGroupTitle',
+  'inspectorList',
+  'inspectorListItem',
+  'inspectorLink',
+  'inspectorState',
+  'inspectorId',
+];
 
 describe('GraphCanvas', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
@@ -110,7 +244,7 @@ describe('GraphCanvas', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [GraphCanvas],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), mediaProvider()],
     });
   });
 
@@ -128,19 +262,15 @@ describe('GraphCanvas', () => {
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const validate = Array.from(root.querySelectorAll('button')).find(
-      (button) => normalizeText(button.textContent) === 'harness.graph.validate'
-    );
+    const validate = byTestId(fixture, 'graph-canvas-validate') as HTMLButtonElement;
 
     expect(fixture.componentInstance.loading()).toBe(true);
-    expect(root.querySelector('.harness-graph')?.getAttribute('aria-busy')).toBe('true');
-    expect(normalizeText(root.querySelector(".harness-graph__state[role='status']")?.textContent)).toBe(
-      'harness.graph.loading'
-    );
-    expect((validate as HTMLButtonElement).disabled).toBe(true);
+    expect(byTestId(fixture, 'graph-canvas')?.getAttribute('aria-busy')).toBe('true');
+    expect(normalizeText(byTestId(fixture, 'graph-canvas-state')?.textContent)).toBe('harness.graph.loading');
+    expect(validate.disabled).toBe(true);
 
-    expect(root.querySelector('.harness-graph__alert')).toBeNull();
-    expect(root.querySelector('.harness-graph__svg')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-alert')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-svg')).toBeNull();
     expect(normalizeText(root.textContent)).not.toContain('harness.graph.empty');
   });
 
@@ -149,13 +279,13 @@ describe('GraphCanvas', () => {
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const alert = root.querySelector('.harness-graph__alert') as HTMLElement;
+    const alert = byTestId(fixture, 'graph-canvas-alert') as HTMLElement;
 
     expect(alert.getAttribute('role')).toBe('alert');
     expect(normalizeText(alert.textContent)).toContain('boom');
 
-    expect(root.querySelector('.harness-graph__state')).toBeNull();
-    expect(root.querySelector('.harness-graph__svg')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-state')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-svg')).toBeNull();
     expect(normalizeText(root.textContent)).not.toContain('harness.graph.empty');
 
     (alert.querySelector('button') as HTMLButtonElement).click();
@@ -171,54 +301,50 @@ describe('GraphCanvas', () => {
     const root = harnessRoot(fixture);
 
     expect(fixture.componentInstance.loading()).toBe(false);
-    expect(normalizeText(root.querySelector(".harness-graph__state[role='status']")?.textContent)).toBe(
-      'harness.graph.empty'
-    );
-    expect(root.querySelector('.harness-graph__svg')).toBeNull();
-    expect(root.querySelector('.harness-graph__alert')).toBeNull();
+    expect(normalizeText(byTestId(fixture, 'graph-canvas-state')?.textContent)).toBe('harness.graph.empty');
+    expect(byTestId(fixture, 'graph-canvas-svg')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-alert')).toBeNull();
     expect(normalizeText(root.textContent)).not.toContain('harness.graph.loading');
   });
 
   it('renders only the canvas content (no state or alert) for a populated graph', () => {
     const fixture = mount({ graph: DIRECTED_GRAPH });
-    const root = harnessRoot(fixture);
 
-    expect(root.querySelector('.harness-graph__viewport')).not.toBeNull();
-    expect(root.querySelector('.harness-graph__svg')).not.toBeNull();
-    expect(root.querySelector('.harness-graph__state')).toBeNull();
-    expect(root.querySelector('.harness-graph__alert')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-viewport')).not.toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-svg')).not.toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-state')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-alert')).toBeNull();
   });
 
   it('draws directed edges with an arrow marker, kind-specific dashes, and a text legend', () => {
     const fixture = mount({ graph: DIRECTED_GRAPH });
-    const root = harnessRoot(fixture);
 
-    expect(root.querySelector('defs marker#harness-graph-arrow')).not.toBeNull();
+    expect(harnessRoot(fixture).querySelector('defs marker#dcf-harness-graph-arrow')).not.toBeNull();
 
     const edges = edgePaths(fixture);
     expect(edges).toHaveLength(2);
     for (const edge of edges) {
-      expect(edge.getAttribute('marker-end')).toBe('url(#harness-graph-arrow)');
+      expect(edge.getAttribute('marker-end')).toBe('url(#dcf-harness-graph-arrow)');
     }
 
-    const decomposes = edges.find((edge) => edge.classList.contains('is-decomposes'));
-    const depends = edges.find((edge) => edge.classList.contains('is-depends'));
-    expect(decomposes).toBeDefined();
-    expect(depends).toBeDefined();
-    expect(decomposes?.classList.contains('is-depends')).toBe(false);
-    expect(depends?.classList.contains('is-decomposes')).toBe(false);
+    const solid = edges.filter((edge) => edge.getAttribute('stroke-dasharray') === null);
+    const dashed = edges.filter((edge) => edge.getAttribute('stroke-dasharray') === '6 5');
+    expect(solid).toHaveLength(1);
+    expect(dashed).toHaveLength(1);
 
-    const css = componentStyles('src/harness-ui/graph/graph-canvas.component.ts');
-    expect(css).toMatch(/\.harness-graph__edge\.is-decomposes\s*\{[^}]*stroke-dasharray:\s*none/);
-    expect(css).toMatch(/\.harness-graph__edge\.is-depends\s*\{[^}]*stroke-dasharray:\s*6\s+5/);
-
-    const legend = root.querySelector('.harness-graph__legend') as HTMLElement;
+    const legend = byTestId(fixture, 'graph-canvas-legend') as HTMLElement;
     expect(legend.getAttribute('role')).toBe('group');
     expect(legend.getAttribute('aria-label')).toBe('harness.graph.legend.title');
     expect(normalizeText(legend.textContent)).toContain('harness.graph.legend.decomposes');
     expect(normalizeText(legend.textContent)).toContain('harness.graph.legend.depends');
-    expect(root.querySelector('.harness-graph__legend-line--solid')).not.toBeNull();
-    expect(root.querySelector('.harness-graph__legend-line--dashed')).not.toBeNull();
+    expectTokens(legend.querySelector('[class*="legend-line"]'), harnessGraphCanvasTheme.legendLine, 'legendLine');
+    expectTokens(
+      Array.from(legend.querySelectorAll('span')).find((item) =>
+        item.classList.contains('dcf-harness-graph-canvas__legend-line--dashed')
+      ) ?? null,
+      harnessGraphCanvasTheme.legendLineDashed,
+      'legendLineDashed'
+    );
   });
 
   it('wraps long titles to two lines while exposing the full title on hover and in the name', () => {
@@ -243,12 +369,11 @@ describe('GraphCanvas', () => {
 
   it('reveals the full title banner only for a focused, truncated node', () => {
     const fixture = mount({ graph: TITLE_GRAPH });
-    const root = harnessRoot(fixture);
 
     node(fixture, 'long').dispatchEvent(new Event('focus'));
     fixture.detectChanges();
 
-    const banner = root.querySelector('.harness-graph__focus-title') as HTMLElement | null;
+    const banner = byTestId(fixture, 'graph-canvas-focus-title');
     expect(banner).not.toBeNull();
     expect(banner?.getAttribute('role')).toBe('note');
     expect(normalizeText(banner?.textContent)).toContain('harness.graph.fullTitle');
@@ -257,47 +382,44 @@ describe('GraphCanvas', () => {
     node(fixture, 'short').dispatchEvent(new Event('focus'));
     fixture.detectChanges();
 
-    expect(root.querySelector('.harness-graph__focus-title')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-focus-title')).toBeNull();
   });
 
   it('keeps the keyboard help sr-only until the help toggle reveals it', () => {
     const fixture = mount({ graph: DIRECTED_GRAPH });
     const root = harnessRoot(fixture);
-    const viewport = root.querySelector('.harness-graph__viewport') as HTMLElement;
-    const help = root.querySelector('#harness-graph-help') as HTMLElement;
+    const viewport = byTestId(fixture, 'graph-canvas-viewport') as HTMLElement;
+    const help = root.querySelector('[id="dcf-harness-graph-help"]') as HTMLElement;
 
     expect(help).not.toBeNull();
-    expect(help.classList.contains('harness-graph__sr')).toBe(true);
-    expect(viewport.getAttribute('aria-describedby')).toBe('harness-graph-help');
-    expect(root.querySelector('.harness-graph__help')).toBeNull();
+    expect(byTestId(fixture, 'graph-canvas-help')?.classList.contains('sr-only')).toBe(true);
+    expect(viewport.getAttribute('aria-describedby')).toBe('dcf-harness-graph-help');
+    expect(root.querySelector('[id="dcf-harness-graph-help-visible"]')).toBeNull();
 
-    const toggle = Array.from(root.querySelectorAll('button')).find(
-      (button) => normalizeText(button.textContent) === 'harness.graph.helpToggle'
-    ) as HTMLButtonElement;
-    expect(toggle).toBeDefined();
+    const toggle = byTestId(fixture, 'graph-canvas-help-toggle') as HTMLButtonElement;
+    expect(toggle).not.toBeNull();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     toggle.click();
     fixture.detectChanges();
 
-    const visible = root.querySelector('.harness-graph__help') as HTMLElement | null;
+    const visible = root.querySelector('[id="dcf-harness-graph-help-visible"]') as HTMLElement | null;
     expect(visible).not.toBeNull();
     expect(normalizeText(visible?.textContent)).toBe('harness.graph.help');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(root.querySelectorAll('#harness-graph-help').length).toBe(1);
-    expect(help.classList.contains('harness-graph__sr')).toBe(true);
+    expect(root.querySelectorAll('[id="dcf-harness-graph-help"]').length).toBe(1);
+    expect(help.classList.contains('sr-only')).toBe(true);
 
     toggle.click();
     fixture.detectChanges();
 
-    expect(root.querySelector('.harness-graph__help')).toBeNull();
+    expect(root.querySelector('[id="dcf-harness-graph-help-visible"]')).toBeNull();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('exposes a focusable labelled region with the configured fixed height and a font floor', () => {
     const fixture = mount({ graph: DIRECTED_GRAPH, height: 360 });
-    const root = harnessRoot(fixture);
-    const viewport = root.querySelector('.harness-graph__viewport') as HTMLElement;
+    const viewport = byTestId(fixture, 'graph-canvas-viewport') as HTMLElement;
 
     expect(viewport.getAttribute('role')).toBe('region');
     expect(viewport.getAttribute('tabindex')).toBe('0');
@@ -312,19 +434,13 @@ describe('GraphCanvas', () => {
       'harness.graph.zoom.in',
     ]);
 
-    const css = componentStyles('src/harness-ui/graph/graph-canvas.component.ts');
-    const rules = nodeTitleRules(css);
-    expect(rules.length).toBeGreaterThan(0);
-    for (const rule of rules) {
-      const sizes = fontSizes(rule);
-      expect(sizes.length).toBeGreaterThan(0);
-      expect(sizes).toContain(13);
-      for (const size of sizes) expect(size).toBeGreaterThanOrEqual(12);
-    }
+    expect(harnessGraphCanvasTheme.nodeTitle).toContain('text-[13px]');
   });
 
   it('zooms in and out but never below 100%', () => {
     const fixture = mount({ graph: DIRECTED_GRAPH, height: 100 });
+    fixture.componentInstance.viewportWidth.set(40);
+    fixture.detectChanges();
     const out = zoomByLabel(fixture, 'harness.graph.zoom.out');
     const reset = zoomByLabel(fixture, 'harness.graph.zoom.reset');
     const zoomIn = zoomByLabel(fixture, 'harness.graph.zoom.in');
@@ -365,7 +481,7 @@ describe('GraphCanvas', () => {
     expect(fixture.componentInstance.scaledWidth()).toBe(Math.round(width * 1.5));
     expect(fixture.componentInstance.scaledHeight()).toBe(Math.round(height * 1.5));
 
-    const svg = harnessRoot(fixture).querySelector('.harness-graph__svg') as SVGElement;
+    const svg = byTestId(fixture, 'graph-canvas-svg') as SVGElement;
     expect(svg.style.width).toBe(`${Math.round(width * 1.5)}px`);
     expect(svg.style.height).toBe(`${Math.round(height * 1.5)}px`);
   });
@@ -394,16 +510,13 @@ describe('GraphCanvas', () => {
 
     const canvas = fixture.componentInstance.layout();
     const width = canvas?.width ?? 0;
-    const root = harnessRoot(fixture);
-    const viewport = root.querySelector('.harness-graph__viewport') as HTMLElement;
+    const viewport = byTestId(fixture, 'graph-canvas-viewport') as HTMLElement;
 
     expect(width).toBeGreaterThan(390);
     expect(fixture.componentInstance.autoScale()).toBe(1);
     expect(fixture.componentInstance.scaledWidth()).toBe(width);
 
-    expect(componentStyles('src/harness-ui/graph/graph-canvas.component.ts')).toMatch(
-      /\.harness-graph__viewport\s*\{[^}]*overflow:\s*auto/
-    );
+    expect(harnessGraphCanvasTheme.viewport).toContain('overflow-auto');
     expect(viewport.getAttribute('role')).toBe('region');
     expect(viewport.getAttribute('tabindex')).toBe('0');
     expect(viewport.style.height).toBe('300px');
@@ -414,20 +527,11 @@ describe('GraphCanvas', () => {
     fixture.componentInstance.viewportWidth.set(390);
     fixture.detectChanges();
 
-    const css = componentStyles('src/harness-ui/graph/graph-canvas.component.ts');
-    const mobileIndex = css.indexOf('@media (max-width: 480px)');
-    expect(mobileIndex).toBeGreaterThanOrEqual(0);
-    const reducedIndex = css.indexOf('@media (prefers-reduced-motion');
-    const mobile = css.slice(mobileIndex, reducedIndex > mobileIndex ? reducedIndex : undefined);
-    const mobileTitleRules = Array.from(mobile.matchAll(/\.harness-graph__node-title[^{]*\{([^}]*)\}/g)).map(
-      (match) => match[1]
-    );
-    expect(mobileTitleRules.length).toBeGreaterThan(0);
-    const sizes = mobileTitleRules.flatMap((rule) => fontSizes(rule));
-    expect(sizes).toContain(13);
-    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(12);
+    expect(harnessGraphCanvasTheme.root).toContain('max-[480px]:p-2');
+    expect(harnessGraphCanvasTheme.stageInspector).toContain('max-[900px]:grid-cols-[minmax(0,1fr)]');
+    expect(harnessGraphCanvasTheme.nodeTitle).toContain('text-[13px]');
 
-    const viewport = harnessRoot(fixture).querySelector('.harness-graph__viewport') as HTMLElement;
+    const viewport = byTestId(fixture, 'graph-canvas-viewport') as HTMLElement;
 
     expect(fixture.componentInstance.autoScale()).toBe(1);
     expect(fixture.componentInstance.scaledWidth()).toBeGreaterThan(390);
@@ -447,7 +551,7 @@ describe('GraphCanvas', () => {
     api.validateGraph.mockReturnValue(of({ hasCycle: true, cycle: ['a', 'c', 'a'] }));
 
     const fixture = mount({ graph: KEYBOARD_GRAPH });
-    const banner = harnessRoot(fixture).querySelector('.harness-graph__cycle') as HTMLElement;
+    const banner = byTestId(fixture, 'graph-canvas-cycle') as HTMLElement;
 
     expect(api.validateGraph).toHaveBeenCalledWith(KEYBOARD_GRAPH.edges);
     expect(banner.getAttribute('role')).toBe('alert');
@@ -461,7 +565,10 @@ describe('GraphCanvas', () => {
 
     alpha.dispatchEvent(new Event('focus'));
     fixture.detectChanges();
-    expect(alpha.classList.contains('is-focused')).toBe(true);
+    expect(alpha.classList.contains('dcf-harness-graph-canvas__node-box--focused')).toBe(false);
+    expect(
+      alpha.querySelector('rect[rx="10"]')?.classList.contains('dcf-harness-graph-canvas__node-box--focused')
+    ).toBe(true);
 
     const pick = keydown(alpha, ' ');
     fixture.detectChanges();
@@ -479,7 +586,7 @@ describe('GraphCanvas', () => {
     expect(nodeIds(fixture)).toEqual(['b', 'a', 'c']);
     expect(fixture.componentInstance.announcement()).toContain('harness.graph.announce.movedDown');
 
-    const live = harnessRoot(fixture).querySelector('.harness-graph__sr');
+    const live = harnessRoot(fixture).querySelector('[aria-live="polite"]');
     expect(live?.getAttribute('aria-live')).toBe('polite');
     expect(normalizeText(live?.textContent)).toContain('harness.graph.announce.movedDown');
 
@@ -501,6 +608,86 @@ describe('GraphCanvas', () => {
 
     expect(fixture.componentInstance.orderOverride()).toEqual(['b', 'a', 'c']);
     expect(fixture.componentInstance.announcement()).toContain('harness.graph.announce.movedUp');
+  });
+
+  it('renders every theme slot and record entry through the DOM from the theme constant', () => {
+    const asserted = new Set<string>();
+    const check = (fixture: ComponentFixture<GraphCanvas>, slot: ScalarSlot): void => {
+      expectSlotRendered(fixture, harnessGraphCanvasTheme[slot], slot);
+      asserted.add(slot);
+    };
+
+    const populated = mount({ graph: ALL_GRAPH });
+    for (const slot of BASE_SLOTS) check(populated, slot);
+
+    for (const status of TASK_STATUSES) {
+      const box = nodeByStatus(populated, status).querySelector('rect[rx="10"]');
+      expectTokens(box, harnessGraphCanvasTheme.nodeBox[status], `nodeBox.${status}`);
+    }
+    for (const priority of TASK_PRIORITIES) {
+      const accent = nodeByPriority(populated, priority).querySelector('rect[width="4"]');
+      expectTokens(accent, harnessGraphCanvasTheme.priorityAccent[priority], `priorityAccent.${priority}`);
+    }
+    expect(nodeByPriority(populated, 'critical').getAttribute('data-graph-node')).toBe(PRIORITY_NODE.critical);
+    expect(nodeByStatus(populated, 'blocked').getAttribute('data-graph-node')).toBe(STATUS_NODE.blocked);
+
+    node(populated, 'n4').dispatchEvent(new Event('focus'));
+    populated.detectChanges();
+    check(populated, 'focusTitle');
+    check(populated, 'focusLabel');
+    check(populated, 'nodeFocused');
+
+    click(node(populated, 'n4'));
+    populated.detectChanges();
+    for (const slot of INSPECTOR_SLOTS) check(populated, slot);
+
+    (byTestId(populated, 'graph-canvas-help-toggle') as HTMLButtonElement).click();
+    populated.detectChanges();
+    check(populated, 'help');
+
+    api.graph.mockReturnValue(of(graphView()));
+    const empty = mount();
+    check(empty, 'state');
+
+    api.graph.mockReturnValue(of(KEYBOARD_GRAPH));
+    api.validateGraph.mockReturnValue(of({ hasCycle: true, cycle: ['a', 'c', 'a'] }));
+    const cycled = mount();
+    check(cycled, 'banner');
+
+    const scalarSlots = (Object.keys(harnessGraphCanvasTheme) as (keyof IHarnessGraphCanvasTheme)[]).filter(
+      (key): key is ScalarSlot => key !== 'nodeBox' && key !== 'priorityAccent'
+    );
+    expect(scalarSlots).toHaveLength(47);
+    expect(asserted).toEqual(new Set(scalarSlots));
+  });
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    const mounted = mount({ graph: DIRECTED_GRAPH, className: 'caller-class' });
+    const component = mounted.componentInstance;
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-graph-canvas-/);
+
+    const element = byTestId(mounted, 'graph-canvas');
+    expect(element?.classList.contains('caller-class')).toBe(true);
+    expect(element?.classList.contains('dcf-harness-graph-canvas')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    const mounted = mount({ graph: DIRECTED_GRAPH });
+    const host = harnessRoot(mounted);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    mounted.componentRef.setInput('enableDarkMode', false);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 
   it('has no WCAG A/AA axe violations for a rendered graph', async () => {

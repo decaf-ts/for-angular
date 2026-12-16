@@ -292,7 +292,7 @@ export type {
   WorkspaceTranscriptBlock,
   WorkspaceTranscriptMessage,
 } from './workspaces/workspace-session-model';
-export { GraphCanvas } from './graph/graph-canvas.component';
+export { GraphCanvas } from './graph/graph-canvas/graph-canvas.component';
 export { RunGraphMini } from './graph/run-graph-mini.component';
 export { GRAPH_NODE_HEIGHT, GRAPH_NODE_WIDTH, computeLayers, layoutGraph } from './graph/graph-layout';
 export type { GraphLayout, GraphLayoutEdge, GraphLayoutNode } from './graph/graph-layout';

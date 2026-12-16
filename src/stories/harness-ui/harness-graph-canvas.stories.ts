@@ -75,7 +75,7 @@ export const Selection: Story = {
     const node = canvasElement.querySelector('[data-graph-node="task-ops-1"]') as Element | null;
     expect(node).not.toBeNull();
     await userEvent.click(node as Element);
-    await waitFor(() => expect(canvasElement.querySelector('.harness-graph__inspector')).not.toBeNull());
+    await waitFor(() => expect(canvasElement.querySelector('[data-testid="graph-canvas-inspector"]')).not.toBeNull());
   },
 };
 
@@ -97,10 +97,10 @@ export const Keyboard: Story = {
 export const Help: Story = {
   name: 'Help',
   play: async ({ canvasElement }) => {
-    const buttons = Array.from(canvasElement.querySelectorAll('.harness-graph__actions button'));
-    expect(buttons.length).toBeGreaterThan(0);
-    await userEvent.click(buttons[buttons.length - 1] as HTMLElement);
-    await waitFor(() => expect(canvasElement.querySelector('#harness-graph-help-visible')).not.toBeNull());
+    const toggle = canvasElement.querySelector('[data-testid="graph-canvas-help-toggle"]') as HTMLElement | null;
+    expect(toggle).not.toBeNull();
+    await userEvent.click(toggle as HTMLElement);
+    await waitFor(() => expect(canvasElement.querySelector('#dcf-harness-graph-help-visible')).not.toBeNull());
   },
 };
 
