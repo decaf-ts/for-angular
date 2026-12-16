@@ -68,11 +68,11 @@ export const harnessWorkspaceFilesTabTheme = {
   entryDirectory:
     'dcf-harness-workspace-files__entry dcf-harness-workspace-files__entry--directory flex min-h-[34px] w-full cursor-pointer items-center gap-[0.4rem] rounded-[0.5rem] border-0 bg-transparent px-2 py-[0.3rem] text-left font-[inherit] font-medium text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-white dark:hover:bg-white/10 dark:focus-visible:outline-primary-400',
   state: 'dcf-harness-workspace-files__state m-0 text-[0.82rem] text-gray-500 dark:text-gray-400',
-  stateError: 'dcf-harness-workspace-files__state-error m-0 text-[0.82rem] text-error-600 dark:text-error-400',
+  stateError: 'dcf-harness-workspace-files__state-error m-0 text-[0.82rem] text-error-700 dark:text-error-400',
   retry:
     'dcf-harness-workspace-files__retry mt-2 min-h-[32px] cursor-pointer rounded-[0.625rem] border border-gray-200 bg-transparent px-3 py-0 font-[inherit] text-gray-900 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-gray-700 dark:text-white dark:focus-visible:outline-primary-400',
   preview:
-    'dcf-harness-workspace-files__preview flex max-h-[60%] min-h-0 flex-col gap-2 rounded-[0.5rem] border-t border-gray-200 bg-white pt-2 dark:border-gray-700 dark:bg-white/[0.03]',
+    'dcf-harness-workspace-files__preview flex max-h-[60%] min-h-0 flex-col gap-2 border-t border-gray-200 bg-white pt-2 dark:border-gray-700 dark:bg-white/[0.03]',
   previewHeader: 'dcf-harness-workspace-files__preview-header flex items-center justify-between gap-2',
   previewPath:
     'dcf-harness-workspace-files__preview-path min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[0.72rem] text-gray-500 dark:text-gray-400',
