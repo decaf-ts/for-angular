@@ -328,7 +328,7 @@ export type {
 export { parseAgenticSseChunk, readAgenticSseStream } from './studio/harness-agentic-sse';
 export type { AgenticSseFrame, ReadAgenticSseOptions } from './studio/harness-agentic-sse';
 
-export { HarnessWorkflowCanvas } from './workflow/harness-workflow-canvas.component';
+export { HarnessWorkflowCanvas } from './workflow/harness-workflow-canvas/harness-workflow-canvas.component';
 export { HarnessBlockPalette } from './workflow/harness-block-palette/harness-block-palette.component';
 export { HarnessBlockInspector } from './workflow/harness-block-inspector/harness-block-inspector.component';
 export { blockClassOf, defaultDocument, deriveBlockMix, isLlmKind, newBlock } from './workflow/block-mix';

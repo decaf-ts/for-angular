@@ -289,8 +289,9 @@ function checkContract() {
     'locale', 'refreshing', 'uid',
   ])
     if (!text.includes(member)) fail(`contract: HarnessWorkflowCanvas lacks '${member}'`);
-  if (!text.includes(`from '../api/`)) fail(`contract: HarnessWorkflowCanvas does not import the entry api from '../api/'`);
-  if (text.includes(`from './api/`)) fail('contract: HarnessWorkflowCanvas still imports the flat sibling api path');
+  if (!text.includes(`from '../../api/`))
+    fail(`contract: HarnessWorkflowCanvas does not import the entry api from '../../api/'`);
+  if (text.includes(`from '../api/`)) fail('contract: HarnessWorkflowCanvas still imports the flat sibling api path');
   if (!text.includes(`from '../harness-block-palette/harness-block-palette.component'`))
     fail('contract: HarnessWorkflowCanvas does not import the moved palette from its folder path');
   if (text.includes(`from '../harness-block-palette.component'`))

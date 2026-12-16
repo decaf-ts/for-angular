@@ -1,9 +1,19 @@
+/**
+ * @module harness-ui/workflow/harness-workflow-canvas/harness-workflow-canvas.component.spec
+ * @summary Unit and contract coverage for {@link HarnessWorkflowCanvas}: the auto-selection order
+ * with its localStorage guards, the meta/cap and mix derivations, the toolbar/palette node
+ * gestures, the document mutations, validation, save/publish, the run lifecycle with its stream,
+ * gate and history replay, the formatters, the `theme.ts` slots, the `IDecafComponent` surface and
+ * the dark palette reaction.
+ */
+import { ElementRef, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { Subject, of, throwError } from 'rxjs';
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { HarnessWorkflowCanvas } from '@decaf-ts/for-angular/harness-ui';
+import type { WorkflowRunStatus } from '../../api/types';
 import {
   agentProfileView,
   buttonByText,
@@ -21,10 +31,23 @@ import {
   workflowValidation,
   workflowVersion,
   workflowView,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import type { WorkflowLiveRun } from '../workflow-live-run';
+import { harnessWorkflowCanvasTheme } from './theme';
 
-const WORKFLOW_SOURCE = 'src/harness-ui/workflow/harness-workflow-canvas.component.ts';
+const COMPONENT_DIR = 'src/harness-ui/workflow/harness-workflow-canvas';
+const WORKFLOW_STYLE = `${COMPONENT_DIR}/harness-workflow-canvas.component.scss`;
+const WORKFLOW_TEMPLATE = `${COMPONENT_DIR}/harness-workflow-canvas.component.html`;
 const LAST_WORKFLOW_KEY = 'decaf.harness.workflow.last';
+const RUN_STATUSES: WorkflowRunStatus[] = [
+  'pending',
+  'running',
+  'awaiting_human',
+  'succeeded',
+  'failed',
+  'blocked',
+  'cancelled',
+];
 
 function workflowBody(): ReturnType<typeof workflowView> {
   return workflowView({
@@ -52,6 +75,55 @@ function workflowBody(): ReturnType<typeof workflowView> {
   });
 }
 
+/** One workflow covering every stage tone, both wire branches and seven run statuses. */
+function themeWorkflow(): ReturnType<typeof workflowView> {
+  return workflowView({
+    id: 'wf-theme',
+    name: 'Theme flow',
+    publishedRevision: 1,
+    document: {
+      nodes: [
+        workflowBlock('trigger', 'trigger'),
+        workflowBlock('llm', 'llm', { prompt: 'x', provider: 'deepseek', model: 'deepseek-chat' }),
+        workflowBlock('agent', 'agent', { agentId: 'a1' }),
+        workflowBlock('human', 'human', { options: ['approve', 'reject'] }),
+        workflowBlock('notify', 'notify', { message: '{{last}}' }),
+        workflowBlock('command', 'command', { command: 'echo' }),
+        workflowBlock('branch', 'branch', { condition: 'input' }),
+        workflowBlock('merge', 'merge'),
+      ],
+      edges: [
+        { from: 'trigger', to: 'llm' },
+        { from: 'llm', to: 'agent', branch: 'true' },
+        { from: 'agent', to: 'human', branch: 'false' },
+      ],
+      entry: 'trigger',
+    },
+  });
+}
+
+function expectSlotRendered(fixture: ComponentFixture<HarnessWorkflowCanvas>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+let mediaDark: WritableSignal<boolean>;
+
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('HarnessWorkflowCanvas', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
@@ -60,7 +132,7 @@ describe('HarnessWorkflowCanvas', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessWorkflowCanvas],
-      providers: harnessTestProviders(api),
+      providers: [mediaProvider(), ...harnessTestProviders(api)],
     });
   });
 
@@ -83,7 +155,7 @@ describe('HarnessWorkflowCanvas', () => {
     api.workflows.mockReturnValue(pending.asObservable());
 
     const fixture = mount();
-    const section = harnessRoot(fixture).querySelector('.harness-workflow') as HTMLElement;
+    const section = harnessRoot(fixture).querySelector('[data-testid="studio-workflows-page"]') as HTMLElement;
 
     expect(fixture.componentInstance.loading()).toBe(true);
     expect(section.getAttribute('aria-busy')).toBe('true');
@@ -95,7 +167,7 @@ describe('HarnessWorkflowCanvas', () => {
     api.workflows.mockReturnValue(throwError(() => ({ status: 500, error: 'kernel panic' })));
 
     const fixture = mount();
-    const alert = harnessRoot(fixture).querySelector('.harness-workflow__alert') as HTMLElement;
+    const alert = harnessRoot(fixture).querySelector('[data-testid="workflow-alert"]') as HTMLElement;
 
     expect(alert.getAttribute('role')).toBe('alert');
     expect(normalizeText(alert.textContent)).toContain('kernel panic');
@@ -105,7 +177,7 @@ describe('HarnessWorkflowCanvas', () => {
     api.workflows.mockReturnValue(of([workflowBody()]));
     const fixture = mount();
 
-    const chip = harnessRoot(fixture).querySelector('.harness-workflow__chip') as HTMLButtonElement;
+    const chip = harnessRoot(fixture).querySelector('[data-testid^="workflow-chip-"]') as HTMLButtonElement;
     expect(normalizeText(chip.textContent)).toContain('Release gate');
     expect(normalizeText(chip.textContent)).toContain('v2 · deterministic');
 
@@ -114,9 +186,9 @@ describe('HarnessWorkflowCanvas', () => {
 
     expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
     expect(fixture.componentInstance.doc().nodes).toHaveLength(4);
-    expect(
-      (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
-    ).toBe('Release gate');
+    expect((harnessRoot(fixture).querySelector('[data-testid="workflow-name-input"]') as HTMLInputElement).value).toBe(
+      'Release gate'
+    );
   });
 
   it('auto-selects the first saved workflow when no route or last-used id exists (SAA-4568)', async () => {
@@ -129,9 +201,9 @@ describe('HarnessWorkflowCanvas', () => {
 
     expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
     expect(fixture.componentInstance.doc().nodes).toHaveLength(4);
-    expect(
-      (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
-    ).toBe('Release gate');
+    expect((harnessRoot(fixture).querySelector('[data-testid="workflow-name-input"]') as HTMLInputElement).value).toBe(
+      'Release gate'
+    );
     expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe('wf-1');
     expect(api.workflowRuns).toHaveBeenCalledWith('wf-1');
   });
@@ -146,9 +218,9 @@ describe('HarnessWorkflowCanvas', () => {
     await settleFixture(fixture);
 
     expect(fixture.componentInstance.selected()?.id).toBe('wf-2');
-    expect(
-      (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
-    ).toBe('Second flow');
+    expect((harnessRoot(fixture).querySelector('[data-testid="workflow-name-input"]') as HTMLInputElement).value).toBe(
+      'Second flow'
+    );
     expect(api.workflowRuns).toHaveBeenCalledWith('wf-2');
   });
 
@@ -172,6 +244,7 @@ describe('HarnessWorkflowCanvas', () => {
     TestBed.configureTestingModule({
       imports: [HarnessWorkflowCanvas],
       providers: [
+        mediaProvider(),
         ...harnessTestProviders(api),
         {
           provide: ActivatedRoute,
@@ -203,7 +276,9 @@ describe('HarnessWorkflowCanvas', () => {
     await settleFixture(fixture);
     expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
 
-    const chips = Array.from(harnessRoot(fixture).querySelectorAll('.harness-workflow__chip')) as HTMLButtonElement[];
+    const chips = Array.from(
+      harnessRoot(fixture).querySelectorAll('[data-testid^="workflow-chip-"]')
+    ) as HTMLButtonElement[];
     expect(chips).toHaveLength(2);
     chips[1].click();
     await settleFixture(fixture);
@@ -257,7 +332,7 @@ describe('HarnessWorkflowCanvas', () => {
 
   it('derives and renders the mix badge as blocks are added', async () => {
     const fixture = mount();
-    const mix = harnessRoot(fixture).querySelector('.harness-workflow__mix') as HTMLElement;
+    const mix = harnessRoot(fixture).querySelector('[data-testid="workflow-mix"]') as HTMLElement;
 
     expect(mix.dataset['mix']).toBe('deterministic');
 
@@ -265,7 +340,9 @@ describe('HarnessWorkflowCanvas', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.mix().badge).toBe('mixed');
-    expect((harnessRoot(fixture).querySelector('.harness-workflow__mix') as HTMLElement).dataset['mix']).toBe('mixed');
+    expect((harnessRoot(fixture).querySelector('[data-testid="workflow-mix"]') as HTMLElement).dataset['mix']).toBe(
+      'mixed'
+    );
   });
 
   it('adds a block from the palette and removes it through the inspector', async () => {
@@ -280,7 +357,7 @@ describe('HarnessWorkflowCanvas', () => {
     const added = doc.nodes[doc.nodes.length - 1];
     expect(added.kind).toBe('command');
     expect(fixture.componentInstance.selectedNodeId()).toBe(added.id);
-    expect(harnessRoot(fixture).querySelectorAll('.harness-workflow__node')).toHaveLength(before + 1);
+    expect(harnessRoot(fixture).querySelectorAll('li[data-testid^="workflow-node-"]')).toHaveLength(before + 1);
 
     (harnessRoot(fixture).querySelector('[data-testid="inspector-remove"]') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -315,9 +392,9 @@ describe('HarnessWorkflowCanvas', () => {
     expect(added.kind).toBe('notify');
     expect(fixture.componentInstance.selectedNodeId()).toBe(added.id);
 
-    const addedCard = root.querySelector(`.harness-workflow__node[data-block-kind="notify"]`) as HTMLElement;
+    const addedCard = root.querySelector('li[data-testid^="workflow-node-"][data-block-kind="notify"]') as HTMLElement;
     expect(addedCard.getAttribute('aria-pressed')).toBe('true');
-    expect(normalizeText(addedCard.querySelector('.harness-workflow__node-selected')?.textContent)).toContain(
+    expect(normalizeText(addedCard.querySelector('[data-testid="workflow-node-selected"]')?.textContent)).toContain(
       'harness.workflow.stage.selected'
     );
     expect(normalizeText(root.querySelector('[data-testid="inspector-id"]')?.textContent)).toBe(added.id);
@@ -339,7 +416,7 @@ describe('HarnessWorkflowCanvas', () => {
     await settleFixture(fixture);
 
     expect(fixture.componentInstance.selectedNodeId()).toBe(ids[1]);
-    const cards = () => Array.from(root.querySelectorAll('.harness-workflow__node')) as HTMLElement[];
+    const cards = () => Array.from(root.querySelectorAll('li[data-testid^="workflow-node-"]')) as HTMLElement[];
     expect(cards().filter((card) => card.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     expect(normalizeText(root.querySelector('[data-testid="inspector-id"]')?.textContent)).toBe(ids[1]);
 
@@ -350,7 +427,7 @@ describe('HarnessWorkflowCanvas', () => {
 
     expect(fixture.componentInstance.selectedNodeId()).toBe(ids[0]);
     expect(first.getAttribute('aria-pressed')).toBe('true');
-    expect(first.querySelector('.harness-workflow__node-selected')).not.toBeNull();
+    expect(first.querySelector('[data-testid="workflow-node-selected"]')).not.toBeNull();
     expect(cards().filter((card) => card.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
 
     // Enter on another card selects it as well.
@@ -368,10 +445,10 @@ describe('HarnessWorkflowCanvas', () => {
     const root = harnessRoot(fixture);
 
     expect(root.querySelector('[data-testid="workflow-stage-scroll-hint"]')).not.toBeNull();
-    expect(root.querySelector('.harness-workflow__edges')).not.toBeNull();
+    expect(root.querySelector('[data-testid="workflow-edges"]')).not.toBeNull();
     expect(root.querySelector('[data-testid="workflow-runs"]')).not.toBeNull();
 
-    const css = componentStyles(WORKFLOW_SOURCE);
+    const css = componentStyles(WORKFLOW_STYLE);
     const hostBlock = css.match(/:host\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(hostBlock).toMatch(/display:\s*block/);
     expect(hostBlock).toMatch(/flex:\s*1 1 auto/);
@@ -382,22 +459,26 @@ describe('HarnessWorkflowCanvas', () => {
     expect(hostBlock).toMatch(/overflow-y:\s*auto/);
     expect(hostBlock).toMatch(/overflow-x:\s*hidden/);
     expect(hostBlock).toMatch(/overscroll-behavior:\s*contain/);
-    const stageScroll = css.match(/\.harness-workflow__stagescroll\s*\{([^}]*)\}/)?.[1] ?? '';
-    expect(stageScroll).toMatch(/overflow:\s*auto/);
-    expect(stageScroll).toMatch(/max-height:\s*\d+rem/);
-    expect(stageScroll).toMatch(/scrollbar-gutter:\s*stable/);
+    expect(css).not.toContain('@media');
+    expect(css).not.toContain('@keyframes');
+    expect(css).not.toContain('harness-workflow__');
+
+    // The stage-scroll overflow contract now lives in the theme slot.
+    const stageScroll = harnessWorkflowCanvasTheme.stagescroll;
+    expect(stageScroll).toContain('overflow-auto');
+    expect(stageScroll).toMatch(/max-h-\d+/);
+    expect(stageScroll).toContain('scrollbar-gutter-stable');
 
     // The validation, run and log sections all live inside the same scrolling
     // page; they are present in the template even when not yet populated.
-    const source = readFileSync(resolve(process.cwd(), WORKFLOW_SOURCE), 'utf8');
+    const template = componentStyles(WORKFLOW_TEMPLATE);
     for (const marker of [
-      'harness-workflow__edges',
-      'harness-workflow__validation',
-      'harness-workflow__run"',
+      'theme.edges',
+      'theme.validation',
       'data-testid="workflow-runs"',
       'data-testid="workflow-run-logs"',
     ]) {
-      expect(source).toContain(marker);
+      expect(template).toContain(marker);
     }
   });
 
@@ -419,10 +500,10 @@ describe('HarnessWorkflowCanvas', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.doc().edges).toEqual([{ from, to }]);
-    const edgeItem = harnessRoot(fixture).querySelector('.harness-workflow__edge') as HTMLElement;
+    const edgeItem = harnessRoot(fixture).querySelector('[data-testid^="workflow-edge-"]') as HTMLElement;
     expect(normalizeText(edgeItem.textContent)).toContain(`${from} → ${to}`);
 
-    (harnessRoot(fixture).querySelector('.harness-workflow__link') as HTMLButtonElement).click();
+    (harnessRoot(fixture).querySelector('[data-testid="workflow-remove-edge"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.doc().edges).toEqual([]);
@@ -449,7 +530,7 @@ describe('HarnessWorkflowCanvas', () => {
     buttonByText(fixture, 'harness.workflow.action.validate')!.click();
     fixture.detectChanges();
 
-    const invalid = harnessRoot(fixture).querySelector('.harness-workflow__validation') as HTMLElement;
+    const invalid = harnessRoot(fixture).querySelector('[data-testid="workflow-validation"]') as HTMLElement;
     expect(invalid.dataset['valid']).toBe('false');
     expect(normalizeText(invalid.textContent)).toContain('harness.workflow.validation.invalid');
     expect(normalizeText(invalid.textContent)).toContain('A workflow requires exactly one trigger block');
@@ -457,9 +538,9 @@ describe('HarnessWorkflowCanvas', () => {
     api.validateWorkflowDocument.mockReturnValue(of(workflowValidation()));
     buttonByText(fixture, 'harness.workflow.action.validate')!.click();
     fixture.detectChanges();
-    expect((harnessRoot(fixture).querySelector('.harness-workflow__validation') as HTMLElement).dataset['valid']).toBe(
-      'true'
-    );
+    expect(
+      (harnessRoot(fixture).querySelector('[data-testid="workflow-validation"]') as HTMLElement).dataset['valid']
+    ).toBe('true');
   });
 
   function byTestId(fixture: ComponentFixture<HarnessWorkflowCanvas>, testId: string): HTMLElement | null {
@@ -717,7 +798,7 @@ describe('HarnessWorkflowCanvas', () => {
     );
     fixture.detectChanges();
 
-    const gate = harnessRoot(fixture).querySelector('.harness-workflow__gate') as HTMLElement;
+    const gate = harnessRoot(fixture).querySelector('[data-testid="workflow-run-pending"]') as HTMLElement;
     expect(gate.getAttribute('role')).toBe('group');
     expect(normalizeText(gate.textContent)).toContain('human');
 
@@ -946,7 +1027,7 @@ describe('HarnessWorkflowCanvas', () => {
 
     expect(api.publishWorkflow).toHaveBeenCalledWith('wf-1');
     expect(api.workflow).toHaveBeenCalledWith('wf-1');
-    expect(normalizeText(harnessRoot(fixture).querySelector('.harness-workflow__status')?.textContent)).toContain(
+    expect(normalizeText(harnessRoot(fixture).querySelector('[data-testid="workflow-status"]')?.textContent)).toContain(
       'Published v3'
     );
   });
@@ -965,7 +1046,9 @@ describe('HarnessWorkflowCanvas', () => {
       name: 'New flow',
       document: { entry: 'trigger-1' },
     });
-    expect(normalizeText(harnessRoot(fixture).querySelector('.harness-workflow__status')?.textContent)).toBe('Saved');
+    expect(normalizeText(harnessRoot(fixture).querySelector('[data-testid="workflow-status"]')?.textContent)).toBe(
+      'Saved'
+    );
   });
 
   it('resets the editor for a new workflow', async () => {
@@ -988,5 +1071,205 @@ describe('HarnessWorkflowCanvas', () => {
     await selectFirst(fixture);
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    const fixture = mount();
+    const host = harnessRoot(fixture);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+  });
+
+  it('renders every theme slot and keyed record entry through the DOM', async () => {
+    const flow = themeWorkflow();
+    const second = workflowView({ id: 'wf-second', name: 'Second flow' });
+    api.workflows.mockReturnValue(of([flow, second]));
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    // Loaded state: header, chips, toolbar, stage, edges, wired run panel.
+    for (const slot of [
+      harnessWorkflowCanvasTheme.root,
+      harnessWorkflowCanvasTheme.header,
+      harnessWorkflowCanvasTheme.heading,
+      harnessWorkflowCanvasTheme.title,
+      harnessWorkflowCanvasTheme.mix,
+      harnessWorkflowCanvasTheme.counts,
+      harnessWorkflowCanvasTheme.meta,
+      harnessWorkflowCanvasTheme.actions,
+      harnessWorkflowCanvasTheme.button,
+      harnessWorkflowCanvasTheme.buttonPrimary,
+      harnessWorkflowCanvasTheme.list,
+      harnessWorkflowCanvasTheme.chip,
+      harnessWorkflowCanvasTheme.chipActive,
+      harnessWorkflowCanvasTheme.chipMeta,
+      harnessWorkflowCanvasTheme.body,
+      harnessWorkflowCanvasTheme.canvas,
+      harnessWorkflowCanvasTheme.field,
+      harnessWorkflowCanvasTheme.input,
+      harnessWorkflowCanvasTheme.toolbar,
+      harnessWorkflowCanvasTheme.toolbarField,
+      harnessWorkflowCanvasTheme.toolbarHint,
+      harnessWorkflowCanvasTheme.canvasframe,
+      harnessWorkflowCanvasTheme.stagescroll,
+      harnessWorkflowCanvasTheme.stage,
+      harnessWorkflowCanvasTheme.wires,
+      harnessWorkflowCanvasTheme.wireLabel,
+      harnessWorkflowCanvasTheme.nodes,
+      harnessWorkflowCanvasTheme.node,
+      harnessWorkflowCanvasTheme.nodeHead,
+      harnessWorkflowCanvasTheme.nodeKind,
+      harnessWorkflowCanvasTheme.nodeLabel,
+      harnessWorkflowCanvasTheme.nodeIo,
+      harnessWorkflowCanvasTheme.port,
+      harnessWorkflowCanvasTheme.portIn,
+      harnessWorkflowCanvasTheme.portOut,
+      harnessWorkflowCanvasTheme.legend,
+      harnessWorkflowCanvasTheme.swatch,
+      harnessWorkflowCanvasTheme.stageHint,
+      harnessWorkflowCanvasTheme.edges,
+      harnessWorkflowCanvasTheme.edgeForm,
+      harnessWorkflowCanvasTheme.edgeList,
+      harnessWorkflowCanvasTheme.edge,
+      harnessWorkflowCanvasTheme.subtitle,
+      harnessWorkflowCanvasTheme.link,
+      harnessWorkflowCanvasTheme.linkNeutral,
+      harnessWorkflowCanvasTheme.run,
+      harnessWorkflowCanvasTheme.runForm,
+      harnessWorkflowCanvasTheme.runs,
+      harnessWorkflowCanvasTheme.runsHead,
+      harnessWorkflowCanvasTheme.hint,
+      harnessWorkflowCanvasTheme.empty,
+    ]) {
+      expectSlotRendered(fixture, slot);
+    }
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.badge.mixed);
+    for (const entry of Object.values(harnessWorkflowCanvasTheme.wire)) expectSlotRendered(fixture, entry);
+    for (const entry of Object.values(harnessWorkflowCanvasTheme.nodeTone)) expectSlotRendered(fixture, entry);
+    for (const entry of Object.values(harnessWorkflowCanvasTheme.swatchTone)) expectSlotRendered(fixture, entry);
+
+    // Message, error and validation states.
+    fixture.componentInstance.message.set('Saved');
+    api.validateWorkflowDocument.mockReturnValue(of(workflowValidation()));
+    fixture.componentInstance.validate();
+    fixture.componentInstance.error.set('Boom');
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.status);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.alert);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.validation.valid);
+    api.validateWorkflowDocument.mockReturnValue(of(workflowValidation({ valid: false, issues: [] })));
+    fixture.componentInstance.validate();
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.validation.invalid);
+
+    // Selected node state.
+    fixture.componentInstance.selectedNodeId.set('trigger');
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.nodeActive);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.nodeSelected);
+    expect(harnessRoot(fixture).querySelector('[data-testid="workflow-node-selected"]')).not.toBeNull();
+
+    // Recorded runs and the open run chip.
+    const recorded = workflowRunView({
+      id: 'run-theme',
+      workflowId: 'wf-theme',
+      status: 'running',
+      startedAt: Date.now() - 1000,
+    });
+    fixture.componentInstance.runs.set([recorded]);
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.runList);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.runChip);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.runChipId);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.runChipStatus);
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.runChipCost);
+    fixture.componentInstance.run.set(recorded);
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.runChipActive);
+
+    // Live run: seven statuses on the stage nodes, the cost table and the log.
+    const nodeIds = flow.document.nodes.map((node) => node.id);
+    const statusByNode: Record<string, WorkflowRunStatus> = {
+      trigger: 'pending',
+      llm: 'running',
+      agent: 'awaiting_human',
+      human: 'awaiting_human', // parked at the gate; the node shows the held badge instead
+      notify: 'succeeded',
+      command: 'failed',
+      branch: 'blocked',
+      merge: 'cancelled',
+    };
+    const statused = nodeIds.map((nodeId, index) => ({
+      nodeId,
+      kind: 'llm',
+      status: statusByNode[nodeId] ?? 'pending',
+      output: index === 0 ? 'go' : '',
+      logs: [],
+      ...(index === 1 ? { error: 'boom' } : {}),
+    }));
+    const live: WorkflowLiveRun = {
+      runId: 'run-theme',
+      workflowId: 'wf-theme',
+      status: 'awaiting_human',
+      startedAt: Date.now() - 5000,
+      pendingNodeId: 'human',
+      pendingOptions: ['approve', 'reject'],
+      totalCost: 0.5,
+      totalTokens: 10,
+      currency: 'USD',
+      lastSeq: 3,
+      blocks: statused,
+      logs: [
+        { seq: 1, ts: Date.now(), type: 'workflow/run-end', text: 'done' },
+        { seq: 2, ts: Date.now(), type: 'workflow/cancel', error: 'stopped' },
+        { seq: 3, ts: Date.now(), type: 'workflow/log', text: 'thinking' },
+      ],
+    };
+    fixture.componentInstance.streaming.set(true);
+    fixture.componentInstance.live.set(live);
+    fixture.detectChanges();
+
+    for (const slot of [
+      harnessWorkflowCanvasTheme.live,
+      harnessWorkflowCanvasTheme.liveDot,
+      harnessWorkflowCanvasTheme.runResult,
+      harnessWorkflowCanvasTheme.runHead,
+      harnessWorkflowCanvasTheme.runSummary,
+      harnessWorkflowCanvasTheme.runId,
+      harnessWorkflowCanvasTheme.runTime,
+      harnessWorkflowCanvasTheme.gate,
+      harnessWorkflowCanvasTheme.nodeHeld,
+      harnessWorkflowCanvasTheme.costs,
+      harnessWorkflowCanvasTheme.costsRowActive,
+      harnessWorkflowCanvasTheme.logs,
+      harnessWorkflowCanvasTheme.logList,
+      harnessWorkflowCanvasTheme.logEntry,
+      harnessWorkflowCanvasTheme.logHead,
+      harnessWorkflowCanvasTheme.logEvent,
+      harnessWorkflowCanvasTheme.logLine,
+      harnessWorkflowCanvasTheme.logLineError,
+      harnessWorkflowCanvasTheme.log,
+      harnessWorkflowCanvasTheme.buttonDanger,
+    ]) {
+      expectSlotRendered(fixture, slot);
+    }
+    for (const status of RUN_STATUSES) expectSlotRendered(fixture, harnessWorkflowCanvasTheme.nodeStatus[status]);
+    for (const status of RUN_STATUSES) expectSlotRendered(fixture, harnessWorkflowCanvasTheme.state[status]);
+    for (const entry of Object.values(harnessWorkflowCanvasTheme.logEntryEvent)) expectSlotRendered(fixture, entry);
+
+    // Badge variants by document composition.
+    fixture.componentInstance.doc.set({ nodes: [workflowBlock('trigger', 'trigger')], edges: [], entry: 'trigger' });
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.badge.deterministic);
+    fixture.componentInstance.doc.set({ nodes: [workflowBlock('llm', 'llm')], edges: [], entry: 'llm' });
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessWorkflowCanvasTheme.badge.llm);
   });
 });
