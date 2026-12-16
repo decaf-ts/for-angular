@@ -10,7 +10,7 @@ import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-transla
 import type { TranslationObject } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
-import { HarnessProviderManagerComponent } from '../../../../harness-ui/providers/harness-provider-manager.component';
+import { HarnessProviderManagerComponent } from '../../../../harness-ui/providers/harness-provider-manager/harness-provider-manager.component';
 import { HarnessProvidersPage } from '../../../../harness-ui/providers/harness-providers.page';
 import { ProvidersPage } from './providers.page';
 

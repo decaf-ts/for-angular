@@ -1,3 +1,10 @@
+/**
+ * @module harness-ui/providers/harness-provider-manager/harness-provider-manager.component.spec
+ * @summary Contract coverage for {@link HarnessProviderManagerComponent} and its
+ * draft helpers: validation, redaction, create/update payloads, form feedback
+ * and lifecycle, defaults, test results, the removal flow, accessibility, and
+ * the host-page integration. Component queries use data-testids and roles only.
+ */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideTranslateService, TranslateParser, TranslateService } from '@ngx-translate/core';
@@ -21,9 +28,9 @@ import {
   type HarnessProviderView,
   type HarnessProviderWriteRequest,
 } from '@decaf-ts/for-angular/harness-ui';
-import { I18nParser } from '../../lib/i18n/Loader';
-import en from '../../lib/i18n/data/en.json';
-import { expectNoAxeViolations } from '../testing/harness-ui-testing';
+import { I18nParser } from '../../../lib/i18n/Loader';
+import en from '../../../lib/i18n/data/en.json';
+import { expectNoAxeViolations } from '../../testing/harness-ui-testing';
 
 function resolve(source: unknown, path: string): string {
   return path.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], source) as string;
@@ -391,9 +398,9 @@ describe('HarnessProviderManagerComponent', () => {
       expect(byTestId(fixture, 'provider-form-id')?.getAttribute('aria-invalid')).toBeNull();
       expect(byTestId(fixture, 'provider-form-base-url')?.getAttribute('aria-invalid')).toBe('true');
       expect(byTestId(fixture, 'provider-form-credential')?.getAttribute('aria-invalid')).toBe('true');
-      const errors = Array.from(host(fixture).querySelectorAll('.hpm__field-error')).map((node) =>
-        normalize(node.textContent)
-      );
+      const errors = Array.from(
+        host(fixture).querySelectorAll('[data-testid^="provider-form-"][data-testid$="-error"]')
+      ).map((node) => normalize(node.textContent));
       expect(errors).toContain(resolve(en, 'harness.ai.providers.invalidBaseUrl'));
       expect(errors).toContain(resolve(en, 'harness.ai.providers.credentialRequired'));
       expect((byTestId(fixture, 'provider-form-id') as HTMLInputElement).value).toBe('pdm.ai');
@@ -457,7 +464,7 @@ describe('HarnessProviderManagerComponent', () => {
       const row = byTestId(fixture, 'provider-record-custom-openai') as HTMLElement;
       expect(normalize(row.textContent)).toContain(resolve(en, 'harness.ai.providers.defaultBadge'));
 
-      const select = row.querySelector('.hpm__default select') as HTMLSelectElement;
+      const select = byTestId(fixture, 'provider-default-model-custom-openai') as HTMLSelectElement;
       select.value = 'model-b';
       (byTestId(fixture, 'provider-set-default-custom-openai') as HTMLButtonElement).click();
 
