@@ -16,6 +16,11 @@ with this roadmap, and that planner takes the first `pending` row (a very large 
 of its own; otherwise up to two, provided they share no file). A flat component file is moved into its
 own `<area>/<name>/` folder by its spec so the six contract artifacts can live together.
 
+**Program policy (2026-12-16):** every row and every future spec of this program follows
+[`POLICY.md`](POLICY.md) — no before/after screenshots; evidence is the mechanical contract gate plus
+deterministic specs and the recorded gate commands; a visual check may be noted in `REPORT.md`
+without a PNG. Rows 1-3 predate the rule and keep their archived specs as delivered.
+
 | # | Entry | Component | Tag | Added | Status | Spec | Gaps / notes |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 1 | harness-ui | `HarnessFilePreviewComponent` | `ngx-decaf-harness-file-preview` | 2026-12-15 (`fada5a6b`) | done 7c764585 | entry-component-contract-port | folder `src/harness-ui/workspaces/harness-file-preview/`; theme.ts, README, spec, story and palette green; delivered `7c764585`; saaskit: none |
