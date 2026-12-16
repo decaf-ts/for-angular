@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
 import { GenuiAssetLoaderService, GenuiMermaidComponent } from '@decaf-ts/for-angular/gen-ui';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import { darkModeTemplate } from '../utils/dark-mode';
@@ -57,7 +58,16 @@ const meta: Meta<GenuiMermaidComponent> = {
 export default meta;
 type Story = StoryObj<GenuiMermaidComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const figure = canvasElement.querySelector('figure.genui-mermaid') as HTMLElement | null;
+      expect(figure).not.toBeNull();
+      expect(figure?.querySelector('svg')).not.toBeNull();
+      expect(figure?.textContent).toContain('Storybook Mermaid stub');
+    });
+  },
+};
 
 export const Loading: Story = {
   name: 'Loading',

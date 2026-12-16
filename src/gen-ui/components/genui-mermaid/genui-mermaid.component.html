@@ -1,0 +1,7 @@
+@if (html(); as content) {
+  <figure [class]="elementClass()" [innerHTML]="content"></figure>
+} @else if (failed()) {
+  <p [class]="theme.empty">{{ failureText() }}</p>
+} @else {
+  <p [class]="theme.empty">{{ loadingText }}</p>
+}

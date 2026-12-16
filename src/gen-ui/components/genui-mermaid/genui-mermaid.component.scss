@@ -1,0 +1,14 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+.genui-mermaid {
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+}
+
+.genui-mermaid ::ng-deep svg {
+  max-width: 100%;
+  height: auto;
+}

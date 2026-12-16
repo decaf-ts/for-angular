@@ -34,6 +34,7 @@ describe('genui-mermaid.stories — Storybook contract', () => {
     expect(argsOf(UnsupportedKind).code).toContain('unknownKind');
     expect((Loading as any).decorators).toHaveLength(1);
     expect((Failure as any).decorators).toHaveLength(1);
+    expect(typeof (Default as any).play).toBe('function');
     expect(typeof (DarkMode as any).render).toBe('function');
   });
 });

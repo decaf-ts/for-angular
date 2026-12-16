@@ -40,7 +40,7 @@ export * from './components/genui-action-provenance/genui-action-provenance.comp
 export * from './components/engines/genui-svg.component';
 export * from './components/genui-visual/genui-visual.component';
 export * from './visual-document';
-export * from './components/engines/genui-mermaid.component';
+export * from './components/genui-mermaid/genui-mermaid.component';
 export * from './components/genui-echart/genui-echart.component';
 export * from './components/engines/genui-plot.component';
 export * from './components/engines/genui-scene3d.component';

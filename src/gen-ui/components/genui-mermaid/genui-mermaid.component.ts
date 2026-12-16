@@ -1,9 +1,13 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { ensureFlowchartKind, mermaidKind, prepareSankeySource, repairMermaidSource } from '../../mermaid-safe';
 import { MERMAID_DIAGRAM_KINDS } from '../../schema';
+import type { IGenuiMermaidTheme } from './theme';
+import { genuiMermaidTheme } from './theme';
 
 interface MermaidApi {
   initialize(config: Record<string, unknown>): void;
@@ -24,7 +28,19 @@ let mermaidSequence = 0;
  * {@link repairMermaidSource} before giving up. The engine renders with
  * `securityLevel: "strict"`, so its own output is trusted as the rendered SVG;
  * every failure renders a localized message instead of raw output.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiMermaidTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiMermaidComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-mermaid [code]="node.code" />
+ * ```
  * @mermaid
  * sequenceDiagram
  *   autonumber
@@ -49,39 +65,35 @@ let mermaidSequence = 0;
  *   C->>C: trust the SVG root, or set a localized failure
  *   deactivate C
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-mermaid',
-  template: `
-    @if (html(); as content) {
-      <figure class="genui-mermaid" [innerHTML]="content"></figure>
-    } @else if (failed()) {
-      <p class="genui-empty">{{ failureText() }}</p>
-    } @else {
-      <p class="genui-empty">{{ loadingText }}</p>
-    }
-  `,
-  styles: [
-    `
-      .genui-mermaid {
-        display: flex;
-        justify-content: center;
-        overflow: auto;
-      }
-      .genui-mermaid ::ng-deep svg {
-        max-width: 100%;
-        height: auto;
-      }
-    `,
-  ],
+  templateUrl: './genui-mermaid.component.html',
+  styleUrl: './genui-mermaid.component.scss',
   standalone: true,
 })
-export class GenuiMermaidComponent {
+export class GenuiMermaidComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the Mermaid renderer. */
+  protected readonly theme: IGenuiMermaidTheme = genuiMermaidTheme;
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly i18n = inject(GenuiI18nService);
+  private readonly mediaService = inject(NgxMediaService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** @description Mermaid source; first token must be an allowlisted kind. */
   readonly code = input<string>('');
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-mermaid-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
   /** @description Sanitized SVG ready to render, or `null`. */
   readonly html = signal<SafeHtml | null>(null);
   /** @description Whether the last render attempt failed. */
@@ -91,10 +103,19 @@ export class GenuiMermaidComponent {
   /** @description Localized loading message. */
   readonly loadingText = this.i18n.t('map.loading');
 
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
   constructor() {
     effect(() => {
       const code = this.code();
       void this.render(code);
+    });
+
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
 
