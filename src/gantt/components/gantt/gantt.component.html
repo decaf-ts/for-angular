@@ -109,6 +109,7 @@
       @if (isBrowser) {
         <ngx-gantt
           [items]="$any(mappedItems())"
+          [groups]="groupRows()"
           [viewType]="vendorViewType()"
           [start]="timelineStartMs()"
           [end]="timelineEndMs()"
@@ -137,7 +138,7 @@
                 <span class="flex min-w-0 items-center gap-2">
                   <span
                     class="dcf-gantt-table-dot"
-                    [ngClass]="theme.tableDot"
+                    [ngClass]="ganttTheme.tableDot"
                     [style.background-color]="rowColor(item)"
                     aria-hidden="true"
                   ></span>
@@ -150,7 +151,7 @@
                   </span>
                   <span
                     class="dcf-gantt-table-range"
-                    [ngClass]="theme.tableRange"
+                    [ngClass]="ganttTheme.tableRange"
                   >
                     {{ rowRange(item) }}
                   </span>
@@ -202,7 +203,7 @@
               } @else if (context.milestone) {
                 <span
                   class="dcf-gantt-bar-milestone-date"
-                  [ngClass]="theme.barMilestoneDate"
+                  [ngClass]="ganttTheme.barMilestoneDate"
                 >
                   {{ milestoneLabel(context) }}
                 </span>
@@ -216,13 +217,37 @@
                 @if (barTag(context); as tag) {
                   <span
                     class="dcf-gantt-bar-duration"
-                    [ngClass]="theme.barDuration"
+                    [ngClass]="ganttTheme.barDuration"
                     [attr.data-side]="barTagSide(refs)"
                   >
                     {{ tag }}
                   </span>
                 }
               }
+            </span>
+          </ng-template>
+
+          <!-- Group rows: the side table renders #group inside the vendor's own expand/collapse
+               toggle, the timeline renders #groupHeader. The content adds no click handler and the
+               count badge is plain text, so the vendor toggle stays the only interactive target. -->
+          <ng-template
+            #group
+            let-group="group"
+          >
+            @let row = groupContext(group);
+            <span [ngClass]="ganttTheme.groupRow">
+              <span [ngClass]="ganttTheme.groupTitle">{{ row.title }}</span>
+              <span [ngClass]="ganttTheme.groupCount">{{ row.count }}</span>
+            </span>
+          </ng-template>
+          <ng-template
+            #groupHeader
+            let-group="group"
+          >
+            @let header = groupContext(group);
+            <span [ngClass]="ganttTheme.groupRow">
+              <span [ngClass]="ganttTheme.groupTitle">{{ header.title }}</span>
+              <span [ngClass]="ganttTheme.groupCount">{{ header.count }}</span>
             </span>
           </ng-template>
         </ngx-gantt>

@@ -766,6 +766,7 @@
       "progress_unknown": "No progress recorded",
       "duration_days": "{value} d",
       "duration_hours": "{hours}h {minutes}m",
+      "group_ungrouped": "No group",
       "date_unknown": "No date",
       "announcement_scale": "{scale} scale",
       "announcement_moving": "Moving {title}",

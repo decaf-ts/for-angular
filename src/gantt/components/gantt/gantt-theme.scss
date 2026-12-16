@@ -55,17 +55,8 @@
    progress fill (light) or its 70% contrast-white mix (dark). ngx-gantt writes inline
    backgrounds on both elements, so only !important can override them. */
 .dcf-gantt .gantt-bar-content {
-  background: color-mix(
-    in srgb,
-    var(--gantt-color-primary) 16%,
-    var(--gantt-color-background)
-  ) !important;
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--gantt-color-primary) 60%,
-      var(--gantt-color-background)
-    );
+  background: color-mix(in srgb, var(--gantt-color-primary) 16%, var(--gantt-color-background)) !important;
+  border: 1px solid color-mix(in srgb, var(--gantt-color-primary) 60%, var(--gantt-color-background));
   padding: 0 0.25rem;
   font-weight: var(--dcf-font-weight-medium);
 }

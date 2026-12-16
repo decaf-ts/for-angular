@@ -30,6 +30,7 @@ interface Task {
   dependency?: string;
   milestone?: boolean;
   editable?: boolean;
+  group?: string;
 }
 
 const TASKS: Task[] = [
@@ -49,6 +50,17 @@ const CONFIG: GanttConfig<Task> = {
   milestone: (task) => Boolean(task.milestone),
   editable: (task) => task.editable ?? true,
   tooltip: (task) => `${task.title} details`,
+};
+
+const GROUPED_TASKS: Task[] = TASKS.map((task) =>
+  task.id === 'locked'
+    ? task
+    : { ...task, group: task.id === 'm' ? 'release' : 'design' }
+);
+
+const GROUPED_CONFIG: GanttConfig<Task> = {
+  ...CONFIG,
+  group: (task) => task.group,
 };
 
 const TEMPLATE = `<ngx-decaf-gantt [items]="items()" [config]="config" (taskDateChanged)="acceptDate($event)">
@@ -1150,6 +1162,66 @@ describe('DcfGanttComponent', () => {
     });
   });
 
+  describe('groups', () => {
+    it('renders one side-table group row per id with the vendor caret and its task count', async () => {
+      const fixture = render({ items: GROUPED_TASKS, config: GROUPED_CONFIG });
+      await renderVendorBars(fixture);
+      const root = fixture.nativeElement as HTMLElement;
+      const rows = Array.from(root.querySelectorAll<HTMLElement>('.gantt-table-group'));
+      const read = (row: HTMLElement): { title?: string; count?: string } => ({
+        title: row.querySelector('.dcf-gantt-group-title')?.textContent?.trim(),
+        count: row.querySelector('.dcf-gantt-group-count')?.textContent?.trim(),
+      });
+      expect(rows.length).toBe(3);
+      expect(rows.map(read)).toEqual([
+        { title: 'design', count: '2' },
+        { title: 'release', count: '1' },
+        { title: 'translated:component.gantt.group_ungrouped', count: '1' },
+      ]);
+      for (const row of rows) {
+        expect(row.querySelector('.gantt-table-group-title .expand-icon')).not.toBeNull();
+        expect(row.querySelector('[role="button"], button, [tabindex]')).toBeNull();
+      }
+      // the timeline renders the same group rows through #groupHeader
+      const headers = Array.from(root.querySelectorAll<HTMLElement>('.gantt-group'));
+      expect(headers.length).toBe(3);
+      expect(headers.map((row) => row.querySelector('.dcf-gantt-group-count')?.textContent?.trim())).toEqual([
+        '2',
+        '1',
+        '1',
+      ]);
+    });
+
+    it('keeps the vendor toggle as the only group click handler and toggles once', async () => {
+      const fixture = render({ items: GROUPED_TASKS, config: GROUPED_CONFIG });
+      await renderVendorBars(fixture);
+      const title = (fixture.nativeElement as HTMLElement).querySelector(
+        '.gantt-table-group .gantt-table-group-title'
+      ) as HTMLElement;
+      expect(title.classList.contains('expanded')).toBe(true);
+      title.click();
+      fixture.detectChanges();
+      expect(title.classList.contains('expanded')).toBe(false);
+      title.click();
+      fixture.detectChanges();
+      expect(title.classList.contains('expanded')).toBe(true);
+    });
+
+    it('renders no group row and sets no group_id when no task declares a group', async () => {
+      const fixture = render();
+      await renderVendorBars(fixture);
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelectorAll('.gantt-table-group').length).toBe(0);
+      const mapping = (fixture.componentInstance as unknown as {
+        mapping: () => { groups: unknown[]; byId: Map<string, { item: { group_id?: string } }> };
+      }).mapping();
+      expect(mapping.groups).toEqual([]);
+      expect(Array.from(mapping.byId.values()).every((mapped) => mapped.item.group_id === undefined)).toBe(
+        true
+      );
+    });
+  });
+
   describe('bars', () => {
     it('decorates each bar as a focusable button with an accessible label', async () => {
       const fixture = render({
@@ -1587,6 +1659,10 @@ describe('DcfGanttComponent', () => {
     expectSlotRendered(ganttTheme.detailFields, detail.nativeElement);
     const server = render({ platformId: 'server' });
     expectSlotRendered(ganttTheme.ssrPlaceholder, server.nativeElement);
+    const grouped = render({ items: GROUPED_TASKS, config: GROUPED_CONFIG });
+    await renderVendorBars(grouped);
+    for (const slot of [ganttTheme.groupRow, ganttTheme.groupTitle, ganttTheme.groupCount])
+      expectSlotRendered(slot, grouped.nativeElement);
   });
 
   it('applies exactly one border, background and text colour utility to the active and inactive scale buttons', () => {

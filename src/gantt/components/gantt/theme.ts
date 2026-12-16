@@ -1,3 +1,5 @@
+import type { GanttGroup } from '@worktile/gantt';
+
 /**
  * Accepted representations of a task date: an existing `Date`, an ISO/parsable
  * string, or an epoch timestamp in seconds or milliseconds.
@@ -75,6 +77,8 @@ export type GanttDependencyInput = string | GanttDependency;
  * @property end - Task end date; must not precede `start`.
  * @property progress - Completion ratio between 0 and 1, when tracked.
  * @property parent - Id of the parent task for hierarchical grouping, when any.
+ * @property group - Id of the labelled group the task belongs to, when any. Declaring an id
+ * switches the timeline to the vendor groups mode; no id keeps the tree output unchanged.
  * @property dependencies - Predecessors of the task, when any.
  * @property milestone - Whether the task renders as a milestone marker instead of a bar.
  * @property color - Optional CSS color overriding the bar color.
@@ -91,6 +95,7 @@ export interface GanttConfig<T> {
   readonly end: (task: T) => GanttDateInput | null | undefined;
   readonly progress?: (task: T) => number | null | undefined;
   readonly parent?: (task: T) => string | null | undefined;
+  readonly group?: (task: T) => string | null | undefined;
   readonly dependencies?: (task: T) => readonly GanttDependencyInput[] | null | undefined;
   readonly milestone?: (task: T) => boolean;
   readonly color?: (task: T) => string | null | undefined;
@@ -108,6 +113,7 @@ export interface GanttConfig<T> {
  * @property end - Property holding the end date.
  * @property progress - Property holding the completion ratio.
  * @property parent - Property holding the parent task id.
+ * @property group - Property holding the labelled group id.
  * @property dependencies - Property holding the predecessor list.
  * @property milestone - Property holding the milestone flag.
  * @property color - Property holding the bar color.
@@ -124,6 +130,7 @@ export interface GanttFieldMap<T> {
   readonly end: keyof T;
   readonly progress?: keyof T;
   readonly parent?: keyof T;
+  readonly group?: keyof T;
   readonly dependencies?: keyof T;
   readonly milestone?: keyof T;
   readonly color?: keyof T;
@@ -341,6 +348,29 @@ export interface GanttTaskDetailTemplateContext<T> {
 }
 
 /**
+ * Template context of the `#group` (side table) and `#groupHeader` (timeline) group rows.
+ *
+ * The wrapper converts the vendor's internal group to its public `GanttGroup` and adds the
+ * task count, so projected group content never reads vendor internals.
+ *
+ * @property $implicit - The group, so templates can use `let-group`.
+ * @property group - The group the row renders.
+ * @property title - Resolved group title (the translated fallback title for ungrouped tasks).
+ * @property count - Number of tasks in the group.
+ * @property expanded - Whether the group is expanded.
+ *
+ * @typeParam T - Origin type carried by the vendor group, when any.
+ * @category Gantt
+ */
+export interface GanttGroupTemplateContext<T = unknown> {
+  readonly $implicit: GanttGroup<T>;
+  readonly group: GanttGroup<T>;
+  readonly title: string;
+  readonly count: number;
+  readonly expanded: boolean;
+}
+
+/**
  * Machine-readable codes for problems found by {@link validateGanttModel}:
  * broken identifiers, unreadable dates, out-of-range progress, malformed
  * dependencies and parent/dependency cycles or violations.
@@ -397,6 +427,9 @@ export interface IGanttTheme {
   readonly tableDot: string;
   readonly tableRange: string;
   readonly tableProgress: string;
+  readonly groupRow: string;
+  readonly groupTitle: string;
+  readonly groupCount: string;
   readonly bar: string;
   readonly barLabel: string;
   readonly barDuration: string;
@@ -443,6 +476,11 @@ export const ganttTheme = {
   tableRange:
     'dcf-gantt-table-range shrink-0 text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   tableProgress: 'dcf-gantt-table-progress tabular-nums [color:var(--gantt-color-text-muted)]',
+  groupRow:
+    'dcf-gantt-group-row flex min-w-0 items-center gap-2 text-xs font-semibold [color:var(--gantt-color-text-main)]',
+  groupTitle: 'dcf-gantt-group-title min-w-0 flex-1 truncate',
+  groupCount:
+    'dcf-gantt-group-count shrink-0 rounded-full [background:color-mix(in_srgb,var(--gantt-color-primary)_14%,var(--gantt-color-background))] px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums [color:var(--gantt-color-text-main)]',
   bar: 'dcf-gantt-bar flex min-w-0 items-center rounded',
   barLabel:
     'dcf-gantt-bar-label block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-none [color:var(--gantt-color-text-main)]',

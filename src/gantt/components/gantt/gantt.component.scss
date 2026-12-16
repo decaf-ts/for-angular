@@ -105,13 +105,30 @@
   margin-right: 0.375rem;
 }
 
+/* Group rows: a raised palette surface shared by the side table and the timeline, with the vendor
+   caret kept as the toggle. */
+.dcf-gantt .gantt-table-group,
+.dcf-gantt .gantt-group {
+  background: color-mix(in srgb, var(--gantt-color-primary) 6%, var(--gantt-color-background)) !important;
+  color: var(--gantt-color-text-main);
+  border-bottom: 1px solid color-mix(in srgb, var(--gantt-color-primary) 18%, var(--gantt-color-background));
+}
+
+.dcf-gantt .gantt-table-group .gantt-table-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: var(--dcf-font-weight-medium);
+}
+
+.dcf-gantt .gantt-table-group .expand-icon {
+  color: var(--gantt-color-text-muted);
+  margin-right: 0.25rem;
+}
+
 /* Milestone: a dated amber diamond, mixed from the warning token so both palettes clear 3:1. */
 .dcf-gantt .dcf-gantt-bar-milestone-diamond {
-  background: color-mix(
-    in srgb,
-    var(--dcf-color-warning) 75%,
-    var(--dcf-color-contrast-black)
-  ) !important;
+  background: color-mix(in srgb, var(--dcf-color-warning) 75%, var(--dcf-color-contrast-black)) !important;
 }
 
 .dcf-gantt .gantt-bar-content:focus-visible {
@@ -163,11 +180,7 @@
 /* Dark palette: lift the fill toward white so it keeps 3:1 against the dark row surface. */
 .dcf-palette-dark .dcf-gantt .gantt-bar-content-progress,
 .dark .dcf-gantt .gantt-bar-content-progress {
-  background: color-mix(
-    in srgb,
-    var(--gantt-color-primary) 70%,
-    var(--dcf-color-contrast-white)
-  ) !important;
+  background: color-mix(in srgb, var(--gantt-color-primary) 70%, var(--dcf-color-contrast-white)) !important;
 }
 
 @media (forced-colors: active) {

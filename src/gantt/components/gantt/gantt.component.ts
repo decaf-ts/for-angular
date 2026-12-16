@@ -56,6 +56,7 @@ import {
   type GanttDateChangeRejectionReason,
   type GanttDateInput,
   type GanttDependencyType,
+  type GanttGroupTemplateContext,
   type GanttModelIssue,
   type GanttProgressChangeReason,
   type GanttProgressChangeRejectionReason,
@@ -83,6 +84,7 @@ import {
   validateGanttModel,
 } from './gantt.utils';
 import {
+  GANTT_UNGROUPED_GROUP_ID,
   buildGanttMapping,
   ganttViewScale,
   ganttViewType,
@@ -452,6 +454,11 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected get theme(): IGanttTheme {
     return ganttTheme;
   }
+  /**
+   * Slot constant exposed for the template's direct references to the slots added by the visual
+   * contract (the theme spec and the contract gate read these bindings by name).
+   */
+  protected readonly ganttTheme = ganttTheme;
   protected readonly announcement = signal('');
   private readonly editingTaskId = signal<string | null>(null);
   protected readonly editing = computed(() => {
@@ -482,6 +489,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   );
   protected readonly issues = computed(() => validateGanttModel(this.items(), this.config()));
   protected readonly mappedItems = computed(() => this.mapping().items);
+  protected readonly groupRows = computed(() => this.mapping().groups);
   protected readonly hasTasks = computed(() => this.mapping().taskCount > 0);
   protected readonly isEditable = computed(() => !this.readOnly() && !this.disabled() && !this.loading());
   protected readonly isBusy = computed(() => this.loading() || this.disabled());
@@ -889,6 +897,29 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       resolveGanttLocale(this.effectiveLocale()).id,
       true
     );
+  }
+
+  /**
+   * Builds the group template context from either vendor group shape (the side table passes the
+   * public `GanttGroup`, the timeline passes the internal group carrying it as `origin`).
+   */
+  protected groupContext(source: unknown): GanttGroupTemplateContext<T> {
+    const candidate = (source ?? {}) as {
+      id?: string;
+      title?: string;
+      expanded?: boolean;
+      origin?: { id?: string; title?: string; expanded?: boolean };
+    };
+    const group = (candidate.origin ?? candidate) as GanttGroupTemplateContext<T>['group'];
+    const id = String(group.id ?? '');
+    return {
+      $implicit: group,
+      group,
+      title:
+        id === GANTT_UNGROUPED_GROUP_ID ? this.text('group_ungrouped') : String(group.title ?? id),
+      count: this.mapping().groupCounts.get(id) ?? 0,
+      expanded: group.expanded !== false,
+    };
   }
 
   protected detailContext(mapped: GanttMappedTask<T>): GanttTaskDetailTemplateContext<T> {

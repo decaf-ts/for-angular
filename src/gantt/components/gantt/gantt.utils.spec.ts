@@ -155,18 +155,20 @@ describe('gantt.utils', () => {
 
   describe('ganttConfigFromFields', () => {
     it('builds accessors from a field map', () => {
-      const task = { id: 7, name: 'Task', from: '2024-01-01', to: '2024-01-02', percent: 0.5 };
+      const task = { id: 7, name: 'Task', from: '2024-01-01', to: '2024-01-02', percent: 0.5, team: 'alpha' };
       const config = ganttConfigFromFields({
         id: 'id',
         title: 'name',
         start: 'from',
         end: 'to',
         progress: 'percent',
+        group: 'team',
       } as const);
       expect(config.id(task)).toBe('7');
       expect(config.title(task)).toBe('Task');
       expect(config.start(task)).toBe('2024-01-01');
       expect(config.progress?.(task)).toBe(0.5);
+      expect(config.group?.(task)).toBe('alpha');
       expect(config.editable?.(task)).toBe(true);
     });
   });

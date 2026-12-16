@@ -35,6 +35,7 @@ export function ganttConfigFromFields<T extends object>(fields: GanttFieldMap<T>
     end: (task) => read(task, fields.end) as unknown as GanttDateInput | null | undefined,
     progress: (task) => read(task, fields.progress) as unknown as number | null | undefined,
     parent: (task) => read(task, fields.parent) as unknown as string | null | undefined,
+    group: (task) => read(task, fields.group) as unknown as string | null | undefined,
     dependencies: (task) =>
       read(task, fields.dependencies) as unknown as readonly GanttDependencyInput[] | null | undefined,
     milestone: (task) => Boolean(read(task, fields.milestone) as unknown as boolean | undefined),
