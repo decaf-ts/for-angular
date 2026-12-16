@@ -81,6 +81,8 @@ story `play` functions query them verbatim.
 - **Colors live in the stylesheet, not in `theme.ts`.** The `.scss` resolves colors through
   `--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` and compiles `_genui-palette.scss`; a literal hex
   outside pure white/black is a palette violation.
+- **The block surface radius is `--dcf-radius-md` (12px).** The old `--decaf-radius-lg`/14px was a
+  token defined nowhere; the 2px difference is not visible.
 - **Secret password fields never persist, submit or reach provenance.** They are collected from the
   spec and forwarded to both state helpers and the relay; do not bypass `collectSecretIds`.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles

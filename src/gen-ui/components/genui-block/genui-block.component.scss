@@ -13,7 +13,7 @@
   flex-direction: column;
   gap: 0.75rem;
   border: 1px solid var(--dsl-g-border, var(--dsw-alias-border, var(--decaf-border-color, currentColor)));
-  border-radius: var(--decaf-radius-lg, 14px);
+  border-radius: var(--dcf-radius-md, 0.75rem);
   padding: 0.85rem;
   background: var(--dsl-g-surface, var(--dsw-alias-surface, var(--decaf-surface-color, #fff)));
 }
