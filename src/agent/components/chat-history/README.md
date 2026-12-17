@@ -50,12 +50,14 @@ directly, an `entries$` observable, a fallback `routes$` observable, or the inje
 
 ## Behavior contracts
 
-- Source precedence is `entries$`, then `routes$`, then the injected `AGENT_CHAT_HISTORY_SOURCE`.
-  Streams emit a full list; the source pages through `list({ page, pageSize })`.
+- Source precedence at initialization is `entries$`, then `routes$`, then direct `entries`, then
+  the injected `AGENT_CHAT_HISTORY_SOURCE`. Streams emit a full list; the source pages through
+  `list({ page, pageSize })`.
 - Local paging grows the visible slice with `pageSize`; source paging appends the next page and
   tracks `sourceHasMore` separately. `handleLoadMore` always emits `loadMore` first.
-- Deleting removes the entry immediately, emits `delete` once, then delegates to the source when
-  one is present. An observable delete failure is swallowed, leaving loading flags clean.
+- Deleting removes the entry immediately, emits `delete` once, then delegates to the injected
+  source when `usesSource()` is true (no `entries` and no stream) and the source exposes `delete`.
+  An observable delete failure is swallowed, leaving loading flags clean.
 - The drawer does not mutate its `open` input: selecting a conversation, requesting a new chat, the
   close button and the backdrop all emit `openChange(false)` for the host to apply. A closed drawer
   emits nothing and is `aria-hidden` plus `inert`.
@@ -74,8 +76,10 @@ directly, an `entries$` observable, a fallback `routes$` observable, or the inje
   reported more); a full local page with no source hides the button.
 - Do not replace library buttons, spinner or empty state with native or hand-made controls, and do
   not add utility classes to the template — classes live in `theme.ts`.
-- `entries` set to `null` while a stream is absent switches the component to the injected source; it
-  does not keep the previous direct list.
+- Setting `entries` to `null` after initialization does not switch the component to the injected
+  source: the linked signal recomputes an empty list (the empty state), and `ngOnInit` runs once.
+  The source is read at initialization (when `entries` and both streams are null, via page 1) or
+  through load-more in source mode, which asks for `page + 1`.
 
 ## Testing
 

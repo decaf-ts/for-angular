@@ -85,8 +85,10 @@ checkbox.
   the library control would lose that name.
 - The checkbox's Tailwind slot provides its target size, focus outline, palette color and
   forced-colors fallback; do not add utility classes to the template — classes live in `theme.ts`.
-- Icon-only controls (header upload/close, per-row upload/delete) carry a `title` tooltip mirroring
-  their accessible name and exist only while `uploadEnabled` / `deleteEnabled` are true.
+- Control gating: the header upload control is gated by `uploadEnabled`, the header close control
+  renders whenever the dialog is open, per-row upload is gated by `uploadEnabled` and per-row
+  delete by `deleteEnabled`. Icon-only controls carry a `title` tooltip mirroring their accessible
+  name.
 - Completed or failed upload rows expose the dismiss action; queued and uploading rows do not.
 
 ## Testing

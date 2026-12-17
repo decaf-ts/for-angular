@@ -169,6 +169,43 @@ missing token instead of an object key path, and the theme modules are self-docu
 Not walked: no screenshots (POLICY 2026-12-16) and no class string moved, so no visual delta is
 expected. Both stories are untouched; the owner's checklist is the table above.
 
+## Fix round 1
+
+Reviewer: CHANGES REQUESTED, two blocking findings in the READMEs, plus untracked spec artifacts.
+
+- **B1** (`chat-history/README.md`): the gotcha claimed that setting `entries` to `null` with no
+  stream switches the component to the injected source. The code does not: the linked signal
+  recomputes `[]`, `ngOnInit` is one-shot and the stream effect observes `historyStream()` only.
+  Also: the precedence chain omitted `entries` (real order `entries$ > routes$ > entries > source`),
+  and the delete bullet said "delegates to the source when one is present" without the
+  `usesSource()` guard.
+- **B2** (`chat-knowledge-base-selector/README.md`): the gating sentence claimed the header close
+  control was gated by `uploadEnabled`/`deleteEnabled`. The template gates the header upload
+  control, keeps close unconditional inside `@if (open())`, and gates per-row upload/delete
+  separately.
+
+Changed: the three bullets rewritten to the implemented behavior; no product code touched (zero
+behavior change). The spec artifacts `plan.md`, `checks.md` and
+`check-chat-history-knowledge-base-contract.mjs` were committed with the branch.
+
+Gate output after the fix (verbatim):
+
+```
+$ npm run test:fast -- --include='**/chat-history.component.spec.ts' --include='**/chat-knowledge-base-selector.component.spec.ts'
+ Test Files  2 passed (2)
+      Tests  76 passed (76)
+```
+
+```
+$ rtk proxy npm run lint
+Linting "for-angular"...
+All files pass linting.
+$ node .../check-chat-history-knowledge-base-contract.mjs
+check-chat-history-knowledge-base-contract: rows 51,53 assigned to this spec
+$ node .../check-chat-history-knowledge-base-contract.mjs --contract
+check-chat-history-knowledge-base-contract: rows 51,53 assigned to this spec, contract green
+```
+
 ## Tokens
 
 - planner: not available (the harness exposes no token counters for this run)
