@@ -60,6 +60,7 @@ export { sanitizeEChartOption } from './components/echarts/echarts-sanitize';
 export {
   ECHART_COLOR_CHAINS,
   buildEChartThemeDefaults,
+  resolveEChartColorToken,
   resolveEChartThemeColors,
   withEChartThemeDefaults,
 } from './components/echarts/echarts-theme';

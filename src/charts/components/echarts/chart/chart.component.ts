@@ -46,6 +46,7 @@ import * as echarts from 'echarts';
 import type { ECharts, EChartsOption } from 'echarts';
 import { buildChartConfigModel, toPlainChartConfig } from '../chart-config.models';
 import { buildChartOption, normalizeChartConfig } from '../chart-options';
+import { resolveEChartColorToken } from '../echarts-theme';
 import type { ChartConfig, ChartConfigInput, ChartRow, ChartType, IChartTheme } from './theme';
 import {
   CHART_BACKGROUND_TOKEN_CHAIN,
@@ -361,11 +362,12 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
 
   /**
    * Adds palette tokens and reduced-motion behavior to the pure chart option.
-   * @summary Every colour channel walks its `--dcf-color-*` token chain: the first token of the
-   * chain that resolves in the computed style wins, and a chain that resolves nothing renders its
-   * terminal palette token as a `var(--dcf-color-…)` expression - never a literal hex. The dark
-   * palette class and the dark series table follow `enableDarkMode`; colour resolution itself
-   * always walks the chains. Forced-colors keeps the system colour keywords.
+   * @summary Every colour channel walks its `--dcf-color-*` token chain through the entry's
+   * shared `resolveEChartColorToken`: the first token of the chain that resolves in the computed
+   * style wins, and a chain that resolves nothing renders its terminal palette token as a
+   * `var(--dcf-color-…)` expression - never a literal hex. The dark palette class and the dark
+   * series table follow `enableDarkMode`; colour resolution itself always walks the chains.
+   * Forced-colors keeps the system colour keywords.
    * @param option The pure option built from the configuration and rows.
    * @return {EChartsOption} The option with the palette channels applied.
    */
@@ -373,21 +375,7 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
     const style = getComputedStyle(this.host.nativeElement);
     const enabled = this.enableDarkMode();
     const dark = enabled && this.mediaService.isDarkModeSignal();
-    const terminal = (chain: readonly string[]): string => `var(${chain[chain.length - 1]})`;
-    const token = (chain: readonly string[]): string => {
-      for (const name of chain) {
-        let value = style.getPropertyValue(name).trim();
-        if (!value) continue;
-        for (let depth = 0; depth < 8; depth += 1) {
-          const reference = /^var\(\s*(--[\w-]+)/.exec(value);
-          if (!reference) break;
-          value = style.getPropertyValue(reference[1]).trim();
-          if (!value) return terminal(chain);
-        }
-        return this.toEchartsColor(value);
-      }
-      return terminal(chain);
-    };
+    const token = (chain: readonly string[]): string => resolveEChartColorToken(style, chain);
     const forcedColors = typeof window !== 'undefined' && window.matchMedia?.('(forced-colors: active)').matches;
     const text = forcedColors ? 'CanvasText' : token(CHART_TEXT_TOKEN_CHAIN);
     const background = forcedColors ? 'Canvas' : token(CHART_BACKGROUND_TOKEN_CHAIN);
@@ -502,33 +490,6 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
           .padStart(2, '0')
       )
       .join('')}`;
-  }
-
-  /** Converts stylesheet OKLCH tokens to hexadecimal colors supported by ECharts. */
-  private toEchartsColor(value: string): string {
-    const match = /^oklch\(\s*([\d.]+%?)\s+([\d.]+%?)\s+([\d.]+)(?:deg)?(?:\s*\/\s*[\d.]+%?)?\s*\)$/i.exec(value);
-    if (!match) return value;
-    const lightness = match[1].endsWith('%') ? Number.parseFloat(match[1]) / 100 : Number.parseFloat(match[1]);
-    const chroma = match[2].endsWith('%') ? (Number.parseFloat(match[2]) / 100) * 0.4 : Number.parseFloat(match[2]);
-    const hue = (Number.parseFloat(match[3]) * Math.PI) / 180;
-    const a = chroma * Math.cos(hue);
-    const b = chroma * Math.sin(hue);
-    const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-    const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-    const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-    const linear = [
-      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-    ];
-    const channels = linear.map((channel) => {
-      const clamped = Math.min(1, Math.max(0, channel));
-      const encoded = clamped <= 0.0031308 ? clamped * 12.92 : 1.055 * clamped ** (1 / 2.4) - 0.055;
-      return Math.round(encoded * 255)
-        .toString(16)
-        .padStart(2, '0');
-    });
-    return `#${channels.join('')}`;
   }
 
   private sameDataInputs(

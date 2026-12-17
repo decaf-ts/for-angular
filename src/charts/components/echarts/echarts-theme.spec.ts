@@ -1,6 +1,7 @@
 import {
   ECHART_COLOR_CHAINS,
   buildEChartThemeDefaults,
+  resolveEChartColorToken,
   resolveEChartThemeColors,
   withEChartThemeDefaults,
 } from './echarts-theme';
@@ -70,6 +71,40 @@ describe('resolveEChartThemeColors', () => {
       secondary: 'var(--dcf-color-gray-6)',
       border: 'var(--dcf-color-gray-3)',
     });
+  });
+});
+
+describe('resolveEChartColorToken', () => {
+  const style = (tokens: Record<string, string>) => ({ getPropertyValue: (name: string) => tokens[name] ?? '' });
+  const chain = ['--dcf-color-primary-shade', '--dcf-color-primary'] as const;
+
+  it('resolves the first non-empty chain member and converts oklch values to hex', () => {
+    expect(resolveEChartColorToken(style({ '--dcf-color-primary': '#4c25b8' }), chain)).toBe('#4c25b8');
+    expect(resolveEChartColorToken(style({ '--dcf-color-primary-shade': 'oklch(0.5 0.2 250)' }), chain)).toMatch(
+      /^#[0-9a-f]{6}$/
+    );
+  });
+
+  it('dereferences var() references up to depth 8', () => {
+    expect(
+      resolveEChartColorToken(
+        style({ '--dcf-color-primary-shade': 'var(--alias-token)', '--alias-token': 'var(--final-token)', '--final-token': '#123456' }),
+        chain
+      )
+    ).toBe('#123456');
+    const deep: Record<string, string> = { '--final-token': '#123456' };
+    for (let depth = 0; depth < 8; depth += 1) {
+      deep[`--level-${depth}`] = depth === 7 ? '#123456' : `var(--level-${depth + 1})`;
+    }
+    expect(resolveEChartColorToken(style(deep), ['--level-0', '--dcf-color-primary'])).toBe('#123456');
+  });
+
+  it('returns the terminal var() expression when nothing resolves or there is no reader', () => {
+    const terminal = 'var(--dcf-color-primary)';
+    expect(resolveEChartColorToken(style({}), chain)).toBe(terminal);
+    expect(resolveEChartColorToken(null, chain)).toBe(terminal);
+    expect(resolveEChartColorToken(undefined, chain)).toBe(terminal);
+    expect(resolveEChartColorToken(style({ '--dcf-color-primary-shade': 'var(--missing)' }), chain)).toBe(terminal);
   });
 });
 

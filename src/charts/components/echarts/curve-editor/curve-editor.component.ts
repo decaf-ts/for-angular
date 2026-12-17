@@ -52,6 +52,7 @@ import {
   sampleCurve,
   sortCurvePoints,
 } from './curve-interpolation';
+import { resolveEChartColorToken } from '../echarts-theme';
 import type { CurveEditorPalette, ICurveEditorTheme } from './theme';
 import {
   CURVE_EDITOR_CURVE_SAMPLE_COUNT,
@@ -74,6 +75,23 @@ export interface CurveEditorPointEvent {
   point: CurvePoint;
   /** Coordinates the point had before the move. */
   previous: CurvePoint;
+}
+
+/**
+ * @description Palette colours resolved for one render.
+ * @summary Concrete values (hex or terminal `var(--dcf-…)`) computed from the
+ * `curveEditorTheme` token chains; shared by the series and the draggable handles of the
+ * same render so both paint with one resolution.
+ * @interface CurveEditorColors
+ * @memberOf module:charts/components/echarts/curve-editor/curve-editor.component
+ */
+interface CurveEditorColors {
+  /** Curve series colour. */
+  curve: string;
+  /** Handle fill colour. */
+  fill: string;
+  /** Handle stroke colour. */
+  stroke: string;
 }
 
 /**
@@ -822,6 +840,24 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
   }
 
   /**
+   * @description Resolves the three canvas colour channels for the active palette.
+   * @summary Reads the host computed style once per render and walks each
+   * `curveEditorTheme` chain through the entry's shared `resolveEChartColorToken`, so the
+   * series and the handles receive concrete colours (or the terminal `var(--dcf-…)`
+   * expression when nothing resolves) and never an unresolved token chain.
+   * @param {CurveEditorPalette} palette - Palette whose chains are resolved.
+   * @return {CurveEditorColors} The resolved curve, fill and stroke colours.
+   */
+  private resolvePaletteColors(palette: CurveEditorPalette): CurveEditorColors {
+    const style = typeof getComputedStyle === 'function' ? getComputedStyle(this.elementRef.nativeElement) : null;
+    return {
+      curve: resolveEChartColorToken(style, curveEditorTheme.curveColor[palette]),
+      fill: resolveEChartColorToken(style, curveEditorTheme.handleFill[palette]),
+      stroke: resolveEChartColorToken(style, curveEditorTheme.handleStroke[palette]),
+    };
+  }
+
+  /**
    * @description Renders the curve and draggable handles into the chart.
    * @summary Samples the interpolated curve (`CURVE_EDITOR_CURVE_SAMPLE_COUNT` points),
    * applies the axes and sampled series before converting handle coordinates,
@@ -841,7 +877,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
     const [xMin, xMax] = this.xRange();
     const [yMin, yMax] = this.yRange();
     const sampled = sampleCurve(sorted, this.xRange(), this.interpolation(), CURVE_EDITOR_CURVE_SAMPLE_COUNT);
-    const palette = this.palette();
+    const colors = this.resolvePaletteColors(this.palette());
 
     const option = {
       animation: false,
@@ -856,15 +892,15 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
           showSymbol: false,
           smooth: false,
           data: sampled.map((point) => [point.x, point.y]),
-          lineStyle: { width: 2, color: curveEditorTheme.curveColor[palette] },
-          itemStyle: { color: curveEditorTheme.curveColor[palette] },
+          lineStyle: { width: 2, color: colors.curve },
+          itemStyle: { color: colors.curve },
         },
       ],
     } as unknown as EChartsOption;
 
     this.chart.setOption(option, { notMerge: true });
     this.chart.setOption(
-      { ...option, graphic: sorted.map((point, index) => this.buildHandle(index, point, palette)) },
+      { ...option, graphic: sorted.map((point, index) => this.buildHandle(index, point, colors)) },
       { notMerge: true }
     );
     if (emit) {
@@ -878,10 +914,10 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * dragged element position back to `onPointDragEnd`.
    * @param {number} index - Index of the control point.
    * @param {CurvePoint} point - Control point in data space.
-   * @param {CurveEditorPalette} palette - Palette the handle colors are read from.
+   * @param {CurveEditorColors} colors - Resolved palette colours for this render.
    * @return {Record<string, unknown>} The ECharts graphic option object.
    */
-  private buildHandle(index: number, point: CurvePoint, palette: CurveEditorPalette): Record<string, unknown> {
+  private buildHandle(index: number, point: CurvePoint, colors: CurveEditorColors): Record<string, unknown> {
     const pixel = this.dataToPixelPoint(point);
     return {
       id: `curve-point-${index}`,
@@ -891,8 +927,8 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
       position: [pixel.x, pixel.y],
       shape: { cx: 0, cy: 0, r: 7 },
       style: {
-        fill: curveEditorTheme.handleFill[palette],
-        stroke: curveEditorTheme.handleStroke[palette],
+        fill: colors.fill,
+        stroke: colors.stroke,
         lineWidth: 2,
       },
       ondragend: (event: { target?: { x?: number; y?: number } }): void => {
