@@ -18,7 +18,7 @@ import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { PrimitiveBadgeComponent } from './../primitive-badge/primitive-badge.component';
 import { PrimitiveStackComponent } from './../primitive-stack/primitive-stack.component';
-import { PrimitiveSurfaceComponent } from './../primitive-surface.component';
+import { PrimitiveSurfaceComponent } from './../primitive-surface/primitive-surface.component';
 import { PrimitiveTextComponent } from './../primitive-text.component';
 import { projectDecoratedModel, resolveDecoratedModelHeading } from './../field-projection';
 import type { IPrimitiveModelTheme } from './theme';
