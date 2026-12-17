@@ -71,22 +71,28 @@ of them. No screenshot is recorded.
 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | no output | 0 |
 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | no output | 0 |
 | Contract gate, default | `node workdocs/ai/specs/features/entry-component-contract-port-at-file-picker-settings/check-at-file-picker-settings-contract.mjs` | `check-at-file-picker-settings-contract: rows 125,126 reserved for this spec` | 0 |
-| Contract gate, `--contract` | same, `--contract` | `ERROR contract: AtFileSettingsComponent story lacks 'AtFileService'` - `check-at-file-picker-settings-contract: 1 error(s)` (gate defect, see below) | 1 |
+| Contract gate, `--contract` (fix round output) | same, `--contract` | `check-at-file-picker-settings-contract: rows 125,126 reserved for this spec, contract green` | 0 |
 | Program roadmap gate | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 30 pending, 54 done, 4 in spec, 37 excluded` | 0 |
 | Storybook build | `npm run storybook:build` | `Storybook build completed successfully` | 0 |
 
-### Contract gate `--contract` residual error (flagged)
+### Gate story discovery fix (fix round output)
 
-The single remaining error is in the gate's own story discovery, not in the implementation.
-`findStory` scans `src/stories` and returns the FIRST dark story whose text mentions the component
-class or tag; `src/stories/files/at-file-composer.stories.ts` imports `AtFileSettingsComponent`
-(its `Settings` story renders the panel) and has a `Dark mode` entry, so it is matched before
-`src/stories/files/at-file-settings.stories.ts`. `storyNeeds` for row 126 (`enterDarkMode`,
-`fn()`, `AtFileService`) is then checked against that composer story, which has no
-`AtFileService` text. Every other check passes. Fixing it requires either editing the gate
-(`findStory` should prefer the story file named after the component) or the composer story - both
-are on the delivery's do-not-change list, so this is reported instead of resolved. See
-`REPORT.md` `DECISION FLAGGED FOR REVIEW`.
+Before fix round 1 the gate's `findStory` returned the FIRST dark story whose text mentions the
+component class or tag; `src/stories/files/at-file-composer.stories.ts` imports
+`AtFileSettingsComponent` (its `Settings` story renders the panel) and has a `Dark mode` entry, so
+it was matched before `src/stories/files/at-file-settings.stories.ts`, and the row-126
+`storyNeeds` check failed on the composer story. Fix round 1 made `findStory` prefer the story
+file named after the component (`<base>.stories.ts`) and fall back to the mentions scan only when
+that file is absent; commit `5199356`. Both modes are green at this head, and the two lines above
+and below are the real output:
+
+```text
+$ node .../check-at-file-picker-settings-contract.mjs
+check-at-file-picker-settings-contract: rows 125,126 reserved for this spec
+
+$ node .../check-at-file-picker-settings-contract.mjs --contract
+check-at-file-picker-settings-contract: rows 125,126 reserved for this spec, contract green
+```
 
 
 ## Notes
