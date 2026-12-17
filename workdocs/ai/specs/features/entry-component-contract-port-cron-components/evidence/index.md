@@ -56,5 +56,5 @@ ERROR contract: src/stories/cron/cron-selector-field.stories.spec.ts is missing
 | Roadmap gate | `node .../check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 18 pending, 70 done, 0 in spec, 37 excluded` (rows 154/159 `pending` in this worktree; the contract gate accepts `pending`) | 0 |
 | Storybook build | `npm run storybook:build` | `Storybook build completed successfully` | 0 |
 
-Slices: S1 commit `889f109`; S2 commit recorded in `REPORT.md`. Deviations and the flagged
+Slices: S1 commit `889f109`; S2 commit `22bf256`. Deviations and the flagged
 `elementClass` decision are in `REPORT.md` (`## Implementation report`).

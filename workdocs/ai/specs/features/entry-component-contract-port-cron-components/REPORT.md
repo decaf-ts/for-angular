@@ -144,7 +144,7 @@ signature removal, no stored shape, no dependency and no shared-file contention 
 Worktree `.claude/worktrees/wave6`, branch `spec/wave6`, two commits:
 
 - `889f109` — S1, `DECAF-26 feat(cron): declare the builder naming contract`.
-- S2 commit — `DECAF-26 feat(cron): declare the selector field naming contract` (recorded below).
+- `22bf256` — S2, `DECAF-26 feat(cron): declare the selector field naming contract`.
 
 ### What was built
 
