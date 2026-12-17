@@ -42,7 +42,7 @@ Same bindings as the ECharts components:
 | Wrapper | Config interface | Notes |
 | --- | --- | --- |
 | bar, line | `BarChartConfig`, `LineChartConfig` | shared with ECharts |
-| `ngx-decaf-apex-pie-chart` | `ApexPieChartConfig` (`nameField`, `valueField`, `donut`) | donut with the compact total in the hole by default; `donut: false` is a plain pie; `radius` is ignored |
+| `ngx-decaf-apex-pie-chart` | `ApexPieChartConfig` (`nameField`, `valueField`, `donut`) | donut with the total in the hole by default (hole at 65% of the outer diameter, one decimal for a fractional thousand such as `12.5K`); `donut: false` is a plain pie; `radius` is ignored |
 | `ngx-decaf-apex-radar-chart` | `ApexRadarChartConfig` (`xField` axes, `yField`, `seriesField`, `filled`) | one polygon per series |
 | `ngx-decaf-apex-radial-chart` | `ApexRadialChartConfig` (`nameField`, `valueField` 0-100, `semi`) | `radialBar`; `semi` draws half gauges |
 
@@ -63,10 +63,12 @@ charts page builds its family select from them. The create/update form of every 
 - **Options are pure functions** (`apex-options.ts`): `buildApexBarOptions`, `buildApexLineOptions`, `buildApexPieOptions`,
   `buildApexRadarOptions`, `buildApexRadialOptions` and `buildApexOptions`
   map a configuration, rows, the resolved palette, the height and the container width onto
-  ApexCharts options. The bar look follows the `bar-chart-one` reference (rounded end columns,
-  hidden toolbar, light grid); the line look follows the `line-chart-one` reference (2px strokes, no
-  markers, no vertical grid, gradient fill under the line when `area` is on, `smooth` picks the
-  smooth curve). Row grouping reuses the ECharts helpers.
+  ApexCharts options. The bar look follows the `bar-chart-one` reference (pill columns rounded at
+  both ends, legend hidden for a single series and top-left for several, hidden toolbar, light
+  grid); the line look follows the `line-chart-one` reference (2px strokes, no markers, no vertical
+  grid, a light gradient under every line — `area` keeps it and selects the area type — and the
+  legend hidden unless `legend: true`, `smooth` picks the smooth curve). Row grouping reuses the
+  ECharts helpers.
 - **X-axis labels follow the container width** (BUG-23-11-2026-09, deliberate divergence from
   upstream, which sends no label settings): below `APEX_LABEL_ROTATION_WIDTH` (480px) the labels
   are rotated (`rotate: -45`, `rotateAlways: true`) and never hidden, so they neither collide nor

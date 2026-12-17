@@ -320,6 +320,29 @@ describe('buildApexRadialOptions', () => {
   });
 });
 
+describe('preserved apex look', () => {
+  it('keeps the remaining reference look and the radar and radial builders', () => {
+    const bar = buildApexBarOptions({}, rows, palette, 300);
+    expect(bar.plotOptions?.bar).toMatchObject({ columnWidth: '39%', borderRadius: 8 });
+    expect(bar.dataLabels).toEqual({ enabled: false });
+    expect(bar.stroke).toEqual({ show: true, width: 4, colors: ['transparent'] });
+
+    const line = buildApexLineOptions({}, rows, palette, 300);
+    expect(line.stroke).toEqual({ curve: 'straight', width: 2 });
+    expect(line.markers).toMatchObject({ size: 0 });
+    expect(line.grid?.xaxis?.lines?.show).toBe(false);
+
+    const pie = buildApexPieOptions({}, slices, palette, 300);
+    expect(pie.stroke).toEqual({ show: false, width: 0 });
+    expect(pie.legend).toMatchObject({ position: 'bottom', horizontalAlign: 'center' });
+
+    expect(buildApexRadarOptions({}, rows, palette, 300).fill).toEqual({ opacity: 0.15 });
+    expect(buildApexRadialOptions({}, slices.slice(0, 1), palette, 300).plotOptions?.radialBar?.hollow).toMatchObject({
+      size: '70%',
+    });
+  });
+});
+
 describe('buildApexOptions dispatch', () => {
   it('routes every family to its builder', () => {
     expect(buildApexOptions('pie', {}, slices, palette, 300).chart?.type).toBe('donut');
