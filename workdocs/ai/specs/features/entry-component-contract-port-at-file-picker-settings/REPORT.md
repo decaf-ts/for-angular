@@ -212,7 +212,9 @@ nothing in the implementation blocks it.
   resolved. Every other gate, including the gate's default mode, the roadmap gate, the four specs,
   lint, both typechecks and the Storybook build, is green. Suggested fix for the gate owner: make
   `findStory` prefer the story file named after the component (`${base}.stories.ts`) before
-  falling back to the mentions scan.
+  falling back to the mentions scan. **Resolved in `## Fix round 1`**: the coordinator ruled the
+  gate script writable, the preference was implemented there, both gate modes exit 0, and no
+  product file changed.
 
 ### Quality checklist (frontend)
 
@@ -235,3 +237,22 @@ nothing in the implementation blocks it.
 
 - planner: not available (this harness exposes no token accounting)
 - implementer: not available (this harness exposes no token accounting)
+
+## Fix round 1
+
+Reviewer/coordinator direction: fix the false story match in this spec's own gate instead of the
+composer story. `check-at-file-picker-settings-contract.mjs`'s `findStory` now prefers the story
+file named after the component (`<base>.stories.ts`) and falls back to the mentions scan only when
+that file is absent; the rest of the gate and its error messages are untouched. No product file
+changed in this round.
+
+Real output at the fix HEAD:
+
+| Gate | Command | Output | Exit |
+| --- | --- | --- | --- |
+| Contract gate, default | `node .../check-at-file-picker-settings-contract.mjs` | `check-at-file-picker-settings-contract: rows 125,126 reserved for this spec` | 0 |
+| Contract gate, `--contract` | same, `--contract` | `check-at-file-picker-settings-contract: rows 125,126 reserved for this spec, contract green` | 0 |
+| Scoped run (control) | the four `--include` call | `Test Files 4 passed (4)`, `Tests 35 passed (35)`, `Duration 4.60s` | 0 |
+| Lint (control) | `rtk proxy npm run lint` | `All files pass linting.` | 0 |
+| Spec typecheck (control) | `npx tsc -p tsconfig.spec.json --noEmit` | no output | 0 |
+| Lib typecheck (control) | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | no output | 0 |

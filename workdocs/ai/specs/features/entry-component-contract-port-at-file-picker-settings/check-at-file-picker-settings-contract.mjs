@@ -9,7 +9,9 @@
  * commit, where the orchestrator folds the assignment at close) - that neither row names another
  * spec, and that row 127 (another lane's terminal row) stays outside this spec. `--contract`
  * validates that `AtFilePickerComponent` and `AtFileSettingsComponent` satisfy the component
- * contract; it is expected to fail before the implementation and to pass at the reviewed HEAD. No
+ * contract; it is expected to fail before the implementation and to pass at the reviewed HEAD. A
+ * component's own story file (`<base>.stories.ts`) is preferred over other stories that merely
+ * mention it, such as the composer story rendering the settings panel. No
  * screenshot is produced or inspected (`POLICY.md`, 2026-12-16); a story with its closing
  * dark-mode entry is the visual contract.
  */
@@ -173,7 +175,13 @@ function findStory(chosen) {
       }
     }
   }
-  return matches.find((m) => dark(m.text)) ?? matches[0] ?? null;
+  const own = `${chosen.base}.stories.ts`;
+  return (
+    matches.find((m) => path.basename(m.path) === own) ??
+    matches.find((m) => dark(m.text)) ??
+    matches[0] ??
+    null
+  );
 }
 
 function dark(text) {
