@@ -10,14 +10,14 @@ return ApexCharts' `ApexOptions` type.
 ## Install
 
 ```bash
-npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.147.0
+npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.147.0 apexcharts@^8.9.1
 ```
 
-`echarts` and `@cortex-js/compute-engine` are **optional peer dependencies** of
-`@decaf-ts/for-angular`. Install them only in applications that import
-`/charts`. `apexcharts` is a package dependency and is loaded lazily by the Apex
-bar chart. The compute engine evaluates LaTeX formulas against the control
-points; the editor still renders points when the formula is empty.
+`echarts`, `@cortex-js/compute-engine` and `apexcharts` are **optional peer
+dependencies** of `@decaf-ts/for-angular`. Install them only in applications
+that import `/charts`; `apexcharts` is loaded lazily by the Apex bar chart. The
+compute engine evaluates LaTeX formulas against the control points; the editor
+still renders points when the formula is empty.
 
 ### Compatibility
 
@@ -25,7 +25,7 @@ points; the editor still renders points when the formula is empty.
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | `echarts` | `^6.1.0` (optional peer) |
-| `apexcharts` | `^8.9.1` (package dependency) |
+| `apexcharts` | `^8.9.1` (optional peer) |
 | `@cortex-js/compute-engine` | `^0.147.0` (optional peer) |
 | `@decaf-ts/for-angular` | `1.0.x` |
 

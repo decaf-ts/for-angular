@@ -135,10 +135,12 @@
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@worktile/gantt": "^21.0.0",
+    "apexcharts": "^8.9.1",
     "axios": "^1.20.0",
     "codemirror": "^6.0.2",
     "cronstrue": "^3.24.0",
     "echarts": "^6.1.0",
+    "gridstack": "^14.0.0",
     "html2canvas": "^1.4.1",
     "interactjs": "^1.10.28",
     "ionicons": "^8.1.0",
@@ -212,6 +214,12 @@
     },
     "cronstrue": {
       "optional": true
+    },
+    "apexcharts": {
+      "optional": true
+    },
+    "gridstack": {
+      "optional": true
     }
   },
   "schematics": "./tools/collection.json",
@@ -253,9 +261,7 @@
   "dependencies": {
     "@angular-devkit/architect": "^0.2102.31",
     "@tabler/icons-sprite": "^3.47.0",
-    "apexcharts": "^8.9.1",
     "flatpickr": "^4.6.13",
-    "gridstack": "^14.0.0",
     "tslib": "^2.3.0",
     "twitter-text": "3.1.0"
   },
@@ -352,6 +358,7 @@
     "@zxing/ngx-scanner": "^21.0.0",
     "amqplib": "^0.10.9",
     "angular-eslint": "21.4.0",
+    "apexcharts": "^8.9.1",
     "axe-core": "^4.14.1",
     "axios": "^1.20.0",
     "cheerio": "^1.2.0",
@@ -367,6 +374,7 @@
     "eslint-plugin-storybook": "^10.6.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "ffmpeg-static": "^5.2.0",
+    "gridstack": "^14.0.0",
     "html-to-text": "^9.0.5",
     "html2canvas": "^1.4.1",
     "inquirer": "^14.2.2",
