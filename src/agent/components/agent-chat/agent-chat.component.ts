@@ -119,7 +119,7 @@ import type { IAgentChatTheme } from './theme';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfAgentChatComponent implements OnInit, IDecafComponent {
+export class DcfAgentChatComponent implements IDecafComponent, OnInit {
   protected readonly theme: IAgentChatTheme = agentChatTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
