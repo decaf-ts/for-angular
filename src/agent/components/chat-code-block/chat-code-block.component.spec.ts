@@ -75,6 +75,21 @@ function headerTitle(fixture: ComponentFixture<DcfChatCodeBlockComponent>): stri
   return element(fixture).querySelector('.dcf-chat-code-block__title')?.textContent?.trim() ?? '';
 }
 
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect((host as HTMLElement).classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
+}
+
 describe('DcfChatCodeBlockComponent', () => {
   let clipboardWrite: ReturnType<typeof vi.fn>;
 
@@ -248,20 +263,14 @@ describe('DcfChatCodeBlockComponent', () => {
     expect(component.elementClass()).toContain(chatCodeBlockTheme.root);
     expect(component.elementClass()).toContain('custom-root');
   });
-  it('renders every theme slot and every union key with its fallback', () => {
-    const host = mount({ code: 'const value = 1;' }).nativeElement as HTMLElement;
-    for (const classes of [
-      chatCodeBlockTheme.root,
-      chatCodeBlockTheme.header,
-      chatCodeBlockTheme.title,
-      chatCodeBlockTheme.copy,
-      chatCodeBlockTheme.pre,
-      chatCodeBlockTheme.code,
-      chatCodeBlockTheme.token,
-    ])
-      expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
-    for (const token of Object.values(chatCodeBlockTheme.tokens)) expect(token).toBeTruthy();
-    for (const state of Object.values(chatCodeBlockTheme.state)) expect(state).toBeTruthy();
+  it('renders every theme slot and every token type through the DOM', () => {
+    const host = mount({ code: TYPESCRIPT, language: 'ts', filename: 'sample.ts' }).nativeElement as HTMLElement;
+    for (const slot of ['root', 'header', 'title', 'copy', 'pre', 'code', 'token'] as const) {
+      expectSlotRendered(host, chatCodeBlockTheme[slot], slot);
+    }
+    for (const type of ['plain', 'comment', 'string', 'number', 'keyword', 'literal', 'punctuation'] as const) {
+      expectSlotRendered(host, chatCodeBlockTheme.tokens[type], `token ${type}`);
+    }
   });
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {
     expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem');
