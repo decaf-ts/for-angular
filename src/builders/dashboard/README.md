@@ -133,14 +133,15 @@ pipeline; storage belongs to the consumer (repository/adapter).
 
 ## Testing
 
-Contract spec: `builder-dashboard.component.spec.ts` — editor contracts C1–C15 (C14 is a known
-pre-existing failure, BUG-28-09-2026-03) and the mode/view contracts C16–C29: mode default,
-chromeless view rendering, document-first vs live fallback, surface switch, unregistered-tag
-skipping, empty view, floating button anchoring/hover/click, position fallback, Close-without-
-save, i18n keys and the theme slots. Run:
+Contract spec: `builder-dashboard.component.spec.ts` — editor contracts C1–C15, the mode/view
+contracts C16–C29 (mode default, chromeless view rendering, document-first vs live fallback,
+surface switch, unregistered-tag skipping, empty view, floating button anchoring/hover/click,
+position fallback, Close-without-save, i18n keys) and the theme contract C30–C33 (every
+`theme.ts` slot rendered in the state that gates it, the empty palette, and the gap and density
+preset walks). Run:
 
 ```bash
-npm test -- --include="**/builder-dashboard.component.spec.ts"
+npm run test:fast -- --include='**/builder-dashboard.component.spec.ts'
 ```
 
 When changing behavior, extend this spec instead of re-verifying by hand — it exists exactly

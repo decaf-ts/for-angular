@@ -24,8 +24,14 @@ import ptCatalog from '../../lib/i18n/data/pt.json';
 import { DcfCardComponent } from '@decaf-ts/for-angular';
 import { DcfBuilderDashboardComponent } from './builder-dashboard.component';
 import type { BuilderDashboardMode } from './theme';
-import { BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS, builderDashboardTheme } from './theme';
+import {
+  BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS,
+  builderDashboardTheme,
+  DASHBOARD_CELL_HEIGHTS,
+  DASHBOARD_GAP_MARGINS,
+} from './theme';
 import type { DashDocument } from './builder-dashboard.types';
+import { DcfDashboardCatalogService } from './dashboard-catalog.service';
 
 // Story/demo parity: the card is an ordinary library component registered as a palette entry.
 dashcomponent('ngx-decaf-card', { label: 'Card', defaultSize: { cols: 2, rows: 1 } })(DcfCardComponent);
@@ -524,6 +530,13 @@ describe('DcfBuilderDashboardComponent', () => {
   });
 
   it('C23: floating edit button anchors per buttonEditPosition and rests semi-transparent with a cog icon', async () => {
+    expect([...BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS]).toEqual([
+      'top-left',
+      'top-center',
+      'top-right',
+      'bottom-left',
+      'bottom-right',
+    ]);
     for (const position of BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS) {
       const fixture = await createDashboard(OperationKeys.CREATE, { mode: 'view', buttonEditPosition: position });
       const button = editButton(fixture);
@@ -651,5 +664,129 @@ describe('DcfBuilderDashboardComponent', () => {
     }
     const editFixture = await createDashboard();
     expectSlotRendered(editFixture.nativeElement, builderDashboardTheme.closeButton, 'closeButton slot');
+  });
+
+  it('C30: theme contract — every declared slot renders its class from the theme constant', async () => {
+    // edit canvas: editor chrome, palette list and the save bar
+    const editFixture = await createDashboard();
+    const editSlots: [string, string][] = [
+      ['root', builderDashboardTheme.root],
+      ['editor', builderDashboardTheme.editor],
+      ['palette', builderDashboardTheme.palette],
+      ['paletteHeading', builderDashboardTheme.paletteHeading],
+      ['paletteIcon', builderDashboardTheme.paletteIcon],
+      ['paletteItems', builderDashboardTheme.paletteItems],
+      ['paletteItem', builderDashboardTheme.paletteItem],
+      ['paletteDrag', builderDashboardTheme.paletteDrag],
+      ['paletteToggle', builderDashboardTheme.paletteToggle],
+      ['configSummary', builderDashboardTheme.configSummary],
+      ['configSummaryItem', builderDashboardTheme.configSummaryItem],
+      ['workspace', builderDashboardTheme.workspace],
+      ['canvasWrap', builderDashboardTheme.canvasWrap],
+      ['canvas', builderDashboardTheme.canvas],
+      ['actions', builderDashboardTheme.actions],
+      ['closeButton', builderDashboardTheme.closeButton],
+    ];
+    for (const [slot, classes] of editSlots) {
+      expectSlotRendered(editFixture.nativeElement, classes, `${slot} slot (edit)`);
+    }
+
+    // open settings panel: the settings group, its labels and the help icons
+    editFixture.componentInstance.togglePanel();
+    await editFixture.whenStable();
+    const settingsSlots: [string, string][] = [
+      ['settingsGroup', builderDashboardTheme.settingsGroup],
+      ['settingsLabel', builderDashboardTheme.settingsLabel],
+      ['settingsHelp', builderDashboardTheme.settingsHelp],
+    ];
+    for (const [slot, classes] of settingsSlots) {
+      expectSlotRendered(editFixture.nativeElement, classes, `${slot} slot (settings)`);
+    }
+
+    // a placed palette entry: the tile markup the component builds around the grid node
+    const placed = await createDashboard();
+    placed.componentInstance.handleAddFromPalette(CARD_ENTRY);
+    await placed.whenStable();
+    const tileSlots: [string, string][] = [
+      ['tile', builderDashboardTheme.tile],
+      ['tileIcon', builderDashboardTheme.tileIcon],
+      ['tileLabel', builderDashboardTheme.tileLabel],
+      ['tileDelete', builderDashboardTheme.tileDelete],
+    ];
+    for (const [slot, classes] of tileSlots) {
+      expectSlotRendered(placed.nativeElement, classes, `${slot} slot (placed tile)`);
+    }
+
+    // view surface: the read wrapper and the floating edit button family
+    const view = await createDashboard(OperationKeys.CREATE, { mode: 'view' });
+    expectSlotRendered(view.nativeElement, builderDashboardTheme.read, 'read slot');
+    expectSlotRendered(view.nativeElement, builderDashboardTheme.editButton, 'editButton slot');
+    expectSlotRendered(view.nativeElement, builderDashboardTheme.editButtonLabel, 'editButtonLabel slot');
+    for (const position of BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS) {
+      view.componentRef.setInput('buttonEditPosition', position);
+      view.detectChanges();
+      expectSlotRendered(
+        view.nativeElement,
+        builderDashboardTheme.editButtonPositions[position],
+        `editButtonPositions[${position}]`
+      );
+    }
+
+    // DELETE operation: the whole-dashboard confirmation surface
+    const deleting = await createDashboard(OperationKeys.DELETE);
+    const deleteSlots: [string, string][] = [
+      ['delete', builderDashboardTheme.delete],
+      ['confirmCard', builderDashboardTheme.confirmCard],
+      ['confirmTitle', builderDashboardTheme.confirmTitle],
+      ['confirmText', builderDashboardTheme.confirmText],
+      ['confirmActions', builderDashboardTheme.confirmActions],
+    ];
+    for (const [slot, classes] of deleteSlots) {
+      expectSlotRendered(deleting.nativeElement, classes, `${slot} slot (delete)`);
+    }
+  });
+
+  it('C31: theme contract — the empty palette renders its slot when the catalog has no entries', async () => {
+    const catalog = TestBed.inject(DcfDashboardCatalogService);
+    const spy = vi.spyOn(catalog, 'palette').mockReturnValue([]);
+    try {
+      const fixture = await createDashboard();
+      expect(fixture.componentInstance.palette()).toHaveLength(0);
+      expectSlotRendered(fixture.nativeElement, builderDashboardTheme.paletteEmpty, 'paletteEmpty slot');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('C32: the gap presets walk through the component — engine margin and summary', async () => {
+    expect(Object.keys(DASHBOARD_GAP_MARGINS)).toEqual(['small', 'medium', 'large']);
+    const fixture = await createDashboard();
+    for (const gap of ['small', 'medium', 'large'] as const) {
+      fixture.componentInstance.handleGapChange({ value: gap });
+      await fixture.whenStable();
+      expect(fixture.componentInstance.gap()).toBe(gap);
+      expect(
+        (gridInstance(fixture) as unknown as { opts: { margin?: number } }).opts.margin,
+        `gap ${gap} reaches the engine margin`
+      ).toBe(DASHBOARD_GAP_MARGINS[gap]);
+      const summary = fixture.nativeElement.querySelector('.dcf-builder-dashboard-config-summary')?.textContent ?? '';
+      expect(summary, `gap ${gap} reaches the summary`).toContain(`component.dashboard.gap_${gap}`);
+    }
+  });
+
+  it('C33: the density presets walk through the component — engine cell height and summary', async () => {
+    expect(Object.keys(DASHBOARD_CELL_HEIGHTS)).toEqual(['compact', 'default', 'large']);
+    const fixture = await createDashboard();
+    for (const density of ['compact', 'default', 'large'] as const) {
+      fixture.componentInstance.handleDensityChange({ value: density });
+      await fixture.whenStable();
+      expect(fixture.componentInstance.density()).toBe(density);
+      expect(
+        gridEl(fixture).style.getPropertyValue('--gs-cell-height'),
+        `density ${density} reaches the engine cell height`
+      ).toBe(`${DASHBOARD_CELL_HEIGHTS[density]}px`);
+      const summary = fixture.nativeElement.querySelector('.dcf-builder-dashboard-config-summary')?.textContent ?? '';
+      expect(summary, `density ${density} reaches the summary`).toContain(`component.dashboard.density_${density}`);
+    }
   });
 });
