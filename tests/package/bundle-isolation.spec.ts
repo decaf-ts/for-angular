@@ -102,6 +102,7 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
   './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams', '@decaf-ts/for-angular/gen-ui'],
   './files': ['@decaf-ts/for-angular/agent'],
+  './gen-ui': ['@decaf-ts/for-angular/charts'],
   './harness-ui': ['@decaf-ts/for-angular/agent', '@decaf-ts/for-angular/kanban', '@decaf-ts/for-angular/terminal'],
   './scrum': ['@decaf-ts/for-angular/kanban'],
   './terminal': ['@decaf-ts/for-angular/agent'],
