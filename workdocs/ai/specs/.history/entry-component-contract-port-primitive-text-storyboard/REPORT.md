@@ -198,5 +198,6 @@ no new sub-call was needed during implementation.
 
 ## Tokens
 
-- planner: not available (the harness exposes no token usage for this run)
-- implementer: not available (the harness exposes no token usage for this run)
+- planner: input 184174, output 79691, cache read 13651510, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 102049, output 23106, cache read 8686023, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 115911, output 42134, cache read 10384896, cache write 0, cost_usd not available (session-usage.py)

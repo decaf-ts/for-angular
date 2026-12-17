@@ -117,9 +117,9 @@ change is the curve-editor theme value shape, recorded as the plan's one-way doo
 
 ## Tokens
 
-- planner: not available
-- implementer: not available
-- reviewer: not available
+- planner: input 134793, output 58764, cache read 8021560, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 96224, output 34437, cache read 10586162, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 120353, output 33761, cache read 5033306, cache write 0, cost_usd not available (session-usage.py)
 
 ## Implementation
 

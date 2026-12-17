@@ -222,11 +222,84 @@ their specs, `src/agent/index.ts`, `dsw-composer-slot.directive.ts`, `src/lib/i1
 
 ## Review (reviewer)
 
-Pending — the reviewer fills this section (verdict, findings with proofs at the head or notes, gate
-outputs, `## Tokens`).
+**Verdict: APPROVED WITH NOTES** — no blocking finding. Reviewed HEAD `3c74566` (branch `spec/wave7`,
+base `89c017af`) in worktree `.claude/worktrees/wave7`; lane 2 commits `c480da6`, `9a0240b`,
+`a631651`, `1d88a35`, `3c74566`.
+
+No red gate: every gate below is green at the reviewed HEAD. Every `checks.md` proof was re-run or
+walked at the head; the full mapping is `evidence/review-head-checks.md`, the command transcript is
+`evidence/review-head-gates.log`.
+
+### Gate outputs at the reviewed HEAD
+
+```text
+$ node .../check-dsw-agent-final-contract.mjs
+check-dsw-agent-final-contract: rows 106,107,108,133 assigned to this spec            (exit 0)
+
+$ node .../check-dsw-agent-final-contract.mjs --contract
+check-dsw-agent-final-contract: rows 106,107,108,133 assigned to this spec, contract green (exit 0)
+(planning baseline: 14 expected findings, evidence/baseline-contract.log — now zero)
+
+$ node .../program/check-roadmap.mjs
+check-roadmap: 173 rows, 48 ported, 0 pending, 78 done, 10 in spec, 37 excluded      (exit 0)
+
+$ npm run test:fast -- --include=... (the nine lane specs, one call)
+Test Files  9 passed (9)
+Tests  99 passed (99)                     (baseline: 9 files / 96 tests; +3 DSW theme proofs)
+
+$ npx tsc -p tsconfig.spec.json --noEmit          -> TypeScript: No errors found (exit 0)
+$ npx tsc -p tsconfig.lib.json --noEmit --sourceMap -> TypeScript: No errors found (exit 0)
+$ rtk proxy npm run lint                          -> All files pass linting. (exit 0)
+$ validate_plan.py / validate_checks.py <spec>    -> 0 error(s), 0 warning(s) in both
+```
+
+### What was verified beyond the gates
+
+- Every new README's Consumer API matches the real component: the composer shell's 6 base members,
+  12 surface inputs with their real defaults, 5 outputs, 10 computed members, four markers and the
+  `DswComposerSlotDirective` import requirement (exported at `src/agent/index.ts:128`, reachable
+  through `src/agent/public-api.ts`); the session header's 9 inputs / `menu` / two computed labels /
+  two markers; the settings drawer's 9 inputs / two outputs / two methods / two computed members and
+  body projection; the agent-chat 5 base + 14 surface inputs / 3 outputs / service and two tokens.
+  Each README's Testing command names its own spec file.
+- The three new theme proofs import `./theme` and assert, through the rendered DOM, the `root` slot
+  class, the `elementClass` join and the dark-palette toggle with `enableDarkMode: false` ignored
+  (the drawer proof also enters the open state and asserts the `panel` modifier). Existing tests
+  stay: 11/9/9 -> 12/10/10.
+- `agent-chat` changed only by the `implements IDecafComponent, OnInit` reorder (one line), the
+  41-line comment-only theme JSDoc in the delivered `chat-code-block/theme.ts` shape (no class
+  string changed) and the README completion; its 43-test spec has no diff and still reports 43.
+- `git diff 89c017af..HEAD` is empty for the five stories and their story specs,
+  `src/agent/index.ts`, `dsw-composer-slot.directive.ts`, both i18n catalogs, the four component
+  stylesheets and the agent-chat spec.
+- The planner's `## Decision` holds: the DSW stylesheets stay `--dsw-*` token-driven (no diff, the
+  contract gate requires `:host` and the token read, and the READMEs document the host contract);
+  no palette conversion was made.
+- The `NgxMediaService` mock the implementer cites exists as claimed at
+  `chat-conversation.component.spec.ts:75-82` (and the same dark-toggle pattern at 361-372).
+- Lane scope: the lane commits touch only the four component folders and this spec folder; the
+  worktree's uncommitted `roadmap.md` / `inventory.tsv` edits and the sibling lanes' artifacts are
+  not in any lane 2 commit.
+- No screenshot exists and none is required (POLICY 2026-12-16); there is no browser scenario on
+  this spec route, so no `review-head-*` picture is produced by design.
+
+### Notes (non-blocking)
+
+1. `plan.md` AC3 and `checks.md` C3 say the composer shell keeps "the 15 inputs"; the component
+   declares 17 signal inputs/models (5 base + the 12 surface ones C1 names). Gate, README and code
+   agree on the real set; the figure is a planner miscount.
+2. Composer README Behavior-contracts bullet 3 says the accessory/dock/tools/footer regions render
+   only when a marker element is projected; the tools row also renders when `showPermissions()` is
+   true without a tools slot. Bullet 5 states that rule correctly, so the contract is documented.
+3. agent-chat README Behavior-contracts bullet 5 ("the public inputs above only set their initial
+   values") holds for `visibility` and the local drawer signals, but `showHistory` /
+   `showKnowledgeBase` gate the rail/drawer live in the template.
+4. The agent-chat README's stale "28 upstream tests plus eight contract proofs" sentence was
+   replaced with the 43-test description (implementer deviation 3); accepted as a
+   documentation-accuracy correction.
 
 ## Tokens
 
-- planner: not available (harness exposes no token totals)
-- implementer: not available (harness exposes no token totals)
-- reviewer: pending
+- planner: input 143304, output 70943, cache read 12849313, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 112543, output 32066, cache read 11258302, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 133395, output 32265, cache read 5981382, cache write 0, cost_usd not available (session-usage.py)
