@@ -52,7 +52,7 @@ import type { IChatHistoryTheme } from './theme';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfChatHistoryComponent implements OnInit, IDecafComponent {
+export class DcfChatHistoryComponent implements IDecafComponent, OnInit {
   protected readonly theme: IChatHistoryTheme = chatHistoryTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
