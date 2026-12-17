@@ -46,11 +46,7 @@ export type {
   ApexRadialChartConfig,
 } from './components/apex/apex-config';
 
-export {
-  ECHART_PRESET_NAMES,
-  buildEChartPresetOption,
-  isEChartPreset,
-} from './components/echarts/echarts-presets';
+export { ECHART_PRESET_NAMES, buildEChartPresetOption, isEChartPreset } from './components/echarts/echarts-presets';
 export type {
   EChartPreset,
   EChartPresetDatum,
