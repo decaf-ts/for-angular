@@ -109,7 +109,11 @@ wrapper contract: family, inherited slots, models and registries),
 `line/apex-line-chart.component.spec.ts` (the line wrapper contract: family, inherited slots,
 models, registries and the x-axis categories of a `data` write) and
 `pie/apex-pie-chart.component.spec.ts` (the pie wrapper contract: the `donut` type, inherited
-slots, models, registries and the slice labels of a `data` write). Page coverage lives in
+slots, models, registries and the slice labels of a `data` write),
+`radar/apex-radar-chart.component.spec.ts` (the radar wrapper contract: the `radar` type,
+inherited slots, models, registries and the spoke labels of a `data` write) and
+`radial/apex-radial-chart.component.spec.ts` (the radial wrapper contract: the `radialBar` type,
+inherited slots, models, registries and the ring labels of a `data` write). Page coverage lives in
 `src/app/pages/charts/charts.page.spec.ts`. Use `*.spec.ts` globs: a bare folder glob also matches
 this README and the custom builder rejects the `.md` file. Run:
 
