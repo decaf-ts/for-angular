@@ -1,0 +1,6 @@
+/**
+ * Host layout only: the text primitive itself is a Tailwind utility set in `theme.ts`.
+ */
+:host {
+  display: block;
+}

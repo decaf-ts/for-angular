@@ -7,7 +7,7 @@
  * @link {@link PrimitiveModelComponent}
  */
 
-export { PrimitiveTextComponent } from './primitive-text.component';
+export { PrimitiveTextComponent } from './primitive-text/primitive-text.component';
 export { PrimitiveBadgeComponent } from './primitive-badge/primitive-badge.component';
 export { PrimitiveStackComponent } from './primitive-stack/primitive-stack.component';
 export { PrimitiveSurfaceComponent } from './primitive-surface/primitive-surface.component';
