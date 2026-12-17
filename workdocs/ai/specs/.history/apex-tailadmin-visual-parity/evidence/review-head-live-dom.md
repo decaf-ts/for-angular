@@ -107,3 +107,67 @@ The dark story enters dark and the chart resolves the dark tokens.
 No colour literal is added by the lane diff: `git diff 014ef1d1..HEAD -- src/charts src/stories/charts`
 added lines contain no `#hex` or `rgb(` literal. The gradients observed use the palette tokens
 (`rgba(76,37,184,...)` = the resolved `--dcf` series colour).
+
+# Fix round 1 (head `645a186d`) — the same probe, positive side
+
+Fresh `npm run storybook:build` at the fix head, served statically from the worktree.
+
+## Line (`libraries-charts-apex--line`) — F1 closed
+
+Probe (same read as the failing one):
+
+```json
+{
+  "chartAriaLabel": "area chart with 1 data series: sales",
+  "paths": [
+    { "cls": "apexcharts-area", "fill": "url(#SvgjsGradient1)", "stroke": "none" },
+    { "cls": "apexcharts-area", "fill": "none", "stroke": "rgb(76, 37, 184)" },
+    { "cls": "apexcharts-marker wm4rsopzt no-pointer-events", "fill": "#ffffff", "stroke": "rgb(76, 37, 184)" }
+  ],
+  "gradientFilledPathCount": 1,
+  "gradientStrokedPathCount": 0,
+  "grads": [{
+    "attrs": "id=SvgjsGradient1 x1=0 y1=0 x2=0 y2=1",
+    "stops": [
+      "offset=0 stop-color=rgba(76,37,184,0.2) stop-opacity=0.2",
+      "offset=1 stop-color=rgba(166,146,220,0) stop-opacity=0",
+      "offset=1 stop-color=rgba(166,146,220,0) stop-opacity=0"
+    ]
+  }],
+  "legendText": ""
+}
+```
+
+Reading: an area path filled with the gradient, gradient vertical (`x1=0 y1=0 x2=0 y2=1`), top stop
+0.2, the line stroked with the solid palette colour, zero gradient-stroked paths, legend empty —
+exactly the print's look, and the old `areaPathCount: 0` / `lineStroke: url(...)` reading is gone.
+
+## Smooth area (`--smooth-area`, `area: true`)
+
+```text
+aria: "area chart with 2 data series: Sales, Revenue"
+gradientFilled: 2, gradientStroked: 0, solidStrokes: 4
+gradients: x1=0 y1=0 x2=0 y2=1 (both series)
+```
+
+## Opt-out (`area: false`) — probe limitation, covered elsewhere
+
+No story passes `area: false`, the static Storybook build does not expose the Angular debug
+helpers (`window.ng` carries only `ɵcompilerFacade`, so an input cannot be injected at runtime),
+and the URL `args` parameter did not reach the object-valued `config`. The opt-out is therefore
+proven by (a) the deliverer's render-level spec run at this head — real ApexCharts, `area: false`
+sets `chart.type: 'line'`, zero gradient-filled paths and no `url(...)` stroke, exercising the
+`updateOptions` deep-merge path (`src/charts/components/apex/line/apex-line-chart.component.spec.ts`,
+`✓ keeps the reference fill for area true and renders a solid line for area false`), and (b) the
+reviewer's own builder probe (`evidence/review-head-fix1-probe.md`). The default path is proven
+live above.
+
+## Other families unchanged
+
+```text
+bar:  "bar chart with 1 data series", barCount 6, bottom corners rounded, legend empty
+donut: holeRatio 0.65, centre texts "Total", "10K"
+```
+
+These match round-0 readings, so the `apex-config.ts` default is contained to the line family.
+

@@ -240,6 +240,6 @@ _pending - filled by the reviewer._
 
 ## Tokens
 
-- planner: not available (harness exposes no token counts; not estimated)
-- implementer: not available (harness exposes no token counts; not estimated)
-- reviewer: _pending_
+- planner: input 112739, output 54921, cache read 8944840, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 153449, output 36779, cache read 13764226, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 90501, output 40221, cache read 9179860, cache write 0, cost_usd not available (session-usage.py)

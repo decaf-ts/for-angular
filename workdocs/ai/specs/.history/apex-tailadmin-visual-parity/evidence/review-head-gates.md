@@ -78,3 +78,34 @@ exit 0
 
 `src/app/pages/charts/charts.page.spec.ts` is among the 75 files (JUnit). Its `legend: { show:
 true }` pin still holds because the page passes `legend: true`; no app spec regressed.
+
+## Fix round 1 (head `645a186d`)
+
+Re-ran for the F1 fix, same worktree, same commands.
+
+```text
+npm run test:fast -- --include='**/charts/components/apex/**/*.spec.ts'
+ Test Files  7 passed (7)
+      Tests  64 passed (64)          (was 61; +2 render proofs, +1 option proof)
+
+npx tsc -p tsconfig.spec.json --noEmit          -> TypeScript: No errors found (exit 0)
+npx tsc -p tsconfig.lib.json --noEmit --sourceMap -> TypeScript: No errors found (exit 0)
+rtk proxy npm run lint                          -> All files pass linting. (exit 0)
+npm run storybook:build                         -> Storybook build completed successfully (exit 0)
+```
+
+JUnit at this head carries the re-decided C3/C4 titles (plus every earlier proof):
+
+```text
+buildApexLineOptions > resolves the area type and the vertical reference gradient for a plain line
+buildApexLineOptions > keeps the reference gradient and the area type when area is on
+buildApexLineOptions > keeps a plain solid line when area is off
+DcfApexLineChartComponent > renders the reference area fill and a solid stroke for a plain line
+DcfApexLineChartComponent > keeps the reference fill for area true and renders a solid line for area false
+```
+
+`git diff e03e0438..645a186d` also touches `apex-config.ts` (flagged), `apex-families.spec.ts`, the
+apex README, the line component spec and the spec documents. `src/charts/components/echarts/**`
+and `src/stories/charts/**` are untouched by the fix; the only `src/stories` change in that range
+is lane P's `progress.stories.ts`.
+

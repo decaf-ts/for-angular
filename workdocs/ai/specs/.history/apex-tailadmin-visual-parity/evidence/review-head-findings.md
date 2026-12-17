@@ -72,3 +72,51 @@ Head: `e03e0438` (lane Q, `spec/wave4`, base `014ef1d1`). Verdict: **CHANGES REQ
 ## Reviewer tokens
 
 not available — the harness exposes no token counters for this run.
+
+# Fix round 1 (head `645a186d`) — incremental verdict
+
+F1 is CLOSED. Re-ran the same failing probe at the new head: the line story now renders an
+`apexcharts-area` path filled with `url(#SvgjsGradient1)` under a solid `rgb(76,37,184)` stroke,
+zero gradient-stroked paths, a vertical `linearGradient` (`x1=0 y1=0 x2=0 y2=1`) with a 0.2 top
+stop, and an empty legend (`evidence/review-head-live-dom.md`, fix round 1). Bar and donut reading
+unchanged; the apex story set and `src/charts/components/echarts/**` untouched by the fix.
+Gates at the fix head: scoped suite 7 files / 64 tests green (C3/C4 titles re-decided and run),
+both tsc gates 0 errors, lint green, storybook build green (`evidence/review-head-gates.md`).
+
+## Flagged decision 1 — `apex-config.ts` changed outside the prompt's file list: APPROVED
+
+Sound and necessary. `renderChart` passes `this.resolvedConfig()` (the normalised config) into
+`buildApexOptions` (`apex-chart.component.ts:163,358-360`); without the `area: true` default in
+`normalizeApexConfig`, the shared ECharts `CHART_CONFIG_DEFAULTS.line.area: false` would always be
+spread in first and the builder would never receive the area default. The change is contained:
+`git diff e03e0438..645a186d -- src/charts/components/echarts` is empty, bar/pie/radar/radial
+defaults are untouched (existing config-registry spec still green; builder probe shows bar/pie
+values unchanged), and an explicit `area: false` still wins (top stop of the spread order, proven
+by the opt-out render spec). `buildApexConfigModel('line')` starts the form from the same default,
+so saving the untouched form keeps the fill.
+
+## Flagged decision 2 — opt-out fill `{ type: 'solid', opacity: 1 }` vs AC 4 literal `{ opacity: 1 }`: APPROVED
+
+Correct minimal divergence. The update path is `chart.updateOptions(options, true)`
+(`apex-chart.component.ts:368`), a deep merge; `{ opacity: 1 }` alone would keep the previous
+`fill.type: 'gradient'` and re-create the F1 gradient stroke on a live switch to `area: false`.
+The render spec exercises exactly that live switch (input change after the area render) and asserts
+no gradient-filled path and no `url(...)` stroke; the builder probe confirms the resolved fill.
+Rejected alternative (resetting `fill` in the update path) would touch every family — worse.
+
+## Notes (non-blocking, fix round 1)
+
+- N6 — Plan AC 4 and `checks.md` C4 still say `fill` is `{ opacity: 1 }` for `area: false`; the
+  delivered value is `{ type: 'solid', opacity: 1 }`. One-line wording alignment for the planner
+  (the flagged decision is accepted; the obligation should read what ships).
+- N7 — `normalizeApexConfig('line')` is covered end-to-end by the wrapper render specs, but the
+  new form-model default (`buildApexConfigModel('line')` -> `area: true`) has no direct assertion
+  in `apex-config.spec.ts` (it only asserts `instanceOf`). Cheap assertion to add with the next
+  touch of that file; no failing behaviour today.
+- N8 — The producer's render proofs read the same SVG attributes as this reviewer's probes, so a
+  future `type: 'line'` regression fails in the suite, not only in review.
+
+## Verdict
+
+APPROVED. No blocking findings at `645a186d`.
+
