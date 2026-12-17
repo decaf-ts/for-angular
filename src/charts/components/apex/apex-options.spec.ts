@@ -141,11 +141,22 @@ describe('buildApexLineOptions', () => {
     expect(options.theme?.mode).toBe('dark');
   });
 
-  it('smooth selects the smooth curve and area switches to an area chart with the gradient fill', () => {
+  it('fills under a plain line with the reference gradient', () => {
+    const options = buildApexLineOptions({}, rows, palette, 300);
+    expect(options.fill).toEqual({ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } });
+  });
+
+  it('keeps the reference gradient and the area type when area is on', () => {
     const options = buildApexLineOptions({ smooth: true, area: true }, rows, palette, 300);
     expect(options.stroke).toMatchObject({ curve: 'smooth' });
     expect(options.chart?.type).toBe('area');
-    expect(options.fill).toEqual({ type: 'gradient', gradient: { opacityFrom: 0.55, opacityTo: 0 } });
+    expect(options.fill).toEqual({ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } });
+  });
+
+  it('hides the line legend unless it is asked for', () => {
+    expect(buildApexLineOptions({}, rows, palette, 300).legend?.show).toBe(false);
+    expect(buildApexLineOptions({ seriesField: 's' }, rows, palette, 300).legend?.show).toBe(false);
+    expect(buildApexLineOptions({ legend: true }, rows, palette, 300).legend?.show).toBe(true);
   });
 
   it('honors legend and tooltip switches and the narrow-container label rotation', () => {

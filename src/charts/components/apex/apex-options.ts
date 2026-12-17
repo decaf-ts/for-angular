@@ -174,7 +174,8 @@ export function buildApexBarOptions(
 /**
  * @description Builds the ApexCharts options of a line chart.
  * @summary Follows the tailwind-angular `line-chart-one` reference: 2px strokes, hidden markers,
- * hidden toolbar, only horizontal grid lines and a gradient fill under the line when `area` is on.
+ * hidden toolbar, only horizontal grid lines and a light gradient under every line; `area` keeps
+ * that gradient and selects the area type. The legend stays hidden unless `legend: true` is set.
  * `smooth` selects the smooth curve, a straight one otherwise.
  * @param config the line configuration.
  * @param rows the rows to render.
@@ -214,7 +215,7 @@ export function buildApexLineOptions(
     colors: [...palette.colors],
     title: config.title ? { text: config.title, align: 'center' } : undefined,
     stroke: { curve: config.smooth === true ? 'smooth' : 'straight', width: 2 },
-    fill: area ? { type: 'gradient', gradient: { opacityFrom: 0.55, opacityTo: 0 } } : { opacity: 1 },
+    fill: { type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } },
     markers: {
       size: 0,
       colors: ['#ffffff'],
@@ -232,7 +233,7 @@ export function buildApexLineOptions(
       tooltip: { enabled: false },
     },
     yaxis: { title: { text: undefined }, labels: { formatter: apexCompact, style: { fontSize: '12px' } } },
-    legend: apexLegend(config.legend !== false, 'top', 'left'),
+    legend: apexLegend(config.legend === true, 'top', 'left'),
     grid: {
       position: 'back',
       borderColor: palette.grid,
