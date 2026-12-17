@@ -9,7 +9,7 @@ const STORIES = ['textArtifact', 'codeArtifact', 'streamingArtifact', 'sharedIma
 describe('chat-artifact.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact');
+    expect(meta.title).toBe('Libraries/Agent/Artifact');
     expect(meta.component).toBe(DcfChatArtifactComponent);
     expect(meta.args).toBeDefined();
   });

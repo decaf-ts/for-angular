@@ -21,7 +21,7 @@ const PUBLISHED_AGENT: AgentProfileView = {
 const DRAFT_AGENT: AgentProfileView = Agents[2];
 
 const meta: Meta<HarnessAgentEditor> = {
-  title: 'Components/Harness/Agent Editor',
+  title: 'Libraries/Harness/Agent Editor',
   component: HarnessAgentEditor,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

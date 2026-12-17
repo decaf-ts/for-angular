@@ -1,22 +1,45 @@
 import { NgClass } from '@angular/common';
-import { Component, forwardRef, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  AngularEngineKeys,
+  DcfAlertComponent,
+  DcfBadgeComponent,
+  DcfTabComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { IGenuiNodeTheme } from './theme';
+import { genuiNodeTheme } from './theme';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { isNodeEnabled, isNodeVisible } from '../../conditions';
 import { GENUI_LIMITS } from '../../limits';
 import type { GenuiBlockState } from '../../render-context';
 import { safeHref, safeMediaSrc } from '../../sanitize';
 import type { GenuiChartDatum, GenuiNode, GenuiQuizOption, TableCellType } from '../../types';
-import { GenuiDiagramComponent } from '../engines/genui-diagram.component';
-import { GenuiEchartComponent } from '../engines/genui-echart.component';
-import { GenuiMapComponent } from '../engines/genui-map.component';
-import { GenuiMermaidComponent } from '../engines/genui-mermaid.component';
-import { GenuiPlotComponent } from '../engines/genui-plot.component';
-import { GenuiScene3dComponent } from '../engines/genui-scene3d.component';
-import { GenuiSvgComponent } from '../engines/genui-svg.component';
-import { GenuiVisualComponent } from '../engines/genui-visual.component';
-import { GenuiGanttComponent } from '../renderers/genui-gantt.component';
-import { GenuiScheduleComponent } from '../renderers/genui-schedule.component';
-import { GenuiSocialPostComponent } from '../renderers/genui-social-post.component';
+import { GenuiDiagramComponent } from '../genui-diagram/genui-diagram.component';
+import { GenuiEchartComponent } from '../genui-echart/genui-echart.component';
+import { GenuiMapComponent } from '../genui-map/genui-map.component';
+import { GenuiMermaidComponent } from '../genui-mermaid/genui-mermaid.component';
+import { GenuiPlotComponent } from '../genui-plot/genui-plot.component';
+import { GenuiScene3dComponent } from '../genui-scene3d/genui-scene3d.component';
+import { GenuiSvgComponent } from '../genui-svg/genui-svg.component';
+import { GenuiVisualComponent } from '../genui-visual/genui-visual.component';
+import { GenuiGanttComponent } from '../genui-gantt/genui-gantt.component';
+import { GenuiScheduleComponent } from '../genui-schedule/genui-schedule.component';
+import { GenuiSocialPostComponent } from '../genui-social-post/genui-social-post.component';
 
 interface QuizGrade {
   correct: boolean;
@@ -33,18 +56,30 @@ interface QuizGrade {
  * applies sanitizers to links/media, and fires model-defined actions through
  * `state.fire`. Template helper methods intentionally accept loose shapes
  * because the server guard, not the renderer, performs full validation.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiNodeTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiNodeComponent
  * @example
  * ```html
  * <ngx-decaf-genui-node [node]="node" [state]="state" [depth]="0" />
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-node',
   templateUrl: './genui-node.component.html',
-  styleUrls: ['./genui-node.component.scss'],
+  styleUrl: './genui-node.component.scss',
   imports: [
     NgClass,
+    DcfAlertComponent,
+    DcfBadgeComponent,
+    DcfTabComponent,
     forwardRef(() => GenuiNodeComponent),
     GenuiDiagramComponent,
     GenuiEchartComponent,
@@ -60,8 +95,12 @@ interface QuizGrade {
   ],
   standalone: true,
 })
-export class GenuiNodeComponent {
+export class GenuiNodeComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the node renderer. */
+  protected readonly theme: IGenuiNodeTheme = genuiNodeTheme;
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description Node to render. */
   readonly node = input.required<GenuiNode>();
@@ -69,6 +108,20 @@ export class GenuiNodeComponent {
   readonly state = input.required<GenuiBlockState>();
   /** @description Current nesting depth, checked against the render limit. */
   readonly depth = input<number>(0);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-node-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
   /** @description Active tab index for tabs/radio nodes. */
   readonly tabIndex = signal(0);
@@ -100,6 +153,56 @@ export class GenuiNodeComponent {
    */
   asNode(node: unknown): GenuiNode {
     return node as GenuiNode;
+  }
+
+  /**
+   * @description Map a callout tone onto the `ngx-decaf-alert` color palette
+   * @summary `error` becomes `danger` (the alert vocabulary) and an absent tone falls back to `info`.
+   * @param {GenuiNode} node The callout node.
+   * @returns {string} The alert color.
+   */
+  calloutColor(node: GenuiNode): 'info' | 'success' | 'warning' | 'danger' {
+    switch ((node as unknown as { tone?: string }).tone) {
+      case 'success':
+        return 'success';
+      case 'warning':
+        return 'warning';
+      case 'error':
+        return 'danger';
+      default:
+        return 'info';
+    }
+  }
+
+  /**
+   * @description Map a badge tone onto the `ngx-decaf-badge` color palette
+   * @summary `accent` becomes `primary`, `warn` becomes `warning` and `danger` becomes `error`.
+   * @param {GenuiNode} node The badge node.
+   * @returns {string} The badge color.
+   */
+  badgeColor(node: GenuiNode): 'primary' | 'success' | 'warning' | 'error' {
+    switch ((node as unknown as { tone?: string }).tone) {
+      case 'success':
+        return 'success';
+      case 'warn':
+        return 'warning';
+      case 'danger':
+        return 'error';
+      default:
+        return 'primary';
+    }
+  }
+
+  /**
+   * @description Adapt a tabs node to the `ngx-decaf-tab` item list
+   * @summary The gen-ui `label` becomes the tab `title`; the tab component resolves titles through
+   * the translation pipe, which returns the authored label unchanged when no key exists.
+   * @param {GenuiNode} node The tabs node.
+   * @returns {Array<{title: string}>} One item per authored tab.
+   */
+  tabItems(node: GenuiNode): { title: string }[] {
+    const tabs = (node as unknown as { tabs?: { label?: string }[] }).tabs ?? [];
+    return tabs.map((tab) => ({ title: tab.label ?? '' }));
   }
 
   // Loose view of the validated node for the template switch.
@@ -426,6 +529,15 @@ export class GenuiNodeComponent {
   // Radio nodes without a `group` keep a local selection.
   /** @description Local radio selection for ungrouped radio nodes. */
   readonly localRadio = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
+
   /**
    * @description Whether a local radio option is selected
    * @param {string} label The option label.
@@ -476,15 +588,6 @@ export class GenuiNodeComponent {
    */
   isPanelOpen(index: number): boolean {
     return this.openPanels().has(index);
-  }
-
-  /**
-   * @description Select a tab by index
-   * @param {number} index Tab index.
-   * @returns {void}
-   */
-  selectTab(index: number): void {
-    this.tabIndex.set(index);
   }
 
   /**
@@ -634,7 +737,14 @@ export class GenuiNodeComponent {
     const total = data.reduce((sum, datum) => sum + Math.max(0, datum.value), 0) || 1;
     let cursor = 0;
     const stops: string[] = [];
-    const palette = ['#3b5bdb', '#22a06b', '#e8590c', '#9c36b5', '#1f9ed4', '#c2255c'];
+    const palette = [
+      'var(--dcf-color-primary, currentColor)',
+      'var(--dcf-color-success, currentColor)',
+      'var(--dcf-color-warning, currentColor)',
+      'var(--dcf-color-danger, currentColor)',
+      'var(--decaf-accent-color, currentColor)',
+      'var(--decaf-text-color, currentColor)',
+    ];
     data.forEach((datum, index) => {
       const start = cursor;
       cursor += (Math.max(0, datum.value) / total) * 100;

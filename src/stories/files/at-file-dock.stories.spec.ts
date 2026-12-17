@@ -8,7 +8,7 @@ function argsOf(story: unknown): any {
 
 describe('at-file-dock.stories — Storybook contract', () => {
   it('exposes the Files/At File Dock meta and every story', () => {
-    expect(stories.title).toBe('Components/Files/At File Dock');
+    expect(stories.title).toBe('Libraries/Files/At File Dock');
     expect(stories.component).toBe(AtFileDockComponent);
     expect(Default).toBeDefined();
     expect(Disabled).toBeDefined();

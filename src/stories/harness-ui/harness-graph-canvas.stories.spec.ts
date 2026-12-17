@@ -22,7 +22,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-graph-canvas.stories — Storybook contract', () => {
   it('exposes the Harness/Graph Canvas meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Graph Canvas');
+    expect(stories.title).toBe('Libraries/Harness/Graph Canvas');
     expect(stories.component).toBe(GraphCanvas);
     expect(Default).toBeDefined();
     expect(AutoSelected).toBeDefined();

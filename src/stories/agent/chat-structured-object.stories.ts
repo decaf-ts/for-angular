@@ -12,7 +12,7 @@ const finalValue = {
 };
 const partialValue = { expense: { vendor: 'Acme Freight', total: 128.4 }, category: 'logistics', approved: false };
 const meta: Meta<DcfChatStructuredObjectComponent> = {
-  title: 'Components/Agent/Structured Object',
+  title: 'Libraries/Agent/Structured Object',
   component: DcfChatStructuredObjectComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

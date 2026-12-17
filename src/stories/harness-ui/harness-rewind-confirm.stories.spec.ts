@@ -5,6 +5,7 @@ import { HarnessRewindConfirmComponent } from '@decaf-ts/for-angular/harness-ui'
 
 import stories, {
   Busy,
+  CallerClasses,
   Closed,
   CustomText,
   DarkMode,
@@ -21,7 +22,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-rewind-confirm.stories — Storybook contract', () => {
   it('exposes the Harness/Rewind Confirm meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Rewind Confirm');
+    expect(stories.title).toBe('Libraries/Harness/Rewind Confirm');
     expect(stories.component).toBe(HarnessRewindConfirmComponent);
     expect(Default).toBeDefined();
     expect(Running).toBeDefined();
@@ -30,6 +31,7 @@ describe('harness-rewind-confirm.stories — Storybook contract', () => {
     expect(NoPreview).toBeDefined();
     expect(Closed).toBeDefined();
     expect(FocusAndKeyboard).toBeDefined();
+    expect(CallerClasses).toBeDefined();
     expect(CustomText).toBeDefined();
     expect(DarkMode).toBeDefined();
   });
@@ -41,6 +43,8 @@ describe('harness-rewind-confirm.stories — Storybook contract', () => {
     expect(metaArgs.running).toBe(false);
     expect(metaArgs.error).toBeNull();
     expect(metaArgs.messagePreview).toBe('Please revert the last migration and retry with the safe defaults.');
+    expect(metaArgs.className).toBe('');
+    expect(metaArgs.enableDarkMode).toBe(true);
     expect(typeof metaArgs.accept).toBe('function');
     expect(typeof metaArgs.dismiss).toBe('function');
   });
@@ -53,6 +57,7 @@ describe('harness-rewind-confirm.stories — Storybook contract', () => {
     expect(argsOf(Closed).open).toBe(false);
     expect(argsOf(CustomText).titleFallback).toBe('Discard this draft?');
     expect(argsOf(CustomText).confirmFallback).toBe('Discard');
+    expect(argsOf(CallerClasses).className).toBe('border-primary-500');
   });
 
   it('covers the focus and keyboard contract through a play interaction', () => {

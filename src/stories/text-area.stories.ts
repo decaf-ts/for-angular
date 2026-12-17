@@ -18,7 +18,7 @@ import { getStoryMeta } from './utils/story-meta';
  * (`Disabled`, `WithError`, `ReadOnly`) were absorbed into the `States` gallery.
  */
 const meta: Meta<DcfTextAreaComponent> = {
-  title: 'Form Elements/Text Area',
+  title: 'For Angular/Form Elements/Text Area',
   component: DcfTextAreaComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

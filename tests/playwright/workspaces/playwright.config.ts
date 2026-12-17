@@ -7,8 +7,8 @@ import { defineConfig, devices } from '@playwright/test';
  * tag). SAA-4366 is a `for-angular` component surface: the demo application does
  * not route `HarnessWorkspacesPage` and the isolated state is driven by the
  * `HarnessUiApi` fake, so this suite renders the activity markup from the same
- * pure model the component consumes (`workspace-activity-model.ts`) and the
- * component's own inline styles. The Vitest component spec
+ * pure model the component consumes (`workspace-activity-model.ts`), the
+ * component `theme.ts` slots and the compiled `src/assets/core.css` utilities. The Vitest component spec
  * (`harness-workspaces-page.component.spec.ts`) pins the template parity with
  * the fake API; this suite captures the user-visible states in Chromium.
  *

@@ -19,7 +19,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-cost-attribution-page.stories — Storybook contract', () => {
   it('exposes the Harness/Cost Attribution meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Cost Attribution');
+    expect(stories.title).toBe('Libraries/Harness/Cost Attribution');
     expect(stories.component).toBe(HarnessCostAttributionPage);
     expect(Default).toBeDefined();
     expect(Hr).toBeDefined();

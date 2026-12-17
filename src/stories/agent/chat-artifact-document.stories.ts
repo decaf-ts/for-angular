@@ -13,7 +13,7 @@ const document = {
 };
 const loader = async (): Promise<typeof document> => document;
 const meta: Meta<DcfChatArtifactDocumentComponent> = {
-  title: 'Components/Agent/Artifact Document',
+  title: 'Libraries/Agent/Artifact Document',
   component: DcfChatArtifactDocumentComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent]),
   argTypes: {

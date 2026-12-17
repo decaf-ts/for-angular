@@ -17,7 +17,7 @@ const COMMANDS: AgentChatSlashCommand[] = [
 ];
 
 const meta: Meta<DcfChatSlashCommandsComponent> = {
-  title: 'Components/Agent/Chat Slash Commands',
+  title: 'Libraries/Agent/Chat Slash Commands',
   component: DcfChatSlashCommandsComponent,
   ...getStoryMeta([DcfChatSlashCommandsComponent, DcfThemeToggleButtonComponent], [], {
     args: {

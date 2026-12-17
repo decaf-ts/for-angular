@@ -1,0 +1,38 @@
+<section
+  [class]="elementClass()"
+  data-testid="block-palette"
+  [attr.aria-label]="'harness.workflow.palette.title' | translate"
+>
+  <h2 [class]="theme.title">
+    {{ 'harness.workflow.palette.title' | translate }}
+  </h2>
+  <p [class]="theme.hint">
+    {{ 'harness.workflow.palette.hint' | translate }}
+  </p>
+  <ul [class]="theme.list" role="list">
+    @for (entry of palette; track entry.kind) {
+      <li>
+        <button
+          type="button"
+          [class]="theme.itemClass[entry.class]"
+          [attr.data-testid]="'block-palette-item-' + entry.kind"
+          [attr.data-block-kind]="entry.kind"
+          [attr.data-block-class]="entry.class"
+          [attr.aria-label]="('harness.workflow.palette.add' | translate) + ' ' + (entry.labelKey | translate)"
+          (click)="add.emit(entry.kind)"
+        >
+          <span [class]="theme.label">
+            <span [class]="theme.plus" aria-hidden="true">+</span>
+            {{ entry.labelKey | translate }}
+          </span>
+          <span [class]="theme.description">
+            {{ entry.descriptionKey | translate }}
+          </span>
+          <span [class]="theme.blockClass">
+            {{ 'harness.workflow.class.' + entry.class | translate }}
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

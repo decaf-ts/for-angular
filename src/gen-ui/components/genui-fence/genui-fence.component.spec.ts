@@ -1,10 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiPanelService } from '../../genui-panel.service';
 import { provideGenui } from '../../genui.config';
 import type { GenuiRenderContext } from '../../render-context';
 import { GenuiFenceComponent } from './genui-fence.component';
+import { genuiFenceTheme } from './theme';
 
 const CONTEXT: GenuiRenderContext = {
   sessionId: 'session-1',
@@ -25,11 +30,31 @@ function el(fixture: ComponentFixture<GenuiFenceComponent>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('GenuiFenceComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [GenuiFenceComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideGenui({ autoRelay: false })],
+      imports: [GenuiFenceComponent, TranslateModule.forRoot()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideGenui({ autoRelay: false }),
+        mediaProvider(),
+      ],
     });
   });
 
@@ -50,7 +75,7 @@ describe('GenuiFenceComponent', () => {
     );
 
     expect(el(fixture).querySelector('ngx-decaf-genui-block')).not.toBeNull();
-    expect(el(fixture).querySelector('.genui-callout')?.textContent).toContain('from the fence');
+    expect(el(fixture).querySelector('ngx-decaf-alert')?.textContent).toContain('from the fence');
   });
 
   it('renders a non-genui fence as text', () => {
@@ -109,5 +134,70 @@ describe('GenuiFenceComponent', () => {
     );
     expect(textSegments).toEqual(['lead-in', 'tail']);
     expect(el(fixture).querySelector('ngx-decaf-genui-block')).not.toBeNull();
+  });
+
+  describe('component contract', () => {
+    it('renders the root slot on the wrapper from the theme constant', () => {
+      const fixture = mount('just some text');
+
+      const root = el(fixture).querySelector(`.${genuiFenceTheme.root}`);
+      expect(root).not.toBeNull();
+      expect(root?.tagName.toLowerCase()).toBe('div');
+    });
+
+    it('renders the text slot from the theme constant', () => {
+      const fixture = mount('just some text');
+
+      expect(el(fixture).querySelector(`.${genuiFenceTheme.text}`)?.textContent?.trim()).toBe('just some text');
+    });
+
+    it('renders the panel slot from the theme constant', () => {
+      const fixture = mount(
+        ['```dsh-ui', '{"panel":true,"items":[{"type":"text","content":"panel body"}]}', '```'].join('\n')
+      );
+
+      expect(el(fixture).querySelector(`.${genuiFenceTheme.panel}`)).not.toBeNull();
+    });
+
+    it('renders the fallback slot from the theme constant', () => {
+      const fixture = mount(['```dsh-ui', 'definitely not json', '```'].join('\n'));
+
+      expect(el(fixture).querySelector(`.${genuiFenceTheme.fallback}`)?.tagName.toLowerCase()).toBe('pre');
+    });
+
+    it('exposes the IDecafComponent surface, a generated uid and the caller class merge', () => {
+      const fixture = mount('just some text');
+      const component = fixture.componentInstance;
+
+      for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+        expect(isSignal(component[name]), name).toBe(true);
+      }
+      expect(isSignal(component.elementClass)).toBe(true);
+      expect(component.uid()).toMatch(/^dcf-genui-fence-/);
+      expect(component.elementClass()).toContain(genuiFenceTheme.root);
+
+      fixture.componentRef.setInput('className', 'caller-class');
+      fixture.detectChanges();
+      const root = el(fixture).querySelector(`.${genuiFenceTheme.root}`)!;
+      expect(root.classList.contains('caller-class')).toBe(true);
+      expect(root.classList.contains(genuiFenceTheme.root)).toBe(true);
+    });
+
+    it('toggles the dark palette class from the media signal', () => {
+      const fixture = mount('just some text');
+      const host = el(fixture);
+
+      expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+      mediaDark.set(true);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+      fixture.componentRef.setInput('enableDarkMode', false);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+    });
+
+    it('registers with the rendering engine under its tag', () => {
+      expect(NgxRenderingEngine.components('ngx-decaf-genui-fence').constructor).toBe(GenuiFenceComponent);
+    });
   });
 });

@@ -30,7 +30,7 @@ const REORDERED_HIERARCHY = {
 };
 
 const meta: Meta<HarnessAgentHierarchyPage> = {
-  title: 'Components/Harness/Agent Hierarchy',
+  title: 'Libraries/Harness/Agent Hierarchy',
   component: HarnessAgentHierarchyPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

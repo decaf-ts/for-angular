@@ -36,7 +36,7 @@ class GraphHomeHostComponent implements AfterViewInit {
 }
 
 const meta: Meta<GraphHomeHostComponent> = {
-  title: 'Components/Diagrams/Graph Home',
+  title: 'Libraries/Diagrams/Graph Home',
   component: GraphHomeHostComponent,
   ...getStoryMeta(),
 };

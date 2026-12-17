@@ -1,5 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { isSignal, signal, type WritableSignal } from '@angular/core';
+import { NgxMediaService } from '@decaf-ts/for-angular';
 import { AtFileDockComponent } from './at-file-dock.component';
+import { atFileDockTheme } from './theme';
+
+let mediaDark: WritableSignal<boolean>;
 
 function mount(inputs: Record<string, unknown> = {}): ComponentFixture<AtFileDockComponent> {
   const fixture = TestBed.createComponent(AtFileDockComponent);
@@ -18,9 +23,30 @@ function rows(fixture: ComponentFixture<AtFileDockComponent>): HTMLElement[] {
   return Array.from(element(fixture).querySelectorAll('.at-file-dock__row')) as HTMLElement[];
 }
 
+function expectSlotRendered(fixture: ComponentFixture<AtFileDockComponent>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(element(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
 describe('AtFileDockComponent', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [AtFileDockComponent] });
+    mediaDark = signal(false);
+    TestBed.configureTestingModule({
+      imports: [AtFileDockComponent],
+      providers: [
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: mediaDark,
+            toggleClass: (host: { nativeElement: HTMLElement }, name: string, enabled: boolean) =>
+              host.nativeElement.classList.toggle(name, enabled),
+          },
+        },
+      ],
+    });
   });
 
   afterEach(() => {
@@ -86,5 +112,49 @@ describe('AtFileDockComponent', () => {
     (element(fixture).querySelector('.at-file-dock__path') as HTMLButtonElement).click();
 
     expect(opened).toEqual(['src/index.ts']);
+  });
+
+  it('renders every theme slot with mentions present', () => {
+    const fixture = mount({ draft: 'see @a.txt and @dir/', indexed: ['a.txt', 'dir'] });
+
+    expectSlotRendered(fixture, atFileDockTheme.root);
+    expectSlotRendered(fixture, atFileDockTheme.row);
+    expectSlotRendered(fixture, atFileDockTheme.path);
+    expectSlotRendered(fixture, atFileDockTheme.remove);
+    expect(element(fixture).querySelector('[data-at-file-dock]')).not.toBeNull();
+    expect(element(fixture).querySelectorAll('[data-at-file-row]')).toHaveLength(2);
+  });
+
+  it('renders no dock in the empty state, so no slot renders', () => {
+    const fixture = mount({ draft: '@missing.txt', indexed: ['a.txt'] });
+
+    expect(element(fixture).querySelector(`.${atFileDockTheme.root.split(' ')[0]}`)).toBeNull();
+  });
+
+  it('exposes the IDecafComponent surface', () => {
+    const fixture = mount({ draft: '@a.txt', indexed: ['a.txt'], className: 'caller-class' });
+    const instance = fixture.componentInstance;
+
+    expect(isSignal(instance.draft)).toBe(true);
+    expect(isSignal(instance.className)).toBe(true);
+    expect(isSignal(instance.uid)).toBe(true);
+    expect(isSignal(instance.locale)).toBe(true);
+    expect(isSignal(instance.refreshing)).toBe(true);
+    expect(isSignal(instance.enableDarkMode)).toBe(true);
+    expect(instance.uid()).toMatch(/^dcf-at-file-dock-/);
+    expect(instance.enableDarkMode()).toBe(true);
+    expect(element(fixture).querySelector('.at-file-dock')?.classList.contains('caller-class')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    const fixture = mount({ draft: '@a.txt', indexed: ['a.txt'] });
+
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(false);
   });
 });

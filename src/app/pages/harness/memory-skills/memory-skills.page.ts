@@ -9,7 +9,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { HarnessMemorySkillsComponent } from '../../../../harness-ui/memory/harness-memory-skills.component';
+import { HarnessMemorySkillsComponent } from '../../../../harness-ui/memory/harness-memory-skills/harness-memory-skills.component';
 import type {
   HarnessMemoryApplyRequest,
   HarnessMemoryDiscoveryLink,

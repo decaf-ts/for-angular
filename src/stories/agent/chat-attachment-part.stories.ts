@@ -34,7 +34,7 @@ const FILE: AgentChatAttachment = {
 };
 
 const meta: Meta<DcfChatAttachmentPartComponent> = {
-  title: 'Components/Agent/Chat Attachment Part',
+  title: 'Libraries/Agent/Chat Attachment Part',
   component: DcfChatAttachmentPartComponent,
   ...getStoryMeta([DcfChatAttachmentPartComponent, DcfThemeToggleButtonComponent], [], {
     args: {

@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-echart.stories — Storybook contract', () => {
   it('exposes the Gen UI/Echart meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Echart');
+    expect(stories.title).toBe('Libraries/Gen UI/Echart');
     expect(stories.component).toBe(GenuiEchartComponent);
     expect(Default).toBeDefined();
     expect(Presets).toBeDefined();
@@ -33,11 +33,12 @@ describe('genui-echart.stories — Storybook contract', () => {
     expect(metaArgs.state).toBeNull();
   });
 
-  it('wires the per-story args and disposal', () => {
+  it('wires the per-story args, the Default play and disposal', () => {
     expect(argsOf(Options).node.option.series[0].type).toBe('line');
     expect((ErrorStory as any).decorators).toHaveLength(1);
     expect(typeof (Presets as any).render).toBe('function');
     expect(typeof (Dispose as any).render).toBe('function');
     expect(typeof (Dispose as any).play).toBe('function');
+    expect(typeof (Default as any).play).toBe('function');
   });
 });

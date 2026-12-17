@@ -79,6 +79,21 @@ function element(fixture: ComponentFixture<DcfChatStructuredObjectComponent>): H
   return fixture.nativeElement as HTMLElement;
 }
 
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect((host as HTMLElement).classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
+}
+
 describe('DcfChatStructuredObjectComponent', () => {
   it('returns no rows for nullish values', () => {
     expect(flattenAgentChatStructuredObject(null)).toEqual([]);
@@ -284,23 +299,51 @@ describe('DcfChatStructuredObjectComponent', () => {
     expect(component.elementClass()).toContain(chatStructuredObjectTheme.root);
     expect(component.elementClass()).toContain('custom-root');
   });
-  it('renders every theme slot and every union key with its fallback', () => {
-    const fixture = mount({ value: { total: 1 }, showHistory: true, history: [{ runId: 'run-a', value: {} }] });
-    const host = element(fixture);
-    for (const classes of [
-      chatStructuredObjectTheme.root,
-      chatStructuredObjectTheme.header,
-      chatStructuredObjectTheme.title,
-      chatStructuredObjectTheme.stateLabel,
-      chatStructuredObjectTheme.history,
-      chatStructuredObjectTheme.historyTitle,
-      chatStructuredObjectTheme.historyList,
-      chatStructuredObjectTheme.historyItem,
-      chatStructuredObjectTheme.historyRun,
-      chatStructuredObjectTheme.historySummary,
-    ])
-      expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
-    for (const state of Object.values(chatStructuredObjectTheme.state)) expect(state).toBeTruthy();
+  it('renders every theme slot and every state key through the DOM', () => {
+    const committed = mount({
+      value: { total: 1, nested: { ok: true } },
+      history: [{ runId: 'run-a', value: {}, committedAt: '2026-01-01' }],
+    });
+    const committedHost = element(committed);
+    for (const slot of [
+      'root',
+      'header',
+      'title',
+      'stateLabel',
+      'rows',
+      'row',
+      'key',
+      'value',
+      'history',
+      'historyTitle',
+      'historyList',
+      'historyItem',
+      'historyButton',
+      'historyRun',
+      'historySummary',
+      'historyTime',
+    ] as const)
+      expectSlotRendered(committedHost, chatStructuredObjectTheme[slot], slot);
+    expectSlotRendered(committedHost, chatStructuredObjectTheme.state.committed, 'state.committed');
+    expectSlotRendered(committedHost, chatStructuredObjectTheme.state.container, 'state.container');
+
+    const ghost = mount({ value: { total: 1 }, streaming: true });
+    const ghostHost = element(ghost);
+    expectSlotRendered(ghostHost, chatStructuredObjectTheme.state.ghost, 'state.ghost');
+    expectSlotRendered(ghostHost, chatStructuredObjectTheme.state.stateLabelGhost, 'state.stateLabelGhost');
+    expectSlotRendered(ghostHost, chatStructuredObjectTheme.state.rowsGhost, 'state.rowsGhost');
+    expectSlotRendered(ghostHost, chatStructuredObjectTheme.waiting, 'waiting');
+
+    const empty = mount();
+    const emptyHost = element(empty);
+    for (const slot of ['empty', 'emptyIcon', 'emptyTitle', 'emptyMessage'] as const)
+      expectSlotRendered(emptyHost, chatStructuredObjectTheme[slot], slot);
+
+    const compact = mount({ emptyVariant: false });
+    expectSlotRendered(element(compact), chatStructuredObjectTheme.emptyLine, 'emptyLine');
+
+    const raw = mount({ value: { total: 1 }, rawMode: true });
+    expectSlotRendered(element(raw), chatStructuredObjectTheme.raw, 'raw');
   });
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {
     expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem');

@@ -1,18 +1,12 @@
-import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, writeFile } from 'node:fs/promises';
+import { readConsumerEntry } from './tailwind-consumer-entry.mjs';
 
 const themeSource = 'src/tailwind.theme.css';
 const themeAsset = 'src/assets/tailwind.theme.css';
-const libraryEntry = 'src/lib/tailwind.lib.css';
 const consumerEntry = 'src/assets/tailwind.consumer.css';
 
-const libraryCss = await readFile(libraryEntry, 'utf8');
-const consumerCss = libraryCss
-  .replace('@import "../tailwind.theme.css";', '@import "./tailwind.theme.css";')
-  .replace('@source "./**/*.{html,ts}";', '@source "../fesm2022/**/*.mjs";');
-
-if (consumerCss === libraryCss) {
-  throw new Error(`Could not transform ${libraryEntry} into consumer entry`);
-}
+// Transform first so a broken transform throws before any asset is touched.
+const consumerCss = await readConsumerEntry();
 
 await copyFile(themeSource, themeAsset);
 await writeFile(consumerEntry, consumerCss);

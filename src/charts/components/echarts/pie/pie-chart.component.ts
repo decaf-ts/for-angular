@@ -8,8 +8,8 @@ import {
   DcfTranslatePipe,
   Dynamic,
 } from '@decaf-ts/for-angular';
-import { DcfChartComponent } from '../chart.component';
-import type { ChartType } from '../theme';
+import { DcfChartComponent } from '../chart/chart.component';
+import type { ChartType } from '../chart/theme';
 
 /**
  * @description Pie chart layout component.
@@ -25,8 +25,8 @@ import type { ChartType } from '../theme';
   standalone: true,
   imports: [CommonModule, DcfRendererComponent, DcfEmptyStateComponent, DcfTranslatePipe],
   providers: [DcfCrudFormComponent, DcfCrudFieldComponent],
-  templateUrl: '../chart.component.html',
-  styleUrl: '../chart.component.scss',
+  templateUrl: '../chart/chart.component.html',
+  styleUrl: '../chart/chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfPieChartComponent extends DcfChartComponent {

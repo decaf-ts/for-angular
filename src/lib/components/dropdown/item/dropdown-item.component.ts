@@ -20,6 +20,20 @@ export class DcfDropdownItemComponent implements IDecafComponent {
   readonly route = input<string>('');
   readonly disabled = input(false);
 
+  /**
+   * @description Optional accessible name for the item button.
+   * @summary Rendered as `aria-label` on the item button; required for icon-only items so they
+   * can be announced. When omitted the projected content supplies the name.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined);
+
+  /**
+   * @description Optional checked state that turns the item into a menu radio item.
+   * @summary When set to a boolean, the item renders `role="menuitemradio"` and exposes
+   * `aria-checked`; when undefined, it keeps the plain `role="menuitem"` without `aria-checked`.
+   */
+  readonly checked = input<boolean | undefined>(undefined);
+
   readonly className = input<string>('');
 
   /**

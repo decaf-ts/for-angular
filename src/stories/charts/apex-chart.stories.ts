@@ -46,7 +46,7 @@ const usage = [
 ];
 
 const meta: Meta<DcfApexLineChartComponent> = {
-  title: 'Components/Chart/Apex',
+  title: 'Libraries/Charts/Apex',
   component: DcfApexLineChartComponent,
   ...getStoryMeta(
     [

@@ -54,7 +54,7 @@ function argsOf(story: unknown): Record<string, unknown> {
 
 describe('agent-chat-fake.stories — Storybook contract', () => {
   it('exposes the fake-transport story host and both scenarios', () => {
-    expect(stories.title).toBe('Components/Agent/Agent Chat (fake transport)');
+    expect(stories.title).toBe('Libraries/Agent/Agent Chat (fake transport)');
     expect(stories.component).toBeDefined();
     expect(typeof stories.component).toBe('function');
     expect((stories.component as { name?: string }).name).toBe('_FakeAgentChatHostComponent');

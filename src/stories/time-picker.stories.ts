@@ -20,7 +20,7 @@ import { getStoryMeta } from './utils/story-meta';
  * live re-init.
  */
 const meta: Meta<DcfTimePickerComponent> = {
-  title: 'Form Elements/Time Picker',
+  title: 'For Angular/Form Elements/Time Picker',
   component: DcfTimePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

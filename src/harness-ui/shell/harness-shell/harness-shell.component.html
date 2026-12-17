@@ -1,0 +1,83 @@
+<div
+  [class]="elementClass()"
+  data-testid="harness-shell"
+  [attr.data-sidebar]="showSidebar() ? 'open' : 'closed'"
+  [attr.data-inspector]="showInspector() ? 'open' : 'closed'"
+  [attr.data-dock]="showDock() ? 'open' : 'closed'"
+  [attr.data-drawer]="mobileInspectorOpen() ? 'open' : 'closed'"
+>
+  <div
+    [class]="theme.rail"
+    data-testid="harness-shell-rail"
+  >
+    <ng-content select="[harnessRail]"></ng-content>
+  </div>
+  <header
+    [class]="theme.topbar"
+    data-testid="harness-shell-topbar"
+  >
+    <ng-content select="[harnessTopbar]"></ng-content>
+  </header>
+  <aside
+    [class]="theme.sidebar"
+    data-testid="harness-shell-sidebar"
+    [class.hidden]="!showSidebar()"
+    [attr.aria-label]="sidebarLabel()"
+  >
+    <ng-content select="[harnessSidebar]"></ng-content>
+  </aside>
+  <main
+    [class]="theme.main"
+    data-testid="harness-shell-main"
+  >
+    <ng-content></ng-content>
+  </main>
+  <aside
+    id="harness-shell-inspector"
+    [class]="mobileInspectorOpen() ? theme.inspectorDrawer : theme.inspector"
+    data-testid="harness-shell-inspector"
+    [class.hidden]="!showInspector()"
+    [attr.aria-label]="inspectorLabel()"
+  >
+    <button
+      type="button"
+      [class]="theme.close"
+      data-testid="harness-shell-inspector-close"
+      [attr.aria-label]="inspectorCloseLabel()"
+      [attr.title]="inspectorCloseLabel()"
+      (click)="closeMobileInspector()"
+    >
+      <span aria-hidden="true">✕</span>
+    </button>
+    <ng-content select="[harnessInspector]"></ng-content>
+  </aside>
+  <footer
+    [class]="theme.dock"
+    data-testid="harness-shell-dock"
+    [class.hidden]="!showDock()"
+  >
+    <ng-content select="[harnessDock]"></ng-content>
+  </footer>
+  @if (showInspector()) {
+    @if (mobileInspectorOpen()) {
+      <div
+        [class]="theme.backdrop"
+        data-testid="harness-shell-inspector-backdrop"
+        aria-hidden="true"
+        (click)="closeMobileInspector()"
+      ></div>
+    }
+    <button
+      type="button"
+      [class]="theme.toggle"
+      data-testid="inspector-toggle"
+      aria-controls="harness-shell-inspector"
+      [attr.aria-expanded]="mobileInspectorOpen()"
+      [attr.aria-label]="inspectorLabel()"
+      [attr.title]="inspectorLabel()"
+      (click)="toggleMobileInspector()"
+    >
+      <span aria-hidden="true">▤</span>
+    </button>
+  }
+</div>

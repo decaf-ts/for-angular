@@ -1,0 +1,545 @@
+<section [class]="elementClass()" data-testid="workspaces-page">
+  <header [class]="theme.header" data-testid="workspaces-header">
+    <h1 [class]="theme.title">
+      {{ 'harness.workspaces.title' | translate }}
+    </h1>
+    <div [class]="theme.headerActions">
+      @if (createNotice(); as notice) {
+        <p [class]="theme.notice" role="status" data-testid="new-workspace-success">
+          {{ notice }}
+        </p>
+      }
+      <button
+        type="button"
+        [ngClass]="theme.buttonPrimary"
+        data-testid="new-workspace-open"
+        (click)="startCreate()"
+      >
+        {{ 'harness.workspaces.new' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (createOpen()) {
+    <div [class]="theme.overlay" role="presentation" (click)="onOverlayClick($event)">
+      <section
+        [class]="theme.dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dcf-new-workspace-title"
+        data-testid="new-workspace-form"
+        (keydown)="onDialogKeydown($event)"
+      >
+        <h2 id="dcf-new-workspace-title" [class]="theme.sectionTitle">
+          {{ 'harness.workspaces.createTitle' | translate }}
+        </h2>
+        <p [class]="theme.hint">
+          {{ 'harness.workspaces.createHint' | translate }}
+        </p>
+        @if (createError(); as message) {
+          <p [ngClass]="theme.stateError" role="alert" data-testid="new-workspace-error">
+            {{ message }}
+          </p>
+        }
+        <label [class]="theme.field" for="dcf-new-workspace-path">
+          <span>{{ 'harness.workspaces.field.path' | translate }}</span>
+          <div [class]="theme.pathRow">
+            <input
+              id="dcf-new-workspace-path"
+              type="text"
+              [ngClass]="theme.fieldText"
+              data-testid="new-workspace-path"
+              [value]="newPath()"
+              [attr.placeholder]="'harness.workspaces.field.pathPlaceholder' | translate"
+              required
+              (input)="newPath.set($any($event.target).value)"
+            />
+            <button
+              type="button"
+              [class]="theme.button"
+              data-testid="new-workspace-browse"
+              (click)="openBrowser()"
+            >
+              {{ 'harness.workspaces.field.browse' | translate }}
+            </button>
+          </div>
+        </label>
+        <label [class]="theme.field" for="dcf-new-workspace-title-input">
+          <span>{{ 'harness.workspaces.field.title' | translate }}</span>
+          <input
+            id="dcf-new-workspace-title-input"
+            type="text"
+            [class]="theme.fieldControl"
+            data-testid="new-workspace-title"
+            [value]="newTitle()"
+            (input)="newTitle.set($any($event.target).value)"
+          />
+        </label>
+        <label [class]="theme.field" for="dcf-new-workspace-project">
+          <span>{{ 'harness.workspaces.field.project' | translate }}</span>
+          <select
+            id="dcf-new-workspace-project"
+            [class]="theme.fieldControl"
+            data-testid="new-workspace-project"
+            [value]="newProjectId()"
+            (change)="newProjectId.set($any($event.target).value)"
+          >
+            <option value="">{{ 'harness.workspaces.field.noProject' | translate }}</option>
+            @for (project of projectsCatalog(); track project.id) {
+              <option [value]="project.id" [selected]="project.id === newProjectId()">
+                {{ project.name }} ({{ project.key }})
+              </option>
+            }
+          </select>
+        </label>
+
+        @if (browseOpen()) {
+          <section
+            [class]="theme.browser"
+            data-testid="new-workspace-browser"
+            [attr.aria-label]="'harness.workspaces.field.browse' | translate"
+          >
+            <header [class]="theme.browserHeader">
+              <button
+                type="button"
+                [ngClass]="theme.buttonQuiet"
+                data-testid="new-workspace-browser-up"
+                [disabled]="browsePath() === '/' || !browsePath()"
+                (click)="browseUp()"
+              >
+                ↑
+              </button>
+              <code [class]="theme.browserPath" data-testid="new-workspace-browser-path">{{
+                browsePath()
+              }}</code>
+              <button
+                type="button"
+                [class]="theme.button"
+                data-testid="new-workspace-browser-use"
+                [disabled]="!browsePath()"
+                (click)="useFolder(browsePath())"
+              >
+                {{ 'harness.workspaces.field.useFolder' | translate }}
+              </button>
+            </header>
+            @if (browseError(); as message) {
+              <p [ngClass]="theme.stateError" role="alert">{{ message }}</p>
+            } @else if (browseLoading()) {
+              <p [class]="theme.empty" role="status">{{ 'harness.workspaces.loading' | translate }}</p>
+            } @else if (!browseEntries().length) {
+              <p [class]="theme.empty" role="status">
+                {{ 'harness.workspaces.filesEmpty' | translate }}
+              </p>
+            } @else {
+              <ul [class]="theme.browserList" role="list">
+                @for (entry of browseEntries(); track entry.name) {
+                  <li>
+                    <button
+                      type="button"
+                      [class]="theme.browserEntry"
+                      [attr.data-testid]="'new-workspace-browser-entry-' + entry.name"
+                      (click)="browseInto(entry)"
+                    >
+                      ▸ {{ entry.name }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            <div [class]="theme.browserCreate">
+              <input
+                type="text"
+                [class]="theme.fieldControl"
+                data-testid="new-workspace-browser-folder-name"
+                [attr.placeholder]="'harness.workspaces.field.newFolder' | translate"
+                [value]="newFolderName()"
+                (input)="newFolderName.set($any($event.target).value)"
+              />
+              <button
+                type="button"
+                [class]="theme.button"
+                data-testid="new-workspace-browser-create"
+                [disabled]="browseBusy() || !newFolderName().trim()"
+                (click)="createFolder()"
+              >
+                {{ 'harness.workspaces.field.createFolder' | translate }}
+              </button>
+            </div>
+          </section>
+        }
+
+        <div [class]="theme.dialogActions">
+          <button
+            type="button"
+            [ngClass]="theme.buttonPrimary"
+            data-testid="new-workspace-submit"
+            [disabled]="creating() || !newPath().trim()"
+            (click)="createWorkspace()"
+          >
+            {{ 'harness.workspaces.field.create' | translate }}
+          </button>
+          <button
+            type="button"
+            [ngClass]="theme.buttonQuiet"
+            data-testid="new-workspace-cancel"
+            [disabled]="creating()"
+            (click)="cancelCreate()"
+          >
+            {{ 'harness.common.cancel' | translate }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (error()) {
+    <div [ngClass]="theme.stateError" role="alert" data-testid="workspaces-error">
+      <p>{{ error() }}</p>
+      <button type="button" [class]="theme.button" data-testid="workspaces-retry" (click)="loadWorkspaces()">
+        {{ 'harness.common.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    @if (activeId()) {
+      <section
+        [class]="theme.resources"
+        data-testid="workspace-resources"
+        [attr.aria-label]="'harness.workspaces.resources' | translate"
+      >
+        <div [class]="theme.projects">
+          <h2 [class]="theme.sectionTitle">
+            {{ 'harness.workspaces.projects.title' | translate }}
+          </h2>
+          @if (projectsLoading()) {
+            <p [class]="theme.empty" role="status">
+              {{ 'harness.workspaces.projects.loading' | translate }}
+            </p>
+          } @else if (projectsError()) {
+            <div role="alert" [ngClass]="theme.stateError">
+              <p>{{ projectsError() }}</p>
+              <button
+                type="button"
+                [class]="theme.button"
+                data-testid="workspace-projects-retry"
+                (click)="loadProjects()"
+              >
+                {{ 'harness.common.retry' | translate }}
+              </button>
+            </div>
+          } @else if (!projects().length) {
+            <p [class]="theme.empty" role="status" data-testid="workspace-projects-empty">
+              {{ 'harness.workspaces.projects.empty' | translate }}
+            </p>
+          } @else {
+            <ul [class]="theme.projectList" role="list">
+              @for (project of projects(); track project.id) {
+                <li [class]="theme.project" [attr.data-testid]="'workspace-project-' + project.id">
+                  <span [class]="theme.projectName">{{ project.name }}</span>
+                  <span [class]="theme.projectKey">{{ project.key }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        <ngx-decaf-harness-scoped-credentials
+          scopeKind="workspace"
+          [scopeId]="activeId()"
+        ></ngx-decaf-harness-scoped-credentials>
+        <ngx-decaf-harness-scoped-integrations
+          scopeKind="workspace"
+          [scopeId]="activeId()"
+        ></ngx-decaf-harness-scoped-integrations>
+      </section>
+    }
+    @if (hasActivity()) {
+      <section
+        [class]="theme.activity"
+        data-testid="workspace-activity"
+        [attr.aria-label]="'harness.workspaces.activity.title' | translate"
+      >
+        <header [class]="theme.activityHeader">
+          <h2 [class]="theme.sectionTitle">
+            {{ 'harness.workspaces.activity.title' | translate }}
+          </h2>
+          @if (indexSummary(); as index) {
+            <span
+              [class]="theme.indexTag"
+              data-testid="workspace-index-tag"
+              [attr.data-indexing]="index.complete ? 'complete' : 'running'"
+            >
+              <span
+                [ngClass]="index.complete ? theme.indexDot : theme.indexDotRunning"
+                aria-hidden="true"
+              ></span>
+              <span>
+                {{
+                  (index.complete
+                    ? 'harness.workspaces.activity.indexComplete'
+                    : 'harness.workspaces.activity.indexing'
+                  ) | translate
+                }}
+                · {{ index.indexed }}/{{ index.limit }}
+                @if (!index.complete) {
+                  · {{ index.inFlight }}/{{ index.concurrency }}
+                }
+              </span>
+            </span>
+          }
+          @if (activeSessions().length) {
+            <button
+              type="button"
+              [ngClass]="theme.buttonQuiet"
+              data-testid="workspace-archive-selected"
+              [disabled]="archiveBusy() || !selectedSessionIds().size"
+              (click)="archiveSelected()"
+            >
+              {{ 'harness.workspaces.activity.archiveSelected' | translate }}
+              @if (selectedSessionIds().size) {
+                ({{ selectedSessionIds().size }})
+              }
+            </button>
+          }
+        </header>
+
+        @if (archiveError()) {
+          <div
+            role="alert"
+            [ngClass]="theme.stateError"
+            data-testid="workspace-activity-error"
+          >
+            <p>{{ archiveError() }}</p>
+            @if (archiveForceAvailable()) {
+              <button
+                type="button"
+                [class]="theme.button"
+                data-testid="workspace-archive-force"
+                [disabled]="archiveBusy()"
+                (click)="archiveSelected(true)"
+              >
+                {{ 'harness.workspaces.activity.archiveStop' | translate }}
+              </button>
+            }
+          </div>
+        } @else if (archiveNotice()) {
+          <p [class]="theme.notice" role="status" data-testid="workspaces-archive-notice">
+            {{ 'harness.workspaces.activity.archivedNotice' | translate }}
+          </p>
+        }
+
+        @if (activeSessions().length) {
+          <ul role="list" [class]="theme.sessionList">
+            @for (row of activeSessions(); track row.sessionId) {
+              <li
+                [class]="theme.session"
+                [attr.data-testid]="'workspace-session-' + row.sessionId"
+                [attr.data-state]="row.state"
+              >
+                <input
+                  type="checkbox"
+                  [class]="theme.sessionCheck"
+                  data-testid="workspaces-session-check"
+                  [checked]="selectedSessionIds().has(row.sessionId)"
+                  (change)="toggleSession(row.sessionId)"
+                  [attr.aria-label]="row.title"
+                />
+                <span [class]="theme.sessionTitle">{{ row.title }}</span>
+                <span [ngClass]="theme.sessionStateTone[row.state]" [attr.data-state]="row.state">
+                  {{ 'harness.workspaces.activity.state.' + row.state | translate }}
+                </span>
+                @if (row.agent || row.model) {
+                  <span [class]="theme.sessionMeta">{{ row.agent || row.model }}</span>
+                }
+                @if (row.lastActivityAt) {
+                  <span [class]="theme.sessionMeta">{{ formatActivityTime(row.lastActivityAt) }}</span>
+                }
+                @if (row.activity.length) {
+                  <span [class]="theme.sessionMeta">{{ activityKinds(row) }}</span>
+                }
+                <span [class]="theme.sessionActions">
+                  <button
+                    type="button"
+                    [ngClass]="theme.buttonQuiet"
+                    [attr.data-testid]="'workspace-session-open-' + row.sessionId"
+                    (click)="openSession(row.sessionId)"
+                  >
+                    {{ 'harness.workspaces.activity.open' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    [ngClass]="theme.buttonQuiet"
+                    [attr.data-testid]="'workspace-session-archive-' + row.sessionId"
+                    [disabled]="archiveBusy()"
+                    (click)="archiveSession(row.sessionId)"
+                  >
+                    {{ 'harness.workspaces.activity.archive' | translate }}
+                  </button>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p [class]="theme.empty" role="status" data-testid="workspace-activity-empty">
+            {{ 'harness.workspaces.activity.empty' | translate }}
+          </p>
+        }
+
+        @if (archivedSessions().length) {
+          <details [class]="theme.archived" data-testid="workspace-archived">
+            <summary [class]="theme.archivedSummary">
+              {{ 'harness.workspaces.activity.archived' | translate }}
+              ({{ archivedSessions().length }})
+            </summary>
+            <ul role="list" [class]="theme.sessionList">
+              @for (row of archivedSessions(); track row.sessionId) {
+                <li
+                  [ngClass]="theme.sessionArchived"
+                  [attr.data-testid]="'workspace-archived-session-' + row.sessionId"
+                  data-state="archived"
+                >
+                  <span [class]="theme.sessionTitle">{{ row.title }}</span>
+                  <span [ngClass]="theme.sessionStateTone.archived" data-state="archived">
+                    {{ 'harness.workspaces.activity.state.archived' | translate }}
+                  </span>
+                  <button
+                    type="button"
+                    [ngClass]="theme.buttonQuiet"
+                    [attr.data-testid]="'workspace-session-restore-' + row.sessionId"
+                    [disabled]="archiveBusy()"
+                    (click)="restoreSession(row.sessionId)"
+                  >
+                    {{ 'harness.workspaces.activity.restore' | translate }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+      </section>
+    }
+
+    <div [class]="theme.layout">
+      <nav [class]="theme.listPane" data-testid="workspaces-list" [attr.aria-label]="'harness.workspaces.list' | translate">
+        @if (loading()) {
+          <p [class]="theme.empty" role="status" data-testid="workspaces-list-state">
+            {{ 'harness.workspaces.loading' | translate }}
+          </p>
+        } @else if (!workspaces().length) {
+          <p [class]="theme.empty" role="status" data-testid="workspaces-list-state">
+            {{ 'harness.workspaces.empty' | translate }}
+          </p>
+        } @else {
+          <ul [class]="theme.entries" role="list">
+            @for (workspace of workspaces(); track workspace.workspaceId) {
+              <li>
+                <button
+                  type="button"
+                  [ngClass]="workspace.workspaceId === activeId() ? theme.workspaceActive : theme.workspaceItem"
+                  [attr.data-testid]="'workspace-' + workspace.workspaceId"
+                  [attr.aria-current]="workspace.workspaceId === activeId() ? 'true' : null"
+                  (click)="selectWorkspace(workspace)"
+                >
+                  <span [class]="theme.workspaceTitle">{{ workspace.title }}</span>
+                  <span [class]="theme.path">{{ workspace.path }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </nav>
+
+      <section [class]="theme.filesPane" data-testid="workspaces-files" [attr.aria-label]="'harness.workspaces.files' | translate">
+        @if (!activeId()) {
+          <p [class]="theme.empty" role="status">
+            {{ 'harness.workspaces.pick' | translate }}
+          </p>
+        } @else if (filesError()) {
+          <div role="alert" [ngClass]="theme.stateError" data-testid="workspaces-files-error">
+            <p>{{ filesError() }}</p>
+            <button type="button" [class]="theme.button" (click)="reloadFiles()">
+              {{ 'harness.common.retry' | translate }}
+            </button>
+          </div>
+        } @else {
+          <div [class]="theme.filesHeader">
+            <span [class]="theme.path" data-testid="workspaces-files-path">{{ currentPath() }}</span>
+            <button
+              type="button"
+              [ngClass]="theme.buttonQuiet"
+              data-testid="workspace-new-session"
+              (click)="openNewSession()"
+            >
+              {{ 'harness.workspaces.session.new' | translate }}
+            </button>
+          </div>
+          @if (filesLoading()) {
+            <p [class]="theme.empty" role="status" data-testid="workspaces-files-state">
+              {{ 'harness.workspaces.filesLoading' | translate }}
+            </p>
+          } @else if (!files().length) {
+            <p [class]="theme.empty" role="status" data-testid="workspaces-files-state">
+              {{ 'harness.workspaces.filesEmpty' | translate }}
+            </p>
+          } @else {
+            <ul [class]="theme.entries" role="list">
+              @for (entry of files(); track entry.path) {
+                <li>
+                  <button
+                    type="button"
+                    [ngClass]="entry.type === 'directory' ? theme.entryDirectory : theme.entry"
+                    data-testid="workspaces-entry"
+                    (click)="openEntry(entry)"
+                  >
+                    <span aria-hidden="true" [class]="theme.entryIcon">
+                      {{ entry.type === 'directory' ? '▸' : '·' }}
+                    </span>
+                    <span>{{ entry.name }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
+
+      <section [class]="theme.editor" data-testid="workspaces-editor" [attr.aria-label]="'harness.workspaces.editor' | translate">
+        <div [class]="theme.filesHeader">
+          <span [class]="theme.path" data-testid="workspaces-editor-path">{{ activeFilePath() ?? currentPath() }}</span>
+        </div>
+        @if (fileError()) {
+          <div [ngClass]="theme.stateError" role="alert" data-testid="workspaces-editor-error">
+            <p>{{ fileError() }}</p>
+            <button type="button" [class]="theme.button" (click)="reloadActiveFile()">
+              {{ 'harness.common.retry' | translate }}
+            </button>
+          </div>
+        } @else if (fileLoading()) {
+          <p [class]="theme.empty" role="status" data-testid="workspaces-editor-state">
+            {{ 'harness.workspaces.fileLoading' | translate }}
+          </p>
+        } @else if (activeFilePath()) {
+          <div [class]="theme.editorSurface" data-testid="workspaces-editor-surface">
+            <ngx-decaf-harness-file-preview
+              [path]="activeFilePath()!"
+              [kind]="previewKind()"
+              [text]="fileContent()"
+              [imageUrl]="fileImageUrl()"
+            />
+          </div>
+        } @else {
+          <div [ngClass]="theme.editorSurfaceEmpty" data-testid="workspaces-editor-empty">
+            <p [class]="theme.empty" role="status">
+              {{ 'harness.workspaces.editorPlaceholder' | translate }}
+            </p>
+          </div>
+        }
+        <div [class]="theme.terminal" [attr.aria-label]="'harness.workspaces.terminal' | translate">
+          <ngx-decaf-terminal-surface
+            [interactions]="terminalInteractions()"
+            [title]="'harness.workspaces.terminal' | translate"
+            [disabled]="true"
+          ></ngx-decaf-terminal-surface>
+        </div>
+      </section>
+    </div>
+  }
+</section>

@@ -1,16 +1,15 @@
 <article
-  [class]="elementClass()"
-  [class.dcf-chat-message--user]="role() === 'user'"
-  [class.dcf-chat-message--assistant]="role() === 'assistant'"
-  [class.dcf-chat-message--system]="role() === 'system'"
-  [class.dcf-chat-message--error]="role() === 'error'"
-  [class.dcf-chat-message--streaming]="streaming()"
-  [class.dcf-chat-message--pending]="pending()"
+  [ngClass]="[
+    elementClass(),
+    theme.state[role()],
+    streaming() ? theme.state.active : '',
+    pending() ? theme.state.pending : ''
+  ]"
   [attr.data-role]="role()"
   [attr.aria-busy]="pending() || streaming() ? 'true' : null"
 >
   @if (avatar() === "default") {
-    <div class="dcf-chat-message__avatar" aria-hidden="true">
+    <div [ngClass]="theme.avatar" aria-hidden="true">
       <ng-content select="[chatMessageAvatar]" />
       <ngx-decaf-chat-icon [name]="avatarName()" [size]="18" />
     </div>
@@ -18,50 +17,61 @@
     <ng-content select="[chatMessageAvatar]" />
   }
 
-  <div class="dcf-chat-message__body">
-    <header class="dcf-chat-message__meta">
-      <span class="dcf-chat-message__role">
+  <div
+    [ngClass]="[
+      role() === 'user'
+        ? theme.bodyState.user
+        : role() === 'system'
+          ? theme.bodyState.system
+          : role() === 'error'
+            ? theme.bodyState.error
+            : theme.body,
+      pending() ? theme.bodyState.pending : ''
+    ]"
+  >
+    <header [ngClass]="[theme.meta, role() === 'user' ? theme.metaUser : '']">
+      <span [ngClass]="pending() ? theme.rolePending : theme.role">
         {{ roleLabel() || (("component.agent.message.role." + role()) | translate) }}
       </span>
       @if (createdAt()) {
-        <time class="dcf-chat-message__time" [attr.datetime]="createdAt()">{{ createdAt() }}</time>
+        <time [ngClass]="theme.time" [attr.datetime]="createdAt()">{{ createdAt() }}</time>
       }
       @if (streaming()) {
-        <span class="dcf-chat-message__streaming">
+        <span [ngClass]="theme.streaming">
           {{ "component.agent.message.streaming" | translate }}
         </span>
       }
     </header>
 
-    <div class="dcf-chat-message__content">
+    <div [ngClass]="theme.content">
       <ng-content select="[chatMessageContent]" />
       @if (!hasParts() && content()) {
-        <p class="dcf-chat-message__text">{{ content() }}</p>
+        <p [ngClass]="theme.text">{{ content() }}</p>
       }
       @for (part of parts(); track trackPart($index, part)) {
         @switch (part.kind) {
           @case ("text") {
             @let text = asText(part);
             @if (hasReferences(text.text)) {
-              <p class="dcf-chat-message__text">
+              <p [ngClass]="theme.text">
                 <ngx-decaf-chat-reference-text [text]="text.text" />
               </p>
             } @else if (hasGenui(text.text)) {
-              <div class="dcf-chat-message__text" [class.dcf-chat-message__text--streaming]="text.streaming">
+              <div [ngClass]="[theme.text, text.streaming ? theme.textStreaming : '']">
                 <ngx-decaf-genui-fence [text]="text.text" [context]="genuiContext(part)" />
               </div>
             } @else {
-              <p class="dcf-chat-message__text" [class.dcf-chat-message__text--streaming]="text.streaming">
+              <p [ngClass]="[theme.text, text.streaming ? theme.textStreaming : '']">
                 {{ text.text }}
               </p>
             }
           }
           @case ("attachment") {
             @let attachmentPart = asAttachment(part);
-            <span class="dcf-chat-message__attachment">
+            <span [ngClass]="theme.attachment">
               <ngx-decaf-chat-icon name="attachment" [size]="14" />
               {{ attachmentPart.attachment.name }}
-              <span class="dcf-chat-message__attachment-meta">
+              <span [ngClass]="theme.attachmentMeta">
                 {{ attachmentPart.attachment.mime }}, {{ attachmentPart.attachment.size }}B
               </span>
             </span>
@@ -77,27 +87,36 @@
                 [error]="tool.error ?? null"
               />
             } @else {
-            <div class="dcf-chat-message__part dcf-chat-message__part--tool" [attr.data-status]="tool.status">
-              <div class="dcf-chat-message__tool-header">
+            <div [ngClass]="[theme.part, 'dcf-chat-message__part--tool']" [attr.data-status]="tool.status">
+              <div [ngClass]="theme.toolHeader">
                 <ngx-decaf-chat-icon name="box" [size]="14" />
-                <span class="dcf-chat-message__tool-name">{{ tool.name }}</span>
-                <span class="dcf-chat-message__tool-status">
+                <span [ngClass]="theme.toolName">{{ tool.name }}</span>
+                <span
+                  [ngClass]="[
+                    theme.toolStatus,
+                    tool.status === 'succeeded'
+                      ? theme.toolState.succeeded
+                      : tool.status === 'failed'
+                        ? theme.toolState.failed
+                        : theme.toolState.running
+                  ]"
+                >
                   {{ ("component.agent.message.tool.status." + tool.status) | translate }}
                 </span>
               </div>
               @if (tool.error) {
-                <p class="dcf-chat-message__tool-error" role="alert">{{ tool.error }}</p>
+                <p [ngClass]="theme.toolError" role="alert">{{ tool.error }}</p>
               }
               @if (tool.input !== undefined || tool.output !== undefined) {
-                <details class="dcf-chat-message__tool-details">
-                  <summary [class]="theme.toolSummary">
+                <details [ngClass]="theme.toolDetails">
+                  <summary [ngClass]="theme.toolSummary">
                     {{ "component.agent.message.toolDetails" | translate }}
                   </summary>
                   @if (tool.input !== undefined) {
-                    <pre class="dcf-chat-message__tool-json">{{ stringify(tool.input) }}</pre>
+                    <pre [ngClass]="theme.toolJson">{{ stringify(tool.input) }}</pre>
                   }
                   @if (tool.output !== undefined) {
-                    <pre class="dcf-chat-message__tool-json">{{ stringify(tool.output) }}</pre>
+                    <pre [ngClass]="theme.toolJson">{{ stringify(tool.output) }}</pre>
                   }
                 </details>
               }
@@ -129,26 +148,26 @@
         }
       }
       @if (streaming()) {
-        <span class="dcf-chat-message__caret" aria-hidden="true"></span>
+        <span [ngClass]="theme.caret" aria-hidden="true"></span>
       }
     </div>
 
     @if (showsAttachmentList()) {
-      <ul class="dcf-chat-message__attachments">
+      <ul [ngClass]="[theme.attachments, role() === 'user' ? theme.listsUser : '']">
         @for (attachment of attachments(); track attachment.id) {
-          <li class="dcf-chat-message__attachment">
+          <li [ngClass]="theme.attachment">
             <ngx-decaf-chat-icon name="attachment" [size]="14" />
             {{ attachment.name }}
-            <span class="dcf-chat-message__attachment-meta">{{ attachment.mime }}, {{ attachment.size }}B</span>
+            <span [ngClass]="theme.attachmentMeta">{{ attachment.mime }}, {{ attachment.size }}B</span>
           </li>
         }
       </ul>
     }
 
     @if (actions().length) {
-      <ul class="dcf-chat-message__actions" [attr.aria-label]="'component.agent.message.actions' | translate">
+      <ul [ngClass]="[theme.actions, role() === 'user' ? theme.listsUser : '']" [attr.aria-label]="'component.agent.message.actions' | translate">
         @for (action of actions(); track action) {
-          <li class="dcf-chat-message__action-chip">{{ action }}</li>
+          <li [ngClass]="theme.actionChip">{{ action }}</li>
         }
       </ul>
     }

@@ -1,0 +1,53 @@
+<figure class="genui-diagram" [class]="elementClass()" [attr.data-variant]="variant()">
+  @if (title()) {
+    <figcaption class="genui-diagram__title" [class]="theme.title">{{ title() }}</figcaption>
+  }
+  @if (boxes().length === 0) {
+    <p class="genui-empty" [class]="theme.empty">{{ emptyText }}</p>
+  } @else {
+    <svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="title() ?? 'diagram'">
+      @for (zone of zones(); track $index) {
+        <g class="genui-diagram__zone" [class]="theme.zone">
+          <rect [attr.x]="zone.x" [attr.y]="zone.y" [attr.width]="zone.w" [attr.height]="zone.h" rx="6"></rect>
+          <text [attr.x]="zone.x + 6" [attr.y]="zone.y + 12">{{ zone.label }}</text>
+        </g>
+      }
+      @for (edge of edges(); track $index) {
+        <path [attr.d]="edge.d" [attr.data-kind]="edge.kind" class="genui-diagram__edge" [class]="theme.edge" fill="none"></path>
+        @if (edge.label) {
+          <text class="genui-diagram__edge-label" [class]="theme.edgeLabel" [attr.x]="edge.labelX" [attr.y]="edge.labelY">
+            {{ edge.label }}
+          </text>
+        }
+      }
+      @for (box of boxes(); track box.id) {
+        <g class="genui-diagram__node" [class]="theme.node" [attr.data-type]="box.type">
+          <rect
+            [attr.x]="box.x"
+            [attr.y]="box.y"
+            [attr.width]="box.w"
+            [attr.height]="box.h"
+            rx="5"
+            [attr.fill]="styleFor(box.type).fill"
+            [attr.stroke]="styleFor(box.type).stroke"
+          ></rect>
+          <text class="genui-diagram__label" [class]="theme.label" [attr.x]="box.centerX" [attr.y]="box.labelTop" text-anchor="middle">
+            @for (line of box.labelLines; track $index) {
+              <tspan [attr.x]="box.centerX" [attr.dy]="$index === 0 ? 0 : 13">{{ line }}</tspan>
+            }
+          </text>
+          @if (box.subLines.length > 0) {
+            <text class="genui-diagram__sub" [class]="theme.sub" [attr.x]="box.centerX" [attr.y]="box.subTop" text-anchor="middle">
+              @for (line of box.subLines; track $index) {
+                <tspan [attr.x]="box.centerX" [attr.dy]="$index === 0 ? 0 : 10">{{ line }}</tspan>
+              }
+            </text>
+          }
+          @if (box.tag) {
+            <text class="genui-diagram__tag" [class]="theme.tag" [attr.x]="box.x + 6" [attr.y]="box.y + 12">{{ box.tag }}</text>
+          }
+        </g>
+      }
+    </svg>
+  }
+</figure>

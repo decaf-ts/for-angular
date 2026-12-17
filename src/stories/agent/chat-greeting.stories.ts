@@ -12,7 +12,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * animation state and the closing dark-palette example.
  */
 const meta: Meta<DcfChatGreetingComponent> = {
-  title: 'Components/Agent/Greeting',
+  title: 'Libraries/Agent/Greeting',
   component: DcfChatGreetingComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

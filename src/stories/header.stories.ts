@@ -41,7 +41,7 @@ const menuItems: IDcfMenuItem[] = [
 ];
 
 const meta: Meta<DcfHeaderComponent> = {
-  title: 'Components/Header',
+  title: 'For Angular/Header',
   component: DcfHeaderComponent,
   ...getStoryMeta(
     [DcfMenuComponent, DcfThemeToggleButtonComponent],

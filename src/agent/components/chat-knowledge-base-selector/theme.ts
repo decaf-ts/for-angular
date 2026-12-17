@@ -1,4 +1,20 @@
-/** Utility classes used by the knowledge base selection dialog. */
+/**
+ * @module agent/components/chat-knowledge-base-selector/theme
+ * @description Visual slots for the chat knowledge base selection dialog.
+ * @summary Keeps the modal shell, dialog chrome, entry rows, upload queue and footer on the
+ * local Tailwind palette. Every slot maps 1:1 to a `theme.*` binding in
+ * `chat-knowledge-base-selector.component.html`.
+ */
+
+/**
+ * @description Visual slots of the knowledge base selection dialog.
+ * @summary Groups the overlay (`root`, `backdrop`, `panel`), the header actions, the loading
+ * skeletons, the empty state, the toolbar, the entry rows, the upload queue and the footer.
+ * The `iconButton` and `danger` slots are shared by the header and per-row icon controls.
+ *
+ * @interface IChatKnowledgeBaseSelectorTheme
+ * @memberOf module:agent/components/chat-knowledge-base-selector/theme
+ */
 export interface IChatKnowledgeBaseSelectorTheme {
   readonly root: string;
   readonly backdrop: string;
@@ -44,6 +60,16 @@ export interface IChatKnowledgeBaseSelectorTheme {
   readonly done: string;
 }
 
+/**
+ * @description Tailwind class strings of the knowledge base selection dialog.
+ * @summary Single palette source for the template, its skeleton rows, empty and toolbar states,
+ * the entry rows and the serial upload queue. Class strings are asserted slot by slot through
+ * the rendered DOM in `chat-knowledge-base-selector.component.spec.ts`.
+ *
+ * @const chatKnowledgeBaseSelectorTheme
+ * @type {IChatKnowledgeBaseSelectorTheme}
+ * @memberOf module:agent/components/chat-knowledge-base-selector/theme
+ */
 export const chatKnowledgeBaseSelectorTheme = {
   root: 'dcf-chat-knowledge-base-selector chat-knowledge-base fixed inset-0 z-50 flex items-center justify-center p-4',
   backdrop: 'chat-knowledge-base__backdrop absolute inset-0 bg-slate-950/50',

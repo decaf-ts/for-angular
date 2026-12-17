@@ -7,7 +7,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const PREVIOUS = 'Total submitted: EUR 11,940.00\nApproved claims: 16 of 21\nOutstanding: 5 claims';
 const CURRENT = 'Total submitted: EUR 12,480.00\nApproved claims: 18 of 21\nOutstanding: 3 claims\nEscalated: 1 claim';
 const meta: Meta<DcfChatArtifactDiffComponent> = {
-  title: 'Components/Agent/Artifact Diff',
+  title: 'Libraries/Agent/Artifact Diff',
   component: DcfChatArtifactDiffComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent]),
   argTypes: {

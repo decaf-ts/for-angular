@@ -1072,7 +1072,7 @@ function nodeWorkflowStory(spec: NodeWorkflowSpec): StoryObj<GraphPage> {
 }
 
 const meta: Meta<GraphPage> = {
-  title: 'Components/Diagrams/Graph Node Workflows',
+  title: 'Libraries/Diagrams/Graph Node Workflows',
   component: GraphPage,
   ...getStoryMeta(
     [],

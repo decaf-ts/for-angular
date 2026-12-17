@@ -19,7 +19,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
  */
 
 const meta: Meta<HarnessScopedIntegrationsComponent> = {
-  title: 'Components/Harness/Scoped Integrations',
+  title: 'Libraries/Harness/Scoped Integrations',
   component: HarnessScopedIntegrationsComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], harnessStoryProviders(createHarnessStoryApi()), {
     argTypes: {

@@ -91,7 +91,7 @@ const shellApplicationConfig = applicationConfig({
 });
 
 const meta: Meta<DcfShellComponent> = {
-  title: 'Components/Shell',
+  title: 'For Angular/Shell',
   component: DcfShellComponent,
   decorators: [shellApplicationConfig, moduleMetadata({ imports: [DcfShellComponent] })],
   parameters: {

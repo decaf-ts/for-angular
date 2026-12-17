@@ -17,7 +17,7 @@ import { getStoryMeta } from './utils/story-meta';
  */
 
 const meta: Meta<DcfAddPropertiesComponent> = {
-  title: 'Components/Add Properties',
+  title: 'For Angular/Add Properties',
   component: DcfAddPropertiesComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

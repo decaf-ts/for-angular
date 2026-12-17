@@ -37,7 +37,7 @@ const DEFAULT_ROW_FACTORY = (rows: Record<string, unknown>[]): Record<string, un
 });
 
 const meta: Meta<DcfEditableTableComponent> = {
-  title: 'Components/Editable Table',
+  title: 'For Angular/Editable Table',
   component: DcfEditableTableComponent,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],

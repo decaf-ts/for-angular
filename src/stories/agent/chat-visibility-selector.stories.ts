@@ -6,7 +6,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatVisibilitySelectorComponent> = {
-  title: 'Components/Agent/Chat Visibility Selector',
+  title: 'Libraries/Agent/Chat Visibility Selector',
   component: DcfChatVisibilitySelectorComponent,
   ...getStoryMeta([DcfChatVisibilitySelectorComponent, DcfThemeToggleButtonComponent], [], {
     args: {

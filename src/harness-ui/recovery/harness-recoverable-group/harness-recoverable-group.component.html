@@ -1,0 +1,27 @@
+@if (items().length) {
+  <div [class]="elementClass()" data-testid="recoverable-group">
+    <p [class]="theme.label" data-testid="recoverable-label">
+      {{ 'resume.recoverable.label' | translateFallback: 'Recoverable' }}
+    </p>
+    <ul [class]="theme.list" role="list">
+      @for (item of items(); track item.sessionId) {
+        <li>
+          <button
+            type="button"
+            [class]="theme.item"
+            [attr.data-testid]="'recoverable-' + item.sessionId"
+            [attr.title]="item.title ?? item.sessionId"
+            (click)="openSession.emit(item.sessionId)"
+          >
+            <span [class]="theme.itemTitle" data-testid="recoverable-title">{{
+              item.title?.trim() || item.sessionId
+            }}</span>
+            <span [class]="theme.badge" data-testid="recoverable-badge">
+              {{ 'resume.recoverable.badge' | translateFallback: 'interrupted' }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+}

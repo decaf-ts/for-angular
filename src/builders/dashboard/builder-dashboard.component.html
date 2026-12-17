@@ -202,7 +202,7 @@
               <ngx-decaf-button
                 fill="outline"
                 color="default"
-                class="dcf-builder-dashboard-palette-drag"
+                [class]="theme.paletteDrag"
                 [className]="theme.paletteItem"
                 [disabled]="isEntryDisabled(entry.tag)"
                 [attr.data-tag]="entry.tag"

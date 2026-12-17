@@ -11,7 +11,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
 
 const meta: Meta<GraphConditionEditorComponent> = {
-  title: 'Components/Diagrams/Condition Editor',
+  title: 'Libraries/Diagrams/Condition Editor',
   component: GraphConditionEditorComponent,
   ...getStoryMeta([], [], {
     argTypes: { condition: { control: false, table: { disable: true } } },

@@ -175,7 +175,7 @@ const menuStateFor = (args: { collapsed?: boolean; fixed?: boolean }) => ({
 const drawerMenuController = new MenuController();
 
 const meta: Meta<DcfIMenuComponent> = {
-  title: 'Components/Imenu',
+  title: 'For Angular/Imenu',
   component: DcfIMenuComponent,
   ...getStoryMeta(
     [],

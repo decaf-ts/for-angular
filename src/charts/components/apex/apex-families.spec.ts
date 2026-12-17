@@ -25,8 +25,8 @@ interface IApexChart {
   };
 }
 
-/** First light token of the shared series palette, the default when `colors` is unset. */
-const FIRST_TOKEN = '#4c25b8';
+/** Terminal of the first light series chain (`--dcf-color-primary`), the default when `colors` is unset. */
+const FIRST_TOKEN = 'var(--dcf-color-primary)';
 
 const cartesian = [
   { x: 'Jan', y: 10 },
@@ -39,7 +39,7 @@ const slices = [
 
 const families = [
   { name: 'bar', component: DcfApexBarChartComponent, type: 'bar', rows: cartesian },
-  { name: 'line', component: DcfApexLineChartComponent, type: 'line', rows: cartesian },
+  { name: 'line', component: DcfApexLineChartComponent, type: 'area', rows: cartesian },
   { name: 'pie', component: DcfApexPieChartComponent, type: 'donut', rows: slices },
   { name: 'radar', component: DcfApexRadarChartComponent, type: 'radar', rows: cartesian },
   { name: 'radial', component: DcfApexRadialChartComponent, type: 'radialBar', rows: slices },

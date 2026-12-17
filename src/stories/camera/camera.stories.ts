@@ -13,7 +13,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * the browser permission; without them the component shows its error state, which is also a covered state.
  */
 const meta: Meta<DcfCameraComponent> = {
-  title: 'Components/Camera',
+  title: 'Libraries/Camera',
   component: DcfCameraComponent,
   ...getStoryMeta([DcfCameraComponent], [], {
     argTypes: {

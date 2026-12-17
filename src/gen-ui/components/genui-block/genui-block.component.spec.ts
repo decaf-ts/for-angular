@@ -1,12 +1,17 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiActionService } from '../../genui-action.service';
 import { DEFAULT_GENUI_CONFIG, GENUI_CONFIG, provideGenui } from '../../genui.config';
 import { GENUI_LIMITS } from '../../limits';
 import { collectSecretIds, type GenuiRenderContext } from '../../render-context';
 import type { GenuiNode, GenuiSpec } from '../../types';
 import { GenuiBlockComponent } from './genui-block.component';
+import { genuiBlockTheme } from './theme';
 
 const CONTEXT: GenuiRenderContext = {
   sessionId: 'session-1',
@@ -15,6 +20,20 @@ const CONTEXT: GenuiRenderContext = {
 };
 
 let httpMock: HttpTestingController | undefined;
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
 
 function mount(
   spec: GenuiSpec,
@@ -36,6 +55,15 @@ function el(fixture: ComponentFixture<GenuiBlockComponent>): HTMLElement {
 
 function text(fixture: ComponentFixture<GenuiBlockComponent>, selector: string): string {
   return el(fixture).querySelector(selector)?.textContent?.trim() ?? '';
+}
+
+/** Asserts that ONE rendered element carries every token of a theme slot. */
+function expectSlotRendered(fixture: ComponentFixture<GenuiBlockComponent>, classes: string): void {
+  const tokens = classes.split(' ').filter(Boolean);
+  const match = Array.from(el(fixture).querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(match, `no element carries "${classes}"`).toBeDefined();
 }
 
 function useRelay(): void {
@@ -112,8 +140,13 @@ describe('GenuiBlockComponent', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      imports: [GenuiBlockComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideGenui({ autoRelay: false })],
+      imports: [GenuiBlockComponent, TranslateModule.forRoot()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideGenui({ autoRelay: false }),
+        mediaProvider(),
+      ],
     });
   });
 
@@ -129,9 +162,10 @@ describe('GenuiBlockComponent', () => {
 
     expect(text(fixture, '.genui-text')).toBe('Hello GenUI');
 
-    expect(el(fixture).querySelector('.genui-callout')?.getAttribute('data-tone')).toBe('warning');
-    expect(text(fixture, '.genui-callout__title')).toBe('Careful');
-    expect(text(fixture, '.genui-callout__body')).toBe('Check the totals.');
+    const callout = el(fixture).querySelector('ngx-decaf-alert');
+    expect(callout?.getAttribute('data-tone')).toBe('warning');
+    expect(callout?.textContent).toContain('Careful');
+    expect(callout?.textContent).toContain('Check the totals.');
 
     expect(text(fixture, '.genui-card__title')).toBe('Card title');
     expect(text(fixture, '.genui-card__eyebrow')).toBe('Eyebrow');
@@ -154,12 +188,14 @@ describe('GenuiBlockComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]?.querySelectorAll('td')[0]?.textContent?.trim()).toBe('A');
 
-    const tabButtons = el(fixture).querySelectorAll('.genui-tabs__list button');
+    const tabButtons = el(fixture).querySelectorAll('[role="tablist"] [role="tab"]');
     expect(tabButtons).toHaveLength(2);
-    expect(text(fixture, '.genui-tabs__panel')).toBe('Tab one');
+    const activeTabPanel = (): string =>
+      el(fixture).querySelector('[role="tabpanel"]:not([hidden])')?.textContent?.trim() ?? '';
+    expect(activeTabPanel()).toBe('Tab one');
     (tabButtons[1] as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(text(fixture, '.genui-tabs__panel')).toBe('Tab two');
+    expect(activeTabPanel()).toBe('Tab two');
 
     const stepStates = Array.from(el(fixture).querySelectorAll('.genui-steps li')).map((node) =>
       node.getAttribute('data-state')
@@ -378,5 +414,81 @@ describe('GenuiBlockComponent', () => {
       fields?: Record<string, string>;
     };
     expect(persisted.fields).toEqual({});
+  });
+
+  it('renders the title header with the localized Panel badge and the heading', () => {
+    const fixture = mount({ title: 'Release overview', items: [] });
+
+    const header = el(fixture).querySelector(`.${genuiBlockTheme.header}`);
+    expect(header).not.toBeNull();
+    expect(text(fixture, `.${genuiBlockTheme.badge}`)).toBe('Panel');
+    expect(text(fixture, `.${genuiBlockTheme.title}`)).toBe('Release overview');
+  });
+
+  it('renders no header when the spec carries no title', () => {
+    const fixture = mount({ items: [] });
+
+    expect(el(fixture).querySelector(`.${genuiBlockTheme.header}`)).toBeNull();
+    expect(el(fixture).querySelector(`.${genuiBlockTheme.badge}`)).toBeNull();
+  });
+
+  it('renders the panel fallback instead of the items container', () => {
+    const fixture = mount({ panel: true, items: [{ type: 'text', content: 'panel-only' }] });
+
+    expect(text(fixture, `.${genuiBlockTheme.panelHint}`)).toBe('This block is rendered in the session panel.');
+    expect(el(fixture).querySelector(`.${genuiBlockTheme.items}`)).toBeNull();
+    expect(el(fixture).querySelector('ngx-decaf-genui-node')).toBeNull();
+  });
+
+  it('applies the spec gap and falls back to 16px', () => {
+    const custom = mount({ gap: 24, items: [] });
+    expect((el(custom).querySelector(`.${genuiBlockTheme.items}`) as HTMLElement).style.gap).toBe('24px');
+    custom.destroy();
+
+    const fallback = mount({ items: [] });
+    expect((el(fallback).querySelector(`.${genuiBlockTheme.items}`) as HTMLElement).style.gap).toBe('16px');
+  });
+
+  it('binds every theme slot through the rendered DOM', () => {
+    const headered = mount({ title: 'Theme slots', items: [{ type: 'text', content: 'node' }] });
+
+    expectSlotRendered(headered, genuiBlockTheme.root);
+    expectSlotRendered(headered, genuiBlockTheme.header);
+    expectSlotRendered(headered, genuiBlockTheme.badge);
+    expectSlotRendered(headered, genuiBlockTheme.title);
+    expectSlotRendered(headered, genuiBlockTheme.items);
+    headered.destroy();
+
+    const panel = mount({ panel: true, items: [] });
+    expectSlotRendered(panel, genuiBlockTheme.panelHint);
+  });
+
+  it('honours the IDecafComponent surface, caller classes and the dark palette', () => {
+    const fixture = mount({ items: [] });
+    const component = fixture.componentInstance;
+
+    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+      expect(isSignal(component[name]), name).toBe(true);
+    }
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-genui-block-/);
+    expect(component.elementClass()).toContain(genuiBlockTheme.root);
+
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+    expect(el(fixture).querySelector(`.${genuiBlockTheme.root}`)?.classList.contains('caller-class')).toBe(true);
+
+    const host = el(fixture);
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+  });
+
+  it('registers with the rendering engine under its selector', () => {
+    expect(NgxRenderingEngine.components('ngx-decaf-genui-block').constructor).toBe(GenuiBlockComponent);
   });
 });

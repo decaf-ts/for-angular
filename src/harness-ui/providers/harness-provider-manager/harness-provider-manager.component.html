@@ -1,0 +1,537 @@
+<section
+  [class]="elementClass()"
+  data-testid="provider-manager"
+  [attr.aria-labelledby]="headingId()"
+>
+  <header [class]="theme.header">
+    <div [class]="theme.heading">
+      <h3
+        [class]="theme.title"
+        [id]="headingId()"
+      >
+        {{ 'harness.ai.providers.manageTitle' | translate }}
+      </h3>
+      <p [class]="theme.hint">{{ 'harness.ai.providers.manageHint' | translate }}</p>
+    </div>
+    @if (!formOpen()) {
+      <button
+        type="button"
+        [class]="theme.button"
+        data-testid="provider-add-custom"
+        (click)="startAdd()"
+      >
+        {{ 'harness.ai.providers.addCustom' | translate }}
+      </button>
+    }
+  </header>
+
+  @if (submitError(); as message) {
+    <p
+      [class]="theme.error"
+      role="alert"
+      data-testid="provider-submit-error"
+    >
+      {{ 'harness.ai.providers.submitError' | translate: { message: message } }}
+    </p>
+  }
+
+  @if (successMessage(); as message) {
+    <p
+      [class]="theme.success"
+      role="status"
+      data-testid="provider-submit-success"
+    >
+      {{ message }}
+    </p>
+  }
+
+  @if (formOpen()) {
+    <form
+      [class]="theme.form"
+      data-testid="provider-form"
+      (submit)="submit($event)"
+    >
+      <h4 [class]="theme.formTitle">
+        {{
+          (formMode() === 'add' ? 'harness.ai.providers.newProvider' : 'harness.ai.providers.editProvider')
+            | translate
+        }}
+      </h4>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('id')"
+        >
+          {{ 'harness.ai.providers.idLabel' | translate }}
+        </label>
+        <input
+          [class]="invalid('id') ? theme.inputInvalid : theme.input"
+          type="text"
+          autocomplete="off"
+          [id]="fieldId('id')"
+          data-testid="provider-form-id"
+          [value]="formId()"
+          [attr.aria-describedby]="fieldHintId('id')"
+          [attr.aria-invalid]="showErrors() && errors().id ? 'true' : null"
+          [attr.readonly]="formMode() === 'edit' ? '' : null"
+          (input)="formId.set($any($event.target).value)"
+        />
+        <p
+          [class]="theme.fieldHint"
+          [id]="fieldHintId('id')"
+        >
+          {{ 'harness.ai.providers.idHint' | translate }}
+        </p>
+        @if (showErrors() && errors().id) {
+          <p
+            [class]="theme.fieldError"
+            role="alert"
+            data-testid="provider-form-id-error"
+          >
+            {{ idErrorKey(errors().id) | translate }}
+          </p>
+        }
+      </div>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('label')"
+        >
+          {{ 'harness.ai.providers.labelLabel' | translate }}
+        </label>
+        <input
+          [class]="invalid('label') ? theme.inputInvalid : theme.input"
+          type="text"
+          autocomplete="off"
+          [id]="fieldId('label')"
+          data-testid="provider-form-label"
+          [value]="formLabel()"
+          [attr.aria-invalid]="showErrors() && errors().label ? 'true' : null"
+          (input)="formLabel.set($any($event.target).value)"
+        />
+        @if (showErrors() && errors().label) {
+          <p
+            [class]="theme.fieldError"
+            role="alert"
+            data-testid="provider-form-label-error"
+          >
+            {{ 'harness.ai.providers.required' | translate }}
+          </p>
+        }
+      </div>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('baseUrl')"
+        >
+          {{ 'harness.ai.providers.baseUrlLabel' | translate }}
+        </label>
+        <input
+          [class]="invalid('baseUrl') ? theme.inputInvalid : theme.input"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          [id]="fieldId('baseUrl')"
+          data-testid="provider-form-base-url"
+          [value]="formBaseUrl()"
+          [attr.aria-describedby]="fieldHintId('baseUrl')"
+          [attr.aria-invalid]="showErrors() && errors().baseUrl ? 'true' : null"
+          (input)="formBaseUrl.set($any($event.target).value)"
+        />
+        <p
+          [class]="theme.fieldHint"
+          [id]="fieldHintId('baseUrl')"
+        >
+          {{ 'harness.ai.providers.baseUrlHint' | translate }}
+        </p>
+        @if (showErrors() && errors().baseUrl) {
+          <p
+            [class]="theme.fieldError"
+            role="alert"
+            data-testid="provider-form-baseUrl-error"
+          >
+            {{ 'harness.ai.providers.invalidBaseUrl' | translate }}
+          </p>
+        }
+      </div>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('models')"
+        >
+          {{ 'harness.ai.providers.models' | translate }}
+        </label>
+        <textarea
+          [class]="theme.input + ' ' + theme.textarea"
+          rows="2"
+          [id]="fieldId('models')"
+          data-testid="provider-form-models"
+          [value]="formModels()"
+          [attr.aria-describedby]="fieldHintId('models')"
+          [attr.aria-invalid]="showErrors() && errors().models ? 'true' : null"
+          (input)="formModels.set($any($event.target).value)"
+        ></textarea>
+        <p
+          [class]="theme.fieldHint"
+          [id]="fieldHintId('models')"
+        >
+          {{ 'harness.ai.providers.modelsHint' | translate }}
+        </p>
+        @if (showErrors() && errors().models) {
+          <p
+            [class]="theme.fieldError"
+            role="alert"
+            data-testid="provider-form-models-error"
+          >
+            {{ 'harness.ai.providers.invalidModels' | translate }}
+          </p>
+        }
+      </div>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('defaultModel')"
+        >
+          {{ 'harness.ai.providers.defaultModel' | translate }}
+        </label>
+        <select
+          [class]="theme.input"
+          [id]="fieldId('defaultModel')"
+          data-testid="provider-form-default-model"
+          [value]="formDefaultModel()"
+          [attr.aria-invalid]="showErrors() && errors().defaultModel ? 'true' : null"
+          (change)="formDefaultModel.set($any($event.target).value)"
+        >
+          <option value=""></option>
+          @for (model of parsedModels(); track model) {
+            <option [value]="model">{{ model }}</option>
+          }
+        </select>
+        @if (showErrors() && errors().defaultModel) {
+          <p
+            [class]="theme.fieldError"
+            role="alert"
+            data-testid="provider-form-defaultModel-error"
+          >
+            {{ 'harness.ai.providers.invalidDefaultModel' | translate }}
+          </p>
+        }
+      </div>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('apiKey')"
+        >
+          {{ 'harness.ai.providers.apiKeyLabel' | translate }}
+        </label>
+        <input
+          [class]="theme.input"
+          type="password"
+          autocomplete="new-password"
+          [id]="fieldId('apiKey')"
+          data-testid="provider-form-api-key"
+          [value]="formApiKey()"
+          [placeholder]="'harness.ai.providers.apiKeyPlaceholder' | translate"
+          [attr.aria-describedby]="fieldHintId('apiKey')"
+          [attr.aria-invalid]="showErrors() && errors().credential ? 'true' : null"
+          (input)="formApiKey.set($any($event.target).value)"
+        />
+        <p
+          [class]="theme.fieldHint"
+          [id]="fieldHintId('apiKey')"
+        >
+          {{
+            (hasStoredCredential() ? 'harness.ai.providers.apiKeyKeepHint' : 'harness.ai.providers.apiKeyHint')
+              | translate
+          }}
+        </p>
+      </div>
+
+      <div [class]="theme.field">
+        <label
+          [class]="theme.label"
+          [for]="fieldId('credential')"
+        >
+          {{ 'harness.ai.providers.credentialLabel' | translate }}
+        </label>
+        <input
+          [class]="invalid('credential') ? theme.inputInvalid : theme.input"
+          type="password"
+          autocomplete="new-password"
+          [id]="fieldId('credential')"
+          data-testid="provider-form-credential"
+          [value]="formCredential()"
+          [placeholder]="'harness.ai.providers.credentialPlaceholder' | translate"
+          [attr.aria-describedby]="fieldHintId('credential')"
+          [attr.aria-invalid]="showErrors() && errors().credential ? 'true' : null"
+          (input)="formCredential.set($any($event.target).value)"
+        />
+        <p
+          [class]="theme.fieldHint"
+          [id]="fieldHintId('credential')"
+        >
+          {{
+            (hasStoredCredential()
+              ? 'harness.ai.providers.credentialKeepHint'
+              : 'harness.ai.providers.credentialHint'
+            ) | translate
+          }}
+        </p>
+        @if (showErrors() && errors().credential) {
+          <p
+            [class]="theme.fieldError"
+            role="alert"
+            data-testid="provider-form-credential-error"
+          >
+            {{
+              (errors().credential === 'credential.required'
+                ? 'harness.ai.providers.credentialRequired'
+                : errors().credential === 'credential.conflict'
+                  ? 'harness.ai.providers.credentialConflict'
+                  : 'harness.ai.providers.invalidCredential'
+              ) | translate
+            }}
+          </p>
+        }
+      </div>
+
+      <label [class]="theme.toggle">
+        <input
+          type="checkbox"
+          [checked]="formEnabled()"
+          data-testid="provider-form-enabled"
+          (change)="formEnabled.set($any($event.target).checked)"
+        />
+        <span>{{ 'harness.ai.providers.enabledLabel' | translate }}</span>
+      </label>
+
+      <div [class]="theme.actions">
+        <button
+          type="submit"
+          [class]="theme.button + ' ' + theme.buttonPrimary"
+          data-testid="provider-form-save"
+        >
+          {{ 'harness.ai.providers.save' | translate }}
+        </button>
+        <button
+          type="button"
+          [class]="theme.button"
+          data-testid="provider-form-cancel"
+          (click)="cancel()"
+        >
+          {{ 'harness.ai.providers.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (!records().length) {
+    <p
+      [class]="theme.empty"
+      role="status"
+      data-testid="provider-empty"
+    >
+      {{ 'harness.ai.providers.emptyRecords' | translate }}
+    </p>
+    <p
+      [class]="theme.fieldHint"
+      data-testid="provider-empty-hint"
+    >
+      {{ 'harness.ai.providers.emptyRecordsHint' | translate }}
+    </p>
+  } @else {
+    <ul
+      [class]="theme.list"
+      role="list"
+      data-testid="provider-records"
+    >
+      @for (record of records(); track record.id) {
+        <li
+          [class]="theme.row"
+          [attr.data-testid]="'provider-record-' + record.id"
+        >
+          <header [class]="theme.rowHeader">
+            <h4 [class]="theme.rowTitle">{{ record.label || record.id }}</h4>
+            <code [class]="theme.code">{{ record.id }}</code>
+            <span [class]="theme.badges">
+              @if (isDefault(record)) {
+                <span
+                  [class]="theme.badge['default']"
+                  data-state="default"
+                >
+                  {{ 'harness.ai.providers.defaultBadge' | translate }}
+                </span>
+              }
+              <span
+                [class]="theme.badge[record.enabled ? 'enabled' : 'disabled']"
+                [attr.data-state]="record.enabled ? 'enabled' : 'disabled'"
+              >
+                {{
+                  (record.enabled ? 'harness.ai.providers.enabledBadge' : 'harness.ai.providers.disabledBadge')
+                    | translate
+                }}
+              </span>
+              <span
+                [class]="theme.badge[record.hasCredential ? 'ok' : 'missing']"
+                [attr.data-state]="record.hasCredential ? 'ok' : 'missing'"
+              >
+                {{
+                  (record.hasCredential
+                    ? 'harness.ai.providers.credentialConfigured'
+                    : 'harness.ai.providers.credentialMissing'
+                  ) | translate
+                }}
+              </span>
+            </span>
+          </header>
+
+          <p [class]="theme.rowMeta">
+            <code [class]="theme.code">{{ record.baseUrl }}</code>
+          </p>
+          <p [class]="theme.rowMeta">
+            {{ 'harness.ai.providers.modelsCount' | translate: { count: record.models.length } }}
+            · {{ 'harness.ai.providers.defaultModel' | translate }}:
+            <code [class]="theme.code">{{ record.defaultModel }}</code>
+          </p>
+
+          <div [class]="theme.rowActions">
+            <button
+              type="button"
+              [class]="busyId() === record.id ? theme.button + ' ' + theme.buttonDisabled : theme.button"
+              [attr.data-testid]="'provider-test-' + record.id"
+              [disabled]="busyId() === record.id"
+              (click)="runTest(record.id)"
+            >
+              {{
+                (busyId() === record.id ? 'harness.ai.providers.testing' : 'harness.ai.providers.test') | translate
+              }}
+            </button>
+            <button
+              type="button"
+              [class]="theme.button"
+              [attr.data-testid]="'provider-edit-' + record.id"
+              (click)="startEdit(record)"
+            >
+              {{ 'harness.ai.providers.edit' | translate }}
+            </button>
+            <button
+              type="button"
+              [class]="theme.button + ' ' + theme.buttonDanger"
+              [attr.data-testid]="'provider-remove-' + record.id"
+              (click)="requestRemove(record.id)"
+            >
+              {{ 'harness.ai.providers.remove' | translate }}
+            </button>
+
+            <span [class]="theme.defaultGroup">
+              <label
+                [class]="theme.label + ' ' + theme.labelInline"
+                [for]="defaultModelId(record.id)"
+              >
+                {{ 'harness.ai.providers.defaultModel' | translate }}
+              </label>
+              <select
+                [class]="theme.input + ' ' + theme.inputInline"
+                [id]="defaultModelId(record.id)"
+                [attr.data-testid]="'provider-default-model-' + record.id"
+                #dm
+                [value]="record.defaultModel"
+              >
+                @for (model of record.models; track model) {
+                  <option [value]="model">{{ model }}</option>
+                }
+              </select>
+              <button
+                type="button"
+                [class]="theme.button"
+                [attr.data-testid]="'provider-set-default-' + record.id"
+                (click)="setDefault(record, dm.value)"
+              >
+                {{ 'harness.ai.providers.setDefault' | translate }}
+              </button>
+            </span>
+          </div>
+
+          @if (testResults()[record.id]; as result) {
+            <p
+              [class]="theme.test[result.ok ? 'ok' : 'error']"
+              role="status"
+              aria-live="polite"
+              [attr.data-state]="result.ok ? 'ok' : 'error'"
+              [attr.data-testid]="'provider-test-result-' + record.id"
+            >
+              @if (result.ok) {
+                {{
+                  'harness.ai.providers.testSuccess' | translate: { models: result.models ?? 0, latency: result.latencyMs }
+                }}
+              } @else if (result.timedOut) {
+                {{ 'harness.ai.providers.testTimeout' | translate }}
+              } @else {
+                {{ 'harness.ai.providers.testFailure' | translate: { reason: result.reason || '—' } }}
+              }
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (removal(); as pending) {
+    <section
+      [class]="theme.confirm"
+      role="alertdialog"
+      aria-modal="false"
+      data-testid="provider-remove-confirm"
+      [attr.aria-labelledby]="removalTitleId()"
+    >
+      <h4
+        [class]="theme.formTitle"
+        [id]="removalTitleId()"
+      >
+        {{ 'harness.ai.providers.removeTitle' | translate: { provider: pending.providerId } }}
+      </h4>
+      @if (pending.sessionsPinned.length) {
+        <p>
+          {{ 'harness.ai.providers.removePinned' | translate: { count: pending.sessionsPinned.length } }}
+        </p>
+        <ul
+          [class]="theme.pinned"
+          role="list"
+        >
+          @for (session of pending.sessionsPinned; track session.sessionId) {
+            <li>
+              <code [class]="theme.code">{{ session.sessionId }}</code>
+              — {{ session.title || session.model }}
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>{{ 'harness.ai.providers.removeNoPinned' | translate }}</p>
+      }
+      <div [class]="theme.actions">
+        <button
+          type="button"
+          [class]="theme.button + ' ' + theme.buttonDanger"
+          data-testid="provider-remove-confirm-button"
+          (click)="confirmRemove()"
+        >
+          {{ 'harness.ai.providers.removeConfirm' | translate }}
+        </button>
+        <button
+          type="button"
+          [class]="theme.button"
+          data-testid="provider-remove-cancel"
+          (click)="cancelRemoval()"
+        >
+          {{ 'harness.ai.providers.removeKeep' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+</section>

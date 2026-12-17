@@ -8,7 +8,7 @@ import {
   normalizeApexConfig,
 } from './apex-config';
 import { BarChartConfigModel, CHART_CONFIG_DEFAULTS, LineChartConfigModel } from '../echarts/chart-config.models';
-import { CHART_TYPES } from '../echarts/theme';
+import { CHART_TYPES } from '../echarts/chart/theme';
 
 describe('Apex config registry', () => {
   it('leaves the ECharts families untouched', () => {

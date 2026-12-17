@@ -5,7 +5,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfBarcodeComponent> = {
-  title: 'Components/Barcode',
+  title: 'Libraries/Barcode',
   component: DcfBarcodeComponent,
   ...getStoryMeta([DcfBarcodeComponent], [], {
     args: {

@@ -46,7 +46,7 @@ NgxRenderingEngine.registerComponent('ngx-decaf-radio', DcfRadioComponent, true)
 NgxRenderingEngine.registerComponent('ngx-decaf-password-field', DcfPasswordFieldComponent, true);
 
 const meta: Meta<ModelPage> = {
-  title: 'Pages/Model',
+  title: 'For Angular/Pages/Model',
   component: ModelPage,
   ...getStoryMeta(
     [CommonModule],

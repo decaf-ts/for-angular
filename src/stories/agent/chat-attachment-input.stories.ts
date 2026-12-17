@@ -6,7 +6,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatAttachmentInputComponent> = {
-  title: 'Components/Agent/Chat Attachment Input',
+  title: 'Libraries/Agent/Chat Attachment Input',
   component: DcfChatAttachmentInputComponent,
   ...getStoryMeta([DcfChatAttachmentInputComponent, DcfThemeToggleButtonComponent], [], {
     args: {

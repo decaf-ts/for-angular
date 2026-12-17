@@ -13,7 +13,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * and carries the in-canvas theme toggle.
  */
 const meta: Meta<DcfChatReferenceTextComponent> = {
-  title: 'Components/Agent/Chat Reference Text',
+  title: 'Libraries/Agent/Chat Reference Text',
   component: DcfChatReferenceTextComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

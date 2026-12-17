@@ -7,7 +7,7 @@ import { getStoryMeta } from '../utils/story-meta';
 
 const reasoning = `The user asked for delayed orders, so I filtered by status=delayed.\nI sorted by creation date ascending to surface the oldest shipments first.\nThe result set is small enough to return in a single response.`;
 const meta: Meta<DcfChatReasoningComponent> = {
-  title: 'Components/Agent/Chat Reasoning',
+  title: 'Libraries/Agent/Chat Reasoning',
   component: DcfChatReasoningComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

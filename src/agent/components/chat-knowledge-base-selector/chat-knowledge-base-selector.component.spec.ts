@@ -95,13 +95,19 @@ function tick(fixture: ComponentFixture<DcfChatKnowledgeBaseSelectorComponent>):
   fixture.detectChanges();
 }
 
-function expectSlotRendered(root: HTMLElement, classes: string): void {
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(
-    Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) =>
-      tokens.every((token) => el.classList.contains(token))
-    )
-  ).toBe(true);
+  const host = Array.from(root.querySelectorAll<HTMLElement>('*')).find((el) =>
+    tokens.every((token) => el.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect(host?.classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
 }
 
 function compiledRule(className: string): string {
@@ -788,34 +794,73 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
     expect(element(fixture).querySelector('.caller-kb-selector')).not.toBeNull();
   });
 
-  it('renders every theme slot and every union key with its fallback', () => {
+  it('renders every theme slot by name through the DOM', () => {
     const fixture = mount({ entries: ENTRIES, selectedIds: ['kb-1'] });
+    const host = element(fixture);
+    for (const slot of [
+      'root',
+      'backdrop',
+      'panel',
+      'header',
+      'heading',
+      'title',
+      'badge',
+      'headerActions',
+      'iconButton',
+      'fileInput',
+      'body',
+      'toolbar',
+      'selectAll',
+      'clear',
+      'list',
+      'row',
+      'entry',
+      'entryCheckbox',
+      'entryName',
+      'entryMeta',
+      'entryActions',
+      'danger',
+      'footer',
+      'footerCount',
+      'done',
+    ] as const) {
+      expectSlotRendered(host, chatKnowledgeBaseSelectorTheme[slot], slot);
+    }
+
     fixture.componentInstance.uploads.set([{ id: 'upload:theme', name: 'theme.pdf', size: 1, status: 'done' }]);
     tick(fixture);
-    for (const slot of Object.keys(chatKnowledgeBaseSelectorTheme) as (keyof typeof chatKnowledgeBaseSelectorTheme)[]) {
-      if (['empty', 'emptyState', 'emptyText', 'uploadAction'].includes(slot)) {
-        fixture.componentRef.setInput('entries', []);
-        fixture.componentRef.setInput('loading', false);
-      } else if (
-        ['status', 'skeletonRow', 'skeletonCheck', 'skeletonLines', 'skeletonLine', 'skeletonLineShort'].includes(slot)
-      ) {
-        fixture.componentRef.setInput('entries', ENTRIES);
-        fixture.componentRef.setInput('loading', true);
-      } else {
-        fixture.componentRef.setInput('entries', ENTRIES);
-        fixture.componentRef.setInput('loading', false);
-      }
-      tick(fixture);
-      expectSlotRendered(element(fixture), chatKnowledgeBaseSelectorTheme[slot]);
+    for (const slot of [
+      'queue',
+      'queueTitle',
+      'queueList',
+      'queueRow',
+      'queueName',
+      'queueStatus',
+      'queueDismiss',
+    ] as const) {
+      expectSlotRendered(host, chatKnowledgeBaseSelectorTheme[slot], slot);
     }
+
     fixture.componentRef.setInput('entries', []);
+    fixture.componentRef.setInput('loading', false);
     tick(fixture);
-    expectSlotRendered(element(fixture), chatKnowledgeBaseSelectorTheme.empty);
-    expectSlotRendered(element(fixture), chatKnowledgeBaseSelectorTheme.uploadAction);
+    for (const slot of ['empty', 'emptyState', 'emptyText', 'uploadAction'] as const) {
+      expectSlotRendered(host, chatKnowledgeBaseSelectorTheme[slot], slot);
+    }
+
     fixture.componentRef.setInput('entries', ENTRIES);
     fixture.componentRef.setInput('loading', true);
     tick(fixture);
-    expectSlotRendered(element(fixture), chatKnowledgeBaseSelectorTheme.skeletonRow);
+    for (const slot of [
+      'status',
+      'skeletonRow',
+      'skeletonCheck',
+      'skeletonLines',
+      'skeletonLine',
+      'skeletonLineShort',
+    ] as const) {
+      expectSlotRendered(host, chatKnowledgeBaseSelectorTheme[slot], slot);
+    }
   });
 
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {

@@ -53,7 +53,7 @@ function presetNode(preset: string, title: string): GenuiNode {
 }
 
 const meta: Meta<GenuiEchartComponent> = {
-  title: 'Components/Gen UI/Echart',
+  title: 'Libraries/Gen UI/Echart',
   component: GenuiEchartComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [echartsLoader], {
     argTypes: {
@@ -69,7 +69,15 @@ const meta: Meta<GenuiEchartComponent> = {
 export default meta;
 type Story = StoryObj<GenuiEchartComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const title = canvasElement.querySelector('.genui-echart__title') as HTMLElement | null;
+    expect(title?.textContent?.trim()).toBe('Monthly sessions');
+    const host = canvasElement.querySelector('.genui-echart') as HTMLElement | null;
+    expect(host).not.toBeNull();
+    expect(host?.getAttribute('role')).toBe('img');
+  },
+};
 
 export const Presets: Story = {
   name: 'Presets',

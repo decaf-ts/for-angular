@@ -18,7 +18,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-scoped-credentials.stories — Storybook contract', () => {
   it('exposes the Harness/Scoped Credentials meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Scoped Credentials');
+    expect(stories.title).toBe('Libraries/Harness/Scoped Credentials');
     expect(stories.component).toBe(HarnessScopedCredentialsComponent);
     expect(Default).toBeDefined();
     expect(WorkspaceScope).toBeDefined();

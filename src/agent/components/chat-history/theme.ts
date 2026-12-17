@@ -1,3 +1,21 @@
+/**
+ * @module agent/components/chat-history/theme
+ * @description Visual slots for the chat history panel and drawer.
+ * @summary Keeps the history shell, header actions, entry list, loading skeletons and the empty
+ * state on the local Tailwind palette. The panel/drawer choice lives in
+ * {@link IChatHistoryTheme.variant}; the drawer transition classes travel separately in
+ * {@link chatHistoryTheme.drawerOpen} and {@link chatHistoryTheme.drawerClosed}.
+ */
+
+/**
+ * @description Visual slots of the chat history panel.
+ * @summary Every slot maps 1:1 to a `theme.*` binding in `chat-history.component.html`. The
+ * `variant` slot holds the `panel` and `drawer` container classes, resolved by the component's
+ * `elementClass` with the `panel` entry as fallback for unknown variants.
+ *
+ * @interface IChatHistoryTheme
+ * @memberOf module:agent/components/chat-history/theme
+ */
 export interface IChatHistoryTheme {
   readonly root: string;
   readonly variant: Readonly<Record<'panel' | 'drawer', string>>;
@@ -23,6 +41,16 @@ export interface IChatHistoryTheme {
   readonly loadMore: string;
 }
 
+/**
+ * @description Tailwind class strings of the chat history panel and drawer.
+ * @summary Single palette source for the component template, its skeleton rows, empty state and
+ * load-more action. Class strings are asserted slot by slot through the rendered DOM in
+ * `chat-history.component.spec.ts`.
+ *
+ * @const chatHistoryTheme
+ * @type {IChatHistoryTheme}
+ * @memberOf module:agent/components/chat-history/theme
+ */
 export const chatHistoryTheme = {
   root: 'dcf-chat-history block min-w-0 border-r border-gray-200 bg-white text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
   variant: {

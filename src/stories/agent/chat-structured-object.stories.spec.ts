@@ -9,7 +9,7 @@ const STORIES = ['committed', 'streamingGhost', 'withHistory', 'rawJson', 'empty
 describe('chat-structured-object.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Structured Object meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Structured Object');
+    expect(meta.title).toBe('Libraries/Agent/Structured Object');
     expect(meta.component).toBe(DcfChatStructuredObjectComponent);
     expect(meta.args).toBeDefined();
   });

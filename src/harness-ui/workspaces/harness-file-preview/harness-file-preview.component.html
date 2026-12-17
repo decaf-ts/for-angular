@@ -1,0 +1,157 @@
+<section [class]="elementClass()">
+  <div
+    [class]="theme.surface"
+    [attr.data-preview-kind]="kind()"
+  >
+    @switch (kind()) {
+      @case ('image') {
+        @if (imageUrl(); as src) {
+          <img
+            [class]="theme.image"
+            [src]="src"
+            [alt]="path() || ('harness.workspaces.preview.image' | translate)"
+          />
+        } @else {
+          <div [class]="theme.loading">
+            <ngx-decaf-spinner
+              [label]="'harness.workspaces.fileLoading' | translate"
+            />
+            <p
+              [class]="theme.empty"
+              aria-hidden="true"
+            >
+              {{ 'harness.workspaces.fileLoading' | translate }}
+            </p>
+          </div>
+        }
+      }
+      @case ('markdown') {
+        <div [class]="theme.markdown">
+          @for (block of markdownBlocks(); track $index) {
+            @switch (block.type) {
+              @case ('heading') {
+                @switch (block.level) {
+                  @case (1) {
+                    <h1 [class]="theme.heading1">{{ block.text }}</h1>
+                  }
+                  @case (2) {
+                    <h2 [class]="theme.heading2">{{ block.text }}</h2>
+                  }
+                  @case (3) {
+                    <h3 [class]="theme.heading3">{{ block.text }}</h3>
+                  }
+                  @case (4) {
+                    <h4 [class]="theme.heading4">{{ block.text }}</h4>
+                  }
+                  @default {
+                    <h5 [class]="theme.heading5">{{ block.text }}</h5>
+                  }
+                }
+              }
+              @case ('code') {
+                <pre
+                  [class]="theme.codeBlock"
+                ><code [attr.data-lang]="block.lang ?? ''">{{ block.text }}</code></pre>
+              }
+              @case ('list') {
+                @if (block.ordered) {
+                  <ol
+                    [class]="theme.list"
+                    class="list-decimal"
+                  >
+                    @for (item of block.items ?? []; track $index) {
+                      <li>
+                        @for (token of inline(item); track $index) {
+                          <ng-container
+                            [ngTemplateOutlet]="tokenTpl"
+                            [ngTemplateOutletContext]="{ $implicit: token }"
+                          />
+                        }
+                      </li>
+                    }
+                  </ol>
+                } @else {
+                  <ul
+                    [class]="theme.list"
+                    class="list-disc"
+                  >
+                    @for (item of block.items ?? []; track $index) {
+                      <li>
+                        @for (token of inline(item); track $index) {
+                          <ng-container
+                            [ngTemplateOutlet]="tokenTpl"
+                            [ngTemplateOutletContext]="{ $implicit: token }"
+                          />
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+              @case ('quote') {
+                <blockquote [class]="theme.quote">
+                  @for (token of inline(block.text ?? ''); track $index) {
+                    <ng-container
+                      [ngTemplateOutlet]="tokenTpl"
+                      [ngTemplateOutletContext]="{ $implicit: token }"
+                    />
+                  }
+                </blockquote>
+              }
+              @case ('hr') {
+                <hr [class]="theme.hr" />
+              }
+              @default {
+                <p>
+                  @for (token of inline(block.text ?? ''); track $index) {
+                    <ng-container
+                      [ngTemplateOutlet]="tokenTpl"
+                      [ngTemplateOutletContext]="{ $implicit: token }"
+                    />
+                  }
+                </p>
+              }
+            }
+          }
+        </div>
+      }
+      @default {
+        <pre [class]="theme.pre">{{ text() }}</pre>
+      }
+    }
+  </div>
+</section>
+
+<ng-template
+  #tokenTpl
+  let-token
+>
+  @switch (token.type) {
+    @case ('code') {
+      <code
+        class="rounded bg-gray-100 px-1 py-0.5 font-mono text-[0.85em] text-gray-800 dark:bg-white/[0.08] dark:text-gray-100"
+      >
+        {{ token.value }}
+      </code>
+    }
+    @case ('strong') {
+      <strong>{{ token.value }}</strong>
+    }
+    @case ('em') {
+      <em>{{ token.value }}</em>
+    }
+    @case ('link') {
+      <a
+        [class]="theme.link"
+        [href]="token.href"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ token.value }}
+      </a>
+    }
+    @default {
+      {{ token.value }}
+    }
+  }
+</ng-template>

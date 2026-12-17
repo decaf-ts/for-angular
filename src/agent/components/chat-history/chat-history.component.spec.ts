@@ -58,6 +58,21 @@ function tick(fixture: ComponentFixture<DcfChatHistoryComponent>): void {
   fixture.detectChanges();
 }
 
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll<HTMLElement>('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect(host?.classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
+}
+
 function mount(
   inputs: Record<string, unknown> = {},
   providers: unknown[] = []
@@ -524,39 +539,46 @@ describe('DcfChatHistoryComponent', () => {
     expect(fixture.nativeElement.querySelector('nav').className).toContain('caller-class');
   });
 
-  it('renders every theme slot and every union key with its fallback', () => {
-    const fixtures = [
-      mount({ entries: ENTRIES, variant: 'panel', pageSize: 2 }),
-      mount({ entries: ENTRIES, variant: 'drawer', open: true, loading: true }),
-      mount({ entries: ENTRIES, variant: 'drawer', open: false }),
-      mount({ entries: [], variant: 'panel' }),
-    ];
-    const rendered = fixtures.map((fixture) => element(fixture));
-    for (const [name, value] of Object.entries(chatHistoryTheme)) {
-      if (typeof value === 'string') {
-        const tokens = value.split(/\s+/).filter(Boolean);
-        expect(
-          rendered.some((root) =>
-            Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) =>
-              tokens.every((token) => node.classList.contains(token))
-            )
-          ),
-          name
-        ).toBe(true);
-      } else {
-        for (const [key, classes] of Object.entries(value)) {
-          const tokens = classes.split(/\s+/).filter(Boolean);
-          expect(
-            rendered.some((root) =>
-              Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) =>
-                tokens.every((token) => node.classList.contains(token))
-              )
-            ),
-            `${name}.${key}`
-          ).toBe(true);
-        }
-      }
+  it('renders every theme slot and every union key by name through the DOM', () => {
+    const populated = element(mount({ entries: ENTRIES, variant: 'panel', pageSize: 2 }));
+    for (const slot of [
+      'root',
+      'header',
+      'title',
+      'headerActions',
+      'newChat',
+      'list',
+      'entry',
+      'more',
+      'loadMore',
+    ] as const) {
+      expectSlotRendered(populated, chatHistoryTheme[slot], slot);
     }
+    expectSlotRendered(populated, chatHistoryTheme.variant.panel, 'variant.panel');
+
+    const openDrawer = element(mount({ entries: ENTRIES, variant: 'drawer', open: true, loading: true }));
+    for (const slot of [
+      'drawerOpen',
+      'backdrop',
+      'close',
+      'skeletonRow',
+      'skeletonAvatar',
+      'skeletonLines',
+      'skeletonLine',
+      'skeletonShort',
+      'status',
+    ] as const) {
+      expectSlotRendered(openDrawer, chatHistoryTheme[slot], slot);
+    }
+    expectSlotRendered(openDrawer, chatHistoryTheme.variant.drawer, 'variant.drawer');
+
+    const closedDrawer = element(mount({ entries: ENTRIES, variant: 'drawer', open: false }));
+    expectSlotRendered(closedDrawer, chatHistoryTheme.drawerClosed, 'drawerClosed');
+
+    const empty = element(mount({ entries: [], variant: 'panel' }));
+    expectSlotRendered(empty, chatHistoryTheme.empty, 'empty');
+    expectSlotRendered(empty, chatHistoryTheme.emptyComponent, 'emptyComponent');
+
     const fallback = mount({ entries: ENTRIES, variant: 'invalid' as never });
     expect(fallback.componentInstance.elementClass()).toContain(chatHistoryTheme.variant.panel);
   });

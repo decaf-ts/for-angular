@@ -21,7 +21,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
 const LAST_WORKFLOW_KEY = 'decaf.harness.workflow.last';
 
 const meta: Meta<HarnessWorkflowCanvas> = {
-  title: 'Components/Harness/Workflow Canvas',
+  title: 'Libraries/Harness/Workflow Canvas',
   component: HarnessWorkflowCanvas,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],
@@ -41,12 +41,16 @@ export const Default: Story = {};
 export const SelectNode: Story = {
   name: 'Select node',
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll('.harness-workflow__node').length).toBeGreaterThan(0));
-    const node = canvasElement.querySelector('.harness-workflow__node[data-block-kind="llm"]') as HTMLElement | null;
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('li[data-testid^="workflow-node-"]').length).toBeGreaterThan(0)
+    );
+    const node = canvasElement.querySelector(
+      'li[data-testid^="workflow-node-"][data-block-kind="llm"]'
+    ) as HTMLElement | null;
     expect(node).not.toBeNull();
     await userEvent.click(node as HTMLElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-inspector__kind')?.textContent?.trim()).toBe('llm')
+      expect(canvasElement.querySelector('[data-testid="inspector-kind"]')?.textContent?.trim()).toBe('llm')
     );
   },
 };
@@ -54,20 +58,20 @@ export const SelectNode: Story = {
 export const AddBlock: Story = {
   name: 'Add block',
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll('.harness-workflow__node')).toHaveLength(5));
-    const item = canvasElement.querySelector('.harness-palette__item[data-block-kind="llm"]') as HTMLButtonElement | null;
+    await waitFor(() => expect(canvasElement.querySelectorAll('li[data-testid^="workflow-node-"]')).toHaveLength(5));
+    const item = canvasElement.querySelector('[data-testid="block-palette-item-llm"]') as HTMLButtonElement | null;
     expect(item).not.toBeNull();
     await userEvent.click(item as HTMLButtonElement);
-    await waitFor(() => expect(canvasElement.querySelectorAll('.harness-workflow__node')).toHaveLength(6));
-    expect(canvasElement.querySelector('.harness-inspector__kind')?.textContent?.trim()).toBe('llm');
+    await waitFor(() => expect(canvasElement.querySelectorAll('li[data-testid^="workflow-node-"]')).toHaveLength(6));
+    expect(canvasElement.querySelector('[data-testid="inspector-kind"]')?.textContent?.trim()).toBe('llm');
   },
 };
 
 export const CanvasScroll: Story = {
   name: 'Canvas scroll',
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector('.harness-workflow__stagescroll')).not.toBeNull());
-    const region = canvasElement.querySelector('.harness-workflow__stagescroll') as HTMLElement;
+    await waitFor(() => expect(canvasElement.querySelector('[data-testid="workflow-stage-scroll"]')).not.toBeNull());
+    const region = canvasElement.querySelector('[data-testid="workflow-stage-scroll"]') as HTMLElement;
     expect(region.getAttribute('role')).toBe('region');
     expect(region.getAttribute('tabindex')).toBe('0');
     expect(canvasElement.querySelector('[data-testid="workflow-stage-scroll-hint"]')).not.toBeNull();
@@ -84,7 +88,7 @@ export const LastUsed: Story = {
   ],
   play: async ({ canvasElement }) => {
     await waitFor(() => {
-      const input = canvasElement.querySelector('.harness-workflow__input[type="text"]') as HTMLInputElement | null;
+      const input = canvasElement.querySelector('[data-testid="workflow-name-input"]') as HTMLInputElement | null;
       expect(input?.value).toBe('HR Onboarding Flow');
     });
     window.localStorage.removeItem(LAST_WORKFLOW_KEY);
@@ -97,7 +101,9 @@ export const Save: Story = {
     const save = canvasElement.querySelector('[data-testid="workflow-save"]') as HTMLButtonElement | null;
     expect(save).not.toBeNull();
     await userEvent.click(save as HTMLButtonElement);
-    await waitFor(() => expect(canvasElement.querySelector('.harness-workflow__status')?.textContent).toContain('Saved'));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-testid="workflow-status"]')?.textContent).toContain('Saved')
+    );
   },
 };
 
@@ -108,7 +114,7 @@ export const Publish: Story = {
     expect(publish).not.toBeNull();
     await userEvent.click(publish as HTMLButtonElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-workflow__status')?.textContent).toContain('Published')
+      expect(canvasElement.querySelector('[data-testid="workflow-status"]')?.textContent).toContain('Published')
     );
   },
 };
@@ -116,9 +122,7 @@ export const Publish: Story = {
 export const RecordedRun: Story = {
   name: 'Recorded run',
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector('[data-testid="workflow-run-run-wf-1"]')).not.toBeNull()
-    );
+    await waitFor(() => expect(canvasElement.querySelector('[data-testid="workflow-run-run-wf-1"]')).not.toBeNull());
     await userEvent.click(canvasElement.querySelector('[data-testid="workflow-run-run-wf-1"]') as HTMLButtonElement);
     await waitFor(() => {
       expect(canvasElement.querySelector('[data-testid="workflow-run-detail"]')).not.toBeNull();
@@ -151,7 +155,9 @@ export const ValidValidation: Story = {
     expect(validate).not.toBeNull();
     await userEvent.click(validate as HTMLButtonElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-workflow__validation')?.getAttribute('data-valid')).toBe('true')
+      expect(canvasElement.querySelector('[data-testid="workflow-validation"]')?.getAttribute('data-valid')).toBe(
+        'true'
+      )
     );
   },
 };
@@ -178,7 +184,7 @@ export const InvalidValidation: Story = {
     expect(validate).not.toBeNull();
     await userEvent.click(validate as HTMLButtonElement);
     await waitFor(() => {
-      const validation = canvasElement.querySelector('.harness-workflow__validation');
+      const validation = canvasElement.querySelector('[data-testid="workflow-validation"]');
       expect(validation?.getAttribute('data-valid')).toBe('false');
       expect(validation?.textContent).toContain('Workflow has no blocks.');
     });

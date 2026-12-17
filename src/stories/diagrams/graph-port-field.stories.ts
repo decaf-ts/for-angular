@@ -36,7 +36,7 @@ function buildField(
 }
 
 const meta: Meta<GraphPortFieldComponent> = {
-  title: 'Components/Diagrams/Port Field',
+  title: 'Libraries/Diagrams/Port Field',
   component: GraphPortFieldComponent,
   ...getStoryMeta([], [], {
     argTypes: { field: { control: false, table: { disable: true } } },

@@ -15,7 +15,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * carries the in-canvas theme toggle.
  */
 const meta: Meta<DcfDswSessionHeaderComponent> = {
-  title: 'Components/Agent/DSW Session Header',
+  title: 'Libraries/Agent/DSW Session Header',
   component: DcfDswSessionHeaderComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

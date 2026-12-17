@@ -65,7 +65,7 @@ const children: KeyValue[] = [
 ];
 
 const meta: Meta<DcfFieldsetComponent> = {
-  title: 'Components/Fieldset',
+  title: 'For Angular/Fieldset',
   component: DcfFieldsetComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

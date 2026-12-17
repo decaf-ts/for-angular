@@ -13,7 +13,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-rail.stories — Storybook contract', () => {
   it('exposes the Harness/Rail meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Rail');
+    expect(stories.title).toBe('Libraries/Harness/Rail');
     expect(stories.component).toBe(HarnessRailComponent);
     expect(Default).toBeDefined();
     expect(States).toBeDefined();

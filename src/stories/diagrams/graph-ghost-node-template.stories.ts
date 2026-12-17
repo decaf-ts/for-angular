@@ -92,7 +92,7 @@ class GraphGhostNodeHostComponent implements OnInit, OnDestroy {
 }
 
 const meta: Meta<GraphGhostNodeHostComponent> = {
-  title: 'Components/Diagrams/Ghost Node Template',
+  title: 'Libraries/Diagrams/Ghost Node Template',
   component: GraphGhostNodeHostComponent,
   ...getStoryMeta(),
 };

@@ -331,7 +331,7 @@ describe('DcfChatToolTrackerComponent', () => {
     for (const node of Array.from(element(f).querySelectorAll('.dcf-chat-tool-tracker__node'))) {
       expect(getComputedStyle(node).borderTopColor).not.toBe('');
       expect(
-        node.className.split(' ').filter((token) => /^border-(?:success|primary|gray|danger)-[0-9]+$/.test(token))
+        node.className.split(' ').filter((token) => /^border-(?:success|primary|gray|error)-[0-9]+$/.test(token))
       ).toHaveLength(1);
     }
     style.remove();

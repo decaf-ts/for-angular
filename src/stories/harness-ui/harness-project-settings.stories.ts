@@ -17,7 +17,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
  */
 
 const meta: Meta<HarnessProjectSettings> = {
-  title: 'Components/Harness/Project Settings',
+  title: 'Libraries/Harness/Project Settings',
   component: HarnessProjectSettings,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],
@@ -41,7 +41,7 @@ export const EditPanel: Story = {
     expect(trigger).not.toBeNull();
     await userEvent.click(trigger as HTMLButtonElement);
     await waitFor(() => {
-      const panel = canvasElement.querySelector('#settings-edit-panel') as HTMLElement | null;
+      const panel = canvasElement.querySelector('[data-testid="settings-edit-panel"]') as HTMLElement | null;
       expect(panel?.hidden).toBe(false);
     });
   },
@@ -54,14 +54,14 @@ export const Save: Story = {
     expect(trigger).not.toBeNull();
     await userEvent.click(trigger as HTMLButtonElement);
     await waitFor(() => {
-      const panel = canvasElement.querySelector('#settings-edit-panel') as HTMLElement | null;
+      const panel = canvasElement.querySelector('[data-testid="settings-edit-panel"]') as HTMLElement | null;
       expect(panel?.hidden).toBe(false);
     });
     const save = canvasElement.querySelector('[data-testid="settings-save"]') as HTMLButtonElement | null;
     expect(save).not.toBeNull();
     await userEvent.click(save as HTMLButtonElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-project-settings__saved')).not.toBeNull()
+      expect(canvasElement.querySelector('[data-testid="settings-saved"]')).not.toBeNull()
     );
   },
 };

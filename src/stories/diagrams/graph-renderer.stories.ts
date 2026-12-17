@@ -139,7 +139,7 @@ class GraphRendererHostComponent implements AfterViewInit {
 }
 
 const meta: Meta<GraphRendererHostComponent> = {
-  title: 'Components/Diagrams/Graph Renderer',
+  title: 'Libraries/Diagrams/Graph Renderer',
   component: GraphRendererHostComponent,
   ...getStoryMeta([], [provideGraphBackendMock()], {
     parameters: {

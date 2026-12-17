@@ -1,0 +1,221 @@
+<form [class]="elementClass()" (submit)="$event.preventDefault(); onSubmit()">
+  <header [class]="theme.header">
+    <span [class]="theme.avatar" aria-hidden="true">{{ initials() }}</span>
+    <div [class]="theme.heading">
+      <h2 [class]="theme.title" data-testid="agent-title">
+        {{ (agent() ? 'harness.studio.editor.editTitle' : 'harness.studio.editor.newTitle') | translate }}
+      </h2>
+      @if (agent(); as agent) {
+        <span [class]="theme.revision" data-testid="agent-revision">
+          {{ agent.model || '—' }} · v{{ agent.revision }} / {{ 'harness.studio.editor.published' | translate }} v{{
+            agent.publishedRevision ?? 0
+          }}
+        </span>
+      }
+    </div>
+    <span [class]="theme.spacer"></span>
+    @if (agent()?.publishedRevision) {
+      <span [class]="theme.pillSuccess">
+        {{ 'harness.studio.editor.published' | translate }} · v{{ agent()?.publishedRevision }}
+      </span>
+    } @else {
+      <span [class]="theme.pill">{{ 'harness.studio.editor.draft' | translate }}</span>
+    }
+  </header>
+
+  <div [class]="theme.grid">
+    <section [class]="theme.panel + ' ' + theme.panelSpan">
+      <div [class]="theme.plabel">{{ 'harness.studio.panel.identity' | translate }}</div>
+      <div [class]="theme.row">
+        <label [class]="theme.field">
+          <span>{{ 'harness.studio.field.name' | translate }}</span>
+          <input
+            [class]="theme.input"
+            type="text"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            name="name"
+            data-testid="agent-name-input"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span>{{ 'harness.studio.field.description' | translate }}</span>
+          <input
+            [class]="theme.input"
+            type="text"
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            name="description"
+            data-testid="agent-description-input"
+          />
+        </label>
+      </div>
+    </section>
+
+    <section [class]="theme.panel">
+      <div [class]="theme.plabel">{{ 'harness.studio.panel.persona' | translate }}</div>
+      <label [class]="theme.field">
+        <span>{{ 'harness.studio.field.persona' | translate }}</span>
+        <textarea
+          [class]="theme.input"
+          rows="4"
+          [ngModel]="persona()"
+          (ngModelChange)="persona.set($event)"
+          name="persona"
+          data-testid="agent-persona-input"
+        ></textarea>
+      </label>
+      <div [class]="theme.vars">
+        <span [class]="theme.var">{{ '{{project}}' }}</span>
+        <span [class]="theme.var">{{ '{{workspace}}' }}</span>
+        <span [class]="theme.var">{{ '{{task}}' }}</span>
+      </div>
+    </section>
+
+    <section [class]="theme.panel">
+      <div [class]="theme.plabel">{{ 'harness.studio.panel.model' | translate }}</div>
+      <div [class]="theme.row">
+        <label [class]="theme.field">
+          <span>{{ 'harness.studio.field.provider' | translate }}</span>
+          <input
+            [class]="theme.input"
+            type="text"
+            [ngModel]="provider()"
+            (ngModelChange)="provider.set($event)"
+            name="provider"
+            data-testid="agent-provider-input"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span>{{ 'harness.studio.field.model' | translate }}</span>
+          <input
+            [class]="theme.input"
+            type="text"
+            [ngModel]="model()"
+            (ngModelChange)="model.set($event)"
+            name="model"
+            data-testid="agent-model-input"
+          />
+        </label>
+      </div>
+      <div [class]="theme.row">
+        <label [class]="theme.field">
+          <span>{{ 'harness.studio.field.cheapModel' | translate }}</span>
+          <input
+            [class]="theme.input"
+            type="text"
+            [ngModel]="cheapModel()"
+            (ngModelChange)="cheapModel.set($event)"
+            name="cheapModel"
+            data-testid="agent-cheap-model-input"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span>{{ 'harness.studio.field.fallbackModel' | translate }}</span>
+          <input
+            [class]="theme.input"
+            type="text"
+            [ngModel]="fallbackModel()"
+            (ngModelChange)="fallbackModel.set($event)"
+            name="fallbackModel"
+            data-testid="agent-fallback-model-input"
+          />
+        </label>
+      </div>
+      <div [class]="theme.kv">
+        <span>{{ 'harness.studio.field.temperature' | translate }}</span>
+        <b [class]="theme.kvValue + ' ' + theme.mono">{{ setting('temperature') }}</b>
+      </div>
+      <div [class]="theme.kv">
+        <span>{{ 'harness.studio.field.maxTokens' | translate }}</span>
+        <b [class]="theme.kvValue + ' ' + theme.mono">{{ setting('maxTokens') }}</b>
+      </div>
+      <div [class]="theme.kv">
+        <span>{{ 'harness.studio.field.costCap' | translate }}</span>
+        <b [class]="theme.kvValue + ' ' + theme.mono">{{ setting('costCap') }}</b>
+      </div>
+    </section>
+
+    <section [class]="theme.panel">
+      <div [class]="theme.plabel">{{ 'harness.studio.panel.tools' | translate }}</div>
+      <label [class]="theme.field">
+        <span>{{ 'harness.studio.field.tools' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          [ngModel]="tools()"
+          (ngModelChange)="tools.set($event)"
+          name="tools"
+          data-testid="agent-tools-input"
+        />
+      </label>
+      <ul [class]="theme.toolList" role="list">
+        @for (tool of toolList(); track tool) {
+          <li [class]="theme.toolRow">
+            <span [class]="theme.toolDot" aria-hidden="true">✓</span>
+            <span>{{ tool }}</span>
+            <span [class]="theme.spacer"></span>
+            <span [class]="theme.toggle" aria-hidden="true"></span>
+          </li>
+        } @empty {
+          <li [class]="theme.muted">{{ 'harness.studio.tools.empty' | translate }}</li>
+        }
+      </ul>
+    </section>
+
+    <section [class]="theme.panel">
+      <div [class]="theme.plabel">{{ 'harness.studio.panel.memory' | translate }}</div>
+      <label [class]="theme.field">
+        <span>{{ 'harness.studio.field.memory' | translate }}</span>
+        <textarea
+          [class]="theme.input"
+          rows="2"
+          [ngModel]="memory()"
+          (ngModelChange)="memory.set($event)"
+          name="memory"
+          data-testid="agent-memory-input"
+        ></textarea>
+      </label>
+      <div [class]="theme.scope" role="group" [attr.aria-label]="'harness.studio.panel.memory' | translate">
+        <span [class]="theme.scopeItem">{{ 'harness.studio.memory.none' | translate }}</span>
+        <span [class]="theme.scopeItemActive">{{ 'harness.studio.memory.session' | translate }}</span>
+        <span [class]="theme.scopeItem">{{ 'harness.studio.memory.project' | translate }}</span>
+        <span [class]="theme.scopeItem">{{ 'harness.studio.memory.cross' | translate }}</span>
+      </div>
+    </section>
+
+    <section [class]="theme.panel">
+      <div [class]="theme.plabel">{{ 'harness.studio.panel.handoff' | translate }}</div>
+      <label [class]="theme.field">
+        <span>{{ 'harness.studio.field.handoff' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          [ngModel]="handoff()"
+          (ngModelChange)="handoff.set($event)"
+          name="handoff"
+          data-testid="agent-handoff-input"
+        />
+      </label>
+      <div [class]="theme.kv">
+        <span>{{ 'harness.studio.handoff.reviews' | translate }}</span>
+        <b [class]="theme.kvValue">{{ handoff() || '—' }}</b>
+      </div>
+    </section>
+  </div>
+
+  <div [class]="theme.actions">
+    <button type="submit" [class]="theme.buttonPrimary" data-testid="agent-save">
+      {{ 'harness.studio.action.save' | translate }}
+    </button>
+    <button
+      type="button"
+      [class]="theme.button"
+      data-testid="agent-publish"
+      [disabled]="!agent()"
+      (click)="publish.emit()"
+    >
+      {{ 'harness.studio.action.publish' | translate }}
+    </button>
+  </div>
+</form>

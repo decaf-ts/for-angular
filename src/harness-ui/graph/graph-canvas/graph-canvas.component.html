@@ -1,0 +1,360 @@
+<section [class]="elementClass()" data-testid="graph-canvas" [attr.aria-busy]="loading()">
+  <header [class]="theme.header">
+    <h1 [class]="theme.title">{{ 'harness.graph.title' | translate }}</h1>
+    <div [class]="theme.actions">
+      <button
+        type="button"
+        [ngClass]="theme.button"
+        data-testid="graph-canvas-validate"
+        [disabled]="loading() || !layout()"
+        (click)="validate()"
+      >
+        {{ 'harness.graph.validate' | translate }}
+      </button>
+      <button
+        type="button"
+        [ngClass]="theme.buttonGhost"
+        data-testid="graph-canvas-reload"
+        [disabled]="loading()"
+        (click)="reload()"
+      >
+        {{ 'harness.common.retry' | translate }}
+      </button>
+      @if (!error() && !loading() && layout()?.nodes?.length) {
+        <button
+          type="button"
+          [ngClass]="theme.buttonGhost"
+          data-testid="graph-canvas-help-toggle"
+          [attr.aria-expanded]="helpOpen()"
+          aria-controls="dcf-harness-graph-help-visible"
+          (click)="toggleHelp()"
+        >
+          {{ 'harness.graph.helpToggle' | translate }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <p [class]="theme.srOnly" aria-live="polite">{{ announcement() }}</p>
+  <p [class]="theme.srOnly" id="dcf-harness-graph-help" data-testid="graph-canvas-help">
+    {{ 'harness.graph.help' | translate }}
+  </p>
+
+  @if (error()) {
+    <div [ngClass]="theme.banner" role="alert" data-testid="graph-canvas-alert">
+      <p>{{ error() }}</p>
+      <button type="button" [ngClass]="theme.button" (click)="reload()">
+        {{ 'harness.common.retry' | translate }}
+      </button>
+    </div>
+  } @else if (loading()) {
+    <p [class]="theme.state" role="status" data-testid="graph-canvas-state">
+      {{ 'harness.graph.loading' | translate }}
+    </p>
+  } @else if (layout(); as canvas) {
+    @if (!canvas.nodes.length) {
+      <p [class]="theme.state" role="status" data-testid="graph-canvas-state">
+        {{ 'harness.graph.empty' | translate }}
+      </p>
+    } @else {
+      @if (cycle(); as report) {
+        @if (report.hasCycle) {
+          <div [ngClass]="theme.banner" role="alert" data-testid="graph-canvas-cycle">
+            <strong>{{ 'harness.graph.cycle' | translate }}</strong>
+            <span>{{ report.cycle.join(' → ') }}</span>
+          </div>
+        }
+      }
+
+      <div [class]="theme.toolbar">
+        <div
+          [ngClass]="theme.legend"
+          role="group"
+          data-testid="graph-canvas-legend"
+          [attr.aria-label]="'harness.graph.legend.title' | translate"
+        >
+          <span [class]="theme.legendItem">
+            <span [ngClass]="theme.legendLine" aria-hidden="true"></span>
+            {{ 'harness.graph.legend.decomposes' | translate }}
+          </span>
+          <span [class]="theme.legendItem">
+            <span [ngClass]="theme.legendLineDashed" aria-hidden="true"></span>
+            {{ 'harness.graph.legend.depends' | translate }}
+          </span>
+        </div>
+        <div
+          [ngClass]="theme.zoom"
+          role="group"
+          data-testid="graph-canvas-zoom"
+          [attr.aria-label]="'harness.graph.zoom.group' | translate"
+        >
+          <button
+            type="button"
+            [ngClass]="theme.zoomButton"
+            data-testid="graph-canvas-zoom-out"
+            [disabled]="!canZoomOut()"
+            [attr.aria-label]="'harness.graph.zoom.out' | translate"
+            (click)="zoomOut()"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            [ngClass]="theme.zoomValue"
+            data-testid="graph-canvas-zoom-reset"
+            [attr.aria-label]="'harness.graph.zoom.reset' | translate"
+            (click)="resetZoom()"
+          >
+            {{ zoomLabel() }}
+          </button>
+          <button
+            type="button"
+            [ngClass]="theme.zoomButton"
+            data-testid="graph-canvas-zoom-in"
+            [disabled]="!canZoomIn()"
+            [attr.aria-label]="'harness.graph.zoom.in' | translate"
+            (click)="zoomIn()"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      @if (focusedNode(); as focused) {
+        @if (focused.truncated) {
+          <p [ngClass]="theme.focusTitle" role="note" data-testid="graph-canvas-focus-title">
+            <span [class]="theme.focusLabel">
+              {{ 'harness.graph.fullTitle' | translate }}
+            </span>
+            <strong>{{ focused.title }}</strong>
+          </p>
+        }
+      }
+
+      @if (helpOpen()) {
+        <p [ngClass]="theme.help" id="dcf-harness-graph-help-visible">
+          {{ 'harness.graph.help' | translate }}
+        </p>
+      }
+
+      <div [ngClass]="pickedNode() ? theme.stageInspector : theme.stage">
+        <div
+          #viewport
+          [ngClass]="theme.viewport"
+          tabindex="0"
+          role="region"
+          data-testid="graph-canvas-viewport"
+          [attr.aria-label]="'harness.graph.canvas' | translate"
+          aria-describedby="dcf-harness-graph-help"
+          [style.height.px]="height()"
+          (keydown)="onViewportKey($event)"
+        >
+          <svg
+            [ngClass]="theme.svg"
+            data-testid="graph-canvas-svg"
+            [attr.viewBox]="'0 0 ' + canvas.width + ' ' + canvas.height"
+            [style.width.px]="scaledWidth()"
+            [style.height.px]="scaledHeight()"
+            role="group"
+            [attr.aria-label]="'harness.graph.canvas' | translate"
+          >
+            <defs>
+              <marker
+                id="dcf-harness-graph-arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto"
+                markerUnits="userSpaceOnUse"
+              >
+                <path [ngClass]="theme.arrow" d="M0,0 L10,5 L0,10 z" />
+              </marker>
+            </defs>
+            <g>
+              @for (edge of canvas.edges; track edge.id) {
+                <path
+                  [ngClass]="theme.edge"
+                  [attr.d]="edge.path"
+                  [attr.stroke-dasharray]="edge.kind === 'depends' ? '6 5' : null"
+                  [attr.marker-end]="arrowMarkerRef"
+                />
+              }
+            </g>
+            <g>
+              @for (node of canvas.nodes; track node.id) {
+                <g
+                  [ngClass]="theme.node"
+                  tabindex="0"
+                  role="button"
+                  [attr.data-graph-node]="node.id"
+                  [attr.data-status]="node.status"
+                  [attr.data-priority]="node.priority ?? 'none'"
+                  [attr.aria-label]="nodeAriaLabel(node)"
+                  [attr.aria-pressed]="pickedId() === node.id"
+                  (focus)="focusedId.set(node.id)"
+                  (keydown)="onKey($event, node)"
+                  (click)="togglePick(node)"
+                >
+                  <title>{{ node.title }} — {{ 'harness.graph.status.' + node.status | translate }}</title>
+                  <rect
+                    [ngClass]="node.priority ? theme.priorityAccent[node.priority] : theme.nodeAccent"
+                    [attr.x]="node.x"
+                    [attr.y]="node.y + 6"
+                    width="4"
+                    [attr.height]="node.height - 12"
+                    rx="2"
+                  />
+                  <rect
+                    [ngClass]="
+                      pickedId() === node.id
+                        ? theme.nodePicked
+                        : focusedId() === node.id
+                          ? theme.nodeFocused
+                          : theme.nodeBox[node.status]
+                    "
+                    [attr.x]="node.x"
+                    [attr.y]="node.y"
+                    [attr.width]="node.width"
+                    [attr.height]="node.height"
+                    rx="10"
+                  />
+                  <text [class]="theme.nodeTitle" [attr.x]="node.x + 12" [attr.y]="node.y + 22">
+                    @for (line of node.lines; track $index) {
+                      <tspan [attr.x]="node.x + 12" [attr.dy]="$index === 0 ? 0 : 16">{{ line }}</tspan>
+                    }
+                  </text>
+                  <text [class]="theme.nodeStatus" [attr.x]="node.x + 12" [attr.y]="node.y + node.height - 9">
+                    {{ 'harness.graph.status.' + node.status | translate }}
+                  </text>
+                </g>
+              }
+            </g>
+          </svg>
+        </div>
+        @if (pickedNode(); as picked) {
+          <aside
+            [ngClass]="theme.inspector"
+            role="region"
+            data-testid="graph-canvas-inspector"
+            [attr.aria-label]="'harness.graph.inspector.title' | translate"
+          >
+            <div [class]="theme.inspectorHead">
+              <h2 [class]="theme.inspectorTitle">{{ picked.title }}</h2>
+              <button
+                type="button"
+                [ngClass]="theme.inspectorClose"
+                data-testid="graph-canvas-inspector-close"
+                [attr.aria-label]="'harness.graph.inspector.close' | translate"
+                (click)="release()"
+              >
+                ×
+              </button>
+            </div>
+            <dl [class]="theme.inspectorMeta">
+              <div>
+                <dt [class]="theme.inspectorMetaTerm">{{ 'harness.graph.inspector.status' | translate }}</dt>
+                <dd [class]="theme.inspectorMetaValue">{{ 'harness.graph.status.' + picked.status | translate }}</dd>
+              </div>
+              @if (picked.priority) {
+                <div>
+                  <dt [class]="theme.inspectorMetaTerm">{{ 'harness.graph.inspector.priority' | translate }}</dt>
+                  <dd
+                    [ngClass]="
+                      picked.priority === 'critical'
+                        ? [theme.inspectorMetaValue, theme.inspectorPriorityCritical]
+                        : theme.inspectorMetaValue
+                    "
+                    [attr.data-priority]="picked.priority"
+                  >
+                    {{ 'harness.graph.priority.' + picked.priority | translate }}
+                  </dd>
+                </div>
+              }
+              @if (picked.assignee) {
+                <div>
+                  <dt [class]="theme.inspectorMetaTerm">{{ 'harness.graph.inspector.owner' | translate }}</dt>
+                  <dd [class]="theme.inspectorMetaValue">{{ picked.assignee }}</dd>
+                </div>
+              }
+              <div>
+                <dt [class]="theme.inspectorMetaTerm">{{ 'harness.graph.inspector.layer' | translate }}</dt>
+                <dd [class]="theme.inspectorMetaValue">{{ picked.layer + 1 }}</dd>
+              </div>
+            </dl>
+
+            @if (relations().parent; as parent) {
+              <section [class]="theme.inspectorGroup">
+                <h3 [class]="theme.inspectorGroupTitle">{{ 'harness.graph.inspector.parent' | translate }}</h3>
+                <button type="button" [ngClass]="theme.inspectorLink" (click)="focusById(parent.id)">
+                  {{ parent.title }}
+                </button>
+              </section>
+            }
+
+            @if (relations().dependsOn.length) {
+              <section [class]="theme.inspectorGroup">
+                <h3 [class]="theme.inspectorGroupTitle">{{ 'harness.graph.inspector.dependsOn' | translate }}</h3>
+                <ul [class]="theme.inspectorList">
+                  @for (item of relations().dependsOn; track item.id) {
+                    <li [class]="theme.inspectorListItem">
+                      <button type="button" [ngClass]="theme.inspectorLink" (click)="focusById(item.id)">
+                        {{ item.title }}
+                      </button>
+                      <span [class]="theme.inspectorState">
+                        {{ 'harness.graph.status.' + item.status | translate }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            @if (relations().dependents.length) {
+              <section [class]="theme.inspectorGroup">
+                <h3 [class]="theme.inspectorGroupTitle">{{ 'harness.graph.inspector.dependents' | translate }}</h3>
+                <ul [class]="theme.inspectorList">
+                  @for (item of relations().dependents; track item.id) {
+                    <li [class]="theme.inspectorListItem">
+                      <button type="button" [ngClass]="theme.inspectorLink" (click)="focusById(item.id)">
+                        {{ item.title }}
+                      </button>
+                      <span [class]="theme.inspectorState">
+                        {{ 'harness.graph.status.' + item.status | translate }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            @if (relations().children.length) {
+              <section [class]="theme.inspectorGroup">
+                <h3 [class]="theme.inspectorGroupTitle">{{ 'harness.graph.inspector.children' | translate }}</h3>
+                <ul [class]="theme.inspectorList">
+                  @for (item of relations().children; track item.id) {
+                    <li [class]="theme.inspectorListItem">
+                      <button type="button" [ngClass]="theme.inspectorLink" (click)="focusById(item.id)">
+                        {{ item.title }}
+                      </button>
+                      <span [class]="theme.inspectorState">
+                        {{ 'harness.graph.status.' + item.status | translate }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            <p [class]="theme.inspectorId">{{ picked.id }}</p>
+          </aside>
+        }
+      </div>
+    }
+  } @else {
+    <p [class]="theme.state" role="status" data-testid="graph-canvas-state">
+      {{ 'harness.graph.empty' | translate }}
+    </p>
+  }
+</section>

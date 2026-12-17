@@ -27,7 +27,7 @@ function withRunCapability(canRun: boolean, engineId: string): void {
 }
 
 const meta: Meta<GraphWorkflowItemComponent> = {
-  title: 'Components/Diagrams/Graph Workflow Item',
+  title: 'Libraries/Diagrams/Graph Workflow Item',
   component: GraphWorkflowItemComponent,
   ...getStoryMeta(
     [],

@@ -153,11 +153,42 @@ template })` — the template is the story, no class.
   `component.list.x` string in the canvas is a bug in the catalogs, not in the story.
 - Update `src/stories/utils/story-meta.spec.ts` when the helper's contract changes.
 
+## Canvas layout — one standard for every story
+
+- **The canvas shell is owned by `getStoryMeta(shell)`.** Stories never wrap content in
+  `<ion-app>`, `ion-content` or their own page containers.
+- **Two cases, one helper** (`darkModeTemplate` in `src/stories/utils/dark-mode.ts`):
+  - **Sample components** (buttons, rows, cards, headers, inputs, chips, popovers) use the framed
+    theme card: `darkModeTemplate(template, title)` — full canvas width, padding, border and the
+    heading with subtext owned by the helper.
+  - **Surface/page components** (chat surfaces, shells, docks, canvases, pages) use the full-bleed
+    layout: `darkModeTemplate(template, title, { frame: false })` — only a slim transparent header
+    row (title + theme toggle) above the content, no background, border, rounding or padding.
+    Give the component height with the smallest wrapper (`w-full h-[calc(100vh-6rem)]`) so it fills
+    the canvas; the helper wrapper is already `w-full h-full flex flex-col gap-4`.
+- **No double frame, ever.** A framed card around a component that paints its own card/surface
+  (own background, border or radius) is a defect: switch that story to `frame: false`. A surface
+  story must show exactly one card — the component's own.
+- **Story templates must NOT add their own `p-*` root wrappers.** A narrow max-width is allowed
+  only when the component's own contract is narrow (an input, a chip, a small popover) and must
+  never clip or overflow the component.
+- **The closing `Dark mode` story uses `enterDarkMode()`** from
+  `src/stories/utils/dark-mode.ts` (`decorators: [enterDarkMode()]`) plus the in-canvas toggle —
+  never a hand-rolled decorator.
+- **Responsive gate for every story:** no horizontal overflow at 1280 px and 390 px
+  (`scrollWidth === clientWidth` on the canvas), light and dark.
+- Narrow frames made the component surface shrink and the dark card overflow (owner report,
+  2026-12-16).
+
 ## Conventions
 
 - Format follows `references/template.md`: `@module` JSDoc header, `Meta<Component>` built through
   `getStoryMeta` (see the Meta pattern above), `type Story = StoryObj<...>`, `name: 'Human name'`
   for multi-word stories, `argTypes` only for what Controls cannot infer.
+- Class maps a story relies on are OOCSS utility-first, same vocabulary as the component's `theme.ts`
+  (`decaf-angular-component`): every entry is a Tailwind utility (or a stable `dcf-*` hook of an
+  already-shipped component), never a new semantic/BEM class acting as a styling hook. Story-only
+  wrapper classes are Tailwind utilities too.
 - Imports use relative paths to `../lib/...` for the primary library; a secondary entry component is imported
   from its entry (`import { DcfCameraComponent } from '@decaf-ts/for-angular/camera'`, resolved by the tsconfig
   alias). Story-local children go in the helper's `imports`.
@@ -192,7 +223,10 @@ template })` — the template is the story, no class.
   pass the host `Injector`.
 - **A component that moves its host to `<body>`** (storyboard tutorial) is outside `canvasElement`:
   query `canvasElement.ownerDocument.body` in `play`.
-- **No external URLs in stories**: use files from `src/assets`, served at `/assets`.
+- **No external URLs in stories**: use files from `src/assets`, served at `/assets`. Single
+  exception (owner decision 2026-12-16): `src/stories/gen-ui/genui-map.stories.ts` loads the
+  MapLibre engine build and a public style from pinned CDN URLs, because the map cannot show real
+  tiles without them. No other story may add an external URL.
 - Stories that render lists or forms need engine wiring, but GLOBAL pieces (environment, i18n,
   dynamic registry) come from `preview.ts` — only story-specific providers (db adapter, seed) go in
   the helper's `providers` argument. Without the adapter/seed `initialize()` breaks and the list

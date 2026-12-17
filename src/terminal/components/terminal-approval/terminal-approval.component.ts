@@ -1,12 +1,18 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
 import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalApprovalDecision, TerminalApprovalPayload } from '../../types';
+import type { ITerminalApprovalTheme } from './theme';
+import { terminalApprovalTheme } from './theme';
 
 /**
  * @description Approval card for one pending tool call
  * @summary Shows the tool name, description, shell command, reason, and the
  * remaining arguments, and emits `{ approved: true }` or `{ approved: false }`
  * when the user decides. Presentation-only: the host performs the API call.
+ * Every visual class comes from {@link terminalApprovalTheme} and the host
+ * palette follows {@link NgxMediaService}.
  * @class TerminalApprovalComponent
  * @category Terminal
  * @example
@@ -19,14 +25,20 @@ import type { TerminalApprovalDecision, TerminalApprovalPayload } from '../../ty
  * />
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-terminal-approval',
   templateUrl: './terminal-approval.component.html',
-  styleUrls: ['./terminal-approval.component.scss'],
+  styleUrl: './terminal-approval.component.scss',
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
-export class TerminalApprovalComponent {
+export class TerminalApprovalComponent implements IDecafComponent {
+  /** Theme slots of the approval card. */
+  protected readonly theme: ITerminalApprovalTheme = terminalApprovalTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
   /** Approval payload of the pending tool call, or `null`. */
   readonly payload = input<TerminalApprovalPayload | null>(null);
 
@@ -35,6 +47,21 @@ export class TerminalApprovalComponent {
 
   /** Disables every control while the host is busy. */
   readonly disabled = input<boolean>(false);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-terminal-approval-${generateRandomValue()}`);
+
+  /** Application locale. */
+  readonly locale = model('');
+
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** Emits the approval decision. */
   readonly decide = output<TerminalApprovalDecision>();
@@ -66,6 +93,17 @@ export class TerminalApprovalComponent {
 
   /** Pretty-printed arguments JSON. */
   readonly argumentsText = computed(() => this.stringify(this.payload()?.arguments));
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   /**
    * @description Pretty-print a value as JSON

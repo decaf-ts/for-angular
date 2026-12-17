@@ -17,7 +17,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-knowledge-base-selector.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/KnowledgeBase meta and every story', () => {
-    expect((stories as any).title).toBe('Components/Agent/Chat Knowledge Base Selector');
+    expect((stories as any).title).toBe('Libraries/Agent/Chat Knowledge Base Selector');
     expect((stories as any).component).toBeDefined();
     expect(typeof (stories as any).component).toBe('function');
     expect(stories.component).toBe(DcfChatKnowledgeBaseSelectorComponent);

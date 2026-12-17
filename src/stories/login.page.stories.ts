@@ -34,7 +34,7 @@ NgxRenderingEngine.registerComponent('ngx-decaf-input', DcfInputFieldComponent, 
 NgxRenderingEngine.registerComponent('ngx-decaf-password-field', DcfPasswordFieldComponent, true);
 
 const meta: Meta<LoginPage> = {
-  title: 'Pages/Login',
+  title: 'For Angular/Pages/Login',
   component: LoginPage,
   ...getStoryMeta([CommonModule], [], {
     render: () => ({

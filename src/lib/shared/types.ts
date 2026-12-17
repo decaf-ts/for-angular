@@ -11,8 +11,6 @@ import { Context, CrudOperations, PrimaryKeyType, RepositoryFlags } from '@decaf
 import { Constructor } from '@decaf-ts/decoration';
 import { ComparisonValidationKeys, Model } from '@decaf-ts/decorator-validation';
 import {
-  ActionRoles,
-  DecafComponent,
   ElementPositions,
   ElementSizes,
   HTML5InputTypes,
@@ -24,7 +22,7 @@ import type { IonCheckbox, IonInput, IonSelect, IonTextarea } from '@ionic/angul
 import type { TextFieldTypes } from '@ionic/core';
 import { AxiosInstance } from 'axios';
 import type { DcfBaseDirective } from '../directives/base/base.directive';
-import { FormLayoutGaps, ListItemPositions } from './constants';
+import { ActionRoles, FormLayoutGaps } from './constants';
 import type {
   FormServiceControl,
   I18nResourceConfig,
@@ -191,6 +189,42 @@ export interface IToastEventDetail<T = unknown> {
   role?: string;
 }
 
+/**
+ * @description Partial toast options accepted by the public toast entry points.
+ * @summary Every member is optional and merged over the toast defaults
+ * ({@link DEFAULT_TOAST_OPTIONS}); the keys mirror the ones `NgxToast.create` forwards to
+ * `DcfToastComponent`, plus the legacy `cssClass` alias mapped to `className`. Unlike the external
+ * `DecafToastOptions`, `duration` accepts any number, so a caller overrides only what it needs. A
+ * complete `DecafToastOptions` value stays assignable to it.
+ * @typeDef ToastOptions
+ * @memberOf module:lib/shared/types
+ */
+export type ToastOptions = Partial<{
+  /** @description Visible toast message. */
+  message: string;
+  /** @description Optional toast header. */
+  header: string;
+  /** @description Semantic color driving the palette and default status icon. */
+  color: ToastColor;
+  /** @description Auto-dismiss duration in milliseconds; `0` keeps it on screen. */
+  duration: number;
+  /** @description Screen anchor from which the toast enters. */
+  position: ToastPosition;
+  /** @description Whether the enter/exit transitions run. */
+  animated: boolean;
+  /** @description Custom classes applied to the toast surface. */
+  className: string;
+  /** @description Legacy alias mapped to `className` by {@link NgxToast.create}. */
+  cssClass: string | string[];
+  /** @description Action buttons rendered inside the toast. */
+  buttons: IToastButton[];
+  /** @description Icon overriding the color-derived one. */
+  icon: string;
+  /** @description Content arrangement of the toast. */
+  layout: ToastLayout;
+  /** @description Whether the toast surface renders translucent. */
+  translucent: boolean;
+}>;
 /**
  * @description Detail emitted by the loading overlay lifecycle events.
  * @summary Carries optional dismissal data and the role that caused it (`backdrop`, `timeout`,
@@ -506,7 +540,7 @@ export type WindowColorScheme = (typeof WindowColorSchemes)[keyof typeof WindowC
 
 /**
  * @description Represents the possible roles for an action.
- * @summary This type is derived from the `ActionRoles` constant, allowing only its defined keys as values.
+ * @summary This type is derived from the `ActionRoles` constant, allowing only its defined values (including `close`).
  * @typedef {string} ActionRole
  * @memberOf module:lib/shared/types
  */
@@ -529,14 +563,6 @@ export type LayoutGridGap = (typeof LayoutGridGaps)[keyof typeof LayoutGridGaps]
 export type FormLayoutGap = (typeof FormLayoutGaps)[keyof typeof FormLayoutGaps];
 
 /**
- * @description Represents the possible positions for a list item.
- * @summary This type is derived from the `ListItemPositions` constant, allowing only its defined keys as values.
- * @typedef {string} ListItemPosition
- * @memberOf module:lib/shared/types
- */
-export type ListItemPosition = (typeof ListItemPositions)[keyof typeof ListItemPositions];
-
-/**
  * @description Represents an Angular dependency injection provider.
  * @summary This type is a union of Angular's `EnvironmentProviders` and `Provider` types, allowing for flexible DI configuration.
  * @typedef {EnvironmentProviders | Provider} AngularProvider
@@ -556,14 +582,6 @@ export type PropsMapperFn<T extends DcfBaseDirective> = Record<
   keyof T,
   (instance: T, ...args: unknown[]) => Promise<UIFunctionLike>
 >;
-
-/**
- * @description Constructor signature for Decaf Angular components.
- * @summary Represents a component class that conforms to the Decaf component contract for model-backed views.
- * @typedef {DecafComponent<Model>} DecafComponentConstructor
- * @memberOf module:lib/shared/types
- */
-export type DecafComponentConstructor = DecafComponent<Model>;
 
 /**
  * @description Custom CRUD event emitted by Decaf form components.

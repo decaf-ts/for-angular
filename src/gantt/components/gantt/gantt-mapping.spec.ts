@@ -1,6 +1,6 @@
 import { GanttViewType } from '@worktile/gantt';
 import type { GanttConfig } from './theme';
-import { buildGanttMapping, ganttViewScale, ganttViewType } from './gantt-mapping';
+import { GANTT_UNGROUPED_GROUP_ID, buildGanttMapping, ganttViewScale, ganttViewType } from './gantt-mapping';
 
 describe('gantt-mapping', () => {
   describe('buildGanttMapping', () => {
@@ -54,6 +54,56 @@ describe('gantt-mapping', () => {
     });
   });
 
+  describe('groups', () => {
+    it('maps declared groups in first-appearance order, assigns group_id and keeps the tree without groups', () => {
+      interface GroupTask {
+        id: string;
+        title: string;
+        start: string;
+        end: string;
+        group?: string;
+      }
+      const rows: GroupTask[] = [
+        { id: 'a', title: 'A', start: '2024-01-01', end: '2024-01-02', group: 'design' },
+        { id: 'b', title: 'B', start: '2024-01-02', end: '2024-01-03', group: 'build' },
+        { id: 'c', title: 'C', start: '2024-01-03', end: '2024-01-04', group: 'design' },
+        { id: 'd', title: 'D', start: '2024-01-04', end: '2024-01-05' },
+      ];
+      const config: GanttConfig<GroupTask> = {
+        id: (task) => task.id,
+        title: (task) => task.title,
+        start: (task) => task.start,
+        end: (task) => task.end,
+        group: (task) => task.group,
+      };
+      const grouped = buildGanttMapping(rows, config, { draggable: true });
+      expect(grouped.groups.map((group) => group.id)).toEqual([
+        'design',
+        'build',
+        GANTT_UNGROUPED_GROUP_ID,
+      ]);
+      expect(grouped.groups.map((group) => group.title)).toEqual(['design', 'build', '']);
+      expect(grouped.groupCounts.get('design')).toBe(2);
+      expect(grouped.groupCounts.get(GANTT_UNGROUPED_GROUP_ID)).toBe(1);
+      expect(grouped.items.map((item) => item.group_id)).toEqual([
+        'design',
+        'build',
+        'design',
+        GANTT_UNGROUPED_GROUP_ID,
+      ]);
+      expect(grouped.items.every((item) => (item.children?.length ?? 0) === 0)).toBe(true);
+
+      const plain = buildGanttMapping(
+        rows,
+        { ...config, group: undefined },
+        { draggable: true }
+      );
+      expect(plain.groups).toEqual([]);
+      expect(plain.groupCounts.size).toBe(0);
+      expect(plain.items.every((item) => item.group_id === undefined)).toBe(true);
+    });
+  });
+
   describe('view scales', () => {
     it('converts between our scales and the vendor view types', () => {
       expect(ganttViewType('day')).toBe(GanttViewType.day);
@@ -61,8 +111,9 @@ describe('gantt-mapping', () => {
       expect(ganttViewType('month')).toBe(GanttViewType.month);
       expect(ganttViewType('quarter')).toBe(GanttViewType.quarter);
       expect(ganttViewType('year')).toBe(GanttViewType.year);
+      expect(ganttViewType('hour')).toBe(GanttViewType.hour);
       expect(ganttViewScale(GanttViewType.month)).toBe('month');
-      expect(ganttViewScale(GanttViewType.hour)).toBeNull();
+      expect(ganttViewScale(GanttViewType.hour)).toBe('hour');
     });
   });
 });

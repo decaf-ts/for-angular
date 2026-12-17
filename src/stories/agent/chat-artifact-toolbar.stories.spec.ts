@@ -9,7 +9,7 @@ const STORIES = ['allTools', 'codeSelected', 'imageSelected', 'disabled', 'custo
 describe('chat-artifact-toolbar.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Toolbar meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Toolbar');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Toolbar');
     expect(meta.component).toBe(DcfChatArtifactToolbarComponent);
     expect(meta.args).toBeDefined();
   });

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 import { GenuiPlotComponent, type GenuiNode, type GenuiPlot } from '@decaf-ts/for-angular/gen-ui';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import { darkModeTemplate } from '../utils/dark-mode';
@@ -24,7 +25,7 @@ const plot: GenuiPlot = {
 };
 
 const meta: Meta<GenuiPlotComponent> = {
-  title: 'Components/Gen UI/Plot',
+  title: 'Libraries/Gen UI/Plot',
   component: GenuiPlotComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
@@ -38,7 +39,18 @@ const meta: Meta<GenuiPlotComponent> = {
 export default meta;
 type Story = StoryObj<GenuiPlotComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const figure = canvasElement.querySelector('figure.genui-plot') as HTMLElement | null;
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Waveforms');
+    const svg = figure?.querySelector('svg[role="img"]');
+    expect(svg?.getAttribute('aria-label')).toBe('Waveforms');
+    expect(figure?.querySelectorAll('ul.genui-legend li')).toHaveLength(3);
+    expect((figure?.querySelectorAll('svg path').length ?? 0)).toBeGreaterThan(0);
+    expect((figure?.querySelectorAll('svg circle').length ?? 0)).toBeGreaterThan(0);
+  },
+};
 
 export const SeriesKinds: Story = {
   name: 'Series kinds',

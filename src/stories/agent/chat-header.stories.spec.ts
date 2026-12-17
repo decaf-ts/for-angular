@@ -11,7 +11,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-header.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Header meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Header');
+    expect(stories.title).toBe('Libraries/Agent/Chat Header');
     expect(stories.component).toBe(DcfChatHeaderComponent);
     expect(defaultState).toBeDefined();
     expect(namespaces).toBeDefined();

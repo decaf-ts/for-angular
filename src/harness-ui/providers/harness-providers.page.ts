@@ -23,7 +23,7 @@ import type {
   HarnessProvidersBudget,
 } from '../ai/types';
 import { collectModelProviders } from '../ai/types';
-import { HarnessProviderManagerComponent } from './harness-provider-manager.component';
+import { HarnessProviderManagerComponent } from './harness-provider-manager/harness-provider-manager.component';
 
 /**
  * @description Per-provider spend view resolved for a provider card.

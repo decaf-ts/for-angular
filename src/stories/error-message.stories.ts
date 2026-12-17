@@ -16,7 +16,7 @@ import { getStoryMeta } from './utils/story-meta';
  * in-canvas theme toggle button.
  */
 const meta: Meta<DcfFieldErrorComponent> = {
-  title: 'Form Elements/Error Message',
+  title: 'For Angular/Form Elements/Error Message',
   component: DcfFieldErrorComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

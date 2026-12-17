@@ -14,13 +14,14 @@ function argsOf(story: unknown): any {
 
 describe('genui-scene3d.stories — Storybook contract', () => {
   it('exposes the Gen UI/Scene 3D meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Scene 3D');
+    expect(stories.title).toBe('Libraries/Gen UI/Scene 3D');
     expect(stories.component).toBe(GenuiScene3dComponent);
     expect(Default).toBeDefined();
     expect(MinimalScene).toBeDefined();
     expect(ErrorStory).toBeDefined();
     expect(Dispose).toBeDefined();
     expect(DarkMode).toBeDefined();
+    expect(typeof (Default as any).play).toBe('function');
   });
 
   it('wires the default scene node args', () => {

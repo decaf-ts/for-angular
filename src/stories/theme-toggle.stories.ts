@@ -24,7 +24,7 @@ import { getStoryMeta } from './utils/story-meta';
  * components (button, badge, icon, input, checkbox, select) go in the helper's `imports`.
  */
 const meta: Meta<DcfThemeToggleButtonComponent> = {
-  title: 'Components/ThemeToggle',
+  title: 'For Angular/ThemeToggle',
   component: DcfThemeToggleButtonComponent,
   ...getStoryMeta(
     [

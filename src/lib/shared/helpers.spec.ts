@@ -107,6 +107,22 @@ describe('escapeHtml', () => {
   });
 });
 
+describe('isValidDate', () => {
+  it('rejects an Invalid Date', () => {
+    expect(helpers.isValidDate(new Date('not-a-date'))).toBe(false);
+  });
+
+  it('accepts a valid Date and an ISO date string', () => {
+    expect(helpers.isValidDate(new Date('2026-01-15'))).toBe(true);
+    expect(helpers.isValidDate('2026-01-15')).toBe(true);
+  });
+
+  it('rejects non-date values', () => {
+    expect(helpers.isValidDate('not-a-date')).toBe(false);
+    expect(helpers.isValidDate('')).toBe(false);
+  });
+});
+
 describe('resolveFormLayoutGap', () => {
   it('keeps every form gap value', () => {
     for (const gap of ['default', 'small', 'medium', 'large', 'none']) {

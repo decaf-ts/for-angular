@@ -1,0 +1,6 @@
+workdocs/ai/specs/features/toast-options-relaxation/evidence/after-probe.ts(10,15): error TS2305: Module '"../../../../../../src/lib/shared/types"' has no exported member 'ToastOptions'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/after-probe.ts(25,29): error TS2322: Type '5000' is not assignable to type '3000'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/after-probe.ts(26,28): error TS2322: Type '5000' is not assignable to type '3000'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/after-probe.ts(27,19): error TS2345: Argument of type '{ message: string; }' is not assignable to parameter of type 'DecafToastOptions'.
+  Type '{ message: string; }' is missing the following properties from type 'DecafToastOptions': duration, position
+workdocs/ai/specs/features/toast-options-relaxation/evidence/after-probe.ts(30,24): error TS2322: Type '5000' is not assignable to type '3000'.

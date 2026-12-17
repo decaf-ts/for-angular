@@ -8,7 +8,7 @@ import {
   DcfTranslatePipe,
   Dynamic,
 } from '@decaf-ts/for-angular';
-import { DcfApexChartComponent } from '../apex-chart.component';
+import { DcfApexChartComponent } from '../apex-chart/apex-chart.component';
 import type { ApexChartType } from '../apex-options';
 
 /**
@@ -25,8 +25,8 @@ import type { ApexChartType } from '../apex-options';
   standalone: true,
   imports: [CommonModule, DcfRendererComponent, DcfEmptyStateComponent, DcfTranslatePipe],
   providers: [DcfCrudFormComponent, DcfCrudFieldComponent],
-  templateUrl: '../../echarts/chart.component.html',
-  styleUrl: '../../echarts/chart.component.scss',
+  templateUrl: '../apex-chart/apex-chart.component.html',
+  styleUrl: '../apex-chart/apex-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfApexBarChartComponent extends DcfApexChartComponent {

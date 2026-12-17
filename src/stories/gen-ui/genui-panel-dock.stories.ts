@@ -70,7 +70,7 @@ function panelDecorator(spec: GenuiSpec) {
 }
 
 const meta: Meta<GenuiPanelDockComponent> = {
-  title: 'Components/Gen UI/Panel Dock',
+  title: 'Libraries/Gen UI/Panel Dock',
   component: GenuiPanelDockComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [provideHttpClient(), ...provideGenui({ autoRelay: false })], {
     argTypes: {
@@ -126,11 +126,13 @@ export const Tabs: Story = {
   name: 'Tabs',
   decorators: [panelDecorator(TABS_SPEC)],
   play: async ({ canvasElement }) => {
-    const tabs = canvasElement.querySelectorAll('.genui-tabs__list button');
+    const tabs = canvasElement.querySelectorAll('[role="tablist"] [role="tab"]');
     expect(tabs).toHaveLength(2);
     await userEvent.click(tabs[1] as HTMLButtonElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.genui-tabs__panel')?.textContent).toContain('Checks tab content')
+      expect(canvasElement.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain(
+        'Checks tab content'
+      )
     );
   },
 };
@@ -139,7 +141,7 @@ export const Close: Story = {
   name: 'Close',
   decorators: [panelDecorator(DEFAULT_SPEC)],
   play: async ({ canvasElement }) => {
-    const close = canvasElement.querySelector('.genui-panel__close') as HTMLButtonElement | null;
+    const close = canvasElement.querySelector('.genui-panel__close button') as HTMLButtonElement | null;
     expect(close).not.toBeNull();
     await userEvent.click(close as HTMLButtonElement);
     await waitFor(() => expect(closed).toHaveBeenCalled());

@@ -21,6 +21,7 @@ export type {
   GanttTaskProgressChangeEvent,
   GanttTaskProgressChangeRejectedEvent,
   GanttBarTemplateContext,
+  GanttGroupTemplateContext,
   GanttTaskDetailTemplateContext,
   GanttModelIssueCode,
   GanttModelIssue,

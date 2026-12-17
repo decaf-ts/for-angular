@@ -90,6 +90,21 @@ function transcriptOf(fixture: ComponentFixture<DcfChatConversationComponent>): 
   return element(fixture).querySelector('.dcf-chat-conversation__transcript') as HTMLElement;
 }
 
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect((host as HTMLElement).classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
+}
+
 describe('DcfChatConversationComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [DcfChatConversationComponent], providers: providers() });
@@ -319,19 +334,15 @@ describe('DcfChatConversationComponent', () => {
     expect(element(fixture).querySelector('section')?.className).toContain('caller-class');
   });
 
-  it('renders every theme slot and every union key with its fallback', () => {
+  it('renders every theme slot by name through the DOM', () => {
     const fixture = mount();
+    const host = element(fixture);
+    for (const slot of ['root', 'transcript', 'empty', 'emptyMessage', 'toolbar', 'download'] as const) {
+      expectSlotRendered(host, chatConversationTheme[slot], slot);
+    }
     fixture.componentInstance.scrolledUp.set(true);
     fixture.detectChanges();
-    for (const classes of Object.values(chatConversationTheme)) {
-      const tokens = classes.split(/\s+/).filter(Boolean);
-      expect(
-        Array.from(element(fixture).querySelectorAll<HTMLElement>('*')).some((node) =>
-          tokens.every((token) => node.classList.contains(token))
-        ),
-        classes
-      ).toBe(true);
-    }
+    expectSlotRendered(host, chatConversationTheme.scroll, 'scroll');
   });
 
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {

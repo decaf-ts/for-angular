@@ -6,7 +6,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatMessageActionsComponent> = {
-  title: 'Components/Agent/Message Actions',
+  title: 'Libraries/Agent/Message Actions',
   component: DcfChatMessageActionsComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: { role: { control: 'select', options: ['user', 'assistant', 'system', 'error'] } },

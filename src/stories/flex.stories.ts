@@ -50,7 +50,7 @@ function lightCard(width: string, label: string): string {
 }
 
 const meta: Meta<DcfFlexComponent> = {
-  title: 'Layout/Flex',
+  title: 'For Angular/Layout/Flex',
   component: DcfFlexComponent,
   ...getStoryMeta([DcfFlexComponent, DcfColComponent, DcfThemeToggleButtonComponent], [], {
     argTypes: {

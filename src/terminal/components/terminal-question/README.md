@@ -1,0 +1,103 @@
+# TerminalQuestionComponent (`ngx-decaf-terminal-question`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or touching the
+component internals.
+
+## What it is
+
+Form that collects answers for a batch of terminal questions. Each
+`TerminalQuestionItem` renders as a `fieldset` with a `legend` and, when it carries options, the
+single- or multi-select option list plus a free-text "Other" field; questions without options
+render one free-text (or secret) answer field. The form is presentation-only: it owns the
+selection state, validates locally and emits the collected answers; the host performs the API
+call. Every visual class comes from [`theme.ts`](./theme.ts) (`terminalQuestionTheme`) and the host
+palette follows `NgxMediaService` (`dcf-palette-dark`).
+
+## Consumer API
+
+Lives in the secondary entry point `@decaf-ts/for-angular/terminal`; `TerminalSurfaceComponent`
+binds it, standalone import works too.
+
+```ts
+import { TerminalQuestionComponent } from '@decaf-ts/for-angular/terminal';
+```
+
+```html
+<ngx-decaf-terminal-question
+  [questions]="activeQuestions()"  <!-- TerminalQuestionItem[]; default [] -->
+  [disabled]="busy() !== null"     <!-- blocks every control; default false -->
+  (answered)="submitAnswer($event)" <!-- { answers: TerminalQuestionAnswer[] } -->
+  (cancel)="cancelActive()"         <!-- dismiss without answering -->
+/>
+```
+
+Contract members (`IDecafComponent`): `className` (caller classes joined to the root slot), `uid`
+(`dcf-terminal-question-<random>`), `locale`, `refreshing`, `enableDarkMode` (default `true`) and
+`elementClass`. Registration through the decaf dynamic registry comes from `@Dynamic()`. The
+public `invalid` signal reports whether the last submit attempt found an unanswered question.
+
+## Behavior contracts
+
+- **Single-select**: choosing an option replaces the previous selection of that question.
+- **Multi-select**: `multiSelect: true` toggles the chosen label in and out of the selection.
+- **Custom answer**: the free-text field is stored per question; an option question always offers
+  it as "Other".
+- **Validation**: submitting with any question that has neither a selection nor custom text sets
+  `invalid`, renders the `role="alert"` error and emits nothing; the error clears on the next
+  selection or custom input.
+- **Submit**: a valid submit prevents the browser default and emits one `answered` result whose
+  answers follow the question order; the custom text is trimmed before emission.
+- **Reset**: changing `questions` resets selections, custom texts and `invalid`.
+- **Disabled guard**: `disabled: true` blocks toggles, custom input, submit and cancel, and
+  disables the inputs and buttons.
+- **Secret answers**: `secret: true` renders a `password` input with
+  `autocomplete="new-password"`.
+
+## DOM and selector contract
+
+- Root: `[data-terminal-question]` on the `novalidate` form with the translated
+  `agent.terminal.question.form` name.
+- Groups: one `[data-terminal-question-group]` `fieldset` per question with its `legend`.
+- Options: one `[data-terminal-question-option]` label per option, wrapping its radio/checkbox.
+- Inputs: `[data-terminal-question-input]` on every text/password input (custom or answer).
+- Error: `[data-terminal-question-error]` on the `role="alert"` invalid paragraph.
+- **Per-instance ids**: every generated id (`${uid()}-q<index>-<suffix>`), the radio group `name`
+  (`${uid()}-q<index>`) and every label `for` derive from `uid()`; no static per-index id exists,
+  so two forms on one page never collide or duplicate ids. Helpers: `questionId(index, suffix)` and
+  `questionName(index)`.
+- Hook classes kept for existing selectors: `terminal-question`, `terminal-question__group`,
+  `terminal-question__legend`, `terminal-question__prompt`, `terminal-question__hint`,
+  `terminal-question__options`, `terminal-question__option`, `terminal-question__control`,
+  `terminal-question__option-body`, `terminal-question__option-label`,
+  `terminal-question__option-description`, `terminal-question__field`,
+  `terminal-question__field-label`, `terminal-question__input`, `terminal-question__footer`,
+  `terminal-question__error`, `terminal-question__actions`, `terminal-question__button` and
+  `terminal-question__button--primary`. They ride inside the theme slots; new code selects by the
+  `data-*` attributes or roles.
+
+## Gotchas
+
+- Do not reintroduce a static id or radio name: repeatable elements must derive their ids from
+  `uid()`, and every `for` must resolve to a rendered id (the spec asserts both).
+- Do not regress the disabled guard in `toggle`, `setCustom`, `onSubmit` and `onCancel`; the host
+  disables the form while a request is in flight.
+- The submit button is disabled while there are no questions; do not remove that binding.
+- The custom text is preserved raw in the state and trimmed only on submit; keep it that way.
+- Dark mode has two layers: the host class from the media effect (`dcf-palette-dark`) and the
+  `dark:` utilities inside every slot. Keep both; a slot without its `dark:` counterpart drifts
+  between palettes.
+- Do not add `ChangeDetectionStrategy.OnPush` or host class metadata: the port contract keeps the
+  component config as shipped and binds classes in the template.
+- The `agent.terminal.question.*` keys are not in the catalogs; `AgentTranslateFallbackPipe`
+  renders the English fallbacks. Do not hardcode the copy into the template.
+
+## Testing
+
+```bash
+npm run test:fast -- --include='**/terminal-question.component.spec.ts'
+```
+
+The spec proves every theme slot through the rendered DOM (`expectSlotRendered`), the behavior
+contracts (single/multi select, custom text, validation, ordered emission, reset, secret input,
+disabled guard), the per-instance ids and group names, the `IDecafComponent` surface and the dark
+on/off reaction.

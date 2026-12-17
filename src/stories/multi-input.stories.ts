@@ -18,7 +18,7 @@ import { getStoryMeta } from './utils/story-meta';
  * also visible live through the value model.
  */
 const meta: Meta<DcfMultiInputComponent> = {
-  title: 'Form Elements/Multi Input',
+  title: 'For Angular/Form Elements/Multi Input',
   component: DcfMultiInputComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

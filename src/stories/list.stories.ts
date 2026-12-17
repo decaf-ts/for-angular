@@ -36,7 +36,7 @@ const allOperations: CrudOperations[] = [
 ];
 
 const meta: Meta<DcfListComponent<CategoryModel>> = {
-  title: 'Components/List',
+  title: 'For Angular/List',
   component: DcfListComponent,
   // Page shell: the list mounts inside ion-content + ngx-decaf-container, the same habitat a
   // routed page gives it (scroll container for infinite/refresher), not the bare canvas.

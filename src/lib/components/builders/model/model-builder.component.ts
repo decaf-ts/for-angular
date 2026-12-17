@@ -65,10 +65,9 @@ import { DcfListComponent } from '../../list/list.component';
 import { DcfRendererComponent } from '../../renderer/renderer.component';
 import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
 import { DcfTableComponent } from '../../table/table.component';
+import type { CrudOperationKeys, UIListItemPosition } from '@decaf-ts/ui-decorators';
 import type {
-  HideOnOp,
   IModelBuilderTheme,
-  ListItemProp,
   ModelConfig,
   PropType,
   PropertyConfig,
@@ -824,7 +823,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    */
   handleListPropChange(index: number, value: unknown): void {
     this.properties.update((props) =>
-      props.map((prop, i) => (i === index ? { ...prop, listProp: value as ListItemProp } : prop))
+      props.map((prop, i) => (i === index ? { ...prop, listProp: value as UIListItemPosition } : prop))
     );
   }
 
@@ -968,10 +967,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   /**
    * @description Toggles a CRUD operation in the "Hide On" list of a property.
    * @param {number} index - Index of the property being edited.
-   * @param {HideOnOp} op - Operation to toggle.
+   * @param {CrudOperationKeys} op - Operation to toggle.
    * @return {void}
    */
-  toggleHideOn(index: number, op: HideOnOp): void {
+  toggleHideOn(index: number, op: CrudOperationKeys): void {
     this.properties.update((props) =>
       props.map((prop, i) => {
         if (i !== index) return prop;
@@ -1355,7 +1354,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         const hiddenMetadata = getUiPropertyMetadata('hidden');
         const hiddenOperations = Array.isArray(hiddenMetadata)
           ? hiddenMetadata.filter(
-              (operation): operation is HideOnOp =>
+              (operation): operation is CrudOperationKeys =>
                 typeof operation === 'string' && (HIDE_ON_OPS as string[]).includes(operation)
             )
           : [];
@@ -1395,7 +1394,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
               : undefined,
           primaryKey: name === pkName,
           listProp: LIST_ITEM_PROPS.some((option) => option.value === uilistprop?.name)
-            ? (uilistprop?.name as ListItemProp)
+            ? (uilistprop?.name as UIListItemPosition)
             : undefined,
           validators: {
             required: !!validation?.['required'],
@@ -1725,7 +1724,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           uilistpropOn: true,
           uilistpropProps: {},
         },
-        layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: ['create'] },
+        layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: [OperationKeys.CREATE] },
         expanded: false,
       },
     ]);

@@ -28,7 +28,7 @@ const STATES: HarnessRailItem[] = [
 ];
 
 const meta: Meta<HarnessRailComponent> = {
-  title: 'Components/Harness/Rail',
+  title: 'Libraries/Harness/Rail',
   component: HarnessRailComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

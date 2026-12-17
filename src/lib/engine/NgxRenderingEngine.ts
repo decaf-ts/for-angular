@@ -97,7 +97,7 @@ import {
   resolveDefinitionVisibility,
 } from '../shared/helpers';
 import type { AngularDynamicOutput, IFormComponentProperties } from '../shared/interfaces';
-import type { AngularFieldDefinition, FormParent, KeyValue, MapperEntry } from '../shared/types';
+import type { AngularFieldDefinition, FormParent, KeyValue, MapperEntry, ToastOptions } from '../shared/types';
 import { getNgxSpinner } from '../utils/NgxSpinner';
 import { getNgxToast } from '../utils/NgxToast';
 import type {
@@ -410,10 +410,11 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
   /**
    * @description Returns the shared toast helper.
    * @summary Resolves the singleton toast facade configured with the requested initial options.
-   * @param {DecafToastOptions} options - Configuration applied on first creation only
+   * @param {ToastOptions} options - Partial configuration applied on first creation only, merged
+   * over the toast defaults
    * @return {Promise<IDecafToast>} The `NgxToast` singleton.
    */
-  override async getToast(options: DecafToastOptions): Promise<IDecafToast> {
+  override async getToast(options: ToastOptions): Promise<IDecafToast> {
     return getNgxToast(options);
   }
 

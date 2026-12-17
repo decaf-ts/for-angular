@@ -1,0 +1,43 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+:host {
+  display: block;
+}
+
+/* The caption lives in this component's view, so the host node stylesheet cannot reach it;
+   it reads the same text token as the other gen-ui titles. */
+.genui-scene__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dsl-g-text, var(--decaf-text-color, inherit));
+}
+
+/* The canvas is alpha-rendered, so the stage keeps a surface step of its own: in dark mode
+   a transparent canvas would otherwise read as a hole in the page. */
+.genui-scene {
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  border-radius: var(--dcf-radius-md);
+  background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, transparent));
+}
+
+.genui-scene canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* The failure line lives in this component's view, so the host node stylesheet cannot reach
+   it; it reads the same muted/surface tokens as the other gen-ui surfaces. */
+.genui-empty {
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--dcf-radius-sm);
+  background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, transparent));
+  color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
+  font-size: 0.8rem;
+}

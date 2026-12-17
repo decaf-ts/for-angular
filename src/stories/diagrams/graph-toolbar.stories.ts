@@ -88,7 +88,7 @@ function withToolbarState(state: {
 }
 
 const meta: Meta<GraphToolbarComponent> = {
-  title: 'Components/Diagrams/Toolbar',
+  title: 'Libraries/Diagrams/Toolbar',
   component: GraphToolbarComponent,
   ...getStoryMeta(
     [],

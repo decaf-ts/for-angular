@@ -60,6 +60,15 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
   the active scheme, read from `NgxMediaService.isDarkModeSignal()` — never
   `matchMedia`. Chart colors live in `theme.ts` (`curveEditorTheme`), keyed by
   `'light' | 'dark'` (canvas colors cannot use `dark:` utilities).
+- **Palette token chains**: each colour channel (`curveColor`, `handleFill`,
+  `handleStroke`) is an ordered token chain (`CurveEditorColorChain`), never a
+  hex literal. Every render resolves the three chains once from the host
+  computed style through the entry's shared `resolveEChartColorToken`
+  (`../echarts-theme.ts`, the same strict resolver the chart base uses): the
+  first chain member that resolves wins, `var(--*)` values are dereferenced and
+  `oklch(...)` is converted to hex for the canvas. When nothing resolves, the
+  terminal palette token renders as a `var(--dcf-color-…)` expression — never
+  an unapproved literal colour.
 - **Formula model sync (async, lazy compute-engine)**: `@cortex-js/compute-engine`
   is loaded via `import()` on first non-empty `formulaToPoints`/`applyFormula` call
   with the load promise cached (and cleared on failure so retries work). Internal
@@ -90,6 +99,11 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
 - **The chart canvas ignores CSS classes**: palette changes must go through a
   full `setOption(..., { notMerge: true })` re-render, driven by the dark-mode
   effect.
+- **Do not put a hex literal back into `theme.ts`**: the three colour channels
+  are token chains and `theme.ts` must carry zero hex values; an unapproved
+  colour on the canvas is exactly the defect the chains removed. Resolve
+  through `resolveEChartColorToken`, never by reading `curveEditorTheme` values
+  directly into the option.
 - **`renderCurve` runs outside the zone**; never rely on zone-driven CD after
   chart work — template-read signals only (there are none today; state lives in
   models).
@@ -103,10 +117,13 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
 ## Tests and story
 
 - Spec: `curve-editor.component.spec.ts` (component, outputs, locking, drag,
-  dark palette, formula regeneration on interpolation change for a generated
-  and for a typed formula) and `curve-interpolation.spec.ts` (pure math + LaTeX
-  round-trip).
-  Run with `npx ng test for-angular-app --no-watch --include='**/charts/components/echarts/curve-editor/**'`
-  (full suite before closing a task).
+  palette token-chain resolution and terminal fallback, dark palette, formula
+  regeneration on interpolation change for a generated and for a typed formula)
+  and `curve-interpolation.spec.ts` (pure math + LaTeX round-trip).
+  Run the scoped charts suite from the repository root:
+
+  ```bash
+  npm run test:fast -- --include='**/charts/**/*.spec.ts'
+  ```
 - Story: `src/stories/charts/curve-editor.stories.ts` — Default, Linear, Formula
   driven, Unlocked endpoints, Custom ranges, Empty, Dark mode.

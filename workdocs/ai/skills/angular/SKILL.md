@@ -47,7 +47,7 @@ doesn't belong to a repo), skip this whole section and go to `Procedure`.
 ### Missing lint/format config → generate from template
 
 Templates live in `templates/` next to this file, generalized from
-`saaskit/angular/eslint.config.mjs` (project-specific selector prefixes and
+`eslint.config.mjs` (project-specific selector prefixes and
 `no-restricted-imports` dropped; selector prefixes are `app` plus the user's
 prefix):
 

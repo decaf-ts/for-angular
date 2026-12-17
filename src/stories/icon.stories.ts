@@ -21,7 +21,7 @@ import { getStoryMeta } from './utils/story-meta';
  * `spritePath`, `type` and `className` stay Controls-driven on the Default canvas.
  */
 const meta: Meta<DcfIconComponent> = {
-  title: 'Components/Icon',
+  title: 'For Angular/Icon',
   component: DcfIconComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

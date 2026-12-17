@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfWidgetComponent } from '../lib/components/widget/widget.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from './utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
 
 /**
@@ -133,20 +133,12 @@ export const LongContent: Story = {
   }),
 };
 
-// Closing story: enters in dark (decorator forces the palette on mount, the same contract the
-// toolbar global uses) and the frame carries the in-canvas toggle button. The title argument is
-// '<Component> Theme Colors'.
+// Closing story: enters in dark (`enterDarkMode()` forces the palette on mount, the same contract
+// the toolbar global uses) and the full-width frame carries the in-canvas toggle button. The title
+// argument is '<Component> Theme Colors'.
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: () =>
     darkModeTemplate(
       `

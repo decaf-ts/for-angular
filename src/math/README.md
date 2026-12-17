@@ -43,11 +43,12 @@ package (see [`/kanban`](../kanban/README.md) for the full explanation).
 `DcfMathInputComponent` is a form control surface with no persistence and no
 validation policy of its own.
 
-- `value` is a two-way `model<string>` holding LaTeX. Writing it updates the
-  field; typing in the field updates the model.
+- `value` is a two-way `model<unknown>` holding LaTeX (a string in normal use).
+  Writing it updates the field; typing in the field updates the model.
 - `disabled` renders the field read-only; the component never derives disabled
   state from surrounding forms.
-- There is no output other than the model change. Service calls, validation and
+- Besides the `valueChange` model output, the inherited `inputEvent` and
+  `changeEvent` emit `{ value, event }`. Service calls, validation and
   submission belong to the host.
 
 ## Usage
@@ -77,7 +78,7 @@ export class FormulaFieldComponent {
 
 | Member | Type | Purpose |
 | --- | --- | --- |
-| `value` | `string` (model) | LaTeX content of the field. |
+| `value` | `unknown` (model) | LaTeX content of the field; a string in normal use. |
 | `placeholder` | `string` (input) | Placeholder text when empty. |
 | `disabled` | `boolean` (input) | Render but reject edits. |
 

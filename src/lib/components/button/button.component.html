@@ -17,6 +17,9 @@
         resolvedAriaExpanded() === undefined ? null : resolvedAriaExpanded()
       "
       [attr.aria-controls]="ariaControls() ?? null"
+      [attr.aria-haspopup]="
+        resolvedAriaHasPopup() === undefined ? null : resolvedAriaHasPopup()
+      "
       [attr.tabindex]="tabIndex() ?? null"
       [attr.autofocus]="autofocus() ? '' : null"
       (click)="handleClick($event)"
@@ -53,6 +56,9 @@
         resolvedAriaExpanded() === undefined ? null : resolvedAriaExpanded()
       "
       [attr.aria-controls]="ariaControls() ?? null"
+      [attr.aria-haspopup]="
+        resolvedAriaHasPopup() === undefined ? null : resolvedAriaHasPopup()
+      "
       [attr.aria-pressed]="ariaPressed() ?? null"
       [attr.tabindex]="tabIndex() ?? null"
       [attr.autofocus]="autofocus() ? '' : null"

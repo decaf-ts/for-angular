@@ -311,7 +311,7 @@ describe('DcfChatToolComponent', () => {
     const root = element(mount({ state: 'output-error' })).querySelector('section')!;
     expect(getComputedStyle(root).borderTopColor).not.toBe('');
     const borderColors = [
-      ...chatToolTheme.state['output-error'].matchAll(/(?:^|\s)(border-(?:gray|primary|success|danger|warning)-\d+)/g),
+      ...chatToolTheme.state['output-error'].matchAll(/(?:^|\s)(border-(?:gray|primary|success|error|warning)-\d+)/g),
     ].map(([item]) => item.trim());
     expect(borderColors).toHaveLength(1);
     style.remove();

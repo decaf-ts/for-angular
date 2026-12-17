@@ -1,5 +1,6 @@
 // Whitelisted component vocabulary mirrored from the harness GenUI guard.
 // A type absent from this set renders the visible fallback, never an error.
+import { ECHART_PRESET_NAMES } from '@decaf-ts/for-angular/charts';
 
 /**
  * @description Whitelisted GenUI component type names
@@ -154,27 +155,13 @@ export const MERMAID_DIAGRAM_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * @description ECharts preset names understood by the eager chart adapter
- * @summary `GenuiEchartComponent` maps each preset onto a small option object
- * before the option reaches `echarts.init`; a raw `option` bypasses presets but
- * still passes through {@link sanitizeEChartOption}.
+ * @description ECharts preset names understood by the chart adapter
+ * @summary Derived from `ECHART_PRESET_NAMES` of `@decaf-ts/for-angular/charts`,
+ * which owns the builders: `GenuiEchartComponent` passes each preset to
+ * `buildEChartPresetOption`, and a raw `option` bypasses presets but still
+ * passes through `sanitizeEChartOption`.
  * @constant
  * @type {ReadonlySet<string>}
  * @memberOf module:gen-ui
  */
-export const ECHART_PRESETS: ReadonlySet<string> = new Set([
-  'bar',
-  'line',
-  'area',
-  'pie',
-  'scatter',
-  'radar',
-  'gauge',
-  'funnel',
-  'treemap',
-  'sankey',
-  'graph',
-  'heatmap',
-  'bigline',
-  'wordCloud',
-]);
+export const ECHART_PRESETS: ReadonlySet<string> = new Set(ECHART_PRESET_NAMES);

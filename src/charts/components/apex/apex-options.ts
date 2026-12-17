@@ -3,14 +3,14 @@
  * @description Pure ApexCharts option builders.
  * @summary Framework-free mapping from a chart configuration plus rows onto an ApexCharts options
  * object, reusing the row grouping helpers of the ECharts builders. The look follows the TailAdmin
- * Angular demo (rounded end columns, 2px strokes with a gradient under the line, donut with the
- * total in its hole, light radar polygons, radial gauges); only the look is taken from it, every
- * color comes from the palette.
+ * Angular demo (pill columns rounded at both ends, 2px strokes over a vertical gradient fill on the
+ * line family, donut with the total in its hole, light radar polygons, radial gauges); only the
+ * look is taken from it, every color comes from the palette.
  */
 
 import type { ApexLegend, ApexOptions } from 'apexcharts';
 import { chartCategories, groupChartRows, seriesValues } from '../echarts/chart-options';
-import type { BarChartConfig, ChartRow, LineChartConfig } from '../echarts/theme';
+import type { BarChartConfig, ChartRow, LineChartConfig } from '../echarts/chart/theme';
 import type { ApexChartType, ApexPieChartConfig, ApexRadarChartConfig, ApexRadialChartConfig } from './apex-config';
 
 export type { ApexChartType } from './apex-config';
@@ -73,6 +73,19 @@ export function apexCompact(value: number): string {
 }
 
 /**
+ * @description Formats the total in the donut hole: `12.5K`, `13K`, `950`.
+ * @summary Keeps one decimal for a fractional thousand, where {@link apexCompact} rounds it away;
+ * whole thousands and values below one thousand read as in the reference.
+ * @param value the sum of the slices.
+ * @returns the label.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+function apexDonutTotal(value: number): string {
+  if (value === 0) return '0';
+  return Math.abs(value) >= 1000 ? `${Math.round(value / 100) / 10}K` : String(value);
+}
+
+/**
  * @description Repeats the palette so there is one color per series or slice.
  * @param colors the palette colors.
  * @param count the number of series or slices.
@@ -97,6 +110,8 @@ function apexLegend(show: boolean, position: 'top' | 'bottom', horizontalAlign: 
 
 /**
  * @description Builds the ApexCharts options of a bar chart.
+ * @summary Reference columns are pills rounded at both ends; the legend is hidden for a single
+ * series, drawn top-left for several, and an explicit `legend` flag always wins.
  * @param config the bar configuration.
  * @param rows the rows to render.
  * @param palette the resolved palette.
@@ -117,6 +132,8 @@ export function buildApexBarOptions(
   const yField = config.yField || 'y';
   const categories = chartCategories(rows, xField);
   const groups = groupChartRows(rows, config.seriesField || undefined);
+  // the reference draws no legend for a single series; an explicit `legend` flag always wins
+  const showLegend = config.legend === false ? false : config.legend === true || groups.length > 1;
   return {
     series: groups.map((group) => ({
       name: group.name ?? yField,
@@ -139,7 +156,7 @@ export function buildApexBarOptions(
         horizontal: config.horizontal === true,
         columnWidth: '39%',
         borderRadius: 8,
-        borderRadiusApplication: 'end',
+        borderRadiusApplication: 'around',
       },
     },
     dataLabels: { enabled: false },
@@ -160,7 +177,7 @@ export function buildApexBarOptions(
       // the value axis of a horizontal bar chart is the x-axis, so its labels are left alone here
       labels: config.horizontal === true ? undefined : { formatter: apexCompact, style: { fontSize: '12px' } },
     },
-    legend: apexLegend(config.legend !== false, 'top', 'left'),
+    legend: apexLegend(showLegend, 'top', 'left'),
     grid: { borderColor: palette.grid, strokeDashArray: 0, yaxis: { lines: { show: true } } },
     fill: { opacity: 1 },
     tooltip: { enabled: config.tooltip !== false, theme: palette.mode, x: { show: false } },
@@ -169,9 +186,11 @@ export function buildApexBarOptions(
 
 /**
  * @description Builds the ApexCharts options of a line chart.
- * @summary Follows the tailwind-angular `line-chart-one` reference: 2px strokes, hidden markers,
- * hidden toolbar, only horizontal grid lines and a gradient fill under the line when `area` is on.
- * `smooth` selects the smooth curve, a straight one otherwise.
+ * @summary Follows the tailwind-angular `line-chart-one` reference and draws as an area chart
+ * (`chart.type: 'area'`): a solid 2px line over a vertical light gradient, the only shape
+ * ApexCharts fills under the stroke. Hidden markers, hidden toolbar and only horizontal grid
+ * lines. `area: false` keeps a plain solid line with no fill; the legend stays hidden unless
+ * `legend: true` is set. `smooth` selects the smooth curve, a straight one otherwise.
  * @param config the line configuration.
  * @param rows the rows to render.
  * @param palette the resolved palette.
@@ -192,7 +211,8 @@ export function buildApexLineOptions(
   const yField = config.yField || 'y';
   const categories = chartCategories(rows, xField);
   const groups = groupChartRows(rows, config.seriesField || undefined);
-  const area = config.area === true;
+  // ApexCharts fills under a line only when the chart type is 'area'; `area: false` opts out to a plain line
+  const area = config.area !== false;
   return {
     series: groups.map((group) => ({
       name: group.name ?? yField,
@@ -210,7 +230,8 @@ export function buildApexLineOptions(
     colors: [...palette.colors],
     title: config.title ? { text: config.title, align: 'center' } : undefined,
     stroke: { curve: config.smooth === true ? 'smooth' : 'straight', width: 2 },
-    fill: area ? { type: 'gradient', gradient: { opacityFrom: 0.55, opacityTo: 0 } } : { opacity: 1 },
+    // `type: 'solid'` is explicit so a live switch from area to line drops the merged gradient
+    fill: area ? { type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } } : { type: 'solid', opacity: 1 },
     markers: {
       size: 0,
       colors: ['#ffffff'],
@@ -228,7 +249,7 @@ export function buildApexLineOptions(
       tooltip: { enabled: false },
     },
     yaxis: { title: { text: undefined }, labels: { formatter: apexCompact, style: { fontSize: '12px' } } },
-    legend: apexLegend(config.legend !== false, 'top', 'left'),
+    legend: apexLegend(config.legend === true, 'top', 'left'),
     grid: {
       position: 'back',
       borderColor: palette.grid,
@@ -242,8 +263,9 @@ export function buildApexLineOptions(
 
 /**
  * @description Builds the ApexCharts options of a pie chart.
- * @summary A donut (default) with the total of the slices in its hole, or a full pie. One slice per
- * row; the slice colors cycle through the palette.
+ * @summary A donut (default) with the total of the slices in its hole, or a full pie. The hole is
+ * 65% of the outer diameter and the total keeps one decimal for a fractional thousand. One slice
+ * per row; the slice colors cycle through the palette.
  * @param config the pie configuration.
  * @param rows the rows to render.
  * @param palette the resolved palette.
@@ -263,7 +285,7 @@ export function buildApexPieOptions(
   const valueField = config.valueField || 'value';
   const donut = config.donut !== false;
   const total = (w: { globals: { seriesTotals: number[] } }): string =>
-    apexCompact(w.globals.seriesTotals.reduce((sum, value) => sum + value, 0));
+    apexDonutTotal(w.globals.seriesTotals.reduce((sum, value) => sum + value, 0));
   return {
     series: rows.map((row) => Number(row[valueField]) || 0),
     labels: rows.map((row) => String(row[nameField] ?? '')),
@@ -283,7 +305,7 @@ export function buildApexPieOptions(
         // a plain pie carries no hole, so no total label either
         donut: donut
           ? {
-              size: '72%',
+              size: '65%',
               background: 'transparent',
               labels: {
                 show: true,

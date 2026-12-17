@@ -54,7 +54,7 @@ const codeInstance: GraphNodeInstance = {
 
 const component = getStoryMeta([GraphNodeInlineEditorComponent]);
 const meta: Meta<GraphNodeInlineEditorComponent> = {
-  title: 'Components/Diagrams/Node Inline Editor',
+  title: 'Libraries/Diagrams/Node Inline Editor',
   component: GraphNodeInlineEditorComponent,
   ...component,
   argTypes: {

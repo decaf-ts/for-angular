@@ -88,7 +88,7 @@ const LIST_SERVICE = {
 };
 
 const meta: Meta<WorkflowListPage> = {
-  title: 'Components/Diagrams/Workflow List',
+  title: 'Libraries/Diagrams/Workflow List',
   component: WorkflowListPage,
   ...getStoryMeta(
     [],

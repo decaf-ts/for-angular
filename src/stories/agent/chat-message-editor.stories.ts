@@ -15,7 +15,7 @@ const message: AgentChatMessageView = {
   createdAt: '2026-10-25T10:00:00.000Z',
 };
 const meta: Meta<DcfChatMessageEditorComponent> = {
-  title: 'Components/Agent/Chat Message Editor',
+  title: 'Libraries/Agent/Chat Message Editor',
   component: DcfChatMessageEditorComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

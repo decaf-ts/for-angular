@@ -10,14 +10,14 @@ return ApexCharts' `ApexOptions` type.
 ## Install
 
 ```bash
-npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.147.0
+npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.147.0 apexcharts@^8.9.1
 ```
 
-`echarts` and `@cortex-js/compute-engine` are **optional peer dependencies** of
-`@decaf-ts/for-angular`. Install them only in applications that import
-`/charts`. `apexcharts` is a package dependency and is loaded lazily by the Apex
-bar chart. The compute engine evaluates LaTeX formulas against the control
-points; the editor still renders points when the formula is empty.
+`echarts`, `@cortex-js/compute-engine` and `apexcharts` are **optional peer
+dependencies** of `@decaf-ts/for-angular`. Install them only in applications
+that import `/charts`; `apexcharts` is loaded lazily by the Apex bar chart. The
+compute engine evaluates LaTeX formulas against the control points; the editor
+still renders points when the formula is empty.
 
 ### Compatibility
 
@@ -25,7 +25,7 @@ points; the editor still renders points when the formula is empty.
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | `echarts` | `^6.1.0` (optional peer) |
-| `apexcharts` | `^8.9.1` (package dependency) |
+| `apexcharts` | `^8.9.1` (optional peer) |
 | `@cortex-js/compute-engine` | `^0.147.0` (optional peer) |
 | `@decaf-ts/for-angular` | `1.0.x` |
 
@@ -155,7 +155,9 @@ decorated configuration model through `ngx-decaf-renderer`:
 | `DcfPieChartComponent` | `ngx-decaf-pie-chart` | pie | `PieChartConfigModel` |
 | `DcfScatterChartComponent` | `ngx-decaf-scatter-chart` | scatter | `ScatterChartConfigModel` |
 
-The components live in `components/echarts/` and share one template and theme.
+The base component lives in `components/echarts/chart/` with its template, stylesheet and theme;
+the four wrappers live in their own folders and inherit them. The component contract, theme slots
+and tests are documented in [`components/echarts/chart/README.md`](components/echarts/chart/README.md).
 `config` is a model; Angular's `configChange` output is available alongside the
 preserved `configChanged` output. `chartError` emits data-loading or rendering
 failures. `READ` hides the form; `CREATE` and `UPDATE` render it.
@@ -216,11 +218,11 @@ loaded when the chart first renders.
 | `chartError` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
 
 Pie, radar and radial have their own configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`,
-`ApexRadialChartConfig`) and form models, see `components/apex/README.md`. Wire
+`ApexRadialChartConfig`) and form models, see `components/apex/apex-chart/README.md`. Wire
 `src/assets/theme/overrides/apexcharts.scss` into the consumer styles for the `.apexcharts-*` rules.
 
-The `config` model also exposes Angular's `configChange` output. The family is
-currently restricted to bars; the base selector also renders bars by default.
+The `config` model also exposes Angular's `configChange` output. Every wrapper
+selects its family, and the base selector renders bars by default.
 `buildApexBarOptions` and `buildApexOptions` are exported for hosts that need to
 build the same Apex bar-chart options outside the component.
 
@@ -260,6 +262,18 @@ const north: VirtualDatasetQuery = {
 `mergeVirtualDatasetQuery`, `applyVirtualDatasetQueryOptions`,
 `toChartRows`, `toChartDatasetSource` and `buildChartOption` are exported for
 hosts that need the same composition or option mapping outside the components.
+
+### Preset option layer (consumed by the GenUI chart node)
+
+`buildEChartPresetOption` expands a named preset — `bar` (default), `line`, `area`, `bigline`,
+`pie`, `scatter`, `funnel`, `gauge`, `radar`, `sankey`, `graph`, `heatmap`, `treemap`,
+`wordCloud` — or a raw `option` into an ECharts option. `ECHART_PRESET_NAMES`, `EChartPreset`
+and `isEChartPreset` expose the names; `sanitizeEChartOption` cleans raw options;
+`ECHART_COLOR_CHAINS`, `EChartThemeColors`, `resolveEChartThemeColors`,
+`buildEChartThemeDefaults` and `withEChartThemeDefaults` resolve the app palette and merge it
+under authored values; `EChartsApi`, `EChartsInstance` and `resolveEChartRuntime` type and
+resolve a lazily loaded engine. The `@decaf-ts/for-angular/gen-ui` entry imports this layer from
+`@decaf-ts/for-angular/charts`; see [`components/echarts/chart/README.md`](components/echarts/chart/README.md).
 
 
 ## Chart lifecycle and accessibility

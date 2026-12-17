@@ -20,7 +20,7 @@ import stories, {
 
 describe('harness-workflow-canvas.stories — Storybook contract', () => {
   it('exposes the Harness/Workflow Canvas meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Workflow Canvas');
+    expect(stories.title).toBe('Libraries/Harness/Workflow Canvas');
     expect(stories.component).toBe(HarnessWorkflowCanvas);
     expect(Default).toBeDefined();
     expect(SelectNode).toBeDefined();

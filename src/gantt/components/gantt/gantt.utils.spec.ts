@@ -1,8 +1,12 @@
 import {
   addGanttDays,
+  ganttBarTag,
+  ganttBarTagSide,
   ganttConfigFromFields,
   ganttDateOnly,
   ganttDependencyType,
+  ganttDurationParts,
+  ganttRangeLabel,
   normalizeGanttDate,
   sameGanttInstant,
   startOfGanttDay,
@@ -92,6 +96,53 @@ describe('gantt.utils', () => {
     });
   });
 
+  describe('ganttRangeLabel', () => {
+    it('formats the locale range for a task and the single date of a milestone', () => {
+      const start = new Date(2024, 2, 1);
+      const end = new Date(2024, 2, 3);
+      const range = ganttRangeLabel(start, end, 'en-US');
+      expect(range).toContain('–');
+      expect(range).toContain('Mar 1');
+      expect(range).toContain('Mar 3');
+      expect(ganttRangeLabel(start, end, 'pt-BR')).toContain('–');
+      expect(ganttRangeLabel(start, start, 'en-US', true)).toBe('Mar 1');
+      expect(ganttRangeLabel(null, end, 'en-US')).toBe('');
+    });
+  });
+
+  describe('ganttBarTag', () => {
+    const labels = {
+      days: (value: number): string => `${value} d`,
+      hours: (hours: number, minutes: number): string => `${hours}h ${minutes}m`,
+      percent: (value: number): string => `${value}%`,
+    };
+
+    it('renders the duration and progress, the duration alone, and the hour precision', () => {
+      const start = new Date(2024, 2, 1);
+      const twoDays = new Date(2024, 2, 2);
+      expect(ganttBarTag(start, twoDays, 'day', 55, labels)).toBe('2 d · 55%');
+      expect(ganttBarTag(start, twoDays, 'day', null, labels)).toBe('2 d');
+      expect(ganttDurationParts(start, twoDays, 'week')).toEqual({ unit: 'days', days: 2 });
+      expect(ganttBarTag(start, twoDays, 'month', 10, labels)).toBe('2 d · 10%');
+      expect(ganttBarTag(start, null, 'day', 10, labels)).toBeNull();
+      expect(ganttBarTag(start, new Date(2024, 2, 1, 1, 30), 'hour', 30, labels)).toBe('1h 30m · 30%');
+      expect(ganttBarTag(start, new Date(2024, 2, 1, 2, 0), 'hour', null, labels)).toBe('2h 0m');
+      expect(ganttDurationParts(start, new Date(2024, 2, 1, 2, 0), 'hour')).toEqual({
+        unit: 'hours',
+        hours: 2,
+        minutes: 0,
+      });
+    });
+
+    it('flips the tag side when the bar ends in the right third of the track', () => {
+      expect(ganttBarTagSide({ x: 10, width: 40 }, 300)).toBe('right');
+      expect(ganttBarTagSide({ x: 200, width: 50 }, 300)).toBe('left');
+      expect(ganttBarTagSide({ x: 220, width: 80 }, 300)).toBe('left');
+      expect(ganttBarTagSide(undefined, 300)).toBe('right');
+      expect(ganttBarTagSide({ x: 10, width: 40 }, 0)).toBe('right');
+    });
+  });
+
   describe('ganttDependencyType', () => {
     it('resolves the four types and falls back for an unknown one', () => {
       expect(ganttDependencyType('task')).toEqual({ id: 'task', type: 'fs' });
@@ -104,18 +155,20 @@ describe('gantt.utils', () => {
 
   describe('ganttConfigFromFields', () => {
     it('builds accessors from a field map', () => {
-      const task = { id: 7, name: 'Task', from: '2024-01-01', to: '2024-01-02', percent: 0.5 };
+      const task = { id: 7, name: 'Task', from: '2024-01-01', to: '2024-01-02', percent: 0.5, team: 'alpha' };
       const config = ganttConfigFromFields({
         id: 'id',
         title: 'name',
         start: 'from',
         end: 'to',
         progress: 'percent',
+        group: 'team',
       } as const);
       expect(config.id(task)).toBe('7');
       expect(config.title(task)).toBe('Task');
       expect(config.start(task)).toBe('2024-01-01');
       expect(config.progress?.(task)).toBe(0.5);
+      expect(config.group?.(task)).toBe('alpha');
       expect(config.editable?.(task)).toBe(true);
     });
   });

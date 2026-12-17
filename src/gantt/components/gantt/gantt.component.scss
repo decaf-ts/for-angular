@@ -10,14 +10,125 @@
   height: 100%;
 }
 
+/* Axis markers: a thin today underline (the vendor paints a 35x24 pill above the tick text, so a
+   filled pill would hide the date it marks), and a 1px now line closed by a round dot. */
+.dcf-gantt .today-rect {
+  /* The vendor's own pill rule is more specific and positions the element inline for its 24px
+     height: every property it sets wins only with !important, so the underline lands at the
+     band's bottom edge with the date left to the tick text underneath. */
+  width: 35px !important;
+  height: 3px !important;
+  top: calc(var(--gantt-header-height, 36px) - 3px) !important;
+  border-radius: 999px !important;
+  background: var(--gantt-color-primary) !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.dcf-gantt-today-marker-off .today-rect {
+  display: none;
+}
+
+.dcf-gantt .today-line {
+  width: 2px !important;
+  background: var(--gantt-color-primary) !important;
+}
+
+.dcf-gantt .today-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--gantt-color-primary);
+  box-shadow: 0 0 0 2px var(--gantt-color-background);
+  /* The vendor scales the line with scaleX(0.5); counter-scale so the dot stays round. */
+  transform: scaleX(2);
+}
+
+.dcf-gantt .gantt-calendar-header text.today {
+  fill: var(--gantt-color-text-main);
+  font-weight: var(--dcf-font-weight-medium);
+}
+
+.dcf-gantt .gantt-calendar-header text.weekend {
+  fill: var(--gantt-color-text-muted);
+}
+
+/* Discreet horizontal scrollbar: one thin track, a rounded thumb. */
+.dcf-gantt .gantt-main-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gantt-color-gray-500) transparent;
+}
+
+.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--gantt-color-gray-500);
+}
+
 .dcf-gantt .gantt-bar-content {
+  position: relative; /* anchors the duration tag rendered outside the bar body */
   display: flex;
   align-items: center;
   min-width: 24px;
-  min-height: 24px;
   overflow: visible;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+}
+
+/* The tag sits just past the bar's end, and flips to the left when the bar ends in the right
+   third of the track so it never runs off the canvas. */
+.dcf-gantt .dcf-gantt-bar-duration {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.375rem;
+  pointer-events: none;
+}
+
+.dcf-gantt .dcf-gantt-bar-duration[data-side='left'] {
+  left: auto;
+  right: 100%;
+  margin-left: 0;
+  margin-right: 0.375rem;
+}
+
+/* Group rows: a raised palette surface shared by the side table and the timeline, with the vendor
+   caret kept as the toggle. */
+.dcf-gantt .gantt-table-group,
+.dcf-gantt .gantt-group {
+  background: color-mix(in srgb, var(--gantt-color-primary) 6%, var(--gantt-color-background)) !important;
+  color: var(--gantt-color-text-main);
+  border-bottom: 1px solid color-mix(in srgb, var(--gantt-color-primary) 18%, var(--gantt-color-background));
+}
+
+.dcf-gantt .gantt-table-group .gantt-table-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: var(--dcf-font-weight-medium);
+}
+
+.dcf-gantt .gantt-table-group .expand-icon {
+  color: var(--gantt-color-text-muted);
+  margin-right: 0.25rem;
+}
+
+/* Milestone: a dated amber diamond, mixed from the warning token so both palettes clear 3:1. */
+.dcf-gantt .dcf-gantt-bar-milestone-diamond {
+  background: color-mix(in srgb, var(--dcf-color-warning) 75%, var(--dcf-color-contrast-black)) !important;
 }
 
 .dcf-gantt .gantt-bar-content:focus-visible {
@@ -41,6 +152,7 @@
   min-width: 0;
   overflow: visible;
   background: transparent;
+  border: 0;
   box-shadow: none;
 }
 
@@ -56,6 +168,7 @@
 .dcf-gantt .gantt-bar-content-progress {
   /* Primary fill occupies the progress amount; the vendor paints this track primary by default. */
   background: var(--gantt-color-primary);
+  border-radius: 6px;
 }
 
 @keyframes dcf-gantt-spin {
@@ -64,8 +177,10 @@
   }
 }
 
-.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {
-  background: var(--dcf-color-gray-9);
+/* Dark palette: lift the fill toward white so it keeps 3:1 against the dark row surface. */
+.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress,
+.dark .dcf-gantt .gantt-bar-content-progress {
+  background: color-mix(in srgb, var(--gantt-color-primary) 70%, var(--dcf-color-contrast-white)) !important;
 }
 
 @media (forced-colors: active) {

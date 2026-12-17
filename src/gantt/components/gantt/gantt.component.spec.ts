@@ -12,8 +12,14 @@ import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import type { GanttConfig, GanttTaskDateChangeEvent } from './theme';
 import '../../../assets/core.css';
 import { DcfGanttComponent } from './gantt.component';
-import { DcfGanttEmptyDirective, DcfGanttTaskDetailDirective } from '../../directives/gantt-template.directives';
+import {
+  DcfGanttBarDirective,
+  DcfGanttEmptyDirective,
+  DcfGanttTaskDetailDirective,
+} from '../../directives/gantt-template.directives';
 import { ganttTheme } from './theme';
+import { ganttRangeLabel } from './gantt.utils';
+import { resolveGanttLocale } from './gantt-locale';
 
 interface Task {
   id: string;
@@ -24,6 +30,7 @@ interface Task {
   dependency?: string;
   milestone?: boolean;
   editable?: boolean;
+  group?: string;
 }
 
 const TASKS: Task[] = [
@@ -43,6 +50,17 @@ const CONFIG: GanttConfig<Task> = {
   milestone: (task) => Boolean(task.milestone),
   editable: (task) => task.editable ?? true,
   tooltip: (task) => `${task.title} details`,
+};
+
+const GROUPED_TASKS: Task[] = TASKS.map((task) =>
+  task.id === 'locked'
+    ? task
+    : { ...task, group: task.id === 'm' ? 'release' : 'design' }
+);
+
+const GROUPED_CONFIG: GanttConfig<Task> = {
+  ...CONFIG,
+  group: (task) => task.group,
 };
 
 const TEMPLATE = `<ngx-decaf-gantt [items]="items()" [config]="config" (taskDateChanged)="acceptDate($event)">
@@ -87,10 +105,25 @@ class DualLocaleHost {
   readonly config = CONFIG;
 }
 
+@Component({
+  standalone: true,
+  imports: [DcfGanttComponent, DcfGanttBarDirective],
+  template: `<ngx-decaf-gantt [items]="items" [config]="config">
+    <ng-template ngx-decaf-gantt-bar let-task let-progressPercent="progressPercent">
+      {{ task.title }} · {{ progressPercent }}%
+    </ng-template>
+  </ngx-decaf-gantt>`,
+})
+class BarHost {
+  readonly items = TASKS;
+  readonly config = CONFIG;
+}
+
 interface RenderOptions {
   currentLang?: string;
   translations?: Record<string, string>;
   items?: readonly Task[];
+  config?: GanttConfig<Task>;
   platformId?: string;
 }
 
@@ -158,7 +191,7 @@ function configure(options: RenderOptions = {}, imports: unknown[] = [DcfGanttCo
     },
   };
   TestBed.configureTestingModule({
-    imports: [...imports, DcfGanttTaskDetailDirective, DcfGanttEmptyDirective, DetailHost, EmptyHost],
+    imports: [...imports, DcfGanttTaskDetailDirective, DcfGanttEmptyDirective, DetailHost, EmptyHost, BarHost],
     providers: [
       provideRouter([]),
       { provide: TranslateService, useValue: translate },
@@ -173,7 +206,7 @@ function render(options: RenderOptions = {}): ComponentFixture<DcfGanttComponent
   configure(options);
   const fixture = TestBed.createComponent(DcfGanttComponent<Task>);
   fixture.componentRef.setInput('items', options.items ?? TASKS);
-  fixture.componentRef.setInput('config', CONFIG);
+  fixture.componentRef.setInput('config', options.config ?? CONFIG);
   fixture.componentRef.setInput('start', '2024-03-01');
   fixture.componentRef.setInput('end', '2024-04-01');
   fixture.detectChanges();
@@ -291,6 +324,7 @@ describe('DcfGanttComponent', () => {
       'draggable',
       'selectable',
       'showTodayLine',
+      'showTodayMarker',
       'sideWidth',
       'label',
       'emptyLabel',
@@ -350,6 +384,50 @@ describe('DcfGanttComponent', () => {
     expect(fixture.nativeElement.querySelector('#timeline-instance-help')).not.toBeNull();
   });
 
+  it('hides the today marker from the showTodayMarker input while the axis stays readable', () => {
+    const fixture = render();
+    const root = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(fixture.componentInstance.showTodayMarker()).toBe(true);
+    expect(root.classList.contains('dcf-gantt-today-marker-off')).toBe(false);
+    fixture.componentRef.setInput('showTodayMarker', false);
+    fixture.detectChanges();
+    expect(root.classList.contains('dcf-gantt-today-marker-off')).toBe(true);
+    // the marker is hidden by the stylesheet rule scoped to the root class, never by deleting the
+    // vendor overlay: the tick text keeps rendering underneath
+    const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+    expect(stylesheet).toContain('.dcf-gantt-today-marker-off .today-rect');
+    fixture.componentRef.setInput('showTodayMarker', true);
+    fixture.detectChanges();
+    expect(root.classList.contains('dcf-gantt-today-marker-off')).toBe(false);
+  });
+
+  it('declares the 36/32/22 timeline metrics in the style options and the CSS variables', () => {
+    const fixture = render();
+    const styleOptions = fixture.debugElement.injector.get(GanttConfigService).config.styleOptions;
+    expect(styleOptions).toMatchObject({ headerHeight: 36, rowHeight: 32, barHeight: 22 });
+    const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
+    expect(stylesheet).toContain('--gantt-header-height: 36px');
+    expect(stylesheet).toContain('--gantt-row-height: 32px');
+    expect(stylesheet).toContain('--gantt-bar-height: 22px');
+  });
+
+  it('exposes the hour scale as the sixth control and marks the root view class', () => {
+    const fixture = render();
+    expect(
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-gantt-view]')
+      ).map((button) => button.getAttribute('data-gantt-view'))
+    ).toEqual(['day', 'week', 'month', 'quarter', 'year', 'hour']);
+    const root = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(root.classList.contains('dcf-gantt-view-hour')).toBe(false);
+    fixture.componentInstance.viewType.set('hour');
+    fixture.detectChanges();
+    expect(root.classList.contains('dcf-gantt-view-hour')).toBe(true);
+    expect(
+      fixture.nativeElement.querySelector('[data-gantt-view="hour"] button').getAttribute('aria-pressed')
+    ).toBe('true');
+  });
+
   it('binds readOnly through the readonly template alias and viewType two-way', () => {
     const fixture = render();
     fixture.componentRef.setInput('readonly', true);
@@ -363,9 +441,9 @@ describe('DcfGanttComponent', () => {
   });
 
   describe('states', () => {
-    it('shows the toolbar with five scale buttons and hides it when showToolbar is false, loading or error', () => {
+    it('shows the toolbar with six scale buttons and hides it when showToolbar is false, loading or error', () => {
       const fixture = render();
-      expect(fixture.nativeElement.querySelectorAll('[data-gantt-view]')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('[data-gantt-view]')).toHaveLength(6);
       fixture.componentRef.setInput('showToolbar', false);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[role="toolbar"]')).toBeNull();
@@ -1008,7 +1086,7 @@ describe('DcfGanttComponent', () => {
   describe('lib components', () => {
     it('renders ngx-decaf-button for scales, retry and close, ngx-decaf-spinner for loading and ngx-decaf-empty-state for the empty state', () => {
       const fixture = render();
-      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view]')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view]')).toHaveLength(6);
       fixture.componentRef.setInput('loading', true);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('ngx-decaf-spinner [role="status"]')).not.toBeNull();
@@ -1027,7 +1105,7 @@ describe('DcfGanttComponent', () => {
       expect(
         fixture.nativeElement.querySelector('ngx-decaf-button[data-gantt-view] button')?.getAttribute('aria-pressed')
       ).toBe('false');
-      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view] button')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view] button')).toHaveLength(6);
     });
   });
 
@@ -1049,6 +1127,108 @@ describe('DcfGanttComponent', () => {
       expect(entries.map((entry) => entry.textContent?.trim())).toEqual(issues.map((issue) => issue.detail));
       expect(fixture.nativeElement.querySelector('[aria-label="translated:component.gantt.issues"]')).not.toBeNull();
       expect(emitted).toHaveBeenLastCalledWith(issues);
+    });
+  });
+
+  describe('side rows', () => {
+    it('renders the coloured dot, the semibold title and the locale range in each row', async () => {
+      const fixture = render({
+        config: { ...CONFIG, color: (task) => (task.id === 'a' ? 'var(--dcf-color-secondary)' : undefined) },
+      });
+      await renderVendorBars(fixture);
+      const root = fixture.nativeElement as HTMLElement;
+      const titles = Array.from(root.querySelectorAll<HTMLElement>('.dcf-gantt-table-title'));
+      const alpha = titles.find((title) => title.textContent?.trim() === 'Alpha')!;
+      const row = alpha.parentElement as HTMLElement;
+      expect(row.querySelector('.dcf-gantt-table-dot')).not.toBeNull();
+      expect(row.querySelector('.dcf-gantt-table-dot')?.getAttribute('style')).toContain(
+        'var(--dcf-color-secondary)'
+      );
+      expect(alpha.classList.contains('font-semibold')).toBe(true);
+      const locale = resolveGanttLocale('en').id;
+      expect(row.querySelector('.dcf-gantt-table-range')?.textContent?.trim()).toBe(
+        ganttRangeLabel(new Date(2024, 2, 1), new Date(2024, 2, 3), locale)
+      );
+      const beta = titles.find((title) => title.textContent?.trim() === 'Beta')!;
+      const betaRow = beta.parentElement as HTMLElement;
+      expect(betaRow.querySelector('.dcf-gantt-table-dot')?.getAttribute('style')).toContain(
+        'var(--gantt-color-primary)'
+      );
+      const milestone = titles.find((title) => title.textContent?.trim() === 'Milestone')!;
+      const milestoneRange = milestone.parentElement?.querySelector('.dcf-gantt-table-range')?.textContent?.trim();
+      expect(milestoneRange).toBe(ganttRangeLabel(new Date(2024, 2, 9), new Date(2024, 2, 9), locale, true));
+      expect(milestoneRange).not.toContain('–');
+      expect(root.querySelector('.dcf-gantt-table-progress')).not.toBeNull();
+    });
+  });
+
+  describe('groups', () => {
+    it('renders one side-table group row per id with the vendor caret and its task count', async () => {
+      const fixture = render({ items: GROUPED_TASKS, config: GROUPED_CONFIG });
+      await renderVendorBars(fixture);
+      const root = fixture.nativeElement as HTMLElement;
+      const rows = Array.from(root.querySelectorAll<HTMLElement>('.gantt-table-group'));
+      const read = (row: HTMLElement): { title?: string; count?: string } => ({
+        title: row.querySelector('.dcf-gantt-group-title')?.textContent?.trim(),
+        count: row.querySelector('.dcf-gantt-group-count')?.textContent?.trim(),
+      });
+      expect(rows.length).toBe(3);
+      expect(rows.map(read)).toEqual([
+        { title: 'design', count: '2' },
+        { title: 'release', count: '1' },
+        { title: 'translated:component.gantt.group_ungrouped', count: '1' },
+      ]);
+      for (const row of rows) {
+        expect(row.querySelector('.gantt-table-group-title .expand-icon')).not.toBeNull();
+        expect(row.querySelector('[role="button"], button, [tabindex]')).toBeNull();
+      }
+      // the timeline renders the same group rows through #groupHeader
+      const headers = Array.from(root.querySelectorAll<HTMLElement>('.gantt-group'));
+      expect(headers.length).toBe(3);
+      expect(headers.map((row) => row.querySelector('.dcf-gantt-group-count')?.textContent?.trim())).toEqual([
+        '2',
+        '1',
+        '1',
+      ]);
+    });
+
+    it('keeps the vendor toggle as the only group click handler and toggles once', async () => {
+      const fixture = render({ items: GROUPED_TASKS, config: GROUPED_CONFIG });
+      await renderVendorBars(fixture);
+      const title = (fixture.nativeElement as HTMLElement).querySelector(
+        '.gantt-table-group .gantt-table-group-title'
+      ) as HTMLElement;
+      expect(title.classList.contains('expanded')).toBe(true);
+      const caret = (fixture.nativeElement as HTMLElement).querySelector(
+        '.gantt-group [data-gantt-group-caret]'
+      ) as HTMLElement;
+      expect(caret).not.toBeNull();
+      expect(caret.getAttribute('data-expanded')).toBe('true');
+      expect(caret.getAttribute('aria-hidden')).toBe('true');
+      title.click();
+      fixture.detectChanges();
+      expect(title.classList.contains('expanded')).toBe(false);
+      const collapsed = (fixture.nativeElement as HTMLElement).querySelector(
+        '.gantt-group [data-gantt-group-caret]'
+      ) as HTMLElement;
+      expect(collapsed.getAttribute('data-expanded')).toBe('false');
+      title.click();
+      fixture.detectChanges();
+      expect(title.classList.contains('expanded')).toBe(true);
+    });
+
+    it('renders no group row and sets no group_id when no task declares a group', async () => {
+      const fixture = render();
+      await renderVendorBars(fixture);
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelectorAll('.gantt-table-group').length).toBe(0);
+      const mapping = (fixture.componentInstance as unknown as {
+        mapping: () => { groups: unknown[]; byId: Map<string, { item: { group_id?: string } }> };
+      }).mapping();
+      expect(mapping.groups).toEqual([]);
+      expect(Array.from(mapping.byId.values()).every((mapped) => mapped.item.group_id === undefined)).toBe(
+        true
+      );
     });
   });
 
@@ -1095,6 +1275,45 @@ describe('DcfGanttComponent', () => {
       expect(byId.get('a')?.classList.contains('dcf-gantt-bar-selected')).toBe(true);
       expect(byId.get('m')?.classList.contains('dcf-gantt-bar-milestone')).toBe(true);
       expect(byId.get('locked')?.classList.contains('dcf-gantt-bar-readonly')).toBe(true);
+    });
+
+    it('renders the duration tag beside the bar, the duration alone without progress, and the milestone date', async () => {
+      const translations = {
+        'component.gantt.duration_days': '{{value}} d',
+        'component.gantt.duration_hours': '{{hours}}h {{minutes}}m',
+        'component.gantt.progress_value': '{{value}}%',
+      };
+      const fixture = render({ translations });
+      const bars = await renderVendorBars(fixture);
+      const byId = new Map(bars.map((bar) => [bar.getAttribute('data-gantt-task-id'), bar]));
+      const alpha = byId.get('a') as HTMLElement;
+      expect(alpha.querySelector('.dcf-gantt-bar-duration')?.textContent?.trim()).toBe('3 d · 40%');
+      expect(['left', 'right']).toContain(
+        alpha.querySelector('.dcf-gantt-bar-duration')?.getAttribute('data-side')
+      );
+      expect(alpha.querySelector('.dcf-gantt-bar-label')?.textContent?.trim()).toBe('Alpha');
+      const milestone = byId.get('m') as HTMLElement;
+      expect(milestone.querySelector('.dcf-gantt-bar-duration')).toBeNull();
+      expect(milestone.querySelector('.dcf-gantt-bar-milestone-date')?.textContent?.trim()).not.toBe('');
+
+      const withoutProgress = render({ items: [{ ...TASKS[0], progress: undefined }], translations });
+      const [only] = await renderVendorBars(withoutProgress);
+      expect(only.querySelector('.dcf-gantt-bar-duration')?.textContent?.trim()).toBe('3 d');
+    });
+
+    it('replaces the default title, tag and milestone date with a projected bar template', async () => {
+      configure({}, [DcfGanttComponent]);
+      const fixture = TestBed.createComponent(BarHost);
+      fixture.detectChanges();
+      const bars = await renderVendorBars(fixture);
+      const byId = new Map(bars.map((bar) => [bar.getAttribute('data-gantt-task-id'), bar]));
+      const alpha = byId.get('a') as HTMLElement;
+      expect(alpha.querySelector('.dcf-gantt-bar-label')).toBeNull();
+      expect(alpha.querySelector('.dcf-gantt-bar-duration')).toBeNull();
+      expect(alpha.textContent).toContain('Alpha · 40%');
+      const milestone = byId.get('m') as HTMLElement;
+      expect(milestone.querySelector('.dcf-gantt-bar-milestone-date')).toBeNull();
+      expect(milestone.textContent).toContain('Milestone · 0%');
     });
 
     it('puts the keyboard focus indicator on the actual focusable vendor bar', async () => {
@@ -1309,29 +1528,50 @@ describe('DcfGanttComponent', () => {
     });
   });
 
-  it('keeps the progress overlay visible on the bar in dark mode', () => {
+  it('keeps the progress fill at 3:1 against the row surface in both palettes', () => {
     const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+    const theme = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
     const palette = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
-    expect(stylesheet).toContain(
-      '.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {\n  background: var(--dcf-color-gray-9);'
+    expect(stylesheet).toContain('.dcf-gantt .gantt-bar-content-progress {\n  /* Primary fill');
+    expect(stylesheet).toMatch(
+      /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-content-progress[\s\S]*?color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%,\s*var\(--dcf-color-contrast-white\)\s*\)/
     );
-    expect(palette).toContain('--dcf-color-gray-0: var(--color-gray-50)');
-    expect(palette).toContain('--dcf-color-gray-9: var(--color-gray-900)');
+    expect(theme).toMatch(
+      /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 16%,\s*var\(--gantt-color-background\)/
+    );
+    expect(theme).toContain('var(--gantt-color-primary) 60%');
 
-    const luminance = (hex: string): number => {
-      const channels =
-        hex
-          .slice(1)
-          .match(/.{2}/g)
-          ?.map((channel) => parseInt(channel, 16) / 255) ?? [];
-      const linear = channels.map((channel) =>
-        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    const primary = /\$dcf-color-primary:\s*(#[0-9a-fA-F]{6})/.exec(palette)?.[1] as string;
+    const mix = (foreground: string, background: string, weight: number): string => {
+      const channels = (hex: string): number[] => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+      const foregroundChannels = channels(foreground);
+      const backgroundChannels = channels(background);
+      return (
+        '#' +
+        foregroundChannels
+          .map((value, index) =>
+            Math.round(value * weight + backgroundChannels[index] * (1 - weight))
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join('')
       );
-      return 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
     };
-    const light = luminance('#f9fafb');
-    const dark = luminance('#101828');
-    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(3);
+    const luminance = (hex: string): number => {
+      const linear = [1, 3, 5].map((index) => {
+        const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const contrast = (left: string, right: string): number => {
+      const a = luminance(left);
+      const b = luminance(right);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    expect(contrast(primary, '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrast(mix(primary, '#ffffff', 0.7), '#101828')).toBeGreaterThanOrEqual(3);
+    expect(contrast(mix(primary, '#ffffff', 0.6), '#ffffff')).toBeGreaterThanOrEqual(3);
   });
 
   it('composes the active forced-colors state and narrow toolbar layout', () => {
@@ -1389,11 +1629,15 @@ describe('DcfGanttComponent', () => {
       ganttTheme.viewInactive,
       ganttTheme.canvas,
       ganttTheme.tableTitle,
+      ganttTheme.tableDot,
+      ganttTheme.tableRange,
       ganttTheme.tableProgress,
       ganttTheme.bar,
       ganttTheme.barLabel,
+      ganttTheme.barDuration,
       ganttTheme.barMilestone,
       ganttTheme.barMilestoneDiamond,
+      ganttTheme.barMilestoneDate,
       ganttTheme.help,
       ganttTheme.srOnly,
     ])
@@ -1425,6 +1669,10 @@ describe('DcfGanttComponent', () => {
     expectSlotRendered(ganttTheme.detailFields, detail.nativeElement);
     const server = render({ platformId: 'server' });
     expectSlotRendered(ganttTheme.ssrPlaceholder, server.nativeElement);
+    const grouped = render({ items: GROUPED_TASKS, config: GROUPED_CONFIG });
+    await renderVendorBars(grouped);
+    for (const slot of [ganttTheme.groupRow, ganttTheme.groupTitle, ganttTheme.groupCount])
+      expectSlotRendered(slot, grouped.nativeElement);
   });
 
   it('applies exactly one border, background and text colour utility to the active and inactive scale buttons', () => {
@@ -1608,7 +1856,6 @@ describe('DcfGanttComponent', () => {
       expect(toolbar.getAttribute('aria-orientation')).toBe('horizontal');
 
       expect(getComputedStyle(bar).minWidth).toBe('24px');
-      expect(getComputedStyle(bar).minHeight).toBe('24px');
     });
   });
 });

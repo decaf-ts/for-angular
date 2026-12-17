@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { isSignal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
@@ -69,6 +70,26 @@ describe('DcfCronSelectorFieldComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('exposes the inherited IDecafComponent surface on the root', () => {
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.componentRef.setInput('baseClassName', 'base-class');
+    fixture.detectChanges();
+
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.enableDarkMode)).toBe(true);
+    expect(component.uid().length).toBeGreaterThan(0);
+
+    expect(component.elementClass.split(' ')).toEqual(expect.arrayContaining(['base-class', 'caller-class']));
+
+    const root = fixture.nativeElement.querySelector('.dcf-cron-selector-field') as HTMLElement;
+    expect(root).toBeTruthy();
+    expect(root.classList.contains('base-class')).toBe(true);
+    expect(root.classList.contains('caller-class')).toBe(true);
   });
 
   it('is registered under the selector ngx-decaf-cron-selector-field in NgxRenderingEngine', () => {

@@ -43,7 +43,7 @@ const saved: DashDocument = {
 };
 
 const meta: Meta<DcfBuilderDashboardComponent> = {
-  title: 'Structure/Dashboard Builder',
+  title: 'Libraries/Builders/Dashboard Builder',
   component: DcfBuilderDashboardComponent,
   ...getStoryMeta([], [], {
     args: {

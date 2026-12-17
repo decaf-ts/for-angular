@@ -17,7 +17,7 @@ import type {
   LineChartConfig,
   PieChartConfig,
   ScatterChartConfig,
-} from './theme';
+} from './chart/theme';
 
 /** Label used by the title field of every config model. */
 const TITLE_LABEL = 'component.chart.form.title';

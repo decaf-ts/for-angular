@@ -1,0 +1,31 @@
+@if (series().length === 0) {
+  <p [class]="theme.empty">{{ fallback }}</p>
+} @else {
+  <figure [class]="elementClass()">
+    @if (title()) {
+      <figcaption>{{ title() }}</figcaption>
+    }
+    <svg viewBox="0 0 100 60" preserveAspectRatio="none" role="img" [attr.aria-label]="title() ?? 'plot'">
+      @for (entry of series(); track $index) {
+        @if (entry.kind === 'scatter') {
+          @for (point of entry.points; track $index) {
+            <circle [attr.cx]="point[0]" [attr.cy]="point[1]" r="0.7" [style.fill]="entry.color"></circle>
+          }
+        } @else {
+          <path
+            [attr.d]="entry.path"
+            fill="none"
+            [style.stroke]="entry.color"
+            stroke-width="1.2"
+            vector-effect="non-scaling-stroke"
+          ></path>
+        }
+      }
+    </svg>
+    <ul [class]="theme.legend">
+      @for (entry of series(); track $index) {
+        <li><span [class]="theme.swatch" [style.background]="entry.color"></span>{{ entry.label }}</li>
+      }
+    </ul>
+  </figure>
+}

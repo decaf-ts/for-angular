@@ -5,6 +5,7 @@
  * plus the lazy model loader type. Interface declarations live in `interfaces.ts`.
  */
 import type { Constructor } from '@decaf-ts/decoration';
+import type { ComponentProp } from '../../shared/types';
 
 /**
  * @description Input properties accepted by a decorated page route.
@@ -14,7 +15,7 @@ import type { Constructor } from '@decaf-ts/decoration';
  * @typeDef UiPageProps
  * @memberOf module:lib/engine/uidecorators/types
  */
-export type UiPageProps<P = Record<string, unknown>> = { [K in keyof P]?: unknown } & {
+export type UiPageProps<P = Record<string, unknown>> = ComponentProp<P> & {
   model?: string | Constructor<unknown> | ModelLoader;
 };
 

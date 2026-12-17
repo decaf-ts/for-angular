@@ -19,7 +19,7 @@ import type {
   HarnessProviderWriteRequest,
   HarnessProvidersBudget,
 } from '../../../../harness-ui/ai/types';
-import { HarnessProviderManagerComponent } from '../../../../harness-ui/providers/harness-provider-manager.component';
+import { HarnessProviderManagerComponent } from '../../../../harness-ui/providers/harness-provider-manager/harness-provider-manager.component';
 import { HarnessProvidersPage } from '../../../../harness-ui/providers/harness-providers.page';
 import { DcfCardComponent, DcfCardTitleComponent } from '../../../../lib/components/card/card.component';
 import { DcfContainerComponent } from '../../../../lib/components/container/container.component';

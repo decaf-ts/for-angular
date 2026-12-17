@@ -32,7 +32,7 @@ const multiSelectOptions = [
  * but are not consumed by the current template, so they have no visual story.
  */
 const meta: Meta<DcfMultiSelectComponent> = {
-  title: 'Form Elements/Multi Select',
+  title: 'For Angular/Form Elements/Multi Select',
   component: DcfMultiSelectComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

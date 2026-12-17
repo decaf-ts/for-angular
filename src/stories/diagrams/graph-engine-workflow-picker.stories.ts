@@ -158,7 +158,7 @@ class GraphEnginePickerHostComponent implements OnInit {
 let currentScenario: Scenario = 'populated';
 
 const meta: Meta<GraphEnginePickerHostComponent> = {
-  title: 'Components/Diagrams/Engine Workflow Picker',
+  title: 'Libraries/Diagrams/Engine Workflow Picker',
   component: GraphEnginePickerHostComponent,
   ...getStoryMeta(),
 };

@@ -1,0 +1,89 @@
+<section [class]="elementClass()" data-testid="chat-decisions">
+  <header [class]="theme.header">
+    <h2 [class]="theme.title">{{ 'harness.chat.decisions.title' | translate }}</h2>
+    <span [class]="theme.count" data-testid="chat-decisions-count">{{ decisions().length }}</span>
+  </header>
+  @for (decision of decisions(); track decision.id) {
+    <article
+      [class]="cardClass(decision)"
+      [attr.data-testid]="'chat-decision-' + decision.id"
+      [attr.data-status]="decision.status"
+    >
+      <header [class]="theme.cardHead">
+        <span [class]="kindClass(decision)">{{ decision.kind }}</span>
+        @if (decision.header) {
+          <span [class]="theme.headerText">{{ decision.header }}</span>
+        }
+        <span
+          [class]="statusClass(decision.status)"
+          [attr.data-testid]="'chat-decision-status-' + decision.id"
+        >
+          {{ decision.status }}
+        </span>
+      </header>
+      <p [class]="theme.question">{{ decision.question }}</p>
+
+      <ul [class]="theme.options" role="list">
+        @for (option of decision.options; track option.label) {
+          <li>
+            <button
+              type="button"
+              [class]="optionClass(decision, option)"
+              [disabled]="decision.status !== 'pending'"
+              [attr.data-testid]="'chat-decision-option-' + decision.id + '-' + $index"
+              (click)="choose.emit({ id: decision.id, option: option.label })"
+            >
+              <span
+                [class]="optionIndexClass(decision, option)"
+                aria-hidden="true"
+                [attr.data-testid]="'chat-decision-option-index-' + decision.id + '-' + $index"
+              >
+                {{ optionIndex($index) }}
+              </span>
+              <span [class]="theme.optionContent">
+                <span [class]="theme.optionLabel">
+                  {{ option.label }}
+                  @if (decision.recommendation === option.label) {
+                    <span [class]="theme.recommendation">
+                      {{ 'harness.chat.decisions.recommended' | translate }}
+                    </span>
+                  }
+                </span>
+                @if (option.consequence) {
+                  <span [class]="theme.consequence">{{ option.consequence }}</span>
+                }
+                @if (option.estimate) {
+                  <span [class]="theme.estimate">{{ option.estimate }}</span>
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      @if (decision.status === 'pending') {
+        <div [class]="theme.actions">
+          <button
+            type="button"
+            [class]="theme.button"
+            [attr.data-testid]="'chat-decision-discuss-' + decision.id"
+            (click)="discuss.emit(decision.id)"
+          >
+            {{ 'harness.chat.decisions.discuss' | translate }}
+          </button>
+        </div>
+      } @else if (decision.chosen) {
+        <p [class]="theme.chosen" [attr.data-testid]="'chat-decision-chosen-' + decision.id">
+          {{ 'harness.chat.decisions.chosen' | translate }}: <b>{{ decision.chosen }}</b>
+          @if (decision.decidedBy) {
+            <span [class]="theme.chosenBy"> · {{ decision.decidedBy }}</span>
+          }
+        </p>
+      }
+    </article>
+  } @empty {
+    <p [class]="theme.empty" role="status" data-testid="chat-decisions-empty">
+      {{ 'harness.chat.decisions.empty' | translate }}
+    </p>
+  }
+</section>

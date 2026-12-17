@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   Component,
   computed,
@@ -46,7 +47,7 @@ let skillRowSequence = 0;
   selector: 'ngx-decaf-chat-skill-row',
   templateUrl: './chat-skill-row.component.html',
   styleUrl: './chat-skill-row.component.scss',
-  imports: [DcfChatIconComponent, AgentTranslateFallbackPipe],
+  imports: [CommonModule, DcfChatIconComponent, AgentTranslateFallbackPipe],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

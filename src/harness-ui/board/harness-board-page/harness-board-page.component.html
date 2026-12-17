@@ -1,0 +1,415 @@
+<section [class]="elementClass()" data-testid="board-page" [attr.aria-busy]="loading()">
+  <header [class]="theme.header">
+    <h1 [class]="theme.title">
+      {{ 'harness.board.title' | translate }}
+    </h1>
+    <div [class]="theme.toolbar" role="toolbar" [attr.aria-label]="'harness.board.title' | translate">
+      <span [class]="theme.chip" data-testid="board-project-chip">
+        {{ 'harness.board.toolbar.project' | translate }}
+      </span>
+      @if (sources().length) {
+        <div [class]="theme.sources" role="group" [attr.aria-label]="'harness.board.sources' | translate">
+          @for (source of sources(); track source.id) {
+            <button
+              type="button"
+              [class]="theme.chipAction"
+              [attr.data-testid]="'board-intake-' + source.id"
+              [disabled]="busy()"
+              (click)="intake(source.id)"
+            >
+              {{ 'harness.board.intake' | translate }} {{ source.title }}
+            </button>
+          }
+        </div>
+      }
+      <button
+        type="button"
+        [class]="theme.newTask"
+        data-testid="board-new-task"
+        [disabled]="busy()"
+        (click)="newTask()"
+      >
+        {{ 'harness.board.toolbar.newTask' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (actionError()) {
+    <div [class]="theme.alert" role="alert" data-testid="board-alert">
+      <span>{{ actionError() }}</span>
+      <button
+        type="button"
+        [class]="theme.alertClose"
+        data-testid="board-alert-dismiss"
+        (click)="actionError.set(null)"
+        [attr.aria-label]="'harness.common.dismiss' | translate"
+      >
+        ×
+      </button>
+    </div>
+  }
+
+  @if (error()) {
+    <div [class]="theme.stateError" role="alert" data-testid="board-error">
+      <p>{{ error() }}</p>
+      <button type="button" [class]="theme.action" data-testid="board-retry" (click)="reload()">
+        {{ 'harness.common.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div [class]="theme.workarea">
+      <div [class]="theme.board" data-testid="board-columns">
+        <ngx-decaf-kanban-board
+          [items]="tasks()"
+          [config]="kanbanConfig()"
+          [selectedId]="selectedId()"
+          [loading]="loading()"
+          [disabled]="busy()"
+          [emptyMessage]="'harness.board.empty' | translate"
+          [loadingMessage]="'harness.board.loading' | translate"
+          [label]="'harness.board.title' | translate"
+          (taskSelected)="selectedId.set($event.task.id)"
+          (selectionCleared)="selectedId.set(null)"
+          (taskMoved)="onMoved($event)"
+          (taskMoveRejected)="onMoveRejected($event)"
+        >
+          <ng-template ngx-decaf-kanban-card let-task>
+            <div
+              [class]="cardClass(task)"
+              [attr.data-testid]="'board-card-' + task.id"
+              [attr.data-task-id]="task.id"
+              [attr.data-task-status]="task.status"
+              [attr.data-task-source]="task.source"
+            >
+              <div [class]="theme.cardTop">
+                <span [class]="theme.cardId">
+                  {{ task.externalId || shortId(task.id) }}
+                </span>
+                <span
+                  [class]="toneClass(theme.priorityTone, task.priority) || theme.priority"
+                  [attr.data-priority]="task.priority"
+                >
+                  {{ priorityCode(task.priority) }}
+                </span>
+                <span [class]="theme.spacer"></span>
+                <span [class]="toneClass(theme.sourceTone, task.source) || theme.source" [attr.data-source]="task.source">
+                  {{ 'harness.board.source.' + task.source | translate }}
+                </span>
+              </div>
+              <span [class]="theme.cardTitle">{{ task.title }}</span>
+              <div [class]="theme.cardMeta">{{ cardMeta(task) }}</div>
+              @if (subtaskProgress(task); as progress) {
+                <div [class]="theme.subs" data-testid="board-card-progress">
+                  <span [class]="theme.bar">
+                    <span [class]="theme.barFill" [style.width.%]="progress.percent"></span>
+                  </span>
+                  <span>{{ progress.done }} / {{ progress.total }}</span>
+                </div>
+              }
+              <div [class]="theme.cardFoot">
+                <span [class]="theme.avatarSm" aria-hidden="true">
+                  {{ initials(routeLabel(task)) }}
+                </span>
+                <span [class]="theme.cardAssignee">{{ routeLabel(task) }}</span>
+                <span [class]="theme.spacer"></span>
+                <span [class]="toneClass(theme.pillTone, statusTone(task)) || theme.pill">
+                  {{ statusLabel(task) }}
+                </span>
+                @if (costForTask(task); as cost) {
+                  <span [class]="theme.pillCost">{{ cost }}</span>
+                }
+              </div>
+            </div>
+          </ng-template>
+        </ngx-decaf-kanban-board>
+      </div>
+
+      @if (selectedTask(); as task) {
+        <aside
+          [class]="theme.drawer"
+          data-testid="board-drawer"
+          role="region"
+          [attr.aria-label]="'harness.board.selection' | translate"
+        >
+          <div [class]="theme.drawerHead">
+            <span [class]="theme.cardId">
+              {{ task.externalId || shortId(task.id) }}
+            </span>
+            <span [class]="toneClass(theme.priorityTone, task.priority) || theme.priority" [attr.data-priority]="task.priority">
+              {{ priorityCode(task.priority) }}
+            </span>
+            @if (isRunning(task)) {
+              <span [class]="theme.pillRun">
+                {{ 'harness.board.card.running' | translate }}
+              </span>
+            }
+            <span [class]="theme.spacer"></span>
+            <button
+              type="button"
+              [class]="theme.drawerClose"
+              data-testid="board-drawer-close"
+              (click)="selectedId.set(null)"
+              [attr.aria-label]="'harness.common.close' | translate"
+            >
+              ×
+            </button>
+          </div>
+          <h2 [class]="theme.drawerTitle">{{ task.title }}</h2>
+          <p [class]="theme.drawerMeta">
+            <span>{{ 'harness.board.status.' + task.status | translate }}</span>
+            @if (task.parentId) {
+              <span [class]="theme.dotSep">·</span>
+              <span>{{ 'harness.board.drawer.parent' | translate }} {{ shortId(task.parentId) }}</span>
+            }
+            @if (task.source !== 'local' || task.externalId) {
+              <span [class]="theme.dotSep">·</span>
+              <span
+                >{{ 'harness.board.source.' + task.source | translate }}
+                @if (task.externalId) {
+                  #{{ task.externalId }}
+                }
+              </span>
+            }
+            @if (task.branch) {
+              <span [class]="theme.dotSep">·</span>
+              <span [class]="theme.mono">{{ task.branch }}</span>
+            }
+          </p>
+
+          <div [class]="theme.drawerSection">
+            <div [class]="theme.fieldLabel">
+              {{ 'harness.board.drawer.assignee' | translate }}
+            </div>
+            <div [class]="theme.assignee" data-testid="board-drawer-assignee">
+              <span [class]="theme.avatar" aria-hidden="true">
+                {{ routeLabel(task).slice(0, 2).toUpperCase() }}
+              </span>
+              <span [class]="theme.assigneeName">{{ routeLabel(task) }}</span>
+              @if (routeKind(task); as kind) {
+                <span
+                  [class]="compose(theme.routeChip, toneClass(theme.routeTone, kind))"
+                  [attr.data-route]="kind"
+                  data-testid="board-drawer-route-kind"
+                >
+                  {{ 'harness.board.drawer.route.' + kind | translate }}
+                </span>
+              }
+            </div>
+          </div>
+
+          @if (drawerChildren().length) {
+            <div [class]="theme.drawerSection" data-testid="board-drawer-graph">
+              <div [class]="theme.fieldLabel">
+                {{ 'harness.board.drawer.graph' | translate }}
+              </div>
+              @for (node of drawerChildren(); track node.id) {
+                <button
+                  type="button"
+                  [class]="toneClass(theme.nodeTone, node.status) || theme.graphNode"
+                  [attr.data-node-status]="node.status"
+                  (click)="selectedId.set(node.id)"
+                >
+                  <span
+                    [class]="toneClass(theme.nodeIcon, node.status) || theme.graphIcon"
+                    [attr.data-node-status]="node.status"
+                    aria-hidden="true"
+                  >
+                    {{ statusGlyph(node) }}
+                  </span>
+                  <span [class]="theme.graphTitle">{{ node.title }}</span>
+                  <span [class]="theme.spacer"></span>
+                  <span [class]="theme.mono">{{ costForTask(node) || '—' }}</span>
+                </button>
+              }
+            </div>
+          }
+
+          @if (activityFor(task).length) {
+            <div [class]="theme.drawerSection" data-testid="board-drawer-activity">
+              <div [class]="theme.fieldLabel">
+                {{ 'harness.board.drawer.activity' | translate }}
+              </div>
+              <ol [class]="theme.timeline">
+                @for (entry of activityFor(task); track $index) {
+                  <li [class]="compose(theme.tl, toneClass(theme.tlTone, entry.tone))" [attr.data-tone]="entry.tone">
+                    <b [class]="theme.tlTime">{{ formatTime(entry.at) }}</b> {{ entry.text }}
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+
+          <div [class]="theme.drawerSection" data-testid="board-drawer-cost">
+            <div [class]="theme.fieldLabel">
+              {{ 'harness.board.drawer.budget' | translate }}
+            </div>
+            <div [class]="theme.cost">
+              <div [class]="theme.costRow">
+                <span>{{ 'harness.board.drawer.tokensInOut' | translate }}</span>
+                <b [class]="theme.mono">{{ tokenSummary(task) }}</b>
+              </div>
+              <div [class]="theme.costRow">
+                <span>{{ 'harness.board.drawer.costSoFar' | translate }}</span>
+                <b [class]="theme.costValue">{{ costForTask(task) || '—' }}</b>
+              </div>
+              <div [class]="theme.costRow">
+                <span>{{ 'harness.board.drawer.budgetCap' | translate }}</span>
+                <b [class]="theme.costValue">{{ 'harness.board.drawer.noBudget' | translate }}</b>
+              </div>
+            </div>
+          </div>
+
+          <div [class]="theme.drawerSection">
+            <label [class]="theme.fieldLabel" [attr.for]="'board-agent-' + task.id">
+              {{ 'harness.board.drawer.agent' | translate }}
+            </label>
+            <select
+              [class]="theme.select"
+              [id]="'board-agent-' + task.id"
+              data-testid="board-drawer-agent-select"
+              [value]="routingAgentId()"
+              [disabled]="routeBusy()"
+              (change)="onAgentPick($event)"
+            >
+              <option value="">
+                {{ 'harness.board.drawer.chooseAgent' | translate }}
+              </option>
+              @for (agent of agentProfiles(); track agent.id) {
+                <option [value]="agent.id">{{ agent.name }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              [class]="theme.actionPrimary"
+              data-testid="board-route-agent"
+              [disabled]="!routingAgentId() || routeBusy()"
+              (click)="routeWithAgent(task)"
+            >
+              {{ 'harness.board.drawer.runAgent' | translate }}
+            </button>
+          </div>
+
+          <div [class]="theme.drawerSection">
+            <label [class]="theme.fieldLabel" [attr.for]="'board-workflow-' + task.id">
+              {{ 'harness.board.drawer.workflow' | translate }}
+            </label>
+            <select
+              [class]="theme.select"
+              [id]="'board-workflow-' + task.id"
+              data-testid="board-drawer-workflow-select"
+              [value]="routingWorkflowId()"
+              [disabled]="routeBusy()"
+              (change)="onWorkflowPick($event)"
+            >
+              <option value="">
+                {{ 'harness.board.drawer.chooseWorkflow' | translate }}
+              </option>
+              @for (workflow of workflows(); track workflow.id) {
+                <option [value]="workflow.id">{{ workflow.name }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              [class]="theme.actionPrimary"
+              data-testid="board-route-workflow"
+              [disabled]="!routingWorkflowId() || routeBusy()"
+              (click)="routeWithWorkflow(task)"
+            >
+              {{ 'harness.board.drawer.runWorkflow' | translate }}
+            </button>
+          </div>
+
+          <div [class]="theme.drawerSection">
+            <div [class]="theme.fieldLabel">
+              {{ 'harness.board.drawer.conversation' | translate }}
+            </div>
+            <div [class]="theme.routeActions">
+              <button
+                type="button"
+                [class]="theme.action"
+                data-testid="board-route-chat"
+                [disabled]="routeBusy()"
+                (click)="chatAboutTask(task)"
+              >
+                {{ 'harness.board.drawer.chat' | translate }}
+              </button>
+              @if (task.sessionId) {
+                <button
+                  type="button"
+                  [class]="theme.actionGhost"
+                  data-testid="board-open-session"
+                  (click)="openSession(task)"
+                >
+                  {{ 'harness.board.drawer.openSession' | translate }}
+                </button>
+              }
+              @if (task.agentProfileId || task.workflowId) {
+                <button
+                  type="button"
+                  [class]="theme.actionGhost"
+                  data-testid="board-route-clear"
+                  [disabled]="routeBusy()"
+                  (click)="clearRoute(task)"
+                >
+                  {{ 'harness.board.drawer.clearRoute' | translate }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (routeStatus()) {
+            <p [class]="theme.routeStatus" role="status" data-testid="board-route-status">
+              {{ routeStatus() }}
+            </p>
+          }
+          @if (routeError()) {
+            <p [class]="theme.routeError" role="alert" data-testid="board-route-error">
+              {{ routeError() }}
+            </p>
+          }
+
+          <div [class]="theme.drawerSection">
+            <div [class]="theme.fieldLabel">
+              {{ 'harness.board.drawer.description' | translate }}
+            </div>
+            <p [class]="theme.drawerText">
+              {{ task.description || ('harness.board.drawer.noDescription' | translate) }}
+            </p>
+          </div>
+
+          <div [class]="theme.drawerSection">
+            <div [class]="theme.fieldLabel">
+              {{ 'harness.board.drawer.budget' | translate }}
+            </div>
+            <div [class]="theme.budgetRow">
+              <span>{{ 'harness.board.drawer.budget' | translate }}</span>
+              <span [class]="theme.mono">—</span>
+            </div>
+          </div>
+
+          <div [class]="theme.drawerActions">
+            @for (action of nextActions(); track action.status) {
+              <button
+                type="button"
+                [class]="theme.actionPrimary"
+                [attr.data-testid]="'board-action-' + action.status"
+                [disabled]="busy()"
+                (click)="transition(task, action.status)"
+              >
+                {{ action.labelKey | translate }}
+              </button>
+            }
+            <button
+              type="button"
+              [class]="theme.actionGhost"
+              data-testid="board-drawer-dismiss"
+              (click)="selectedId.set(null)"
+            >
+              {{ 'harness.common.close' | translate }}
+            </button>
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</section>

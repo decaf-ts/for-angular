@@ -1,9 +1,18 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import {
+  AngularEngineKeys,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { AtFileService } from '../../services/AtFileService.js';
 import type { AtFileIgnoreRule, AtFileIgnoreRuleInput, AtFileSettings, AtFileSettingsScope } from '../../types.js';
 import { ignoreRuleKey, toIgnoreRule } from '../../utils.js';
+import type { IAtFileSettingsTheme } from './theme.js';
+import { atFileSettingsTheme } from './theme.js';
 
 const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = ['desktop.ini', 'Thumbs.db', '.DS_Store'];
 
@@ -15,7 +24,9 @@ const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = ['desktop.ini', '
  * are saved (regex compilation, no path separators in exact names, no
  * duplicates), and every save sends one `{ field, value }` update through
  * {@link AtFileService.updateSettings}, replacing the local settings with the
- * server response.
+ * server response. Every visual class comes from {@link atFileSettingsTheme} and the host palette
+ * follows {@link NgxMediaService}; the `IDecafComponent` members (`className`, `uid`, `locale`,
+ * `refreshing`, `enableDarkMode`, `elementClass`) complete the component contract.
  * @class AtFileSettingsComponent
  * @category Files UI
  * @example
@@ -23,16 +34,32 @@ const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = ['desktop.ini', '
  * <ngx-decaf-at-file-settings [workspace]="workspaceRoot"></ngx-decaf-at-file-settings>
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-at-file-settings',
   templateUrl: './at-file-settings.component.html',
-  styleUrls: ['./at-file-settings.component.scss'],
+  styleUrl: './at-file-settings.component.scss',
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
-export class AtFileSettingsComponent implements OnInit {
+export class AtFileSettingsComponent implements IDecafComponent, OnInit {
+  /** Theme slots of the settings panel. */
+  protected readonly theme: IAtFileSettingsTheme = atFileSettingsTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
   /** Workspace root whose scoped rules can be edited; empty hides that scope. */
   readonly workspace = input<string>('');
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-at-file-settings-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   private readonly service = inject(AtFileService);
   private readonly translate = inject(TranslateService, { optional: true });
@@ -78,6 +105,17 @@ export class AtFileSettingsComponent implements OnInit {
 
   /** Whether a workspace is set, enabling the workspace scope. */
   readonly canUseWorkspace = computed(() => this.workspace().length > 0);
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   /**
    * @description Load the resolved settings

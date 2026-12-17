@@ -66,6 +66,16 @@ machine-readable rejection reason. `modelIssuesChange` reports malformed task da
 reports activation of the error-state retry button. The three public methods are
 `applyDateChange`, `setProgress` and `requestTaskEdit`.
 
+## Scales, markers and groups
+
+The toolbar exposes six scales: day, week, month, quarter, year and hour (the time-of-day axis).
+The timeline renders 32 px rows, a primary today underline controlled by the `showTodayMarker`
+input (default `true`), a thin now line with a dot, a discreet horizontal scrollbar and bars with a
+duration tag (`2 d · 55%`, `1h 30m · 30%` on the hour scale). `GanttConfig.group(task)` turns the
+timeline into labelled group rows with a caret and a task count; with no group declared the
+timeline is unchanged. Styling is palette-only: every color comes from the shared tokens or a
+`color-mix` over them, so light and dark palettes follow the application theme.
+
 ## Projected templates
 
 - `[ngx-decaf-gantt-bar]` supplies task bar contents and its selection, date, progress, milestone,
@@ -73,7 +83,11 @@ reports activation of the error-state retry button. The three public methods are
 - `[ngx-decaf-gantt-task-detail]` supplies the non-modal task detail panel.
 - `[ngx-decaf-gantt-empty]` supplies the empty-state contents.
 
-The template context interfaces and all public helper types are exported from this entry point.
+The template context interfaces (`GanttBarTemplateContext`, `GanttGroupTemplateContext`,
+`GanttTaskDetailTemplateContext`) and all public helper types are exported from this entry point.
+The theme slots live in `theme.ts` (`IGanttTheme`/`ganttTheme`): `tableDot`, `tableRange`,
+`barDuration`, `barMilestoneDate`, `groupRow`, `groupTitle` and `groupCount` join the existing
+slots and every one is rendered by the template.
 Mapping and locale internals stay private.
 
 ## Validation and controlled edits

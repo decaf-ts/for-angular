@@ -24,7 +24,7 @@ const render = (): { props: Record<string, unknown>; template: string } => ({
 });
 
 const meta: Meta<DcfRendererComponent> = {
-  title: 'Pages/Dashboard',
+  title: 'For Angular/Pages/Dashboard',
   component: DcfRendererComponent,
   ...getStoryMeta([], [], { render }, 'page'),
 };

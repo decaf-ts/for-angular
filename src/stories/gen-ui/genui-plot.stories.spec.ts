@@ -17,7 +17,7 @@ function argsOf(story: unknown): any {
 
 describe('genui-plot.stories — Storybook contract', () => {
   it('exposes the Gen UI/Plot meta and every story', () => {
-    expect(stories.title).toBe('Components/Gen UI/Plot');
+    expect(stories.title).toBe('Libraries/Gen UI/Plot');
     expect(stories.component).toBe(GenuiPlotComponent);
     expect(Default).toBeDefined();
     expect(SeriesKinds).toBeDefined();
@@ -43,6 +43,7 @@ describe('genui-plot.stories — Storybook contract', () => {
     expect(argsOf(LongLabels).node.series).toHaveLength(2);
     expect(argsOf(Empty).node.series).toEqual([]);
     expect(argsOf(Failure).node.series[0].expr).toBe('sin(');
+    expect(typeof (Default as any).play).toBe('function');
     expect(typeof (SeriesKinds as any).render).toBe('function');
     expect(typeof (DarkMode as any).render).toBe('function');
   });

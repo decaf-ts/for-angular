@@ -27,6 +27,24 @@ export class AppModule {}
 
 The `agent` entry point uses `ngx-decaf-genui-fence` for text parts and
 `ngx-decaf-genui-block` for `meta.presentationMeta` on `render_ui` tool rows.
+`ngx-decaf-genui-fence` is rendered by `GenuiFenceComponent` (`components/genui-fence/`), which
+splits the message and re-emits each inline block's outputs; every block node is rendered by
+`GenuiNodeComponent` (`components/genui-node/`), the switch over the whole node vocabulary.
+
+The block renderer is `GenuiBlockComponent` (`components/genui-block/`); it owns the block
+interaction state and always closes with the action-provenance line rendered by
+`GenuiActionProvenanceComponent` (`components/genui-action-provenance/`). Both are exported
+from the entry point, carry `@Dynamic()` and the `IDecafComponent` surface, take their class
+hooks from their folder `theme.ts`, compile the `_genui-palette.scss` dark mixin, and each has a
+dedicated story set under `src/stories/gen-ui/`.
+
+A `panel: true` fence publishes its spec to `GenuiPanelService` instead of rendering inline. The
+session panel is docked by `GenuiPanelDockComponent` (`components/genui-panel-dock/`), which reads
+the published spec for its `context.sessionId`, renders it through the block renderer inside a
+header/badge/body shell, falls back to a localized empty state, and clears the session panel when
+its close button emits `closed`. It is exported from the entry point, carries `@Dynamic()` and the
+`IDecafComponent` surface, takes its class hooks from its folder `theme.ts` and compiles the same
+`_genui-palette.scss` dark mixin.
 
 ## Additive renderers (schedule, gantt, x-post, linkedin-post)
 
@@ -67,6 +85,18 @@ other node, and route author avatars and attached images through the shared
   an estimate (≈210 characters desktop / ≈140 mobile, both also capped at
   3 rendered lines); the body is counted in code points against the
   3 000-character limit.
+
+The `schedule` and `gantt` kinds are rendered by `GenuiScheduleComponent`
+(`components/genui-schedule/`) and `GenuiGanttComponent`
+(`components/genui-gantt/`). Both are exported from the entry point, carry
+`@Dynamic()` and the `IDecafComponent` surface, take their class hooks from
+their folder `theme.ts`, and each has a per-component story set under
+`src/stories/gen-ui/`.
+
+The `x-post` and `linkedin-post` kinds are rendered by `GenuiSocialPostComponent`
+(`components/genui-social-post/`), exported from the entry point with `@Dynamic()`,
+the `IDecafComponent` surface, its folder `theme.ts` and its own story set under
+`src/stories/gen-ui/`.
 
 The pure helpers behind these renderers are exported from the entry point:
 
@@ -110,6 +140,17 @@ entry: it only needs the library's global theme (`assets/theme/variables.scss`, 
 each chain; to change a `--decaf-*` value in dark, target the component host, e.g.
 `.dcf-palette-dark ngx-decaf-genui-schedule { --decaf-surface-color: ... }`.
 
+The `scene3d` and `svg` renderers follow the same contract: `GenuiScene3dComponent`
+(`components/genui-scene3d/`) and `GenuiSvgComponent` (`components/genui-svg/`) take their class
+hooks from their folder `theme.ts`, keep their stylesheets layout-only, compile the same
+`_genui-palette.scss` dark mixin, and toggle `dcf-palette-dark` from the media service through
+`@Dynamic()`/`IDecafComponent`.
+
+The fence and node renderers follow it too: `GenuiFenceComponent` (`components/genui-fence/`) and
+`GenuiNodeComponent` (`components/genui-node/`) take their class hooks from their folder `theme.ts`
+(four fence slots, three node slots), resolve every colour through the same token chain with the
+`_genui-palette.scss` mixin compiled in, and keep the per-type node hooks as rendering vocabulary.
+
 ## Freeform `visual` renderer (P1-1 / D1)
 
 A `visual` node carries a self-contained HTML fragment (`html`, optional
@@ -145,8 +186,11 @@ tests. Security review of this boundary is a merge gate.
 ## Security boundaries (SAA-2026)
 
 - SVG sinks use the allowlist sanitizer in `sanitize.ts` (A-1), never a regex
-  blocklist. Mermaid keeps `securityLevel: "strict"`, the diagram-kind
-  allowlist, and `suppressErrorRendering`.
+  blocklist; the `svg` kind is rendered by `GenuiSvgComponent`
+  (`components/genui-svg/`), whose `DomSanitizer` bypass runs only on the
+  non-empty allowlist output and never on rejected markup. Mermaid keeps
+  `securityLevel: "strict"`, the diagram-kind allowlist, and
+  `suppressErrorRendering`.
 - `safeHref` allows `https`/`mailto`; `safeMediaSrc` allows `http(s)` and
   relative URLs and rejects control characters.
 - ECharts options are sanitized and force `tooltip.renderMode: "richText"`.
@@ -162,6 +206,47 @@ tests. Security review of this boundary is a merge gate.
 fetched lazily from the harness plugin's `GET /genui/assets/:file?rev=…` route on
 first use. `diagram`, `plot`, `svg`, and `chart` render inline and need no
 engine. The map renderer is offline-only by default.
+
+The ECharts *option layer* — preset builders, the raw-option sanitizer, the theme
+token chains and the runtime typing — lives in the `charts` entry and is imported
+from `@decaf-ts/for-angular/charts`, so a gen-ui consumer resolves that entry
+(whose module graph imports `echarts`) even though the engine asset itself is
+still loaded lazily.
+
+The `diagram` kind is rendered by `GenuiDiagramComponent`
+(`components/genui-diagram/`), exported from the entry point with `@Dynamic()`,
+the `IDecafComponent` surface, its folder `theme.ts` and its own story set under
+`src/stories/gen-ui/`; `GenuiNodeComponent` imports it directly and `GenuiModule`
+does not list it.
+
+The `echart` kind is rendered by `GenuiEchartComponent` (`components/genui-echart/`),
+exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its
+folder `theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the
+`echarts` engine lazily and delegates the option work to `@decaf-ts/for-angular/charts`:
+`buildEChartPresetOption` expands the preset or sanitizes a raw `option`, and
+`resolveEChartThemeColors` resolves its chart text and border colors through the palette
+token chain (`--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` → `--dcf-color-*`). The `map` kind is rendered by `GenuiMapComponent`
+(`components/genui-map/`), also exported with `@Dynamic()`, the `IDecafComponent`
+surface and its folder `theme.ts`; it stays offline-only, projecting coordinates into
+a fixed SVG view box.
+
+The `mermaid` kind is rendered by `GenuiMermaidComponent` (`components/genui-mermaid/`),
+exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its folder
+`theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the `mermaid` engine
+lazily and keeps `securityLevel: "strict"`, the diagram-kind allowlist and the trusted-`<svg`
+root check. The `plot` kind is rendered by `GenuiPlotComponent` (`components/genui-plot/`),
+also exported with `@Dynamic()`, the `IDecafComponent` surface and its folder `theme.ts`; it
+samples expressions offline with no engine and paints its series through the palette token
+chain.
+
+The `scene3d` kind is rendered by `GenuiScene3dComponent` (`components/genui-scene3d/`),
+exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its folder
+`theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the `three` engine
+lazily, caps meshes at `GENUI_LIMITS.maxMeshes`, renders one frame and disposes the renderer on
+destroy; failures render a localized `scene3d.failed` message. The `svg` kind is rendered by
+`GenuiSvgComponent` (`components/genui-svg/`), also exported with `@Dynamic()`, the
+`IDecafComponent` surface and its folder `theme.ts`; it renders inline with no engine through
+the `sanitizeSvg` allowlist.
 
 ## i18n
 

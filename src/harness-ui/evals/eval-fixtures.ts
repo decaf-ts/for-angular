@@ -1,4 +1,4 @@
-import type { HarnessDecision } from '../chat/harness-decisions.component';
+import type { HarnessDecision } from '../chat/harness-decisions/harness-decisions.component';
 import type { HarnessCostRow } from '../ai/types';
 import type { EvalCaseResultView, EvalComparisonRow, EvalRunView, EvalSuiteView, EvalVariantResult } from './types';
 

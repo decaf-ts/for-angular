@@ -39,7 +39,7 @@ interface TooltipStoryArgs {
 const colors: TooltipColor[] = Object.keys(tooltipTheme.color) as TooltipColor[];
 
 const meta: Meta<TooltipStoryArgs> = {
-  title: 'Directives/Tooltip',
+  title: 'For Angular/Directives/Tooltip',
   component: DcfTooltipDirective,
   ...getStoryMeta<TooltipStoryArgs>([CommonModule, DcfThemeToggleButtonComponent], [], {
     argTypes: {

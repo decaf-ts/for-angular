@@ -9,7 +9,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-visibility-selector.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Visibility Selector host meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Visibility Selector');
+    expect(stories.title).toBe('Libraries/Agent/Chat Visibility Selector');
     expect(stories.component).toBeDefined();
     expect(typeof stories.component).toBe('function');
     expect(stories.component).toBe(DcfChatVisibilitySelectorComponent);

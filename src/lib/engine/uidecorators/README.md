@@ -132,7 +132,7 @@ accumulate without replacing each other (`uiRouteDecorationOf(cls, property, key
 
 ## Files
 
-`constants.ts` owns `RouteKeys`, `RouteActivationHandlerKeys`, and `DEFAULT_INHERIT_KEYS`; `decorators.ts` writes metadata;
+`constants.ts` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`, and `ActionRoles` (temporary local copy of ui-decorators' constant plus `close`); `decorators.ts` writes metadata;
 `readers.ts` reads route declarations; `interfaces.ts` defines route configuration and metadata interfaces;
 `types.ts` defines type aliases for route-page and guard metadata; `index.ts`
 exports the decorator surface. `decorators.spec.ts` verifies metadata and type behavior;

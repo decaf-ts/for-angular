@@ -1,0 +1,60 @@
+ERROR contract: DcfChatSkillRowComponent lacks src/agent/components/chat-skill-row/chat-skill-row.component.spec.ts
+ERROR contract: DcfChatSkillRowComponent lacks src/agent/components/chat-skill-row/README.md
+ERROR contract: DcfChatMessageComponent theme.ts lacks the '@module' JSDoc tag
+ERROR contract: DcfChatMessageComponent theme.ts lacks the '@interface' JSDoc tag
+ERROR contract: DcfChatMessageComponent theme.ts lacks the '@const' JSDoc tag
+ERROR contract: DcfChatMessageComponent theme.ts lacks the '@memberOf module:' JSDoc tag
+ERROR contract: the 'avatar' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'body' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'meta' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'role' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'time' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'streaming' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'content' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'text' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'textStreaming' slot
+ERROR contract: the 'textStreaming' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the DcfChatMessageComponent spec never names the 'textStreaming' slot; the theme contract is not proven
+ERROR contract: the 'caret' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'part' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'toolHeader' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'toolName' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'toolStatus' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'toolError' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'toolDetails' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'toolJson' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'attachment' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'attachmentMeta' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'attachments' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'actions' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the 'actionChip' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'rolePending' slot
+ERROR contract: the 'rolePending' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the DcfChatMessageComponent spec never names the 'rolePending' slot; the theme contract is not proven
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'metaUser' slot
+ERROR contract: the 'metaUser' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the DcfChatMessageComponent spec never names the 'metaUser' slot; the theme contract is not proven
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'listsUser' slot
+ERROR contract: the 'listsUser' slot of DcfChatMessageComponent is declared but rendered by no template or class reference
+ERROR contract: the DcfChatMessageComponent spec never names the 'listsUser' slot; the theme contract is not proven
+ERROR contract: the DcfChatMessageComponent template never reads theme.state
+ERROR contract: the DcfChatMessageComponent spec never proves the 'active' state key through the DOM
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'bodyState' variant map
+ERROR contract: the DcfChatMessageComponent template never reads theme.bodyState
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'toolState' variant map
+ERROR contract: the DcfChatMessageComponent template never reads theme.toolState
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'succeeded' toolState key
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'failed' toolState key
+ERROR contract: DcfChatMessageComponent theme.ts lacks the 'running' toolState key
+ERROR contract: the DcfChatMessageComponent spec never proves the 'running' toolState key through the DOM
+ERROR contract: the DcfChatMessageComponent spec has no expectSlotRendered helper (theme slots proven through the DOM)
+ERROR contract: DcfChatMessageComponent carries off-palette colour #0f172a,#e2e8f0,#92400e
+ERROR contract: DcfChatMessageComponent keeps undocumented --gx-* hooks
+ERROR contract: DcfChatMessageComponent scss keeps presentation rules outside :host; move them into theme.ts
+ERROR contract: DcfChatMessageComponent README has no What it is section
+ERROR contract: DcfChatMessageComponent README has no Consumer API section
+ERROR contract: DcfChatMessageComponent README has no Gotchas section
+ERROR contract: DcfChatMessageComponent README has no Testing section
+ERROR contract: DcfChatMessageComponent README does not document the scoped test command (npm run test:fast)
+
+check-chat-skill-row-message-contract: 58 error(s)

@@ -125,7 +125,7 @@ class GraphBoundaryNodesHostComponent implements OnInit, OnDestroy {
 }
 
 const meta: Meta<GraphBoundaryNodesHostComponent> = {
-  title: 'Components/Diagrams/Boundary Nodes',
+  title: 'Libraries/Diagrams/Boundary Nodes',
   component: GraphBoundaryNodesHostComponent,
   ...getStoryMeta(),
 };

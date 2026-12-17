@@ -8,7 +8,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { HarnessUiApi } from '../../../../harness-ui/api/harness-api.service';
-import { HarnessWorkspacesPage } from '../../../../harness-ui/workspaces/harness-workspaces-page.component';
+import { HarnessWorkspacesPage } from '../../../../harness-ui/workspaces/harness-workspaces-page/harness-workspaces-page.component';
 import { DcfCardComponent, DcfCardTitleComponent } from '../../../../lib/components/card/card.component';
 import { DcfContainerComponent } from '../../../../lib/components/container/container.component';
 import type { TerminalInteractionSnapshot } from '../../../../terminal/types';

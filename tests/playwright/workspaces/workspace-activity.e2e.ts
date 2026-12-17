@@ -4,16 +4,16 @@
  * active-sessions / archive follow-up / bounded-index surface.
  * @description `HarnessWorkspacesPage` is not routed by the demo application,
  * so this suite renders its activity markup from the same pure derivation the
- * component consumes (`buildWorkspaceSessionRows` + `summarizeWorkspaceIndex`)
- * and the component's own inline styles, then captures the user-visible states
- * in Chromium:
+ * component consumes (`buildWorkspaceSessionRows` + `summarizeWorkspaceIndex`),
+ * the component's `theme.ts` class slots and the compiled `src/assets/core.css`
+ * utilities, then captures the user-visible states in Chromium:
  *  - active sessions (running / waiting / idle rows, archive controls);
  *  - archive follow-up (archived list with restore);
  *  - bounded-index tag while running and once complete; and
  *  - no activity section at all when the workspace has no sessions, descriptor
  *    or index (the no-ghost / unavailable proof).
  *
- * Template parity with the component (data-testids, classes, state pills,
+ * Template parity with the component (data-testids, theme slots, state pills,
  * archive/restore flow) is asserted by the Vitest component spec against the fake
  * `HarnessUiApi`; this suite adds the real-browser/screenshot evidence.
  *
@@ -28,6 +28,7 @@ import {
   summarizeWorkspaceIndex,
   type WorkspaceSessionRow,
 } from '../../../src/harness-ui/workspaces/workspace-activity-model';
+import { harnessWorkspacesPageTheme as theme } from '../../../src/harness-ui/workspaces/harness-workspaces-page/theme';
 import type {
   SessionSummary,
   WorkspaceActiveSessionView,
@@ -37,15 +38,10 @@ import type {
 
 const REPORT_DIR = path.resolve(__dirname, '..', '..', '..', 'workdocs', 'reports', 'SAA-4366');
 
-const COMPONENT_FILE = path.resolve(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  'src',
-  'harness-ui',
-  'workspaces',
-  'harness-workspaces-page.component.ts'
+/** Compiled library utilities (`npm run build:lib-css`) the static markup uses. */
+const CORE_CSS = readFileSync(
+  path.resolve(__dirname, '..', '..', '..', 'src', 'assets', 'core.css'),
+  'utf8'
 );
 
 const LABELS = {
@@ -87,14 +83,6 @@ function summary(overrides: Partial<SessionSummary> & { sessionId: string }): Se
   };
 }
 
-/** Pulls the component's real inline CSS so the screenshot uses its styling. */
-function componentStyles(): string {
-  const source = readFileSync(COMPONENT_FILE, 'utf8');
-  const match = source.match(/styles:\s*\[\s*`([\s\S]*?)`\s*,?\s*\]/);
-  if (!match) throw new Error('could not read component styles');
-  return match[1];
-}
-
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -115,10 +103,10 @@ function indexTag(index: WorkspaceIndexStatus | undefined): string {
     ? `${summary.indexed}/${summary.limit}`
     : `${summary.indexed}/${summary.limit} · ${summary.inFlight}/${summary.concurrency}`;
   return `
-    <span class="harness-workspaces__index-tag" data-testid="workspace-index-tag" data-indexing="${
+    <span class="${theme.indexTag}" data-testid="workspace-index-tag" data-indexing="${
       summary.complete ? 'complete' : 'running'
     }">
-      <span class="harness-workspaces__index-dot${summary.complete ? '' : ' is-running'}" aria-hidden="true"></span>
+      <span class="${summary.complete ? theme.indexDot : theme.indexDotRunning}" aria-hidden="true"></span>
       <span>${label} · ${counts}</span>
     </span>`;
 }
@@ -126,31 +114,31 @@ function indexTag(index: WorkspaceIndexStatus | undefined): string {
 function activeRow(row: WorkspaceSessionRow): string {
   const meta: string[] = [];
   if (row.agent || row.model) {
-    meta.push(`<span class="harness-workspaces__session-meta">${escapeHtml(row.agent || row.model || '')}</span>`);
+    meta.push(`<span class="${theme.sessionMeta}">${escapeHtml(row.agent || row.model || '')}</span>`);
   }
   if (row.lastActivityAt) {
-    meta.push(`<span class="harness-workspaces__session-meta">${timeLabel(row.lastActivityAt)}</span>`);
+    meta.push(`<span class="${theme.sessionMeta}">${timeLabel(row.lastActivityAt)}</span>`);
   }
   if (row.activity.length) {
     meta.push(
-      `<span class="harness-workspaces__session-meta">${escapeHtml(
+      `<span class="${theme.sessionMeta}">${escapeHtml(
         row.activity.map((entry) => entry.kind).join(', ')
       )}</span>`
     );
   }
   return `
-    <li class="harness-workspaces__session" data-testid="workspace-session-${escapeHtml(
+    <li class="${theme.session}" data-testid="workspace-session-${escapeHtml(
       row.sessionId
     )}" data-state="${row.state}">
-      <input type="checkbox" class="harness-workspaces__session-check" aria-label="${escapeHtml(row.title)}" />
-      <span class="harness-workspaces__session-title">${escapeHtml(row.title)}</span>
-      <span class="harness-workspaces__session-state" data-state="${row.state}">${LABELS[row.state]}</span>
+      <input type="checkbox" class="${theme.sessionCheck}" data-testid="workspaces-session-check" aria-label="${escapeHtml(row.title)}" />
+      <span class="${theme.sessionTitle}">${escapeHtml(row.title)}</span>
+      <span class="${theme.sessionStateTone[row.state]}" data-state="${row.state}">${LABELS[row.state]}</span>
       ${meta.join('')}
-      <span class="harness-workspaces__session-actions">
-        <button type="button" class="harness-workspaces__button harness-workspaces__button--quiet" data-testid="workspace-session-open-${escapeHtml(
+      <span class="${theme.sessionActions}">
+        <button type="button" class="${theme.buttonQuiet}" data-testid="workspace-session-open-${escapeHtml(
           row.sessionId
         )}">${LABELS.open}</button>
-        <button type="button" class="harness-workspaces__button harness-workspaces__button--quiet" data-testid="workspace-session-archive-${escapeHtml(
+        <button type="button" class="${theme.buttonQuiet}" data-testid="workspace-session-archive-${escapeHtml(
           row.sessionId
         )}">${LABELS.archive}</button>
       </span>
@@ -162,21 +150,21 @@ function archivedList(rows: WorkspaceSessionRow[]): string {
   const items = rows
     .map(
       (row) => `
-      <li class="harness-workspaces__session harness-workspaces__session--archived" data-testid="workspace-archived-session-${escapeHtml(
+      <li class="${theme.sessionArchived}" data-testid="workspace-archived-session-${escapeHtml(
         row.sessionId
       )}" data-state="archived">
-        <span class="harness-workspaces__session-title">${escapeHtml(row.title)}</span>
-        <span class="harness-workspaces__session-state" data-state="archived">${LABELS.archivedState}</span>
-        <button type="button" class="harness-workspaces__button harness-workspaces__button--quiet" data-testid="workspace-session-restore-${escapeHtml(
+        <span class="${theme.sessionTitle}">${escapeHtml(row.title)}</span>
+        <span class="${theme.sessionStateTone.archived}" data-state="archived">${LABELS.archivedState}</span>
+        <button type="button" class="${theme.buttonQuiet}" data-testid="workspace-session-restore-${escapeHtml(
           row.sessionId
         )}">${LABELS.restore}</button>
       </li>`
     )
     .join('');
   return `
-    <details class="harness-workspaces__archived" data-testid="workspace-archived" open>
-      <summary>${LABELS.archived} (${rows.length})</summary>
-      <ul role="list" class="harness-workspaces__session-list">${items}</ul>
+    <details class="${theme.archived}" data-testid="workspace-archived" open>
+      <summary class="${theme.archivedSummary}">${LABELS.archived} (${rows.length})</summary>
+      <ul role="list" class="${theme.sessionList}">${items}</ul>
     </details>`;
 }
 
@@ -192,16 +180,16 @@ function renderActivity(options: {
   if (!active.length && !archivedRows.length && !index) return '';
 
   const archiveSelected = active.length
-    ? `<button type="button" class="harness-workspaces__button harness-workspaces__button--quiet" data-testid="workspace-archive-selected">${LABELS.archiveSelected}</button>`
+    ? `<button type="button" class="${theme.buttonQuiet}" data-testid="workspace-archive-selected">${LABELS.archiveSelected}</button>`
     : '';
   const body = active.length
-    ? `<ul role="list" class="harness-workspaces__session-list">${active.map(activeRow).join('')}</ul>`
-    : `<p class="harness-workspaces__empty" role="status" data-testid="workspace-activity-empty">${LABELS.empty}</p>`;
+    ? `<ul role="list" class="${theme.sessionList}">${active.map(activeRow).join('')}</ul>`
+    : `<p class="${theme.empty}" role="status" data-testid="workspace-activity-empty">${LABELS.empty}</p>`;
 
   return `
-    <section class="harness-workspaces__activity" data-testid="workspace-activity" aria-label="${LABELS.title}">
-      <header class="harness-workspaces__activity-header">
-        <h2 class="harness-workspaces__section-title">${LABELS.title}</h2>
+    <section class="${theme.activity}" data-testid="workspace-activity" aria-label="${LABELS.title}">
+      <header class="${theme.activityHeader}">
+        <h2 class="${theme.sectionTitle}">${LABELS.title}</h2>
         ${index}
         ${archiveSelected}
       </header>
@@ -222,10 +210,9 @@ async function openActivity(
         html, body { margin: 0; background: #f7f8fa; color: #111827;
           font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
         main { padding: 20px; max-width: 860px; }
-        .harness-workspaces { height: auto; }
-        ${componentStyles()}
+        ${CORE_CSS}
       </style></head>
-      <body><main><div class="harness-workspaces">${html}</div></main></body></html>`,
+      <body><main><div class="${theme.root}">${html}</div></main></body></html>`,
     { waitUntil: 'load' }
   );
 }
@@ -271,7 +258,7 @@ test('captures active session rows with per-row state', async ({ page }) => {
 
   const section = page.locator('[data-testid="workspace-activity"]');
   await expect(section).toBeVisible();
-  const rows = page.locator('.harness-workspaces__session:not(.harness-workspaces__session--archived)');
+  const rows = page.locator('li[data-testid^="workspace-session-"]');
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toHaveAttribute('data-state', 'running');
   await expect(rows.nth(1)).toHaveAttribute('data-state', 'waiting');

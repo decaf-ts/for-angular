@@ -21,7 +21,7 @@ interface SvgStoryArgs {
 }
 
 const meta: Meta<SvgStoryArgs> = {
-  title: 'Directives/Svg',
+  title: 'For Angular/Directives/Svg',
   component: DcfSvgDirective,
   ...getStoryMeta<SvgStoryArgs>([DcfThemeToggleButtonComponent, DcfSvgDirective], [], {
     render: (args) => ({

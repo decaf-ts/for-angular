@@ -9,7 +9,7 @@ const STORIES = ['middleVersion', 'firstVersion', 'latestVersion', 'singleVersio
 describe('chat-artifact-version-footer.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Version Footer meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Version Footer');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Version Footer');
     expect(meta.component).toBe(DcfChatArtifactVersionFooterComponent);
     expect(meta.args).toBeDefined();
   });

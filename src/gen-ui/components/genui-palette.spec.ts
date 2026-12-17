@@ -8,9 +8,17 @@ import { GenuiBlockComponent } from './genui-block/genui-block.component';
 import { GenuiFenceComponent } from './genui-fence/genui-fence.component';
 import { GenuiNodeComponent } from './genui-node/genui-node.component';
 import { GenuiPanelDockComponent } from './genui-panel-dock/genui-panel-dock.component';
-import { GenuiGanttComponent } from './renderers/genui-gantt.component';
-import { GenuiScheduleComponent } from './renderers/genui-schedule.component';
-import { GenuiSocialPostComponent } from './renderers/genui-social-post.component';
+import { GenuiVisualComponent } from './genui-visual/genui-visual.component';
+import { GenuiDiagramComponent } from './genui-diagram/genui-diagram.component';
+import { GenuiEchartComponent } from './genui-echart/genui-echart.component';
+import { GenuiMapComponent } from './genui-map/genui-map.component';
+import { GenuiMermaidComponent } from './genui-mermaid/genui-mermaid.component';
+import { GenuiPlotComponent } from './genui-plot/genui-plot.component';
+import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
+import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
+import { GenuiSocialPostComponent } from './genui-social-post/genui-social-post.component';
+import { GenuiScene3dComponent } from './genui-scene3d/genui-scene3d.component';
+import { GenuiSvgComponent } from './genui-svg/genui-svg.component';
 
 /**
  * Contract of `_genui-palette.scss` (BUG-10-12-2026-01): every gen-ui stylesheet carries the dark
@@ -38,9 +46,17 @@ const COMPONENTS: Array<[string, Type<unknown>]> = [
   ['GenuiFenceComponent', GenuiFenceComponent],
   ['GenuiNodeComponent', GenuiNodeComponent],
   ['GenuiPanelDockComponent', GenuiPanelDockComponent],
+  ['GenuiVisualComponent', GenuiVisualComponent],
   ['GenuiGanttComponent', GenuiGanttComponent],
+  ['GenuiDiagramComponent', GenuiDiagramComponent],
+  ['GenuiEchartComponent', GenuiEchartComponent],
+  ['GenuiMapComponent', GenuiMapComponent],
   ['GenuiScheduleComponent', GenuiScheduleComponent],
   ['GenuiSocialPostComponent', GenuiSocialPostComponent],
+  ['GenuiMermaidComponent', GenuiMermaidComponent],
+  ['GenuiPlotComponent', GenuiPlotComponent],
+  ['GenuiScene3dComponent', GenuiScene3dComponent],
+  ['GenuiSvgComponent', GenuiSvgComponent],
 ];
 
 function compiledStyles(component: Type<unknown>): string {

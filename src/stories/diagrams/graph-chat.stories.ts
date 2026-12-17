@@ -27,7 +27,7 @@ import { getStoryMeta } from '../utils/story-meta';
 class GraphChatHostComponent {}
 
 const meta: Meta<GraphChatHostComponent> = {
-  title: 'Components/Diagrams/Graph Chat',
+  title: 'Libraries/Diagrams/Graph Chat',
   component: GraphChatHostComponent,
   ...getStoryMeta(),
 };

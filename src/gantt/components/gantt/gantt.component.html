@@ -3,6 +3,8 @@
   [class.dcf-gantt-readonly]="readOnly()"
   [class.dcf-gantt-disabled]="disabled()"
   [class.dcf-gantt-busy]="loading() || refreshing()"
+  [class.dcf-gantt-today-marker-off]="!showTodayMarker()"
+  [class.dcf-gantt-view-hour]="viewType() === 'hour'"
   role="region"
   tabindex="-1"
   [attr.aria-label]="labelText(label(), 'label')"
@@ -107,6 +109,7 @@
       @if (isBrowser) {
         <ngx-gantt
           [items]="$any(mappedItems())"
+          [groups]="groupRows()"
           [viewType]="vendorViewType()"
           [start]="timelineStartMs()"
           [end]="timelineEndMs()"
@@ -132,13 +135,26 @@
                 #cell
                 let-item="item"
               >
-                <span
-                  class="dcf-gantt-table-title"
-                  [ngClass]="theme.tableTitle"
-                  [class.font-semibold]="isMilestone(item)"
-                  [attr.title]="taskTooltip(item)"
-                >
-                  {{ taskTitle(item) }}
+                <span class="flex min-w-0 items-center gap-2">
+                  <span
+                    class="dcf-gantt-table-dot"
+                    [ngClass]="ganttTheme.tableDot"
+                    [style.background-color]="rowColor(item)"
+                    aria-hidden="true"
+                  ></span>
+                  <span
+                    class="dcf-gantt-table-title"
+                    [ngClass]="theme.tableTitle"
+                    [attr.title]="taskTooltip(item)"
+                  >
+                    {{ taskTitle(item) }}
+                  </span>
+                  <span
+                    class="dcf-gantt-table-range"
+                    [ngClass]="ganttTheme.tableRange"
+                  >
+                    {{ rowRange(item) }}
+                  </span>
                 </span>
               </ng-template>
             </ngx-gantt-column>
@@ -163,6 +179,7 @@
           <ng-template
             #bar
             let-item="item"
+            let-refs="refs"
           >
             @let context = barContext(item);
             <span
@@ -183,6 +200,13 @@
                   [ngTemplateOutlet]="bar.templateRef"
                   [ngTemplateOutletContext]="context"
                 />
+              } @else if (context.milestone) {
+                <span
+                  class="dcf-gantt-bar-milestone-date"
+                  [ngClass]="ganttTheme.barMilestoneDate"
+                >
+                  {{ milestoneLabel(context) }}
+                </span>
               } @else {
                 <span
                   class="dcf-gantt-bar-label"
@@ -190,7 +214,45 @@
                 >
                   {{ context.title }}
                 </span>
+                @if (barTag(context); as tag) {
+                  <span
+                    class="dcf-gantt-bar-duration"
+                    [ngClass]="ganttTheme.barDuration"
+                    [attr.data-side]="barTagSide(refs)"
+                  >
+                    {{ tag }}
+                  </span>
+                }
               }
+            </span>
+          </ng-template>
+
+          <!-- Group rows: the side table renders #group inside the vendor's own expand/collapse
+               toggle, the timeline renders #groupHeader. The content adds no click handler and the
+               count badge is plain text, so the vendor toggle stays the only interactive target. -->
+          <ng-template
+            #group
+            let-group="group"
+          >
+            @let row = groupContext(group);
+            <span [ngClass]="ganttTheme.groupRow">
+              <span [ngClass]="ganttTheme.groupTitle">{{ row.title }}</span>
+              <span [ngClass]="ganttTheme.groupCount">{{ row.count }}</span>
+            </span>
+          </ng-template>
+          <ng-template
+            #groupHeader
+            let-group="group"
+          >
+            @let header = groupContext(group);
+            <span [ngClass]="ganttTheme.groupRow">
+              <span
+                data-gantt-group-caret
+                [attr.data-expanded]="header.expanded"
+                aria-hidden="true"
+              ></span>
+              <span [ngClass]="ganttTheme.groupTitle">{{ header.title }}</span>
+              <span [ngClass]="ganttTheme.groupCount">{{ header.count }}</span>
             </span>
           </ng-template>
         </ngx-gantt>

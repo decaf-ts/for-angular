@@ -1,17 +1,24 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/code-editor
  * @description Stories for the CodeMirror code and formula editor.
- * @summary Carries the four upstream examples into the canonical Components set, with caller
- * classes and a closing dark-palette story. Meta args expose the signal inputs and model in Controls.
+ * @summary Carries the four upstream examples into the canonical Components set, with the palette
+ * syntax states, caller classes, the two height inputs and a closing dark-palette story. Meta args
+ * expose the signal inputs and model in Controls; `Default` types one character and asserts the
+ * `codeChange` spy. Deliberate omissions: `enableDarkMode` has no visual effect on the editor (the
+ * surface is statically One Dark and the flag only gates the host `dcf-palette-dark` class), and
+ * `handlers`, `events`, `locale`, `refreshing` and `uid` are contract registries populated by the
+ * rendering engine, not user-facing options.
  */
+const codeChange = fn();
+
 const meta: Meta<DcfCodeEditorComponent> = {
-  title: 'Components/Code Editor',
+  title: 'Libraries/Code Editor',
   component: DcfCodeEditorComponent,
   ...getStoryMeta([], [], {
     args: {
@@ -20,11 +27,13 @@ const meta: Meta<DcfCodeEditorComponent> = {
       placeholder: 'return $input.value * 2;',
       ariaLabel: '',
       className: '',
+      height: '',
+      minHeight: '',
       uid: 'code-editor-story',
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      codeChange: fn(),
+      codeChange,
     },
     argTypes: {
       mode: { control: 'inline-radio', options: ['code', 'formula'] },
@@ -34,9 +43,18 @@ const meta: Meta<DcfCodeEditorComponent> = {
 export default meta;
 type Story = StoryObj<DcfCodeEditorComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('.cm-content')).not.toBeNull());
+    const content = canvasElement.querySelector('.cm-content') as HTMLElement;
+    content.focus();
+    await userEvent.type(content, 'x');
+    await waitFor(() => expect(codeChange).toHaveBeenCalled());
+  },
+};
 
 export const CodeWithSyntaxError: Story = {
+  name: 'Code with syntax error',
   args: {
     mode: 'code',
     placeholder: 'return ...',
@@ -61,23 +79,20 @@ export const CallerClasses: Story = {
   args: { className: 'max-w-md border border-gray-200 dark:border-gray-700' },
 };
 
+export const CustomHeight: Story = {
+  name: 'Custom height',
+  args: { height: '240px', minHeight: '120px' },
+};
+
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-code-editor [mode]="mode" [(code)]="code" [placeholder]="placeholder" [ariaLabel]="ariaLabel" [className]="className" [enableDarkMode]="enableDarkMode" />',
       'Code Editor Theme'
     ),
-    props: args,
+    props: { ...args },
   }),
   args: { mode: 'code', code: 'return $input.value * 2;' },
 };

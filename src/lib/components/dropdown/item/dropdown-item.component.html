@@ -1,6 +1,8 @@
 <button
   type="button"
-  role="menuitem"
+  [attr.role]="checked() === undefined ? 'menuitem' : 'menuitemradio'"
+  [attr.aria-checked]="checked() === undefined ? null : checked()"
+  [attr.aria-label]="ariaLabel() || null"
   [disabled]="disabled()"
   tabindex="-1"
   [ngClass]="elementClass"

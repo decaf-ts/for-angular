@@ -33,7 +33,7 @@ const LONG_TRAIL: HarnessBreadcrumbItem[] = [
 ];
 
 const meta: Meta<HarnessBreadcrumbComponent> = {
-  title: 'Components/Harness/Breadcrumb',
+  title: 'Libraries/Harness/Breadcrumb',
   component: HarnessBreadcrumbComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

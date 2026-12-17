@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-workspace-picker.stories — Storybook contract', () => {
   it('exposes the Harness/Workspace Picker meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Workspace Picker');
+    expect(stories.title).toBe('Libraries/Harness/Workspace Picker');
     expect(stories.component).toBe(HarnessWorkspacePickerComponent);
     expect(Default).toBeDefined();
     expect(Empty).toBeDefined();

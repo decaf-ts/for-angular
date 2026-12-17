@@ -27,6 +27,9 @@ import type { ToastLayout } from '../../shared/types';
  * @property {Readonly<Record<'enter' | 'leave', string>>} animation - Animation classes applied by the
  * native `animate.enter`/`animate.leave` bindings; the keyframes live in `alert.component.scss`.
  * @property {Readonly<Record<string, string>>} icon - Icon badge colors per color value plus `default`.
+ * The light-mode ink of `success` and `warning` is the tone's `-shade` token mixed toward
+ * `contrast-black` (80% and 75%), so the icon clears 3:1 against its own tint; every other tone
+ * keeps its token ink because it already passes. Dark entries are unchanged.
  * @interface IAlertTheme
  * @memberOf module:lib/components/alert/theme
  */
@@ -112,9 +115,11 @@ export const alertTheme: IAlertTheme = {
     leave: 'dcf-alert-leave',
   },
   icon: {
-    success: 'text-success bg-success-tint dark:bg-success/20 dark:text-success-tint',
+    success:
+      'text-[color:color-mix(in_srgb,var(--color-success-shade)_80%,var(--dcf-color-contrast-black))] bg-success-tint dark:bg-success/20 dark:text-success-tint',
     danger: 'text-danger bg-danger-tint dark:bg-danger/20 dark:text-danger-tint',
-    warning: 'text-warning bg-warning-tint dark:bg-warning/20 dark:text-warning-tint',
+    warning:
+      'text-[color:color-mix(in_srgb,var(--color-warning-shade)_75%,var(--dcf-color-contrast-black))] bg-warning-tint dark:bg-warning/20 dark:text-warning-tint',
     primary: 'text-primary bg-primary-tint dark:bg-primary/20 dark:text-primary-tint',
     secondary: 'text-secondary bg-secondary-tint dark:bg-secondary/20 dark:text-secondary-tint',
     tertiary: 'text-tertiary bg-tertiary-tint dark:bg-tertiary/20 dark:text-tertiary-tint',

@@ -114,6 +114,9 @@ destroyed; the next host instance resumes the same step.
 - **Import paths**: hook class constants live in `theme.ts` (not `types.ts`);
   `TUTORIAL_ACTIVE_CLASS` and the fade/highlight/bubble classes are re-exported there under their
   upstream names.
+- **Palette rule**: the stylesheet reads the Tailwind gray tokens (`var(--color-gray-*)`) with NO
+  hex fallbacks; `#5b2ecc` stays only as the sanctioned `var(--dcf-color-primary, #5b2ecc)`
+  primary fallback. Do not add another colour value.
 
 ## Specs and story
 
@@ -121,4 +124,6 @@ destroyed; the next host instance resumes the same step.
   `storyboard-tutorial.completion.spec.ts`, `storyboard-tutorial.focus.spec.ts` and
   `storyboard-tutorial.message.spec.ts` (beside the sources; run via `ng test for-angular-app`).
 - Story: `src/stories/storyboard/storyboard-tutorial.stories.ts` — one story per placement value, completion
-  trigger, start/persist/strategy/label variant, plus the lifecycle, walkthrough and abort flows.
+  trigger, start/persist/strategy/label variant, plus the lifecycle, walkthrough and abort flows, and
+  the closing `Dark mode` entry (enters in dark through `enterDarkMode()` and carries the in-canvas
+  theme toggle).

@@ -7,9 +7,41 @@ workspace screens (board, projects, workspaces, integrations, providers, runners
 studio, shell, chat, evals, usage, command palette) over the REST/SSE client in `api/`. Ported
 from upstream 1.5.0 with `Dcf*`/`ngx-decaf-*` names; `public-api.ts` is the entry surface.
 
-The screens keep **inline component styles** (deliberate, upstream parity — they are not
-rebuilt on Tailwind `theme.ts` like `src/lib` components, and upstream styling is not ported
-beyond the shared `_tokens.scss`).
+The three newest screens follow the repository component contract like `src/lib` components:
+`HarnessFilePreviewComponent` (`workspaces/harness-file-preview/`),
+`HarnessRewindConfirmComponent` (`chat/harness-rewind-confirm/`) and
+`HarnessSessionActivitiesComponent` (`chat/session-activities/`) carry `theme.ts` Tailwind
+slots, external template/styles, `IDecafComponent` + `@Dynamic()` and a component README.
+`HarnessProviderManagerComponent` (`providers/harness-provider-manager/`) follows the same
+contract. `HarnessMemorySkillsComponent` (`memory/harness-memory-skills/`),
+`HarnessRecoverableGroupComponent` (`recovery/harness-recoverable-group/`) and
+`HarnessRecoveryCardComponent` (`recovery/harness-recovery-card/`) follow it too.
+`HarnessDecisionsComponent` (`chat/harness-decisions/`) and `HarnessPlanTableComponent`
+(`chat/harness-plan-table/`) follow the same contract.
+`HarnessScopedCredentialsComponent` (`projects/harness-scoped-credentials/`) and
+`HarnessScopedIntegrationsComponent` (`projects/harness-scoped-integrations/`) follow the same
+contract as well.
+`HarnessWorkspacePickerComponent` (`projects/harness-workspace-picker/`) follows the same contract.
+`HarnessAgentEditor` (`studio/harness-agent-editor/`) and `HarnessAgentLibrary`
+(`studio/harness-agent-library/`) follow the same contract.
+`HarnessAgentTestBench` (`studio/harness-agent-test-bench/`) and `HarnessBlockInspector`
+(`workflow/harness-block-inspector/`) follow the same contract.
+`HarnessBlockPalette` (`workflow/harness-block-palette/`) follows the same contract.
+`HarnessWorkflowCanvas` (`workflow/harness-workflow-canvas/`) follows the same contract.
+`HarnessBoardPage` (`board/harness-board-page/`) follows the same contract.
+`RunGraphMini` (`graph/run-graph-mini/`) and `HarnessProjectSettings`
+(`projects/harness-project-settings/`) follow the same contract.
+`GraphCanvas` (`graph/graph-canvas/`) follows the same contract.
+`HarnessProjectsPage` (`projects/harness-projects-page/`) follows the same contract.
+`HarnessWorkspaceFilesTab` (`workspaces/harness-workspace-files-tab/`) follows the same contract.
+`HarnessWorkspacesPage` (`workspaces/harness-workspaces-page/`) follows the same contract.
+`HarnessCommandPaletteComponent` (`command-palette/`) and `HarnessBreadcrumbComponent`
+(`shell/harness-breadcrumb/`) follow the same contract.
+`HarnessRailComponent` (`shell/harness-rail/`) and `HarnessShellComponent`
+(`shell/harness-shell/`) follow the same contract.
+The remaining screens keep **inline component styles** (deliberate, upstream
+parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
+specs convert them.
 
 ## Catalog contract (consumer-supplied strings)
 

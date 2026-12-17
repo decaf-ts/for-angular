@@ -19,7 +19,7 @@ import { getStoryMeta } from './utils/story-meta';
  * outputs are wired with `fn()` for the Actions panel.
  */
 const meta: Meta<DcfFilterComponent> = {
-  title: 'Components/Filter',
+  title: 'For Angular/Filter',
   component: DcfFilterComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

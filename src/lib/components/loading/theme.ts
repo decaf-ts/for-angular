@@ -45,7 +45,7 @@ export interface ILoadingTheme {
  */
 export const loadingTheme = {
   wrapper:
-    'relative flex items-center gap-4 rounded-md bg-white px-6 py-6 max-w-[280px] text-sm text-gray-900 shadow-theme-lg dark:bg-gray-800 dark:text-white',
+    'relative flex items-center gap-4 rounded-md bg-white px-6 py-6 max-w-[280px] text-sm text-gray-900 shadow-lg dark:bg-gray-800 dark:text-white',
   content: 'font-bold',
   spinnerBox: 'h-6 w-6 shrink-0',
 } as const satisfies ILoadingTheme;

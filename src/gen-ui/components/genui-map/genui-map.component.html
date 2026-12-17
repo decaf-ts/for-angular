@@ -1,0 +1,51 @@
+<figure [class]="elementClass()">
+  @if (title()) {
+    <figcaption [class]="theme.title">{{ title() }}</figcaption>
+  }
+  @if (points().length === 0) {
+    <p [class]="theme.empty">{{ emptyText }}</p>
+  } @else {
+    @if (showMap()) {
+      <div #mapHost [class]="theme.map" role="group" [attr.aria-label]="canvasLabel"></div>
+      @if (!mapReady()) {
+        <p [class]="theme.note">{{ loadingText }}</p>
+      }
+    } @else {
+      <svg [class]="theme.canvas" viewBox="0 0 100 60" role="img" [attr.aria-label]="canvasLabel">
+        <rect x="0" y="0" width="100" height="60" [class]="theme.surface"></rect>
+        @for (route of routes(); track route.id) {
+          <polyline [attr.points]="route.points" fill="none" [class]="theme.route"></polyline>
+        }
+        @for (point of points(); track point.id) {
+          <g
+            [ngClass]="selected() === point.id ? [theme.marker, theme.markerSelected] : theme.marker"
+            (click)="select(point.id)"
+          >
+            <circle [attr.cx]="point.x" [attr.cy]="point.y" r="2.2"></circle>
+            <title>{{ point.label }}</title>
+          </g>
+        }
+      </svg>
+    }
+    <ul [class]="theme.list" [attr.aria-label]="selectLabel">
+      @for (point of points(); track point.id) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-pressed]="selected() === point.id"
+            [ngClass]="selected() === point.id ? theme.itemSelected : ''"
+            (click)="select(point.id)"
+          >
+            <span>{{ point.label }}</span>
+            @if (point.description) {
+              <small>{{ point.description }}</small>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+    @if (!showMap()) {
+      <p [class]="theme.note">{{ offlineText }}</p>
+    }
+  }
+</figure>

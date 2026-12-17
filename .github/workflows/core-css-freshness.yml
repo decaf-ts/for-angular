@@ -1,0 +1,43 @@
+name: "Core CSS Freshness"
+
+# TICKET-16-12-2026-04 — `src/assets/core.css`, `src/assets/tailwind.consumer.css`
+# and `src/assets/tailwind.theme.css` are generated build outputs that are
+# committed to the package. `npm run build:lib-css` refreshes them, but nothing
+# forced a commit to run it, so a stale sheet could ship (a theme change lands
+# without its regenerated asset). This job rebuilds each asset and fails when
+# the committed bytes differ from the fresh build.
+#
+# Storybook and the dev app compile Tailwind live from `src/tailwind.css` and
+# never read the committed assets, so neither can catch this drift.
+on:
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-css-freshness-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  lib-css-freshness:
+    name: "committed lib CSS vs a fresh build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up Node.js and install dependencies
+        uses: decaf-ts/reusable-actions/actions/node-setup@master
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Compare committed lib CSS with a fresh build (fail on drift)
+        run: npm run check:lib-css
+
+      - name: Record result
+        if: always()
+        run: echo "suite=core-css-freshness result=${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"

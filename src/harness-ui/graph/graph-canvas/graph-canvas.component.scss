@@ -1,0 +1,12 @@
+/**
+ * @module harness-ui/graph/graph-canvas/graph-canvas.component
+ * @description Host stylesheet of the task-graph canvas.
+ * @summary Holds only the host layout block of the canvas host. Every other
+ * visual rule lives in the `theme.ts` slots bound by the template, and the host
+ * text colour is part of the root slot; there is no component class rule, media
+ * query, keyframes block or reduced-motion guard here (the global `a11y.scss`
+ * guard covers motion).
+ */
+:host {
+  display: block;
+}

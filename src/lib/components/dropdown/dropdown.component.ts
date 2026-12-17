@@ -22,12 +22,19 @@ import { DcfBaseDirective } from '../../directives/base/base.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfDropdownComponent extends DcfBaseDirective {
+  private static readonly MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';
   private readonly hostElement = inject(ElementRef<HTMLElement>);
   private readonly renderInjector = inject(Injector);
   override baseClassName = input<string>(
-    'absolute z-40 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-theme-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800'
+    'absolute z-40 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800'
   );
   isOpen = input(false);
+  /**
+   * @description Optional DOM id assigned to the rendered `role="menu"` panel.
+   * @summary Lets a trigger reference the panel through `aria-controls`; the outside-click
+   * handler also uses this id to identify that trigger as this dropdown's own toggle.
+   */
+  id = input<string | undefined>(undefined);
   ariaLabel = input<string | undefined>(undefined);
   ariaLabelledBy = input<string | undefined>(undefined);
   closeEvent = output<void>();
@@ -49,9 +56,9 @@ export class DcfDropdownComponent extends DcfBaseDirective {
     });
     const handler = (event: MouseEvent) => {
       const el = this.dropdownEl();
-      const clickedToggle = (event.target as Element).closest('.dropdown-toggle');
+      const clickedToggle = this.findToggle(event.target);
       const ownToggle = this.focusReturnTarget
-        ? this.focusReturnTarget.closest('.dropdown-toggle')
+        ? this.findToggle(this.focusReturnTarget)
         : this.hostElement.nativeElement.previousElementSibling;
       if (
         this.isOpen() &&
@@ -109,7 +116,7 @@ export class DcfDropdownComponent extends DcfBaseDirective {
 
   /** @description Closes the menu after choosing an enabled menu item. */
   handleMenuClick(event: MouseEvent): void {
-    const item = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="menuitem"]');
+    const item = (event.target as HTMLElement).closest<HTMLButtonElement>(DcfDropdownComponent.MENU_ITEM_SELECTOR);
     if (item && !item.disabled) this.handleClose(true);
   }
 
@@ -125,15 +132,37 @@ export class DcfDropdownComponent extends DcfBaseDirective {
 
   private getEnabledItems(): HTMLButtonElement[] {
     return Array.from(
-      this.dropdownEl()?.nativeElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []
+      this.dropdownEl()?.nativeElement.querySelectorAll<HTMLButtonElement>(DcfDropdownComponent.MENU_ITEM_SELECTOR) ??
+        []
     ).filter((item) => !item.disabled);
   }
 
   private setRovingTabindex(items: HTMLButtonElement[], activeIndex: number): void {
     items.forEach((item, index) => item.setAttribute('tabindex', index === activeIndex ? '0' : '-1'));
     this.dropdownEl()
-      ?.nativeElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:disabled')
+      ?.nativeElement.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:disabled, [role="menuitemradio"]:disabled')
       .forEach((item) => item.setAttribute('tabindex', '-1'));
+  }
+
+  /**
+   * @description Resolves the toggle element for a click or focus target.
+   * @summary Prefers the trigger whose `aria-controls` references this panel's `id`; falls back
+   * to the legacy `.dropdown-toggle` class for consumers that have not adopted `aria-controls`.
+   */
+  private findToggle(target: EventTarget | null): Element | null {
+    const element = target instanceof Element ? target : null;
+    if (!element) return null;
+    const panelId = this.id();
+    if (panelId) {
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        if (this.controlsPanel(node, panelId)) return node;
+      }
+    }
+    return element.closest('.dropdown-toggle');
+  }
+
+  private controlsPanel(element: Element, panelId: string): boolean {
+    return (element.getAttribute('aria-controls') ?? '').split(/\s+/).filter(Boolean).includes(panelId);
   }
 
   private handleClose(returnFocus: boolean): void {

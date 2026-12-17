@@ -11,7 +11,7 @@ import { getStoryMeta } from './utils/story-meta';
  * @summary Covers default control props, all size variants, disabled styling, and the dark palette.
  */
 const meta: Meta<DcfRangeComponent> = {
-  title: 'Form Elements/Range',
+  title: 'For Angular/Form Elements/Range',
   component: DcfRangeComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

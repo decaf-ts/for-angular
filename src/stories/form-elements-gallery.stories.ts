@@ -222,7 +222,7 @@ const galleryTemplate = `
  * `DarkMode` story renders the same canvas under the dark palette with the in-canvas toggle.
  */
 const meta: Meta<DcfInputFieldComponent> = {
-  title: 'Form Elements/Gallery',
+  title: 'For Angular/Form Elements/Gallery',
   component: DcfInputFieldComponent,
   ...getStoryMeta(
     [

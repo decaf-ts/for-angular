@@ -14,7 +14,7 @@ import { getStoryMeta } from './utils/story-meta';
  * every `position` value, the `flex` toggle and the `fullscreen` behavior.
  */
 const meta: Meta<DcfContainerComponent> = {
-  title: 'Layout/Container',
+  title: 'For Angular/Layout/Container',
   component: DcfContainerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     render: (args) => ({

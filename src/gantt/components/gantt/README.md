@@ -30,7 +30,8 @@ output and no accepted-change output.
 
 The component retains the upstream inputs: `items`, required `config`, `selectedId`, `readonly`
 (the `readOnly` signal alias), `disabled`, `loading`, `error`, `viewType`, `start`, `end`,
-`showToolbar`, `draggable`, `selectable`, `showTodayLine`, `sideWidth`, `label`, `emptyLabel`,
+`showToolbar`, `draggable`, `selectable`, `showTodayLine`, `showTodayMarker`, `sideWidth`, `label`,
+`emptyLabel`,
 `loadingLabel`, `retryLabel`, `taskColumnLabel`, `progressColumnLabel`, `toolbarLabel`,
 `keyboardHelp`, `instanceId` and `viewTypeLabels`.
 
@@ -44,8 +45,28 @@ template bindings above) so an event handler holding the instance can drive them
 this component (it does not extend `DcfBaseDirective`; see
 `workdocs/ai/skills/decaf-angular-renderer/references/handler-driven-state.md`).
 
+`showTodayMarker` defaults to `true`. When it is `false` the root carries
+`dcf-gantt-today-marker-off`, the axis today underline is hidden and the today tick date stays
+readable (the marker is an underline under the tick, never a pill over the date).
+
 An empty label input uses its translated `component.gantt.*` value. A non-empty value overrides
 that value. Scale labels may be overridden individually through `viewTypeLabels`.
+
+## Grouped rows
+
+`GanttConfig.group(task)` (and the `GanttFieldMap` `group` property) returns a group id for a task.
+Declaring an id switches the timeline to the vendor groups mode: one group row per distinct id in
+declaration order, carrying the vendor caret, the group title (the id) and a count badge with the
+number of its tasks, both in the side table (`#group`) and on the timeline (`#groupHeader`). Tasks
+whose accessor returns no id while other tasks declare one render in a fallback group whose title
+is the translated `component.gantt.group_ungrouped` value, so they never disappear from the
+timeline. With no task declaring a group the mapping output and the rendered tree are unchanged: no
+group row and no `group_id` on any item. Grouped mode is flat; the `parent` hierarchy applies only
+to the ungrouped tree.
+
+The projected `#group`/`#groupHeader` templates expose `GanttGroupTemplateContext`
+(`$implicit`, `group`, `title`, `count`, `expanded`). The wrapper always provides them, so the
+vendor toggle stays the only click handler on a group row and the count badge is plain text.
 
 ## Outputs and methods
 
@@ -73,9 +94,27 @@ items when these methods are called.
   open the editor with the visible Edit button in the toolbar.
 - `[ngx-decaf-gantt-empty]` replaces the default library empty-state component.
 
+## Bars, markers and duration
+
+The bar body is a 6 px-radius track tinted 16% from the primary token with a 1 px 60% primary
+border, and the progress amount is the solid primary fill (dark palette: 70% primary over
+contrast-white). The default bar content renders its title and a duration tag to the right of the
+bar: `<duration> · <progress>%` (for example `2 d · 55%`); a task without progress renders the
+duration alone and a milestone renders a 12 px warning-mix diamond with its date (no duration tag).
+The title sits on a 90 % surface scrim so it clears 4.5:1 over both the light track and the primary
+progress fill (and over the dark 70 % fill), where no single ink clears both.
+On the hour scale the duration reads `1h 30m` and the tag moves to the bar's left when the bar ends
+in the right third of the track. Every token is a palette variable or a `color-mix` over one; the
+five gantt source files carry no literal color (enforced by the contract gate's palette scan).
+
+The axis today marker is a 3 px primary underline under the today tick, switchable with
+`showTodayMarker`; the now line is 1 px primary with a 6 px round dot and a 2 px surface ring, and
+neither renders when the current time falls outside the visible range. The horizontal scrollbar is
+a 6 px thin track with a rounded thumb.
+
 ## States and locale
 
-The toolbar has day, week, month, quarter and year scales. It is hidden while loading or in an
+The toolbar has day, week, month, quarter, year and hour scales. It is hidden while loading or in an
 error state. Loading is a status; errors use an alert and a retry control. If no valid tasks map,
 the component renders the projected empty template or its translated empty label. Validation
 issues are listed with a translated list name; issue details remain English helper output so a
@@ -119,13 +158,18 @@ presented as read-only text. The scale controls use `ngx-decaf-button`, which fo
 pressed state and roving tab order to its rendered native button. Retry and close use the library
 button, loading uses the library spinner, and the default empty state uses the library empty-state
 component. Visible focus rings include an offset. Interactive controls meet the 24 CSS pixel
-minimum target. Tailwind provides forced-colors and reduced-motion variants; responsive dimensions
+minimum target; a 22 px-tall bar sits inside a 32 px row, so its hit area keeps the WCAG 2.2
+spacing separation from the neighbouring task. Tailwind provides forced-colors and reduced-motion
+variants; responsive dimensions
 support a 320 CSS pixel viewport. Light/dark text and border utilities use the shared token palette.
 
 ## Styling and regression tests
 
 `theme.ts` owns the Gantt Tailwind slots and uses flat `dcf-gantt-*` hook names, including separate
-`barMilestone` and `barMilestoneDiamond` slots for the milestone label wrapper and diamond. State
+`barMilestone` and `barMilestoneDiamond` slots for the milestone label wrapper and diamond. The
+visual contract adds `tableDot`, `tableRange`, `barDuration`, `barMilestoneDate`, `groupRow`,
+`groupTitle` and `groupCount`; every slot is rendered by the template and asserted by the
+theme-slot spec. State
 classes are chosen exclusively where a base class would otherwise set the same visual property. Component
 SCSS imports the vendor stylesheet and keeps selectors for the timeline elements ngx-gantt creates;
 `gantt-theme.scss` maps the vendor palette variables.

@@ -14,7 +14,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * `@zxing/ngx-scanner`); without a camera the error modal opens, which is also a covered state.
  */
 const meta: Meta<DcfScannerComponent> = {
-  title: 'Components/Scanner',
+  title: 'Libraries/Scanner',
   component: DcfScannerComponent,
   ...getStoryMeta([DcfScannerComponent], [], {
     argTypes: {

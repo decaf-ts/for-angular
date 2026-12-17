@@ -1,0 +1,221 @@
+<section [class]="elementClass()" [attr.aria-label]="'harness.workflow.inspector.title' | translate">
+  <h2 [class]="theme.title" data-testid="inspector-title">
+    {{ 'harness.workflow.inspector.title' | translate }}
+  </h2>
+  @if (!block()) {
+    <p [class]="theme.empty" role="status" data-testid="inspector-empty">
+      {{ 'harness.workflow.inspector.empty' | translate }}
+    </p>
+  } @else {
+    <div [class]="theme.field">
+      <span [class]="theme.kind" data-testid="inspector-kind">{{ block()!.kind }}</span>
+      <code [class]="theme.id" data-testid="inspector-id">{{ block()!.id }}</code>
+    </div>
+
+    <label [class]="theme.field">
+      <span [class]="theme.label">{{ 'harness.workflow.inspector.label' | translate }}</span>
+      <input
+        [class]="theme.input"
+        type="text"
+        data-testid="inspector-label-input"
+        [ngModel]="block()!.label ?? ''"
+        (ngModelChange)="patch({ label: $event })"
+      />
+    </label>
+
+    @if (block()!.kind === 'llm' || block()!.kind === 'agent') {
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.prompt' | translate }}</span>
+        <textarea
+          [class]="theme.input"
+          rows="4"
+          data-testid="inspector-prompt-input"
+          [ngModel]="block()!.prompt ?? ''"
+          (ngModelChange)="patch({ prompt: $event })"
+        ></textarea>
+      </label>
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.model' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          data-testid="inspector-model-input"
+          [ngModel]="block()!.model ?? ''"
+          (ngModelChange)="patch({ model: $event })"
+        />
+      </label>
+      <div [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.routing.label' | translate }}</span>
+        <dl [class]="theme.routes" data-testid="inspector-routes">
+          @if (routing().block; as routeBlock) {
+            <div [class]="theme.route" data-testid="inspector-route-block">
+              <dt [class]="theme.routeLabel">{{ 'harness.workflow.inspector.routing.block' | translate }}</dt>
+              <dd [class]="theme.routeValue">
+                <code [class]="theme.routeCode">{{ routeBlock }}</code>
+              </dd>
+            </div>
+          }
+          @if (routing().cheap; as routeCheap) {
+            <div [class]="theme.route" data-testid="inspector-route-cheap">
+              <dt [class]="theme.routeLabel">{{ 'harness.workflow.inspector.routing.cheap' | translate }}</dt>
+              <dd [class]="theme.routeValue">
+                <code [class]="theme.routeCode">{{ routeCheap }}</code>
+              </dd>
+            </div>
+          }
+          @if (routing().fallback; as routeFallback) {
+            <div [class]="theme.route" data-testid="inspector-route-fallback">
+              <dt [class]="theme.routeLabel">{{ 'harness.workflow.inspector.routing.fallback' | translate }}</dt>
+              <dd [class]="theme.routeValue">
+                <code [class]="theme.routeCode">{{ routeFallback }}</code>
+              </dd>
+            </div>
+          }
+          @if (routing().agent; as routeAgent) {
+            <div [class]="theme.route" data-testid="inspector-route-agent">
+              <dt [class]="theme.routeLabel">{{ 'harness.workflow.inspector.routing.agent' | translate }}</dt>
+              <dd [class]="theme.routeValue">{{ routeAgent }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+
+      <fieldset [class]="theme.exec" data-testid="inspector-exec">
+        <legend [class]="theme.execLegend">{{ 'harness.workflow.inspector.exec.label' | translate }}</legend>
+        <label [class]="theme.field">
+          <span [class]="theme.label">{{ 'harness.workflow.inspector.exec.maxOut' | translate }}</span>
+          <input
+            [class]="theme.execInput"
+            type="text"
+            data-testid="inspector-exec-max-out"
+            [ngModel]="exec().maxOut"
+            (ngModelChange)="patchConfig({ maxOutputTokens: $event })"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span [class]="theme.label">{{ 'harness.workflow.inspector.exec.exit' | translate }}</span>
+          <input
+            [class]="theme.execInput"
+            type="text"
+            data-testid="inspector-exec-exit"
+            [ngModel]="exec().exit"
+            (ngModelChange)="patchConfig({ exit: $event })"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span [class]="theme.label">{{ 'harness.workflow.inspector.exec.cap' | translate }}</span>
+          <input
+            [class]="theme.execInput"
+            type="text"
+            data-testid="inspector-exec-cap"
+            [ngModel]="exec().cap"
+            (ngModelChange)="patchConfig({ cap: $event })"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span [class]="theme.label">{{ 'harness.workflow.inspector.exec.tools' | translate }}</span>
+          <input
+            [class]="theme.execInput"
+            type="text"
+            data-testid="inspector-exec-tools"
+            [ngModel]="exec().tools"
+            (ngModelChange)="patchTools($event)"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span [class]="theme.label">{{ 'harness.workflow.inspector.exec.runner' | translate }}</span>
+          <input
+            [class]="theme.execInput"
+            type="text"
+            data-testid="inspector-exec-runner"
+            [ngModel]="exec().runner"
+            (ngModelChange)="patchConfig({ runner: $event })"
+          />
+        </label>
+        <label [class]="theme.field">
+          <span [class]="theme.label">{{ 'harness.workflow.inspector.exec.persona' | translate }}</span>
+          <input
+            [class]="theme.execInput"
+            type="text"
+            data-testid="inspector-exec-persona"
+            [ngModel]="exec().persona"
+            (ngModelChange)="patchConfig({ persona: $event })"
+          />
+        </label>
+      </fieldset>
+    }
+
+    @if (block()!.kind === 'agent') {
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.agent' | translate }}</span>
+        <select
+          [class]="theme.input"
+          data-testid="inspector-agent-select"
+          [ngModel]="block()!.agentId ?? ''"
+          (ngModelChange)="patch({ agentId: $event })"
+        >
+          <option value="">{{ 'harness.workflow.inspector.pickAgent' | translate }}</option>
+          @for (agent of agents(); track agent.id) {
+            <option [value]="agent.id">{{ agent.name }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (block()!.kind === 'command') {
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.command' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          data-testid="inspector-command-input"
+          [ngModel]="block()!.command ?? ''"
+          (ngModelChange)="patch({ command: $event })"
+        />
+      </label>
+    }
+
+    @if (block()!.kind === 'branch') {
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.condition' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          data-testid="inspector-condition-input"
+          [ngModel]="block()!.condition ?? ''"
+          (ngModelChange)="patch({ condition: $event })"
+        />
+      </label>
+    }
+
+    @if (block()!.kind === 'human') {
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.options' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          data-testid="inspector-options-input"
+          [ngModel]="(block()!.options ?? []).join(', ')"
+          (ngModelChange)="patchOptions($event)"
+        />
+      </label>
+    }
+
+    @if (block()!.kind === 'notify') {
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'harness.workflow.inspector.message' | translate }}</span>
+        <input
+          [class]="theme.input"
+          type="text"
+          data-testid="inspector-message-input"
+          [ngModel]="block()!.message ?? ''"
+          (ngModelChange)="patch({ message: $event })"
+        />
+      </label>
+    }
+
+    <button type="button" [class]="theme.remove" data-testid="inspector-remove" (click)="remove.emit(block()!.id)">
+      {{ 'harness.workflow.inspector.remove' | translate }}
+    </button>
+  }
+</section>

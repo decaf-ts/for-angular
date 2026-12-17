@@ -19,7 +19,7 @@ import { getStoryMeta } from './utils/story-meta';
  * (`Disabled`, `WithError`, `ReadOnly`) were absorbed into the `States` gallery.
  */
 const meta: Meta<DcfPasswordFieldComponent> = {
-  title: 'Form Elements/Password Field',
+  title: 'For Angular/Form Elements/Password Field',
   component: DcfPasswordFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

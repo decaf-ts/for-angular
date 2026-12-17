@@ -42,7 +42,7 @@ class GraphBreadcrumbsHostComponent implements AfterViewInit {
 }
 
 const meta: Meta<GraphBreadcrumbsHostComponent> = {
-  title: 'Components/Diagrams/Graph Breadcrumbs',
+  title: 'Libraries/Diagrams/Graph Breadcrumbs',
   component: GraphBreadcrumbsHostComponent,
   ...getStoryMeta([GraphBreadcrumbsHostComponent], [], {
     argTypes: { steps: { control: false, table: { disable: true } } },

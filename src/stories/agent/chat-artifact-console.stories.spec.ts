@@ -9,7 +9,7 @@ const STORIES = ['output', 'empty', 'tallConsole', 'fixedHeight', 'errorsOnly'];
 describe('chat-artifact-console.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Artifact Console meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Artifact Console');
+    expect(meta.title).toBe('Libraries/Agent/Artifact Console');
     expect(meta.component).toBe(DcfChatArtifactConsoleComponent);
     expect(meta.args).toBeDefined();
   });

@@ -1,0 +1,47 @@
+<nav
+  [class]="elementClass()"
+  data-testid="harness-rail"
+  [attr.aria-label]="label()"
+>
+  <ul
+    [class]="theme.list"
+    data-testid="harness-rail-list"
+    role="list"
+  >
+    @for (item of items(); track item.id) {
+      <li
+        [class]="theme.item"
+        data-testid="harness-rail-item"
+      >
+        <button
+          type="button"
+          [class]="item.active ? theme.buttonActive : theme.button"
+          data-testid="harness-rail-button"
+          [disabled]="item.disabled"
+          [attr.aria-current]="item.active ? 'page' : null"
+          [attr.aria-label]="item.ariaLabel || item.label"
+          (click)="activate(item)"
+        >
+          <span
+            [class]="theme.glyph"
+            data-testid="harness-rail-glyph"
+            aria-hidden="true"
+          >
+            @if (item.icon) {
+              {{ item.icon }}
+            } @else {
+              {{ item.label.charAt(0) }}
+            }
+          </span>
+          @if (item.badge !== null && item.badge !== undefined && item.badge !== '') {
+            <span
+              [class]="theme.badge"
+              data-testid="harness-rail-badge"
+              >{{ item.badge }}</span
+            >
+          }
+        </button>
+      </li>
+    }
+  </ul>
+</nav>

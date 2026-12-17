@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
 import { GenuiDiagramComponent, type GenuiNode } from '@decaf-ts/for-angular/gen-ui';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import { darkModeTemplate } from '../utils/dark-mode';
@@ -7,11 +8,12 @@ import { getStoryMeta } from '../utils/story-meta';
 /**
  * @module stories/gen-ui/genui-diagram
  * @description Storybook stories for `GenuiDiagramComponent` (`ngx-decaf-genui-diagram`).
- * @summary Covers the rendered SVG diagram with nodes, zones, labeled edges and a title, every node
- * type palette entry, every diagram variant (`light`, `dark`, `editorial`), the localized empty
- * state when there are no nodes (the component exposes no loading or error surface),
- * long bilingual labels, and the closing `Dark mode` story — it enters in dark and carries the
- * in-canvas theme toggle.
+ * @summary Covers the rendered SVG diagram with nodes, zones, labeled edges and a title (the
+ * `Default` play asserts the svg aria-label and the seven node categories), every node type
+ * palette entry, every diagram variant (`light`, `dark`, `editorial`), the localized empty state
+ * when there are no nodes (the component exposes no loading or error surface), long bilingual
+ * labels, and the closing `Dark mode` story — it enters in dark and carries the in-canvas theme
+ * toggle.
  */
 const diagram: GenuiNode = {
   type: 'diagram',
@@ -34,11 +36,11 @@ const diagram: GenuiNode = {
     { from: 'engine', to: 'mail', label: 'notifies', kind: 'dashed' },
     { from: 'gateway', to: 'auth', label: 'tokens' },
   ],
-  zones: [{ label: 'Cluster', x: 120, y: 20, w: 380, h: 240 }],
+  zones: [{ label: 'Cluster', x: 4, y: 73.5, w: 434, h: 136.5 }],
 } as GenuiNode;
 
 const meta: Meta<GenuiDiagramComponent> = {
-  title: 'Components/Gen UI/Diagram',
+  title: 'Libraries/Gen UI/Diagram',
   component: GenuiDiagramComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
@@ -52,7 +54,19 @@ const meta: Meta<GenuiDiagramComponent> = {
 export default meta;
 type Story = StoryObj<GenuiDiagramComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector('svg[role="img"]');
+    expect(svg).not.toBeNull();
+    expect(svg?.getAttribute('aria-label')).toBe('Release pipeline');
+    const categories = Array.from(canvasElement.querySelectorAll('.genui-diagram__node')).map((node) =>
+      node.getAttribute('data-type')
+    );
+    for (const type of ['focal', 'backend', 'store', 'external', 'input', 'optional', 'security']) {
+      expect(categories).toContain(type);
+    }
+  },
+};
 
 export const Empty: Story = {
   name: 'Empty',

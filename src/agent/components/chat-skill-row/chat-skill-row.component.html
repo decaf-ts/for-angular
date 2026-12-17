@@ -1,10 +1,10 @@
 <section
-  [class]="elementClass()"
+  [ngClass]="[elementClass(), theme.state[view().state]]"
   [attr.data-state]="view().state"
 >
   <button
     type="button"
-    class="dcf-chat-skill-row__trigger"
+    [ngClass]="theme.trigger"
     [attr.aria-expanded]="view().expandable ? expanded() : null"
     [attr.aria-controls]="view().expandable ? contentId : null"
     [attr.disabled]="view().expandable ? null : ''"
@@ -14,23 +14,20 @@
       name="sparkles"
       [size]="15"
     />
-    <span class="dcf-chat-skill-row__label">
+    <span [ngClass]="theme.label">
       {{ 'agent.chat.skill.title' | translateFallback: 'Skill' }}
     </span>
     <span
-      class="dcf-chat-skill-row__separator"
+      [ngClass]="theme.separator"
       aria-hidden="true"
     >
       ·
     </span>
-    <span
-      class="dcf-chat-skill-row__name"
-      [class.dcf-chat-skill-row__name--running]="running()"
-    >
+    <span [ngClass]="[theme.name, running() ? theme.nameRunning : '']">
       {{ view().title }}
     </span>
     <span
-      class="dcf-chat-skill-row__status"
+      [ngClass]="theme.status"
       [attr.aria-hidden]="view().state === 'ok' ? 'true' : null"
     >
       <ngx-decaf-chat-icon
@@ -46,7 +43,7 @@
     </span>
     @if (view().expandable) {
       <ngx-decaf-chat-icon
-        class="dcf-chat-skill-row__chevron"
+        [ngClass]="theme.chevron"
         [name]="expanded() ? 'chevron-up' : 'chevron-down'"
         [size]="15"
       />
@@ -55,7 +52,7 @@
 
   @if (view().errorSummary) {
     <p
-      class="dcf-chat-skill-row__error"
+      [ngClass]="theme.error"
       role="alert"
     >
       {{ view().errorSummary }}
@@ -64,7 +61,7 @@
 
   @if (expanded() && view().expandable) {
     <div
-      class="dcf-chat-skill-row__instructions"
+      [ngClass]="[theme.instructions, view().state === 'error' ? theme.instructionsError : '']"
       [id]="contentId"
       role="region"
       [attr.aria-label]="
@@ -73,7 +70,7 @@
       "
       [attr.data-state]="view().state"
     >
-      <pre class="dcf-chat-skill-row__body">{{ view().instructions }}</pre>
+      <pre [ngClass]="theme.body">{{ view().instructions }}</pre>
     </div>
   }
 </section>

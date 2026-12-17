@@ -38,7 +38,7 @@ const UNSAFE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"
 </svg>`;
 
 const meta: Meta<GenuiSvgComponent> = {
-  title: 'Components/Gen UI/Svg',
+  title: 'Libraries/Gen UI/Svg',
   component: GenuiSvgComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
@@ -56,7 +56,15 @@ const meta: Meta<GenuiSvgComponent> = {
 export default meta;
 type Story = StoryObj<GenuiSvgComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      expect(canvasElement.querySelector('.genui-svg__frame svg')).not.toBeNull();
+      const caption = canvasElement.querySelector('.genui-svg figcaption') as HTMLElement | null;
+      expect(caption?.textContent).toContain('Quarterly revenue');
+    });
+  },
+};
 
 export const Sanitized: Story = {
   name: 'Sanitized',

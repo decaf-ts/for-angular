@@ -1,0 +1,14 @@
+@if (failed()) {
+  <p [class]="theme.empty">{{ failureText }}</p>
+} @else {
+  @if (title()) {
+    <figcaption [class]="theme.title">{{ title() }}</figcaption>
+  }
+  <div
+    #host
+    [class]="elementClass()"
+    [style.height.px]="height()"
+    role="img"
+    [attr.aria-label]="title() ?? 'chart'"
+  ></div>
+}

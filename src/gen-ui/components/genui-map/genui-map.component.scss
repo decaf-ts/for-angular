@@ -1,0 +1,144 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+.genui-map {
+  display: block;
+  margin: 0;
+}
+
+.genui-map__title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.genui-map__canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+}
+
+/* Live MapLibre container. MapLibre measures this element, so the height is
+   explicit; the frame mirrors the list cards (hairline border, 8px radius). */
+.genui-map__map {
+  width: 100%;
+  height: 320px;
+  border: 1px solid var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, var(--dcf-color-gray-1)));
+}
+
+/* Live marker pins are native buttons created per location, so the component
+   stylesheet owns their look: a compact accent dot with a surface ring. They
+   are built imperatively, so emulated encapsulation never decorates them and
+   the rules need `::ng-deep` to reach them. */
+.genui-map__map ::ng-deep .genui-map__marker-pin {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--dsl-g-surface, var(--decaf-surface-color, var(--dcf-color-gray-1)));
+  border-radius: 9999px;
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  cursor: pointer;
+}
+
+.genui-map__map ::ng-deep .genui-map__marker-pin:focus-visible {
+  outline: 2px solid var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  outline-offset: 2px;
+}
+
+/* Selection keeps the same amber step as the schematic marker. */
+.genui-map__map ::ng-deep .genui-map__marker-pin.genui-map__marker-pin--selected {
+  background: var(--dsl-g-warning, var(--dcf-color-warning, currentColor));
+  border-width: 3px;
+}
+
+.genui-map__surface {
+  fill: var(--dsl-g-surface-alt, var(--decaf-surface-alt, var(--dcf-color-gray-1)));
+  stroke: var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
+  stroke-width: 0.2;
+}
+
+.genui-map__route {
+  stroke: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  stroke-width: 0.6;
+  opacity: 0.7;
+}
+
+.genui-map__marker circle {
+  fill: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  cursor: pointer;
+}
+
+/* Selection stays the amber highlight: the accent already means "route", and
+   the amber step is the only token that reads apart from the line. Keep this
+   rule after the base rule, both have equal specificity. */
+.genui-map__marker--selected circle {
+  fill: var(--dsl-g-warning, var(--dcf-color-warning, currentColor));
+  r: 3;
+}
+
+.genui-map__list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* The picker options are native buttons (a list of selection choices, not an
+   action control), so the component stylesheet owns their look. */
+.genui-map__list button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--dsl-g-text, var(--decaf-text-color, inherit));
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.genui-map__list button:hover {
+  background: var(--dsl-g-hover, var(--decaf-hover-color, var(--dcf-color-gray-1)));
+}
+
+.genui-map__list button:focus-visible {
+  outline: 2px solid var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  outline-offset: 2px;
+}
+
+.genui-map__list button small {
+  color: var(--dsl-g-font-meta, var(--decaf-muted-color, var(--dcf-color-gray-6)));
+  font-size: 0.75rem;
+}
+
+/* Selected option: a tinted surface step plus the accent hairline, so the
+   selection reads without a second full-strength accent fill. */
+.genui-map__list button.genui-map__item--selected {
+  background: var(--dsl-g-tint, var(--decaf-tint-color, var(--dcf-color-gray-2)));
+  border-color: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+}
+
+.genui-map__note {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--dsl-g-font-meta, var(--decaf-muted-color, var(--dcf-color-gray-6)));
+}
+
+.genui-empty {
+  margin: 0;
+  color: var(--dsl-g-font-meta, var(--decaf-muted-color, var(--dcf-color-gray-6)));
+  font-size: 0.875rem;
+}

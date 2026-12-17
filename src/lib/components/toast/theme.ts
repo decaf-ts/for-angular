@@ -28,7 +28,10 @@ import type { ToastColor } from '../../shared/types';
  * corner.
  * @property {Readonly<Record<string, string>>} icon - Icon badge classes keyed by the
  * {@link ToastColor} value plus the `default` fallback; `ToastColor` accepts arbitrary strings,
- * so unknown keys resolve to `default` at lookup time.
+ * so unknown keys resolve to `default` at lookup time. The light-mode ink of `success` and
+ * `warning` is the tone's `-shade` token mixed toward `contrast-black` (80% and 75%), so the icon
+ * clears 3:1 against its own tint; every other tone keeps its token ink because it already
+ * passes. Dark entries are unchanged.
  * @interface IToastTheme
  * @memberOf module:lib/components/toast/theme
  */
@@ -77,9 +80,11 @@ export const toastTheme: IToastTheme = {
       'toast-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
   },
   icon: {
-    success: 'text-success bg-success-tint dark:bg-success/20 dark:text-success-tint',
+    success:
+      'text-[color:color-mix(in_srgb,var(--color-success-shade)_80%,var(--dcf-color-contrast-black))] bg-success-tint dark:bg-success/20 dark:text-success-tint',
     danger: 'text-danger bg-danger-tint dark:bg-danger/20 dark:text-danger-tint',
-    warning: 'text-warning bg-warning-tint dark:bg-warning/20 dark:text-warning-tint',
+    warning:
+      'text-[color:color-mix(in_srgb,var(--color-warning-shade)_75%,var(--dcf-color-contrast-black))] bg-warning-tint dark:bg-warning/20 dark:text-warning-tint',
     primary: 'text-primary bg-primary-tint dark:bg-primary/20 dark:text-primary-tint',
     secondary: 'text-secondary bg-secondary-tint dark:bg-secondary/20 dark:text-secondary-tint',
     tertiary: 'text-tertiary bg-tertiary-tint dark:bg-tertiary/20 dark:text-tertiary-tint',

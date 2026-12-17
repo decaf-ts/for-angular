@@ -14,7 +14,7 @@ import { QueryError } from '@decaf-ts/core';
 import type { Condition, QueryAssist, QueryOptions } from '@decaf-ts/core';
 import type { Constructor } from '@decaf-ts/decoration';
 import type { Model } from '@decaf-ts/decorator-validation';
-import type { ChartDatasetSource, ChartRow } from './theme';
+import type { ChartDatasetSource, ChartRow } from './chart/theme';
 
 /**
  * @description A sub-query accepted by a virtual dataset.

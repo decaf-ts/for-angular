@@ -43,7 +43,7 @@ const SOURCES: AgentChatKnowledgeSource[] = [
 ];
 
 const meta: Meta<DcfChatKnowledgeBaseSelectorComponent> = {
-  title: 'Components/Agent/Chat Knowledge Base Selector',
+  title: 'Libraries/Agent/Chat Knowledge Base Selector',
   component: DcfChatKnowledgeBaseSelectorComponent,
   ...getStoryMeta([DcfChatKnowledgeBaseSelectorComponent, DcfThemeToggleButtonComponent], [], {
     args: {

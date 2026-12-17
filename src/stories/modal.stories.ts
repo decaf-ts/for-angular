@@ -116,7 +116,7 @@ const baselineModalProps = {
 } as Record<string, unknown>;
 
 const meta: Meta<DcfModalComponent> = {
-  title: 'Components/Modal',
+  title: 'For Angular/Modal',
   component: DcfModalComponent,
   ...getStoryMeta(
     [DcfSpinnerComponent, DcfIconComponent, DcfThemeToggleButtonComponent],

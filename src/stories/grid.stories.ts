@@ -53,7 +53,7 @@ function lightCard(width: string, label: string, breakpoint?: string): string {
 }
 
 const meta: Meta<DcfGridComponent> = {
-  title: 'Layout/Grid',
+  title: 'For Angular/Layout/Grid',
   component: DcfGridComponent,
   ...getStoryMeta([DcfGridComponent, DcfColComponent, DcfThemeToggleButtonComponent], [], {
     argTypes: {

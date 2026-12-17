@@ -44,13 +44,13 @@ export const chatHistoryItemTheme = {
   visibility: 'dcf-chat-history-item__visibility inline-flex items-center gap-1 lowercase',
   visibilityDot: 'dcf-chat-history-item__visibility-dot h-2 w-2 rounded-full bg-gray-500 dark:bg-gray-400',
   delete:
-    'dcf-chat-history-item__delete dcf-touch-target mt-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-danger-50 hover:text-danger-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-600 focus-visible:outline-offset-2 dark:text-gray-400 dark:hover:bg-danger-950 dark:hover:text-danger-300 dark:focus-visible:outline-primary-300 forced-colors:focus-visible:outline-[Highlight]',
+    'dcf-chat-history-item__delete dcf-touch-target mt-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-error-50 hover:text-error-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-600 focus-visible:outline-offset-2 dark:text-gray-400 dark:hover:bg-error-950 dark:hover:text-error-300 dark:focus-visible:outline-primary-300 forced-colors:focus-visible:outline-[Highlight]',
   confirm:
     'dcf-chat-history-item__confirm m-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-300 bg-white p-2 dark:border-gray-700 dark:bg-gray-900',
   confirmText: 'dcf-chat-history-item__confirm-text m-0 text-sm text-gray-800 dark:text-gray-200',
   confirmActions: 'dcf-chat-history-item__confirm-actions flex gap-2',
   confirmDelete:
-    'dcf-chat-history-item__confirm-delete min-h-11 min-w-11 rounded-md bg-danger-600 px-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-danger-700 focus-visible:outline-offset-2 forced-colors:focus-visible:outline-[Highlight]',
+    'dcf-chat-history-item__confirm-delete min-h-11 min-w-11 rounded-md bg-error-600 px-3 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-error-700 focus-visible:outline-offset-2 forced-colors:focus-visible:outline-[Highlight]',
   cancel:
     'dcf-chat-history-item__cancel min-h-11 min-w-11 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-600 focus-visible:outline-offset-2 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:focus-visible:outline-primary-300 forced-colors:focus-visible:outline-[Highlight]',
 } as const satisfies IChatHistoryItemTheme;

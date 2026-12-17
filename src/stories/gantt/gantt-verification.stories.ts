@@ -35,7 +35,7 @@ const CONFIG: GanttConfig<VerificationTask> = {
 };
 
 const meta: Meta<DcfGanttComponent<VerificationTask>> = {
-  title: 'Tests/Gantt Verification',
+  title: 'Libraries/Gantt/Verification',
   component: DcfGanttComponent,
   ...getStoryMeta([DcfGanttComponent], [], {
     args: {

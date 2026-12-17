@@ -4,7 +4,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatAgentStepComponent> = {
-  title: 'Components/Agent/Chat Agent Step',
+  title: 'Libraries/Agent/Chat Agent Step',
   component: DcfChatAgentStepComponent,
   ...getStoryMeta([], [], {
     args: {

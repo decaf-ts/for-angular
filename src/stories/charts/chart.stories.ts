@@ -27,7 +27,7 @@ const sampleData = [
 ];
 
 const meta: Meta<DcfLineChartComponent> = {
-  title: 'Components/Chart',
+  title: 'Libraries/Charts',
   component: DcfLineChartComponent,
   ...getStoryMeta(
     [DcfChartComponent, DcfLineChartComponent, DcfBarChartComponent, DcfPieChartComponent, DcfScatterChartComponent],

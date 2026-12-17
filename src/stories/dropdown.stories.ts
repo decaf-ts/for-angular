@@ -5,6 +5,7 @@ import { fn } from 'storybook/test';
 import { DcfCardComponent } from '../lib/components/card/card.component';
 import { DcfDropdownComponent } from '../lib/components/dropdown/dropdown.component';
 import { DcfDropdownItemComponent } from '../lib/components/dropdown/item/dropdown-item.component';
+import { DcfIconComponent } from '../lib/components/icon/icon.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import { darkModeTemplate } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
@@ -14,11 +15,12 @@ import { getStoryMeta } from './utils/story-meta';
  * @description Storybook stories for {@link DcfDropdownComponent} and {@link DcfDropdownItemComponent}
  * in the standard meta pattern (real component as the meta target, helper-owned shell).
  * @summary Covers the conditional panel contract (`isOpen` open vs closed rendering nothing), the
- * outside-`mousedown` `closeEvent` (including the `.dropdown-toggle` trigger exemption), menuitem
- * semantics, accessible menu name, initial focus and Arrow/Home/End keyboard behavior, the item
- * click/route dispatch (`clickEvent` for plain items, silent `Router` navigation for `route`
- * items), item skin overrides (`className`/`baseClassName`) and panel repositioning through
- * `baseClassName`. The closing `Dark mode` story enters in dark (a story decorator forces
+ * outside-`mousedown` `closeEvent` (including the `aria-controls` toggle exemption and the legacy
+ * `.dropdown-toggle` fallback), menuitem and menuitemradio semantics with `aria-checked`,
+ * accessible menu name, panel `id`, icon-only item `ariaLabel`, initial focus and Arrow/Home/End
+ * keyboard behavior, the item click/route dispatch (`clickEvent` for plain items, silent `Router`
+ * navigation for `route` items), item skin overrides (`className`/`baseClassName`) and panel
+ * repositioning through `baseClassName`. The closing `Dark mode` story enters in dark (a story decorator forces
  * `dcf-palette-dark` on mount) and carries the in-canvas theme toggle button. `closeEvent` is
  * wired with `fn()` at the meta level and item `clickEvent` with `fn()` per story for the
  * Actions panel. The old file-local `DropdownDummyPageComponent` route target is gone (the
@@ -28,10 +30,10 @@ import { getStoryMeta } from './utils/story-meta';
  * and output of both components is exercised.
  */
 const meta: Meta<DcfDropdownComponent> = {
-  title: 'Components/Dropdown',
+  title: 'For Angular/Dropdown',
   component: DcfDropdownComponent,
   ...getStoryMeta(
-    [DcfDropdownItemComponent, DcfThemeToggleButtonComponent],
+    [DcfDropdownItemComponent, DcfIconComponent, DcfThemeToggleButtonComponent],
     [
       // The route item navigates programmatically, so the router needs at least one match.
       // Story-local component classes are banned by the meta pattern, so the (already
@@ -41,8 +43,15 @@ const meta: Meta<DcfDropdownComponent> = {
     {
       args: {
         isOpen: true,
+        id: undefined,
         className: '',
         closeEvent: fn(),
+      },
+      argTypes: {
+        id: {
+          control: 'text',
+          description: 'Optional id rendered on the role=menu panel for aria-controls references',
+        },
       },
     }
   ),
@@ -63,7 +72,7 @@ export const Default: Story = {
       <div class="flex min-h-64 items-start justify-end p-6">
         <div class="relative">
           <span class="dropdown-toggle inline-block rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-theme-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">Account menu</span>
-          <ngx-decaf-dropdown [isOpen]="isOpen" [className]="className" (closeEvent)="closeEvent($event)">
+          <ngx-decaf-dropdown [id]="id" [isOpen]="isOpen" [className]="className" (closeEvent)="closeEvent($event)">
             <ngx-decaf-dropdown-item (clickEvent)="clickEvent($event)">Profile</ngx-decaf-dropdown-item>
             <ngx-decaf-dropdown-item (clickEvent)="clickEvent($event)">Billing</ngx-decaf-dropdown-item>
             <ngx-decaf-dropdown-item (clickEvent)="clickEvent($event)">Sign out</ngx-decaf-dropdown-item>
@@ -91,6 +100,83 @@ export const KeyboardMenu: Story = {
             <ngx-decaf-dropdown-item>First action</ngx-decaf-dropdown-item>
             <ngx-decaf-dropdown-item [disabled]="true">Disabled action</ngx-decaf-dropdown-item>
             <ngx-decaf-dropdown-item>Last action</ngx-decaf-dropdown-item>
+          </ngx-decaf-dropdown>
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * @description Menu radio group with `checked`, `ariaLabel`, panel `id` and `aria-controls`.
+ * @summary Positions render as `role="menuitemradio"` with `aria-checked`; the trigger points
+ * `aria-controls` at the panel `id` (no `.dropdown-toggle` class) and `aria-haspopup="menu"`,
+ * so clicking the trigger keeps the menu open while another control or outside click closes it.
+ */
+export const RadioItems: Story = {
+  name: 'Radio items',
+  render: () => ({
+    props: { closeEvent: fn(), clickEvent: fn(), open: signal(true) },
+    template: `
+      <div class="flex min-h-64 items-start justify-end p-6">
+        <div class="relative">
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-controls="dropdown-radio-menu"
+            [attr.aria-expanded]="open()"
+            class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-theme-xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            (click)="open.set(!open())"
+          >
+            Position
+          </button>
+          <ngx-decaf-dropdown
+            id="dropdown-radio-menu"
+            [isOpen]="open()"
+            ariaLabel="Position"
+            (closeEvent)="closeEvent($event); open.set(false)"
+          >
+            <ngx-decaf-dropdown-item
+              [checked]="true"
+              ariaLabel="Top left (current)"
+              (clickEvent)="clickEvent($event); open.set(false)"
+            >Top left</ngx-decaf-dropdown-item>
+            <ngx-decaf-dropdown-item
+              [checked]="false"
+              ariaLabel="Top right"
+              (clickEvent)="clickEvent($event); open.set(false)"
+            >Top right</ngx-decaf-dropdown-item>
+          </ngx-decaf-dropdown>
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * @description Icon-only items named by `ariaLabel`.
+ * @summary Each item projects only an `ngx-decaf-icon`, so `ariaLabel` supplies the accessible
+ * name; the first item is also the checked radio choice.
+ */
+export const IconOnlyItems: Story = {
+  name: 'Icon-only items',
+  render: () => ({
+    props: { closeEvent: fn(), clickEvent: fn() },
+    template: `
+      <div class="flex min-h-64 items-start justify-end p-6">
+        <div class="relative">
+          <span class="dropdown-toggle inline-block rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-theme-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">Actions</span>
+          <ngx-decaf-dropdown [isOpen]="true" ariaLabel="Actions" (closeEvent)="closeEvent($event)">
+            <ngx-decaf-dropdown-item
+              ariaLabel="Align left"
+              [checked]="true"
+              (clickEvent)="clickEvent($event)"
+            >
+              <ngx-decaf-icon name="check" [size]="16" />
+            </ngx-decaf-dropdown-item>
+            <ngx-decaf-dropdown-item ariaLabel="Align right" (clickEvent)="clickEvent($event)">
+              <ngx-decaf-icon name="language" [size]="16" />
+            </ngx-decaf-dropdown-item>
           </ngx-decaf-dropdown>
         </div>
       </div>

@@ -16,7 +16,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-skill-row.stories — Storybook contract', () => {
   it('exposes the Agent/Chat Skill Row meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Skill Row');
+    expect(stories.title).toBe('Libraries/Agent/Chat Skill Row');
     expect(stories.component).toBe(DcfChatSkillRowComponent);
     expect(Default).toBeDefined();
     expect(Statuses).toBeDefined();

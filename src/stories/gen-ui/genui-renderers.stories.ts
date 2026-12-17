@@ -16,7 +16,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<GenuiBlockComponent> = {
-  title: 'Components/Gen UI/Renderers',
+  title: 'Libraries/Gen UI/Renderers',
   component: GenuiBlockComponent,
   ...getStoryMeta([], [provideHttpClient()], {
     args: {

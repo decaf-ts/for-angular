@@ -1,0 +1,95 @@
+@if (schedule(); as sched) {
+  <figure [class]="elementClass()" data-genui-schedule="" [attr.data-view]="timeline() ? 'timeline' : 'week'">
+    @if (sched.title) {
+      <figcaption [class]="theme.title">{{ sched.title }}</figcaption>
+    }
+    @if (isEmpty()) {
+      <p [class]="theme.empty">{{ t("block.schedule.empty") }}</p>
+    } @else {
+      <div [class]="theme.shell">
+        <div
+          [class]="theme.viewport"
+          role="region"
+          [attr.aria-label]="sched.title || t('block.schedule')"
+          tabindex="0"
+        >
+          <div
+            [class]="theme.board"
+            [style.--minutes]="axis().span"
+            [style.grid-template-columns]="timeline() ? columns() : ('var(--genui-schedule-axis) ' + columns())"
+          >
+            <div [class]="theme.axis">
+              <div [class]="theme.heading">{{ t("block.schedule.time") }}</div>
+              <div [class]="theme.ruler" aria-hidden="true">
+                @for (tick of axis().ticks; track tick) {
+                  <span [class]="theme.tick" [style.--position]="at(tick) + '%'">{{ tickLabel(tick) }}</span>
+                }
+              </div>
+            </div>
+
+            @for (row of rows(); track $index; let rowIndex = $index) {
+              <div [class]="theme.row">
+                <div [class]="theme.heading">{{ row.label }}</div>
+                <div [class]="theme.track" data-genui-schedule-track [style.--tracks]="row.tracks">
+                  @for (guide of axis().guides; track guide) {
+                    <span [class]="theme.guide" aria-hidden="true" [style.--position]="at(guide) + '%'"></span>
+                  }
+
+                  @for (entry of row.events; track $index; let eventIndex = $index) {
+                    <button
+                      type="button"
+                      [class]="theme.event"
+                      data-genui-schedule-event
+                      [attr.data-tone]="entry.event.tone ?? null"
+                      [attr.aria-label]="eventName(entry, row)"
+                      [attr.aria-expanded]="entry.event.action === undefined ? isOpen(rowIndex, eventIndex) : null"
+                      [style.--start]="startPct(entry) + '%'"
+                      [style.--length]="lengthPct(entry) + '%'"
+                      [style.--track]="entry.track"
+                      [style.--track-start]="trackStart(entry) + '%'"
+                      [style.--track-width]="trackWidth(entry) + '%'"
+                      [style.--event-color]="eventColor(entry)"
+                      (click)="activate(entry, row, rowIndex, eventIndex)"
+                      (mouseenter)="hover(rowIndex, eventIndex)"
+                      (mouseleave)="clearHover()"
+                      (focus)="hover(rowIndex, eventIndex)"
+                      (blur)="clearHover()"
+                    >
+                      <span class="genui-schedule__event-content">
+                        @if (showLabel(row)) {
+                          <span class="genui-schedule__event-label">{{ entry.event.label }}</span>
+                          <span class="genui-schedule__event-time">{{ entry.event.start }}–{{ entry.event.end }}</span>
+                        } @else {
+                          <span class="genui-schedule__event-time-only">{{ entry.event.start }}–{{ entry.event.end }}</span>
+                        }
+                        @if (entry.event.hint) {
+                          <span class="genui-schedule__event-hint">{{ entry.event.hint }}</span>
+                        }
+                      </span>
+                    </button>
+
+                    @if (isOpen(rowIndex, eventIndex) || isHovered(rowIndex, eventIndex)) {
+                      <div
+                        [class]="theme.tooltip"
+                        role="tooltip"
+                        [style.--start]="startPct(entry) + '%'"
+                      >
+                        <strong>{{ entry.event.label }}</strong>
+                        <span class="genui-schedule__tooltip-time">
+                          {{ entry.event.start }}–{{ entry.event.end }}@if (row.group) { · {{ row.group }} }
+                        </span>
+                        @if (entry.event.hint) {
+                          <span>{{ entry.event.hint }}</span>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </figure>
+}

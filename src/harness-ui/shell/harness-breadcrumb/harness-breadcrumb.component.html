@@ -1,0 +1,49 @@
+<nav
+  [class]="elementClass()"
+  data-testid="breadcrumb"
+  [attr.aria-label]="label()"
+>
+  <ol
+    [class]="theme.list"
+    data-testid="breadcrumb-list"
+  >
+    @for (item of items(); track item.id; let last = $last) {
+      <li
+        [class]="theme.item"
+        data-testid="breadcrumb-item"
+      >
+        @if (!item.current && !last) {
+          @if (item.href) {
+            <a [class]="theme.link" data-testid="breadcrumb-link" [href]="item.href" (click)="select($event, item)">{{
+              item.label
+            }}</a>
+          } @else {
+            <button
+              type="button"
+              [class]="theme.link"
+              data-testid="breadcrumb-link"
+              (click)="select($event, item)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        } @else {
+          <span
+            [class]="theme.current"
+            data-testid="breadcrumb-current"
+            aria-current="page"
+            >{{ item.label }}</span
+          >
+        }
+        @if (!last) {
+          <span
+            [class]="theme.separator"
+            data-testid="breadcrumb-separator"
+            aria-hidden="true"
+            >/</span
+          >
+        }
+      </li>
+    }
+  </ol>
+</nav>

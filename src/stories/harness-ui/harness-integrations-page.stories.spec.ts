@@ -11,7 +11,7 @@ import stories, {
 
 describe('harness-integrations-page.stories — Storybook contract', () => {
   it('exposes the Harness/Integrations meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Integrations');
+    expect(stories.title).toBe('Libraries/Harness/Integrations');
     expect(stories.component).toBe(HarnessIntegrationsPage);
     expect(Default).toBeDefined();
     expect(ProviderSelection).toBeDefined();

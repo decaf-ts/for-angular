@@ -22,7 +22,7 @@ import {
 const storyGraph = harnessStoryValue(createHarnessStoryApi().graph());
 
 const meta: Meta<RunGraphMini> = {
-  title: 'Components/Harness/Run Graph Mini',
+  title: 'Libraries/Harness/Run Graph Mini',
   component: RunGraphMini,
   ...getStoryMeta([DcfThemeToggleButtonComponent], harnessStoryProviders(createHarnessStoryApi()), {
     argTypes: {

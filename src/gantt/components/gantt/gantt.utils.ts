@@ -11,6 +11,7 @@ import type {
   GanttModelIssue,
   GanttModelIssueCode,
   GanttTaskDateRange,
+  GanttViewScale,
 } from './theme';
 import { GANTT_DEPENDENCY_TYPES } from './theme';
 
@@ -34,6 +35,7 @@ export function ganttConfigFromFields<T extends object>(fields: GanttFieldMap<T>
     end: (task) => read(task, fields.end) as unknown as GanttDateInput | null | undefined,
     progress: (task) => read(task, fields.progress) as unknown as number | null | undefined,
     parent: (task) => read(task, fields.parent) as unknown as string | null | undefined,
+    group: (task) => read(task, fields.group) as unknown as string | null | undefined,
     dependencies: (task) =>
       read(task, fields.dependencies) as unknown as readonly GanttDependencyInput[] | null | undefined,
     milestone: (task) => Boolean(read(task, fields.milestone) as unknown as boolean | undefined),
@@ -169,6 +171,141 @@ export function startOfGanttDay(value: Date): Date {
 export function sameGanttInstant(left: Date | null | undefined, right: Date | null | undefined): boolean {
   if (!left || !right) return left === right;
   return left.getTime() === right.getTime();
+}
+
+/**
+ * Formats a task's date range for the side row.
+ *
+ * A task renders as `<start> – <end>` and a milestone renders its single date, both through the
+ * active locale so a reader gets the same punctuation and month names as the rest of the app.
+ *
+ * @param start - Normalized start instant, or `null`.
+ * @param end - Normalized end instant, or `null`.
+ * @param localeId - Locale tag used by `Intl.DateTimeFormat` (e.g. `en-US`, `pt`).
+ * @param milestone - Whether the row renders a milestone (single date only).
+ * @returns The formatted range, or an empty string when the start is unknown.
+ *
+ * @category Gantt
+ */
+export function ganttRangeLabel(
+  start: Date | null,
+  end: Date | null,
+  localeId: string,
+  milestone = false
+): string {
+  if (!start) return '';
+  const format = new Intl.DateTimeFormat(localeId, { day: 'numeric', month: 'short' });
+  const startText = format.format(start);
+  if (milestone || !end) return startText;
+  return `${startText} – ${format.format(end)}`;
+}
+
+/**
+ * Duration of a task expressed in the active timeline scale.
+ *
+ * The day family counts calendar days inclusively (a task from the 1st to the 3rd lasts `3 d`);
+ * the hour scale counts minutes and splits them into whole hours and the remaining minutes.
+ *
+ * @property unit - Whether the duration is expressed in days or hours.
+ * @property days - Inclusive calendar days, on the day family.
+ * @property hours - Whole hours, on the hour scale.
+ * @property minutes - Remaining minutes, on the hour scale.
+ *
+ * @category Gantt
+ */
+export interface GanttDurationParts {
+  readonly unit: 'days' | 'hours';
+  readonly days?: number;
+  readonly hours?: number;
+  readonly minutes?: number;
+}
+
+/**
+ * Computes the {@link GanttDurationParts} of a task for the active timeline scale.
+ *
+ * @param start - Normalized start instant, or `null`.
+ * @param end - Normalized end instant, or `null`.
+ * @param scale - Timeline scale; `hour` uses the minute precision, every other scale uses days.
+ * @returns The duration parts, or `null` when the range is unreadable or inverted.
+ *
+ * @category Gantt
+ */
+export function ganttDurationParts(
+  start: Date | null,
+  end: Date | null,
+  scale: GanttViewScale
+): GanttDurationParts | null {
+  if (!start || !end || end.getTime() < start.getTime()) return null;
+  if (scale === 'hour') {
+    const totalMinutes = Math.max(1, Math.round((end.getTime() - start.getTime()) / 60_000));
+    return { unit: 'hours', hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 };
+  }
+  const startDay = startOfGanttDay(start).getTime();
+  const endDay = startOfGanttDay(end).getTime();
+  // the local calendar subtraction absorbs DST shifts; the inclusive count keeps a one-day task at 1
+  const days = Math.max(1, Math.round((endDay - startDay) / 86_400_000) + 1);
+  return { unit: 'days', days };
+}
+
+/**
+ * Localized fragments the bar duration tag is composed of.
+ *
+ * @property days - Renders the day count (`2 d`).
+ * @property hours - Renders hours and minutes (`1h 30m`).
+ * @property percent - Renders the progress percentage (`55%`).
+ *
+ * @category Gantt
+ */
+export interface GanttBarTagLabels {
+  readonly days: (days: number) => string;
+  readonly hours: (hours: number, minutes: number) => string;
+  readonly percent: (value: number) => string;
+}
+
+/**
+ * Builds the bar duration tag: `<duration> · <progress>%`, the duration alone when progress is
+ * untracked (`2 d`), and `null` for an unreadable range.
+ *
+ * @param start - Normalized start instant, or `null`.
+ * @param end - Normalized end instant, or `null`.
+ * @param scale - Timeline scale; `hour` uses the minute precision, every other scale uses days.
+ * @param progressPercent - Progress percentage (0-100), or `null` when the task tracks none.
+ * @param labels - Localized fragments (see {@link GanttBarTagLabels}).
+ * @returns The tag text, or `null` when there is no duration to show.
+ *
+ * @category Gantt
+ */
+export function ganttBarTag(
+  start: Date | null,
+  end: Date | null,
+  scale: GanttViewScale,
+  progressPercent: number | null,
+  labels: GanttBarTagLabels
+): string | null {
+  const parts = ganttDurationParts(start, end, scale);
+  if (!parts) return null;
+  const duration =
+    parts.unit === 'hours'
+      ? labels.hours(parts.hours ?? 0, parts.minutes ?? 0)
+      : labels.days(parts.days ?? 1);
+  return progressPercent === null ? duration : `${duration} · ${labels.percent(progressPercent)}`;
+}
+
+/**
+ * Picks the side of the bar the duration tag renders on.
+ *
+ * @param refs - Bar geometry reported by the vendor (`x` and `width`), when known.
+ * @param trackWidth - Width of the visible track, in pixels.
+ * @returns `left` when the bar ends in the right third of the track, `right` otherwise.
+ *
+ * @category Gantt
+ */
+export function ganttBarTagSide(
+  refs: { readonly x: number; readonly width: number } | null | undefined,
+  trackWidth: number
+): 'left' | 'right' {
+  if (!refs || !(trackWidth > 0)) return 'right';
+  return refs.x + refs.width >= trackWidth * (2 / 3) ? 'left' : 'right';
 }
 
 /**

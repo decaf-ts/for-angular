@@ -1,5 +1,7 @@
 # Decorators → engine contract (verified, with proofs)
 
+> How to USE each decorator, with examples by model shape: [`model-decorators.md`](./model-decorators.md). Using these decorators to build a screen (page model, sections, handler): [`page-types.md`](../../decaf-angular-pages/references/page-types.md). Route keys: [`route-declaration-variants.md`](../../decaf-angular-pages/references/route-declaration-variants.md#writing-a-route-in-approutests).
+
 Everything here read in `@decaf-ts/ui-decorators` (`src/ui/Rendering.ts`, `src/ui/decorators.ts`), upstream `for-angular`, `ew-frontend` and local engine, then pinned by learning specs under `src/lib/engine/contract/*.spec.ts` (2026-10-07). Re-run them after touching engine:
 
 ```bash

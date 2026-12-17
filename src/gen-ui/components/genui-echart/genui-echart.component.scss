@@ -1,0 +1,14 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+.genui-echart {
+  width: 100%;
+  min-height: 180px;
+}
+
+.genui-echart__title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}

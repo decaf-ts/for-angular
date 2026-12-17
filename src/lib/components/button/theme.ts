@@ -5,7 +5,7 @@
  * consumed by {@link DcfButtonComponent}. Shared shapes such as {@link ElementColor} and
  * {@link ElementFill} are imported from `src/lib/shared/`, never redeclared here.
  */
-import type { ElementColor, ElementFill, ElementSize } from '../../shared/types';
+import type { ElementColor, ElementFill, ElementSize, HTMLFormTarget } from '../../shared/types';
 
 /**
  * @description Button width expansion options.
@@ -36,12 +36,20 @@ export type ButtonSize = Extract<ElementSize, 'default' | 'small' | 'large'>;
  */
 export type ButtonType = 'button' | 'submit' | 'reset';
 /**
+ * @description ARIA `aria-haspopup` values accepted by the button.
+ * @summary A boolean requests the default menu popup; the string tokens declare the kind of
+ * popup the button controls.
+ * @typeDef ButtonHasPopup
+ * @memberOf module:lib/components/button/theme
+ */
+export type ButtonHasPopup = boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
+/**
  * @description Standard and custom anchor target values.
  * @summary Supports browser target keywords as well as application-defined target names.
  * @typeDef ButtonTarget
  * @memberOf module:lib/components/button/theme
  */
-export type ButtonTarget = '_blank' | '_self' | '_parent' | '_top' | string;
+export type ButtonTarget = HTMLFormTarget;
 
 /**
  * @description Class map describing the visual contract of the button.

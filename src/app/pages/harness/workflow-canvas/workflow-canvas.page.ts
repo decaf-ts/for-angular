@@ -7,7 +7,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { HarnessUiApi } from '../../../../harness-ui/api/harness-api.service';
-import { HarnessWorkflowCanvas } from '../../../../harness-ui/workflow/harness-workflow-canvas.component';
+import { HarnessWorkflowCanvas } from '../../../../harness-ui/workflow/harness-workflow-canvas/harness-workflow-canvas.component';
 import { DcfCardComponent, DcfCardTitleComponent } from '../../../../lib/components/card/card.component';
 import { DcfContainerComponent } from '../../../../lib/components/container/container.component';
 import { createHarnessDemoApi } from '../harness-demo-api';

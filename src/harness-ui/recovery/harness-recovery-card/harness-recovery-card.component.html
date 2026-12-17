@@ -1,0 +1,222 @@
+@if (view(); as v) {
+  @if (recoveryHasWork(v)) {
+    <section
+      [class]="elementClass()"
+      role="region"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-busy]="busy()"
+      [attr.data-previous-run]="v.previousRun"
+      [attr.data-policy]="policy().policy"
+      data-testid="recovery-card"
+    >
+      <header [class]="theme.header">
+        <span
+          [class]="theme.icon"
+          aria-hidden="true"
+          >⚠</span
+        >
+        <div [class]="theme.heading">
+          <h2
+            [class]="theme.title"
+            [id]="titleId"
+            data-testid="recovery-title"
+          >
+            {{
+              (v.items.length ? 'resume.card.title' : 'resume.earlier.title')
+                | translateFallback: (v.items.length ? 'Some sessions were interrupted' : 'Earlier recovery runs')
+            }}
+          </h2>
+          @if (v.items.length) {
+            <p [class]="theme.subtitle">
+              {{ 'resume.card.subtitlePrefix' | translateFallback: 'Auto-resume is paused' }}
+              ({{ 'resume.policy.label' | translateFallback: 'policy' }}:
+              {{ policyLabelKey() | translateFallback: policyLabelFallback() }}).
+              {{
+                'resume.card.subtitleSuffix'
+                  | translateFallback: 'Choose what to do — nothing runs until you decide.'
+              }}
+            </p>
+          }
+        </div>
+        <span
+          [class]="theme.policy"
+          data-testid="recovery-policy-chip"
+          [attr.aria-label]="
+            ('resume.policy.label' | translateFallback: 'policy') +
+            ': ' +
+            (policyLabelKey() | translateFallback: policyLabelFallback())
+          "
+        >
+          {{ 'resume.policy.label' | translateFallback: 'policy' }}:
+          {{ policyLabelKey() | translateFallback: policyLabelFallback() }}
+        </span>
+      </header>
+
+      @if (policy().crashLoop) {
+        <p
+          [class]="theme.crash"
+          role="status"
+          data-testid="recovery-crash-loop"
+        >
+          {{
+            'resume.card.crashLoop'
+              | translateFallback: 'A crash loop stopped auto-resume. Choose whether to retry.'
+          }}
+        </p>
+      }
+
+      @if (error()) {
+        <p
+          [class]="theme.error"
+          role="alert"
+          data-testid="recovery-error"
+        >
+          {{ error() }}
+        </p>
+      }
+
+      @if (rows().length) {
+        <ul
+          [class]="theme.list"
+          role="list"
+          data-testid="recovery-row-list"
+        >
+          @for (item of rows(); track item.sessionId) {
+            <li
+              [class]="theme.row"
+              [attr.data-status]="item.status"
+              [attr.data-testid]="'recovery-row-' + item.sessionId"
+            >
+              <div [class]="theme.rowMain">
+                <span
+                  [class]="theme.rowTitle"
+                  data-testid="recovery-row-title"
+                  [title]="item.title ?? item.sessionId"
+                >
+                  {{ displayTitle(item) }}
+                </span>
+                <span
+                  [class]="theme.rowMeta"
+                  data-testid="recovery-row-meta"
+                >
+                  {{ statusKey(item) | translateFallback: statusFallback(item) }}
+                </span>
+                @if (item.status === 'failed' && item.error) {
+                  <span
+                    [class]="theme.rowError"
+                    role="alert"
+                    data-testid="recovery-row-error"
+                    >{{ item.error }}</span
+                  >
+                }
+                @if (policy().crashLoop && item.status === 'awaiting-decision') {
+                  <span
+                    [class]="theme.rowNote"
+                    data-testid="recovery-row-crash-note"
+                  >
+                    {{ 'resume.row.crashLoopNote' | translateFallback: 'auto-resume paused' }}
+                  </span>
+                }
+              </div>
+              <div [class]="theme.rowActions">
+                @if (item.status === 'awaiting-decision') {
+                  <button
+                    type="button"
+                    [class]="theme.buttonPrimary"
+                    [disabled]="busy()"
+                    [attr.data-testid]="'recovery-resume-' + item.sessionId"
+                    (click)="onResume(item.sessionId)"
+                  >
+                    {{ 'resume.row.resume' | translateFallback: 'Resume' }}
+                  </button>
+                  <button
+                    type="button"
+                    [class]="theme.button"
+                    [disabled]="busy()"
+                    [attr.data-testid]="'recovery-dismiss-' + item.sessionId"
+                    (click)="onDismiss(item.sessionId)"
+                  >
+                    {{ 'resume.row.dismiss' | translateFallback: 'Dismiss' }}
+                  </button>
+                } @else if (item.status === 'resumed' || item.status === 'failed') {
+                  <button
+                    type="button"
+                    [class]="theme.button"
+                    [disabled]="busy()"
+                    [attr.data-testid]="'recovery-clear-' + item.sessionId"
+                    (click)="onDismiss(item.sessionId)"
+                  >
+                    {{ 'resume.row.clear' | translateFallback: 'Dismiss' }}
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (hiddenUndecided() > 0) {
+          <p
+            [class]="theme.more"
+            role="status"
+            data-testid="recovery-more"
+          >
+            +{{ hiddenUndecided() }}
+            {{ 'resume.card.more' | translateFallback: 'more sessions need a decision' }}
+          </p>
+        }
+        @if (undecided().length) {
+          <div [class]="theme.actions">
+            <button
+              type="button"
+              [class]="theme.buttonPrimary"
+              [disabled]="busy()"
+              data-testid="recovery-resume-all"
+              (click)="onResumeAll()"
+            >
+              {{ 'resume.resumeAll' | translateFallback: 'Resume all' }}
+            </button>
+            <button
+              type="button"
+              [class]="theme.button"
+              [disabled]="busy()"
+              data-testid="recovery-dismiss-all"
+              (click)="onDismissAll()"
+            >
+              {{ 'resume.dismissAll' | translateFallback: 'Dismiss all' }}
+            </button>
+          </div>
+        }
+      }
+
+      @if (v.earlierRuns.length) {
+        <section
+          [class]="theme.earlier"
+          data-testid="recovery-earlier"
+        >
+          <h3 [class]="theme.earlierTitle">
+            {{ 'resume.earlier.title' | translateFallback: 'Earlier recovery runs' }}
+          </h3>
+          @for (run of v.earlierRuns; track run.runId) {
+            <div
+              [class]="theme.earlierRun"
+              [attr.data-testid]="'recovery-earlier-' + run.runId"
+            >
+              <span [class]="theme.earlierMeta">
+                {{ run.items.length }}
+                {{ 'resume.earlier.count' | translateFallback: 'sessions' }}
+              </span>
+              <button
+                type="button"
+                [class]="theme.button"
+                [disabled]="busy()"
+                [attr.data-testid]="'recovery-ack-' + run.runId"
+                (click)="onAcknowledge(run.runId)"
+              >
+                {{ 'resume.earlier.acknowledge' | translateFallback: 'Acknowledge' }}
+              </button>
+            </div>
+          }
+        </section>
+      }
+    </section>
+  }
+}

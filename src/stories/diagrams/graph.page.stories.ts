@@ -10,7 +10,7 @@ import { getStoryMeta } from '../utils/story-meta';
 import { provideGraphBackendMock } from '../utils/graph-backend-mock';
 
 const meta: Meta<GraphPage> = {
-  title: 'Components/Diagrams/Graph Page',
+  title: 'Libraries/Diagrams/Graph Page',
   component: GraphPage,
   ...getStoryMeta(
     [],

@@ -65,7 +65,7 @@ const KINDS: WorkflowBlock[] = [
 ];
 
 const meta: Meta<HarnessBlockInspector> = {
-  title: 'Components/Harness/Block Inspector',
+  title: 'Libraries/Harness/Block Inspector',
   component: HarnessBlockInspector,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

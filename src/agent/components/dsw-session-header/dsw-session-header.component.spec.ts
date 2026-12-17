@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { DcfDswSessionHeaderComponent, DswSessionStatus } from './dsw-session-header.component';
+import { dswSessionHeaderTheme } from './theme';
 
 const TRANSLATIONS: Record<string, string> = {
   'agent.dsw.session.title': 'Sessão de análise',
@@ -24,6 +26,15 @@ const TRANSLATIONS: Record<string, string> = {
   `,
 })
 class SessionHeaderProjectionHostComponent {}
+
+const MEDIA_SERVICE_PROVIDER = {
+  provide: NgxMediaService,
+  useValue: {
+    isDarkModeSignal: signal(false),
+    toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
+      element.nativeElement.classList.toggle(className, enabled),
+  },
+};
 
 function setupTranslations(translations: Record<string, string> = TRANSLATIONS): TranslateService {
   const translate = TestBed.inject(TranslateService);
@@ -61,7 +72,7 @@ describe('DcfDswSessionHeaderComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [DcfDswSessionHeaderComponent, SessionHeaderProjectionHostComponent],
-      providers: [provideTranslateService()],
+      providers: [provideTranslateService(), MEDIA_SERVICE_PROVIDER],
     });
     setupTranslations();
   });
@@ -111,7 +122,7 @@ describe('DcfDswSessionHeaderComponent', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [DcfDswSessionHeaderComponent, SessionHeaderProjectionHostComponent],
-      providers: [provideTranslateService()],
+      providers: [provideTranslateService(), MEDIA_SERVICE_PROVIDER],
     });
     setupTranslations();
 
@@ -157,7 +168,7 @@ describe('DcfDswSessionHeaderComponent', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [DcfDswSessionHeaderComponent, SessionHeaderProjectionHostComponent],
-      providers: [provideTranslateService()],
+      providers: [provideTranslateService(), MEDIA_SERVICE_PROVIDER],
     });
     setupTranslations();
 
@@ -179,5 +190,27 @@ describe('DcfDswSessionHeaderComponent', () => {
 
     expect(normalize(host.querySelector('.dcf-dsw-session-header__leading')?.textContent)).toContain('Leading slot');
     expect(normalize(host.querySelector('.dcf-dsw-session-header__actions')?.textContent)).toContain('Actions slot');
+  });
+
+  it('proves the theme root slot, the elementClass join and the dark palette toggle', async () => {
+    const fixture = mount({ className: 'caller-class' });
+    const header = element(fixture).querySelector(`.${dswSessionHeaderTheme.root}`) as HTMLElement | null;
+
+    expect(header).not.toBeNull();
+    expect(header?.classList.contains('caller-class')).toBe(true);
+    expect(fixture.componentInstance.elementClass()).toContain(dswSessionHeaderTheme.root);
+
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: { set(value: boolean): void };
+    };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ import { getStoryMeta } from '../utils/story-meta';
 
 /** @module stories/chat-icon @description Chat icon examples. @summary Covers the sprite glyph set, sizing, labels, loader and palette. */
 const meta: Meta<DcfChatIconComponent> = {
-  title: 'Components/Agent/Chat Icon',
+  title: 'Libraries/Agent/Chat Icon',
   component: DcfChatIconComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

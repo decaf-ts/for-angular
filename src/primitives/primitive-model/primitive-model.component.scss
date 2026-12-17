@@ -1,0 +1,6 @@
+/**
+ * Host layout only: the wrapper and divider are Tailwind utility sets in `theme.ts`.
+ */
+:host {
+  display: block;
+}

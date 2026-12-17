@@ -1,19 +1,11 @@
 <span [class]="elementClass()">
   @for (token of tokens(); track $index) {
     @if (token.kind === 'text') {
-      <span class="dcf-chat-reference-text__run">{{ token.value }}</span>
+      <span [class]="theme.run">{{ token.value }}</span>
     } @else {
+      <!-- Chip accent: theme.chips[kind]; entries theme.chips.file, theme.chips.folder, theme.chips.skill. -->
       <span
-        class="dcf-chat-reference-text__chip"
-        [class.dcf-chat-reference-text__chip--file]="
-          asReference(token).reference === 'file'
-        "
-        [class.dcf-chat-reference-text__chip--folder]="
-          asReference(token).reference === 'folder'
-        "
-        [class.dcf-chat-reference-text__chip--skill]="
-          asReference(token).reference === 'skill'
-        "
+        [class]="theme.chip + ' ' + theme.chips[asReference(token).reference]"
         [attr.data-reference-kind]="asReference(token).reference"
         [attr.title]="asReference(token).raw"
         [attr.aria-label]="asReference(token).raw"
@@ -24,7 +16,7 @@
           "
           [size]="13"
         />
-        <span class="dcf-chat-reference-text__label">
+        <span [class]="theme.label">
           {{ asReference(token).label }}
         </span>
       </span>

@@ -42,7 +42,7 @@ export const chatToolTheme = {
     'input-streaming': 'dcf-chat-tool--streaming border-primary-300 dark:border-primary-700',
     'input-available': 'dcf-chat-tool--available border-gray-200 dark:border-gray-700',
     'output-available': 'dcf-chat-tool--complete border-success-500 dark:border-success-500',
-    'output-error': 'dcf-chat-tool--error border-danger-500 dark:border-danger-500',
+    'output-error': 'dcf-chat-tool--error border-error-500 dark:border-error-500',
     'output-denied': 'dcf-chat-tool--denied border-warning-500 dark:border-warning-500',
   },
   tone: {

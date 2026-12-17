@@ -1,0 +1,44 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+:host {
+  display: block;
+}
+
+.genui-svg {
+  margin: 0;
+}
+
+/* The figcaption stays unclassed (no published title hook); element selector only. */
+.genui-svg figcaption {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dsl-g-text, var(--decaf-text-color, inherit));
+}
+
+.genui-svg__frame {
+  display: flex;
+  justify-content: center;
+}
+
+.genui-svg__frame ::ng-deep svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  /* The figure's max-height does not constrain the painted svg; the same bound reaches it as a
+     custom property so `height` caps the drawing, not only the figure box. */
+  max-height: var(--genui-svg-max-height, none);
+}
+
+/* The fallback line lives in this component's view, so the host node stylesheet cannot reach
+   it; it reads the same muted/surface tokens as the other gen-ui surfaces. */
+.genui-empty {
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--dcf-radius-sm);
+  background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, transparent));
+  color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
+  font-size: 0.8rem;
+}

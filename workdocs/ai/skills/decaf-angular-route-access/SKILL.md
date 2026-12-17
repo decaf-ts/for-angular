@@ -7,7 +7,7 @@ description: Project rules for route and element access control - `@uiguard` app
 
 ## Required skills
 
-`decaf-angular-pages` (route wiring), `angular`. Testing via `decaf-angular-testing`.
+`decaf-angular-pages` (route wiring: keys, groups and recipes in [`route-declaration-variants.md`](../decaf-angular-pages/references/route-declaration-variants.md#writing-a-route-in-approutests); page types in [`page-types.md`](../decaf-angular-pages/references/page-types.md)), `angular`. Testing via `decaf-angular-testing`.
 
 ## Core principle
 

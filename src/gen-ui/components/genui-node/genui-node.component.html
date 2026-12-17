@@ -1,13 +1,13 @@
 @if (visible(node())) {
   <div
-    class="genui-node"
+    [class]="elementClass()"
     [class.genui-node--gated]="gated(node())"
     [attr.inert]="gated(node()) ? '' : null"
     [attr.aria-disabled]="gated(node()) ? 'true' : null"
     [attr.data-genui-type]="n().type"
   >
     @if (gated(node())) {
-      <p class="genui-node__gate">{{ n().disabledReason || t("block.gateReason") }}</p>
+      <p [class]="theme.gate">{{ n().disabledReason || t("block.gateReason") }}</p>
     }
     @if (withinDepth()) {
       @switch (n().type) {
@@ -62,14 +62,24 @@
         }
 
         @case ("callout") {
-          <aside class="genui-callout" [attr.data-tone]="n().tone ?? 'info'" role="note">
-            @if (n().title) { <strong class="genui-callout__title">{{ n().title }}</strong> }
-            <p class="genui-callout__body">{{ n().content }}</p>
-          </aside>
+          <ngx-decaf-alert
+            [color]="calloutColor(node())"
+            [attr.data-tone]="n().tone ?? 'info'"
+            [header]="n().title"
+            [message]="n().content"
+            [borders]="true"
+            [closable]="false"
+            [animated]="false"
+          />
         }
 
         @case ("badge") {
-          <span class="genui-badge" [attr.data-tone]="n().tone ?? 'accent'">{{ n().label }}</span>
+          <ngx-decaf-badge
+            [color]="badgeColor(node())"
+            [attr.data-tone]="n().tone ?? 'accent'"
+            [fill]="'light'"
+            [size]="'small'"
+          >{{ n().label }}</ngx-decaf-badge>
         }
 
         @case ("hero") {
@@ -288,26 +298,18 @@
         }
 
         @case ("tabs") {
-          <div class="genui-tabs">
-            <div class="genui-tabs__list" role="tablist">
-              @for (tab of n().tabs; track $index) {
-                <button
-                  type="button"
-                  role="tab"
-                  [attr.aria-selected]="tabIndex() === $index"
-                  [class.genui-tabs__tab--active]="tabIndex() === $index"
-                  (click)="selectTab($index)"
-                >{{ tab.label }}</button>
-              }
-            </div>
-            @if (n().tabs[tabIndex()]) {
-              <div class="genui-tabs__panel" role="tabpanel">
-                @for (child of n().tabs[tabIndex()].items; track $index) {
+          <ngx-decaf-tab
+            [items]="tabItems(node())"
+            [(activeIndex)]="tabIndex"
+          >
+            <ng-template let-index="index">
+              <div class="genui-tabs__panel">
+                @for (child of n().tabs[index].items; track $index) {
                   <ngx-decaf-genui-node [node]="child" [state]="state()" [depth]="depth() + 1" />
                 }
               </div>
-            }
-          </div>
+            </ng-template>
+          </ngx-decaf-tab>
         }
 
         @case ("steps") {
@@ -796,7 +798,7 @@
         }
 
         @default {
-          <p class="genui-fallback">{{ t("block.fallback", { type: n().type }) }}</p>
+          <p [class]="theme.fallback">{{ t("block.fallback", { type: n().type }) }}</p>
         }
       }
     }

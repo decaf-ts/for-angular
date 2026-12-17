@@ -90,7 +90,7 @@ const LONG_DECISION: HarnessDecision = {
 };
 
 const meta: Meta<HarnessDecisionsComponent> = {
-  title: 'Components/Harness/Decisions',
+  title: 'Libraries/Harness/Decisions',
   component: HarnessDecisionsComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

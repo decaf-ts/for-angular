@@ -1,8 +1,12 @@
 # DcfChatCodeBlockComponent
 
-`DcfChatCodeBlockComponent` displays source code with an optional header and a small language aware tokenizer. It preserves every input character and can emit the original source through its copy action.
+## What it is
 
-## Usage
+`DcfChatCodeBlockComponent` (`ngx-decaf-chat-code-block`) displays source code with an optional
+header and a small language-aware tokenizer. It preserves every input character and can emit the
+original source through its copy action.
+
+## Consumer API
 
 ```html
 <ngx-decaf-chat-code-block
@@ -12,8 +16,6 @@
   (copy)="recordCopy($event)"
 />
 ```
-
-## Inputs and output
 
 | Name | Default | Purpose |
 | --- | --- | --- |
@@ -25,19 +27,39 @@
 | `showHeader` | `true` | Hides the title and copy action together. |
 | `copy` | — | Emits the source code even if the clipboard is unavailable. |
 
-The toolbar copy control is a shared Decaf button with a translated accessible name and visible focus. The code region is keyboard focusable for horizontal and vertical scrolling. Token colors and layout are declared in `theme.ts`; component SCSS only establishes the host box. Reduced motion is respected by the button transition utilities.
+`className` augments the figure's theme root classes. `uid`, `locale`, `refreshing` and
+`enableDarkMode` are included for consistency with other Decaf components.
 
-The tokenizer recognizes common TypeScript, Python and shell keywords, comments, strings, numbers, literals and punctuation. It is intentionally lightweight and does not parse or execute source code. Copy confirmation resets after two seconds and its timer is cleared when the component is destroyed.
+## Behavior contracts
 
-Translation keys are under `component.agent.codeBlock`.
+- The header title resolves in this order: explicit `title`, `filename`, `language`, translated
+  default (`component.agent.codeBlock.label`).
+- The toolbar copy control is a shared Decaf button with a translated accessible name
+  (`component.agent.codeBlock.copy` / `component.agent.codeBlock.copied`) and visible focus.
+- The `pre` region is keyboard focusable so code can be scrolled without a pointer.
+- Code is rendered through escaped Angular text interpolation, including strings that look like
+  HTML.
+- Copy confirmation resets after two seconds; its timer is cleared when the component is destroyed.
+- Token colors and layout are declared in `theme.ts`; the component SCSS only establishes the host
+  box. Reduced motion is respected by the button transition utilities.
+- `enableDarkMode` follows the shared Decaf dark palette class through `NgxMediaService`.
 
-## Presentation details
+## Gotchas
 
-- The header title resolves in this order: explicit `title`, `filename`, `language`, translated default.
-- The `pre` region can receive keyboard focus so code can be scrolled without a pointer.
-- Code is rendered through escaped Angular text interpolation, including strings that look like HTML.
-- Copy state is local to the component and does not alter the source document.
+- The tokenizer (`tokenizeAgentChatCode`) is a display helper rather than a parser: it recognizes
+  common TypeScript, Python and shell keywords, comments, strings, numbers, literals and
+  punctuation, and leaves unsupported syntax in plain tokens. It never parses or executes source.
 - Clipboard rejection is tolerated; consumers still receive the original `copy` output.
-- The tokenizer is a display helper rather than a parser, so unsupported syntax remains in plain tokens.
+- Copy state is local to the component and never alters the source document.
+- Token classes are documented Tailwind palette utilities (gray / success / warning / primary /
+  secondary-light / neutral). Do not reintroduce hex, `rgb()`/`hsl()`, `color-mix()` or
+  `--gx-code-*` variable fallbacks: the styling contract forbids off-palette colour literals.
 
-The `className` input augments the figure's theme root classes. `uid`, `locale`, `refreshing` and `enableDarkMode` are included for consistency with other Decaf components.
+## Testing
+
+```bash
+npm run test:fast -- --include='**/chat-code-block.component.spec.ts'
+```
+
+The spec renders the component for real and proves the tokenizer, the header precedence, the copy
+flow, the accessibility contract and every theme slot and token type through the DOM.

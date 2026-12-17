@@ -10,12 +10,12 @@ export * from './components/echarts/curve-editor/curve-interpolation';
 export * from './components/echarts/curve-editor/theme';
 
 export { DcfBarChartComponent } from './components/echarts/bar/bar-chart.component';
-export { DcfChartComponent } from './components/echarts/chart.component';
+export { DcfChartComponent } from './components/echarts/chart/chart.component';
 export { DcfLineChartComponent } from './components/echarts/line/line-chart.component';
 export { DcfPieChartComponent } from './components/echarts/pie/pie-chart.component';
 export { DcfScatterChartComponent } from './components/echarts/scatter/scatter-chart.component';
 
-export { DcfApexChartComponent } from './components/apex/apex-chart.component';
+export { DcfApexChartComponent } from './components/apex/apex-chart/apex-chart.component';
 export { DcfApexBarChartComponent } from './components/apex/bar/apex-bar-chart.component';
 export { DcfApexLineChartComponent } from './components/apex/line/apex-line-chart.component';
 export { DcfApexPieChartComponent } from './components/apex/pie/apex-pie-chart.component';
@@ -46,7 +46,30 @@ export type {
   ApexRadialChartConfig,
 } from './components/apex/apex-config';
 
-export { CHART_TYPES, chartTheme } from './components/echarts/theme';
+export { ECHART_PRESET_NAMES, buildEChartPresetOption, isEChartPreset } from './components/echarts/echarts-presets';
+export type {
+  EChartPreset,
+  EChartPresetDatum,
+  EChartPresetInput,
+  EChartPresetLink,
+  EChartPresetSeries,
+} from './components/echarts/echarts-presets';
+
+export { sanitizeEChartOption } from './components/echarts/echarts-sanitize';
+
+export {
+  ECHART_COLOR_CHAINS,
+  buildEChartThemeDefaults,
+  resolveEChartColorToken,
+  resolveEChartThemeColors,
+  withEChartThemeDefaults,
+} from './components/echarts/echarts-theme';
+export type { EChartStyleReader, EChartThemeColors } from './components/echarts/echarts-theme';
+
+export { resolveEChartRuntime } from './components/echarts/echarts-runtime';
+export type { EChartsApi, EChartsInstance } from './components/echarts/echarts-runtime';
+
+export { CHART_TYPES, chartTheme } from './components/echarts/chart/theme';
 export type {
   BarChartConfig,
   CartesianChartConfig,
@@ -59,7 +82,7 @@ export type {
   LineChartConfig,
   PieChartConfig,
   ScatterChartConfig,
-} from './components/echarts/theme';
+} from './components/echarts/chart/theme';
 
 export {
   BarChartConfigModel,

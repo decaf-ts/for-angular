@@ -19,7 +19,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-message.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Message meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Message');
+    expect(stories.title).toBe('Libraries/Agent/Message');
     expect(stories.component).toBe(DcfChatMessageComponent);
     expect(assistant).toBeDefined();
     expect(user).toBeDefined();

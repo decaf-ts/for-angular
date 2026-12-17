@@ -36,7 +36,7 @@ const TERMINAL_INTERACTIONS: TerminalInteractionSnapshot[] = [
 ];
 
 const meta: Meta<HarnessWorkspacesPage> = {
-  title: 'Components/Harness/Workspaces',
+  title: 'Libraries/Harness/Workspaces',
   component: HarnessWorkspacesPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],
@@ -90,13 +90,13 @@ export const FilePreview: Story = {
   name: 'File preview',
   play: async ({ canvasElement }) => {
     const entry = await waitFor(() => {
-      const button = findButton(canvasElement, '.harness-workspaces__entry', 'README.md');
+      const button = findButton(canvasElement, '[data-testid="workspaces-entry"]', 'README.md');
       expect(button).not.toBeNull();
       return button as HTMLButtonElement;
     });
     await userEvent.click(entry);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-workspaces__editor-surface')?.textContent).toContain(
+      expect(canvasElement.querySelector('[data-testid="workspaces-editor-surface"]')?.textContent).toContain(
         'Harness workspace'
       )
     );
@@ -107,19 +107,19 @@ export const DirectoryNavigation: Story = {
   name: 'Directory navigation',
   play: async ({ canvasElement }) => {
     const docs = await waitFor(() => {
-      const button = findButton(canvasElement, '.harness-workspaces__entry', 'docs');
+      const button = findButton(canvasElement, '[data-testid="workspaces-entry"]', 'docs');
       expect(button).not.toBeNull();
       return button as HTMLButtonElement;
     });
     await userEvent.click(docs);
     const runbook = await waitFor(() => {
-      const button = findButton(canvasElement, '.harness-workspaces__entry', 'runbook.md');
+      const button = findButton(canvasElement, '[data-testid="workspaces-entry"]', 'runbook.md');
       expect(button).not.toBeNull();
       return button as HTMLButtonElement;
     });
     await userEvent.click(runbook);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-workspaces__editor-surface')?.textContent).toContain(
+      expect(canvasElement.querySelector('[data-testid="workspaces-editor-surface"]')?.textContent).toContain(
         'Incident runbook'
       )
     );
@@ -139,13 +139,13 @@ export const PreviewError: Story = {
   ],
   play: async ({ canvasElement }) => {
     const entry = await waitFor(() => {
-      const button = findButton(canvasElement, '.harness-workspaces__entry', 'README.md');
+      const button = findButton(canvasElement, '[data-testid="workspaces-entry"]', 'README.md');
       expect(button).not.toBeNull();
       return button as HTMLButtonElement;
     });
     await userEvent.click(entry);
     await waitFor(() => {
-      const alert = canvasElement.querySelector('.harness-workspaces__editor [role="alert"]');
+      const alert = canvasElement.querySelector('[data-testid="workspaces-editor-error"]');
       expect(alert?.textContent).toContain('File preview unavailable.');
     });
   },

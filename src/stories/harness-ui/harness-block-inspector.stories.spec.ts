@@ -18,7 +18,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-block-inspector.stories — Storybook contract', () => {
   it('exposes the Harness/Block Inspector meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Block Inspector');
+    expect(stories.title).toBe('Libraries/Harness/Block Inspector');
     expect(stories.component).toBe(HarnessBlockInspector);
     expect(Default).toBeDefined();
     expect(Empty).toBeDefined();

@@ -11,7 +11,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-tool-tracker.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Tool Tracker meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Tool Tracker');
+    expect(stories.title).toBe('Libraries/Agent/Chat Tool Tracker');
     expect(stories.component).toBe(DcfChatToolTrackerComponent);
     expect(ordered).toBeDefined();
     expect(shipped).toBeDefined();

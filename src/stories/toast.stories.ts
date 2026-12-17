@@ -20,7 +20,7 @@ import { getStoryMeta } from './utils/story-meta';
  * component exposes no swipe surface, so no swipe story exists.
  */
 const meta: Meta<DcfToastComponent> = {
-  title: 'Components/Toast',
+  title: 'For Angular/Toast',
   component: DcfToastComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

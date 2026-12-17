@@ -1,0 +1,36 @@
+@if (renderable()) {
+  <figure [class]="elementClass()">
+    @if (title(); as heading) {
+      <figcaption [class]="theme.title">{{ heading }}</figcaption>
+    }
+    <iframe
+      #frame
+      [class]="theme.frame"
+      sandbox="allow-scripts"
+      referrerpolicy="no-referrer"
+      [title]="frameTitle()"
+      [srcdoc]="document()"
+      [style.height.px]="height()"
+      (load)="sendTheme()"
+    ></iframe>
+    @if (error(); as message) {
+      <ngx-decaf-alert
+        [className]="theme.error"
+        color="danger"
+        [borders]="true"
+        [message]="t('visual.error', { message })"
+        [closable]="false"
+        [animated]="false"
+      />
+    }
+  </figure>
+} @else {
+  <ngx-decaf-alert
+    [className]="theme.invalid"
+    color="warning"
+    [borders]="true"
+    [message]="t('visual.invalid', { max: limit })"
+    [closable]="false"
+    [animated]="false"
+  />
+}

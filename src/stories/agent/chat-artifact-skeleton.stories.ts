@@ -6,7 +6,7 @@ import { getStoryMeta } from '../utils/story-meta';
 
 /** @module stories/chat-artifact-skeleton @description Artifact skeleton examples. @summary Covers both variants, line counts, caller labels and dark palette. */
 const meta: Meta<DcfChatArtifactSkeletonComponent> = {
-  title: 'Components/Agent/Artifact Skeleton',
+  title: 'Libraries/Agent/Artifact Skeleton',
   component: DcfChatArtifactSkeletonComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

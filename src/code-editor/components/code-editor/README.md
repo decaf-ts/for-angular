@@ -42,7 +42,7 @@ the supplied program.
 | `uid`                 | Stable per-instance identifier required by `IDecafComponent`.                                                 |
 | `locale`              | Locale model required by `IDecafComponent`; content remains plain text.                                       |
 | `refreshing`          | Refresh model required by `IDecafComponent`.                                                                  |
-| `enableDarkMode`      | Follows `NgxMediaService` by default; false keeps CodeMirror light.                                           |
+| `enableDarkMode`      | Gates the host `dcf-palette-dark` class toggle only; the CodeMirror surface is always One Dark.               |
 | `handlers` / `events` | Writable registries populated by the rendering engine so model-route render hooks can capture this component. |
 
 Import the component from `@decaf-ts/for-angular/code-editor`. The entry also
@@ -60,9 +60,10 @@ exports `codeEditorTheme`, `ICodeEditorTheme` and `CodeEditorMode`.
 - Feeding an emitted value back through the model is skipped when it already
   matches the editor document, so an echo does not dispatch and reset the cursor.
 - `mode` is a model, so consumers may continue to bind it as an input and model-route handlers can switch between code and formula modes. The `handlers` and `events` models let the engine run render hooks when the editor is rendered from a model.
-- CodeMirror's theme is placed in a `Compartment`. It uses One Dark when the app
-  palette is dark and `enableDarkMode` is true, and removes that extension in
-  light mode. Palette changes reconfigure the live view.
+- CodeMirror's theme is placed in a `Compartment`. It applies One Dark
+  unconditionally, in both app palettes and with `enableDarkMode` false: the
+  dark editor surface on a light page is the intended look. Palette changes
+  reconfigure the live view without switching it to a light theme.
 - The fallback is a native textarea. It uses eight rows in code mode and one
   content-sized row in formula mode, and its input updates the same model.
 - Teardown destroys the view only when it was created, so destruction before
@@ -84,8 +85,10 @@ exports `codeEditorTheme`, `ICodeEditorTheme` and `CodeEditorMode`.
 ## Styling and accessibility
 
 `theme.ts` owns the `host`, `hostSized`, `hostFormula`, `fallback` and `fallbackFormula`
-Tailwind slots. The
-`elementClass` getter joins active host slots with the caller's `className`.
+Tailwind slots, plus `codeEditorSyntaxTokens`: the three One Dark syntax families
+(`violet`, `coral`, `stone`) recoloured to the palette classes `text-primary-300`,
+`text-error-300` and `text-gray-400` and applied through the CodeMirror `TagStyle.class`
+field. The `elementClass` getter joins active host slots with the caller's `className`.
 The stylesheet reaches CodeMirror's generated elements under the stable
 `dcf-code-editor-host` hook because the component uses `ViewEncapsulation.None`.
 
@@ -95,7 +98,7 @@ in the English and Portuguese catalogs. The CodeMirror name updates when the
 active language changes. No Ionic textarea, form context or static accessible
 name is required.
 
-## Do not regress
+## Gotchas (do not regress)
 
 1. Keep every CodeMirror package behind the dynamic imports in `loadCodeMirror`;
    a static package import would pull it into the root bundle.
@@ -104,16 +107,27 @@ name is required.
 3. Skip model synchronization when its value already matches the editor
    document; dispatching an echo resets the user's cursor.
 4. Keep line numbers, folding and lint extensions in code mode only.
-5. Keep the palette extension compartment so switching schemes does not
-   recreate the editor view.
+5. Keep the palette extension compartment so scheme changes do not recreate the
+   editor view, and keep One Dark unconditional there: `enableDarkMode` toggles
+   only the host `dcf-palette-dark` class.
 6. Keep the fallback native and named, with mode-based rows, formula-only
    content sizing and the same model output as CodeMirror.
-7. Keep the contrast-adjusted One Dark syntax tokens in the lazy-loaded module.
+7. Keep the syntax palette in `codeEditorSyntaxTokens` and key the map by the
+   package's exported `color.violet`/`color.coral`/`color.stone`; no hex value
+   belongs in this component's sources.
+8. Keep the documented omissions: `height`/`minHeight` apply to code mode only.
 
-## Verification
+## Testing
+
+```bash
+npm run test:fast -- --include='**/code-editor.component.spec.ts' --include='**/code-editor.stories.spec.ts'
+```
 
 The adjacent `code-editor.component.spec.ts` covers signal members, mount and
 seed behavior, mode extensions, document synchronization and echo suppression,
 syntax diagnostics, fallback behavior, teardown, accessible names, palette
-reconfiguration and all theme slots through the rendered DOM. The story set is
-in `src/stories/code-editor/code-editor.stories.ts` and retains the four upstream examples.
+reconfiguration, the rendered syntax-token palette classes and all theme slots
+through the rendered DOM. The story contract lives in
+`src/stories/code-editor/code-editor.stories.spec.ts`; the stories themselves are
+in `src/stories/code-editor/code-editor.stories.ts` and keep the four upstream
+examples.

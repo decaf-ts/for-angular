@@ -11,10 +11,10 @@ import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-transla
 import type { TranslationObject } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
-import { HarnessProjectSettings } from '../../../../harness-ui/projects/harness-project-settings.component';
-import { HarnessProjectsPage } from '../../../../harness-ui/projects/harness-projects-page.component';
-import { HarnessScopedCredentialsComponent } from '../../../../harness-ui/projects/harness-scoped-credentials.component';
-import { HarnessScopedIntegrationsComponent } from '../../../../harness-ui/projects/harness-scoped-integrations.component';
+import { HarnessProjectSettings } from '../../../../harness-ui/projects/harness-project-settings/harness-project-settings.component';
+import { HarnessProjectsPage } from '../../../../harness-ui/projects/harness-projects-page/harness-projects-page.component';
+import { HarnessScopedCredentialsComponent } from '../../../../harness-ui/projects/harness-scoped-credentials/harness-scoped-credentials.component';
+import { HarnessScopedIntegrationsComponent } from '../../../../harness-ui/projects/harness-scoped-integrations/harness-scoped-integrations.component';
 import { ProjectsPage } from './projects.page';
 
 /** Loads the English app catalog so page labels assert as the user reads them. */
@@ -100,7 +100,7 @@ describe('ProjectsPage — Page contract', () => {
 
   it('renders the project cards, summary and project selection', async () => {
     await mount();
-    expect(queryAll('[data-testid^="project-card-"]')).toHaveLength(3);
+    expect(queryAll('li[data-testid^="project-card-"]')).toHaveLength(3);
     expect(query('[data-testid="project-card-project-ops"]')?.textContent).toContain('Operations Hub');
     expect(query('[data-testid="project-card-project-hr"]')?.textContent).toContain('People Operations');
     expect(query('[data-testid="project-card-project-shared"]')?.textContent).toContain('Shared Platform');
@@ -110,7 +110,7 @@ describe('ProjectsPage — Page contract', () => {
     query<HTMLButtonElement>('[data-testid="project-nav-project-hr"]')!.click();
     await vi.waitFor(() => {
       detect();
-      expect(query('[data-testid="project-nav-project-hr"]')?.classList.contains('is-active')).toBe(true);
+      expect(query('[data-testid="project-nav-project-hr"]')?.getAttribute('aria-current')).toBe('true');
       expect(query('[data-testid="projects-inspector"]')?.textContent).toContain('People Operations');
     });
   });
@@ -119,7 +119,7 @@ describe('ProjectsPage — Page contract', () => {
     await mount();
     const select = query<HTMLSelectElement>('[data-testid="settings-project-select"]');
     expect(select?.value).toBe('project-ops');
-    const facts = queryAll('.harness-project-settings__fact')
+    const facts = queryAll('[data-testid^="settings-fact"]')
       .map((fact) => (fact.textContent ?? '').replace(/\s+/g, ' ').trim())
       .join(' | ');
     expect(facts).toContain('ws-ops');
@@ -132,9 +132,9 @@ describe('ProjectsPage — Page contract', () => {
     await vi.waitFor(() => {
       detect();
       expect(query('[data-testid="settings-edit"]')?.getAttribute('aria-expanded')).toBe('true');
-      const form = query<HTMLFormElement>('.harness-project-settings__form');
+      const form = query<HTMLFormElement>('[data-testid="settings-edit-panel"]');
       expect(form?.hidden).toBe(false);
-      const description = query<HTMLTextAreaElement>('#settings-description');
+      const description = query<HTMLTextAreaElement>('#dcf-settings-description');
       expect(description?.value).toContain('Daily operations, incidents and support triage.');
     });
   });

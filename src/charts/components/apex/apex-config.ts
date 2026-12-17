@@ -11,7 +11,7 @@
 import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { buildChartConfigModel, CHART_CONFIG_DEFAULTS, toPlainChartConfig } from '../echarts/chart-config.models';
-import type { CartesianChartConfig, ChartConfig, ChartConfigInput, PieChartConfig } from '../echarts/theme';
+import type { CartesianChartConfig, ChartConfig, ChartConfigInput, LineChartConfig, PieChartConfig } from '../echarts/chart/theme';
 
 /** Chart families the Apex implementation can render. */
 export type ApexChartType = 'bar' | 'line' | 'pie' | 'radar' | 'radial';
@@ -233,22 +233,29 @@ const APEX_CONFIG_MODELS = {
 
 /**
  * @description Merges a configuration input with the defaults of an Apex family.
+ * @summary The Apex line family draws as an area chart by default (ApexCharts fills under a line
+ * only for `type: 'area'`, F1); the shared `CHART_CONFIG_DEFAULTS.line.area` stays `false` for the
+ * ECharts family and an explicit `area: false` still wins here.
  * @param type the Apex chart family.
  * @param config the configuration input.
  * @returns the normalised plain configuration.
  */
 export function normalizeApexConfig(type: ApexChartType, config?: ChartConfigInput): ApexChartConfig {
   const defaults = type === 'bar' || type === 'line' ? CHART_CONFIG_DEFAULTS[type] : APEX_CONFIG_DEFAULTS[type];
-  return { ...defaults, ...toPlainChartConfig(config) };
+  const lineDefault: Partial<LineChartConfig> = type === 'line' ? { area: true } : {};
+  return { ...defaults, ...lineDefault, ...toPlainChartConfig(config) };
 }
 
 /**
  * @description Builds the decorated configuration model instance of an Apex family.
+ * @summary The line form starts from the same `area: true` default the chart resolves, so saving
+ * the form untouched keeps the area fill.
  * @param type the Apex chart family.
  * @param config the current configuration input.
  * @returns the configuration model instance for the create/update form.
  */
 export function buildApexConfigModel(type: ApexChartType, config?: ChartConfigInput): Model {
-  if (type === 'bar' || type === 'line') return buildChartConfigModel(type, config);
+  if (type === 'line') return buildChartConfigModel(type, { area: true, ...toPlainChartConfig(config) });
+  if (type === 'bar') return buildChartConfigModel(type, config);
   return new APEX_CONFIG_MODELS[type]({ ...APEX_CONFIG_DEFAULTS[type], ...toPlainChartConfig(config) });
 }

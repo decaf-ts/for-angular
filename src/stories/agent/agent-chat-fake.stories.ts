@@ -75,7 +75,7 @@ const fakeTransportProviders = [
 ];
 
 const meta: Meta<FakeAgentChatHostComponent> = {
-  title: 'Components/Agent/Agent Chat (fake transport)',
+  title: 'Libraries/Agent/Agent Chat (fake transport)',
   component: FakeAgentChatHostComponent,
   ...getStoryMeta([], fakeTransportProviders, {
     argTypes: {

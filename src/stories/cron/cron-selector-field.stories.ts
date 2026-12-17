@@ -3,7 +3,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DcfCronSelectorFieldComponent } from '@decaf-ts/for-angular/cron';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 /**
@@ -13,10 +13,11 @@ import { getStoryMeta } from '../utils/story-meta';
  * @summary Covers the args-driven `Default` canvas (required schedule field, controllable live),
  * the `With value` canvas seeded with a cron expression, the `Describe cron enabled` variant,
  * the `Optional` field with the eye button, the `Read only` operation and the
- * `Limited options` variant (daily and interval presets hidden). The `States` gallery renders
+ * `Limited options` variant (daily and interval presets hidden), the `Always open` variant (a
+ * non-collapsable optional field with the builder revealed). The `States` gallery renders
  * the required, optional, read-only and described treatments side by side, and the closing
- * `Dark mode` story enters in dark (a story decorator forces the dark palette on mount) and
- * carries the in-canvas theme toggle button.
+ * `Dark mode` story enters in dark through `enterDarkMode()` and carries the in-canvas theme
+ * toggle button.
  */
 
 function buildFormState(name: string, value = ''): { formGroup: FormGroup; formControl: FormControl } {
@@ -31,7 +32,7 @@ function buildFormState(name: string, value = ''): { formGroup: FormGroup; formC
 }
 
 const meta: Meta<DcfCronSelectorFieldComponent> = {
-  title: 'Components/Cron Selector Field',
+  title: 'Libraries/Cron/Cron Selector Field',
   component: DcfCronSelectorFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     render: (args) => {
@@ -211,6 +212,20 @@ export const States: Story = {
 };
 
 /**
+ * Always open: a non-collapsable optional field — the builder is revealed outright and the clear
+ * action stays available for the seeded value.
+ */
+export const AlwaysOpen: Story = {
+  args: {
+    ...buildFormState('cronExpression', '0 9 * * *'),
+    value: '0 9 * * *',
+    required: false,
+    allowEmpty: true,
+    collapsable: false,
+  },
+};
+
+/**
  * Dark mode: the field treatments under the dark palette — the required builder, the natural
  * language description and the read-only view. Enters in dark mode — the story decorator applies
  * `dcf-palette-dark` on mount (the same contract the toolbar global uses) — and the in-canvas
@@ -218,15 +233,7 @@ export const States: Story = {
  */
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => {
     const required = buildFormState('darkSchedule', '0 9 * * 1-5');
     const described = buildFormState('darkDescribedSchedule', '15 14 1 * *');
@@ -274,12 +281,3 @@ export const DarkMode: Story = {
   },
 };
 
-export const alwaysOpen: Story = {
-  args: {
-    ...buildFormState('cronExpression', '0 9 * * *'),
-    value: '0 9 * * *',
-    required: false,
-    allowEmpty: true,
-    collapsable: false,
-  },
-};

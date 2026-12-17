@@ -144,7 +144,7 @@ class GraphEdgeTemplateHostComponent implements OnInit, OnDestroy {
 }
 
 const meta: Meta<GraphEdgeTemplateHostComponent> = {
-  title: 'Components/Diagrams/Edge Template',
+  title: 'Libraries/Diagrams/Edge Template',
   component: GraphEdgeTemplateHostComponent,
   ...getStoryMeta(),
 };

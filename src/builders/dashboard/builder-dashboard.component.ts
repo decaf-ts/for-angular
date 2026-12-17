@@ -56,13 +56,14 @@ import type {
   DashboardGap,
   DashboardLayout,
   IBuilderDashboardTheme,
-} from './builder-dashboard.theme';
+} from './theme';
 import {
   BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS,
   builderDashboardTheme,
   DASHBOARD_CELL_HEIGHTS,
   DASHBOARD_GAP_MARGINS,
-} from './builder-dashboard.theme';
+  PALETTE_DRAG_SELECTOR,
+} from './theme';
 import type { DashDocument, DashPaletteEntry, DashPlacement } from './builder-dashboard.types';
 import {
   buildDashboardModel,
@@ -71,12 +72,6 @@ import {
   serializeDocument,
 } from './builder-dashboard.utils';
 import { DcfDashboardCatalogService } from './dashboard-catalog.service';
-
-/** CSS class marking a palette entry as an external GridStack drag source (keep in sync with the template). */
-const PALETTE_DRAG_CLASS = 'dcf-builder-dashboard-palette-drag';
-
-/** GridStack selector form of {@link PALETTE_DRAG_CLASS}. */
-const PALETTE_DRAG_SELECTOR = `.${PALETTE_DRAG_CLASS}`;
 
 /**
  * @description GridStack-powered editable dashboard.

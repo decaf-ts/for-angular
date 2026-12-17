@@ -19,7 +19,7 @@ function argsOf(story: unknown): any {
 
 describe('dsw-composer-shell.stories — Storybook contract', () => {
   it('exposes the Agent/DSW Composer Shell meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/DSW Composer Shell');
+    expect(stories.title).toBe('Libraries/Agent/DSW Composer Shell');
     expect(stories.component).toBe(DcfDswComposerShellComponent);
     expect(Default).toBeDefined();
     expect(Running).toBeDefined();

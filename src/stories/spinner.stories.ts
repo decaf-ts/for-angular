@@ -19,7 +19,7 @@ import { getStoryMeta } from './utils/story-meta';
  * on the Default canvas.
  */
 const meta: Meta<DcfSpinnerComponent> = {
-  title: 'Components/Spinner',
+  title: 'For Angular/Spinner',
   component: DcfSpinnerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

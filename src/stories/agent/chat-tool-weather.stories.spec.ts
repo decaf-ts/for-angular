@@ -10,7 +10,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-tool-weather.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Tool Weather meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Tool Weather');
+    expect(stories.title).toBe('Libraries/Agent/Chat Tool Weather');
     expect(stories.component).toBe(DcfChatToolWeatherComponent);
     expect(day).toBeDefined();
     expect(night).toBeDefined();

@@ -18,7 +18,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
  */
 
 const meta: Meta<HarnessBoardPage> = {
-  title: 'Components/Harness/Board',
+  title: 'Libraries/Harness/Board',
   component: HarnessBoardPage,
   ...getStoryMeta(
     [DcfThemeToggleButtonComponent],
@@ -61,7 +61,7 @@ export const Intake: Story = {
     const intake = canvasElement.querySelector('[data-testid="board-intake-jira"]') as HTMLButtonElement | null;
     expect(intake).not.toBeNull();
     await userEvent.click(intake as HTMLButtonElement);
-    await waitFor(() => expect(canvasElement.querySelector('.harness-board__alert')).toBeNull());
+    await waitFor(() => expect(canvasElement.querySelector('[data-testid="board-alert"]')).toBeNull());
     expect(canvasElement.querySelector('[data-testid="board-card-task-ops-1"]')).not.toBeNull();
   },
 };
@@ -82,7 +82,7 @@ export const IntakeError: Story = {
     expect(intake).not.toBeNull();
     await userEvent.click(intake as HTMLButtonElement);
     await waitFor(() => {
-      const alert = canvasElement.querySelector('.harness-board__alert');
+      const alert = canvasElement.querySelector('[data-testid="board-alert"]');
       expect(alert?.textContent).toContain('Intake source unavailable.');
     });
   },

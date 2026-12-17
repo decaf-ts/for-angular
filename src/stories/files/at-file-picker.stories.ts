@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { AtFilePickerComponent, type AtFileEntry } from '@decaf-ts/for-angular/files';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 /**
@@ -24,7 +24,7 @@ const FILES: AtFileEntry[] = [
 ];
 
 const meta: Meta<AtFilePickerComponent> = {
-  title: 'Components/Files/At File Picker',
+  title: 'Libraries/Files/At File Picker',
   component: AtFilePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
@@ -83,15 +83,7 @@ export const Empty: Story = {
 
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-at-file-picker [files]="files" [query]="query" [loading]="loading" [truncated]="truncated" [disabled]="disabled"></ngx-decaf-at-file-picker>',

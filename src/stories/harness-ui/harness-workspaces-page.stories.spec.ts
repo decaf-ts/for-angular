@@ -20,7 +20,7 @@ import stories, {
 
 describe('harness-workspaces-page.stories — Storybook contract', () => {
   it('exposes the Harness/Workspaces meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Workspaces');
+    expect(stories.title).toBe('Libraries/Harness/Workspaces');
     expect(stories.component).toBe(HarnessWorkspacesPage);
     expect(Default).toBeDefined();
     expect(WorkspaceSwitch).toBeDefined();

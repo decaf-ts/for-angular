@@ -71,7 +71,7 @@ const uploadBindingsTemplate = `
 `;
 
 const meta: Meta<DcfFileUploadComponent> = {
-  title: 'Components/File Upload',
+  title: 'For Angular/File Upload',
   component: DcfFileUploadComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

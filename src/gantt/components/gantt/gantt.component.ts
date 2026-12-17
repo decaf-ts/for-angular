@@ -56,6 +56,7 @@ import {
   type GanttDateChangeRejectionReason,
   type GanttDateInput,
   type GanttDependencyType,
+  type GanttGroupTemplateContext,
   type GanttModelIssue,
   type GanttProgressChangeReason,
   type GanttProgressChangeRejectionReason,
@@ -72,7 +73,10 @@ import { ganttTheme } from './theme';
 import type { IGanttTheme } from './theme';
 import {
   addGanttDays,
+  ganttBarTag,
+  ganttBarTagSide,
   ganttDateOnly,
+  ganttRangeLabel,
   normalizeGanttDate,
   sameGanttInstant,
   startOfGanttDay,
@@ -80,6 +84,7 @@ import {
   validateGanttModel,
 } from './gantt.utils';
 import {
+  GANTT_UNGROUPED_GROUP_ID,
   buildGanttMapping,
   ganttViewScale,
   ganttViewType,
@@ -174,6 +179,11 @@ function ganttDayOrdinal(value: Date): number {
           ...inherited,
           styleOptions: {
             ...styleOptions,
+            // The vendor positions bars with these metrics (`(rowHeight - barHeight) / 2`), and
+            // `gantt-theme.scss` declares the same values as `--gantt-*` variables.
+            headerHeight: 36,
+            rowHeight: 32,
+            barHeight: 22,
             primaryColor: 'var(--dcf-gantt-primary)',
             themes: {
               ...styleOptions.themes,
@@ -283,6 +293,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    * @summary Defaults to true and shows the today line on the timeline.
    */
   readonly showTodayLine = input(true);
+  /**
+   * @description Controls visibility of the today marker on the axis.
+   * @summary Defaults to true; when false the root carries `dcf-gantt-today-marker-off`, the
+   * marker is hidden and the today tick date stays readable.
+   */
+  readonly showTodayMarker = input(true);
   /**
    * @description Width reserved for the task-name side panel.
    * @summary Expressed in pixels; defaults to 280.
@@ -438,6 +454,11 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected get theme(): IGanttTheme {
     return ganttTheme;
   }
+  /**
+   * Slot constant exposed for the template's direct references to the slots added by the visual
+   * contract (the theme spec and the contract gate read these bindings by name).
+   */
+  protected readonly ganttTheme = ganttTheme;
   protected readonly announcement = signal('');
   private readonly editingTaskId = signal<string | null>(null);
   protected readonly editing = computed(() => {
@@ -468,6 +489,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   );
   protected readonly issues = computed(() => validateGanttModel(this.items(), this.config()));
   protected readonly mappedItems = computed(() => this.mapping().items);
+  protected readonly groupRows = computed(() => this.mapping().groups);
   protected readonly hasTasks = computed(() => this.mapping().taskCount > 0);
   protected readonly isEditable = computed(() => !this.readOnly() && !this.disabled() && !this.loading());
   protected readonly isBusy = computed(() => this.loading() || this.disabled());
@@ -842,6 +864,64 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     };
   }
 
+  /**
+   * Duration tag rendered beside the default bar: `<duration> · <progress>%`, the duration alone
+   * when the task tracks no progress, and `null` for a milestone or an unreadable range.
+   */
+  protected barTag(context: GanttBarTemplateContext<T>): string | null {
+    if (context.milestone) return null;
+    const progress = this.mapping().byId.get(context.taskId)?.progress ?? null;
+    return ganttBarTag(
+      context.start,
+      context.end,
+      this.viewType(),
+      progress === null ? null : Math.round(progress * 100),
+      {
+        days: (value) => this.text('duration_days', { value }),
+        hours: (hours, minutes) => this.text('duration_hours', { hours, minutes }),
+        percent: (value) => this.text('progress_value', { value }),
+      }
+    );
+  }
+
+  /** Side of the bar the duration tag renders on, from the vendor bar geometry. */
+  protected barTagSide(refs: { x: number; width: number } | null | undefined): 'left' | 'right' {
+    return ganttBarTagSide(refs, this.ganttView()?.view?.width ?? 0);
+  }
+
+  /** Milestone date rendered beside the diamond, in the active locale. */
+  protected milestoneLabel(context: GanttBarTemplateContext<T>): string {
+    return ganttRangeLabel(
+      context.start,
+      context.end,
+      resolveGanttLocale(this.effectiveLocale()).id,
+      true
+    );
+  }
+
+  /**
+   * Builds the group template context from either vendor group shape (the side table passes the
+   * public `GanttGroup`, the timeline passes the internal group carrying it as `origin`).
+   */
+  protected groupContext(source: unknown): GanttGroupTemplateContext<T> {
+    const candidate = (source ?? {}) as {
+      id?: string;
+      title?: string;
+      expanded?: boolean;
+      origin?: { id?: string; title?: string; expanded?: boolean };
+    };
+    const group = (candidate.origin ?? candidate) as GanttGroupTemplateContext<T>['group'];
+    const id = String(group.id ?? '');
+    return {
+      $implicit: group,
+      group,
+      title:
+        id === GANTT_UNGROUPED_GROUP_ID ? this.text('group_ungrouped') : String(group.title ?? id),
+      count: this.mapping().groupCounts.get(id) ?? 0,
+      expanded: group.expanded !== false,
+    };
+  }
+
   protected detailContext(mapped: GanttMappedTask<T>): GanttTaskDetailTemplateContext<T> {
     return {
       $implicit: mapped.task,
@@ -866,6 +946,26 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected isMilestone(item: { origin?: GanttTaskOrigin<T> }): boolean {
     const origin = item.origin as GanttTaskOrigin<T> | undefined;
     return origin ? Boolean(this.config().milestone?.(origin.task)) : false;
+  }
+
+  /** Side-row dot colour: the task colour when configured, the primary token otherwise. */
+  protected rowColor(item: { origin?: GanttTaskOrigin<T> }): string {
+    const origin = item.origin as GanttTaskOrigin<T> | undefined;
+    const color = origin ? this.config().color?.(origin.task) : null;
+    return color ? String(color) : 'var(--gantt-color-primary)';
+  }
+
+  /** Side-row date range: the locale `start – end` pair, or the single date of a milestone. */
+  protected rowRange(item: { origin?: GanttTaskOrigin<T> }): string {
+    const origin = item.origin as GanttTaskOrigin<T> | undefined;
+    const mapped = origin ? this.mapping().byId.get(origin.taskId) : undefined;
+    if (!mapped) return '';
+    return ganttRangeLabel(
+      mapped.start,
+      mapped.end,
+      resolveGanttLocale(this.effectiveLocale()).id,
+      mapped.milestone
+    );
   }
 
   protected progressLabel(item: { origin?: GanttTaskOrigin<T> }): string {

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { AtFileDockComponent } from '@decaf-ts/for-angular/files';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 /**
@@ -20,7 +20,7 @@ const DRAFT = 'Review @src/index.ts and @src/files/utils.ts before updating @mis
 const INDEXED = ['src/index.ts', 'src/files/utils.ts'];
 
 const meta: Meta<AtFileDockComponent> = {
-  title: 'Components/Files/At File Dock',
+  title: 'Libraries/Files/At File Dock',
   component: AtFileDockComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
@@ -65,15 +65,7 @@ export const NoMentions: Story = {
 
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-at-file-dock [draft]="draft" [indexed]="indexed" [enabled]="enabled"></ngx-decaf-at-file-dock>',

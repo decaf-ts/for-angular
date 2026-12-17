@@ -20,7 +20,7 @@ import { getStoryMeta } from './utils/story-meta';
  * the `States` gallery.
  */
 const meta: Meta<DcfInputFieldComponent> = {
-  title: 'Form Elements/Input Field',
+  title: 'For Angular/Form Elements/Input Field',
   component: DcfInputFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

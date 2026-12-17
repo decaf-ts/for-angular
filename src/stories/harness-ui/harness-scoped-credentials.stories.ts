@@ -18,7 +18,7 @@ import { createHarnessStoryApi, harnessStoryProviders } from '../utils/harness-s
  */
 
 const meta: Meta<HarnessScopedCredentialsComponent> = {
-  title: 'Components/Harness/Scoped Credentials',
+  title: 'Libraries/Harness/Scoped Credentials',
   component: HarnessScopedCredentialsComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], harnessStoryProviders(createHarnessStoryApi()), {
     argTypes: {

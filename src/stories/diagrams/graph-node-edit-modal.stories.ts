@@ -76,7 +76,7 @@ const codeInstance: GraphNodeInstance = {
 
 const component = getStoryMeta([GraphNodeEditModalComponent]);
 const meta: Meta<GraphNodeEditModalComponent> = {
-  title: 'Components/Diagrams/Node Edit Modal',
+  title: 'Libraries/Diagrams/Node Edit Modal',
   component: GraphNodeEditModalComponent,
   ...component,
   argTypes: {

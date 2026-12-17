@@ -1,6 +1,6 @@
-export { HarnessShellComponent } from './shell/harness-shell.component';
-export { HarnessRailComponent } from './shell/harness-rail.component';
-export { HarnessBreadcrumbComponent } from './shell/harness-breadcrumb.component';
+export { HarnessShellComponent } from './shell/harness-shell/harness-shell.component';
+export { HarnessRailComponent } from './shell/harness-rail/harness-rail.component';
+export { HarnessBreadcrumbComponent } from './shell/harness-breadcrumb/harness-breadcrumb.component';
 export { HarnessCommandPaletteComponent } from './command-palette/harness-command-palette.component';
 export type {
   HarnessBreadcrumbItem,
@@ -117,7 +117,7 @@ export { HarnessRunnersPage } from './runners/harness-runners.page';
 export { HarnessUsagePage } from './usage/harness-usage.page';
 export { HarnessCostAttributionPage } from './usage/harness-cost-attribution.page';
 export type { HarnessProviderLimit, HarnessBudgetGuardrails } from './usage/harness-cost-attribution.page';
-export { HarnessDecisionsComponent, type HarnessDecision } from './chat/harness-decisions.component';
+export { HarnessDecisionsComponent, type HarnessDecision } from './chat/harness-decisions/harness-decisions.component';
 export {
   HarnessProviderManagerComponent,
   HarnessProviderManager,
@@ -129,8 +129,8 @@ export {
   isValidCredentialReference,
   validateProviderDraft,
   type ProviderDraftValidationOptions,
-} from './providers/harness-provider-manager.component';
-export { HarnessMemorySkillsComponent, HarnessMemorySkills } from './memory/harness-memory-skills.component';
+} from './providers/harness-provider-manager/harness-provider-manager.component';
+export { HarnessMemorySkillsComponent, HarnessMemorySkills } from './memory/harness-memory-skills/harness-memory-skills.component';
 export {
   HARNESS_MEMORY_PLUGIN_ID,
   HARNESS_MEMORY_ROUTE,
@@ -182,12 +182,12 @@ export {
   HarnessPlanTableComponent,
   type HarnessPlanStep,
   type HarnessPlanStepStatus,
-} from './chat/harness-plan-table.component';
+} from './chat/harness-plan-table/harness-plan-table.component';
 export { HarnessEvalsPage } from './evals/harness-evals.page';
 export { HarnessEvalRunPage } from './evals/harness-eval-run.page';
 export { HarnessEvalResultsPage } from './evals/harness-eval-results.page';
 export { HarnessPromptEvalPage } from './evals/harness-prompt-eval.page';
-export { HarnessRewindConfirmComponent } from './chat/harness-rewind-confirm.component';
+export { HarnessRewindConfirmComponent } from './chat/harness-rewind-confirm/harness-rewind-confirm.component';
 export { HarnessSessionActivitiesComponent } from './chat/session-activities/harness-session-activities.component';
 export {
   SESSION_ACTIVITY_DEFAULT_ORDER,
@@ -227,8 +227,8 @@ export type {
   SessionAutoResumeStatus,
   SessionAutoResumeView,
 } from './recovery/harness-recovery.types';
-export { HarnessRecoveryCardComponent } from './recovery/harness-recovery-card.component';
-export { HarnessRecoverableGroupComponent } from './recovery/harness-recoverable-group.component';
+export { HarnessRecoveryCardComponent } from './recovery/harness-recovery-card/harness-recovery-card.component';
+export { HarnessRecoverableGroupComponent } from './recovery/harness-recoverable-group/harness-recoverable-group.component';
 export type {
   EvalCaseResultView,
   EvalCaseView,
@@ -251,12 +251,12 @@ export type {
 export * from './ai/types';
 export * from './ai/cost-client';
 
-export { HarnessBoardPage } from './board/harness-board-page.component';
-export { HarnessProjectsPage } from './projects/harness-projects-page.component';
-export { HarnessProjectSettings } from './projects/harness-project-settings.component';
-export { HarnessWorkspacePickerComponent } from './projects/harness-workspace-picker.component';
-export { HarnessScopedCredentialsComponent } from './projects/harness-scoped-credentials.component';
-export { HarnessScopedIntegrationsComponent } from './projects/harness-scoped-integrations.component';
+export { HarnessBoardPage } from './board/harness-board-page/harness-board-page.component';
+export { HarnessProjectsPage } from './projects/harness-projects-page/harness-projects-page.component';
+export { HarnessProjectSettings } from './projects/harness-project-settings/harness-project-settings.component';
+export { HarnessWorkspacePickerComponent } from './projects/harness-workspace-picker/harness-workspace-picker.component';
+export { HarnessScopedCredentialsComponent } from './projects/harness-scoped-credentials/harness-scoped-credentials.component';
+export { HarnessScopedIntegrationsComponent } from './projects/harness-scoped-integrations/harness-scoped-integrations.component';
 export {
   HIGH_ENTROPY_SECRET,
   MAX_CREDENTIAL_KEY_LENGTH,
@@ -268,14 +268,21 @@ export {
   isValidProvider,
   looksLikeRawSecret,
 } from './projects/scoping-validation';
-export { HarnessWorkspacesPage } from './workspaces/harness-workspaces-page.component';
-export { HarnessWorkspaceFilesTab } from './workspaces/harness-workspace-files-tab.component';
+export { HarnessWorkspacesPage } from './workspaces/harness-workspaces-page/harness-workspaces-page.component';
+export { HarnessWorkspaceFilesTab } from './workspaces/harness-workspace-files-tab/harness-workspace-files-tab.component';
 export { HarnessWorkspaceSessionPage } from './workspaces/harness-workspace-session.page';
 export {
   HarnessFilePreviewComponent,
   filePreviewKind,
-  type HarnessFilePreviewKind,
-} from './workspaces/harness-file-preview.component';
+} from './workspaces/harness-file-preview/harness-file-preview.component';
+export type {
+  HarnessFilePreviewKind,
+  IHarnessFilePreviewTheme,
+  InlineToken,
+  InlineTokenType,
+  MarkdownBlock,
+  MarkdownBlockType,
+} from './workspaces/harness-file-preview/theme';
 export { parsePatchFiles, projectWorkspaceSession } from './workspaces/workspace-session-model';
 export type {
   WorkspaceChangedFile,
@@ -285,8 +292,8 @@ export type {
   WorkspaceTranscriptBlock,
   WorkspaceTranscriptMessage,
 } from './workspaces/workspace-session-model';
-export { GraphCanvas } from './graph/graph-canvas.component';
-export { RunGraphMini } from './graph/run-graph-mini.component';
+export { GraphCanvas } from './graph/graph-canvas/graph-canvas.component';
+export { RunGraphMini } from './graph/run-graph-mini/run-graph-mini.component';
 export { GRAPH_NODE_HEIGHT, GRAPH_NODE_WIDTH, computeLayers, layoutGraph } from './graph/graph-layout';
 export type { GraphLayout, GraphLayoutEdge, GraphLayoutNode } from './graph/graph-layout';
 export {
@@ -299,9 +306,9 @@ export {
 } from './workspaces/workspace-activity-model';
 export type { WorkspaceIndexSummary, WorkspaceSessionRow } from './workspaces/workspace-activity-model';
 
-export { HarnessAgentLibrary } from './studio/harness-agent-library.component';
-export { HarnessAgentEditor } from './studio/harness-agent-editor.component';
-export { HarnessAgentTestBench } from './studio/harness-agent-test-bench.component';
+export { HarnessAgentLibrary } from './studio/harness-agent-library/harness-agent-library.component';
+export { HarnessAgentEditor } from './studio/harness-agent-editor/harness-agent-editor.component';
+export { HarnessAgentTestBench } from './studio/harness-agent-test-bench/harness-agent-test-bench.component';
 export { HarnessAgenticRunPage } from './studio/harness-agentic-run.page';
 export { HarnessAgentHierarchyPage } from './studio/harness-agent-hierarchy.page';
 export {
@@ -321,9 +328,9 @@ export type {
 export { parseAgenticSseChunk, readAgenticSseStream } from './studio/harness-agentic-sse';
 export type { AgenticSseFrame, ReadAgenticSseOptions } from './studio/harness-agentic-sse';
 
-export { HarnessWorkflowCanvas } from './workflow/harness-workflow-canvas.component';
-export { HarnessBlockPalette } from './workflow/harness-block-palette.component';
-export { HarnessBlockInspector } from './workflow/harness-block-inspector.component';
+export { HarnessWorkflowCanvas } from './workflow/harness-workflow-canvas/harness-workflow-canvas.component';
+export { HarnessBlockPalette } from './workflow/harness-block-palette/harness-block-palette.component';
+export { HarnessBlockInspector } from './workflow/harness-block-inspector/harness-block-inspector.component';
 export { blockClassOf, defaultDocument, deriveBlockMix, isLlmKind, newBlock } from './workflow/block-mix';
 export {
   applyWorkflowRunEvent,

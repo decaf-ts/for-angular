@@ -1,4 +1,8 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import { AngularEngineKeys, DcfBadgeComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { IGenuiBlockTheme } from './theme';
+import { genuiBlockTheme } from './theme';
 import { GenuiActionService } from '../../genui-action.service';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { loadBlockState, saveBlockState } from '../../interaction-store';
@@ -22,22 +26,35 @@ import { GenuiNodeComponent } from '../genui-node/genui-node.component';
  * {@link collectSecretIds}, and forwards actions to both the host `action`
  * output and {@link GenuiActionService}. A change of session/block/spec identity
  * rehydrates state for the new key.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiBlockTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiBlockComponent
  * @example
  * ```html
  * <ngx-decaf-genui-block [spec]="spec" [context]="context" (action)="onAction($event)" />
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-block',
   templateUrl: './genui-block.component.html',
-  styleUrls: ['./genui-block.component.scss'],
-  imports: [GenuiNodeComponent, GenuiActionProvenanceComponent],
+  styleUrl: './genui-block.component.scss',
+  imports: [DcfBadgeComponent, GenuiNodeComponent, GenuiActionProvenanceComponent],
   standalone: true,
 })
-export class GenuiBlockComponent {
+export class GenuiBlockComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the block renderer. */
+  protected readonly theme: IGenuiBlockTheme = genuiBlockTheme;
   private readonly actions = inject(GenuiActionService);
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description Spec to render. */
   readonly spec = input.required<GenuiSpec>();
@@ -57,6 +74,20 @@ export class GenuiBlockComponent {
   readonly state = new GenuiBlockState();
   /** @description Localizer bound with the component's i18n service. */
   readonly t = (key: Parameters<GenuiI18nService['t']>[0]) => this.i18n.t(key);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-block-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
   private configuredKey: string | null = null;
 
@@ -83,6 +114,12 @@ export class GenuiBlockComponent {
       const secret = this.state.secretIds();
       if (context.sessionId === '' && context.blockId === EMPTY_GENUI_CONTEXT.blockId) return;
       saveBlockState(context, snapshot, secret);
+    });
+
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
 

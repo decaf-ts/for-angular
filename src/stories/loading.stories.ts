@@ -63,7 +63,7 @@ function loadingTemplate(loadingBindings: string, previewExtra = ''): string {
 }
 
 const meta: Meta<DcfLoadingComponent> = {
-  title: 'Components/Loading',
+  title: 'For Angular/Loading',
   component: DcfLoadingComponent,
   ...getStoryMeta([DcfSpinnerComponent, DcfThemeToggleButtonComponent], [], {
     argTypes: {

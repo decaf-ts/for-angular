@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { CurvePoint, curveToLatex } from './curve-interpolation';
 import { DcfCurveEditorComponent, CurveEditorPointEvent } from './curve-editor.component';
+import { curveEditorTheme } from './theme';
+import type { CurveEditorColorChain } from './theme';
 import { AngularEngineKeys, NgxMediaService, WindowColorSchemes } from '@decaf-ts/for-angular';
 
 let chartReady = false;
@@ -515,19 +517,77 @@ describe('DcfCurveEditorComponent', () => {
     expect(moved).toHaveLength(1);
   });
 
+  it('declares palette token chains for every colour channel and palette', () => {
+    const chains: Record<string, Readonly<Record<'light' | 'dark', CurveEditorColorChain>>> = {
+      curveColor: curveEditorTheme.curveColor,
+      handleFill: curveEditorTheme.handleFill,
+      handleStroke: curveEditorTheme.handleStroke,
+    };
+    for (const [channel, palettes] of Object.entries(chains)) {
+      for (const palette of ['light', 'dark'] as const) {
+        const chain = palettes[palette];
+        expect(chain.length, `${channel}.${palette}`).toBeGreaterThan(0);
+        expect(
+          chain.every((token) => token.startsWith('--dcf-')),
+          `${channel}.${palette}`
+        ).toBe(true);
+      }
+    }
+    expect(curveEditorTheme.curveColor.light).toEqual(['--dcf-color-primary-shade', '--dcf-color-primary']);
+    expect(curveEditorTheme.curveColor.dark).toEqual(['--dcf-color-primary', '--dcf-color-primary-shade']);
+    expect(curveEditorTheme.handleFill.light).toEqual(['--dcf-background-color', '--dcf-color-gray-1']);
+    expect(curveEditorTheme.handleFill.dark).toEqual(['--dcf-background-color', '--dcf-color-gray-9']);
+    expect(curveEditorTheme.handleStroke.light).toEqual(curveEditorTheme.curveColor.light);
+    expect(curveEditorTheme.handleStroke.dark).toEqual(curveEditorTheme.curveColor.dark);
+  });
+
+  it('paints the curve and handles through the palette token chains', () => {
+    component.setPoints([
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+    ]);
+    fixture.detectChanges();
+
+    expect(curveColorOf(chartMock.setOption.mock.calls.length - 1)).toBe('var(--dcf-color-primary)');
+    expect(handleColorsOf(chartMock.setOption.mock.calls.length - 1)).toEqual({
+      fill: 'var(--dcf-color-gray-1)',
+      stroke: 'var(--dcf-color-primary)',
+    });
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.style.setProperty('--dcf-color-primary-shade', '#4c25b8');
+    host.style.setProperty('--dcf-background-color', '#fefefe');
+    component.setPoints([
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+    ]);
+    fixture.detectChanges();
+
+    expect(curveColorOf(chartMock.setOption.mock.calls.length - 1)).toBe('#4c25b8');
+    expect(handleColorsOf(chartMock.setOption.mock.calls.length - 1)).toEqual({
+      fill: '#fefefe',
+      stroke: '#4c25b8',
+    });
+    host.style.removeProperty('--dcf-color-primary-shade');
+    host.style.removeProperty('--dcf-background-color');
+  });
+
   it('reacts to the color scheme: toggles the dark palette class and recolors the chart', () => {
     const mediaService = TestBed.inject(NgxMediaService);
     const lightColor = curveColorOf(chartMock.setOption.mock.calls.length - 1);
+    expect(lightColor).toBe('var(--dcf-color-primary)');
 
     mediaService.setColorScheme(WindowColorSchemes.dark);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.classList).toContain(AngularEngineKeys.DARK_PALETTE_CLASS);
+    expect(curveColorOf(chartMock.setOption.mock.calls.length - 1)).toBe('var(--dcf-color-primary-shade)');
     expect(curveColorOf(chartMock.setOption.mock.calls.length - 1)).not.toBe(lightColor);
 
     mediaService.setColorScheme(WindowColorSchemes.light);
     fixture.detectChanges();
     expect(fixture.nativeElement.classList).not.toContain(AngularEngineKeys.DARK_PALETTE_CLASS);
+    expect(curveColorOf(chartMock.setOption.mock.calls.length - 1)).toBe('var(--dcf-color-primary)');
   });
 
   it('resizes the chart and disposes it on destroy', () => {
@@ -550,5 +610,19 @@ describe('DcfCurveEditorComponent', () => {
     }
     const option = call[0] as { series?: { lineStyle?: { color?: string } }[] };
     return option.series?.[0]?.lineStyle?.color;
+  }
+
+  /**
+   * Reads the fill and stroke colours of the first graphic handle from a setOption call.
+   * @param {number} callIndex - Index into the recorded setOption calls.
+   * @return {{ fill?: string; stroke?: string }} The handle style, when recorded.
+   */
+  function handleColorsOf(callIndex: number): { fill?: string; stroke?: string } {
+    const call = chartMock.setOption.mock.calls[callIndex];
+    if (!call) {
+      return {};
+    }
+    const option = call[0] as { graphic?: { style?: { fill?: string; stroke?: string } }[] };
+    return { fill: option.graphic?.[0]?.style?.fill, stroke: option.graphic?.[0]?.style?.stroke };
   }
 });

@@ -123,7 +123,7 @@ export const content = {
 };
 
 const meta: Meta = {
-  title: 'Configure',
+  title: 'For Angular/Configure',
   ...getStoryMeta(
     [],
     [],

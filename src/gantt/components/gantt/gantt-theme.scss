@@ -28,9 +28,11 @@
   --gantt-color-gray-500: var(--dcf-gantt-gray-500);
   --gantt-color-gray-600: var(--dcf-gantt-gray-600);
 
-  --gantt-header-height: 44px;
-  --gantt-row-height: 44px;
-  --gantt-bar-height: 24px;
+  /* Declared here as well as in the GANTT_GLOBAL_CONFIG style options: the vendor sets the same
+     variables inline, and both places must agree for the bar offset (rowHeight - barHeight) / 2. */
+  --gantt-header-height: 36px;
+  --gantt-row-height: 32px;
+  --gantt-bar-height: 22px;
 }
 
 .dark .dcf-gantt,
@@ -49,16 +51,32 @@
   --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
 }
 
-/* Bar colors: light track tinted from primary, mid primary tint for the progress amount (dark label stays readable), dark readable label.
-   ngx-gantt writes inline backgrounds on both elements, so only !important can override them. */
+/* Bar colors: a light primary-tinted track with a 60% primary outline, and the solid primary
+   progress fill (light) or its 70% contrast-white mix (dark). ngx-gantt writes inline
+   backgrounds on both elements, so only !important can override them. */
 .dcf-gantt .gantt-bar-content {
-  background: color-mix(
-    in srgb,
-    var(--gantt-color-primary) 22%,
-    var(--gantt-color-background)
-  ) !important;
+  background: color-mix(in srgb, var(--gantt-color-primary) 16%, var(--gantt-color-background)) !important;
+  border: 1px solid color-mix(in srgb, var(--gantt-color-primary) 60%, var(--gantt-color-background));
   padding: 0 0.25rem;
   font-weight: var(--dcf-font-weight-medium);
+}
+
+/* Timeline group caret: a palette-coloured triangle drawn from borders, so it ships with the
+   entry regardless of the consumer's compiled utility sheet. Expanded points down, collapsed right. */
+.dcf-gantt [data-gantt-group-caret] {
+  display: block;
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+  transform: rotate(90deg);
+  transition: transform 150ms ease;
+}
+
+.dcf-gantt [data-gantt-group-caret][data-expanded='false'] {
+  transform: none;
 }
 
 .gantt-expand-icon {
@@ -67,16 +85,12 @@
   color: var(--dcf-color-primary) !important;
 }
 
-.dcf-gantt .gantt-bar-content-progress {
-  background: color-mix(
-    in srgb,
-    var(--gantt-color-primary) 60%,
-    var(--gantt-color-background)
-  ) !important;
-}
-
 .dcf-gantt .dcf-gantt-bar-label {
-  background: transparent;
+  /* A surface scrim behind the title keeps it at 4.5:1 over BOTH the light track and the primary
+     fill (and over the dark 70% fill), where no single ink clears both. */
+  background: color-mix(in srgb, var(--gantt-color-background) 90%, transparent);
+  border-radius: 3px;
+  padding: 0 0.25rem;
   position: relative; /* paint above the absolutely positioned progress fill */
   z-index: 1;
   color: var(--gantt-color-text-main);

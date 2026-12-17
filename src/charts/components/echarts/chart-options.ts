@@ -16,7 +16,7 @@ import type {
   LineChartConfig,
   PieChartConfig,
   ScatterChartConfig,
-} from './theme';
+} from './chart/theme';
 import { CHART_CONFIG_DEFAULTS, toPlainChartConfig } from './chart-config.models';
 
 /** Default category field when a configuration omits it. */

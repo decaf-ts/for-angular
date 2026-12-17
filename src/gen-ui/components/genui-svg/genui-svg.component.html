@@ -1,0 +1,14 @@
+@if (html(); as content) {
+  <figure
+    [class]="elementClass()"
+    [style.max-height.px]="height()"
+    [style.--genui-svg-max-height]="height() !== null ? height() + 'px' : null"
+  >
+    @if (title()) {
+      <figcaption>{{ title() }}</figcaption>
+    }
+    <div [class]="theme.frame" [innerHTML]="content"></div>
+  </figure>
+} @else {
+  <p [class]="theme.empty">{{ fallback }}</p>
+}

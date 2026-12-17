@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DcfTranslatePipe } from '@decaf-ts/for-angular';
 import { HarnessUiApi } from '../api/harness-api.service';
-import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials.component';
-import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations.component';
+import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials/harness-scoped-credentials.component';
+import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations/harness-scoped-integrations.component';
 import type { ProjectView, WorkspaceView } from '../api/types';
 
 type ProviderKind = 'ticketing' | 'code' | 'notify';

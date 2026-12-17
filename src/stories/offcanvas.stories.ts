@@ -21,7 +21,7 @@ import { darkModeTemplate } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
 
 const meta: Meta<DcfOffcanvasComponent> = {
-  title: 'Components/Offcanvas',
+  title: 'For Angular/Offcanvas',
   component: DcfOffcanvasComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, DcfButtonComponent], [], {
     args: {

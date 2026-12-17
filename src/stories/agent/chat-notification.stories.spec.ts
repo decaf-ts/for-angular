@@ -9,7 +9,7 @@ const STORIES = ['stacked', 'singleInfo', 'success', 'autoDismiss', 'nonDismissi
 describe('chat-notification.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Notification meta and component', () => {
     const meta = stories.default as any;
-    expect(meta.title).toBe('Components/Agent/Chat Notification');
+    expect(meta.title).toBe('Libraries/Agent/Chat Notification');
     expect(meta.component).toBe(DcfChatNotificationComponent);
     expect(meta.args).toBeDefined();
   });

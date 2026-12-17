@@ -17,7 +17,7 @@ const ROWS = [
 ];
 
 const meta: Meta<DcfChatArtifactConsoleComponent> = {
-  title: 'Components/Agent/Artifact Console',
+  title: 'Libraries/Agent/Artifact Console',
   component: DcfChatArtifactConsoleComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent]),
   argTypes: {

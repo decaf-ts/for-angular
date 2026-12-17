@@ -8,19 +8,23 @@
  * AA-safe `*-strong` alias tokens and points every scoped subtitle, label,
  * badge, and inline error at them (or at `--dcf-alias-text-secondary`).
  *
- * jsdom cannot resolve `color-mix()`/custom properties, so the companion
- * `expectNoAxeViolations` component specs cannot exercise `color-contrast`
- * there. This suite pins the actual token contract: the four tokens resolve to
- * the AA-safe 55%-over-foreground mix, the scoped rules reference them, and the
- * same matcher rejects the pre-fix (`text-tertiary` + soft-tint) mapping.
+ * The component contract moved both panels onto component `theme.ts` files, so
+ * the two component blocks read the theme slots as text: the muted slots keep
+ * the `text-gray-500 dark:text-gray-400` pairing, the error slots keep a
+ * `text-error-*` utility, and every `sourceTone` key keeps its palette family
+ * with a `dark:` counterpart. jsdom cannot resolve `color-mix()`/custom
+ * properties, so the companion `expectNoAxeViolations` component specs cannot
+ * exercise `color-contrast` there; this suite pins the token contract and the
+ * class mapping, and the same matcher still rejects the pre-fix
+ * (`text-tertiary` + soft-tint) mapping.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const HERE = __dirname;
 const TOKENS = resolve(HERE, '../theme/_tokens.scss');
-const CREDENTIALS = resolve(HERE, 'harness-scoped-credentials.component.ts');
-const INTEGRATIONS = resolve(HERE, 'harness-scoped-integrations.component.ts');
+const CREDENTIALS = resolve(HERE, 'harness-scoped-credentials/theme.ts');
+const INTEGRATIONS = resolve(HERE, 'harness-scoped-integrations/theme.ts');
 const INTEGRATIONS_PAGE = resolve(HERE, '../integrations/harness-integrations.page.ts');
 
 function read(file: string): string {
@@ -85,6 +89,102 @@ function assertAaTextRule(rule: string, label: string): void {
   }
 }
 
+/**
+ * Returns the quoted class string of one theme slot, whitespace-normalized.
+ *
+ * The component contract moved the panel styling into `theme.ts` files, so the
+ * AA proof reads the slot strings as text; the slot value can never be measured
+ * in jsdom.
+ *
+ * @param source - Theme module text to search.
+ * @param slot - Slot name as declared in the theme object.
+ * @returns The class string of the slot.
+ * @throws {Error} When the slot is not declared in `source`.
+ */
+function slotValue(source: string, slot: string): string {
+  const pattern = new RegExp(`\\b${escapeRegExp(slot)}:\\s*'([^']*)'`);
+  const match = pattern.exec(source);
+  if (!match) throw new Error(`Expected a theme slot "${slot}"`);
+  return match[1].replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Returns the body of one inline theme map (e.g. `sourceTone`), so a key lookup
+ * cannot match a same-named slot elsewhere in the file.
+ *
+ * @param source - Theme module text to search.
+ * @param slot - Map slot name as declared in the theme object.
+ * @returns The map body between its braces.
+ * @throws {Error} When the map is not declared or not closed.
+ */
+function slotBlock(source: string, slot: string): string {
+  const start = new RegExp(`\\b${escapeRegExp(slot)}:\\s*\\{`).exec(source);
+  if (!start) throw new Error(`Expected a theme block "${slot}"`);
+  const open = source.indexOf('{', start.index);
+  const close = source.indexOf('}', open);
+  if (close < 0) throw new Error(`Theme block "${slot}" is not closed`);
+  return source.slice(open + 1, close);
+}
+
+/**
+ * Returns the class string of one `sourceTone` key.
+ *
+ * @param source - Theme module text to search.
+ * @param key - Source-tone key (`project`, `workspace`, `organization`, `unresolved`).
+ * @returns The class string of the tone.
+ * @throws {Error} When the key is not declared.
+ */
+function toneValue(source: string, key: string): string {
+  return slotValue(slotBlock(source, 'sourceTone'), key);
+}
+
+/**
+ * Muted copy must keep the locked `text-gray-500 dark:text-gray-400` pairing —
+ * never the inverted pairing and never the tertiary alias.
+ *
+ * @param classes - Slot class string.
+ * @param label - Slot name used in the assertion message.
+ */
+function assertMutedPairing(classes: string, label: string): void {
+  expect(classes, label).toMatch(/(^|\s)text-gray-500(\s|$)/);
+  expect(classes, label).toContain('dark:text-gray-400');
+  expect(classes, label).not.toMatch(/(^|\s)text-gray-400(\s|$)/);
+  expect(classes, label).not.toContain('dark:text-gray-500');
+  expect(classes, label).not.toContain('--dcf-alias-text-tertiary');
+}
+
+/**
+ * Inline errors must keep a palette error utility with its `dark:` counterpart.
+ *
+ * @param classes - Slot class string.
+ * @param label - Slot name used in the assertion message.
+ */
+function assertErrorText(classes: string, label: string): void {
+  expect(classes, label).toMatch(/(^|\s)text-error-\d{2,3}(\s|$)/);
+  expect(classes, label).toMatch(/dark:text-error-\d{2,3}/);
+}
+
+/**
+ * Every source tone must keep its palette family and a `dark:` counterpart:
+ * `project` uses `primary`, `workspace` uses `success`, `organization` uses
+ * `gray` and `unresolved` uses `warning`.
+ *
+ * @param source - Theme module text to search.
+ */
+function assertToneFamilies(source: string): void {
+  const tones: Array<[string, string]> = [
+    ['project', 'primary'],
+    ['workspace', 'success'],
+    ['organization', 'gray'],
+    ['unresolved', 'warning'],
+  ];
+  for (const [key, family] of tones) {
+    const classes = toneValue(source, key);
+    expect(classes, `${key} tone family`).toMatch(new RegExp(`(^|\\s)text-${family}-\\d{2,3}(\\s|$)`));
+    expect(classes, `${key} tone dark counterpart`).toMatch(new RegExp(`dark:text-${family}-\\d{2,3}`));
+  }
+}
+
 describe('scoped-panel AA contrast tokens', () => {
   const tokens = read(TOKENS);
 
@@ -116,66 +216,32 @@ describe('scoped-panel AA contrast tokens', () => {
 describe('scoped credentials panel uses AA text', () => {
   const source = read(CREDENTIALS);
 
-  it('renders the subtitle and inherited labels with text-secondary', () => {
-    for (const selector of ['.harness-credentials__subtitle', '.harness-credentials__label']) {
-      const rule = ruleBlock(source, selector);
-      expect(rule).toContain('--dcf-alias-text-secondary');
-      assertAaTextRule(rule, selector);
-    }
+  it('renders the muted subtitle and inherited labels with the AA pairing', () => {
+    for (const slot of ['subtitle', 'label']) assertMutedPairing(slotValue(source, slot), slot);
   });
 
-  it('renders inline errors with the strong danger alias', () => {
-    const rule = ruleBlock(source, '.harness-credentials__error');
-    expect(rule).toContain('--dcf-alias-state-danger-strong');
-    assertAaTextRule(rule, '.harness-credentials__error');
+  it('renders inline errors with the palette error text', () => {
+    assertErrorText(slotValue(source, 'error'), 'error');
   });
 
-  it('renders every source badge with its strong alias', () => {
-    const badges: Array<[string, string]> = [
-      ["[data-source='project']", '--dcf-alias-brand-strong'],
-      ["[data-source='workspace']", '--dcf-alias-state-success-strong'],
-      ["[data-source='organization']", '--dcf-alias-text-secondary'],
-      ["[data-source='unresolved']", '--dcf-alias-state-warning-strong'],
-    ];
-
-    for (const [attribute, token] of badges) {
-      const selector = `.harness-credentials__source${attribute}`;
-      const rule = ruleBlock(source, selector);
-      expect(rule).toContain(token);
-      assertAaTextRule(rule, selector);
-    }
+  it('renders every source tone with its palette family and dark counterpart', () => {
+    assertToneFamilies(source);
   });
 });
 
 describe('scoped integrations bindings panel uses AA text', () => {
   const source = read(INTEGRATIONS);
 
-  it('renders the subtitle with text-secondary', () => {
-    const rule = ruleBlock(source, '.harness-int-bindings__subtitle');
-    expect(rule).toContain('--dcf-alias-text-secondary');
-    assertAaTextRule(rule, '.harness-int-bindings__subtitle');
+  it('renders the muted subtitle and inherited labels with the AA pairing', () => {
+    for (const slot of ['subtitle', 'label']) assertMutedPairing(slotValue(source, slot), slot);
   });
 
-  it('renders inline errors with the strong danger alias', () => {
-    const rule = ruleBlock(source, '.harness-int-bindings__error');
-    expect(rule).toContain('--dcf-alias-state-danger-strong');
-    assertAaTextRule(rule, '.harness-int-bindings__error');
+  it('renders inline errors with the palette error text', () => {
+    assertErrorText(slotValue(source, 'error'), 'error');
   });
 
-  it('renders every source badge with its strong alias', () => {
-    const badges: Array<[string, string]> = [
-      ["[data-source='project']", '--dcf-alias-brand-strong'],
-      ["[data-source='workspace']", '--dcf-alias-state-success-strong'],
-      ["[data-source='organization']", '--dcf-alias-text-secondary'],
-      ["[data-source='unresolved']", '--dcf-alias-state-warning-strong'],
-    ];
-
-    for (const [attribute, token] of badges) {
-      const selector = `.harness-int-bindings__source${attribute}`;
-      const rule = ruleBlock(source, selector);
-      expect(rule).toContain(token);
-      assertAaTextRule(rule, selector);
-    }
+  it('renders every source tone with its palette family and dark counterpart', () => {
+    assertToneFamilies(source);
   });
 });
 

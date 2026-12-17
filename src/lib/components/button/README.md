@@ -37,6 +37,7 @@ via `@Dynamic()`.
   [attr.aria-label]        <!-- bind via the ariaLabel input: aria-label="..." -->
   [ariaDescribedBy]="descriptionIds" <!-- forwarded to the native control -->
   [ariaControls]="controlledIds" <!-- forwarded to the native control -->
+  [ariaHasPopup]="'menu'"  <!-- boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog'; forwarded to the native control -->
   [ariaPressed]="pressed" <!-- boolean | 'true' | 'false' | 'mixed'; native button only -->
   [tabIndex]="tabIndex"   <!-- optional native control tab order -->
   (clickEvent)="save($event)"
@@ -51,6 +52,9 @@ The value goes through the translate pipe like `label`: a locale key becomes its
 `aria-pressed` absent. `tabIndex` forwards an optional tab order to the rendered native control.
 `ariaControls` forwards IDs to `aria-controls` on the rendered native button or anchor; its default
 `undefined` leaves the attribute absent.
+`ariaHasPopup` forwards the popup kind to `aria-haspopup` on the rendered native button or anchor
+(mirroring `ariaLabel` and `ariaExpanded`, it also accepts the native `aria-haspopup` binding
+alias); its default `undefined` leaves the attribute absent.
 `unstyled` defaults to false. When true, `className` is the complete class list, while the native
 button semantics, disabled behavior, click output and accessibility inputs remain active.
 `disabled` is a writable model signal; existing input bindings keep working, and renderer handlers
@@ -95,8 +99,8 @@ Use `@uionrender` to capture the rendered button before updating its state from 
 
 ## Testing
 
-Spec: `button.component.spec.ts` — branch rendering, aria-label and aria-pressed mirroring,
-tab order, unstyled caller classes, variant classes, focus ring contrast, the dark text
+Spec: `button.component.spec.ts` — branch rendering, aria-label, aria-haspopup and
+aria-pressed mirroring, tab order, unstyled caller classes, variant classes, focus ring contrast, the dark text
 pairing of the `clear` and `outline` slots, disabled click suppression, and exhaustive
 theme contract sweeps (color x fill, size, expand, shape, weight, interaction). The dark
 text contrast ratios are proven in `src/lib/tokens.spec.ts`. Run:

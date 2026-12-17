@@ -24,7 +24,7 @@ import { getStoryMeta } from './utils/story-meta';
  * `DisabledPages`, `BookmarkedNilCursor`) were absorbed into the galleries above.
  */
 const meta: Meta<DcfPaginationComponent> = {
-  title: 'Components/Pagination',
+  title: 'For Angular/Pagination',
   component: DcfPaginationComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

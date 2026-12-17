@@ -18,7 +18,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const SAMPLE_MESSAGE = 'Please revert the last migration and retry with the safe defaults.';
 
 const meta: Meta<HarnessRewindConfirmComponent> = {
-  title: 'Components/Harness/Rewind Confirm',
+  title: 'Libraries/Harness/Rewind Confirm',
   component: HarnessRewindConfirmComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
@@ -35,6 +35,8 @@ const meta: Meta<HarnessRewindConfirmComponent> = {
       confirmFallback: 'Retract and continue',
       cancelKey: 'rewind.confirm.cancel',
       cancelFallback: 'Cancel',
+      className: '',
+      enableDarkMode: true,
       accept: fn(),
       dismiss: fn(),
     },
@@ -78,8 +80,9 @@ export const FocusAndKeyboard: Story = {
   name: 'Focus and keyboard',
   args: { accept: acceptSpy, dismiss: dismissSpy },
   play: async ({ canvasElement, args }) => {
-    const cancel = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-cancel"]');
-    const accept = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-accept"]');
+    // The actions render through ngx-decaf-button; focus lives on the native buttons.
+    const cancel = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-cancel"] button');
+    const accept = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-accept"] button');
     expect(cancel).not.toBeNull();
     expect(accept).not.toBeNull();
 
@@ -104,6 +107,11 @@ export const FocusAndKeyboard: Story = {
     await waitFor(() => expect(args.dismiss).toHaveBeenCalledTimes(1));
     expect(args.accept).toHaveBeenCalledTimes(1);
   },
+};
+
+export const CallerClasses: Story = {
+  name: 'Caller classes',
+  args: { className: 'border-primary-500' },
 };
 
 export const CustomText: Story = {

@@ -36,7 +36,7 @@ const CONTACT_FIELDS: KeyValue[] = [
 ];
 
 const meta: Meta<DcfLayoutComponent> = {
-  title: 'Components/Layout',
+  title: 'For Angular/Layout',
   component: DcfLayoutComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     parameters: {

@@ -1,14 +1,14 @@
-<section class="at-file-settings">
-  <header class="at-file-settings__header">
-    <h3 class="at-file-settings__title">
+<section [class]="elementClass()">
+  <header>
+    <h3 [class]="theme.title">
       {{ "at.file.settings.title" | translateFallback: "Workspace file mentions" }}
     </h3>
-    <p class="at-file-settings__subtitle">
+    <p [class]="theme.subtitle">
       {{ "at.file.settings.subtitle" | translateFallback: "Type @ to search and reference a workspace path; only the path is sent, never the file content." }}
     </p>
   </header>
 
-  <label class="at-file-settings__toggle">
+  <label [class]="theme.toggle">
     <input
       #enabledToggle
       type="checkbox"
@@ -20,11 +20,11 @@
       {{ "at.file.settings.enabled" | translateFallback: "Enable @ file mentions" }}
     </span>
   </label>
-  <p class="at-file-settings__hint">
+  <p [class]="theme.hint">
     {{ "at.file.settings.enabledDesc" | translateFallback: "Turning this off hides the @ picker and reference dock and stops marking selected paths." }}
   </p>
 
-  <label class="at-file-settings__toggle">
+  <label [class]="theme.toggle">
     <input
       #pastedToggle
       type="checkbox"
@@ -36,16 +36,15 @@
       {{ "at.file.settings.ignorePastedMentions" | translateFallback: "Ignore @ mentions in pasted text" }}
     </span>
   </label>
-  <p class="at-file-settings__hint">
+  <p [class]="theme.hint">
     {{ "at.file.settings.ignorePastedMentionsDesc" | translateFallback: "Pasted @ tokens stay plain text and are not treated as workspace references." }}
   </p>
 
-  <div class="at-file-settings__scope" role="tablist" [attr.aria-label]="'at.file.settings.scope' | translateFallback: 'Filter scope'">
+  <div [class]="theme.scope" role="tablist" [attr.aria-label]="'at.file.settings.scope' | translateFallback: 'Filter scope'">
     <button
       type="button"
       role="tab"
-      class="at-file-settings__tab"
-      [class.at-file-settings__tab--active]="scope() === 'global'"
+      [class]="scope() === 'global' ? theme.tabActive : theme.tab"
       [attr.aria-selected]="scope() === 'global'"
       (click)="setScope('global')"
     >
@@ -54,8 +53,7 @@
     <button
       type="button"
       role="tab"
-      class="at-file-settings__tab"
-      [class.at-file-settings__tab--active]="scope() === 'workspace'"
+      [class]="scope() === 'workspace' ? theme.tabActive : theme.tab"
       [attr.aria-selected]="scope() === 'workspace'"
       [disabled]="!canUseWorkspace()"
       (click)="setScope('workspace')"
@@ -64,7 +62,7 @@
     </button>
   </div>
 
-  <p class="at-file-settings__hint">
+  <p [class]="theme.hint">
     @if (scope() === "workspace") {
       {{ "at.file.settings.workspaceDesc" | translateFallback: "Applied only to the selected workspace, alongside the global rules." }}
       <code>{{ workspace() }}</code>
@@ -73,19 +71,19 @@
     }
   </p>
 
-  <ul class="at-file-settings__rules">
+  <ul [class]="theme.rules">
     @for (rule of rules(); track rule.kind + rule.pattern + rule.caseSensitive) {
-      <li class="at-file-settings__rule">
-        <span class="at-file-settings__kind">{{ rule.kind }}</span>
-        <code class="at-file-settings__pattern">{{ rule.pattern }}</code>
-        <span class="at-file-settings__case">
+      <li [class]="theme.rule">
+        <span [class]="theme.kind">{{ rule.kind }}</span>
+        <code [class]="theme.pattern">{{ rule.pattern }}</code>
+        <span [class]="theme.case">
           {{ rule.caseSensitive
             ? ("at.file.settings.caseSensitive" | translateFallback: "Case-sensitive")
             : ("at.file.settings.caseInsensitive" | translateFallback: "Case-insensitive") }}
         </span>
         <button
           type="button"
-          class="at-file-settings__remove"
+          [class]="theme.remove"
           [attr.aria-label]="('at.file.settings.remove' | translateFallback: 'Remove {name}').replace('{name}', rule.pattern)"
           [disabled]="saving()"
           (click)="removeRule(rule)"
@@ -94,15 +92,15 @@
         </button>
       </li>
     } @empty {
-      <li class="at-file-settings__empty">
+      <li [class]="theme.empty">
         {{ "at.file.settings.empty" | translateFallback: "There are no file filters in this scope." }}
       </li>
     }
   </ul>
 
-  <div class="at-file-settings__add">
+  <div [class]="theme.add">
     <select
-      class="at-file-settings__select"
+      [class]="theme.select"
       [attr.aria-label]="'at.file.settings.ruleType' | translateFallback: 'Rule type'"
       [value]="mode()"
       (change)="setMode($any($event.target).value)"
@@ -111,7 +109,7 @@
       <option value="regex">{{ "at.file.settings.kind.regex" | translateFallback: "Regex" }}</option>
     </select>
     <input
-      class="at-file-settings__input"
+      [class]="theme.input"
       type="text"
       [value]="pattern()"
       [attr.placeholder]="mode() === 'regex'
@@ -121,7 +119,7 @@
       (input)="pattern.set($any($event.target).value)"
       (keydown.enter)="addRule()"
     />
-    <label class="at-file-settings__caseToggle">
+    <label [class]="theme.caseToggle">
       <input
         #caseToggle
         type="checkbox"
@@ -132,7 +130,7 @@
     </label>
     <button
       type="button"
-      class="at-file-settings__addButton"
+      [class]="theme.addButton"
       [disabled]="saving()"
       (click)="addRule()"
     >
@@ -140,24 +138,24 @@
     </button>
   </div>
 
-  <div class="at-file-settings__actions">
+  <div [class]="theme.actions">
     @if (scope() === "workspace") {
-      <button type="button" class="at-file-settings__link" [disabled]="saving()" (click)="clearWorkspace()">
+      <button type="button" [class]="theme.link" [disabled]="saving()" (click)="clearWorkspace()">
         {{ "at.file.settings.clearWorkspace" | translateFallback: "Clear this workspace" }}
       </button>
     } @else {
-      <button type="button" class="at-file-settings__link" [disabled]="saving()" (click)="restoreDefaults()">
+      <button type="button" [class]="theme.link" [disabled]="saving()" (click)="restoreDefaults()">
         {{ "at.file.settings.restoreDefaults" | translateFallback: "Restore defaults" }}
       </button>
     }
     @if (saving()) {
-      <span class="at-file-settings__hint" role="status">
+      <span [class]="theme.hint" role="status">
         {{ "at.file.settings.saving" | translateFallback: "Saving…" }}
       </span>
     }
   </div>
 
   @if (error()) {
-    <p class="at-file-settings__error" role="alert">{{ error() }}</p>
+    <p [class]="theme.error" role="alert">{{ error() }}</p>
   }
 </section>

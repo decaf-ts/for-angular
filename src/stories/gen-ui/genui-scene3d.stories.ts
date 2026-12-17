@@ -165,7 +165,7 @@ const scene: GenuiScene3D = {
 };
 
 const meta: Meta<GenuiScene3dComponent> = {
-  title: 'Components/Gen UI/Scene 3D',
+  title: 'Libraries/Gen UI/Scene 3D',
   component: GenuiScene3dComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [threeLoader], {
     argTypes: {
@@ -179,7 +179,15 @@ const meta: Meta<GenuiScene3dComponent> = {
 export default meta;
 type Story = StoryObj<GenuiScene3dComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const caption = canvasElement.querySelector('.genui-scene__title') as HTMLElement | null;
+      expect(caption?.textContent).toContain('Primitive showcase');
+      expect(canvasElement.querySelector('.genui-scene canvas')).not.toBeNull();
+    });
+  },
+};
 
 export const MinimalScene: Story = {
   name: 'Minimal scene',

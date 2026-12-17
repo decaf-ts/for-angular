@@ -15,7 +15,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-reference-text.stories — Storybook contract', () => {
   it('exposes the Agent/Chat Reference Text meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Reference Text');
+    expect(stories.title).toBe('Libraries/Agent/Chat Reference Text');
     expect(stories.component).toBe(DcfChatReferenceTextComponent);
     expect(Default).toBeDefined();
     expect(References).toBeDefined();

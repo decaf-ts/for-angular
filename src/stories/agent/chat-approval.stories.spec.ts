@@ -17,7 +17,7 @@ function argsOf(story: unknown): any {
 
 describe('chat-approval.stories — Storybook contract', () => {
   it('exposes the Agent/Chat/Approval meta and every story', () => {
-    expect(stories.title).toBe('Components/Agent/Chat Approval');
+    expect(stories.title).toBe('Libraries/Agent/Chat Approval');
     expect(stories.component).toBe(DcfChatApprovalComponent);
     expect(pending).toBeDefined();
     expect(approved).toBeDefined();

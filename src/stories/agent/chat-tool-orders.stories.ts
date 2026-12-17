@@ -13,7 +13,7 @@ const orders: AgentChatOrder[] = [
 ];
 
 const meta: Meta<DcfChatToolOrdersComponent> = {
-  title: 'Components/Agent/Chat Tool Orders',
+  title: 'Libraries/Agent/Chat Tool Orders',
   component: DcfChatToolOrdersComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

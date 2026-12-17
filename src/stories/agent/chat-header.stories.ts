@@ -10,7 +10,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @summary Covers upstream default, namespace, telemetry-open, and no-actions stories, every output, and dark mode.
  */
 const meta: Meta<DcfChatHeaderComponent> = {
-  title: 'Components/Agent/Chat Header',
+  title: 'Libraries/Agent/Chat Header',
   component: DcfChatHeaderComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {

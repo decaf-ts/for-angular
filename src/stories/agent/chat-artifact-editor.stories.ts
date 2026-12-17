@@ -5,7 +5,7 @@ import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfChatArtifactEditorComponent> = {
-  title: 'Components/Agent/Artifact Editor',
+  title: 'Libraries/Agent/Artifact Editor',
   component: DcfChatArtifactEditorComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent]),
   argTypes: {

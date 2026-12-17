@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfCronBuilderComponent } from '../../cron/components/cron-builder/cron-builder.component';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfCronBuilderComponent> = {
-  title: 'Components/Cron Builder',
+  title: 'Libraries/Cron/Cron Builder',
   component: DcfCronBuilderComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
@@ -74,15 +74,7 @@ export const ReadOnly: Story = {
 
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => ({
     props: args,
     ...darkModeTemplate('<ngx-decaf-cron-builder [value]="value" [describeCron]="describeCron" />', 'Cron builder'),

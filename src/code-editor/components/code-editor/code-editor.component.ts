@@ -33,7 +33,7 @@ import {
   NgxMediaService,
 } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import { codeEditorTheme } from './theme';
+import { codeEditorSyntaxTokens, codeEditorTheme } from './theme';
 import type { CodeEditorMode, ICodeEditorTheme } from './theme';
 
 type CodeMirrorExtension = import('@codemirror/state').Extension;
@@ -60,6 +60,7 @@ interface CodeMirrorModules {
   readonly closeBracketsKeymap: (typeof import('@codemirror/autocomplete'))['closeBracketsKeymap'];
   readonly HighlightStyle: (typeof import('@codemirror/language'))['HighlightStyle'];
   readonly syntaxHighlighting: (typeof import('@codemirror/language'))['syntaxHighlighting'];
+  readonly color: (typeof import('@codemirror/theme-one-dark'))['color'];
   readonly oneDarkTheme: (typeof import('@codemirror/theme-one-dark'))['oneDarkTheme'];
   readonly oneDarkHighlightStyle: (typeof import('@codemirror/theme-one-dark'))['oneDarkHighlightStyle'];
   readonly linter: (typeof import('@codemirror/lint'))['linter'];
@@ -79,16 +80,18 @@ async function loadCodeMirror(): Promise<CodeMirrorModules | null> {
       import('@codemirror/theme-one-dark'),
       import('@codemirror/lint'),
     ]);
-    const contrastSafeTokens: Record<string, string> = {
-      '#c678dd': '#d99bec',
-      '#e06c75': '#ff8a93',
-      '#7d8799': '#9aa4b1',
+    const syntaxClasses: Record<string, string> = {
+      [themeMod.color.violet]: codeEditorSyntaxTokens.violet,
+      [themeMod.color.coral]: codeEditorSyntaxTokens.coral,
+      [themeMod.color.stone]: codeEditorSyntaxTokens.stone,
     };
     const oneDarkHighlightStyle = langMod.HighlightStyle.define(
-      themeMod.oneDarkHighlightStyle.specs.map((spec) => ({
-        ...spec,
-        color: spec['color'] ? (contrastSafeTokens[spec['color']] ?? spec['color']) : spec['color'],
-      }))
+      themeMod.oneDarkHighlightStyle.specs.map((spec) => {
+        const paletteClass = spec['color'] ? syntaxClasses[spec['color']] : undefined;
+        if (!paletteClass) return spec;
+        const { color: _color, ...withoutColor } = spec;
+        return { ...withoutColor, class: paletteClass };
+      })
     );
     return {
       EditorState: stateMod.EditorState,
@@ -112,6 +115,7 @@ async function loadCodeMirror(): Promise<CodeMirrorModules | null> {
       closeBracketsKeymap: autocompleteMod.closeBracketsKeymap,
       HighlightStyle: langMod.HighlightStyle,
       syntaxHighlighting: langMod.syntaxHighlighting,
+      color: themeMod.color,
       oneDarkTheme: themeMod.oneDarkTheme,
       oneDarkHighlightStyle,
       linter: lintMod.linter,
@@ -127,9 +131,10 @@ async function loadCodeMirror(): Promise<CodeMirrorModules | null> {
  * @summary The editor lazily loads CodeMirror after the first render, mirrors its document through
  * the `code` model and uses a native textarea when an optional CodeMirror package cannot load.
  * Code-mode syntax diagnostics, line numbers and folding stay isolated from formula mode. The
- * active CodeMirror theme follows the app palette and can be disabled with `enableDarkMode`.
- * Language changes refresh the translated editor name, and identical model values are skipped so
- * feeding `codeChange` back into `code` never resets the cursor.
+ * editor surface is statically One Dark in both app palettes; `enableDarkMode` only gates the host
+ * `dcf-palette-dark` class and never switches the editor to a light theme. Language changes refresh
+ * the translated editor name, and identical model values are skipped so feeding `codeChange` back
+ * into `code` never resets the cursor.
  *
  * @example
  * ```html
@@ -188,7 +193,10 @@ export class DcfCodeEditorComponent implements AfterViewInit, OnDestroy, IDecafC
   /** Event callbacks populated by the rendering engine for model routes. */
   readonly events = model<Record<string, UIFunctionLike>>({});
 
-  /** Whether the component follows the app palette and applies its dark palette class. */
+  /**
+   * Whether the host toggles the `dcf-palette-dark` class with the app palette. The CodeMirror
+   * surface stays One Dark either way; this input never lightens the editor.
+   */
   readonly enableDarkMode = input<boolean>(true);
 
   /** True when CodeMirror cannot load and the native textarea fallback is visible. */

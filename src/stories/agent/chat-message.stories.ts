@@ -36,7 +36,7 @@ const parts: AgentChatMessagePart[] = [
   },
 ];
 const meta: Meta<DcfChatMessageComponent> = {
-  title: 'Components/Agent/Message',
+  title: 'Libraries/Agent/Message',
   component: DcfChatMessageComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {

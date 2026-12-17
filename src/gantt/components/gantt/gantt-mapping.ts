@@ -1,5 +1,5 @@
 import { GanttLinkType, GanttViewType } from '@worktile/gantt';
-import type { GanttItem } from '@worktile/gantt';
+import type { GanttGroup, GanttItem } from '@worktile/gantt';
 
 import { type GanttConfig, type GanttDependencyType, type GanttModelIssue, type GanttViewScale } from './theme';
 import { addGanttDays, ganttDependencyType, startOfGanttDay, normalizeGanttDate } from './gantt.utils';
@@ -49,14 +49,18 @@ export interface GanttMappedTask<T> {
 /**
  * Outcome of projecting the host model onto the timeline.
  *
- * @property tasks - Mapped tasks in host order.
+ * @property items - Mapped tasks in host order (flat when groups are declared, tree otherwise).
  * @property issues - Model issues found while mapping (see {@link validateGanttModel}).
  * @property byId - Lookup of mapped tasks by configured id.
+ * @property groups - Vendor groups in declaration order; empty when no task declares a group.
+ * @property groupCounts - Number of tasks per group id.
  * @category Gantt
  */
 export interface GanttMappingResult<T> {
   readonly items: readonly GanttItem<GanttTaskOrigin<T>>[];
   readonly byId: ReadonlyMap<string, GanttMappedTask<T>>;
+  readonly groups: readonly GanttGroup[];
+  readonly groupCounts: ReadonlyMap<string, number>;
   readonly dependencies: ReadonlyMap<string, readonly { id: string; type: GanttDependencyType }[]>;
   readonly taskCount: number;
   readonly hasValidTasks: boolean;
@@ -76,6 +80,15 @@ export interface GanttMappingOptions {
   readonly revision?: number;
 }
 
+/**
+ * Fallback group id for tasks whose `GanttConfig.group` accessor returns no id while other tasks
+ * declare one: the vendor groups mode drops ungrouped items, so they are kept visible in their
+ * own group instead of disappearing from the timeline.
+ *
+ * @category Gantt
+ */
+export const GANTT_UNGROUPED_GROUP_ID = 'dcf-gantt-ungrouped';
+
 const LINK_TYPES: Record<GanttDependencyType, GanttLinkType> = {
   fs: GanttLinkType.fs,
   ff: GanttLinkType.ff,
@@ -89,6 +102,7 @@ const VIEW_TYPES: Record<GanttViewScale, GanttViewType> = {
   month: GanttViewType.month,
   quarter: GanttViewType.quarter,
   year: GanttViewType.year,
+  hour: GanttViewType.hour,
 };
 
 /**
@@ -221,6 +235,32 @@ export function buildGanttMapping<T>(
     }
   }
 
+  const groupKeys: string[] = [];
+  const groupCounts = new Map<string, number>();
+  const groupOf = new Map<string, string>();
+  for (const id of order) {
+    const raw = config.group?.(taskById.get(id) as T);
+    const key = raw === null || raw === undefined ? '' : String(raw).trim();
+    if (!key) continue;
+    if (!groupCounts.has(key)) groupKeys.push(key);
+    groupCounts.set(key, (groupCounts.get(key) ?? 0) + 1);
+    groupOf.set(id, key);
+  }
+  let groups: GanttGroup[] = [];
+  if (groupKeys.length > 0) {
+    const ungrouped = order.filter((id) => !groupOf.has(id));
+    if (ungrouped.length > 0) {
+      groupKeys.push(GANTT_UNGROUPED_GROUP_ID);
+      groupCounts.set(GANTT_UNGROUPED_GROUP_ID, ungrouped.length);
+      for (const id of ungrouped) groupOf.set(id, GANTT_UNGROUPED_GROUP_ID);
+    }
+    groups = groupKeys.map((id) => ({
+      id,
+      title: id === GANTT_UNGROUPED_GROUP_ID ? '' : id,
+      expanded: true,
+    }));
+  }
+
   const mappedById = new Map<string, GanttMappedTask<T>>();
   const itemsById = new Map<string, GanttItem<GanttTaskOrigin<T>>>();
   const issues: GanttModelIssue[] = [];
@@ -279,6 +319,7 @@ export function buildGanttMapping<T>(
       ...(start && end ? { start, end } : {}),
       ...(progress !== null ? { progress } : {}),
       ...(color ? { color } : {}),
+      ...(groupOf.has(id) ? { group_id: groupOf.get(id) as string } : {}),
       draggable: editable,
       itemDraggable: editable,
       linkable: false,
@@ -320,7 +361,7 @@ export function buildGanttMapping<T>(
     }));
   }
 
-  const roots: GanttItem<GanttTaskOrigin<T>>[] = [];
+  let roots: GanttItem<GanttTaskOrigin<T>>[] = [];
   for (const id of order) {
     const item = itemsById.get(id);
     if (!item) continue;
@@ -337,12 +378,24 @@ export function buildGanttMapping<T>(
     item.expandable = (item.children?.length ?? 0) > 0;
   }
 
+  if (groups.length > 0) {
+    // the vendor groups mode is flat: every task renders inside its group, so the parent/children
+    // hierarchy is not applied and every item must reach the vendor
+    roots = order.map((id) => itemsById.get(id)).filter(Boolean) as GanttItem<GanttTaskOrigin<T>>[];
+    for (const item of roots) {
+      item.children = [];
+      item.expandable = false;
+    }
+  }
+
   const timelineStart = minStart ? addGanttDays(startOfGanttDay(minStart), -1) : null;
   const timelineEnd = maxEnd ? addGanttDays(startOfGanttDay(maxEnd), 1) : null;
 
   return {
     items: roots,
     byId: mappedById,
+    groups,
+    groupCounts,
     dependencies: allowedDependencies,
     taskCount: order.length,
     hasValidTasks: Boolean(minStart && maxEnd),

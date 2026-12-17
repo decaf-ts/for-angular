@@ -53,9 +53,7 @@ yarn-error.log*
 **/.llm-wiki/**
 **/.graphify-out
 /.codegraph
-graphify-out/*
-!graphify-out/graph.json
-!graphify-out/GRAPH_REPORT.md
+graphify-out/
 **/.agents
 **/.claude
 **/.openclaude
@@ -194,6 +192,8 @@ tests/resources/credentials.json
 !/workdocs/plugins/**
 !/workdocs/ai/
 !/workdocs/ai/**/**
+# Python bytecode from the bundled skill scripts (owner rule, 2026-12-17)
+workdocs/ai/**/__pycache__/
 !/workdocs/readme-md.json
 !/workdocs/Readme.md
 !/workdocs/*-*.md
@@ -303,3 +303,6 @@ workdocs/ai/tasks/**/evidence/
 
 # Team session state, local only (owner rule, DECAF-26)
 workdocs/ai/sessions/
+/workdocs/ai/skills/spec-lean/scripts
+/graphify-out
+/graphify-out

@@ -102,6 +102,7 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
   './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams', '@decaf-ts/for-angular/gen-ui'],
   './files': ['@decaf-ts/for-angular/agent'],
+  './gen-ui': ['@decaf-ts/for-angular/charts'],
   './harness-ui': ['@decaf-ts/for-angular/agent', '@decaf-ts/for-angular/kanban', '@decaf-ts/for-angular/terminal'],
   './scrum': ['@decaf-ts/for-angular/kanban'],
   './terminal': ['@decaf-ts/for-angular/agent'],
@@ -141,7 +142,9 @@ const OPTIONAL_PEER_PACKAGES = [
   '@codemirror/view',
   '@decaf-ts/as-graph',
   '@worktile/gantt',
+  'apexcharts',
   'codemirror',
+  'gridstack',
   'html2canvas',
   'ng-diagram',
 ];
@@ -314,6 +317,20 @@ PACKAGE_SUITE(PACKED_ISOLATION_TITLE, () => {
     expect(dependencies['zod']).toBeUndefined();
     expect(peers['@decaf-ts/as-zod']).toBeUndefined();
     expect(peers['zod']).toBeUndefined();
+  });
+
+  it('keeps apexcharts and gridstack as optional entry peers only', () => {
+    const peers = (packedPackageJson['peerDependencies'] ?? {}) as Record<string, string>;
+    const peerMeta = (packedPackageJson['peerDependenciesMeta'] ?? {}) as Record<string, { optional?: boolean }>;
+    const dependencies = (packedPackageJson['dependencies'] ?? {}) as Record<string, string>;
+    expect(peers['apexcharts']).toBe('^8.9.1');
+    expect(peers['gridstack']).toBe('^14.0.0');
+    for (const packageName of ['apexcharts', 'gridstack']) {
+      expect(peerMeta[packageName]?.optional).toBe(true);
+      expect(dependencies[packageName]).toBeUndefined();
+    }
+    // The root FESM imports flatpickr statically, so it stays a runtime dependency.
+    expect(dependencies['flatpickr']).toBe('^4.6.13');
   });
 
   it('does not ship a /model-builder entry point', () => {

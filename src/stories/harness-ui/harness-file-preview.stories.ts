@@ -32,7 +32,7 @@ const SAFE_LINKS = `[docs](/assets/README.md) · [anchor](#top) · [relative](./
 const LONG_TEXT = ['const config = {', ...Array.from({ length: 40 }, (_, i) => `  entry${i}: ${i},`), '};'].join('\n');
 
 const meta: Meta<HarnessFilePreviewComponent> = {
-  title: 'Components/Harness/File Preview',
+  title: 'Libraries/Harness/File Preview',
   component: HarnessFilePreviewComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
@@ -47,6 +47,8 @@ const meta: Meta<HarnessFilePreviewComponent> = {
       kind: 'markdown',
       text: MARKDOWN,
       imageUrl: null,
+      className: '',
+      enableDarkMode: true,
     },
   }),
 };
@@ -118,6 +120,16 @@ export const LongContent: Story = {
     kind: 'code',
     text: LONG_TEXT,
     imageUrl: null,
+  },
+};
+
+export const CallerClasses: Story = {
+  name: 'Caller classes',
+  args: {
+    path: 'docs/README.md',
+    kind: 'markdown',
+    text: MARKDOWN,
+    className: 'max-w-xl',
   },
 };
 

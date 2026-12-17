@@ -81,7 +81,7 @@ class GraphNodesHostComponent implements OnInit {
 
 const nodeComponent = getStoryMeta([GraphNodesHostComponent]);
 const nodeMeta: Meta<GraphNodesHostComponent> = {
-  title: 'Components/Diagrams/Node Catalog',
+  title: 'Libraries/Diagrams/Node Catalog',
   component: GraphNodesHostComponent,
   ...nodeComponent,
   argTypes: {

@@ -21,7 +21,7 @@ function argsOf(story: unknown): any {
 
 describe('harness-providers-page.stories — Storybook contract', () => {
   it('exposes the Harness/Providers meta and every story', () => {
-    expect(stories.title).toBe('Components/Harness/Providers');
+    expect(stories.title).toBe('Libraries/Harness/Providers');
     expect(stories.component).toBe(HarnessProvidersPage);
     expect(Default).toBeDefined();
     expect(HrScenario).toBeDefined();

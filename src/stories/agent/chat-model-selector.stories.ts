@@ -44,7 +44,7 @@ const MODELS: AgentChatModel[] = [
 ];
 
 const meta: Meta<DcfChatModelSelectorComponent> = {
-  title: 'Components/Agent/Chat Model Selector',
+  title: 'Libraries/Agent/Chat Model Selector',
   component: DcfChatModelSelectorComponent,
   ...getStoryMeta([DcfChatModelSelectorComponent, DcfThemeToggleButtonComponent], [], {
     args: {
