@@ -1,14 +1,15 @@
 <section
-  class="terminal-surface"
+  [class]="elementClass()"
   [attr.aria-label]="title() || ('agent.terminal.surface.title' | translateFallback: 'Terminal')"
+  data-terminal-surface
 >
-  <header class="terminal-surface__header">
-    <div class="terminal-surface__heading">
-      <h2 class="terminal-surface__title">
+  <header [class]="theme.header">
+    <div [class]="theme.heading">
+      <h2 [class]="theme.title">
         {{ title() || ("agent.terminal.surface.title" | translateFallback: "Terminal") }}
       </h2>
-      <p class="terminal-surface__count" role="status" aria-live="polite">
-        <span class="terminal-surface__count-value">{{ pendingCount() }}</span>
+      <p [class]="theme.count" role="status" aria-live="polite">
+        <span [class]="theme.countValue">{{ pendingCount() }}</span>
         {{
           (pendingCount() === 1
             ? "agent.terminal.surface.pendingOne"
@@ -19,17 +20,17 @@
     </div>
   </header>
 
-  <div class="terminal-surface__body">
+  <div [class]="theme.body">
     <nav
-      class="terminal-surface__rail"
+      [class]="theme.rail"
       [attr.aria-label]="'agent.terminal.surface.listLabel' | translateFallback: 'Pending interactions'"
     >
       @if (pendingCount() === 0) {
-        <div class="terminal-surface__empty">
-          <p class="terminal-surface__empty-title">
+        <div [class]="theme.empty">
+          <p [class]="theme.emptyTitle">
             {{ "agent.terminal.surface.empty" | translateFallback: "No pending questions or approvals." }}
           </p>
-          <p class="terminal-surface__empty-hint">
+          <p [class]="theme.emptyHint">
             {{
               "agent.terminal.surface.emptyHint"
                 | translateFallback: "When the agent needs input, the prompt appears here."
@@ -37,17 +38,17 @@
           </p>
         </div>
       } @else {
-        <ul class="terminal-surface__list" role="list">
+        <ul [class]="theme.list" role="list">
           @for (interaction of pending(); track interaction.id) {
-            <li class="terminal-surface__list-item">
+            <li [class]="theme.listItem">
               <button
                 type="button"
-                class="terminal-surface__item"
-                [class.terminal-surface__item--active]="active()?.id === interaction.id"
+                [class]="active()?.id === interaction.id ? theme.itemActive : theme.item"
                 [attr.aria-current]="active()?.id === interaction.id ? 'true' : null"
                 (click)="onSelect(interaction.id)"
+                data-terminal-surface-item
               >
-                <span class="terminal-surface__item-kind">
+                <span [class]="theme.itemKind">
                   {{
                     (interaction.kind === "approval"
                       ? "agent.terminal.surface.approval"
@@ -55,7 +56,7 @@
                     ) | translateFallback: (interaction.kind === "approval" ? "Approval" : "Question")
                   }}
                 </span>
-                <span class="terminal-surface__item-label">{{ label(interaction) }}</span>
+                <span [class]="theme.itemLabel">{{ label(interaction) }}</span>
               </button>
             </li>
           }
@@ -64,9 +65,10 @@
     </nav>
 
     <div
-      class="terminal-surface__detail"
+      [class]="theme.detail"
       role="region"
       [attr.aria-label]="'agent.terminal.surface.detailLabel' | translateFallback: 'Active interaction'"
+      data-terminal-surface-detail
     >
       @if (active(); as current) {
         @if (current.kind === "question") {
@@ -86,7 +88,7 @@
           />
         }
       } @else {
-        <p class="terminal-surface__select-prompt">
+        <p [class]="theme.selectPrompt">
           {{ "agent.terminal.surface.selectPrompt" | translateFallback: "Select an interaction to respond." }}
         </p>
       }

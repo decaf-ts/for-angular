@@ -1,5 +1,7 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
 import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { TerminalApprovalComponent } from '../terminal-approval/terminal-approval.component';
 import { TerminalQuestionComponent } from '../terminal-question/terminal-question.component';
 import type {
@@ -12,6 +14,8 @@ import type {
   TerminalQuestionPayload,
   TerminalQuestionResult,
 } from '../../types';
+import type { ITerminalSurfaceTheme } from './theme';
+import { terminalSurfaceTheme } from './theme';
 
 /**
  * @description Standalone composition root of the terminal surface
@@ -20,7 +24,9 @@ import type {
  * {@link TerminalApprovalComponent}. The component is presentation-only: it
  * selects the active interaction, emits the user's answer or cancellation, and
  * lets the host page perform the API calls. All user-facing strings are
- * resolved through {@link AgentTranslateFallbackPipe}.
+ * resolved through {@link AgentTranslateFallbackPipe}. Every visual class comes
+ * from {@link terminalSurfaceTheme} and the host palette follows
+ * {@link NgxMediaService}.
  * @class TerminalSurfaceComponent
  * @category Terminal
  * @example
@@ -35,14 +41,20 @@ import type {
  * />
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-terminal-surface',
   templateUrl: './terminal-surface.component.html',
-  styleUrls: ['./terminal-surface.component.scss'],
+  styleUrl: './terminal-surface.component.scss',
   imports: [AgentTranslateFallbackPipe, TerminalQuestionComponent, TerminalApprovalComponent],
   standalone: true,
 })
-export class TerminalSurfaceComponent {
+export class TerminalSurfaceComponent implements IDecafComponent {
+  /** Theme slots of the terminal surface. */
+  protected readonly theme: ITerminalSurfaceTheme = terminalSurfaceTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
   /** Interactions to render; settled rows are filtered out of the pending list. */
   readonly interactions = input<TerminalInteractionSnapshot[]>([]);
 
@@ -65,6 +77,21 @@ export class TerminalSurfaceComponent {
   /** Emits a cancellation request for the active interaction. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly cancel = output<TerminalCancelRequest>();
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-terminal-surface-${generateRandomValue()}`);
+
+  /** Application locale. */
+  readonly locale = model('');
+
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** Pending interactions, in the order received. */
   readonly pending = computed(() => {
@@ -104,6 +131,17 @@ export class TerminalSurfaceComponent {
     if (!active || active.kind !== 'approval') return null;
     return active.payload as unknown as TerminalApprovalPayload;
   });
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   /**
    * @description Short label for one interaction

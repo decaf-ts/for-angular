@@ -1,16 +1,23 @@
 /**
- * @module for-angular/stories/terminal
- * @summary Storybook stories for the terminal interaction surface.
- * @description Covers the three terminal components through the real
- * {@link TerminalSurfaceComponent}: option questions, multi-select and secret
- * free-text questions, the approval card with a shell command and arguments,
- * and the empty state. The components are presentation-only; answers emit
- * through the surface outputs without any service dependency.
+ * @module stories/terminal/terminal
+ * @description Storybook stories for `TerminalSurfaceComponent` (`ngx-decaf-terminal-surface`).
+ * @summary Covers the three terminal components through the real surface: a single-select option
+ * question (`Question`), a multi-select question plus a secret free-text answer (`MultiAndSecret`),
+ * the approval card with a shell command and arguments (`Approval`), two queued interactions with
+ * the first one selected (`QueueSelection`), the empty rail state (`Empty`), the `Default` story
+ * with its rail-selection `play` and the `fn()` spies for `select`, `answer` and `cancel`, and the
+ * closing `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
+
+const select = fn();
+const answer = fn();
+const cancel = fn();
 
 function interaction(
   overrides: Partial<TerminalInteractionSnapshot> & Pick<TerminalInteractionSnapshot, 'kind' | 'payload'>
@@ -62,6 +69,7 @@ const MULTI_SECRET_QUESTION: TerminalInteractionSnapshot = interaction({
 });
 
 const APPROVAL: TerminalInteractionSnapshot = interaction({
+  id: 'i-3',
   kind: 'approval',
   payload: {
     toolName: 'shell.exec',
@@ -74,16 +82,36 @@ const APPROVAL: TerminalInteractionSnapshot = interaction({
 const meta: Meta<TerminalSurfaceComponent> = {
   title: 'Libraries/Terminal/Surface',
   component: TerminalSurfaceComponent,
-  ...getStoryMeta([], [], {
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    argTypes: {
+      interactions: { control: 'object' },
+      activeId: { control: 'text' },
+      title: { control: 'text' },
+      disabled: { control: 'boolean' },
+    },
     args: {
+      interactions: [OPTION_QUESTION],
       title: '',
       disabled: false,
       activeId: null,
+      select,
+      answer,
+      cancel,
     },
   }),
 };
 export default meta;
 type Story = StoryObj<TerminalSurfaceComponent>;
+
+/** The surface driven by Controls, with the rail selection wired through the `select` spy. */
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const item = canvasElement.querySelector('[data-terminal-surface-item]') as HTMLButtonElement | null;
+    expect(item).not.toBeNull();
+    await userEvent.click(item as HTMLButtonElement);
+    await waitFor(() => expect(select).toHaveBeenCalledWith('i-1'));
+  },
+};
 
 /** One pending single-select question with descriptions. */
 export const Question: Story = {
@@ -101,7 +129,7 @@ export const Approval: Story = {
   args: { interactions: [APPROVAL] },
 };
 
-/** Two pending interactions with the second one selected. */
+/** Two pending interactions with the first one selected. */
 export const QueueSelection: Story = {
   name: 'Queue selection',
   args: { interactions: [OPTION_QUESTION, APPROVAL], activeId: 'i-1' },
@@ -115,19 +143,12 @@ export const Empty: Story = {
 /** The surface in dark palette, with the in-canvas theme toggle. */
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [disabled]="disabled" />',
-      'Terminal surface'
+      'Terminal surface',
+      { frame: false }
     ),
     props: { ...args, interactions: [APPROVAL] },
   }),
