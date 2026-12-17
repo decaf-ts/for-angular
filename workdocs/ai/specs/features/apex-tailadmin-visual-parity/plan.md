@@ -50,7 +50,7 @@ flowchart LR
 
 | Front | What changes |
 | --- | --- |
-| domain | the family defaults: bar rounds both column ends and sets `legend.show` from the series count; line always carries the reference gradient and sets `legend.show` to false unless asked; pie donut hole becomes `'65%'` and the donut total keeps one decimal. Values are derived per render, not stored |
+| domain | the family defaults: bar rounds both column ends and sets `legend.show` from the series count; line renders the area type by default (vertical gradient fill under a solid stroke) and sets `legend.show` to false unless asked, with `area: false` keeping a plain solid line; pie donut hole becomes `'65%'` and the donut total keeps one decimal. Values are derived per render, not stored |
 | stored data | nothing to migrate - no persisted shape, no schema, no seed |
 | readers | every consumer of `ngx-decaf-apex-bar-chart`, `ngx-decaf-apex-line-chart` and `ngx-decaf-apex-pie-chart` and the Apex Storybook stories gets the new defaults; `radar` and `radial` builders are untouched, and the ECharts family is not touched |
 | palette | no colour literal is added; series, text and grid colours keep coming from `--dcf-*` tokens resolved in `apex-chart.component.ts:403-418`, and `apexcharts.scss` keeps forcing text and gridline to our tokens |
@@ -86,14 +86,17 @@ The bar builder resolves the reference column shape and legend rule.
 
 ### S2: Line family defaults (P1)
 
-The line builder resolves the reference gradient and legend rule.
+The line builder resolves the reference area fill (the type ApexCharts draws it with) and legend
+rule.
 
 **Acceptance Criteria**
 
-3. WHEN a line chart renders with `area` not set THEN the system SHALL set `fill` to
-   `{ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } }`.
-4. WHEN a line chart renders with `area: true` THEN the system SHALL keep the same gradient and
-   set `chart.type` to `'area'`.
+3. WHEN a line chart renders with `area` not set THEN the system SHALL set `chart.type` to
+   `'area'`, `fill` to `{ type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2,
+   opacityTo: 0 } }` and `stroke.width` to `2`.
+4. WHEN a line chart renders with `area: true` THEN the same values SHALL hold; WHEN it renders
+   with `area: false` THEN the system SHALL set `chart.type` to `'line'` with `fill` to
+   `{ opacity: 1 }` and `stroke.width` to `2`.
 5. WHEN a line chart renders and `legend` is not `true` THEN the system SHALL set `legend.show` to
    `false`.
 
@@ -140,7 +143,7 @@ build stays green.
 
 | Assumption | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| Gradient fill also applies to a plain line, not only `area: true` | `fill` gradient `0.2 → 0` on every line chart | all five reference line cards draw the fill; the print's alpha measures ≈ 0.13 just under the stroke, consistent with 0.2 over the plot height | n |
+| Plain line renders the area type, not a line with a gradient fill | `chart.type: 'area'` with a vertical gradient `0.2 → 0` and a solid 2 px stroke by default; `area: false` opts out to a plain solid line | ApexCharts draws area paths only for `type: 'area'`; with `type: 'line'` the gradient becomes the line STROKE, horizontally faded (review round 1, F1: `node_modules/apexcharts/src/charts/Line.js:875,921-941`, `Fill.js:216,375-383`, `Options.js:2339`; probe `evidence/review-head-live-dom.md`) | n |
 | Donut hole target | `'65%'` | measured hole/outer ≈ 0.67 in Pie Chart 1; 65 % renders the same ring once antialiasing is accounted for | n |
 | Donut total decimals | one decimal for fractional thousands, none for whole thousands, plain below 1000 | print reads `12.5K` in the hole while its axis ticks read `20K`/`5K`; the axis formatter is left untouched | n |
 | Bar legend rule | hidden for one series, top-left for two or more, `legend: false` always wins | reference single-series cards draw no legend; multi-series cards draw one at the top | n |

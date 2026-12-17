@@ -23,11 +23,16 @@ Proof: run unit | ✓ hides the bar legend for a single series and shows it top-
 
 ### S2 - Line family defaults
 
-**C3** - A plain line chart sets `fill` to `{ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } }` (AC 3)
-Proof: run unit | ✓ fills under a plain line with the reference gradient
+**C3** - A plain line chart resolves `chart.type: 'area'`, `fill: { type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } }` and `stroke.width: 2`, and the rendered SVG carries the reference look: at least one area path filled with a `url(#...)` gradient, the `linearGradient` vertical (`x1=0 y1=0 x2=0 y2=1`) with a top stop opacity of 0.2, and no path stroked with a gradient (AC 3)
+Proof: run unit | ✓ renders the reference area fill and a solid stroke for a plain line
 
-**C4** - `area: true` keeps the same gradient and sets `chart.type` to `'area'` (AC 4)
-Proof: run unit | ✓ keeps the reference gradient and the area type when area is on
+**C4** - `area: true` resolves and renders the same area fill; `area: false` resolves `chart.type: 'line'` with `fill: { opacity: 1 }` and renders a solid line with no area path (AC 4)
+Proof: run unit | ✓ keeps the reference fill for area true and renders a solid line for area false
+
+The render half of C3/C4 reproduces the reviewer's probe at `e03e0438`
+(`evidence/review-head-live-dom.md`): at that head the line story rendered
+`areaPathCount: 0` and `lineStroke: url(#SvgjsGradient1)` with a horizontal
+`x1=0 y1=1 x2=1 y2=1` gradient — the failure F1 this decision fixes.
 
 **C5** - A line chart sets `legend.show` to false by default and to true when `legend: true` is passed (AC 5)
 Proof: run unit | ✓ hides the line legend unless it is asked for
@@ -56,7 +61,7 @@ Proof: run storybook | Storybook build completed successfully
 | Set (size) | Member -> proof | Unproven |
 | --- | --- | --- |
 | bar option groups (2) | rounded ends C1 · legend rule C2 | - |
-| line option groups (3) | gradient C3 · area keeps it C4 · legend default C5 | - |
+| line option groups (3) | area default C3 · area false opt-out C4 · legend default C5 | - |
 | pie option groups (2) | donut size C6 · total decimals C7 | - |
 | pie modes (2) | donut C6 · plain pie C8 | - |
 | apex families, changed or untouched (5) | bar C1 · line C3 · pie C6 · radar C9 · radial C9 | - |

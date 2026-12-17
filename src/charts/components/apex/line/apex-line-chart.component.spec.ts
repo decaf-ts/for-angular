@@ -70,6 +70,29 @@ describe('DcfApexLineChartComponent', () => {
     return instance;
   }
 
+  /**
+   * @description Reads the SVG the live ApexCharts instance rendered into the fixture.
+   * @summary The render proofs read the same attributes the reviewer's live probe reads
+   * (`evidence/review-head-live-dom.md`), so a `type: 'line'` regression fails here and not only in
+   * the resolved option object.
+   * @return {SVGSVGElement} The chart SVG.
+   */
+  function chartSvg(): SVGSVGElement {
+    const svg = (fixture.nativeElement as HTMLElement).querySelector('.apexcharts-canvas svg');
+    if (!svg) throw new Error('No ApexCharts SVG was rendered');
+    return svg as unknown as SVGSVGElement;
+  }
+
+  /**
+   * @description Counts the paths painted with a `url(#...)` gradient fill.
+   * @return {number} One per rendered area path.
+   */
+  function gradientFilledPaths(): SVGPathElement[] {
+    return Array.from(chartSvg().querySelectorAll('path')).filter((path) =>
+      (path.getAttribute('fill') ?? '').startsWith('url(#')
+    ) as unknown as SVGPathElement[];
+  }
+
   beforeEach(async () => {
     vi.stubGlobal(
       'ResizeObserver',
@@ -95,7 +118,7 @@ describe('DcfApexLineChartComponent', () => {
     fixture.componentRef.setInput('operation', OperationKeys.READ);
     fixture.componentRef.setInput('data', rows);
     fixture.detectChanges();
-    await vi.waitFor(() => expect(chart().w.config.chart?.type).toBe('line'), { timeout: 3000 });
+    await vi.waitFor(() => expect(chart().w.config.chart?.type).toBe('area'), { timeout: 3000 });
     // the global defaults reached the chart, so no tween outlives the spec
     expect(chart().w.config.chart?.animations?.enabled).toBe(false);
   });
@@ -108,7 +131,7 @@ describe('DcfApexLineChartComponent', () => {
   });
 
   it('renders the line family with the design tokens and inherits the writable models and registries', async () => {
-    expect(chart().w.config.chart?.type).toBe('line');
+    expect(chart().w.config.chart?.type).toBe('area');
     expect(chart().w.config.colors?.[0]).toBe(FIRST_TOKEN);
 
     const component = fixture.componentInstance;
@@ -133,6 +156,41 @@ describe('DcfApexLineChartComponent', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Revenue');
     });
+  });
+
+  it('renders the reference area fill and a solid stroke for a plain line', async () => {
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(gradientFilledPaths().length).toBeGreaterThan(0);
+    });
+    const paths = Array.from(chartSvg().querySelectorAll('path'));
+    // the line family must not be stroked with the gradient: that is the `type: 'line'` F1 regression
+    expect(paths.some((path) => (path.getAttribute('stroke') ?? '').startsWith('url('))).toBe(false);
+
+    const gradient = chartSvg().querySelector('linearGradient');
+    expect(gradient, 'a gradient definition is rendered').toBeTruthy();
+    expect(gradient?.getAttribute('x1')).toBe('0');
+    expect(gradient?.getAttribute('x2')).toBe('0');
+    expect(gradient?.getAttribute('y1')).toBe('0');
+    expect(gradient?.getAttribute('y2')).toBe('1');
+    const topStop = gradient?.querySelector('stop');
+    expect(Number(topStop?.getAttribute('stop-opacity'))).toBe(0.2);
+  });
+
+  it('keeps the reference fill for area true and renders a solid line for area false', async () => {
+    expect(chart().w.config.chart?.type).toBe('area');
+    expect(gradientFilledPaths().length).toBeGreaterThan(0);
+
+    fixture.componentRef.setInput('config', { area: false });
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(chart().w.config.chart?.type).toBe('line'), { timeout: 3000 });
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(gradientFilledPaths().length).toBe(0);
+    });
+    // the opt-out must also drop the gradient stroke the area chart painted
+    const paths = Array.from(chartSvg().querySelectorAll('path'));
+    expect(paths.some((path) => (path.getAttribute('stroke') ?? '').startsWith('url('))).toBe(false);
   });
 
   it('renders every inherited theme slot in the state that renders it', async () => {

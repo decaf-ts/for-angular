@@ -65,10 +65,11 @@ charts page builds its family select from them. The create/update form of every 
   map a configuration, rows, the resolved palette, the height and the container width onto
   ApexCharts options. The bar look follows the `bar-chart-one` reference (pill columns rounded at
   both ends, legend hidden for a single series and top-left for several, hidden toolbar, light
-  grid); the line look follows the `line-chart-one` reference (2px strokes, no markers, no vertical
-  grid, a light gradient under every line — `area` keeps it and selects the area type — and the
-  legend hidden unless `legend: true`, `smooth` picks the smooth curve). Row grouping reuses the
-  ECharts helpers.
+  grid); the line look follows the `line-chart-one` reference and renders as an area chart
+  (`chart.type: 'area'`, the only shape ApexCharts fills under the stroke): a solid 2px line over a
+  vertical gradient (`0.2 → 0`), no markers, no vertical grid, and the legend hidden unless
+  `legend: true`; `smooth` picks the smooth curve, and `area: false` keeps a plain solid line with
+  no fill. Row grouping reuses the ECharts helpers.
 - **X-axis labels follow the container width** (BUG-23-11-2026-09, deliberate divergence from
   upstream, which sends no label settings): below `APEX_LABEL_ROTATION_WIDTH` (480px) the labels
   are rotated (`rotate: -45`, `rotateAlways: true`) and never hidden, so they neither collide nor

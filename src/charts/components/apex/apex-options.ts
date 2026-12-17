@@ -3,9 +3,9 @@
  * @description Pure ApexCharts option builders.
  * @summary Framework-free mapping from a chart configuration plus rows onto an ApexCharts options
  * object, reusing the row grouping helpers of the ECharts builders. The look follows the TailAdmin
- * Angular demo (pill columns rounded at both ends, 2px strokes with a gradient under every line,
- * donut with the total in its hole, light radar polygons, radial gauges); only the look is taken
- * from it, every color comes from the palette.
+ * Angular demo (pill columns rounded at both ends, 2px strokes over a vertical gradient fill on the
+ * line family, donut with the total in its hole, light radar polygons, radial gauges); only the
+ * look is taken from it, every color comes from the palette.
  */
 
 import type { ApexLegend, ApexOptions } from 'apexcharts';
@@ -186,10 +186,11 @@ export function buildApexBarOptions(
 
 /**
  * @description Builds the ApexCharts options of a line chart.
- * @summary Follows the tailwind-angular `line-chart-one` reference: 2px strokes, hidden markers,
- * hidden toolbar, only horizontal grid lines and a light gradient under every line; `area` keeps
- * that gradient and selects the area type. The legend stays hidden unless `legend: true` is set.
- * `smooth` selects the smooth curve, a straight one otherwise.
+ * @summary Follows the tailwind-angular `line-chart-one` reference and draws as an area chart
+ * (`chart.type: 'area'`): a solid 2px line over a vertical light gradient, the only shape
+ * ApexCharts fills under the stroke. Hidden markers, hidden toolbar and only horizontal grid
+ * lines. `area: false` keeps a plain solid line with no fill; the legend stays hidden unless
+ * `legend: true` is set. `smooth` selects the smooth curve, a straight one otherwise.
  * @param config the line configuration.
  * @param rows the rows to render.
  * @param palette the resolved palette.
@@ -210,7 +211,8 @@ export function buildApexLineOptions(
   const yField = config.yField || 'y';
   const categories = chartCategories(rows, xField);
   const groups = groupChartRows(rows, config.seriesField || undefined);
-  const area = config.area === true;
+  // ApexCharts fills under a line only when the chart type is 'area'; `area: false` opts out to a plain line
+  const area = config.area !== false;
   return {
     series: groups.map((group) => ({
       name: group.name ?? yField,
@@ -228,7 +230,8 @@ export function buildApexLineOptions(
     colors: [...palette.colors],
     title: config.title ? { text: config.title, align: 'center' } : undefined,
     stroke: { curve: config.smooth === true ? 'smooth' : 'straight', width: 2 },
-    fill: { type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } },
+    // `type: 'solid'` is explicit so a live switch from area to line drops the merged gradient
+    fill: area ? { type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } } : { type: 'solid', opacity: 1 },
     markers: {
       size: 0,
       colors: ['#ffffff'],

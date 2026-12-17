@@ -131,9 +131,9 @@ describe('buildApexLineOptions', () => {
     expect(options.xaxis?.categories).toEqual(['Jan', 'Feb']);
   });
 
-  it('applies the reference line look: plain line, straight 2px stroke, no markers, no vertical grid', () => {
+  it('applies the reference line look: area chart, straight 2px stroke, no markers, no vertical grid', () => {
     const options = buildApexLineOptions({}, rows, palette, 300);
-    expect(options.chart).toMatchObject({ type: 'line', height: 300, toolbar: { show: false } });
+    expect(options.chart).toMatchObject({ type: 'area', height: 300, toolbar: { show: false } });
     expect(options.stroke).toEqual({ curve: 'straight', width: 2 });
     expect(options.markers).toMatchObject({ size: 0 });
     expect(options.grid?.xaxis?.lines?.show).toBe(false);
@@ -141,16 +141,25 @@ describe('buildApexLineOptions', () => {
     expect(options.theme?.mode).toBe('dark');
   });
 
-  it('fills under a plain line with the reference gradient', () => {
+  it('resolves the area type and the vertical reference gradient for a plain line', () => {
     const options = buildApexLineOptions({}, rows, palette, 300);
-    expect(options.fill).toEqual({ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } });
+    expect(options.chart?.type).toBe('area');
+    expect(options.fill).toEqual({ type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } });
+    expect(options.stroke).toMatchObject({ width: 2 });
   });
 
   it('keeps the reference gradient and the area type when area is on', () => {
     const options = buildApexLineOptions({ smooth: true, area: true }, rows, palette, 300);
     expect(options.stroke).toMatchObject({ curve: 'smooth' });
     expect(options.chart?.type).toBe('area');
-    expect(options.fill).toEqual({ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } });
+    expect(options.fill).toEqual({ type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } });
+  });
+
+  it('keeps a plain solid line when area is off', () => {
+    const options = buildApexLineOptions({ area: false }, rows, palette, 300);
+    expect(options.chart?.type).toBe('line');
+    expect(options.fill).toEqual({ type: 'solid', opacity: 1 });
+    expect(options.stroke).toMatchObject({ width: 2 });
   });
 
   it('hides the line legend unless it is asked for', () => {

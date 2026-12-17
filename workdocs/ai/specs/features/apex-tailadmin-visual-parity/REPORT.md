@@ -22,16 +22,27 @@ Sampled values, coordinates and ratios: `evidence/parity-measurements.md`.
 
 ## Decision
 
-One obvious shape: the six deltas are default values in three existing pure builders
-(`buildApexBarOptions`, `buildApexLineOptions`, `buildApexPieOptions`), asserted by unit tests on
-the resolved options. No proposals step was run (README: a one-shape change skips it). No one-way
-door, no public type change, no dependency.
+Re-decided after review round 1, finding F1 (head `e03e0438`). The first decision — keep
+`chart.type: 'line'` on a plain line and add the reference `fill` gradient — was falsified by the
+render: ApexCharts draws area paths only for `type === 'area'`
+(`node_modules/apexcharts/src/charts/Line.js:875,921-941`); for `type: 'line'` the same
+`fill.fillPath()` output becomes the line STROKE (`Fill.js:216,375-383`), and the default horizontal
+gradient (`Options.js:2339`) fades it left to right. The reviewer's probe
+(`evidence/review-head-live-dom.md`) reads `areaPathCount: 0`, `lineStroke: url(#SvgjsGradient1)`,
+`x1=0 y1=1 x2=1 y2=1`; the `--smooth-area` story (same options, `type: 'area'`) renders the wanted
+vertical fill under a solid stroke — the A/B isolates the chart type, not the gradient settings.
 
-DECISION FLAGGED FOR REVIEW: plain line charts always carry the reference gradient fill (0.2 → 0)
-vs keeping the fill behind `area: true` only — every reference line card draws the gradient and the
-owner asked for maximum pixel parity, so the default look wins; a consumer that wanted a bare line
-now gets the fill and no flag turns it off (`area` keeps selecting `type: 'area'`). Reversible in
-one line if the owner prefers the old split.
+Chosen shape: the line builder resolves `chart.type: 'area'` by default (unset or `area: true`),
+with `fill.gradient { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 }` and the solid 2 px stroke;
+an explicit `area: false` resolves `chart.type: 'line'` with `fill: { opacity: 1 }` — the pre-change
+solid line with no fill, so the input keeps a meaningful opt-out and no public input is removed. No
+proposals step was run (one shape survives the render fact). No one-way door, no public type change,
+no dependency. C3/C4 now assert the RENDER through the real-ApexCharts wrapper harness (an area path
+with a `url(#...)` fill, a vertical `linearGradient`, a non-gradient stroke), not only the option
+object, and reproduce the reviewer's probe.
+
+SUPERSEDED (round 0): plain line charts always carry the reference gradient fill — right product
+goal, wrong mechanism; its premise (setting `fill` is enough) does not hold in ApexCharts.
 
 ## Throughput
 
@@ -51,7 +62,7 @@ one line if the owner prefers the old split.
 | Family | Reference print | Ours today (before) | After this spec |
 | --- | --- | --- | --- |
 | Bar | columns are pills rounded at both ends (Bar Chart 1, 4x crop `evidence/parity-measurements.md`); single-series cards draw no legend, multi-series draw one at the top | `borderRadiusApplication: 'end'` (top only, `apex-options.ts:141`); legend on for one series (`:163`) | `'around'`; `legend.show` false for one series, true top-left for 2+; `legend: false` still wins |
-| Line | every card fills under the line, light gradient fading to 0 (alpha ≈ 0.13 six px under the peak); no legend on any card | fill only when `area: true`, and at `opacityFrom: 0.55` (`:213`); legend on by default (`:231`) | gradient `0.2 → 0` on every line; `area` keeps the same gradient with `type: 'area'`; legend hidden unless `legend: true` |
+| Line | every card fills under the line, light gradient fading to 0 (alpha ≈ 0.13 six px under the peak); no legend on any card | fill only when `area: true`, and at `opacityFrom: 0.55` (`:213`); legend on by default (`:231`) | `chart.type: 'area'` by default (Apex only draws area paths for `type: 'area'`), vertical gradient `0.2 → 0`, solid 2 px stroke; `area: false` = plain solid line, no fill; legend hidden unless `legend: true` |
 | Pie | donut hole ≈ 67 % of the outer diameter; the hole total keeps a decimal (`12.5K`); no slice stroke; legend bottom-centre | hole `'72%'` (`:286`); total rounded by `apexCompact` to `13K` (`:70-73`); stroke off and bottom-centre legend already match | hole `'65%'`; total formatter keeps one decimal for fractional thousands (`12.5K`, `13K`, `950`); stroke and legend unchanged |
 | Radar (pending row 22) | light polygon web, 2 px strokes, translucent fill, legend bottom | unchanged | unchanged — no inheritance from this spec (asserted by C9) |
 | Radial (pending row 23) | thick track, rounded cap, gradient on the semi arc | unchanged (the print's gradient stroke is noted for its own row) | unchanged — no inheritance from this spec (asserted by C9) |
@@ -104,13 +115,12 @@ Built against `plan.md` and `checks.md`, four slices, branch `spec/wave4`, workt
 | Slice | Commit | What changed |
 | --- | --- | --- |
 | S1 bar | `4afdf85` | `borderRadiusApplication: 'around'`; legend hidden for one series, shown top-left for two or more, an explicit `legend` flag always wins (`showLegend` in `buildApexBarOptions`) |
-| S2 line | `d0d80ac` | `fill` is always `{ type: 'gradient', gradient: { opacityFrom: 0.2, opacityTo: 0 } }`; `area` keeps it and sets `chart.type: 'area'`; `legend.show` only when `legend: true` |
+| S2 line | `d0d80ac`, re-decided in fix round 1 | `chart.type: 'area'` by default with a vertical gradient `0.2 → 0`; `area: false` keeps a plain solid line; `legend.show` only when `legend: true` (see `## Fix round 1`) |
 | S3 pie | `2d03f89` | donut `size: '65%'`; total formatter is the new module-private `apexDonutTotal` (one decimal for a fractional thousand; `apexCompact` untouched) |
 | S4 look + gates | this commit | C9 preserved-look test; README look sentences and pie row; this report; spec folder |
 
-Deviations from the plan: none. The planner's flagged choice (plain lines always carry the
-reference gradient, no flag turns it off) is executed as decided; `area` still selects
-`type: 'area'`.
+Deviations from the plan: the round-0 line shape was superseded by the planner's F1 re-decision
+(`## Decision`), applied in `## Fix round 1`.
 
 Files changed outside the prompt's `## Files to change` list: none. The consumer spec
 `src/app/pages/charts/charts.page.spec.ts` needed no change: the charts page passes
@@ -145,12 +155,15 @@ single-series legends.
 
 ### Proofs at HEAD
 
+`checks.md` was re-decided for C3/C4 (render-level); the current proof titles and results are in
+`## Fix round 1`. The rest of this table still holds.
+
 | Check | Proof | Result |
 | --- | --- | --- |
 | C1 | run unit, `✓ rounds both bar ends and keeps the reference column width` | pass |
 | C2 | run unit, `✓ hides the bar legend for a single series and shows it top-left for several` | pass |
-| C3 | run unit, `✓ fills under a plain line with the reference gradient` | pass |
-| C4 | run unit, `✓ keeps the reference gradient and the area type when area is on` | pass |
+| C3 | run unit, `✓ renders the reference area fill and a solid stroke for a plain line` (fix round 1) | pass |
+| C4 | run unit, `✓ keeps the reference fill for area true and renders a solid line for area false` (fix round 1) | pass |
 | C5 | run unit, `✓ hides the line legend unless it is asked for` | pass |
 | C6 | run unit, `✓ draws the donut hole at 65 percent of the outer diameter` | pass |
 | C7 | run unit, `✓ keeps one decimal in the donut total for a fractional thousand` | pass |
@@ -183,7 +196,87 @@ The full suite and `npm run build:lib` were not run (flow gate rule 1/3: the cha
 - `buildApexPieOptions` — `@summary` updated (65% hole, one-decimal total).
 - `apexDonutTotal` — new module-private formatter with full JSDoc.
 
+## Fix round 1
+
+Reviewer finding F1 (head `e03e0438`) is fixed. The line family now resolves and RENDERS the
+reference area fill: `chart.type: 'area'` by default with
+`fill: { type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } }` and
+the solid 2 px stroke; `area: false` resolves `chart.type: 'line'` with a solid fill and renders a
+plain line with no area path. The render proofs reproduce the reviewer's probe from
+`evidence/review-head-live-dom.md` on the opposite side.
+
+### What changed
+
+- `apex-options.ts` — line builder: `area = config.area !== false`; vertical gradient default;
+  non-area `fill: { type: 'solid', opacity: 1 }`; JSDoc and module header state the area type.
+- `apex-config.ts` — `normalizeApexConfig` gives the Apex line family an `area: true` default
+  (the shared `CHART_CONFIG_DEFAULTS.line.area` stays `false` for ECharts and an explicit
+  `area: false` still wins), and `buildApexConfigModel('line')` starts the edit form from the same
+  default, so saving the form untouched keeps the fill.
+- `apex-options.spec.ts` — option-level assertions for the area default, `area: true` and the
+  `area: false` opt-out.
+- `line/apex-line-chart.component.spec.ts` — `beforeEach` waits for `'area'`; two render proofs
+  (gradient-filled area path + vertical `linearGradient` + top stop 0.2 + no gradient stroke;
+  `area: false` renders no area path and no gradient stroke).
+- `apex-families.spec.ts` — the line family table entry expects `type: 'area'`.
+- `apex-chart/README.md` — the line look sentence says what renders.
+
+DECISION FLAGGED FOR REVIEW: `src/charts/components/apex/apex-config.ts` changed although it is
+not in the prompt's `## Files to change` list — without the `area: true` default there, the wrapper
+normaliser injects the shared ECharts `area: false` and the builder never receives the default; the
+plan's intended shape is unreachable from the component. Same file, one-line form-model default.
+
+DECISION FLAGGED FOR REVIEW: the `area: false` fill is `{ type: 'solid', opacity: 1 }` where
+plan AC 4 literally says `{ opacity: 1 }`. Probe 2 below shows why: `updateOptions` deep-merges, so
+`{ opacity: 1 }` alone keeps the previous `fill.type: 'gradient'` and a live switch from area to
+line still paints a gradient STROKE (the exact F1 symptom on the opt-out path). The explicit
+`type: 'solid'` is the smallest complete fill; the rejected alternative was resetting `fill` in
+`apex-chart.component.ts`'s update path, which would touch every family.
+
+### Render probe output (unit harness, real ApexCharts in jsdom, at this HEAD)
+
+Probe 1 — plain line (`chart.type: 'area'` default):
+
+```json
+{"chartType":"area","paths":[{"class":"apexcharts-area","fill":"url(#SvgjsGradient4)","stroke":"none"},{"class":"apexcharts-area","fill":"none","stroke":"#4c25b8"},{"class":"apexcharts-marker no-pointer-events","fill":"#ffffff","stroke":"#4c25b8"}],"gradient":{"attrs":"x1=0 y1=0 x2=0 y2=1","stops":["offset=0 opacity=0.2","offset=1 opacity=0","offset=1 opacity=0"]}}
+```
+
+Probe 2 — live switch to `area: false`:
+
+```json
+{"chartType":"line","areaPaths":0,"paths":[{"class":"apexcharts-line","fill":"none","stroke":"rgba(76,37,184,1)"},{"class":"apexcharts-marker no-pointer-events","fill":"#ffffff","stroke":"#4c25b8"}]}
+```
+
+Reading: the default draws an area path filled with a `url(#...)` gradient, the gradient is
+vertical (`x1=0 y1=0 x2=0 y2=1`), its top stop is opacity 0.2, the line path is stroked with the
+palette colour (never a gradient) — the reviewer's `areaPathCount: 0` / `lineStroke:
+url(#SvgjsGradient1)` / horizontal `x1=0 y1=1 x2=1 y2=1` reading is gone. The opt-out renders no
+area path and a solid stroke.
+
+### Gates at this HEAD
+
+```text
+npm run test:fast -- --include='**/charts/components/apex/**/*.spec.ts'
+ Test Files  7 passed (7)
+      Tests  64 passed (64)
+
+npx tsc -p tsconfig.spec.json --noEmit          -> TypeScript: No errors found
+npx tsc -p tsconfig.lib.json --noEmit --sourceMap -> TypeScript: No errors found
+rtk proxy npm run lint                          -> All files pass linting.
+npm run storybook:build                         -> Storybook build completed successfully (78.4s)
+python3 .../spec-lean/scripts/validate_checks.py workdocs/ai/specs/features/apex-tailadmin-visual-parity
+                                                -> 0 error(s), 0 warning(s)
+```
+
+### Documented symbols (fix round 1)
+
+- `apex-options.ts` module header — line family described as an area chart with a vertical fill.
+- `buildApexLineOptions` — `@summary` states the area type, the opt-out and the legend rule.
+- `normalizeApexConfig` — new `@summary` (Apex line `area: true` default, shared default untouched).
+- `buildApexConfigModel` — new `@summary` (form starts from the same `area: true` default).
+
 ## Tokens
 
 - Planner: not available (the harness exposes no token counters for this run)
 - Implementer: not available (the harness exposes no token counters for this run)
+- Reviewer: not available (the harness exposes no token counters for this run)
