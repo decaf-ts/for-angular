@@ -55,7 +55,7 @@
     "patch-env:local": "ENV_CONTEXT=local node ./bin/patch-env.mjs",
     "patch-env:dev": "ENV_CONTEXT=dev node ./bin/patch-env.mjs",
     "patch-env:prod": "ENV_CONTEXT=prod node ./bin/patch-env.mjs",
-    "build:lib-css": "tailwindcss -i src/lib/tailwind.lib.css -o src/assets/core.css --minify && node bin/build-consumer-tailwind.mjs",
+    "build:lib-css": "node bin/build-lib-css.mjs",
     "check:lib-css": "node bin/check-lib-css.mjs",
     "postbuild:lib": "node ./bin/lib-package-root.js clean",
     "decaf": "decaf angular generate",

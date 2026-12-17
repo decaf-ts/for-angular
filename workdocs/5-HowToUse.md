@@ -705,6 +705,7 @@ Always run checks through these scripts (not `ng`, `vitest` or `playwright` dire
 - `npm run playwright` (`playwright-ui` for the UI): end-to-end tests against `npm start`.
 - `npm run lint` / `npm run lint-fix`: ESLint.
 - `npm run build:lib`: build the library (`dist/lib`); `npm run build:prod`: lint, build the library and build the app for production.
+- `npm run build:lib-css`: regenerate the committed Tailwind assets (`src/assets/core.css`, `tailwind.consumer.css`, `tailwind.theme.css`). `SKIP_LIB_CSS=1 npm run build:lib` (or `npm run build:lib-css -- --skip-lib-css`) skips only this step; icons and the package-root copy still run. Keep the assets fresh before committing: `npm run check:lib-css` fails when they are stale.
 - `npm run storybook` / `npm run storybook:build`: component documentation.
 - `npm run docs`: generate the API docs in `./docs`.
 - `npm run prepare-pr` / `npm run prepare-release`: lint-fix, `build:prod`, coverage and docs.
