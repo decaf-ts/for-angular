@@ -15,7 +15,7 @@ export { DcfLineChartComponent } from './components/echarts/line/line-chart.comp
 export { DcfPieChartComponent } from './components/echarts/pie/pie-chart.component';
 export { DcfScatterChartComponent } from './components/echarts/scatter/scatter-chart.component';
 
-export { DcfApexChartComponent } from './components/apex/apex-chart.component';
+export { DcfApexChartComponent } from './components/apex/apex-chart/apex-chart.component';
 export { DcfApexBarChartComponent } from './components/apex/bar/apex-bar-chart.component';
 export { DcfApexLineChartComponent } from './components/apex/line/apex-line-chart.component';
 export { DcfApexPieChartComponent } from './components/apex/pie/apex-pie-chart.component';

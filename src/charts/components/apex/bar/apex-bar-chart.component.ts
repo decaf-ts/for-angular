@@ -8,7 +8,7 @@ import {
   DcfTranslatePipe,
   Dynamic,
 } from '@decaf-ts/for-angular';
-import { DcfApexChartComponent } from '../apex-chart.component';
+import { DcfApexChartComponent } from '../apex-chart/apex-chart.component';
 import type { ApexChartType } from '../apex-options';
 
 /**
