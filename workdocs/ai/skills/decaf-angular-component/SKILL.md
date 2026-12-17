@@ -7,6 +7,8 @@ description: 'Project rules for creating, migrating or editing a library compone
 
 ## Choose the mode
 
+Creating a **directive** (attribute, structural or abstract base): [`references/directive.md`](./references/directive.md). Hosting a component in a page model: [`page-types.md`](../decaf-angular-pages/references/page-types.md).
+
 Pick the mode from the request; the shared contracts below apply in each.
 
 | Mode | Use when | Workflow |
@@ -140,6 +142,9 @@ The 2026-10-04 remediation fixed 19 audited a11y defects across the library. New
 | Markup hygiene | No fetch-then-inject of markup: SVG injection goes through `NgxMediaService` (allowlist sanitizer, fail-closed). No `[innerHTML]` fed with caller/user/remote data; escape interpolation inputs with the shared `escapeHtml` first. `safeHtml` pipe is for developer-controlled constants only (audit spec enforces). No `console.log` of records/items. |
 
 ## Dynamic component rendering (engine registry)
+
+A component that pages will host through a page model must expose what the handler drives as `model()` signals and carry `handlers`/`events` registries outside `DcfBaseDirective` ([`handler-driven-state.md`](../decaf-angular-renderer/references/handler-driven-state.md)); consumers learn how to place it in [`page-types.md`](../decaf-angular-pages/references/page-types.md).
+
 
 | Rule | Why |
 | --- | --- |

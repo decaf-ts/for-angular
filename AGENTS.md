@@ -2,6 +2,10 @@
 
 Angular 21 + Ionic 9 standalone component library (`src/lib`), packaged with ng-packagr, plus a test/demo app (`src/app`) used to develop and exercise it. Styled with Tailwind CSS 4, documented via Storybook 10, tested with Vitest 4.
 
+## Default: everything is built the Decaf way
+
+Any request ("create a page", "create a component", "create a form"...) starts by invoking the `decaf-angular` skill: it holds the Decaf-by-default rule and the request → skill → folder table.
+
 ## Startup Preferences
 
 | Preference | Value | Notes                                       |
@@ -97,8 +101,7 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 | `decaf-angular-testing`            | Write or update any `*.spec.ts` and run the end-of-task validation chain before closing a task.                                                                                                            |
 | `decaf-angular-route-access`       | Guard routes with `@uiguard` (keys read by the app guard from `routeConfig`), gate elements with `*visibleWhen` and declare named rules with `provideDecafAccessRules`.                                    |
 | `decaf-angular-consumer-migration` | Migrate a consumer application from the legacy upstream library API to the new local API (wiring/symlink, old→new API map, base-page recipe, strictTemplates cleanup, dev-server runtime errors).          |
-| `decaf-angular-consumer`           | Teach a consumer application to use the library: bootstrap providers, styles order, model routes, forms, lists, dialogs, component choice map, registration, theming, i18n, known gaps and browser checks. |
-| `sync-components`                  | Unified two-mode component sync: Mode A carries our component changes from saaskit/angular into this repo (`/sync-components`, "leva pro upstream", "sincroniza com o upstream"); Mode B brings upstream `origin/master` into this repo with per-hunk verdicts ("pega do master", "porta do upstream", "atualiza com o master"). Our code always wins. |
+| `decaf-angular`           | Teach a consumer application to use the library: bootstrap providers, styles order, model routes, forms, lists, dialogs, component choice map, registration, theming, i18n, known gaps and browser checks. |
 
 | Global skill                         | Use cases in this repo                                                                                                                                                        |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

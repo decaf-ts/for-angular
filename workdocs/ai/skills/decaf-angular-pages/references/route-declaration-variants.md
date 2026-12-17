@@ -43,7 +43,7 @@ Always prefer lazy loading: loaders for models, `loadComponent: () => import(...
 - Rendering engine does NOT read `ngxProviders`; nothing in library reads model property of that kind. Reference only keeps component's import alive, so evaluating model module runs component's `@Dynamic()` and registers its selector. Remove property, or keep only unused named import, and TypeScript drops import: component does not load.
 - Never declare it twice: not in `app.config.ts` and a model, not in two models of one route, not when another listed component already imports or renders it. Static template children are not listed.
 - What registers component is its module being evaluated (`@Dynamic()` side effect), wherever import sits. Importing it in route table works too, but that import is static, so component lands in initial bundle and route stops being lazy. Keep import in model: model chunk loads at route resolution and carries registration with it (lazy-load reason, always preferred). Route `providers` key is forwarded verbatim to Angular's `Route.providers` (`RouteReservedKeys` in `src/lib/engine/routes.ts`) and feeds route injector; in eager form registration comes from model module being evaluated with route table, and spread of `ngxProviders` is supported reference form.
-- Which components are listed in `static ngxProviders` (owner rule, 2026-12-11): `@Dynamic()` registers a component when its module is evaluated. NEVER list what is already served: everything exported by `src/lib/components/index.ts` (the boot barrel, evaluated because `dynamic-components.ts` imports from it), the `DECAF_DYNAMIC_COMPONENTS` defaults, and what `provideDecafDynamicComponents(...)` receives in `app.config.ts`. LIST in the route root model's `static ngxProviders` everything else the route renders by tag, including tags used by child models: library components OUTSIDE that barrel, secondary entry points (`src/barcode`, `src/scrum`, ...) and app components. Imports are named value imports of the defining component file by relative path: no side-effect `import '...'` for components, no barrel, no `src/**`, never `@decaf-ts/for-angular` or `@decaf-ts/for-angular/<entry>`. Declare once per route even when a child model uses the tag; never list a component another listed component already imports and renders. A side-effect import that is not a component registration (e.g. a palette catalog) stays.
+- Which components are listed in `static ngxProviders` (owner rule, 2026-12-11): `@Dynamic()` registers a component when its module is evaluated. NEVER list what is already served: everything exported by `src/lib/components/index.ts` (the boot barrel, evaluated because `dynamic-components.ts` imports from it), the `DECAF_DYNAMIC_COMPONENTS` defaults, and what `provideDecafDynamicComponents(...)` receives in `app.config.ts`. LIST in the route root model's `static ngxProviders` everything else the route renders by tag, including tags used by child models: library components OUTSIDE that barrel, secondary entry points (`src/barcode`, `src/scrum`, ...) and app components. Imports are named value imports (`import { DcfKanbanBoardComponent } from '@decaf-ts/for-angular/kanban'`): no side-effect `import '...'` for components, no `src/**`. (Inside the library repository: relative path to the defining file.) Declare once per route even when a child model uses the tag; never list a component another listed component already imports and renders. A side-effect import that is not a component registration (e.g. a palette catalog) stays.
 - View models (`list: { model }`, `crud: { model }`) carry own `static ngxProviders` (eager class view model's list is spread into route `providers` too); no component may appear in lists of two models of one route.
 
 ```ts
@@ -66,6 +66,161 @@ export class ClockPageModel extends Model {
 { provide: CPTKN, useValue: provideDecafDynamicComponents() },
 ```
 
+## Writing a route in `AppRoutes.ts`
+
+Real file: `AppRoutes.ts`; contract specs: `src/app/AppRoutes.spec.ts`. Types: `IDcfUiRouteConfig` (`src/lib/engine/interfaces.ts`), menu `IDcfRouteOptionsMenu` (`src/lib/shared/interfaces.ts`).
+
+### Shape of the file
+
+```ts
+@uiroutes()                                  // class = route table; app.config turns it into Angular routes
+export class AppRoutes {
+  @uipage({ ... })                           // one decorated field per top-level route or group
+  fieldName!: IDcfUiRouteConfig;             // field type: IDcfUiRouteConfig (Object at runtime -> lazy page)
+}
+```
+
+- `@uipage<DcfPageComponent>({...})` only types the `page` key against the default page inputs; it imports nothing (keep `import type { DcfPageComponent }`).
+- A field typed with a real component class makes that class the page EAGERLY. Never do that: use `loadComponent`.
+- Children are plain objects inside `children: [...]` (same keys as `@uipage`), or a `@uiroutes()` class (`children: AccessRoutes`) when they need `@uiguard`.
+
+### Keys
+
+| Key | Where it goes | Use |
+| --- | --- | --- |
+| `path` | Angular route | URL segment. A group WITHOUT `path` (the `models` group) mounts its children at the parent level and only groups the menu. |
+| `model` | page `modelName` (resolver for loaders) | Loader `() => import(...).then((m) => m.X)` (default), class (eager), or registered name string. |
+| `isCrud` | transformation | `false`: no CRUD children (required with a loader for page models and forms). `true`: force CRUD children. |
+| `operation` | route data | Fixed operation (`OperationKeys.CREATE`, `READ`): no CRUD children. |
+| `loadComponent` | Angular route | Custom page class (Ionic page). Always dynamic `import()`. |
+| `title` | Angular `title` + page header | i18n key. Default page shows `ngx-decaf-card-title` only when set. Omit when the model renders its own title. |
+| `menu` | menu builder | `{ label, icon?, color?, separator?, activeWhen?, footer? }`. `label` is an i18n key; `icon` a Tabler name (`ti-*`). Without `menu` the route has no sidebar entry (detail routes such as `graph/read/:workflowId`). Group separator: `menu.separator` (defaults to `true` for a group with menu children). |
+| `page` | default page inputs | `{ card?: 'blank' \| size, fullscreen?: boolean, size?, className?, props? }`. `card: 'blank'` drops the card frame; `fullscreen: true` gives a viewport-height container; `props` go to the rendered root. |
+| `locale` | page input | Translation prefix for model labels (`locale: 'category'`). |
+| `views`, `list`, `crud` | merged `data.views` | Per-view `{ tag?, model?, props? }`; shorthand wins by key. See [`route-views-and-handlers.md`](./route-views-and-handlers.md). |
+| `handlers` | merged after `@uihandlers` | Route-level handlers; class must be imported EAGERLY at the top of `AppRoutes.ts` (no lazy form). |
+| `showMenu`, `showHeader` | shell | `false` hides the lateral menu / the header for this route (login). Deepest defined value wins. |
+| `providers` | Angular `Route.providers` | Only the eager spread `[...XModel.ngxProviders]`. Never component registration otherwise. |
+| `data` | Angular route data | Extra data for a custom page (`data: { operation: OperationKeys.READ }`). |
+| `redirectTo`, `pathMatch`, `canActivate`, `resolve`, ... | Angular route, verbatim | Standard Angular keys (`RouteReservedKeys` in `src/lib/engine/routes.ts`). |
+
+Access control (`@uiguard`, `requires`, `roles`, `*visibleWhen`): skill `decaf-angular-route-access`.
+
+### Recipes (copied from `AppRoutes.ts`)
+
+```ts
+// Redirect
+@uipage({ path: '', redirectTo: 'login', pathMatch: 'full' })
+root!: IDcfUiRouteConfig;
+
+// Page model (type A, our default) — lazy, inside a group's children
+{
+  path: 'scrum-model',
+  model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
+  isCrud: false,
+  title: 'menu.features.scrum',
+  menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
+},
+
+// Page model without card frame / full screen
+{
+  path: 'dashboard',
+  model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
+  isCrud: false,
+  operation: OperationKeys.CREATE,
+  page: { card: 'blank', fullscreen: true },
+  menu: { label: 'menu.builder', icon: 'ti-tool' },
+},
+
+// Page model, eager (only when the class is needed at declaration)
+// import { KanbanPageModel } from './models/KanbanPageModel';
+{ path: 'kanban', model: KanbanPageModel, providers: [...KanbanPageModel.ngxProviders], title: 'menu.features.kanban' },
+
+// Entity CRUD (list + create/read/update/delete children generated)
+{
+  path: 'categories',
+  model: () => import('./models/CategoryModel').then((m) => m.CategoryModel),
+  locale: 'category',
+  menu: { label: 'menu.demos.categories' },
+},
+
+// Entity with view overrides
+{
+  path: 'overrides',
+  model: () => import('./models/EmployeeModel').then((m) => m.EmployeeModel),
+  list: { tag: 'ngx-decaf-table', props: { showSearchbar: false } },
+  views: { crud: { props: { helperText: 'demo.overrides.formHint' } } },
+  menu: { label: 'menu.demos.overrides' },
+},
+
+// List from one model, forms from another
+{
+  path: 'fieldsetCrud',
+  model: () => import('./models/CategoryModel').then((m) => m.CategoryModel),
+  crud: { model: () => import('./models/FieldSetModel').then((m) => m.FieldSetModel) },
+  menu: { label: 'menu.demos.fieldsetCrud' },
+},
+
+// Form-only model with explicit CRUD tag
+@uipage<DcfPageComponent>({
+  path: 'login-form',
+  model: () => import('./forms/LoginForm').then((m) => m.LoginForm),
+  isCrud: false,
+  views: { crud: { tag: 'ngx-decaf-crud-form' } },
+})
+loginForm!: IDcfUiRouteConfig;
+
+// Route-level handlers (eager import of the handler at the top of the file)
+{
+  path: 'route',
+  model: () => import('./models/HandlersDemoModel').then((m) => m.HandlersDemoModel),
+  handlers: { [ComponentEventNames.Submit]: RouteHandlersDemoHandler },
+  menu: { label: 'menu.handlers.route', icon: 'ti-route' },
+},
+
+// Ionic page class (type B, accessory), no menu nor header
+@uipage({
+  path: 'login',
+  loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+  showMenu: false,
+  showHeader: false,
+})
+login!: IDcfUiRouteConfig;
+
+// Custom page reused with route data and params (no menu entry)
+{
+  path: 'graph/read/:workflowId',
+  loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+  data: { operation: OperationKeys.READ },
+},
+
+// Menu group: parent with path + children; guard on the group
+@uipage<DcfPageComponent>({
+  path: 'demos',
+  menu: { label: 'menu.demos.label', icon: 'color-swatch' },
+  children: [ /* routes above */ ],
+})
+@uiguard({ roles: ['unit.reader'], namespaces: ['unit'] }, ['roles', 'namespaces'])
+demos!: IDcfUiRouteConfig;
+
+// Menu-only group (no path): children mount at the root URL
+@uipage<DcfPageComponent>({
+  menu: { label: 'menu.features.models', icon: 'components' },
+  children: [ /* page models */ ],
+})
+models!: IDcfUiRouteConfig;
+
+// Fallback: always the LAST field of the class
+@uipage({
+  path: '**',
+  loadComponent: () =>
+    import('@decaf-ts/for-angular').then((m) => m.DcfNotFoundComponent),
+})
+notFound!: IDcfUiRouteConfig;
+```
+
+Placement: put a new route inside the `children` of the group whose menu it belongs to; a new top-level field goes before `notFound` (Angular matches in order). Add `menu.<key>` to `src/assets/i18n/en.json` and `pt.json`.
+
 ## What the transformation emits
 
 | Model shape | `data` keys | CRUD children | Component selection |
@@ -84,7 +239,7 @@ Bare root model carries component tag and its inputs as `@uimodel` props; defaul
 
 ```ts
 // src/app/models/KanbanPageModel.ts
-import { DcfKanbanBoardComponent } from '../../kanban/components/kanban-board/kanban-board.component'; // direct file, never the entry barrel
+import { DcfKanbanBoardComponent } from '@decaf-ts/for-angular/kanban';
 @uimodel('ngx-decaf-kanban-board', {
   items: TASKS,
   config: { id: (t: KanbanTask) => t.id, title: (t: KanbanTask) => t.title, status: (t: KanbanTask) => t.status, columns: [/* ... */] },
@@ -95,9 +250,9 @@ export class KanbanPageModel extends Model {
   constructor(args: ModelArg<KanbanPageModel> = {}) { super(args); }
 }
 
-// src/app/AppRoutes.ts (inside the `features` children)
+// src/app/AppRoutes.ts (inside the `models` group children)
 {
-  path: 'kanban-model',
+  path: 'kanban',
   model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
   isCrud: false,
   title: 'menu.features.kanban',
@@ -107,7 +262,7 @@ export class KanbanPageModel extends Model {
 // Eager alternative (valid; lazy is preferred): no `isCrud: false`, the decoration is readable.
 // The spread keeps the eager form registering the board (model module is evaluated with the route table).
 {
-  path: 'kanban-model',
+  path: 'kanban',
   model: KanbanPageModel,
   providers: [...KanbanPageModel.ngxProviders],
   title: 'menu.features.kanban',
@@ -120,7 +275,7 @@ export class KanbanPageModel extends Model {
 - `ngx-decaf-kanban-board` lives in the `src/kanban` entry, not in the boot barrel (`src/lib/components/index.ts`), so it is not served at boot: `KanbanPageModel` lists it in `static ngxProviders`, and the eager form spreads `providers: [...KanbanPageModel.ngxProviders]`. Verify the selector's file against that barrel before calling any tag served.
 - `isCrud: false`: lazy loader's decoration is unreadable at declaration, so without it route expands CRUD children. Eager form infers it from `@uimodel` without `@uilistmodel`.
 - Board is controlled component: model route has no host owning `items`, so it renders board and its events only. Use dedicated page (variant 5) when host must own state.
-- Do not touch dedicated `KanbanPage`; two routes coexist (`kanban`, `kanban-model`).
+- The dedicated hand-written page lives at `features/...`; the model route sits in the `models` group.
 
 ## Demo reference
 

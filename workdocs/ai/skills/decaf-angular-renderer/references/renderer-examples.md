@@ -1,6 +1,6 @@
 # Renderer examples
 
-Small usage patterns for [`DcfRendererComponent`](file:///home/demerson/development/saaskit/angular/src/lib/components/renderer/renderer.component.ts). Public contract only; implementation lives in the [renderer architecture reference](file:///home/demerson/development/saaskit/angular/workdocs/ai/skills/decaf-angular-renderer/references/renderer-architecture.md).
+Small usage patterns for `DcfRendererComponent`. Public contract only; implementation lives in the [renderer architecture reference](renderer-architecture.md).
 
 ## Model source
 
@@ -84,4 +84,4 @@ handleRendererEvent(event: unknown): void {
 }
 ```
 
-See the canonical [`model.page.ts`](file:///home/demerson/development/saaskit/angular/src/app/pages/model/model.page.ts) and the [renderer architecture reference](file:///home/demerson/development/saaskit/angular/workdocs/ai/skills/decaf-angular-renderer/references/renderer-architecture.md) for the complete flow.
+See the canonical `model.page.ts` and the [renderer architecture reference](renderer-architecture.md) for the complete flow.
