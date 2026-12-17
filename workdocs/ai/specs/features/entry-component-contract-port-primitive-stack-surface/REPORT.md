@@ -199,6 +199,36 @@ DECISION FLAGGED FOR REVIEW: the story stays untouched — verified byte-identic
 | `PrimitiveStackComponent` | `src/stories/primitives/primitives.stories.ts` | `Libraries/Primitives/Model` → `Surface and stack` (`libraries-primitives-model--surface-and-stack`), `Dark mode` (`libraries-primitives-model--dark-mode`), `Badge tones` (`libraries-primitives-model--badge-tones`) |
 | `PrimitiveSurfaceComponent` | `src/stories/primitives/primitives.stories.ts` | `Libraries/Primitives/Model` → `Surface and stack` (`libraries-primitives-model--surface-and-stack`), `Dark mode` (`libraries-primitives-model--dark-mode`) |
 
+## Fix round 1 (F1, reviewer)
+
+Reviewer finding, quoted: "B1: `npm run check:lib-css` exits 1 at your head: `FAIL
+src/assets/core.css (committed 221761 bytes, fresh 225254 bytes)`. Your
+`src/primitives/primitive-surface/theme.ts` adds 11 utilities absent from the committed sheet
+(`border-success-200`, `border-warning-200`, `dark:border-primary-500/30`,
+`dark:bg-primary-500/[0.08]`, `dark:border-success-500/30`, `dark:bg-success-500/[0.08]`,
+`dark:border-warning-500/30`, `dark:bg-warning-500/[0.08]`, `dark:border-error-500/30`,
+`dark:bg-error-500/[0.08]`, `dark:bg-white/[0.05]`); the fresh build carries them plus a few from
+another lane."
+
+Fix: regenerated the committed sheet with the package script `npm run build:lib-css` and committed
+only `src/assets/core.css` (`6944c07e`). No source file changed.
+
+Gate output, verbatim:
+
+```
+ok   src/assets/core.css
+ok   src/assets/tailwind.consumer.css
+ok   src/assets/tailwind.theme.css
+All committed generated CSS matches its sources.
+```
+
+`check:lib-css` exit 0.
+
+Control runs at the fix head:
+
+- `npm run test:fast -- --include='**/primitive-stack.component.spec.ts' --include='**/primitive-surface.component.spec.ts' --include='**/primitive-model.component.spec.ts'` — `Test Files 3 passed (3)` · `Tests 24 passed (24)` · `Duration 2.92s`
+- `rtk proxy npm run lint` — `All files pass linting.`
+
 ## Tokens
 
 - planner: not available (the harness exposes no token usage for that run)
