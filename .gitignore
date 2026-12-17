@@ -192,6 +192,8 @@ tests/resources/credentials.json
 !/workdocs/plugins/**
 !/workdocs/ai/
 !/workdocs/ai/**/**
+# Python bytecode from the bundled skill scripts (owner rule, 2026-12-17)
+workdocs/ai/**/__pycache__/
 !/workdocs/readme-md.json
 !/workdocs/Readme.md
 !/workdocs/*-*.md
