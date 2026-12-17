@@ -62,7 +62,7 @@ let uploadSequence = 0;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComponent {
+export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, OnInit {
   readonly className = input('');
   readonly uid = input(`dcf-chat-knowledge-base-selector-${generateRandomValue()}`);
   readonly locale = model('');
