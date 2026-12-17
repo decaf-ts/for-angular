@@ -2,19 +2,30 @@
   @if (label()) {
     <span [class]="theme.label">{{ label() }}</span>
   }
-  <div
-    [class]="theme.track"
-    role="progressbar"
-    [attr.aria-valuemin]="0"
-    [attr.aria-valuemax]="resolvedMax()"
-    [attr.aria-valuenow]="indeterminate() ? null : normalizedValue()"
-    [attr.aria-label]="ariaLabel() ?? (ariaLabelledBy() ? null : label() ?? null)"
-    [attr.aria-labelledby]="ariaLabelledBy() ?? null"
-  >
+  <div [class]="theme.row">
     <div
-      [class]="indeterminate() ? theme.indeterminate : theme.fill"
-      [style.width.%]="indeterminate() ? null : progressPercent()"
-      aria-hidden="true"
-    ></div>
+      [class]="trackClasses()"
+      role="progressbar"
+      [attr.aria-valuemin]="0"
+      [attr.aria-valuemax]="resolvedMax()"
+      [attr.aria-valuenow]="indeterminate() ? null : normalizedValue()"
+      [attr.aria-valuetext]="indeterminate() ? null : percentText()"
+      [attr.aria-label]="ariaLabel() ?? (ariaLabelledBy() ? null : label() ?? null)"
+      [attr.aria-labelledby]="ariaLabelledBy() ?? null"
+    >
+      <div
+        [class]="indeterminate() ? theme.indeterminate : fillClasses()"
+        [style.width.%]="indeterminate() ? null : progressPercent()"
+        [style.background-color]="indeterminate() ? null : fillBackgroundColor()"
+        aria-hidden="true"
+      >
+        @if (showInnerLabel()) {
+          <span [class]="theme.innerLabel">{{ percentText() }}</span>
+        }
+      </div>
+    </div>
+    @if (showOutsideLabel()) {
+      <span [class]="theme.percentLabel">{{ percentText() }}</span>
+    }
   </div>
 </div>

@@ -101,7 +101,109 @@ source per render.
 
 ## Implementation
 
-_pending - filled by the implementer._
+Worktree `.claude/worktrees/wave4`, branch `spec/wave4`, base `c2f07472`. All three slices landed in
+one pass with a single commit: they share `theme.ts`, the component, the spec and the story, so no
+intermediate state is both green and meaningful.
+
+`DECISION FLAGGED FOR REVIEW: one commit covering slices 1-3 vs one commit per slice — the three
+slices edit the same four files and the spec's own contract tests only make sense once all slots
+exist; a per-slice split would have produced broken intermediate heads.`
+
+`DECISION FLAGGED FOR REVIEW: the IMPLEMENTER-PROMPT.md referenced by the dispatch page is absent
+from the spec folder (also REVIEWER-PROMPT.md); the work followed plan.md, checks.md, this
+REPORT's Decision and the evidence/ files instead. Planner may have forgotten to commit the two
+prompt files.`
+
+What changed:
+
+- `theme.ts` - `fill` split into geometry-only; added `row`, `fillColor`
+  (`bg-primary-500`), `gradient` (`bg-linear-to-r from-primary-500 to-primary-700`),
+  `percentLabel`, `innerLabel` slots; added `progressSizes` (`small h-1.5`, `default h-2`,
+  `medium h-3`, `large h-4`, `xlarge h-5`) and the exported `ProgressLabelPosition`,
+  `ProgressSize` and `IProgressPaletteEntry` types.
+- `progress.component.ts` - four inputs (`gradient=false`, `palette=[]`,
+  `labelPosition='above'`, `size='default'`); `displayedPercent` (rounded), `percentText`,
+  `trackClasses`, `resolvedPaletteColor` (first-match, all four operators, unparsable rule and empty
+  colour skipped), `fillClasses` (exactly one colour source: palette class, else gradient when on,
+  else default), `fillBackgroundColor` (hex inline), `showOutsideLabel` / `showInnerLabel`;
+  `aria-valuetext` on the progressbar.
+- `progress.component.html` - bar row wrapper, percent at the end of the row or inside the fill.
+- `progress.component.spec.ts` - 27 tests: 9 baseline preserved plus label positions, five sizes
+  (table over `progressSizes`), gradient on/off, all four palette operators at boundary, rounded
+  percent comparison, first-match precedence, unparsable skip, empty-colour skip, empty/no-match
+  fallback, hex (3 and 6 digit) vs class application, indeterminate isolation, `aria-valuetext`,
+  theme contract over every slot and size key.
+- `README.md` - four inputs, rule grammar, first-match precedence, percent scale, hex vs class,
+  dark caveat, backwards-compatibility guarantee.
+- `src/stories/progress.stories.ts` - `LabelOutside`, `LabelInside`, `Sizes`, `Gradient`, `Palette`
+  added; controls for the four inputs; `Dark mode` migrated to `enterDarkMode()` and extended with
+  the new variants.
+
+Proofs (verbatim):
+
+Before (baseline at `014ef1d1`, `evidence/BASELINE.md`):
+
+```
+✓ for-angular-app  src/lib/components/progress/progress.component.spec.ts (9 tests)
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+```
+
+After (`npm run test:fast -- --include='lib/components/progress/progress.component.spec.ts'`):
+
+```
+✓ for-angular-app src/lib/components/progress/progress.component.spec.ts (27 tests)
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+```
+
+`npx tsc -p tsconfig.spec.json --noEmit` -> `TypeScript: No errors found` (exit 0).
+`npx tsc -p tsconfig.lib.json --noEmit --sourceMap` -> `TypeScript: No errors found` (exit 0).
+`rtk proxy npm run lint` -> `All files pass linting.`
+`npm run storybook:build` -> `Storybook build completed successfully`; built `index.json` carries
+`for-angular-progress--{label-outside,label-inside,sizes,gradient,palette}`.
+
+C7 walk: WCAG relative luminance of `#5b2ecc` on `#ffffff` computes **7.76:1** (planner wrote 7.77,
+same order); `primary-700` is that same base mixed with black, so its ratio is higher. Both stops
+pass 4.5:1 for the white 10px inner label.
+
+C8 / C15 browser check (static build of this worktree served on a temporary port, Playwright;
+no screenshot produced, `POLICY.md`):
+
+- `label-outside`: 40/100 -> `40%`, 7/10 -> `70%`, 30/100 -> `30%`, percent at the end of the row.
+- `label-inside`: white `rgb(255,255,255)` 10px percent centered inside a fill whose computed
+  `background-image` is `linear-gradient(to right, rgb(91,46,204) 0%, primary-700 100%)`; track
+  height 16px (`large`, h-4).
+- `sizes`: computed track heights 6/8/12/16/20px, i.e. `h-1.5/h-2/h-3/h-4/h-5`, all fully rounded.
+- `default`: 8px track (`h-2`), rounded, solid `rgb(91,46,204)`, `aria-valuetext="35%"`.
+- `gradient`: solid bar has `background-image: none`; the gradient bar has the two-tone
+  `linear-gradient`.
+- `palette`: 20% -> `bg-error-500` (rgb 220,38,38), 40% -> `bg-warning-500` (rgb 255,164,32),
+  70% -> `bg-success-500` (rgb 0,191,165); the hex entry renders the inline colour with no colour
+  class.
+- `dark-mode`: enters with `dcf-palette-dark` on the document root, track resolves the dark
+  `gray-700` surface, and every new variant renders.
+- Responsive: no horizontal overflow at 390px (`scrollWidth === clientWidth`).
+- Console: only the known `/favicon.ico` 404 in the static build (documented non-defect).
+
+Difficulty: a parallel lane's `storybook:build` re-created the shared `dist/storybook` while the
+first static server was reading it; the copy was taken once that build finished, then served from
+`/tmp`. The long-running Storybook dev server on port 6006 belongs to another checkout (its index
+never listed the new stories), so it was not used.
+
+C17: reference URL `https://angular-demo.tailadmin.com/progress-bar` and print
+`workdocs/ai/reports/tailadmin-progressbar/progress-bar.png` remain recorded here and in
+`checks.md`; no image was added or committed.
+
+Changed files:
+
+- `src/lib/components/progress/theme.ts`
+- `src/lib/components/progress/progress.component.ts`
+- `src/lib/components/progress/progress.component.html`
+- `src/lib/components/progress/progress.component.spec.ts`
+- `src/lib/components/progress/README.md`
+- `src/stories/progress.stories.ts`
+- `workdocs/ai/specs/features/progress-bar-tailadmin-parity/REPORT.md`
 
 ## Review
 
@@ -110,5 +212,5 @@ _pending - filled by the reviewer._
 ## Tokens
 
 - planner: not available (harness exposes no token counts; not estimated)
-- implementer: _pending_
+- implementer: not available (harness exposes no token counts; not estimated)
 - reviewer: _pending_
