@@ -170,7 +170,8 @@ needs the `echarts-wordcloud` extension registered by the consumer; without it E
 
 The contract specs are `chart.component.spec.ts` (beside this README; slot walk, data loading,
 status, i18n, table, palette, contrast, forced-colors, a11y), `../bar/bar-chart.component.spec.ts`
-(the bar wrapper's inherited contract), `../chart-wrappers.spec.ts`, `../chart-config.models.spec.ts`,
+(the bar wrapper's inherited contract), `../line/line-chart.component.spec.ts` (the line wrapper's
+inherited contract), `../chart-wrappers.spec.ts`, `../chart-config.models.spec.ts`,
 `../chart-options.spec.ts` and `../virtual-dataset.spec.ts`; the preset layer specs are
 `../echarts-presets.spec.ts`, `../echarts-sanitize.spec.ts`, `../echarts-theme.spec.ts` and
 `../echarts-runtime.spec.ts`. Run the scoped charts suite from the repository root:
