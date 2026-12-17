@@ -204,17 +204,27 @@ describe('buildApexPieOptions', () => {
     expect(options.theme?.mode).toBe('dark');
   });
 
-  it('is a donut by default with the compact total and the given caption in the hole, and a plain pie when donut is off', () => {
-    const donut = buildApexPieOptions({}, slices, palette, 300, 'Soma');
-    expect(donut.chart?.type).toBe('donut');
-    const total = donut.plotOptions?.pie?.donut?.labels?.total;
-    expect(total).toMatchObject({ show: true, showAlways: true, label: 'Soma' });
-    expect(total?.formatter?.({ globals: { seriesTotals: [12000, 500] } } as never)).toBe('13K');
-    expect(donut.plotOptions?.pie?.donut).toMatchObject({ size: '72%' });
+  it('draws the donut hole at 65 percent of the outer diameter', () => {
+    expect(buildApexPieOptions({}, slices, palette, 300).plotOptions?.pie?.donut).toMatchObject({ size: '65%' });
 
     const plain = buildApexPieOptions({ donut: false }, slices, palette, 300);
     expect(plain.chart?.type).toBe('pie');
     expect(plain.plotOptions?.pie?.donut).toEqual({});
+  });
+
+  it('keeps one decimal in the donut total for a fractional thousand', () => {
+    const total = buildApexPieOptions({}, slices, palette, 300).plotOptions?.pie?.donut?.labels?.total;
+    expect([12500, 13000, 950, 0].map((value) => total?.formatter?.({ globals: { seriesTotals: [value] } } as never))).toEqual(
+      ['12.5K', '13K', '950', '0']
+    );
+  });
+
+  it('is a donut by default with the compact total and the given caption in the hole', () => {
+    const donut = buildApexPieOptions({}, slices, palette, 300, 'Soma');
+    expect(donut.chart?.type).toBe('donut');
+    const total = donut.plotOptions?.pie?.donut?.labels?.total;
+    expect(total).toMatchObject({ show: true, showAlways: true, label: 'Soma' });
+    expect(total?.formatter?.({ globals: { seriesTotals: [12000, 500] } } as never)).toBe('12.5K');
   });
 
   it('reads the configured fields and coerces missing values to 0', () => {

@@ -73,6 +73,19 @@ export function apexCompact(value: number): string {
 }
 
 /**
+ * @description Formats the total in the donut hole: `12.5K`, `13K`, `950`.
+ * @summary Keeps one decimal for a fractional thousand, where {@link apexCompact} rounds it away;
+ * whole thousands and values below one thousand read as in the reference.
+ * @param value the sum of the slices.
+ * @returns the label.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+function apexDonutTotal(value: number): string {
+  if (value === 0) return '0';
+  return Math.abs(value) >= 1000 ? `${Math.round(value / 100) / 10}K` : String(value);
+}
+
+/**
  * @description Repeats the palette so there is one color per series or slice.
  * @param colors the palette colors.
  * @param count the number of series or slices.
@@ -247,8 +260,9 @@ export function buildApexLineOptions(
 
 /**
  * @description Builds the ApexCharts options of a pie chart.
- * @summary A donut (default) with the total of the slices in its hole, or a full pie. One slice per
- * row; the slice colors cycle through the palette.
+ * @summary A donut (default) with the total of the slices in its hole, or a full pie. The hole is
+ * 65% of the outer diameter and the total keeps one decimal for a fractional thousand. One slice
+ * per row; the slice colors cycle through the palette.
  * @param config the pie configuration.
  * @param rows the rows to render.
  * @param palette the resolved palette.
@@ -268,7 +282,7 @@ export function buildApexPieOptions(
   const valueField = config.valueField || 'value';
   const donut = config.donut !== false;
   const total = (w: { globals: { seriesTotals: number[] } }): string =>
-    apexCompact(w.globals.seriesTotals.reduce((sum, value) => sum + value, 0));
+    apexDonutTotal(w.globals.seriesTotals.reduce((sum, value) => sum + value, 0));
   return {
     series: rows.map((row) => Number(row[valueField]) || 0),
     labels: rows.map((row) => String(row[nameField] ?? '')),
@@ -288,7 +302,7 @@ export function buildApexPieOptions(
         // a plain pie carries no hole, so no total label either
         donut: donut
           ? {
-              size: '72%',
+              size: '65%',
               background: 'transparent',
               labels: {
                 show: true,
