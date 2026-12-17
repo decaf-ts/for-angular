@@ -1,9 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { isSignal, signal, type WritableSignal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TranslateService } from '@ngx-translate/core';
+import { NgxMediaService } from '@decaf-ts/for-angular';
 import { AtFileSettingsComponent } from './at-file-settings.component';
+import { atFileSettingsTheme } from './theme';
 import type { AtFileSettings } from '../../types';
+
+let mediaDark: WritableSignal<boolean>;
 
 function rule(pattern: string, kind: 'exact' | 'regex' = 'exact', caseSensitive = false) {
   return { kind, pattern, caseSensitive };
@@ -64,11 +69,31 @@ function errorText(fixture: ComponentFixture<AtFileSettingsComponent>): string {
   return element(fixture).querySelector('.at-file-settings__error')?.textContent ?? '';
 }
 
+function expectSlotRendered(fixture: ComponentFixture<AtFileSettingsComponent>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(element(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
 describe('AtFileSettingsComponent', () => {
   beforeEach(() => {
+    mediaDark = signal(false);
     TestBed.configureTestingModule({
       imports: [AtFileSettingsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: mediaDark,
+            toggleClass: (host: { nativeElement: HTMLElement }, name: string, enabled: boolean) =>
+              host.nativeElement.classList.toggle(name, enabled),
+          },
+        },
+      ],
     });
   });
 
@@ -305,5 +330,79 @@ describe('AtFileSettingsComponent', () => {
 
     expect(errorText(fixture).trim().length).toBeGreaterThan(0);
     expect(fixture.componentInstance.saving()).toBe(false);
+  });
+
+  it('renders every theme slot in the states that render it', () => {
+    const { fixture } = mount({ workspace: '/work/app' });
+
+    expectSlotRendered(fixture, atFileSettingsTheme.root);
+    expectSlotRendered(fixture, atFileSettingsTheme.title);
+    expectSlotRendered(fixture, atFileSettingsTheme.subtitle);
+    expectSlotRendered(fixture, atFileSettingsTheme.toggle);
+    expectSlotRendered(fixture, atFileSettingsTheme.hint);
+    expectSlotRendered(fixture, atFileSettingsTheme.scope);
+    expectSlotRendered(fixture, atFileSettingsTheme.tab);
+    expectSlotRendered(fixture, atFileSettingsTheme.tabActive);
+    expectSlotRendered(fixture, atFileSettingsTheme.rules);
+    expectSlotRendered(fixture, atFileSettingsTheme.rule);
+    expectSlotRendered(fixture, atFileSettingsTheme.kind);
+    expectSlotRendered(fixture, atFileSettingsTheme.pattern);
+    expectSlotRendered(fixture, atFileSettingsTheme.case);
+    expectSlotRendered(fixture, atFileSettingsTheme.remove);
+    expectSlotRendered(fixture, atFileSettingsTheme.add);
+    expectSlotRendered(fixture, atFileSettingsTheme.select);
+    expectSlotRendered(fixture, atFileSettingsTheme.input);
+    expectSlotRendered(fixture, atFileSettingsTheme.caseToggle);
+    expectSlotRendered(fixture, atFileSettingsTheme.addButton);
+    expectSlotRendered(fixture, atFileSettingsTheme.actions);
+    expectSlotRendered(fixture, atFileSettingsTheme.link);
+
+    const empty = mount({ workspace: '/work/empty' }).fixture;
+    (element(empty).querySelectorAll('.at-file-settings__tab')[1] as HTMLButtonElement).click();
+    empty.detectChanges();
+    expectSlotRendered(empty, atFileSettingsTheme.empty);
+
+    const rejected = mount().fixture;
+    typePattern(rejected, 'src/a.txt');
+    addButton(rejected).click();
+    rejected.detectChanges();
+    expectSlotRendered(rejected, atFileSettingsTheme.error);
+
+    const inFlight = mount();
+    const enabled = toggle(inFlight.fixture, 0);
+    enabled.checked = false;
+    enabled.dispatchEvent(new Event('change'));
+    inFlight.fixture.detectChanges();
+    expectSlotRendered(inFlight.fixture, atFileSettingsTheme.hint);
+    expect(element(inFlight.fixture).querySelector('[role="status"]')?.textContent).toContain('Saving');
+    inFlight.http.expectOne('/files/settings').flush({ ...SETTINGS, enabled: false });
+    inFlight.fixture.detectChanges();
+  });
+
+  it('exposes the IDecafComponent surface', () => {
+    const { fixture } = mount({ className: 'caller-class' });
+    const instance = fixture.componentInstance;
+
+    expect(isSignal(instance.workspace)).toBe(true);
+    expect(isSignal(instance.className)).toBe(true);
+    expect(isSignal(instance.uid)).toBe(true);
+    expect(isSignal(instance.locale)).toBe(true);
+    expect(isSignal(instance.refreshing)).toBe(true);
+    expect(isSignal(instance.enableDarkMode)).toBe(true);
+    expect(instance.uid()).toMatch(/^dcf-at-file-settings-/);
+    expect(instance.enableDarkMode()).toBe(true);
+    expect(element(fixture).querySelector('.at-file-settings')?.classList.contains('caller-class')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    const { fixture } = mount();
+
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(false);
   });
 });
