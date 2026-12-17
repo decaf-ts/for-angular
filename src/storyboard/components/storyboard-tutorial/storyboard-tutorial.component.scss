@@ -220,7 +220,7 @@
   align-items: center;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: var(--color-gray-900, #111827);
+  background: var(--color-gray-900);
   color: var(--color-white, #ffffff);
   font-size: 0.75rem;
   font-weight: 600;
@@ -267,10 +267,10 @@
 
 :root.dcf-palette-dark .dcf-storyboard-tutorial__spotlight-badge,
 :root.dcf-palette-dark .dcf-storyboard-tutorial__callout-badge {
-  color: var(--color-gray-950, #030712);
+  color: var(--color-gray-950);
 }
 
 :root.dcf-palette-dark .dcf-storyboard-tutorial__spotlight-hint {
-  background: var(--color-gray-100, #f3f4f6);
-  color: var(--color-gray-900, #111827);
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
 }

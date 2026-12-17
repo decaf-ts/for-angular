@@ -13,6 +13,8 @@ import type {
   TutorialStatus,
 } from '../../storyboard/components/storyboard-tutorial/storyboard-tutorial.types';
 import { getStoryMeta } from '../utils/story-meta';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
+import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 
 /**
  * @module stories/storyboard-tutorial
@@ -20,7 +22,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @summary Covers every placement value, each completion trigger (timeout, click, input, keys,
  * drag, minTime floor and combinations), auto vs manual start, persistence on/off, custom
  * focus/message strategies, custom labels, the started/stepped/finished outputs lifecycle, a
- * dynamic step-rewriting walkthrough and the abort flow.
+ * dynamic step-rewriting walkthrough, the abort flow and the closing dark-mode entry.
  */
 
 /**
@@ -767,12 +769,13 @@ const MATRIX = `
 | OutputsLifecycle | 3 steps | true | false | default | default | started/stepped/finished |
 | ComplexWalkthrough | 6 steps + rewrite | true | false | default | default | started/stepped/finished |
 | AbortFlow | 3 steps | true | false | default | default | started/finished(aborted) |
+| DarkMode | placement | true | false | default | default | started/stepped |
 `;
 
 const meta: Meta<TutorialStoryHostComponent> = {
   title: 'Libraries/Storyboard/Storyboard Tutorial',
   component: TutorialStoryHostComponent,
-  ...getStoryMeta([DcfStoryboardTutorialComponent], [], {
+  ...getStoryMeta([DcfStoryboardTutorialComponent, DcfThemeToggleButtonComponent], [], {
     parameters: {
       docs: {
         description: {
@@ -979,4 +982,18 @@ export const AbortFlow: Story = {
       }
     });
   },
+};
+
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: { scenario: placementScenario(), autoStart: true },
+  render: (args) => ({
+    ...darkModeTemplate(
+      '<ngx-decaf-story-tutorial [scenario]="scenario" [autoStart]="autoStart"></ngx-decaf-story-tutorial>',
+      'Storyboard tutorial',
+      { frame: false }
+    ),
+    props: { ...args },
+  }),
 };
