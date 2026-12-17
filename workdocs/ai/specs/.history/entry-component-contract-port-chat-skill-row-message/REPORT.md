@@ -160,8 +160,8 @@ with its final state (story path, title, story ids):
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counts to this run)
-- implementer: not available (the harness exposes no token counts to this run)
+- planner: input 147823, output 78327, cache read 9151777, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 157969, output 93961, cache read 22426625, cache write 0, cost_usd not available (session-usage.py)
 
 ## Implementation (implementer)
 

@@ -136,8 +136,9 @@ signature removal, no stored shape, no dependency and no shared-file contention 
 
 ## Tokens
 
-- planner: input 165139, output 71782, cache read 9524665, cache write 0, cost_usd not available (neutron; `session-usage.py`)
-- implementer: not available (the harness exposes no token counter for this run)
+- planner: input 165750, output 78830, cache read 10357087, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 135067, output 44668, cache read 20772513, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 110929, output 40238, cache read 9778845, cache write 0, cost_usd not available (session-usage.py)
 
 ## Implementation report (implementer, 2026-12-17)
 

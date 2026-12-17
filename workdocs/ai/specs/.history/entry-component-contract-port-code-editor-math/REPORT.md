@@ -274,6 +274,6 @@ successfully.
 
 ## Tokens
 
-- planner: not available (harness exposes no per-run token counts)
-- implementer: not available (harness exposes no per-run token counts)
-- reviewer: pending
+- planner: input 169707, output 80446, cache read 12545006, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 140516, output 37100, cache read 16279412, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 114207, output 32663, cache read 6318531, cache write 0, cost_usd not available (session-usage.py)

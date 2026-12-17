@@ -173,8 +173,8 @@ API and the rendered DOM stay identical, and there is no one-way door.
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counts to this role)
-- implementer: not available (the harness exposes no token counts to this role)
+- planner: input 195589, output 102449, cache read 22122997, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 163748, output 66692, cache read 20021455, cache write 0, cost_usd not available (session-usage.py)
 
 ## Planner steps run in this session
 
