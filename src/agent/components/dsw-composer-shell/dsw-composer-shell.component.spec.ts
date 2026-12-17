@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
 import { DcfDswComposerShellComponent } from './dsw-composer-shell.component';
 import { DswComposerSlotDirective } from './dsw-composer-slot.directive';
+import { dswComposerShellTheme } from './theme';
 
 const TRANSLATIONS: Record<string, string> = {
   'agent.dsw.composer.notice': 'Aviso do harness',
@@ -33,6 +35,15 @@ class ComposerShellSlotsHostComponent {}
   template: `<ngx-decaf-dsw-composer-shell />`,
 })
 class ComposerShellEmptyHostComponent {}
+
+const MEDIA_SERVICE_PROVIDER = {
+  provide: NgxMediaService,
+  useValue: {
+    isDarkModeSignal: signal(false),
+    toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
+      element.nativeElement.classList.toggle(className, enabled),
+  },
+};
 
 function setupTranslations(translations: Record<string, string> = TRANSLATIONS): TranslateService {
   const translate = TestBed.inject(TranslateService);
@@ -81,7 +92,7 @@ describe('DcfDswComposerShellComponent', () => {
         ComposerShellSlotsHostComponent,
         ComposerShellEmptyHostComponent,
       ],
-      providers: [provideTranslateService(), provideRouter([])],
+      providers: [provideTranslateService(), provideRouter([]), MEDIA_SERVICE_PROVIDER],
     });
     setupTranslations();
   });
@@ -180,7 +191,7 @@ describe('DcfDswComposerShellComponent', () => {
         ComposerShellSlotsHostComponent,
         ComposerShellEmptyHostComponent,
       ],
-      providers: [provideTranslateService(), provideRouter([])],
+      providers: [provideTranslateService(), provideRouter([]), MEDIA_SERVICE_PROVIDER],
     });
     setupTranslations();
 
@@ -228,5 +239,27 @@ describe('DcfDswComposerShellComponent', () => {
     );
     expect(normalize(host.querySelector('.dcf-dsw-composer-shell__dock')?.textContent)).toContain('Dock slot');
     expect(normalize(host.querySelector('.dcf-dsw-composer-shell__footer')?.textContent)).toContain('Footer slot');
+  });
+
+  it('proves the theme root slot, the elementClass join and the dark palette toggle', async () => {
+    const fixture = mount({ className: 'caller-class' });
+    const root = element(fixture).querySelector(`.${dswComposerShellTheme.root}`) as HTMLElement | null;
+
+    expect(root).not.toBeNull();
+    expect(root?.classList.contains('caller-class')).toBe(true);
+    expect(fixture.componentInstance.elementClass()).toContain(dswComposerShellTheme.root);
+
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: { set(value: boolean): void };
+    };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });
