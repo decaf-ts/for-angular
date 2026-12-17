@@ -1,15 +1,17 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ElementRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
-import { DcfRendererComponent } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, DcfRendererComponent, NgxMediaService } from '@decaf-ts/for-angular';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { NavController } from '@ionic/angular';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { vi } from 'vitest';
 
 import { DcfDswSettingsDrawerComponent, DswSettingsModel } from './dsw-settings-drawer.component';
+import { dswSettingsDrawerTheme } from './theme';
 
 @uimodel('ngx-decaf-crud-form')
 @model()
@@ -43,6 +45,23 @@ const RENDERER_PROVIDERS = [
   provideRouter([]),
   provideHttpClientTesting(),
   { provide: NavController, useValue: navControllerMock },
+  {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: signal(false),
+      toggleClass: (
+        target: ElementRef<HTMLElement> | HTMLElement | unknown[],
+        className: string,
+        enabled: boolean
+      ): void => {
+        const elements = Array.isArray(target) ? target : [target];
+        for (const element of elements) {
+          const candidate = (element as ElementRef<HTMLElement>)?.nativeElement ?? element;
+          if (candidate instanceof HTMLElement) candidate.classList.toggle(className, enabled);
+        }
+      },
+    },
+  },
 ];
 
 function setupTranslations(translations: Record<string, string> = TRANSLATIONS): TranslateService {
@@ -198,5 +217,31 @@ describe('DcfDswSettingsDrawerComponent', () => {
     const panel = mount({ open: true, variant: 'panel' });
     expect(query(panel, '.dcf-dsw-settings-drawer__scrim')).toBeNull();
     expect(query(panel, '.dcf-dsw-settings-drawer--panel')).not.toBeNull();
+  });
+
+  it('proves the theme root slot, the elementClass join, the panel variant and the dark palette toggle', async () => {
+    const fixture = mount({ open: true, className: 'caller-class' });
+    const dialog = element(fixture).querySelector(`.${dswSettingsDrawerTheme.root}`) as HTMLElement | null;
+
+    expect(dialog).not.toBeNull();
+    expect(dialog?.classList.contains('caller-class')).toBe(true);
+    expect(fixture.componentInstance.elementClass()).toContain(dswSettingsDrawerTheme.root);
+
+    fixture.componentRef.setInput('variant', 'panel');
+    fixture.detectChanges();
+    expect(dialog?.classList.contains('dcf-dsw-settings-drawer--panel')).toBe(true);
+
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: { set(value: boolean): void };
+    };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });
