@@ -4,9 +4,7 @@ import { By } from '@angular/platform-browser';
 import { NgxMediaService } from '@decaf-ts/for-angular';
 
 import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
-import {
-  DcfChatReferenceTextComponent,
-} from './chat-reference-text.component';
+import { DcfChatReferenceTextComponent } from './chat-reference-text.component';
 import {
   hasReferenceTokens,
   parseReferenceTokens,
@@ -32,6 +30,21 @@ function element(fixture: ComponentFixture<DcfChatReferenceTextComponent>): HTML
 
 function chips(fixture: ComponentFixture<DcfChatReferenceTextComponent>): HTMLElement[] {
   return Array.from(element(fixture).querySelectorAll('.dcf-chat-reference-text__chip')) as HTMLElement[];
+}
+
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect((host as HTMLElement).classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
 }
 
 describe('chat reference text parser', () => {
@@ -129,6 +142,15 @@ describe('DcfChatReferenceTextComponent', () => {
       'file',
       'sparkles',
     ]);
+  });
+
+  it('renders every theme slot and every chips key through the DOM', () => {
+    const fixture = mount({ text: 'Read @README.md and @src/agent/ then run /summarize' });
+    const host = element(fixture);
+    for (const slot of ['root', 'run', 'chip', 'label'] as const)
+      expectSlotRendered(host, chatReferenceTextTheme[slot], slot);
+    for (const kind of ['file', 'folder', 'skill'] as const)
+      expectSlotRendered(host, chatReferenceTextTheme.chips[kind], `chips.${kind}`);
   });
 
   it('renders plain text as a single run with no chip', () => {
