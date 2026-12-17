@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ElementRef, isSignal, signal } from '@angular/core';
+import { Component, ElementRef, isSignal, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { NgxMediaService } from '@decaf-ts/for-angular';
 
@@ -50,6 +50,30 @@ function triggerOf(fixture: ComponentFixture<DcfChatSkillRowComponent>): HTMLBut
 function statusIconOf(fixture: ComponentFixture<DcfChatSkillRowComponent>): DcfChatIconComponent {
   const status = fixture.debugElement.query(By.css('.dcf-chat-skill-row__status'));
   return status.query(By.directive(DcfChatIconComponent)).componentInstance as DcfChatIconComponent;
+}
+
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect((host as HTMLElement).classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
+}
+
+/** Direct theme render used to prove the `stopped` accent, unreachable through `resolveSkillState`. */
+@Component({
+  standalone: true,
+  template: `<div [class]="stateClass">stopped state</div>`,
+})
+class SkillRowStateHostComponent {
+  readonly stateClass = chatSkillRowTheme.state.stopped;
 }
 
 describe('chat skill row view model', () => {
@@ -232,5 +256,44 @@ describe('DcfChatSkillRowComponent', () => {
     const component = mount().componentInstance as unknown as Record<string, unknown>;
     for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'])
       expect(isSignal(component[name])).toBe(true);
+  });
+
+  it('renders every theme slot through the DOM', () => {
+    const open = element(mount({ toolInput: { name: 'review-changes' }, toolOutput: 'Check the files.', open: true }));
+    for (const [slot, classes] of Object.entries({
+      root: chatSkillRowTheme.root,
+      trigger: chatSkillRowTheme.trigger,
+      label: chatSkillRowTheme.label,
+      separator: chatSkillRowTheme.separator,
+      name: chatSkillRowTheme.name,
+      nameRunning: chatSkillRowTheme.nameRunning,
+      status: chatSkillRowTheme.status,
+      chevron: chatSkillRowTheme.chevron,
+      instructions: chatSkillRowTheme.instructions,
+      body: chatSkillRowTheme.body,
+    }))
+      expectSlotRendered(open, classes, slot);
+
+    const failed = element(mount({ status: 'failed', error: 'boom', toolOutput: 'x', open: true }));
+    expectSlotRendered(failed, chatSkillRowTheme.error, 'error');
+    expectSlotRendered(failed, chatSkillRowTheme.instructionsError, 'instructionsError');
+  });
+
+  it('renders every state accent through the DOM', () => {
+    const running = element(mount());
+    expectSlotRendered(running, chatSkillRowTheme.state.running, 'state.running');
+
+    const ok = element(mount({ status: 'succeeded' }));
+    expectSlotRendered(ok, chatSkillRowTheme.state.ok, 'state.ok');
+
+    const error = element(mount({ status: 'failed' }));
+    expectSlotRendered(error, chatSkillRowTheme.state.error, 'state.error');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [SkillRowStateHostComponent], providers: providers() });
+    const stopped = TestBed.createComponent(SkillRowStateHostComponent);
+    stopped.detectChanges();
+    expectSlotRendered(stopped.nativeElement as HTMLElement, chatSkillRowTheme.state.stopped, 'state.stopped');
+    stopped.destroy();
   });
 });
