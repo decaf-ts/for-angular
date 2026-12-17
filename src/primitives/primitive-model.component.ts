@@ -12,7 +12,7 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Model } from '@decaf-ts/decorator-validation';
-import { PrimitiveBadgeComponent } from './primitive-badge.component';
+import { PrimitiveBadgeComponent } from './primitive-badge/primitive-badge.component';
 import { PrimitiveStackComponent } from './primitive-stack.component';
 import { PrimitiveSurfaceComponent } from './primitive-surface.component';
 import { PrimitiveTextComponent } from './primitive-text.component';
