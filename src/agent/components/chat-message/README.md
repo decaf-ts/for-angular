@@ -63,8 +63,9 @@ cyclic tool payload falls back to its string representation instead of throwing.
   `system`, `error`, `pending` and `active` (streaming). `data-role` repeats the role for styling
   and tests.
 - `theme.bodyState` carries the body bubble treatment: `user` (primary wash and border), `system`
-  (dashed neutral surface), `error` (error surface and text) and `pending` (`opacity-70`); `error`
-  and `pending` combine with the role entry instead of replacing it.
+  (dashed neutral surface), `error` (error surface and text) and `pending` (`opacity-70`). The
+  role entries are complete replacements for `theme.body` selected by the role; `pending` is the
+  only additive entry. `theme.rolePending` replaces `theme.role` while pending.
 - `theme.toolState` carries the tool status accent (`succeeded`, `failed`, `running`); a `queued`
   call reads as `running`.
 - The attachment and action chips use the `warning` palette scale (`border-warning-300
@@ -82,8 +83,10 @@ cyclic tool payload falls back to its string representation instead of throwing.
   `dcf-chat-message--*`, `dcf-chat-message__*` and `dcf-chat-message__part--tool` hooks are kept
   for the same reason. When the theme slot string carries conditional classes, keep the hook in
   the same string (the state map, the tool cards).
-- The body state classes are additive on purpose: a pending user message keeps the user wash and
-  adds `opacity-70`; do not collapse them into a single ternary.
+- Never combine two surface slots on one element: Tailwind resolves conflicting utilities
+  (`bg-white` vs `bg-primary-50`) by compiled order, not markup order. The role entries of
+  `bodyState` therefore replace `theme.body` instead of adding to it; only `pending`
+  (`opacity-70`) is additive. Same rule for `rolePending`, which replaces `theme.role`.
 - Tool content is serialized with `stringify`, never rendered as HTML; a `render_ui` tool result
   with a repaired spec goes through `ngx-decaf-genui-block`, not through an inline stand-in.
 - The GenUI fence seam is chosen per text part (`hasGenui`); a plain text part must keep rendering

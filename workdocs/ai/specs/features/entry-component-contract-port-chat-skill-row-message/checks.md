@@ -137,7 +137,8 @@ Proof: walk - `git diff c7868d45 -- src/lib/i18n/data/en.json src/lib/i18n/data/
 
 ## Status
 
-All 14 checks are complete at the implementation head (`569488b` plus the spec-folder commit).
+All 14 checks are complete at the implementation head (`569488b` plus the collision fix commit
+and the spec-folder commit).
 
 - S1: C1, C2, C3, C4, C5 green (contract `--contract` mode reports zero contract findings; the
   skill-row spec passes 17 tests; the README sections and the untouched `skill-row.model.ts`,

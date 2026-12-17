@@ -19,15 +19,18 @@
 
   <div
     [ngClass]="[
-      theme.body,
-      role() === 'user' ? theme.bodyState.user : '',
-      role() === 'system' ? theme.bodyState.system : '',
-      role() === 'error' ? theme.bodyState.error : '',
+      role() === 'user'
+        ? theme.bodyState.user
+        : role() === 'system'
+          ? theme.bodyState.system
+          : role() === 'error'
+            ? theme.bodyState.error
+            : theme.body,
       pending() ? theme.bodyState.pending : ''
     ]"
   >
     <header [ngClass]="[theme.meta, role() === 'user' ? theme.metaUser : '']">
-      <span [ngClass]="[theme.role, pending() ? theme.rolePending : '']">
+      <span [ngClass]="pending() ? theme.rolePending : theme.role">
         {{ roleLabel() || (("component.agent.message.role." + role()) | translate) }}
       </span>
       @if (createdAt()) {

@@ -200,10 +200,16 @@ attribution.
 - `chat-skill-row/README.md` (new): What it is, Consumer API, behavior contracts, Gotchas, Testing.
 - `chat-message/theme.ts`: documented interface/const; the 27 slots gain `textStreaming`,
   `rolePending`, `metaUser` and `listsUser`, and the `state` (6), `bodyState` (4) and `toolState`
-  (3) maps are typed by the role/status unions so a new member fails the compile. The `amber-*`
-  chips move to the `warning` scale, the code surface to `bg-neutral-950 text-neutral-100`, the
-  caret keeps `animate-pulse`/`motion-reduce:animate-none`, and the graph teal user wash moves to
-  the `primary` scale.
+  (3) maps are typed by the role/status unions so a new member fails the compile. `bodyState.user`,
+  `bodyState.system` and `bodyState.error` are complete bubble strings (layout plus surface)
+  selected instead of `body`; `bodyState.pending` (`opacity-70`) is the only additive entry;
+  `rolePending` replaces `role` and `toolStatus` carries no colour (the `toolState` accent owns
+  it), because Tailwind resolves competing utilities by compiled order, not markup order (the
+  first draft merged base and state strings and the mid-build self-check against `core.css`
+  showed `bg-white` and `text-neutral-500` sorting after the intended state colours). The
+  `amber-*` chips move to the `warning` scale, the code surface to `bg-neutral-950
+  text-neutral-100`, the caret keeps `animate-pulse`/`motion-reduce:animate-none`, and the graph
+  teal user wash moves to the `primary` scale.
 - `chat-message.component.html`: every presentation class binds through `theme` (state merged on
   the article, `bodyState`/`pending` additively on the body, `toolState` on the tool status), with
   `data-role`, `aria-busy`, the projections, the part switch, the GenUI seam and the
@@ -296,6 +302,15 @@ attribution.
   rules ever applied to it) while its parent classes bind through the theme.
 
 ### Difficulties
+
+- Mid-build self-check (fixed in the fix commit after `569488b`): the first message-theme draft
+  merged the base slot with the state slot on the body, the role and the tool status. Competing
+  Tailwind utilities are resolved by compiled CSS order, and the regenerated `core.css` places
+  `bg-white` after `bg-primary-50`/`bg-error-50` and `text-neutral-500` after
+  `text-error-600`/`dark:text-error-400`, so the user wash, the error surface and the failed
+  status would have lost their colour silently. The final theme replaces the competing strings
+  (`bodyState.user|system|error`, `rolePending`) and leaves only `opacity-70` additive; the
+  README records the rule so it does not regress.
 
 - Three sibling lanes share this worktree and branch. Gate runs hit their in-progress files: a
   skill-row rerun failed to compile on `TS4111` errors in the code-editor lane's untracked
