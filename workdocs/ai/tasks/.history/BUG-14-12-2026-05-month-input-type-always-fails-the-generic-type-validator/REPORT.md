@@ -138,7 +138,7 @@ ui-decorators functions, not by normalizing inside `ValidatorFactory`:
    `src/lib/engine/uidecorators/utils.ts`, a TypeScript copy of `parseValueByType` from
    `@decaf-ts/ui-decorators` (installed:
    `node_modules/@decaf-ts/ui-decorators/lib/esm/ui/utils.js:36-79`; source of truth (read-only):
-   `pdm/decaf/decaf-ts/ui-decorators/src/ui/utils.ts:51-106`). Add
+   `@decaf-ts/ui-decorators/src/ui/utils.ts:51-106`). Add
    `HTML5InputTypes.MONTH` to the date branch so a valid `'YYYY-MM'` parses to a `Date` like
    `date`; copy its private helpers (`parseToNumber`, `escapeHtml`) locally. Above the function,
    the temporary-copy comment: local copy with the month fix; move it back to
@@ -151,7 +151,7 @@ ui-decorators functions, not by normalizing inside `ValidatorFactory`:
    updated function.
 3. **Expected type agrees — `translate` override in `NgxRenderingEngine`.** The expected type
    must agree: `RenderingEngine.translate('month', false)` (source
-   `pdm/decaf/decaf-ts/ui-decorators/src/ui/Rendering.ts:121-165`;
+   `@decaf-ts/ui-decorators/src/ui/Rendering.ts:121-165`;
    installed `node_modules/@decaf-ts/ui-decorators/lib/esm/ui/Rendering.js:51-88`) returns
    `'month'`. Add a `translate` override in `src/lib/engine/NgxRenderingEngine.ts` that, when
    `toView` is `false` and `key` is `HTML5InputTypes.MONTH`, delegates to

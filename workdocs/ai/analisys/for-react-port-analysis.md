@@ -5,7 +5,7 @@ Date: 2026-09-24. Status: analysis only, no code changed.
 ## Context
 
 The goal is to structure this library so it can be ported to React. `for-react` already exists at
-`pdm/decaf/decaf-ts/for-react` (same root as the upstream `for-angular`).
+`@decaf-ts/for-react` (same root as the upstream `for-angular`).
 
 ## State of `for-react`
 

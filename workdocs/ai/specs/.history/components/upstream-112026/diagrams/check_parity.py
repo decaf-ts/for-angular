@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parity proofs for the /diagrams bring-in. Usage: check_parity.py titles|stories|nojest|untouched"""
 import glob, os, re, subprocess, sys
-U = '/home/demerson/development/pdm/decaf/decaf-ts/for-angular'
+U = '/home/demerson/development/@decaf-ts/for-angular'
 TITLE = re.compile(r"""\b(?:it|test|describe)(?:\.each\([^)]*\))?\(\s*(["'`])((?:\\.|(?!\1).)*)\1""")
 
 def titles(path):

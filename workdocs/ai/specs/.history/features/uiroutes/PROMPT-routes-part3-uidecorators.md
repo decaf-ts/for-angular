@@ -16,7 +16,7 @@ Skills (invoke via the Skill tool; if one does not resolve, read `workdocs/ai/sk
 ## The user's design (decided — do not re-open)
 
 1. **Decorators follow `@decaf-ts/ui-decorators` exactly.** How it works there (read it:
-   `pdm/decaf/decaf-ts/ui-decorators/src/model/decorators.ts` `uimodel`,
+   `@decaf-ts/ui-decorators/src/model/decorators.ts` `uimodel`,
    `src/ui/decorators.ts` `uielement`, `src/ui/utils.ts` `getUIAttributeKey`, `src/model/overrides.ts` `uiPropertiesOf` /
    `uiDecorationOf` / `uiModelOf`):
    - class decorator: `metadata(Metadata.key(<REFLECT>, <CLASS_KEY>), meta)(original)`;

@@ -21,7 +21,7 @@
 
 ## Upstream bug
 
-- `pdm/decaf/decaf-ts/ui-decorators/workdocs/ai/artifacts/BUG-14-12-2026-02-month-week-and-time-html5-input-types-fail-generic-type-validation.md`
+- `@decaf-ts/ui-decorators/workdocs/ai/artifacts/BUG-14-12-2026-02-month-week-and-time-html5-input-types-fail-generic-type-validation.md`
   (created, uncommitted; covers `month`, `week` and `time`; no existing artifact covered them).
 
 ## Gates

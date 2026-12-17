@@ -229,7 +229,7 @@ What changed and why:
 Deviations from Decision:
 
 - None in content. One side effect, flagged for the owner: the repo's lefthook pre-commit hook
-  (`pdm/decaf/decaf-ts/.git/modules/for-angular/hooks/pre-commit`) regenerates graphify and
+  (`@decaf-ts/.git/modules/for-angular/hooks/pre-commit`) regenerates graphify and
   stages `graphify-out/graph.json` and `graphify-out/GRAPH_REPORT.md` into the commit. This happened in `40f1bef8`,
   `ab0dac8b` and `76d97ea2`. Those two files were already dirty and staged before I started. I did not amend or bypass
   the hook. If the owner wants task-only commits, amend or rewrite the three commits.

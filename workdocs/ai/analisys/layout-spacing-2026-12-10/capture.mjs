@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path';
 const OUT = '/tmp/claude-1000/s/053484957420/scratchpad/layout';
 const SITES = {
   main: { root: '/home/demerson/development/_outros/for-angular/www', pages: { dashboard: '/dashboard', fieldset: '/fieldset', steps: '/steps-form' } },
-  here: { root: '/home/demerson/development/pdm/decaf/decaf-ts/for-angular/www', pages: { dashboard: '/dashboard', fieldset: '/demos/fieldset/create', steps: '/features/steps-form', layoutgrid: '/layouts/grid/create', layoutgridroot: '/layouts/grid', layoutflex: '/layouts/flex/create' } },
+  here: { root: '/home/demerson/development/@decaf-ts/for-angular/www', pages: { dashboard: '/dashboard', fieldset: '/demos/fieldset/create', steps: '/features/steps-form', layoutgrid: '/layouts/grid/create', layoutgridroot: '/layouts/grid', layoutflex: '/layouts/flex/create' } },
 };
 const types = { '.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2' };
 const dump = () => {

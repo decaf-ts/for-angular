@@ -184,4 +184,4 @@ export function provideDecafAccessRules(rules: DecafAccessRules): Provider;
 
 - `pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/app.routes.ts` and `utils/types.ts` - the RouteLike contract to satisfy
 - `workdocs/ai/specs/features/guard-decorator/analysis-guard-decorator-2026-09-30.md` - analysis, rewritten to this decision
-- `pdm/decaf/decaf-ts/ui-decorators/src/dashboard/decorators.ts` - decorator pattern to mirror
+- `@decaf-ts/ui-decorators/src/dashboard/decorators.ts` - decorator pattern to mirror

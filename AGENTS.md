@@ -39,9 +39,9 @@ Never modify the following directories unless the user explicitly asks:
 - `node_modules/`
 - `.angular/`
 - Frontend sample `~/development/saaskit/utils/src/frontend`
-- For angular `~/development/pdm/decaf/decaf-ts/for-angular`
+- For angular `~/development/@decaf-ts/for-angular`
 - Alfred Core `~/development/pdm/alfred/the-alfred-ai/modules/core/core/src/shared/model`
-- UI Decorators `development/pdm/decaf/decaf-ts/ui-decorators`
+- UI Decorators `development/@decaf-ts/ui-decorators`
 
 ## Project Instructions
 

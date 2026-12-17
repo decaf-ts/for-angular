@@ -2,7 +2,7 @@
 
 > Durable reference for how the rendering engine, the page decorator and the list/form components
 > are supposed to behave. Source of truth: the upstream library at
-> `~/development/pdm/decaf/decaf-ts/for-angular` (read-only port reference). Every divergence
+> `~/development/@decaf-ts/for-angular` (read-only port reference). Every divergence
 > found after 2026-10-03 should be checked against this document before patching.
 
 ## 1. The engine's role

@@ -5,7 +5,7 @@ Respond in caveman mode (terse, full technical substance) in your own output and
 Repo: @decaf-ts/for-angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
 Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md`, `workdocs/ai/LESSONS.md` (apply Confirmed entries), and
 the living analysis `.specs/features/shell/analysis-shell.md` — **§2 decisions, §3 model shape, §4 expected behaviors are
-the contract**. Reference app (read-only, never modify): `pdm/decaf/decaf-ts/web-page`
+the contract**. Reference app (read-only, never modify): `@decaf-ts/web-page`
 (`src/app/structure/WebApp.ts`, `src/app/components/web-app-layout/`).
 
 Skills (mandatory, invoke via the Skill tool; if one does not resolve, read `workdocs/ai/skills/<name>/SKILL.md` and say

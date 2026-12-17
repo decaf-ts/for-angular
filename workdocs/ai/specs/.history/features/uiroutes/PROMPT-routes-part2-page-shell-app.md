@@ -11,7 +11,7 @@ Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md`, `workdocs/ai/LES
 `.specs/features/uiroutes/analysis-uiroutes-2026-09-28.md` (§3 items 14–18 are this task),
 `.specs/features/uiroutes/report-routes-part1-decorator-provider.md`, `.specs/features/shell/analysis-shell.md`,
 `.specs/features/shell/report-shell-part2-model-directive-base.md`. Reference app (read-only, never modify):
-`pdm/decaf/decaf-ts/web-page` (`src/app/app.routes.ts`, `src/app/structure/WebApp.ts`,
+`@decaf-ts/web-page` (`src/app/app.routes.ts`, `src/app/structure/WebApp.ts`,
 `src/app/components/web-app-layout/`, `src/app/components/site-page/`). Upstream (read-only):
 `.`.
 

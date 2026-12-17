@@ -40,8 +40,8 @@ _Git context (auto-included from config)._
   - TICKET-11-12-2026-03, TICKET-11-12-2026-04, TICKET-13-12-2026-03, TICKET-14-12-2026-01, TICKET-14-12-2026-02, TICKET-14-12-2026-14.
 - Blocked: BUG-14-12-2026-04 (see above).
 - Filed outside this repo, UNCOMMITTED:
-  - `pdm/decaf/decaf-ts/ui-decorators/workdocs/ai/artifacts/TICKET-14-12-2026-02-uion-single-key-overload-rejects-output-events.md`
-  - `pdm/decaf/decaf-ts/decorator-validation/workdocs/ai/artifacts/BUG-14-12-2026-01-is-valid-date-accepts-invalid-date.md`
+  - `@decaf-ts/ui-decorators/workdocs/ai/artifacts/TICKET-14-12-2026-02-uion-single-key-overload-rejects-output-events.md`
+  - `@decaf-ts/decorator-validation/workdocs/ai/artifacts/BUG-14-12-2026-01-is-valid-date-accepts-invalid-date.md`
 - Main checkout has foreign uncommitted edits, not from this session: `AGENTS.md`, `workdocs/ai/skills/index.md`, new `workdocs/ai/skills/decaf-angular-consumer/`, `src/assets/core.css` (build output). Do not commit them without the owner.
 
 ## Open decisions
