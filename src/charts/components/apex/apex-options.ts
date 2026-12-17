@@ -3,9 +3,9 @@
  * @description Pure ApexCharts option builders.
  * @summary Framework-free mapping from a chart configuration plus rows onto an ApexCharts options
  * object, reusing the row grouping helpers of the ECharts builders. The look follows the TailAdmin
- * Angular demo (rounded end columns, 2px strokes with a gradient under the line, donut with the
- * total in its hole, light radar polygons, radial gauges); only the look is taken from it, every
- * color comes from the palette.
+ * Angular demo (pill columns rounded at both ends, 2px strokes with a gradient under every line,
+ * donut with the total in its hole, light radar polygons, radial gauges); only the look is taken
+ * from it, every color comes from the palette.
  */
 
 import type { ApexLegend, ApexOptions } from 'apexcharts';
@@ -97,6 +97,8 @@ function apexLegend(show: boolean, position: 'top' | 'bottom', horizontalAlign: 
 
 /**
  * @description Builds the ApexCharts options of a bar chart.
+ * @summary Reference columns are pills rounded at both ends; the legend is hidden for a single
+ * series, drawn top-left for several, and an explicit `legend` flag always wins.
  * @param config the bar configuration.
  * @param rows the rows to render.
  * @param palette the resolved palette.
@@ -117,6 +119,8 @@ export function buildApexBarOptions(
   const yField = config.yField || 'y';
   const categories = chartCategories(rows, xField);
   const groups = groupChartRows(rows, config.seriesField || undefined);
+  // the reference draws no legend for a single series; an explicit `legend` flag always wins
+  const showLegend = config.legend === false ? false : config.legend === true || groups.length > 1;
   return {
     series: groups.map((group) => ({
       name: group.name ?? yField,
@@ -139,7 +143,7 @@ export function buildApexBarOptions(
         horizontal: config.horizontal === true,
         columnWidth: '39%',
         borderRadius: 8,
-        borderRadiusApplication: 'end',
+        borderRadiusApplication: 'around',
       },
     },
     dataLabels: { enabled: false },
@@ -160,7 +164,7 @@ export function buildApexBarOptions(
       // the value axis of a horizontal bar chart is the x-axis, so its labels are left alone here
       labels: config.horizontal === true ? undefined : { formatter: apexCompact, style: { fontSize: '12px' } },
     },
-    legend: apexLegend(config.legend !== false, 'top', 'left'),
+    legend: apexLegend(showLegend, 'top', 'left'),
     grid: { borderColor: palette.grid, strokeDashArray: 0, yaxis: { lines: { show: true } } },
     fill: { opacity: 1 },
     tooltip: { enabled: config.tooltip !== false, theme: palette.mode, x: { show: false } },

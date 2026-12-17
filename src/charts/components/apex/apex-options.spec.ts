@@ -33,12 +33,12 @@ describe('buildApexBarOptions', () => {
     expect(options.xaxis?.categories).toEqual(['Jan', 'Feb']);
   });
 
-  it('applies the reference bar look and the palette', () => {
+  it('rounds both bar ends and keeps the reference column width', () => {
     const options = buildApexBarOptions({}, rows, palette, 300);
     expect(options.plotOptions?.bar).toMatchObject({
       columnWidth: '39%',
       borderRadius: 8,
-      borderRadiusApplication: 'end',
+      borderRadiusApplication: 'around',
     });
     expect(options.chart).toMatchObject({ type: 'bar', height: 300, toolbar: { show: false } });
     expect(options.colors).toEqual(palette.colors);
@@ -84,6 +84,20 @@ describe('buildApexBarOptions', () => {
       colors: ['transparent'],
     });
     expect(buildApexBarOptions({ stack: true }, rows, palette, 300).stroke).toEqual({ show: false });
+  });
+
+  it('hides the bar legend for a single series and shows it top-left for several', () => {
+    const single = buildApexBarOptions({}, rows, palette, 300);
+    expect(single.series).toHaveLength(1);
+    expect(single.legend?.show).toBe(false);
+
+    const several = buildApexBarOptions({ seriesField: 's' }, rows, palette, 300);
+    expect(several.series).toHaveLength(2);
+    expect(several.legend).toMatchObject({ show: true, position: 'top', horizontalAlign: 'left' });
+
+    // an explicit flag always wins, whichever the series count is
+    expect(buildApexBarOptions({ legend: true }, rows, palette, 300).legend?.show).toBe(true);
+    expect(buildApexBarOptions({ seriesField: 's', legend: false }, rows, palette, 300).legend?.show).toBe(false);
   });
 
   it('formats the value axis compactly and hides the legend markers behind round 5px dots', () => {
