@@ -121,8 +121,8 @@ production file changes, no public API change, no shared-code change, no one-way
 
 ## Tokens
 
-- planner: not available (this harness exposes no token counts)
-- implementer: not available (this harness exposes no token counts)
+- planner: input 130941, output 50928, cache read 6301074, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 104737, output 23764, cache read 7258871, cache write 0, cost_usd not available (session-usage.py)
 
 ## Frontend note
 

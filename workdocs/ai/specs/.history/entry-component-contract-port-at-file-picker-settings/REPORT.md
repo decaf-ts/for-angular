@@ -235,8 +235,8 @@ nothing in the implementation blocks it.
 
 ## Tokens
 
-- planner: not available (this harness exposes no token accounting)
-- implementer: not available (this harness exposes no token accounting)
+- planner: input 159816, output 78288, cache read 10261703, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 138964, output 50465, cache read 16822148, cache write 0, cost_usd not available (session-usage.py)
 
 ## Fix round 1
 

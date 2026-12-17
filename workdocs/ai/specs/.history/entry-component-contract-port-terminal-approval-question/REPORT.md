@@ -189,5 +189,5 @@ the two story specs; a light/dark visual pass remains open for the owner.
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counts for this run)
-- implementer: not available (the harness exposes no token counts for this run)
+- planner: input 153305, output 86084, cache read 10007826, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 155285, output 75643, cache read 16394538, cache write 0, cost_usd not available (session-usage.py)

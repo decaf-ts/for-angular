@@ -208,5 +208,5 @@ check-chat-history-knowledge-base-contract: rows 51,53 assigned to this spec, co
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counters for this run)
-- implementer: not available (the harness exposes no token counters for this run)
+- planner: input 132190, output 52349, cache read 8370999, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 102131, output 27631, cache read 7205869, cache write 0, cost_usd not available (session-usage.py)
