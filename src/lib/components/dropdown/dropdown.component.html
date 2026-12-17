@@ -1,6 +1,7 @@
 @if (isOpen()) {
   <div
     #dropdownRef
+    [attr.id]="id() || null"
     role="menu"
     tabindex="-1"
     [attr.aria-label]="ariaLabel() || null"

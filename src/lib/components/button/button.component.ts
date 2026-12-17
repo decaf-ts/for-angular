@@ -11,7 +11,7 @@ import { Dynamic } from '../../engine/decorators';
 import { DcfSafeHtmlPipe } from '../../pipes';
 import { IDecafComponent } from '../../shared/interfaces';
 import { ElementColor, ElementFill, ElementShape } from '../../shared/types';
-import type { ButtonExpand, ButtonFlex, ButtonSize, ButtonTarget, ButtonType } from './theme';
+import type { ButtonExpand, ButtonFlex, ButtonHasPopup, ButtonSize, ButtonTarget, ButtonType } from './theme';
 import { buttonTheme } from './theme';
 
 /**
@@ -170,6 +170,16 @@ export class DcfButtonComponent implements IDecafComponent {
   readonly ariaExpandedAttribute = input<boolean | undefined>(undefined, { alias: 'aria-expanded' });
   protected readonly resolvedAriaLabel = computed(() => this.ariaLabel() ?? this.ariaLabelAttribute());
   protected readonly resolvedAriaExpanded = computed(() => this.ariaExpanded() ?? this.ariaExpandedAttribute());
+  /**
+   * @description Popup kind mirrored onto the rendered native element as `aria-haspopup`.
+   * @summary Follows the same cross-element contract as {@link ariaLabel}: `aria-haspopup` set on
+   * the host `ngx-decaf-button` would die there, so callers bind `[ariaHasPopup]` (or
+   * `aria-haspopup`) and it lands on the inner `<button>`/`<a>` (menu triggers).
+   */
+  ariaHasPopup = input<ButtonHasPopup | undefined>(undefined);
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- Preserve native [aria-haspopup] bindings beside the ariaHasPopup API.
+  readonly ariaHasPopupAttribute = input<ButtonHasPopup | undefined>(undefined, { alias: 'aria-haspopup' });
+  protected readonly resolvedAriaHasPopup = computed(() => this.ariaHasPopup() ?? this.ariaHasPopupAttribute());
   /** IDs of elements controlled by the rendered native control. */
   ariaControls = input<string | undefined>(undefined);
   /**

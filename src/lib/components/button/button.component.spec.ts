@@ -21,6 +21,13 @@ class ButtonLabelHost {
   readonly href = input<string | undefined>(undefined);
 }
 
+@Component({
+  standalone: true,
+  imports: [DcfButtonComponent],
+  template: `<ngx-decaf-button aria-haspopup="menu">Menu</ngx-decaf-button>`,
+})
+class ButtonHasPopupAliasHost {}
+
 describe('DcfButtonComponent', () => {
   let fixture: ComponentFixture<DcfButtonComponent>;
   let component: DcfButtonComponent;
@@ -58,7 +65,7 @@ describe('DcfButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DcfButtonComponent, ButtonLabelHost, TranslateModule.forRoot()],
+      imports: [DcfButtonComponent, ButtonLabelHost, ButtonHasPopupAliasHost, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfButtonComponent);
     component = fixture.componentInstance;
@@ -121,6 +128,38 @@ describe('DcfButtonComponent', () => {
   });
 
   describe('accessibility', () => {
+    it('forwards ariaHasPopup to the native button and anchor and omits it by default', () => {
+      const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+      expect(button.hasAttribute('aria-haspopup')).toBe(false);
+
+      for (const value of [true, false, 'menu', 'listbox', 'tree', 'grid', 'dialog'] as const) {
+        fixture.componentRef.setInput('ariaHasPopup', value);
+        fixture.detectChanges();
+        expect(button.getAttribute('aria-haspopup')).toBe(String(value));
+      }
+
+      fixture.componentRef.setInput('ariaHasPopup', undefined);
+      fixture.detectChanges();
+      expect(button.hasAttribute('aria-haspopup')).toBe(false);
+
+      fixture.componentRef.setInput('href', '/somewhere');
+      fixture.componentRef.setInput('ariaHasPopup', 'menu');
+      fixture.detectChanges();
+      const anchor = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+      expect(anchor.getAttribute('aria-haspopup')).toBe('menu');
+
+      fixture.componentRef.setInput('ariaHasPopup', undefined);
+      fixture.detectChanges();
+      expect(anchor.hasAttribute('aria-haspopup')).toBe(false);
+    });
+
+    it('accepts the aria-haspopup binding alias', () => {
+      const host = TestBed.createComponent(ButtonHasPopupAliasHost);
+      host.detectChanges();
+      expect(host.nativeElement.querySelector('button').getAttribute('aria-haspopup')).toBe('menu');
+      host.destroy();
+    });
+
     it('forwards ariaControls to the native button only when it is set', () => {
       const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
       expect(button.hasAttribute('aria-controls')).toBe(false);

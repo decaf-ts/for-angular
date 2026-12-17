@@ -12,7 +12,7 @@ import { getStoryMeta } from './utils/story-meta';
  * @summary The meta component is the real component and the default canvas is pure Meta `args`
  * driven by Controls. Coverage: the four `fill` treatments, every one of the ten `color` values,
  * the three `size` presets, the four `shape` values (including the empty-string default), the
- * native type values, pressed states, tab order and caller-owned presentation classes, invalid
+ * native type values, pressed states, aria-haspopup popup kinds, tab order and caller-owned presentation classes, invalid
  * type normalization inside a form, the `strong`/`expand`/`disabled` states, and the `Dark mode`
  * story — it enters in dark (a story
  * decorator forces `dcf-palette-dark` on mount) and carries the in-canvas toggle button.
@@ -33,6 +33,7 @@ const meta: Meta<DcfButtonComponent> = {
       disabled: false,
       ariaPressed: undefined,
       ariaControls: undefined,
+      ariaHasPopup: undefined,
       tabIndex: undefined,
       unstyled: false,
       clickEvent: fn(),
@@ -96,6 +97,11 @@ const meta: Meta<DcfButtonComponent> = {
         control: 'text',
         description: 'IDs of elements controlled by the native control',
       },
+      ariaHasPopup: {
+        control: 'select',
+        options: [undefined, true, false, 'menu', 'listbox', 'tree', 'grid', 'dialog'],
+        description: 'Popup kind forwarded to the rendered native control as aria-haspopup',
+      },
       tabIndex: {
         control: 'number',
         description: 'Optional tab order forwarded to the rendered native control',
@@ -114,7 +120,7 @@ type Story = StoryObj<DcfButtonComponent>;
 export const Default: Story = {
   render: (args) => ({
     props: args,
-    template: `<ngx-decaf-button [color]="color" [fill]="fill" [size]="size" [shape]="shape" [type]="type" [expand]="expand" [strong]="strong" [disabled]="disabled" [ariaPressed]="ariaPressed" [ariaControls]="ariaControls" [tabIndex]="tabIndex" [unstyled]="unstyled" (clickEvent)="clickEvent($event)">Button</ngx-decaf-button>`,
+    template: `<ngx-decaf-button [color]="color" [fill]="fill" [size]="size" [shape]="shape" [type]="type" [expand]="expand" [strong]="strong" [disabled]="disabled" [ariaPressed]="ariaPressed" [ariaControls]="ariaControls" [ariaHasPopup]="ariaHasPopup" [tabIndex]="tabIndex" [unstyled]="unstyled" (clickEvent)="clickEvent($event)">Button</ngx-decaf-button>`,
   }),
 };
 

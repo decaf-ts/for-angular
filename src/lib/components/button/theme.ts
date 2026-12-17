@@ -36,6 +36,14 @@ export type ButtonSize = Extract<ElementSize, 'default' | 'small' | 'large'>;
  */
 export type ButtonType = 'button' | 'submit' | 'reset';
 /**
+ * @description ARIA `aria-haspopup` values accepted by the button.
+ * @summary A boolean requests the default menu popup; the string tokens declare the kind of
+ * popup the button controls.
+ * @typeDef ButtonHasPopup
+ * @memberOf module:lib/components/button/theme
+ */
+export type ButtonHasPopup = boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
+/**
  * @description Standard and custom anchor target values.
  * @summary Supports browser target keywords as well as application-defined target names.
  * @typeDef ButtonTarget

@@ -51,6 +51,28 @@ class DropdownOverlayHarnessComponent {
   readonly open = signal(false);
 }
 
+@Component({
+  standalone: true,
+  imports: [DcfDropdownComponent, DcfDropdownItemComponent],
+  template: `
+    <button id="controls-trigger" type="button" aria-controls="positions-menu" (click)="open.set(true)">Open</button>
+    <ngx-decaf-dropdown id="positions-menu" [isOpen]="open()" ariaLabel="Position" (closeEvent)="open.set(false)">
+      <ngx-decaf-dropdown-item [checked]="true" ariaLabel="Top left (current)" (clickEvent)="clicked('top-left')"
+        >Top left</ngx-decaf-dropdown-item
+      >
+      <ngx-decaf-dropdown-item [checked]="false" ariaLabel="Top right" (clickEvent)="clicked('top-right')"
+        >Top right</ngx-decaf-dropdown-item
+      >
+    </ngx-decaf-dropdown>
+    <button id="other-controls-trigger" type="button" aria-controls="other-menu">Other</button>
+    <button id="outside-button" type="button">Outside</button>
+  `,
+})
+class DropdownAriaControlsHarnessComponent {
+  readonly open = signal(false);
+  readonly clicked = vi.fn();
+}
+
 describe('DcfDropdownComponent', () => {
   let fixture: ComponentFixture<DcfDropdownComponent>;
   let component: DcfDropdownComponent;
@@ -87,6 +109,20 @@ describe('DcfDropdownComponent', () => {
     fixture.detectChanges();
     const div = fixture.nativeElement.querySelector('div');
     expect(div.className).toContain('extra-class');
+  });
+
+  it('exposes the id input on the menu panel and omits it by default', () => {
+    fixture.componentRef.setInput('isOpen', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="menu"]').hasAttribute('id')).toBe(false);
+
+    fixture.componentRef.setInput('id', 'actions-menu');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="menu"]').getAttribute('id')).toBe('actions-menu');
+
+    fixture.componentRef.setInput('isOpen', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[id="actions-menu"]')).toBeNull();
   });
 
   describe('menu semantics and keyboard (C33/A16)', () => {
@@ -331,6 +367,76 @@ describe('DcfDropdownComponent', () => {
   });
 });
 
+describe('DcfDropdownComponent aria-controls and radio items', () => {
+  let fixture: ComponentFixture<DropdownAriaControlsHarnessComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DropdownAriaControlsHarnessComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DropdownAriaControlsHarnessComponent);
+    fixture.detectChanges();
+  });
+
+  async function openMenu(): Promise<void> {
+    const trigger = fixture.nativeElement.querySelector('#controls-trigger') as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('exposes the panel id so a trigger can reference it with aria-controls', async () => {
+    await openMenu();
+    const trigger = fixture.nativeElement.querySelector('#controls-trigger') as HTMLButtonElement;
+    const panel = fixture.nativeElement.querySelector('[role="menu"]') as HTMLElement;
+    expect(panel.getAttribute('id')).toBe('positions-menu');
+    expect(trigger.getAttribute('aria-controls')).toBe('positions-menu');
+    expect(fixture.nativeElement.querySelector('[id="positions-menu"]')).toBe(panel);
+  });
+
+  it('renders checked items as menuitemradio with aria-checked and aria-label', async () => {
+    await openMenu();
+    const panel = fixture.nativeElement.querySelector('[role="menu"]') as HTMLElement;
+    const items = Array.from(panel.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
+    expect(items).toHaveLength(2);
+    expect(items[0].getAttribute('aria-checked')).toBe('true');
+    expect(items[0].getAttribute('aria-label')).toBe('Top left (current)');
+    expect(items[1].getAttribute('aria-checked')).toBe('false');
+    expect(items[1].getAttribute('aria-label')).toBe('Top right');
+    expect(panel.querySelector('[role="menuitem"]')).toBeNull();
+  });
+
+  it('keeps the menu open on the aria-controls trigger and closes on another trigger', async () => {
+    await openMenu();
+    const trigger = fixture.nativeElement.querySelector('#controls-trigger') as HTMLButtonElement;
+    trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="menu"]')).toBeTruthy();
+
+    const other = fixture.nativeElement.querySelector('#other-controls-trigger') as HTMLButtonElement;
+    other.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it('navigates radio items with the keyboard, closes on choice and returns focus', async () => {
+    await openMenu();
+    const trigger = fixture.nativeElement.querySelector('#controls-trigger') as HTMLButtonElement;
+    const items = Array.from(fixture.nativeElement.querySelectorAll('[role="menuitemradio"]')) as HTMLButtonElement[];
+    expect(document.activeElement).toBe(items[0]);
+    items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(items[1]);
+    items[1].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="menu"]')).toBeNull();
+    expect(fixture.componentInstance.clicked).toHaveBeenCalledWith('top-right');
+    expect(document.activeElement).toBe(trigger);
+  });
+});
+
 describe('DcfDropdownItemComponent', () => {
   let fixture: ComponentFixture<DcfDropdownItemComponent>;
   let component: DcfDropdownItemComponent;
@@ -365,5 +471,32 @@ describe('DcfDropdownItemComponent', () => {
     fixture.detectChanges();
     const btn = fixture.nativeElement.querySelector('button');
     expect(btn.className).toContain('my-class');
+  });
+
+  it('renders ariaLabel as aria-label on the item button and omits it when unset', () => {
+    const btn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(btn.hasAttribute('aria-label')).toBe(false);
+    fixture.componentRef.setInput('ariaLabel', 'Top left');
+    fixture.detectChanges();
+    expect(btn.getAttribute('aria-label')).toBe('Top left');
+  });
+
+  it('keeps a plain menuitem role without aria-checked when checked is unset', () => {
+    const btn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(btn.getAttribute('role')).toBe('menuitem');
+    expect(btn.hasAttribute('aria-checked')).toBe(false);
+  });
+
+  it('exposes menuitemradio and aria-checked when checked is set', () => {
+    fixture.componentRef.setInput('checked', true);
+    fixture.detectChanges();
+    const btn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(btn.getAttribute('role')).toBe('menuitemradio');
+    expect(btn.getAttribute('aria-checked')).toBe('true');
+
+    fixture.componentRef.setInput('checked', false);
+    fixture.detectChanges();
+    expect(btn.getAttribute('role')).toBe('menuitemradio');
+    expect(btn.getAttribute('aria-checked')).toBe('false');
   });
 });
