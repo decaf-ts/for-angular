@@ -25,8 +25,8 @@ import type { ApexChartType } from '../apex-options';
   standalone: true,
   imports: [CommonModule, DcfRendererComponent, DcfEmptyStateComponent, DcfTranslatePipe],
   providers: [DcfCrudFormComponent, DcfCrudFieldComponent],
-  templateUrl: '../../echarts/chart.component.html',
-  styleUrl: '../../echarts/chart.component.scss',
+  templateUrl: '../apex-chart/apex-chart.component.html',
+  styleUrl: '../apex-chart/apex-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfApexRadarChartComponent extends DcfApexChartComponent {
