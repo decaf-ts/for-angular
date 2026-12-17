@@ -158,8 +158,9 @@ public API change, no shared-code change, no one-way door.
 
 ## Tokens
 
-- planner: not available (this harness exposes no token counts for the run)
-- implementer: not available (this harness exposes no token counts for the run)
+- planner: input 198897, output 87254, cache read 11758845, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 173941, output 45276, cache read 10626593, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 99063, output 27907, cache read 4057722, cache write 0, cost_usd not available (session-usage.py)
 
 ## Implementer report — 2026-12-16
 

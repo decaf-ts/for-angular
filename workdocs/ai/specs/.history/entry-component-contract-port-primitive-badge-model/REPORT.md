@@ -214,6 +214,6 @@ file is already scheduled for its move in S2, so this is a one-line path update,
 
 ## Tokens
 
-- planner: not available (the harness exposes no usage for this run)
-- implementer: not available (the harness exposes no token usage for this run)
-- reviewer: pending
+- planner: input 156484, output 68494, cache read 9206500, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 116768, output 39346, cache read 9035256, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 99528, output 27897, cache read 4385624, cache write 0, cost_usd not available (session-usage.py)

@@ -258,5 +258,5 @@ and index. The change moves class strings from `.scss` into the two `theme.ts` f
 
 ## Tokens
 
-- planner: not available - this run's harness exposes no token usage
-- implementer: not available - this run's harness exposes no token usage
+- planner: input 185203, output 83069, cache read 14997661, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 115612, output 29881, cache read 7807625, cache write 0, cost_usd not available (session-usage.py)

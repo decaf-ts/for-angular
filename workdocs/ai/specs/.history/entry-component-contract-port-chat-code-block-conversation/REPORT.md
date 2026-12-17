@@ -129,9 +129,9 @@ extend with a slot walk each; no shared code, no public behaviour change, no one
 
 ## Tokens
 
-- planner: not available (this harness exposes no token counters for the run)
-- implementer: not available (this harness exposes no token counters for the run)
-- reviewer: pending
+- planner: input 199728, output 68407, cache read 12741440, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 92139, output 17109, cache read 4729776, cache write 0, cost_usd not available (session-usage.py) (includes the fix round `cedff5c9`)
+- reviewer: input 107446, output 41416, cache read 7234524, cache write 0, cost_usd not available (session-usage.py)
 
 ## Implementation (implementer)
 
@@ -224,3 +224,69 @@ Unchanged from the table above: row 46 `DcfChatCodeBlockComponent`
 (`src/stories/agent/chat-code-block.stories.ts`, `Libraries/Agent/Code Block`) and row 47
 `DcfChatConversationComponent` (`src/stories/agent/chat-conversation.stories.ts`,
 `Libraries/Agent/Chat Conversation`).
+
+## Fix round 1
+
+Reviewer blocking finding, verbatim:
+
+> `npm run check:lib-css` was red at your head: `FAIL src/assets/core.css (committed 217668 bytes,
+> fresh 217785 bytes)`. Lane B's theme strings (`text-success-300`, `text-warning-300`,
+> `text-secondary-light-300`) and the other three lanes' theme classes were missing from the
+> committed sheet.
+
+Root cause: `src/assets/core.css` is a generated artifact (built by `npm run build:lib-css` from the
+component theme sources). A scoped test run (`test:fast` with `--include` globs) never rebuilds it,
+and the palette change in `theme.ts` added new utility classes to the source set without the sheet
+being regenerated before commit. The fix is the generator, not hand editing: regeneration through
+the package script brought the committed sheet back in line with its sources (one line changed).
+
+Committed: `cedff5c9` — `DECAF-26 chore(assets): regenerate the library CSS for the wave's theme
+changes` — only `src/assets/core.css`. The generation covers every lane of the wave. No push, no
+attribution line.
+
+### Gates re-run at the fix head
+
+`npm run check:lib-css` (exit 0):
+
+```
+ok   src/assets/core.css
+ok   src/assets/tailwind.consumer.css
+ok   src/assets/tailwind.theme.css
+All committed generated CSS matches its sources.
+```
+
+`npm run test:fast -- --include='**/chat-code-block.component.spec.ts' --include='**/chat-conversation.component.spec.ts'` (exit 0):
+
+```
+ ✓ for-angular-app  src/agent/components/chat-code-block/chat-code-block.component.spec.ts (16 tests) 149ms
+ ✓ for-angular-app  src/agent/components/chat-conversation/chat-conversation.component.spec.ts (19 tests) 177ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+```
+
+`npx tsc -p tsconfig.spec.json --noEmit` — exit 0, no output.
+
+`npx tsc -p tsconfig.lib.json --noEmit --sourceMap` — exit 0, no output.
+
+`rtk proxy npm run lint` (exit 0):
+
+```
+Linting "for-angular"...
+
+All files pass linting.
+```
+
+`node workdocs/ai/specs/features/entry-component-contract-port-chat-code-block-conversation/check-chat-code-block-conversation-contract.mjs` (exit 0):
+
+```
+check-chat-code-block-conversation-contract: rows 46,47 assigned to this spec
+```
+
+`... check-chat-code-block-conversation-contract.mjs --contract` (exit 0):
+
+```
+check-chat-code-block-conversation-contract: rows 46,47 assigned to this spec, contract green
+```
+
+No other lane paths, `roadmap.md` or `evidence/inventory.tsv` were touched in this round.

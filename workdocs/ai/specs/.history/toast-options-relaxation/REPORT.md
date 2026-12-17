@@ -230,6 +230,6 @@ cast, and the 12-key `ToastOptions` literal compiles (`evidence/after-probe.ts`,
 
 ## Tokens
 
-- planner: not available
-- implementer: not available
-- reviewer: pending
+- planner: input 113916, output 59664, cache read 10515858, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 113344, output 32731, cache read 8766069, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 103689, output 23590, cache read 4667100, cache write 0, cost_usd not available (session-usage.py)
