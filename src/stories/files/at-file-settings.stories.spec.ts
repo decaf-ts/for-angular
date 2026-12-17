@@ -10,6 +10,7 @@ describe('at-file-settings.stories — Storybook contract', () => {
   it('exposes the Files/At File Settings meta and every story', () => {
     expect(stories.title).toBe('Libraries/Files/At File Settings');
     expect(stories.component).toBe(AtFileSettingsComponent);
+    expect((stories as { excludeStories?: string[] }).excludeStories).toContain('atFileServiceStub');
     expect(Default).toBeDefined();
     expect(Workspace).toBeDefined();
     expect(DarkMode).toBeDefined();

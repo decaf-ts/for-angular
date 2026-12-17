@@ -48,6 +48,8 @@ const meta: Meta<AtFileSettingsComponent> = {
       workspace: '',
     },
   }),
+  // The stub is a provider value imported by the story spec, not a story.
+  excludeStories: ['atFileServiceStub'],
 };
 export default meta;
 type Story = StoryObj<AtFileSettingsComponent>;
