@@ -81,7 +81,9 @@ describe('TerminalApprovalComponent', () => {
 
     expect(card(fixture)).not.toBeNull();
     expect(rows(fixture)).toHaveLength(5);
-    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent).toBe('npm run test:fast');
+    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent?.trim()).toBe(
+      'npm run test:fast'
+    );
     expect(element(fixture).querySelector('[data-terminal-approval-arguments]')?.textContent?.trim()).toBe(
       JSON.stringify(PAYLOAD.arguments, null, 2)
     );
@@ -111,7 +113,7 @@ describe('TerminalApprovalComponent', () => {
     fixture.componentRef.setInput('payload', { toolName: 'shell.exec', arguments: { command: 'ls' } });
     fixture.detectChanges();
     expect(rows(fixture)).toHaveLength(3);
-    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent).toBe('ls');
+    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent?.trim()).toBe('ls');
     expect(element(fixture).querySelector('[data-terminal-approval-arguments]')).not.toBeNull();
 
     fixture.componentRef.setInput('payload', { toolName: 'shell.exec', arguments: {} });

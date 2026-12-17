@@ -58,11 +58,18 @@ deterministic specs and the recorded gate commands. A visual check may be noted 
 
 | Gate | Command | Output | Exit |
 | --- | --- | --- | --- |
-| Scoped lib run | `npm run test:fast -- --include='**/terminal-approval.component.spec.ts' --include='**/terminal-question.component.spec.ts' --include='**/terminal-approval.stories.spec.ts' --include='**/terminal-question.stories.spec.ts'` | | |
-| Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | | |
-| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | | |
-| Lint | `rtk proxy npm run lint` | | |
-| Contract gate, default | `node workdocs/ai/specs/features/entry-component-contract-port-terminal-approval-question/check-terminal-approval-question-contract.mjs` | | |
-| Contract gate, `--contract` | same, `--contract` | | |
-| Program roadmap gate | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | | |
-| Storybook build | `npm run storybook:build` | | |
+| Scoped lib run | `npm run test:fast -- --include='**/terminal-approval.component.spec.ts' --include='**/terminal-question.component.spec.ts' --include='**/terminal-approval.stories.spec.ts' --include='**/terminal-question.stories.spec.ts'` | `Test Files 4 passed (4)` / `Tests 28 passed (28)`, 4.28s | 0 |
+| Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | no output (`TypeScript: No errors found` in the run log) | 0 |
+| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | no output | 0 |
+| Lint | `rtk proxy npm run lint` | `All files pass linting.` | 0 |
+| Contract gate, default | `node workdocs/ai/specs/features/entry-component-contract-port-terminal-approval-question/check-terminal-approval-question-contract.mjs` | `check-terminal-approval-question-contract: rows 127,128 reserved for this spec` | 0 |
+| Contract gate, `--contract` | same, `--contract` | `check-terminal-approval-question-contract: rows 127,128 reserved for this spec, contract green` | 0 |
+| Program roadmap gate | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 30 pending, 54 done, 4 in spec, 37 excluded` (counts reflect the other lanes' concurrent checkout rows) | 0 |
+| Storybook build | `npm run storybook:build` | `Storybook build completed successfully` | 0 |
+
+Implementation run 2026-12-17, implementer, branch `spec/eccp-wave3` in
+`.claude/worktrees/eccp-wave3`: S1 commit `3352804e`, S2 commit the lane's last commit. The scoped
+run covers the two component specs (approval 10 tests, question 12 tests) and the two story specs
+(3 tests each). No screenshot is produced, stored or indexed (`POLICY.md`, 2026-12-16); a Storybook
+dev-server visual pass was not possible (port 6006 serves the main checkout, one-server rule) and is
+recorded as prose in `REPORT.md`.

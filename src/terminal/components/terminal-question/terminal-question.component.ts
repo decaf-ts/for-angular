@@ -1,6 +1,22 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  effect,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResult } from '../../types';
+import type { ITerminalQuestionTheme } from './theme';
+import { terminalQuestionTheme } from './theme';
 
 /**
  * @description Form that collects answers for a batch of terminal questions
@@ -9,6 +25,8 @@ import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResu
  * emits a {@link TerminalQuestionResult} only when every question has a
  * selection or custom text. A question with neither marks the form invalid and
  * blocks submission. Selections reset whenever the questions input changes.
+ * Every visual class comes from {@link terminalQuestionTheme} and the host
+ * palette follows {@link NgxMediaService}.
  * @class TerminalQuestionComponent
  * @category Terminal
  * @example
@@ -21,19 +39,40 @@ import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResu
  * />
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-terminal-question',
   templateUrl: './terminal-question.component.html',
-  styleUrls: ['./terminal-question.component.scss'],
-  imports: [AgentTranslateFallbackPipe],
+  styleUrl: './terminal-question.component.scss',
+  imports: [CommonModule, AgentTranslateFallbackPipe],
   standalone: true,
 })
-export class TerminalQuestionComponent {
+export class TerminalQuestionComponent implements IDecafComponent {
+  /** Theme slots of the question form. */
+  protected readonly theme: ITerminalQuestionTheme = terminalQuestionTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
   /** Questions to answer. */
   readonly questions = input<TerminalQuestionItem[]>([]);
 
   /** Disables every control while the host is busy. */
   readonly disabled = input<boolean>(false);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-terminal-question-${generateRandomValue()}`);
+
+  /** Application locale. */
+  readonly locale = model('');
+
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** Emits the collected answers when the form is submitted. */
   readonly answered = output<TerminalQuestionResult>();
@@ -48,6 +87,9 @@ export class TerminalQuestionComponent {
   /** Whether the last submit attempt found an unanswered question. */
   readonly invalid = signal(false);
 
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
   constructor() {
     effect(() => {
       const questions = this.questions();
@@ -55,6 +97,32 @@ export class TerminalQuestionComponent {
       this.customs.set(questions.map(() => ''));
       this.invalid.set(false);
     });
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
+
+  /**
+   * @description DOM id of a control generated for one question
+   * @summary Derives the id from the component `uid`, so two forms on one page never collide.
+   * @param {number} index - question index.
+   * @param {string} [suffix='input'] - control suffix (`input`, `custom`, `answer`).
+   * @returns {string} the per-instance element id.
+   */
+  questionId(index: number, suffix = 'input'): string {
+    return `${this.uid()}-q${index}-${suffix}`;
+  }
+
+  /**
+   * @description Radio/checkbox group name of one question
+   * @summary Derived from the component `uid`, so two forms on one page never share a group.
+   * @param {number} index - question index.
+   * @returns {string} the per-instance group name.
+   */
+  questionName(index: number): string {
+    return `${this.uid()}-q${index}`;
   }
 
   /**
