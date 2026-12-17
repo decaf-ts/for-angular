@@ -1,0 +1,7 @@
+workdocs/ai/specs/features/toast-options-relaxation/evidence/repro.ts(13,37): error TS2322: Type '5000' is not assignable to type '3000'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/repro.ts(16,65): error TS2322: Type '5000' is not assignable to type '3000'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/repro.ts(19,55): error TS2322: Type '5000' is not assignable to type '3000'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/repro.ts(24,28): error TS2322: Type '5000' is not assignable to type '3000'.
+workdocs/ai/specs/features/toast-options-relaxation/evidence/repro.ts(25,19): error TS2345: Argument of type '{ message: string; }' is not assignable to parameter of type 'DecafToastOptions'.
+  Type '{ message: string; }' is missing the following properties from type 'DecafToastOptions': duration, position
+workdocs/ai/specs/features/toast-options-relaxation/evidence/repro.ts(28,20): error TS2322: Type '5000' is not assignable to type '3000'.

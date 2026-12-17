@@ -1,12 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { isSignal, signal, type WritableSignal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
+import { NgxMediaService } from '@decaf-ts/for-angular';
 import { AtFileComposerComponent } from './at-file-composer.component';
 import { AtFileService } from '../../services/AtFileService';
 import type { AtFileSearchResult, AtFileSettings } from '../../types';
+import { atFileComposerTheme } from './theme';
+
+let mediaDark: WritableSignal<boolean>;
+
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: { nativeElement: HTMLElement }, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
 
 const SETTINGS: AtFileSettings = {
   enabled: true,
@@ -70,6 +87,14 @@ function element(fixture: ComponentFixture<AtFileComposerComponent>): HTMLElemen
   return fixture.nativeElement as HTMLElement;
 }
 
+function expectSlotRendered(fixture: ComponentFixture<AtFileComposerComponent>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(element(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
 function textarea(fixture: ComponentFixture<AtFileComposerComponent>): HTMLTextAreaElement {
   return element(fixture).querySelector('.chat-composer__input') as HTMLTextAreaElement;
 }
@@ -99,6 +124,7 @@ describe('AtFileComposerComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        mediaProvider(),
         { provide: TranslateService, useValue: fakeTranslate() },
       ],
     });
@@ -242,6 +268,7 @@ describe('AtFileComposerComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        mediaProvider(),
         { provide: TranslateService, useValue: fakeTranslate() },
         {
           provide: AtFileService,
@@ -273,6 +300,7 @@ describe('AtFileComposerComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        mediaProvider(),
         { provide: TranslateService, useValue: fakeTranslate() },
         {
           provide: AtFileService,
@@ -320,5 +348,58 @@ describe('AtFileComposerComponent', () => {
     fixture.detectChanges();
 
     expect(element(fixture).querySelector('.at-file-picker__status')?.textContent).toContain('truncated');
+  });
+
+  it('renders the root and surface theme slots on mount', () => {
+    const { fixture } = mount();
+
+    expectSlotRendered(fixture, atFileComposerTheme.root);
+    expectSlotRendered(fixture, atFileComposerTheme.surface);
+  });
+
+  it('renders the picker theme slot for an active @ query', () => {
+    const { fixture } = mount();
+
+    typeInto(fixture, '@sr');
+    fixture.detectChanges();
+
+    expectSlotRendered(fixture, atFileComposerTheme.picker);
+  });
+
+  it('renders the error theme slot when settings cannot be loaded', () => {
+    const fixture = TestBed.createComponent(AtFileComposerComponent);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/files/settings').flush({ message: 'settings down' }, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expectSlotRendered(fixture, atFileComposerTheme.error);
+  });
+
+  it('exposes the IDecafComponent surface and joins caller classes', () => {
+    const { fixture } = mount({ className: 'caller-class' });
+    const instance = fixture.componentInstance;
+
+    expect(isSignal(instance.value)).toBe(true);
+    expect(isSignal(instance.className)).toBe(true);
+    expect(isSignal(instance.uid)).toBe(true);
+    expect(isSignal(instance.locale)).toBe(true);
+    expect(isSignal(instance.refreshing)).toBe(true);
+    expect(isSignal(instance.enableDarkMode)).toBe(true);
+    expect(instance.uid()).toMatch(/^dcf-at-file-composer-/);
+    expect(instance.enableDarkMode()).toBe(true);
+    expect(element(fixture).querySelector('.at-file-composer')?.classList.contains('caller-class')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    const { fixture } = mount();
+
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(false);
   });
 });

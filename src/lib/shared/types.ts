@@ -192,6 +192,42 @@ export interface IToastEventDetail<T = unknown> {
 }
 
 /**
+ * @description Partial toast options accepted by the public toast entry points.
+ * @summary Every member is optional and merged over the toast defaults
+ * ({@link DEFAULT_TOAST_OPTIONS}); the keys mirror the ones `NgxToast.create` forwards to
+ * `DcfToastComponent`, plus the legacy `cssClass` alias mapped to `className`. Unlike the external
+ * `DecafToastOptions`, `duration` accepts any number, so a caller overrides only what it needs. A
+ * complete `DecafToastOptions` value stays assignable to it.
+ * @typeDef ToastOptions
+ * @memberOf module:lib/shared/types
+ */
+export type ToastOptions = Partial<{
+  /** @description Visible toast message. */
+  message: string;
+  /** @description Optional toast header. */
+  header: string;
+  /** @description Semantic color driving the palette and default status icon. */
+  color: ToastColor;
+  /** @description Auto-dismiss duration in milliseconds; `0` keeps it on screen. */
+  duration: number;
+  /** @description Screen anchor from which the toast enters. */
+  position: ToastPosition;
+  /** @description Whether the enter/exit transitions run. */
+  animated: boolean;
+  /** @description Custom classes applied to the toast surface. */
+  className: string;
+  /** @description Legacy alias mapped to `className` by {@link NgxToast.create}. */
+  cssClass: string | string[];
+  /** @description Action buttons rendered inside the toast. */
+  buttons: IToastButton[];
+  /** @description Icon overriding the color-derived one. */
+  icon: string;
+  /** @description Content arrangement of the toast. */
+  layout: ToastLayout;
+  /** @description Whether the toast surface renders translucent. */
+  translucent: boolean;
+}>;
+/**
  * @description Detail emitted by the loading overlay lifecycle events.
  * @summary Carries optional dismissal data and the role that caused it (`backdrop`, `timeout`,
  * or a caller-provided role), mirroring the Ionic loading dismiss payload.

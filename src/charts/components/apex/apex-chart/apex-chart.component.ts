@@ -1,11 +1,12 @@
 /**
- * @module charts/components/apex/apex-chart.component
+ * @module charts/components/apex/apex-chart/apex-chart.component
  * @description ApexCharts-backed chart components for the charts entry point.
  * @summary `DcfApexChartComponent` mirrors the ECharts base (`DcfChartComponent`): it owns data
- * loading, configuration editing, the accessible data table and palette-aware rendering, and it
- * shares the ECharts template, theme, configuration models and dataset layer. Only the rendering
- * engine differs, so a consumer installs `apexcharts` and never needs `echarts` for these
- * components. Family wrappers only select the chart type.
+ * loading, configuration editing, the accessible data table and palette-aware rendering. It owns
+ * its template, stylesheet and theme (`./theme`, byte-identical copies of the ECharts chart
+ * presentation at the port) and shares the configuration models and dataset layer with the ECharts
+ * family. Only the rendering engine differs, so a consumer installs `apexcharts` and never needs
+ * `echarts` for these components. Family wrappers only select the chart type.
  */
 
 import { CommonModule } from '@angular/common';
@@ -44,19 +45,15 @@ import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import type ApexCharts from 'apexcharts';
-import { toPlainChartConfig } from '../echarts/chart-config.models';
-import type { ChartConfig, ChartConfigInput, ChartRow, IChartTheme } from '../echarts/theme';
-import {
-  CHART_DARK_SERIES_TOKENS,
-  CHART_LIGHT_SERIES_TOKENS,
-  CHART_TABLE_ROW_LIMIT,
-  chartTheme,
-} from '../echarts/theme';
-import { isChartDatasetSource, toChartRows } from '../echarts/virtual-dataset';
-import type { ChartDatasetBinding, VirtualDatasetQuery } from '../echarts/virtual-dataset';
-import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from './apex-config';
-import { buildApexOptions } from './apex-options';
-import type { ApexChartType, IApexPalette } from './apex-options';
+import { toPlainChartConfig } from '../../echarts/chart-config.models';
+import type { ChartConfig, ChartConfigInput, ChartRow, IChartTheme } from '../../echarts/theme';
+import { CHART_DARK_SERIES_TOKENS, CHART_LIGHT_SERIES_TOKENS, CHART_TABLE_ROW_LIMIT } from '../../echarts/theme';
+import { isChartDatasetSource, toChartRows } from '../../echarts/virtual-dataset';
+import type { ChartDatasetBinding, VirtualDatasetQuery } from '../../echarts/virtual-dataset';
+import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from '../apex-config';
+import { buildApexOptions } from '../apex-options';
+import type { ApexChartType, IApexPalette } from '../apex-options';
+import { APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT, apexChartTheme } from './theme';
 
 /**
  * @description Base class for the ApexCharts layout components.
@@ -66,7 +63,7 @@ import type { ApexChartType, IApexPalette } from './apex-options';
  * the first render, chart work runs outside Angular's zone and the instance is destroyed with
  * the component.
  * @class DcfApexChartComponent
- * @memberOf module:charts/components/apex/apex-chart.component
+ * @memberOf module:charts/components/apex/apex-chart/apex-chart.component
  */
 @Dynamic()
 @Component({
@@ -74,8 +71,8 @@ import type { ApexChartType, IApexPalette } from './apex-options';
   standalone: true,
   imports: [CommonModule, DcfRendererComponent, DcfEmptyStateComponent, DcfTranslatePipe],
   providers: [DcfCrudFormComponent, DcfCrudFieldComponent],
-  templateUrl: '../echarts/chart.component.html',
-  styleUrl: '../echarts/chart.component.scss',
+  templateUrl: './apex-chart.component.html',
+  styleUrl: './apex-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfApexChartComponent extends DcfFormDirective implements OnInit, AfterViewInit, OnDestroy {
@@ -109,9 +106,9 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     return APEX_DEFAULT_TYPE;
   }
 
-  /** Theme slots shared with the ECharts components. */
+  /** Theme slots owned by the Apex family. */
   protected override get theme(): IChartTheme {
-    return chartTheme;
+    return apexChartTheme;
   }
   /** Chart element queried as an Angular signal. */
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
@@ -155,7 +152,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
 
   /** Root theme classes joined with caller classes. */
   override get elementClass(): string {
-    return `${chartTheme.root} ${this.className()}`.trim();
+    return `${apexChartTheme.root} ${this.className()}`.trim();
   }
 
   /** Whether the current operation includes the configuration form. */
@@ -395,7 +392,14 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     return true;
   }
 
-  /** Resolves series, text and grid colors from the active palette tokens. */
+  /**
+   * @description Resolves series, text and grid colors from the active palette tokens.
+   * @summary Series colors come from the shared `CHART_*_SERIES_TOKENS`; text and grid fall back
+   * to the Apex family's system-colour constants when the token does not resolve or dark mode is
+   * disabled.
+   * @return {IApexPalette} The resolved palette.
+   * @private
+   */
   private palette(): IApexPalette {
     const enabled = this.enableDarkMode();
     const dark = enabled && this.mediaService.isDarkModeSignal();
@@ -406,8 +410,8 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
         : (dark ? CHART_DARK_SERIES_TOKENS : CHART_LIGHT_SERIES_TOKENS).map(([name, fallback]) =>
             token(name, fallback)
           ),
-      text: token('--dcf-text-color', dark ? '#ffffff' : '#111827'),
-      grid: token('--dcf-border-color', dark ? '#374151' : '#e5e7eb'),
+      text: token('--dcf-text-color', dark ? APEX_TEXT_FALLBACK_DARK : APEX_TEXT_FALLBACK_LIGHT),
+      grid: token('--dcf-border-color', APEX_GRID_FALLBACK),
       mode: dark ? 'dark' : 'light',
       fontFamily: getComputedStyle(this.host.nativeElement).fontFamily,
     };

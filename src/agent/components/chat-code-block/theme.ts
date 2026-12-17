@@ -1,5 +1,31 @@
+/**
+ * @module agent/components/chat-code-block/theme
+ * @description Visual slots of the chat code block component.
+ * @summary Holds the interface and the class map that belong only to the code block: the block
+ * surfaces, the header and copy controls, the code region and the syntax token colours. Every
+ * class is a documented Tailwind palette utility; the token map is keyed by
+ * {@link AgentChatCodeTokenType} so a new token category fails here until it is styled.
+ */
 import type { AgentChatCodeTokenType } from './chat-code-block.component';
 
+/**
+ * @description Class map describing the visual contract of the chat code block.
+ * @summary Every slot is a plain Tailwind class string with a stable `dcf-` hook. Palette-dependent
+ * surfaces carry their `dark:` counterparts in the same string, so light and dark never drift
+ * apart. Syntax token colours use the documented palette scales on the permanent
+ * `bg-neutral-950` code surface.
+ * @property {string} root - Root figure classes (surface, border and text colour).
+ * @property {string} header - Header row classes shown when `showHeader` is true.
+ * @property {string} title - Header title classes (single-line ellipsis).
+ * @property {string} copy - Copy button classes applied through the button `className` input.
+ * @property {string} pre - Scrollable code region classes (keyboard focusable).
+ * @property {string} code - Code element classes (monospace, preserved whitespace).
+ * @property {string} token - Base token span classes shared by every token type.
+ * @property {Readonly<Record<AgentChatCodeTokenType, string>>} tokens - Palette class of each
+ * syntax token type; a new member of {@link AgentChatCodeTokenType} must be added here.
+ * @interface IChatCodeBlockTheme
+ * @memberOf module:agent/components/chat-code-block/theme
+ */
 export interface IChatCodeBlockTheme {
   readonly root: string;
   readonly header: string;
@@ -8,10 +34,17 @@ export interface IChatCodeBlockTheme {
   readonly pre: string;
   readonly code: string;
   readonly token: string;
-  readonly tokens: Record<AgentChatCodeTokenType, string>;
-  readonly state: { readonly copied: string; readonly copyable: string; readonly plain: string };
+  readonly tokens: Readonly<Record<AgentChatCodeTokenType, string>>;
 }
 
+/**
+ * @description Concrete theme of the chat code block component.
+ * @summary `as const satisfies` keeps the class strings literal while the compiler enforces that
+ * every {@link AgentChatCodeTokenType} is covered by `tokens`.
+ * @const chatCodeBlockTheme
+ * @type {IChatCodeBlockTheme}
+ * @memberOf module:agent/components/chat-code-block/theme
+ */
 export const chatCodeBlockTheme = {
   root: 'dcf-chat-code-block m-0 min-w-0 overflow-hidden rounded-lg border border-neutral-700 bg-neutral-950 text-neutral-100 dark:border-neutral-600 dark:bg-neutral-950',
   header:
@@ -24,16 +57,11 @@ export const chatCodeBlockTheme = {
   token: 'dcf-chat-code-block__token',
   tokens: {
     plain: 'dcf-chat-code-block__token--plain text-neutral-100',
-    comment: 'dcf-chat-code-block__token--comment italic text-[var(--gx-code-comment,#8b9cb3)]',
-    string: 'dcf-chat-code-block__token--string text-[var(--gx-code-string,#9ae6b4)]',
-    number: 'dcf-chat-code-block__token--number text-[var(--gx-code-number,#f6ad55)]',
-    keyword: 'dcf-chat-code-block__token--keyword font-semibold text-[var(--gx-code-keyword,#90cdf4)]',
-    literal: 'dcf-chat-code-block__token--literal text-[var(--gx-code-literal,#d6bcfa)]',
-    punctuation: 'dcf-chat-code-block__token--punctuation text-[var(--gx-code-punctuation,#cbd5e0)]',
-  },
-  state: {
-    copied: 'dcf-chat-code-block--copied',
-    copyable: 'dcf-chat-code-block--copyable',
-    plain: 'dcf-chat-code-block--plain',
+    comment: 'dcf-chat-code-block__token--comment italic text-gray-400',
+    string: 'dcf-chat-code-block__token--string text-success-300',
+    number: 'dcf-chat-code-block__token--number text-warning-300',
+    keyword: 'dcf-chat-code-block__token--keyword font-semibold text-primary-300',
+    literal: 'dcf-chat-code-block__token--literal text-secondary-light-300',
+    punctuation: 'dcf-chat-code-block__token--punctuation text-gray-300',
   },
 } as const satisfies IChatCodeBlockTheme;

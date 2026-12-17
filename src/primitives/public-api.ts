@@ -8,10 +8,10 @@
  */
 
 export { PrimitiveTextComponent } from './primitive-text.component';
-export { PrimitiveBadgeComponent } from './primitive-badge.component';
+export { PrimitiveBadgeComponent } from './primitive-badge/primitive-badge.component';
 export { PrimitiveStackComponent } from './primitive-stack.component';
 export { PrimitiveSurfaceComponent } from './primitive-surface.component';
-export { PrimitiveModelComponent } from './primitive-model.component';
+export { PrimitiveModelComponent } from './primitive-model/primitive-model.component';
 export { projectDecoratedModel, resolveDecoratedModelHeading } from './field-projection';
 export {
   primitiveKindForTag,

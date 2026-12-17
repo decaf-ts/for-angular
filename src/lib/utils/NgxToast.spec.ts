@@ -1,6 +1,7 @@
 import { DcfToastComponent } from '../components/toast/toast.component';
 import { EnvironmentInjector } from '@angular/core';
 import { NgxRenderingEngine } from '../engine/NgxRenderingEngine';
+import { DEFAULT_TOAST_OPTIONS } from '../shared/constants';
 import type { DecafToastOptions, IToastEventDetail } from '../shared/types';
 import { NgxToast } from './NgxToast';
 
@@ -43,7 +44,7 @@ describe('NgxToast', () => {
       .mockReturnValue(created as unknown as DcfToastComponent);
     const toast = new NgxToast();
 
-    const result = await toast.create({ message: 'Created' } as DecafToastOptions);
+    const result = await toast.create({ message: 'Created' });
 
     expectTypeOf(result.present).toBeFunction();
     expectTypeOf(result.dismiss).toBeFunction();
@@ -156,8 +157,95 @@ describe('NgxToast', () => {
       .mockReturnValue(created as unknown as DcfToastComponent);
     const toast = new NgxToast();
 
-    await toast.show('Styled', { message: 'Styled', duration: 3000, position: 'top', cssClass: 'fancy' });
+    await toast.show('Styled', { cssClass: 'fancy' });
 
     expect(create).toHaveBeenCalledWith(DcfToastComponent, expect.objectContaining({ className: 'fancy' }), injector);
+  });
+
+  it('merges a partial options override over the toast defaults in show', async () => {
+    const created = createToast();
+    const create = vi
+      .spyOn(NgxRenderingEngine, 'createHostComponent')
+      .mockReturnValue(created as unknown as DcfToastComponent);
+    const toast = new NgxToast();
+
+    await toast.show('Saved', { duration: 5000 });
+
+    expect(create).toHaveBeenCalledWith(
+      DcfToastComponent,
+      expect.objectContaining({ message: 'Saved', duration: 5000, position: 'top', animated: true }),
+      injector
+    );
+  });
+
+  it('merges a partial override in inform and forces the dark color', async () => {
+    const created = createToast();
+    const create = vi
+      .spyOn(NgxRenderingEngine, 'createHostComponent')
+      .mockReturnValue(created as unknown as DcfToastComponent);
+    const toast = new NgxToast();
+
+    await toast.inform('Saved', { duration: 5000 });
+
+    expect(create).toHaveBeenCalledWith(
+      DcfToastComponent,
+      expect.objectContaining({ message: 'Saved', duration: 5000, color: 'dark', position: 'top', animated: true }),
+      injector
+    );
+  });
+
+  it('keeps DEFAULT_TOAST_OPTIONS unchanged across overrides', async () => {
+    const created = createToast();
+    const create = vi
+      .spyOn(NgxRenderingEngine, 'createHostComponent')
+      .mockReturnValue(created as unknown as DcfToastComponent);
+    const toast = new NgxToast();
+
+    await toast.create({ message: 'First', duration: 5000 });
+
+    expect(DEFAULT_TOAST_OPTIONS).toEqual({ duration: 3000, position: 'top', animated: true });
+
+    await toast.show('Second');
+
+    expect(create).toHaveBeenLastCalledWith(
+      DcfToastComponent,
+      expect.objectContaining({ message: 'Second', duration: 3000 }),
+      injector
+    );
+  });
+
+  it('seeds the singleton with a partial override on the first factory call', async () => {
+    // A query string yields a fresh copy of the module (own `instance`) without clearing the
+    // shared registry; vi.resetModules() is forbidden under `isolate: false` (providers.spec.ts).
+    const { getNgxToast: freshGetNgxToast } = (await import(
+      './NgxToast?spec-fresh' as string
+    )) as typeof import('./NgxToast');
+
+    const toast = freshGetNgxToast({ duration: 5000 });
+
+    expect(toast.options).toEqual(expect.objectContaining({ duration: 5000, position: 'top', animated: true }));
+  });
+
+  it('accepts a complete DecafToastOptions object and keeps its values', async () => {
+    const created = createToast();
+    const create = vi
+      .spyOn(NgxRenderingEngine, 'createHostComponent')
+      .mockReturnValue(created as unknown as DcfToastComponent);
+    const toast = new NgxToast();
+    const full: DecafToastOptions = { message: 'Saved', duration: 3000, position: 'bottom', color: 'success' };
+
+    await toast.show('Saved', full);
+
+    expect(create).toHaveBeenCalledWith(
+      DcfToastComponent,
+      expect.objectContaining({
+        message: 'Saved',
+        duration: 3000,
+        position: 'bottom',
+        color: 'success',
+        animated: true,
+      }),
+      injector
+    );
   });
 });

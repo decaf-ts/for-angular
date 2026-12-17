@@ -42,9 +42,17 @@ Imperative component API: `present()`, `dismiss(data?, role?)` → `Promise<bool
 to create and present an overlay:
 
 ```ts
-const toast = getNgxToast();
-await toast.create({ message: 'Saved', color: 'success', duration: 3000, position: 'top' });
+const toast = getNgxToast({ duration: 5000 });   // ToastOptions seeds the defaults
+await toast.show('Saved', { color: 'success' }); // any subset; the rest merges over the toast defaults
+await toast.create({ message: 'Saved' });        // no complete options object needed
 ```
+
+`ToastOptions` (exported from `src/lib/shared/types.ts`) is the accepted parameter type of
+`getNgxToast`, `NgxToast` (`constructor`, `show`, `create`, `inform`) and
+`NgxRenderingEngine.getToast`: every member is optional, `duration` takes any number, and the
+`cssClass` key is the legacy alias of `className`. Omitted keys resolve to
+`DEFAULT_TOAST_OPTIONS` (`duration: 3000`, `position: 'top'`, `animated: true`); a complete
+`DecafToastOptions` object stays assignable.
 
 `provideDecafEnvironment()` / `provideDecafRoutes()` capture the permanent
 `NgxRenderingEngine.environment` once (never replaced by later session injectors;
@@ -81,8 +89,9 @@ helper calls `destroyHostComponent` 50 ms after `didDismissEvent`.
   and icon-less toasts must keep the plain start margin (asserted per branch).
 - **Unknown `color` values fall back to the `default` theme entries** for both icon badge
   and border — do not let them render empty class strings.
-- **`create()` only forwards the enumerated option keys** — adding a new input requires
-  extending that list or `create({ newInput })` silently drops it.
+- **`create()` only forwards the enumerated option keys** (`ToastOptions` mirrors exactly that
+  list plus the legacy `cssClass`) — adding a new input requires extending both, or
+  `create({ newInput })` silently drops it (the closed type makes an unknown key a compile error).
 - **Auto-destroy is deferred 50 ms after dismiss** so the exit animation finishes.
 - **Stacking band**: the fixed container is `z-index: 50000`, above Ionic overlays (`20000 + n`, which
   painted over a lower toast, BUG-14-12-2026-03) and above the loading spinner (`40000`). Do not

@@ -1,6 +1,6 @@
 import type { DcfToastComponent } from '../components/toast/toast.component';
 import { DEFAULT_TOAST_OPTIONS } from '../shared/constants';
-import type { DecafToastOptions, DecafToastRole, IDecafToast, IToastEventDetail } from '../shared/types';
+import type { DecafToastOptions, DecafToastRole, IDecafToast, IToastEventDetail, ToastOptions } from '../shared/types';
 
 /** Toast component API returned by {@link NgxToast.create} after presentation. */
 export type NgxToastInstance = DcfToastComponent;
@@ -23,7 +23,7 @@ let instance: NgxToast | undefined;
  * @summary Wraps engine-created {@link DcfToastComponent} instances with a small API for semantic messages.
  * `error` and `warn` await dismissal and return the role, so callers can react to user interaction.
  * @class NgxToast
- * @param {Partial<DecafToastOptions>} [options={}] - Default toast options.
+ * @param {ToastOptions} [options={}] - Default toast options, merged over {@link DEFAULT_TOAST_OPTIONS}.
  * @implements {IDecafToast}
  * @example
  * ```typescript
@@ -51,7 +51,7 @@ export class NgxToast implements IDecafToast {
    */
   private showPromise?: Promise<DcfToastComponent>;
 
-  constructor(options: Partial<DecafToastOptions> = {}) {
+  constructor(options: ToastOptions = {}) {
     this.options = { ...DEFAULT_TOAST_OPTIONS, ...options } as DecafToastOptions;
   }
 
@@ -82,28 +82,28 @@ export class NgxToast implements IDecafToast {
    * @return {Promise<void>} Resolves once the toast is presented.
    */
   async success(message: string): Promise<void> {
-    await this.show(message, { color: 'success' } as DecafToastOptions);
+    await this.show(message, { color: 'success' });
   }
 
   /**
    * @description Displays a neutral, informational toast.
    * @summary Presents the message with a dark neutral color while preserving caller options.
    * @param {string} message - The message to display
-   * @param {DecafToastOptions} [options] - Extra toast configuration
+   * @param {ToastOptions} [options] - Extra toast configuration, merged over the toast defaults
    * @return {Promise<void>} Resolves once the toast is presented.
    */
-  async inform(message: string, options: Partial<DecafToastOptions> = {}): Promise<void> {
-    await this.show(message, { ...DEFAULT_TOAST_OPTIONS, ...options, color: 'dark' } as DecafToastOptions);
+  async inform(message: string, options: ToastOptions = {}): Promise<void> {
+    await this.show(message, { ...DEFAULT_TOAST_OPTIONS, ...options, color: 'dark' });
   }
 
   /**
    * @description Presents a toast, dismissing any toast still on screen.
    * @summary Serializes concurrent requests, replaces the active toast and waits for presentation.
    * @param {string} message - The message to display
-   * @param {DecafToastOptions} [options] - Toast configuration overrides
+   * @param {ToastOptions} [options] - Toast configuration overrides merged over the toast defaults
    * @return {Promise<void>} Resolves once the toast is presented.
    */
-  async show(message: string, options?: DecafToastOptions): Promise<void> {
+  async show(message: string, options?: ToastOptions): Promise<void> {
     if (this.showPromise) {
       await this.showPromise;
       return this.show(message, options);
@@ -115,21 +115,21 @@ export class NgxToast implements IDecafToast {
    * @description Presents a toast after dismissing the current toast.
    * @summary Serializes toast creation and returns the presented toast component.
    * @param {string} message - Message to display.
-   * @param {DecafToastOptions} [options] - Toast configuration overrides.
+   * @param {ToastOptions} [options] - Toast configuration overrides.
    * @return {Promise<DcfToastComponent>} The presented toast component.
    */
-  private async present(message: string, options?: DecafToastOptions): Promise<DcfToastComponent> {
+  private async present(message: string, options?: ToastOptions): Promise<DcfToastComponent> {
     if (this.showPromise) {
       await this.showPromise;
       return this.present(message, options);
     }
     this.showPromise = (async () => {
       await this.dismissCurrent();
-      const toast = (await this.create({
+      const toast = await this.create({
         ...this.options,
         ...options,
         message,
-      } as DecafToastOptions)) as DcfToastComponent;
+      });
       return toast;
     })();
     try {
@@ -143,14 +143,14 @@ export class NgxToast implements IDecafToast {
    * @description Creates and presents a toast component, then tracks it as the active one.
    * @summary Creates the component through the rendering engine, presents it, maps the legacy
    * `cssClass` option to its `className` input, and records the instance for later lifecycle operations.
-   * @param {DecafToastOptions} options - Toast configuration
+   * @param {ToastOptions} options - Toast configuration, merged over {@link DEFAULT_TOAST_OPTIONS}
    * @return {Promise<NgxToastInstance>} The created and presented toast lifecycle API.
    */
-  async create(options: DecafToastOptions): Promise<NgxToastInstance> {
+  async create(options: ToastOptions): Promise<NgxToastInstance> {
     // Load after module evaluation to avoid the toast → engine → helper → toast cycle.
     const { DcfToastComponent } = await import('../components/toast/toast.component');
     const { NgxRenderingEngine } = await import('../engine/NgxRenderingEngine');
-    const { cssClass, ...rest } = options as DecafToastOptions & { cssClass?: string | string[] };
+    const { cssClass, ...rest } = options;
     const resolvedOptions = { ...DEFAULT_TOAST_OPTIONS, ...rest } as DecafToastOptions & Record<string, unknown>;
     const optionKeys = [
       'message',
@@ -188,7 +188,7 @@ export class NgxToast implements IDecafToast {
    * @return {Promise<DecafToastRole>} Role returned by the dismissal event.
    */
   private async showAndAwaitDismiss(message: string, color: string): Promise<DecafToastRole> {
-    const toast = await this.present(message, { color } as DecafToastOptions);
+    const toast = await this.present(message, { color });
     const { role }: IToastEventDetail = await toast.onDidDismiss();
     if (this.current === toast) this.current = null;
     return role;
@@ -210,11 +210,12 @@ export class NgxToast implements IDecafToast {
  * @description Returns the shared toast helper.
  * @summary Creates the singleton on first call; options passed afterwards are ignored because
  * the instance already exists.
- * @param {DecafToastOptions} [options] - Configuration applied on first creation only
+ * @param {ToastOptions} [options] - Configuration applied on first creation only, merged over
+ * {@link DEFAULT_TOAST_OPTIONS}
  * @return {NgxToast} The singleton instance.
  * @memberOf module:lib/utils/NgxToast
  */
-export function getNgxToast(options: Partial<DecafToastOptions> = {}): NgxToast {
+export function getNgxToast(options: ToastOptions = {}): NgxToast {
   if (!instance) instance = new NgxToast(options);
   return instance;
 }

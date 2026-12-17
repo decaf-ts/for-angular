@@ -1,10 +1,28 @@
-import { Component, OnInit, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { AgentTranslateFallbackPipe, DcfChatComposerComponent } from '@decaf-ts/for-angular/agent';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { AtFileDockComponent } from '../at-file-dock/at-file-dock.component.js';
 import { AtFilePickerComponent } from '../at-file-picker/at-file-picker.component.js';
 import { AtFileService } from '../../services/AtFileService.js';
 import type { AtFileEntry, AtFileSettings } from '../../types.js';
 import { protectPastedMentions } from '../../utils.js';
+import type { IAtFileComposerTheme } from './theme.js';
+import { atFileComposerTheme } from './theme.js';
 
 /**
  * @description Composer with Codex-style `@path` references
@@ -15,7 +33,8 @@ import { protectPastedMentions } from '../../utils.js';
  * text. The picker is presentational and this component forwards keyboard
  * navigation and selection into the underlying chat composer. It re-emits the
  * base composer's value, send, and stop events, and exposes `openPath` for the
- * host to react to a docked reference.
+ * host to react to a docked reference. Every visual class comes from
+ * {@link atFileComposerTheme} and the host palette follows {@link NgxMediaService}.
  * @class AtFileComposerComponent
  * @category Files UI
  * @example
@@ -32,14 +51,20 @@ import { protectPastedMentions } from '../../utils.js';
  * </ngx-decaf-at-file-composer>
  * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-at-file-composer',
   templateUrl: './at-file-composer.component.html',
-  styleUrls: ['./at-file-composer.component.scss'],
+  styleUrl: './at-file-composer.component.scss',
   imports: [AgentTranslateFallbackPipe, DcfChatComposerComponent, AtFilePickerComponent, AtFileDockComponent],
   standalone: true,
 })
-export class AtFileComposerComponent implements OnInit {
+export class AtFileComposerComponent implements IDecafComponent, OnInit {
+  /** Theme slots of the reference composer. */
+  protected readonly theme: IAtFileComposerTheme = atFileComposerTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
   /** Controlled draft value; local edits emit `valueChange`. */
   readonly value = input<string>('');
   /** Session whose index is requested; `null` uses the global index. */
@@ -50,6 +75,16 @@ export class AtFileComposerComponent implements OnInit {
   readonly running = input<boolean>(false);
   /** Placeholder override forwarded to the base composer. */
   readonly placeholder = input<string | null>(null);
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-at-file-composer-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** Emits every draft change. */
   readonly valueChange = output<string>();
@@ -90,6 +125,17 @@ export class AtFileComposerComponent implements OnInit {
   /** Whether the picker is open for an active `@` query. */
   readonly pickerOpen = computed(() => this.enabled() && this.atQuery() !== null);
 
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
+
   /**
    * @description Load settings and, when enabled, the workspace index
    * @returns {void}
@@ -111,7 +157,6 @@ export class AtFileComposerComponent implements OnInit {
    * @param {boolean} [force=false] - bypass the client index cache.
    * @returns {void}
    * @mermaid
-   * %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e3f2fd','primaryBorderColor':'#90caf9','primaryTextColor':'#1a237e','lineColor':'#78909c','secondaryColor':'#fce4ec','tertiaryColor':'#e8f5e9'}}}%%
    * sequenceDiagram
    *   autonumber
    *   participant U as User

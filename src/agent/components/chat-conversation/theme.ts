@@ -1,3 +1,29 @@
+/**
+ * @module agent/components/chat-conversation/theme
+ * @description Visual slots of the chat conversation component.
+ * @summary Holds the interface and the class map that belong only to the conversation: the root
+ * grid, the scrollable transcript, the empty state, the scroll-to-bottom affordance and the
+ * download toolbar. Every slot is a documented Tailwind palette utility with its `dark:`
+ * counterpart in the same string.
+ */
+
+/**
+ * @description Class map describing the visual contract of the chat conversation.
+ * @summary Every slot is a plain Tailwind class string with a stable `dcf-` hook. A class that
+ * changes between palettes carries its `dark:` counterpart in the same string, so light and dark
+ * never drift apart. The `dark:` variant is class-based (`dcf-palette-dark`).
+ * @property {string} root - Root grid classes (transcript row plus toolbar row).
+ * @property {string} transcript - Scrollable transcript classes (focusable log region).
+ * @property {string} empty - Empty-state wrapper classes.
+ * @property {string} emptyMessage - Empty-state message text classes.
+ * @property {string} scroll - Scroll-to-bottom button classes applied through the button
+ * `className` input.
+ * @property {string} toolbar - Download toolbar footer classes.
+ * @property {string} download - Download button classes applied through the button `className`
+ * input.
+ * @interface IChatConversationTheme
+ * @memberOf module:agent/components/chat-conversation/theme
+ */
 export interface IChatConversationTheme {
   readonly root: string;
   readonly transcript: string;
@@ -8,6 +34,14 @@ export interface IChatConversationTheme {
   readonly download: string;
 }
 
+/**
+ * @description Concrete theme of the chat conversation component.
+ * @summary Exhaustive class map consumed by the template; kept in sync with the
+ * {@link IChatConversationTheme} contract through `as const satisfies`.
+ * @const chatConversationTheme
+ * @type {IChatConversationTheme}
+ * @memberOf module:agent/components/chat-conversation/theme
+ */
 export const chatConversationTheme = {
   root: 'dcf-chat-conversation relative grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] rounded-xl border border-gray-200 bg-white text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
   transcript:

@@ -216,7 +216,7 @@ loaded when the chart first renders.
 | `chartError` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
 
 Pie, radar and radial have their own configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`,
-`ApexRadialChartConfig`) and form models, see `components/apex/README.md`. Wire
+`ApexRadialChartConfig`) and form models, see `components/apex/apex-chart/README.md`. Wire
 `src/assets/theme/overrides/apexcharts.scss` into the consumer styles for the `.apexcharts-*` rules.
 
 The `config` model also exposes Angular's `configChange` output. The family is

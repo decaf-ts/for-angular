@@ -4,9 +4,14 @@
 
 ApexCharts-backed chart components. `DcfApexChartComponent` mirrors the ECharts base
 (`DcfChartComponent`): it owns data loading, configuration editing, the accessible data table and
-palette-aware rendering, and shares the ECharts template, theme, configuration models and dataset
-layer. Only the rendering engine differs, so a consumer installs `apexcharts` and never needs
-`echarts` for these components. The family wrappers (`DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`, `DcfApexRadarChartComponent`, `DcfApexRadialChartComponent`) only select the chart family. The look (not the colors) follows the TailAdmin Angular demo.
+palette-aware rendering. Its folder owns the presentation — `apex-chart.component.html`,
+`apex-chart.component.scss` and `theme.ts` (`apexChartTheme` plus the `APEX_*` palette fallbacks) —
+and the class strings and template are byte-identical copies of the ECharts chart presentation at
+the port; the configuration models and dataset layer are shared. Only the rendering engine differs,
+so a consumer installs `apexcharts` and never needs `echarts` for these components. The family
+wrappers (`DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`, `DcfApexRadarChartComponent`, `DcfApexRadialChartComponent`) only select the chart family and inherit
+the base folder's template, stylesheet and theme. The look (not the colors) follows the TailAdmin
+Angular demo.
 
 ## Consumer API
 
@@ -94,12 +99,15 @@ charts page builds its family select from them. The create/update form of every 
 
 `apex-config.spec.ts` (family registry), `apex-families.spec.ts` (every wrapper renders its family, `colors` input),
 `apex-options.spec.ts` (pure mapping, label settings below, at and above the width, unknown width,
-horizontal bars) and `apex-chart.component.spec.ts` (real ApexCharts: labels re-applied when the
-host width crosses 480px, no render without a width change, observer disconnected on destroy).
-Page coverage lives in `src/app/pages/charts/charts.page.spec.ts`. Run:
+horizontal bars), `apex-chart/apex-chart.component.spec.ts` (real ApexCharts: labels re-applied when
+the host width crosses 480px, no render without a width change, observer disconnected on destroy,
+and the every-slot `apexChartTheme` DOM walk) and `bar/apex-bar-chart.component.spec.ts` (the bar
+wrapper contract: family, inherited slots, models and registries). Page coverage lives in
+`src/app/pages/charts/charts.page.spec.ts`. Use `*.spec.ts` globs: a bare folder glob also matches
+this README and the custom builder rejects the `.md` file. Run:
 
 ```bash
-npx ng test for-angular-app --no-watch --include='**/charts/components/apex/**'
+npm run test:fast -- --include='**/charts/components/apex/**/*.spec.ts' --include='**/charts/direct-apex-wrapper-import.spec.ts'
 ```
 
 Model routes can write `data` and `config`; both are writable models. The inherited operation model remains writable for handler-driven READ presentation. `handlers` and `events` are writable registries required for engine render hooks.
