@@ -102,8 +102,8 @@ extend with a 33-slot DOM walk; no shared code, no public behaviour change, no o
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counts to this run)
-- implementer: not available (the harness exposes no token counts to this run)
+- planner: input 222360, output 69995, cache read 13142676, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 172341, output 27034, cache read 11733644, cache write 0, cost_usd not available (session-usage.py)
 
 ## Implementation (implementer, 2026-12-16)
 

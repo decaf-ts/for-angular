@@ -13,7 +13,7 @@ idx	entry	path	tag	cls	added	sha	status	saaskit	gaps
 12	harness-ui	src/harness-ui/projects/harness-scoped-integrations.component.ts	ngx-decaf-harness-scoped-integrations	HarnessScopedIntegrationsComponent	2026-12-13	1745882c	done 3bc56f6c		no html; no scss; no theme.ts; no README; no @Dynamic; no IDecafComponent/base
 13	harness-ui	src/harness-ui/projects/harness-workspace-picker.component.ts	ngx-decaf-harness-workspace-picker	HarnessWorkspacePickerComponent	2026-12-13	1745882c	done 51c5e402		no html; no scss; no theme.ts; no README; no @Dynamic; no IDecafComponent/base
 14	barcode	src/barcode/components/barcode/barcode.component.ts	ngx-decaf-barcode	DcfBarcodeComponent	2026-12-10	946806ba	ported	barcode/components/barcode/barcode.component.ts	
-15	builders	src/builders/dashboard/builder-dashboard.component.ts	ngx-decaf-builder-dashboard	DcfBuilderDashboardComponent	2026-12-10	946806ba	pending	builders/dashboard/builder-dashboard.component.ts	no theme.ts
+15	builders	src/builders/dashboard/builder-dashboard.component.ts	ngx-decaf-builder-dashboard	DcfBuilderDashboardComponent	2026-12-10	946806ba	done 0f514f3b	builders/dashboard/builder-dashboard.component.ts
 16	calendar	src/calendar/components/calendar/calendar.component.ts	ngx-decaf-calendar	DcfCalendarComponent	2026-12-10	946806ba	ported	calendar/components/calendar/calendar.component.ts	
 17	camera	src/camera/camera/camera.component.ts	ngx-decaf-camera	DcfCameraComponent	2026-12-10	946806ba	ported	camera/camera/camera.component.ts	
 18	charts	src/charts/components/apex/apex-chart.component.ts	ngx-decaf-apex-chart	DcfApexChartComponent	2026-12-10	946806ba	pending	charts/components/apex/apex-chart.component.ts	no html; no scss; no theme.ts; off-palette hex #111827,#374151,#e5e7eb
