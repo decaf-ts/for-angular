@@ -1,27 +1,43 @@
 /**
  * @module for-angular/stories/at-file-composer
  * @summary Storybook stories for the `@path` workspace reference composer.
- * @description Covers {@link AtFileComposerComponent} (draft, running and
+ * @description Covers {@link AtFileComposerComponent} (draft, running, disabled and
  * settings-unavailable states) and {@link AtFileSettingsComponent} (panel with
  * global rules). The composer needs the files plugin backend for real
  * `@path` suggestions; without it the settings request fails and the composer
- * renders its localized error state, which counts as a covered state.
+ * renders its localized error state, which counts as a covered state. The
+ * closing `Dark mode` story enters dark through `enterDarkMode()` and carries
+ * the in-canvas theme toggle.
  */
 import { provideHttpClient } from '@angular/common/http';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
 import { AtFileComposerComponent, AtFileSettingsComponent } from '@decaf-ts/for-angular/files';
+import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
+
+const valueChange = fn();
+const send = fn();
+const stop = fn();
+const slashQuery = fn();
+const openPath = fn();
 
 const meta: Meta<AtFileComposerComponent> = {
   title: 'Libraries/Files/At File Composer',
   component: AtFileComposerComponent,
-  ...getStoryMeta([AtFileSettingsComponent], [provideHttpClient()], {
+  ...getStoryMeta([AtFileSettingsComponent, DcfThemeToggleButtonComponent], [provideHttpClient()], {
     args: {
       value: 'Summarize @src/index.ts for the release notes',
       sessionId: null,
       running: false,
       disabled: false,
       placeholder: null,
+      valueChange,
+      send,
+      stop,
+      slashQuery,
+      openPath,
     },
   }),
 };
@@ -53,5 +69,19 @@ export const Settings: Story = {
   render: () => ({
     template: '<ngx-decaf-at-file-settings [workspace]="workspace" />',
     props: { workspace: '/work/app' },
+  }),
+};
+
+/** The composer in dark mode, with the in-canvas theme toggle. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  render: (args) => ({
+    ...darkModeTemplate(
+      '<ngx-decaf-at-file-composer [value]="value" [running]="running" [disabled]="disabled" [placeholder]="placeholder"></ngx-decaf-at-file-composer>',
+      'At File Composer Theme Colors',
+      { frame: false }
+    ),
+    props: { ...args },
   }),
 };
