@@ -29,4 +29,4 @@ export {
   type SlotThemeScope,
 } from './theme';
 export { SLOT_REGISTRY } from './tokens';
-export { SlotOutletComponent } from './slot-outlet.component';
+export { SlotOutletComponent } from './slot-outlet/slot-outlet.component';
