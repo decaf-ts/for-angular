@@ -6,7 +6,7 @@ import { forEachDiagnostic } from '@codemirror/lint';
 import type { EditorState } from '@codemirror/state';
 import { AngularEngineKeys, NgxMediaService, WindowColorSchemes } from '@decaf-ts/for-angular';
 import { DcfCodeEditorComponent } from './code-editor.component';
-import { codeEditorTheme } from './theme';
+import { codeEditorSyntaxTokens, codeEditorTheme } from './theme';
 import { firstValueFrom } from 'rxjs';
 
 interface IEditorViewProbe {
@@ -382,6 +382,28 @@ describe('DcfCodeEditorComponent', () => {
     fixture.detectChanges();
     const fallback = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
     expect(fallback.getAttribute('aria-label')).toBe('component.code_editor.aria_label');
+  });
+
+  it('applies the palette classes to the rendered syntax token spans', async () => {
+    const fixture = await render({ mode: 'code', code: 'const a = 1;\n// note\n' });
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const keyword = fixture.nativeElement.querySelector('.cm-content .text-primary-300') as HTMLElement | null;
+      expect(keyword, 'keyword token carries text-primary-300').not.toBeNull();
+      expect(keyword?.textContent).toBe('const');
+      const comment = fixture.nativeElement.querySelector('.cm-content .text-gray-400') as HTMLElement | null;
+      expect(comment, 'comment token carries text-gray-400').not.toBeNull();
+      expect(comment?.textContent).toContain('// note');
+    });
+  });
+
+  it('names exactly the three palette classes in codeEditorSyntaxTokens', () => {
+    expect(codeEditorSyntaxTokens).toEqual({
+      violet: 'text-primary-300',
+      coral: 'text-error-300',
+      stone: 'text-gray-400',
+    });
   });
 
   it('always applies the One Dark theme regardless of the palette', async () => {

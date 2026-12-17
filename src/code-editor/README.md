@@ -44,9 +44,11 @@ update, so the cursor remains in place.
 
 `mode="code"` enables JavaScript syntax diagnostics, line numbers, folding and
 the lint gutter. `mode="formula"` removes code diagnostics and gutters and
-renders a compact expression field. The app's palette selects One Dark while
-dark and CodeMirror's default theme while light. Set `enableDarkMode` to `false`
-to keep the editor light regardless of the app palette.
+renders a compact expression field. The editor surface is statically One Dark in
+both app palettes; the syntax colours are the library palette steps
+(`text-primary-300`, `text-error-300`, `text-gray-400`) applied through
+CodeMirror's token `class`. `enableDarkMode` only gates the host
+`dcf-palette-dark` class toggle and never lightens the editor.
 
 If CodeMirror cannot load, the native textarea stays editable and emits through
 the same `codeChange` model output. It uses eight rows in code mode and one
@@ -86,7 +88,7 @@ export class ExpressionEditorComponent {
 | `placeholder` | `string` input | Placeholder when the document is empty. |
 | `ariaLabel` | `string` input | Accessible name; defaults to the translated editor label. |
 | `className` | `string` input | Classes appended to the host theme classes. |
-| `enableDarkMode` | `boolean` input | Follows the app palette when true (default). |
+| `enableDarkMode` | `boolean` input | Gates the host `dcf-palette-dark` class; the surface stays One Dark. |
 
 Selector: `<ngx-decaf-code-editor>`.
 
