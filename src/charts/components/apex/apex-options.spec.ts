@@ -141,7 +141,7 @@ describe('buildApexLineOptions', () => {
     expect(options.theme?.mode).toBe('dark');
   });
 
-  it('resolves the area type and the vertical reference gradient for a plain line', () => {
+  it('fills under a plain line with the reference gradient', () => {
     const options = buildApexLineOptions({}, rows, palette, 300);
     expect(options.chart?.type).toBe('area');
     expect(options.fill).toEqual({ type: 'gradient', gradient: { type: 'vertical', opacityFrom: 0.2, opacityTo: 0 } });
