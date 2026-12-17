@@ -18,6 +18,7 @@ import {
   DcfIconComponent,
   Dynamic,
 } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { DcfCronBuilderComponent } from '../cron-builder/cron-builder.component';
 import type { ICronSelectorFieldTheme } from './theme';
 import { cronSelectorFieldTheme } from './theme';
@@ -27,10 +28,13 @@ import { cronSelectorFieldTheme } from './theme';
  * @summary Extends {@link DcfCrudFieldComponent} under selector `ngx-decaf-cron-selector-field`.
  * Renders the cron builder bound to the field's form control; with `allowEmpty` the schedule
  * starts collapsed behind an eye button and closing it either clears the value (optional field)
- * or keeps the default cron (required field).
+ * or keeps the default cron (required field). The {@link IDecafComponent} members (`className`,
+ * `uid`, `locale`, `refreshing` and `elementClass`) are inherited from the base directive, and
+ * the root joins `elementClass` with the field slot and the active operation.
  *
  * @class DcfCronSelectorFieldComponent
  * @extends {DcfCrudFieldComponent}
+ * @implements {IDecafComponent}
  * @implements {OnInit}
  * @memberOf module:lib/components/cron-selector-field/cron-selector-field.component
  */
@@ -43,7 +47,7 @@ import { cronSelectorFieldTheme } from './theme';
   styleUrl: './cron-selector-field.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfCronSelectorFieldComponent extends DcfCrudFieldComponent implements OnInit {
+export class DcfCronSelectorFieldComponent extends DcfCrudFieldComponent implements IDecafComponent, OnInit {
   /**
    * @description Template class slots of the cron selector field component.
    * @summary Carries the theme map consumed by the template (wrapper, header and builder body).
@@ -53,6 +57,18 @@ export class DcfCronSelectorFieldComponent extends DcfCrudFieldComponent impleme
    */
   protected override get theme(): ICronSelectorFieldTheme {
     return cronSelectorFieldTheme;
+  }
+
+  /**
+   * @description Resolved composite CSS class string for the field root.
+   * @summary Joins the caller `baseClassName` and `className`. The `DcfFormFieldDirective`
+   * `elementClass` is the styling of an input control; this field renders a composite control
+   * (header, builder and error) rather than an input, so its root joins only the caller-provided
+   * classes and keeps the rendered class set of the shipped field unchanged.
+   * @return {string} The trimmed class string bound on the root element.
+   */
+  override get elementClass(): string {
+    return `${this.baseClassName()} ${this.className()}`.trim();
   }
 
   /**

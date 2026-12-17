@@ -137,4 +137,125 @@ signature removal, no stored shape, no dependency and no shared-file contention 
 ## Tokens
 
 - planner: input 165139, output 71782, cache read 9524665, cache write 0, cost_usd not available (neutron; `session-usage.py`)
-- implementer: (added by the implementer)
+- implementer: not available (the harness exposes no token counter for this run)
+
+## Implementation report (implementer, 2026-12-17)
+
+Worktree `.claude/worktrees/wave6`, branch `spec/wave6`, two commits:
+
+- `889f109` — S1, `DECAF-26 feat(cron): declare the builder naming contract`.
+- S2 commit — `DECAF-26 feat(cron): declare the selector field naming contract` (recorded below).
+
+### What was built
+
+**S1 — `DcfCronBuilderComponent`**
+
+- `cron-builder.component.ts`: `implements IDecafComponent, OnInit`; added `locale = model('')` and
+  `refreshing = model(false)` with JSDoc; `uid` default now `dcf-cron-builder-<8 digits>`; the media
+  effect computes `enabled && isDarkModeSignal()` and always toggles inside `untracked` (see flagged
+  decisions); nothing else changed.
+- `cron-builder.component.spec.ts`: added the `mediaDark` signal and an `NgxMediaService` stub (same
+  contract as `terminal-surface.component.spec.ts`); an `IDecafComponent` surface test (`isSignal` on
+  the five members, `uid` prefix, `enableDarkMode` default, `elementClass` join proved in the DOM
+  through `setInput('className', ...)`); the dark on/off test; the three missing theme walks
+  (`presetsGrid` on the default branch, `presetCardCompact` under `compact`, `readonlyDescription` on
+  the read-only branch). The 47 existing tests are untouched; the suite is now 50.
+- `README.md` rewritten to the five sections (What it is, Consumer API, Behavior contracts, Gotchas,
+  Testing with the scoped include).
+- `cron-builder.stories.ts`: `DarkMode` moved to `decorators: [enterDarkMode()]` plus the existing
+  `darkModeTemplate` render; title, exports and args unchanged.
+- `cron-builder.stories.spec.ts` (new): the three-test story-spec shape.
+
+**S2 — `DcfCronSelectorFieldComponent`**
+
+- `cron-selector-field.component.ts`: `implements IDecafComponent, OnInit` plus an `elementClass`
+  override joining `baseClassName`/`className` (see flagged decisions).
+- `cron-selector-field.component.html:4`: root binds `theme.field + ' ' + operation() + ' ' + elementClass`.
+- `cron-selector-field.component.spec.ts`: added the naming-contract test (`isSignal` on the five
+  inherited members, generated `uid`, `elementClass` and the root carrying `base-class` and
+  `caller-class`); the 28 existing tests and the theme walk are untouched; the suite is now 29.
+- `README.md`: five sections kept, updated for the declared contract, the root join and the
+  `npm run test:fast` command.
+- `cron-selector-field.stories.ts`: `DarkMode` moved to `enterDarkMode()`; `alwaysOpen` renamed
+  `AlwaysOpen` and moved before the closing dark entry; same derived story id.
+- `cron-selector-field.stories.spec.ts` (new): the three-test story-spec shape.
+
+### Deviations from the plan
+
+- `uid` default: the plan requires `uid()` to match `^dcf-cron-builder-`; the shipped default was a
+  bare 8-digit value, so the prefix was added (the ids it seeds stay generated). The prompt's
+  "change nothing else in the class" could not hold together with AC 6.
+- The builder media effect now toggles the class with the enabled flag folded into the value
+  (`enabled && isDark`) instead of early-returning. This is the delivered `terminal-surface` shape
+  and the only way `enableDarkMode: false` removes a palette class already applied (AC 6).
+- The selector `DarkMode` story moved after `AlwaysOpen` so `Dark mode` stays the closing story
+  (AC 15 / story list). Story ids are unchanged.
+
+### DECISION FLAGGED FOR REVIEW
+
+- **Selector root joins the inherited `elementClass` (planner's flagged call) vs the selector
+  declaring its own `elementClass` join.** The planner's premise was that the inherited getter is
+  `DcfBaseDirective.elementClass` (`${baseClassName} ${className}`). The selector actually inherits
+  `DcfFormFieldDirective.elementClass` (`src/lib/directives/form-field/form-field.directive.ts:109`),
+  which prepends the input-control chrome (`w-full rounded-lg border appearance-none px-4 py-2.5
+  shadow-theme-xs ... dark:bg-gray-900`). Binding it verbatim on the wrapper root would add a border,
+  padding and a dark surface around the whole field — a visible UX regression the frozen-UX decision
+  forbids. Chosen: the component declares `elementClass` as `${baseClassName} ${className}`.trim()
+  (same formula the contract documented) and the root binds it, so caller `className` and
+  `baseClassName` reach the DOM, the default rendered class set is identical, and the contract gate
+  is green. This bends AC 10's "redeclares none of the inherited ... `elementClass`" to the letter;
+  the alternative (literal inherited binding) repaints the field, and the alternative (inline
+  `baseClassName` join without `elementClass`) leaves the mechanical gate red. Planner input wanted.
+- **S2 accepts `file:line` conflict** with the planner's `## Decision`; flagged rather than resolved
+  silently, per the implementer role.
+
+### Difficulties
+
+- The first `NgxMediaService` stub copied from `terminal-surface` broke 50 builder tests: the builder
+  renders `DcfSelectComponent` and other base-directive children whose dark effect passes
+  `[comp]` arrays (possibly `[undefined]`). The stub now resolves arrays and `ElementRef`s like the
+  real service, ignoring non-elements.
+- `DcfFormFieldDirective.elementClass` is input styling, not the base join; this is the root cause of
+  the flagged decision above.
+
+### Changed files
+
+- `src/cron/components/cron-builder/cron-builder.component.ts`
+- `src/cron/components/cron-builder/cron-builder.component.spec.ts`
+- `src/cron/components/cron-builder/README.md`
+- `src/cron/components/cron-selector-field/cron-selector-field.component.ts`
+- `src/cron/components/cron-selector-field/cron-selector-field.component.html`
+- `src/cron/components/cron-selector-field/cron-selector-field.component.spec.ts`
+- `src/cron/components/cron-selector-field/README.md`
+- `src/stories/cron/cron-builder.stories.ts`
+- `src/stories/cron/cron-builder.stories.spec.ts` (new)
+- `src/stories/cron/cron-selector-field.stories.ts`
+- `src/stories/cron/cron-selector-field.stories.spec.ts` (new)
+- `workdocs/ai/specs/features/entry-component-contract-port-cron-components/REPORT.md`
+- `workdocs/ai/specs/features/entry-component-contract-port-cron-components/evidence/index.md`
+
+`roadmap.md`, `evidence/inventory.tsv`, `src/cron/public-api.ts`, `src/cron/README.md`,
+`package.json`, `src/ng-package.json`, `tests/package/bundle-isolation.spec.ts`, `src/lib/**` and
+every other entry are untouched by this delivery.
+
+### Owner story checklist (open these)
+
+| Component | Story file | Title | Story ids |
+| --- | --- | --- | --- |
+| `DcfCronBuilderComponent` | `src/stories/cron/cron-builder.stories.ts` | `Libraries/Cron/Cron Builder` | `libraries-cron-cron-builder--default`, `--multiple-expressions`, `--limited-presets`, `--disabled`, `--read-only`, `--dark-mode` |
+| `DcfCronSelectorFieldComponent` | `src/stories/cron/cron-selector-field.stories.ts` | `Libraries/Cron/Cron Selector Field` | `libraries-cron-cron-selector-field--default`, `--with-value`, `--describe-cron-enabled`, `--optional`, `--read-only`, `--limited-options`, `--states`, `--always-open`, `--dark-mode` |
+
+No screenshot is produced, stored or indexed (POLICY 2026-12-16). No Storybook dev-server visit was
+performed in this run; the stories are validated by `npm run storybook:build` and their specs.
+
+### Proofs at HEAD (verbatim)
+
+- Scoped run: `Test Files 5 passed (5)`, `Tests 89 passed (89)` (builder 50, lazy 4, selector 29,
+  builder story 3, selector story 3), 3.98s.
+- `rtk proxy npm run lint`: `All files pass linting.` (exit 0)
+- `npx tsc -p tsconfig.spec.json --noEmit`: `TypeScript: No errors found` (spec exit 0)
+- `npx tsc -p tsconfig.lib.json --noEmit --sourceMap`: `TypeScript: No errors found` (lib exit 0)
+- `node .../check-cron-components-contract.mjs`: `check-cron-components-contract: rows 154,159 reserved for this spec` (exit 0)
+- `node .../check-cron-components-contract.mjs --contract`: `check-cron-components-contract: rows 154,159 reserved for this spec, contract green` (exit 0)
+- `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs`: `check-roadmap: 173 rows, 48 ported, 18 pending, 70 done, 0 in spec, 37 excluded` (exit 0; rows 154/159 read `pending` in this worktree, which the contract gate accepts)
+- `npm run storybook:build`: `Storybook build completed successfully` (exit 0)

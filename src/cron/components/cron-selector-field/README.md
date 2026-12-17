@@ -7,7 +7,9 @@ touching the component internals.
 
 CRUD form field wrapping `ngx-decaf-cron-builder`. Extends `DcfCrudFieldComponent`, so
 it inherits the whole `DcfFormFieldDirective` / `DcfBaseDirective` contract (form control
-resolution, validation state, CRUD operation context). Required by default. Optional fields
+resolution, validation state, CRUD operation context). It declares `implements IDecafComponent`,
+satisfied by the inherited members: `className`, `uid` and `enableDarkMode` inputs, the `locale`
+and `refreshing` models, and the `elementClass` getter. Required by default. Optional fields
 always allow empty values, preserve their initial value, and open the builder when a saved cron
 exists. The default cron is seeded only for required fields on CREATE; otherwise the builder starts blank (`cronValue` is `''`).
 Registered for dynamic rendering via `@Dynamic()`.
@@ -35,6 +37,10 @@ The builder itself is `DcfCronBuilderComponent` (`ngx-decaf-cron-builder`,
 `../cron-builder/`), also `@Dynamic()` registered; the field is its intended form-field
 wrapper. Default cron (`defaultCron`, `'0 9 * * *'`) applies only to required fields on CREATE.
 
+The root element joins `theme.field`, the active `operation()` and the inherited `elementClass`
+(`${baseClassName} ${className}`), so caller classes and a base class reach the rendered DOM.
+With default inputs the rendered class set is unchanged.
+
 ### Behavior contracts
 
 - `ngOnInit` seeds `defaultCron` only for required empty fields on CREATE and never changes an optional
@@ -55,13 +61,13 @@ wrapper. Default cron (`defaultCron`, `'0 9 * * *'`) applies only to required fi
 
 ## Testing
 
-Spec: `cron-selector-field.component.spec.ts` — engine registration, collapsed/expanded
-states, required vs optional toggle behavior, flag forwarding, read-only suppression,
-`cronValue` fallback, `showSelector`, and form submit acceptance/blocking with the
-builder closed. Run:
+Spec: `cron-selector-field.component.spec.ts` — engine registration, the inherited
+`IDecafComponent` surface, the theme slot walk, collapsed/expanded states, required vs optional
+toggle behavior, flag forwarding, read-only suppression, `cronValue` fallback, `showSelector`,
+and form submit acceptance/blocking with the builder closed. Run:
 
 ```bash
-npm test -- --include="**/cron-selector-field.component.spec.ts"
+npm run test:fast -- --include='**/cron-selector-field.component.spec.ts'
 ```
 
 Stories: `src/stories/cron/cron-selector-field.stories.ts`.

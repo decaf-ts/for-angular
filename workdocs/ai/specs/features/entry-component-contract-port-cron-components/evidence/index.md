@@ -47,11 +47,14 @@ ERROR contract: src/stories/cron/cron-selector-field.stories.spec.ts is missing
 
 | Step | Command | Real output | Exit |
 | --- | --- | --- | --- |
-| Scoped run | `npm run test:fast -- --include='**/cron-builder.component.spec.ts' --include='**/cron-builder.lazy.spec.ts' --include='**/cron-selector-field.component.spec.ts' --include='**/cron-builder.stories.spec.ts' --include='**/cron-selector-field.stories.spec.ts'` | | |
-| Lint | `rtk proxy npm run lint` | | |
-| Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | | |
-| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | | |
-| Contract gate, default | `node .../check-cron-components-contract.mjs` | | |
-| Contract gate, `--contract` | `node .../check-cron-components-contract.mjs --contract` | | |
-| Roadmap gate | `node .../check-roadmap.mjs` | | |
-| Storybook build | `npm run storybook:build` | | |
+| Scoped run | `npm run test:fast -- --include='**/cron-builder.component.spec.ts' --include='**/cron-builder.lazy.spec.ts' --include='**/cron-selector-field.component.spec.ts' --include='**/cron-builder.stories.spec.ts' --include='**/cron-selector-field.stories.spec.ts'` | `Test Files 5 passed (5)`, `Tests 89 passed (89)` (builder 50, lazy 4, selector 29, builder story 3, selector story 3), 3.98s | 0 |
+| Lint | `rtk proxy npm run lint` | `Linting "for-angular"...` / `All files pass linting.` | 0 |
+| Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found` (`spec exit 0`) | 0 |
+| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found` (`lib exit 0`) | 0 |
+| Contract gate, default | `node .../check-cron-components-contract.mjs` | `check-cron-components-contract: rows 154,159 reserved for this spec` | 0 |
+| Contract gate, `--contract` | `node .../check-cron-components-contract.mjs --contract` | `check-cron-components-contract: rows 154,159 reserved for this spec, contract green` | 0 |
+| Roadmap gate | `node .../check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 18 pending, 70 done, 0 in spec, 37 excluded` (rows 154/159 `pending` in this worktree; the contract gate accepts `pending`) | 0 |
+| Storybook build | `npm run storybook:build` | `Storybook build completed successfully` | 0 |
+
+Slices: S1 commit `889f109`; S2 commit recorded in `REPORT.md`. Deviations and the flagged
+`elementClass` decision are in `REPORT.md` (`## Implementation report`).
