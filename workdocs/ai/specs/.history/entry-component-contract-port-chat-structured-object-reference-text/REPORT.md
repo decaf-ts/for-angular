@@ -277,6 +277,6 @@ Both stories are untouched and their story specs pass: row 62 `chat-structured-o
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counts for this run)
-- implementer: not available (the harness exposes no token counts for this run)
-- reviewer: pending
+- planner: input 129727, output 72475, cache read 8581451, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 130299, output 64064, cache read 12219888, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 109391, output 36999, cache read 7051724, cache write 0, cost_usd not available (session-usage.py)

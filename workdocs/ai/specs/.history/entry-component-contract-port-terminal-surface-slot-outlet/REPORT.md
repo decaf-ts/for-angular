@@ -253,5 +253,5 @@ stored shape.
 
 ## Tokens
 
-- planner: not available (the harness exposes no token counts for this run)
-- implementer: not available (the harness exposes no token counts for this run)
+- planner: input 164482, output 63019, cache read 7100820, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 217373, output 85642, cache read 21471845, cache write 0, cost_usd not available (session-usage.py)

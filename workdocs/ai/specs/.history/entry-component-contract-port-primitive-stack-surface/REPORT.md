@@ -231,6 +231,6 @@ Control runs at the fix head:
 
 ## Tokens
 
-- planner: not available (the harness exposes no token usage for that run)
-- implementer: not available (the harness exposes no token usage for this run)
-- reviewer: not available yet
+- planner: input 166936, output 70475, cache read 8458568, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 97694, output 24730, cache read 7800624, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 99319, output 40613, cache read 6893881, cache write 0, cost_usd not available (session-usage.py)

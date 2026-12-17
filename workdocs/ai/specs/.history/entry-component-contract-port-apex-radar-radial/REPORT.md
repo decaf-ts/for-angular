@@ -128,9 +128,9 @@ production file changes, no public API change, no shared-code change, no one-way
 
 ## Tokens
 
-- planner: not available (the harness exposed no token report for this run)
-- implementer: not available (the harness exposed no token report for this run)
-- reviewer: pending
+- planner: input 176783, output 48910, cache read 6576513, cache write 0, cost_usd not available (session-usage.py)
+- implementer: input 79272, output 17195, cache read 3511055, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 104076, output 30216, cache read 4749791, cache write 0, cost_usd not available (session-usage.py)
 
 ## Frontend note
 
