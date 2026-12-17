@@ -205,6 +205,35 @@ Changed files:
 - `src/stories/progress.stories.ts`
 - `workdocs/ai/specs/features/progress-bar-tailadmin-parity/REPORT.md`
 
+## Fix round 1
+
+Review finding F1 (blocking), quoted:
+
+> `npm run check:lib-css` exits 1 at your head. Proof: `FAIL src/assets/core.css (committed 220842 bytes, fresh 221761 bytes)`; the fresh compile contains `.bg-linear-to-r`, `.from-primary-500`, `.to-primary-700` (your gradient slot) and the committed sheet does not; base `014ef1d1` is `ok` on all three assets. Impact: a consumer without Tailwind gets a colourless fill when `gradient=true`.
+
+Fix: ran the package script `npm run build:lib-css` to regenerate the committed generated sheet,
+then `npm run check:lib-css`. Only `src/assets/core.css` changed (one line) and it was committed
+alone in `95f99b8e` (`DECAF-26 chore(assets): regenerate the library CSS for the progress gradient`,
+`Status: in review`).
+
+Verbatim gate output:
+
+```
+ok   src/assets/core.css
+ok   src/assets/tailwind.consumer.css
+ok   src/assets/tailwind.theme.css
+All committed generated CSS matches its sources.
+```
+
+Control runs at `95f99b8e`:
+
+```
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+```
+
+`rtk proxy npm run lint` -> `All files pass linting.`
+
 ## Review
 
 _pending - filled by the reviewer._
