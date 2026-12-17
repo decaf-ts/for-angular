@@ -219,8 +219,8 @@ Pie, radar and radial have their own configuration (`ApexPieChartConfig`, `ApexR
 `ApexRadialChartConfig`) and form models, see `components/apex/apex-chart/README.md`. Wire
 `src/assets/theme/overrides/apexcharts.scss` into the consumer styles for the `.apexcharts-*` rules.
 
-The `config` model also exposes Angular's `configChange` output. The family is
-currently restricted to bars; the base selector also renders bars by default.
+The `config` model also exposes Angular's `configChange` output. Every wrapper
+selects its family, and the base selector renders bars by default.
 `buildApexBarOptions` and `buildApexOptions` are exported for hosts that need to
 build the same Apex bar-chart options outside the component.
 
