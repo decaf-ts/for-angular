@@ -42,7 +42,7 @@ import {
   generateRandomValue,
   isNumber,
 } from '@decaf-ts/for-angular';
-import type { SelectOption } from '@decaf-ts/for-angular';
+import type { IDecafComponent, SelectOption } from '@decaf-ts/for-angular';
 import { collapseHalfStep, expandHalfStep } from './half-hour-step';
 import type { CronFieldKey, ICronBuilderTheme } from './theme';
 import { CRON_FIELD_KEYS, DEFAULT_CRON, DEFAULT_FIELD_VALUES, cronBuilderTheme, parseIntervalValue } from './theme';
@@ -70,7 +70,7 @@ import { CRON_FIELD_KEYS, DEFAULT_CRON, DEFAULT_FIELD_VALUES, cronBuilderTheme, 
   styleUrl: './cron-builder.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfCronBuilderComponent implements OnInit {
+export class DcfCronBuilderComponent implements IDecafComponent, OnInit {
   /**
    * @description Template class slots of the cron builder component.
    * @summary Carries the theme map consumed by the template.
@@ -104,7 +104,21 @@ export class DcfCronBuilderComponent implements OnInit {
    * @summary Mirrors the {@link DcfBaseDirective.uid} input; seeds the raw-field input ids so two
    * builders on one page never collide.
    */
-  readonly uid = input<string>(generateRandomValue(8, true));
+  readonly uid = input<string>(`dcf-cron-builder-${generateRandomValue(8, true)}`);
+
+  /**
+   * @description Current locale identifier for the component.
+   * @summary Mirrors the {@link DcfBaseDirective.locale} model so locale state keeps the same name
+   * everywhere. The description locale itself still resolves from the active translation language.
+   */
+  readonly locale = model<string>('');
+
+  /**
+   * @description Whether the component is refreshing its data.
+   * @summary Mirrors the {@link DcfBaseDirective.refreshing} model so loading state keeps the
+   * same name everywhere; the builder is presentation-only and never sets it itself.
+   */
+  readonly refreshing = model<boolean>(false);
 
   /**
    * @description Controls whether the builder follows the color scheme applied by the media service.
@@ -340,8 +354,8 @@ export class DcfCronBuilderComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (!this.enableDarkMode()) return;
-      const isDark = this.mediaService.isDarkModeSignal();
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
       untracked(() => this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
 

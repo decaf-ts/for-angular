@@ -1,12 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { isSignal, signal, type WritableSignal } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
-import { I18nFakeLoader, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { I18nFakeLoader, NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
 import { cronBuilderTheme } from './theme';
 import { DcfCronBuilderComponent } from './cron-builder.component';
+
+let mediaDark: WritableSignal<boolean>;
 
 async function waitForScheduleValue(
   fixture: ComponentFixture<DcfCronBuilderComponent>,
@@ -31,6 +34,7 @@ describe('DcfCronBuilderComponent', () => {
   let fixture: ComponentFixture<DcfCronBuilderComponent>;
 
   beforeEach(async () => {
+    mediaDark = signal(false);
     await TestBed.configureTestingModule({
       imports: [
         DcfCronBuilderComponent,
@@ -41,7 +45,22 @@ describe('DcfCronBuilderComponent', () => {
           },
         }),
       ],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: mediaDark,
+            toggleClass: (component: unknown, name: string, enabled: boolean = true) => {
+              const components = Array.isArray(component) ? component : [component];
+              for (const element of components) {
+                const resolved = (element as { nativeElement?: HTMLElement })?.nativeElement ?? element;
+                if (resolved instanceof HTMLElement) resolved.classList.toggle(name, enabled);
+              }
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DcfCronBuilderComponent);
@@ -62,6 +81,36 @@ describe('DcfCronBuilderComponent', () => {
 
     expect(component.handlers()).toHaveProperty('render');
     expect(component.events()).toHaveProperty('changeEvent');
+  });
+
+  it('exposes the IDecafComponent surface', () => {
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.enableDarkMode)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-cron-builder-/);
+    expect(component.enableDarkMode()).toBe(true);
+
+    expect(component.elementClass.split(' ')).toEqual(expect.arrayContaining(cronBuilderTheme.root.split(' ')));
+    expect(component.elementClass.split(' ')).toContain('caller-class');
+
+    const root = fixture.nativeElement.querySelector('[role="group"]') as HTMLElement;
+    for (const token of cronBuilderTheme.root.split(' ')) expect(root.classList.contains(token)).toBe(true);
+    expect(root.classList.contains('caller-class')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).classList.contains('dcf-palette-dark')).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).classList.contains('dcf-palette-dark')).toBe(false);
   });
 
   it('cron builder role activation', () => {
@@ -520,6 +569,7 @@ describe('DcfCronBuilderComponent', () => {
     it('renders the root, presets and result slots on the default editor branch', () => {
       expectSlotRendered(cronBuilderTheme.root);
       expectSlotRendered(cronBuilderTheme.presetsTitle);
+      expectSlotRendered(cronBuilderTheme.presetsGrid);
       expectSlotRendered(cronBuilderTheme.presetCard);
       expectSlotRendered(cronBuilderTheme.everyToggle);
       expectSlotRendered(cronBuilderTheme.presetInput);
@@ -532,6 +582,11 @@ describe('DcfCronBuilderComponent', () => {
       expectSlotRendered(cronBuilderTheme.resultBlock);
       expectSlotRendered(cronBuilderTheme.expressionRow);
       expectSlotRendered(cronBuilderTheme.expressionCode);
+    });
+
+    it('renders the compact preset card slot in the compact layout', () => {
+      compact();
+      expectSlotRendered(cronBuilderTheme.presetCardCompact);
     });
 
     it('renders the description slot when describeCron is enabled', () => {
@@ -560,6 +615,7 @@ describe('DcfCronBuilderComponent', () => {
       expectSlotRendered(cronBuilderTheme.readonlyGroup);
       expectSlotRendered(cronBuilderTheme.readonlyLabel);
       expectSlotRendered(cronBuilderTheme.readonlyCode);
+      expectSlotRendered(cronBuilderTheme.readonlyDescription);
     });
 
     it('renders the accumulated list slots when a cron is accumulated', () => {
