@@ -12,7 +12,12 @@
       [attr.data-state]="ghost() ? 'ghost' : 'committed'"
     >
       @if (ghost()) {
-        <ngx-decaf-chat-icon name="loader" [size]="12" />
+        <ngx-decaf-chat-icon
+          name="loader"
+          [size]="12"
+          class="motion-reduce:animate-none"
+          [class.animate-spin]="ghost()"
+        />
       } @else {
         <ngx-decaf-chat-icon name="check" [size]="12" />
       }
