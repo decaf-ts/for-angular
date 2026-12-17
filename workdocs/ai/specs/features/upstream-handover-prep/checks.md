@@ -99,8 +99,8 @@ Proof: `test ! -d src/assets/i18n/pending`
 
 ## Batches
 
-Every batch: work in place in `/home/demerson/development/saaskit/angular`; read the upstream file at
-`/home/demerson/development/pdm/decaf/decaf-ts/for-angular` (`5630d6f0`, read-only); record every path it handles in
+Every batch: work in place in `@decaf-ts/for-angular`; read the upstream file at
+`.` (`5630d6f0`, read-only); record every path it handles in
 `port-map.md` under its own heading as a table row `` | `<upstream path>` | <applied|superseded|dropped|ported> | <note> | ``;
 never edit `src/assets/i18n/en.json` or `pt.json` (write keys to `src/assets/i18n/pending/<batch>.json` as
 `{ "en": {...}, "pt": {...} }`); never edit `package.json`, `package-lock.json` or `angular.json` (only `build`);

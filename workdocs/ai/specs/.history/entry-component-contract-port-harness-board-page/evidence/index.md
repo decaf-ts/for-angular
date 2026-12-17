@@ -36,9 +36,9 @@ narratively in `REPORT.md` without a PNG.
   `.html`, no `.scss`, no `theme.ts`, no README, no `@Dynamic()`, no `IDecafComponent`), so it is
   not already ported. The scoped lib and app baselines are green at this tree.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessBoardPage`, `harness-board-page` and `ngx-decaf-harness-board-page` across the checkout:
   matches only in `README.md`, `workdocs/5-HowToUse.md` and
   `workdocs/ai/analisys/upstream-handover-roadmap-2026-12-10.md` (catalog tables naming the same

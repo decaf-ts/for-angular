@@ -14,14 +14,14 @@ in this run.
   `src/gen-ui/components/genui-block/genui-block.component.ts:30-36` (`@Component` with
   `templateUrl`/`styleUrls`) and `src/gen-ui/components/genui-block/genui-block.component.scss:1-3`
   (`@use "../genui-palette";` + `@include genui-palette.dark-palette;`). Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`.
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`.
 - **FACTS — recovery card (`src/harness-ui/recovery/harness-recovery-card.component.ts`):**
   - Inline template to replace: `:80`; inline styles: `:259`; selector `:76`; class `:457`.
   - Off-palette fallbacks to remove: `:270` (`#d4a72c`), `:271`/`:285`/`:325`/`:381` (`#9a6700`),

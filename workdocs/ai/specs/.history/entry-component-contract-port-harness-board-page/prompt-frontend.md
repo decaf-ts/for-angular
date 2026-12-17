@@ -20,14 +20,14 @@ in this run.
   `harness-workspace-picker.component.html:1-8` (`elementClass()` root plus testid prefix); its
   spec `harness-workspace-picker.component.spec.ts:31` (`expectSlotRendered`), `:41`
   (`mediaProvider` stub), `:225` (contract-surface test), `:240` (dark-mode test). Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`.
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`.
 - **FACTS — board (`src/harness-ui/board/harness-board-page.component.ts`, 1726 lines):**
   - Inline template to replace: `:77-488` (411 lines); inline styles: `:489-1134` (645 lines, 99
     rule blocks); `host` class metadata `:76` (remove; bind classes in the template); selector

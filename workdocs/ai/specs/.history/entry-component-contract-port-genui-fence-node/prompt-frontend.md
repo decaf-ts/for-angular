@@ -23,14 +23,14 @@ in this run.
   `src/stories/utils/story-meta.ts` (`getStoryMeta`) and `src/stories/utils/dark-mode.ts`
   (`darkModeTemplate`), used by `src/stories/gen-ui/genui-fence.stories.ts:58-77` and `:153-171`.
   Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md` (only if you add
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md` (only if you add
   visual states). Repository-local skills override the global ones where they differ.
 - **FACTS — gen-ui fence (`src/gen-ui/components/genui-fence/genui-fence.component.ts`, 66 lines):**
   - Imports `:1-11`; class JSDoc `:13-25`; `@Component` `:26-32` (selector `:27`,

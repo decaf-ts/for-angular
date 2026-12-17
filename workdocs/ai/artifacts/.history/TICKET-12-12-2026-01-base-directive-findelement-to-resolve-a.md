@@ -6,7 +6,7 @@ date: 2026-12-12
 
 # TICKET-12-12-2026-01 - `DcfBaseDirective` lacks a supported way to resolve a rendered component's host DOM element
 
-1. **Context.** Found on 2026-12-12 while wiring a `@uionrender` render hook in a consumer app (LavCarpet / cleancrew): the hook handler receives the rendered component instance and needs its host DOM element. Repository: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`.
+1. **Context.** Found on 2026-12-12 while wiring a `@uionrender` render hook in a consumer app (LavCarpet / cleancrew): the hook handler receives the rendered component instance and needs its host DOM element. Repository: `.`.
 
 2. **What is missing and what stands in its place.** `DcfBaseDirective` (`src/lib/directives/base/`) exposes `viewComponent = viewChild('component')`, but a `viewChild` only searches the view of the class that declares the template — so it resolves only in engine-host components whose own templates declare a `#component` ref (renderer, page, shell). Leaf presentation components that inherit the directive (`ngx-decaf-card-description`, `ngx-decaf-crud-field`, `ngx-decaf-badge`, logo, etc.) never declare `#component`, so `viewComponent()` stays `undefined` forever and there is no supported way to reach the host element from the instance. What stands in its place today: consumers dig engine internals — `directive.session?.()?.componentRefs?.find((ref) => ref.instance === instance)?.location.nativeElement` (identity match) or `(ref.instance as DcfBaseDirective).name() === nodeName` (name match). Both verified working in a real browser session; both are internal plumbing repeated in app code.
 

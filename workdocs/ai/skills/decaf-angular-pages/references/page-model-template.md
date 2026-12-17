@@ -6,7 +6,7 @@ A Decaf page has four pieces and NO page class, NO template, NO scss:
 
 | Piece | File |
 | --- | --- |
-| Model (the whole layout) | `src/app/models/<Name>PageModel.ts` |
+| Model (the whole layout) | `src/app/pages/<name>/<name>Page.ts` |
 | Handler (state and actions; only when the page has any) | `src/app/handlers/<Name>Handler.ts` |
 | Route + menu entry | `src/app/AppRoutes.ts` |
 | Strings | `src/assets/i18n/en.json` and `pt.json` |
@@ -15,12 +15,12 @@ A Decaf page has four pieces and NO page class, NO template, NO scss:
 
 ```ts
 /**
- * @module app/models/<Name>PageModel
+ * @module app/pages/<name>/<name>Page
  * @description Route model for the <name> page.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionclick } from '@decaf-ts/ui-decorators';
-import { <Name>Handler } from '../handlers/<Name>Handler';
+import { <Name>Handler } from '../../handlers/<Name>Handler';
 
 @uilayout('ngx-decaf-section', true)
 @model()
@@ -53,7 +53,7 @@ Each block is its own small model in the SAME file; the root links them with `@u
 ```ts
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
-import { <Name>Handler } from '../handlers/<Name>Handler';
+import { <Name>Handler } from '../../handlers/<Name>Handler';
 
 /** Controls block: a reset button, a search field and a status badge in one row. */
 @uilayout('ngx-decaf-section', true)
@@ -192,7 +192,7 @@ A handler can only change inputs declared as `model()` on the component (check i
 ```ts
 {
   path: '<name>',
-  model: () => import('./models/<Name>PageModel').then((m) => m.<Name>PageModel),
+  model: () => import('./pages/<name>/<name>Page').then((m) => m.<Name>PageModel),
   isCrud: false,                         // required with a lazy model: no CRUD children
   title: 'menu.<key>',                   // header text (i18n key); omit if the model renders its own title
   menu: { label: 'menu.<key>', icon: 'ti-<tabler-icon>' },

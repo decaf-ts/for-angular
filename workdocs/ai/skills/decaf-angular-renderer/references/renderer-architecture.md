@@ -1,6 +1,6 @@
 # Renderer & engine architecture
 
-Reference for the `decaf-angular-renderer` skill: how `DcfRendererComponent` and `NgxRenderingEngine` work, how they compare with upstream `for-angular`, and the known gaps. Upstream reference: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular` (read-only).
+Reference for the `decaf-angular-renderer` skill: how `DcfRendererComponent` and `NgxRenderingEngine` work, how they compare with upstream `for-angular`, and the known gaps. Upstream reference: `the upstream for-angular repository` (read-only).
 
 Verified against the current implementation on 2026-10-09. Links point at files, not lines — re-read the source before relying on a detail.
 

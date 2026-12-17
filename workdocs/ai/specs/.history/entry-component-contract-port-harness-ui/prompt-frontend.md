@@ -10,14 +10,14 @@ in this run.
   `untracked`); `src/agent/components/chat-greeting/theme.ts:20` (`IChatGreetingTheme` interface),
   `:35` (theme const); `src/agent/components/chat-greeting/README.md:1` (component README shape).
   Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`.
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`.
 - **FACTS:**
   - Inline template to replace:
     `src/harness-ui/chat/session-activities/harness-session-activities.component.ts:30`; inline

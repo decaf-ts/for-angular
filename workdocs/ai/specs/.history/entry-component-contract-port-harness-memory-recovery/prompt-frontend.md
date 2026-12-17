@@ -16,14 +16,14 @@ in this run.
   `theme.ts:29` and `:52`; `src/harness-ui/workspaces/harness-file-preview/harness-file-preview.component.ts:346-388`.
   Template root binding: `src/harness-ui/chat/session-activities/harness-session-activities.component.html:4`
   (`[class]="elementClass()"`). Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`.
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`.
 - **FACTS — memory skills (`src/harness-ui/memory/harness-memory-skills.component.ts`):**
   - Inline template to replace: `:48`; inline styles: `:560`; selector `:44`; class `:834`.
   - Off-palette hex fallbacks to remove: `:642`, `:647`, `:671`, `:737` and `:758` (`#b91c1c` ×4,

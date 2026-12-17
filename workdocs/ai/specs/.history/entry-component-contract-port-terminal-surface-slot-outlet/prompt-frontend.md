@@ -24,14 +24,14 @@ in this run.
   `terminal-approval/theme.ts:1-105` (21 slots) and `terminal-approval.component.ts:36-106`
   (contract wiring). Binding for structure and conventions; the visual delta is none — the current
   spacing, borders and semantic colours are re-expressed as palette utilities.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/spec-lean/SKILL.md`;
-  global `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`.
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  `workdocs/ai/skills/spec-lean/SKILL.md`;
+  global `saaskit/utils/ai/skills/frontend-design/SKILL.md`,
+  `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`.
 - **KIT / PRIMITIVES:** no new component is composed. The surface renders plain HTML
   (`section`/`nav`/`ul`/`button`/`header`) plus the two delivered children
   (`terminal-surface.component.html:73-87`) and imports only `AgentTranslateFallbackPipe`

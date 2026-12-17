@@ -8,7 +8,7 @@ Documentation-only change in the current checkout: one root Markdown file, no so
 one-way door. The planner also implements, in this run.
 
 Note: the isolated worktree `wave7` no longer exists; the shell recovered to the primary working
-directory `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, which is the repository and
+directory `.`, which is the repository and
 base commit the dispatch page names. Work was done there.
 
 ## Task

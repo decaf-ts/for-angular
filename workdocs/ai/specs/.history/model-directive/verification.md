@@ -156,4 +156,4 @@ tests.
 
 ## Gate
 
-`python3 /home/demerson/.agents/skills/spec-lean/scripts/validate_verification.py /home/demerson/development/saaskit/angular/workdocs/ai/specs/features/model-directive` - 0 errors, 0 warnings.
+`python3 ~/.agents/skills/spec-lean/scripts/validate_verification.py @decaf-ts/for-angular/workdocs/ai/specs/features/model-directive` - 0 errors, 0 warnings.

@@ -27,9 +27,9 @@ entregar essa vc manda escrever a dela".
   `in spec entry-component-contract-port-harness-ui` in the parent `roadmap.md` and in
   `evidence/inventory.tsv`.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessSessionActivities`, `harness-session-activities`, `SessionActivitiesComponent`,
   `session-activities` across `src/` and `tests/`: no matches.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;

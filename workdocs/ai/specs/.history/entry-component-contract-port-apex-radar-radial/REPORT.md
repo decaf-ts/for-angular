@@ -37,7 +37,7 @@ family statement from the line-pie slice), the story (`src/stories/charts/apex-c
 `Libraries/Charts/Apex` at :49 with `Radar`/`Radial`/`RadialRings`/`SemiRadial`/`EditingRadar`/
 `EditingRadial` at :121-156 and `DarkMode` at :161), the i18n data (`src/lib/i18n/data/en.json`),
 the program roadmap rows 21-24 and the shared-roadmap gate (`check-roadmap.mjs`). The
-`saaskit/angular` counterparts were inspected (read-only): pre-port wrappers (ECharts template
+`@decaf-ts/for-angular` counterparts were inspected (read-only): pre-port wrappers (ECharts template
 paths, flat base import, no specs), nothing to migrate.
 
 ## Data shape

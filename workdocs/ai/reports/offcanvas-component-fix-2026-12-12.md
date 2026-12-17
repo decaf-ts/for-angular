@@ -85,7 +85,7 @@ Public API unchanged: no input, output, slot, default or method added or removed
 
 ## Gates
 
-One at a time, output to `/home/demerson/.claude/jobs/56ad14d8/tmp/`.
+One at a time, output to `~/.claude/jobs/56ad14d8/tmp/`.
 
 | #   | Command                                                             | Result              | Duration                          |
 | --- | ------------------------------------------------------------------- | ------------------- | --------------------------------- |

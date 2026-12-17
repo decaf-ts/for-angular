@@ -128,5 +128,5 @@ The "source" is the upstream behaviour; these departures need the owner's confir
 ## Sources
 
 - upstream `for-angular` `src/code-editor` at the merged commit b61c10d (component, spec) - binding - behaviour to preserve
-- `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/stories/code-editor.stories.ts` - binding - the four stories to keep
+- `src/stories/code-editor.stories.ts` - binding - the four stories to keep
 - `workdocs/ai/specs/components/upstream-112026/README.md` - binding - common contract

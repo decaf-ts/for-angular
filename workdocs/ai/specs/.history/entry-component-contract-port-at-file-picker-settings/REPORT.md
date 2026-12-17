@@ -35,7 +35,7 @@ helpers `src/stories/utils/dark-mode.ts` and `story-meta.ts`; `IDecafComponent` 
 delivered spec `workdocs/ai/specs/.history/entry-component-contract-port-at-file-composer-dock/`
 (gate script, checks, prompts, evidence); the service-stub story precedent
 `src/stories/diagrams/graph-nodes.stories.ts` and `workflow-execution-list.stories.ts`. The
-read-only `saaskit/angular` checkout has no counterpart (grep), and no `src/app`/`src/lib` file
+read-only `@decaf-ts/for-angular` checkout has no counterpart (grep), and no `src/app`/`src/lib` file
 imports the `files` entry, so the app run is not a gate for this delivery.
 
 ## Decision

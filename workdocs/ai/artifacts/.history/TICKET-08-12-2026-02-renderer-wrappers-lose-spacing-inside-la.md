@@ -16,7 +16,7 @@ While resolving the logo sizing ticket on 2026-12-08.
 
 ## Missing behavior
 
-[layout.component.scss](file:///home/demerson/development/saaskit/angular/src/lib/components/layout/layout.component.scss#L79) applies `margin-bottom: 0 !important` to every rendered direct `div` wrapper. The existing logo ticket says consumers need a forced margin utility to space the logo within a layout grid. Since the reset is outside the logo component, any rendered component with this wrapper shape is affected. The current workaround is consumer-level `mb-8!`.
+`layout.component.scss` applies `margin-bottom: 0 !important` to every rendered direct `div` wrapper. The existing logo ticket says consumers need a forced margin utility to space the logo within a layout grid. Since the reset is outside the logo component, any rendered component with this wrapper shape is affected. The current workaround is consumer-level `mb-8!`.
 
 Consumers need a layout-level way for their spacing to survive without a global override. Until then, consumers cannot rely on wrapper element margins in this layout. This remains separate from the logo API task.
 

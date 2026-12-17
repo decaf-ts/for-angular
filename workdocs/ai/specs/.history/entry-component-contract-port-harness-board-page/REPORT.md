@@ -256,22 +256,22 @@ stop the deliverable.
 
 ### Reference Map (frontend prompt)
 
-- Target: [harness-board-page.component.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/board/harness-board-page/harness-board-page.component.ts),
-  [harness-board-page.component.html](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/board/harness-board-page/harness-board-page.component.html),
-  [theme.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/board/harness-board-page/theme.ts).
-- Analog: [harness-session-activities.component.ts:49-100](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/chat/session-activities/harness-session-activities.component.ts)
+- Target: [harness-board-page.component.ts](../../../../../src/harness-ui/board/harness-board-page/harness-board-page.component.ts),
+  [harness-board-page.component.html](../../../../../src/harness-ui/board/harness-board-page/harness-board-page.component.html),
+  [theme.ts](../../../../../src/harness-ui/board/harness-board-page/theme.ts).
+- Analog: [harness-session-activities.component.ts:49-100](../../../../../src/harness-ui/chat/session-activities/harness-session-activities.component.ts)
   (`@Dynamic`, `templateUrl`/`styleUrl`, `IDecafComponent`, `theme`, `className`/`uid`/`locale`/
   `refreshing`/`enableDarkMode`, `elementClass`, dark effect in `untracked`) and its theme
-  ([theme.ts:57](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/chat/session-activities/theme.ts),
+  ([theme.ts:57](../../../../../src/harness-ui/chat/session-activities/theme.ts),
   `dcf-` hooks + palette + `dark:` pairs, muted pairing at `:84-87`).
 - Kit primitives: the native `button`/`select`/`span` markup and the hosted
   `ngx-decaf-kanban-board`/`ngx-decaf-kanban-card` are kept (`harness-board-page.component.html`),
   with the shared text-field focus pattern from
-  [harness-workspace-picker theme.ts:40-46](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/projects/harness-workspace-picker/theme.ts).
+  [harness-workspace-picker theme.ts:40-46](../../../../../src/harness-ui/projects/harness-workspace-picker/theme.ts).
 - Tokens inherited: `src/tailwind.theme.css` palette scales (`primary-*`, `success-*`,
   `warning-*`, `error-*`, `secondary-light-*`, `gray-*`, `white`), `shadow-theme-sm`
-  ([src/tailwind.theme.css:148-151](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/tailwind.theme.css)).
-- Contracts: [harness-ui README](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/README.md)
+  ([src/tailwind.theme.css:148-151](../../../../../src/tailwind.theme.css)).
+- Contracts: [harness-ui README](../../../../../src/harness-ui/README.md)
   (catalog contract; `harness.board.*` is consumer-owned), `decaf-angular-component` (theme.ts,
   README, secondary-entry rules), `decaf-angular-styling` (palette, dark pairing, focus pattern),
   `decaf-angular-testing` (theme walk through the DOM, no tautological assertions).

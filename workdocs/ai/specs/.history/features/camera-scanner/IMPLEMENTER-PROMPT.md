@@ -2,7 +2,7 @@
 Q1 (independent reviewer): No
 Reviewer harness: none
 Harness: claudez | Model: opus (backing glm-5.4) | Effort: high
-Spec folder: /home/demerson/development/saaskit/angular/workdocs/ai/specs/features/camera-scanner
+Spec folder: saaskit/angular/workdocs/ai/specs/features/camera-scanner
 Batch: all
 -->
 
@@ -10,7 +10,7 @@ Batch: all
 
 Respond and write your own output in caveman mode (terse, all technical facts kept). Code, comments, docs, commit messages are English.
 
-Repository (working directory): `/home/demerson/development/saaskit/angular`. Current branch is the owner's new feature branch; stay on it.
+Repository (working directory): `saaskit/angular`. Current branch is the owner's new feature branch; stay on it.
 
 Implement the spec. Read, in order: `workdocs/ai/specs/features/camera-scanner/plan.md` (approved, binding) and `checks.md` (39 checks, each with its proof). Do not write a new plan. The plan's `Sources` (lwa scan page, aeon qrcode-reader, cleancrew kiosk panel) are non-binding references to copy logic from; read them for the scanner logic (lwa `src/app/pages/scan/*`, path in plan `Sources`).
 
@@ -35,7 +35,7 @@ Forbidden: any other dependency install; remote git (push, fetch, pull); editing
 ## Gates
 
 1. Run only through package.json scripts: `npm run build:lib`, `npm run lint`, and the `Run unit:` command in `checks.md` (see lessons in `workdocs/ai/LESSONS.md`; include spec files by exact glob if the builder bundles non-spec files).
-2. Completion gate: finish only when every check proof passes. Run `python3 /home/demerson/.claude/skills/spec-lean/scripts/check_proofs.py camera-scanner --root .` and fix until it is green, or say precisely which checks fail and why.
+2. Completion gate: finish only when every check proof passes. Run `python3 ~/.claude/skills/spec-lean/scripts/check_proofs.py camera-scanner --root .` and fix until it is green, or say precisely which checks fail and why.
 3. Then write `workdocs/ai/specs/features/camera-scanner/REPORT.md`: files created/changed, check results, deviations from the plan, difficulties, tokens/cost via `caveman-stats`, and every decision flagged. Do not ask questions mid-run; the final message is a short summary pointing at REPORT.md.
 4. Decision gate: on any ambiguity, choose the best-reasoned option, apply it, and record `DECISION FLAGGED FOR REVIEW: <decided> vs <alternative> — <reasoning>` in REPORT.md.
 5. Cleanup: delete any scratch files you created outside the repo when done. Do not delete `IMPLEMENTER-PROMPT.md`.

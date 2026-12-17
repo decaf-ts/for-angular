@@ -291,7 +291,7 @@ the canonical story plus a story spec.
 | Selector dark proof | No dark DOM test for the field | The base dark effect targets a `#component` template ref the field template does not declare; adding one would change behavior | n |
 | `cronstrue` mechanism | Cite the real code: `tests/package/bundle-isolation.spec.ts:83` and `:307-313`, `package.json:140/213` | The dispatch page's `ENTRY_EXTRA_ALLOWED['./cron']` wording does not match the checkout; the optional-peer contract is real and stronger | y |
 | Palette mapping | No colour change at all; both theme files already use palette utilities with `dark:` pairs | The styling contract is already met; the port does not repaint | y |
-| `saaskit/angular` counterpart | None needed: the selector field is byte-identical to upstream, the builder is a local evolution | The roadmap records the upstream paths; no upstream rule changes this contract | y |
+| `@decaf-ts/for-angular` counterpart | None needed: the selector field is byte-identical to upstream, the builder is a local evolution | The roadmap records the upstream paths; no upstream rule changes this contract | y |
 | No neighbour gate relaxation | `check-roadmap.mjs` audits rows only at `ported` status; the bundle-isolation spec audits peer wiring | No archived gate pins rows 154/159 or a cron importer path | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -315,4 +315,4 @@ contract pattern are the evidence.
 - Contract analog and precedent: `src/terminal/components/terminal-surface/` (delivered rows 129/100): theme, component, spec (`expectSlotRendered`, media stub, `isSignal`), README, story spec (`workdocs/ai/specs/.history/entry-component-contract-port-terminal-surface-slot-outlet/`).
 - Dependency contract: `tests/package/bundle-isolation.spec.ts:83` (`'./cron': ['cronstrue', 'cronstrue/i18n']`) and `:307-313` (optional peer of `./cron` only); `package.json:140` (peer) and `:213` (optional meta); `src/ng-package.json:109`.
 - Locale data: `src/lib/i18n/data/en.json:792` (`component.cron_builder`), `:1138` (`component.cron_selector`); `pt.json` same lines.
-- Upstream reference: `/home/demerson/development/saaskit/angular/src/cron/` — the selector-field component is byte-identical to this repository's; the builder is a local evolution (models, theme, dark wiring).
+- Upstream reference: `@decaf-ts/for-angular/src/cron/` — the selector-field component is byte-identical to this repository's; the builder is a local evolution (models, theme, dark wiring).

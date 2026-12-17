@@ -75,8 +75,8 @@ When the work is a migration, also follow the Migrate mode of `decaf-angular-com
 
 Before writing any story for a migrated component, look for one upstream, in this order:
 
-1. `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/stories/<name>.stories.ts`
-2. `/home/demerson/development/saaskit/utils/src/frontend/src/stories/`
+1. the upstream `for-angular` repository: `src/stories/<name>.stories.ts`
+2. the saaskit frontend sample: `src/frontend/src/stories/`
 
 Both are read-only.
 

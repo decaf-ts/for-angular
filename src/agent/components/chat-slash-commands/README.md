@@ -39,9 +39,9 @@ also in `title`). Every option carries `data-testid="chat-slash-command-<name>"`
 
 Native option buttons preserve the upstream role and selected state on the actual button. The button
 component has no role input in
-[button.component.ts](file:///home/demerson/development/saaskit/angular/.claude/worktrees/native-fix/src/lib/components/button/button.component.ts#L151),
+`button.component.ts`,
 and the inner button template does not forward a role in
-[button.component.html](file:///home/demerson/development/saaskit/angular/.claude/worktrees/native-fix/src/lib/components/button/button.component.html#L37).
+`button.component.html`.
 The option theme slots keep focus outlines, target size, palette colors and forced-colors behavior.
 
 ## Translation keys

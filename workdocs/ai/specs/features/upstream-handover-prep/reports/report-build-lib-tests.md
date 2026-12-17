@@ -3,13 +3,13 @@
 ## 1. Files Created / Changed per Area
 
 ### Area `build` (Part 1)
-- Updated: `/home/demerson/development/saaskit/angular/angular.json` (`lib` -> `for-angular`, `app` -> `for-angular-app`, `runnerConfig: "vitest.config.ts"`, `"include": ["src/**/*.spec.ts", "../tests/**/*.spec.ts"]`, `"exclude": ["../tests/playwright/**"]`)
-- Updated: `/home/demerson/development/saaskit/angular/package.json` (`for-angular`/`for-angular-app` targets, `"start"`, `"coverage"`, `"test:graph"`, `"@decaf-ts/ui-decorators": "^1.4.0"`, `"@vitest/coverage-v8": "^4.1.12"`)
-- Updated: `/home/demerson/development/saaskit/angular/package-lock.json` (via `npm install`)
-- Created: `/home/demerson/development/saaskit/angular/vitest.config.ts` (`junit` reporter to `workdocs/reports/junit/junit.xml`, `v8` coverage to `workdocs/reports/coverage`, `reportOnFailure: true`)
-- Updated: `/home/demerson/development/saaskit/angular/tsconfig.spec.json` (`tests/**/*.spec.ts`, `tests/fixtures/**/*.ts`, exclude `tests/playwright/**`)
-- Updated: `/home/demerson/development/saaskit/angular/workdocs/ai/skills/` (`decaf-angular-component/SKILL.md`, `decaf-angular-pages/SKILL.md`, `index.md`, `decaf-angular-testing/SKILL.md`, `decaf-angular-storybook/SKILL.md`, `decaf-angular-renderer/references/decorators-engine-contract.md`)
-- Created: `/home/demerson/development/saaskit/angular/.specs/features/upstream-handover-prep/W0-DONE`
+- Updated: `@decaf-ts/for-angular/angular.json` (`lib` -> `for-angular`, `app` -> `for-angular-app`, `runnerConfig: "vitest.config.ts"`, `"include": ["src/**/*.spec.ts", "../tests/**/*.spec.ts"]`, `"exclude": ["../tests/playwright/**"]`)
+- Updated: `@decaf-ts/for-angular/package.json` (`for-angular`/`for-angular-app` targets, `"start"`, `"coverage"`, `"test:graph"`, `"@decaf-ts/ui-decorators": "^1.4.0"`, `"@vitest/coverage-v8": "^4.1.12"`)
+- Updated: `@decaf-ts/for-angular/package-lock.json` (via `npm install`)
+- Created: `@decaf-ts/for-angular/vitest.config.ts` (`junit` reporter to `workdocs/reports/junit/junit.xml`, `v8` coverage to `workdocs/reports/coverage`, `reportOnFailure: true`)
+- Updated: `@decaf-ts/for-angular/tsconfig.spec.json` (`tests/**/*.spec.ts`, `tests/fixtures/**/*.ts`, exclude `tests/playwright/**`)
+- Updated: `@decaf-ts/for-angular/workdocs/ai/skills/` (`decaf-angular-component/SKILL.md`, `decaf-angular-pages/SKILL.md`, `index.md`, `decaf-angular-testing/SKILL.md`, `decaf-angular-storybook/SKILL.md`, `decaf-angular-renderer/references/decorators-engine-contract.md`)
+- Created: `@decaf-ts/for-angular/.specs/features/upstream-handover-prep/W0-DONE`
 
 ### Area `lib` (Part 2)
 - Created (6 new upstream files ported to Vitest/`Dcf*`/`ngx-decaf-*`):
@@ -40,7 +40,7 @@
 - `tests/scrum/` (`functional/scrum-functional.spec.ts`)
 - `tests/security-poc/` (`cf2-object-searchvalue.security-poc.spec.ts`, `cf4-events-url.security-poc.spec.ts`, `fa1-empty-state-double-interpolation.security-poc.spec.ts`, `fa2-svg-sanitizer-bypass.security-poc.spec.ts`, `n1-cf5-hardening-confirmations.security-poc.spec.ts`)
 - `tests/fixtures/graph/text-pipeline.document.json` (already identical, `diff` exit 0)
-- Updated: `/home/demerson/development/saaskit/angular/.specs/features/upstream-handover-prep/port-map.md`
+- Updated: `@decaf-ts/for-angular/.specs/features/upstream-handover-prep/port-map.md`
 
 ## 2. `port-map.md` Counts by Status
 - `## lib` — New files: `ported` 6 (total 6; `node .specs/features/upstream-handover-prep/check-port.mjs new` shows 0 missing under `src/lib/`)

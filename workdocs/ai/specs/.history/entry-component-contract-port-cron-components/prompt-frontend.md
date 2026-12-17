@@ -66,10 +66,10 @@ hand-rolled control.
 
 ## 5. Matching repository skills (read in this order, absolute paths)
 
-1. `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`
-2. `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`
-3. `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`
-4. `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`
+1. `workdocs/ai/skills/decaf-angular-component/SKILL.md`
+2. `workdocs/ai/skills/decaf-angular-styling/SKILL.md`
+3. `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`
+4. `workdocs/ai/skills/decaf-angular-testing/SKILL.md`
 
 The repository skills override the global `angular`/`typescript`/`frontend-design` skills where
 they differ.

@@ -120,9 +120,9 @@ runner, not of this tree; the real `ng lint for-angular` passes clean.
   touches no catalog file, `en.json`/`pt.json` contain none of the `harness.board.toolbar.*` /
   `harness.integrations.title` keys, and `harness.board.time.unknown` appears nowhere under
   `src/`. The consumer contract is filed as
-  [TICKET-13-12-2026-03](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/artifacts/TICKET-13-12-2026-03-harness-user-visible-strings-need-the-co.md)
+  [TICKET-13-12-2026-03](../../../artifacts/TICKET-13-12-2026-03-harness-user-visible-strings-need-the-co.md)
   (141 keys, dynamic prefixes, no invented copy) and documented in the new
-  [src/harness-ui/README.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/README.md).
+  [src/harness-ui/README.md](../../../../../src/harness-ui/README.md).
   The temporary story is not committed and no `src/stories` file is staged.
 - **H2 — resolved in code.** `.integrations__topbar` wraps unconditionally (the dead 600px-only
   duplicate removed), the card gains `overflow-x: auto`, and provider rows ellipsize
@@ -133,7 +133,7 @@ runner, not of this tree; the real `ng lint for-angular` passes clean.
   the blank-label claim (`HarnessPlanStep.label`) is recorded in REPORT.md. Visual proof skipped
   by owner decision.
 - **M1 — resolved.** Eval loading/error states are filed as
-  [TICKET-13-12-2026-02](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/artifacts/TICKET-13-12-2026-02-eval-loading-and-error-states-render-not.md)
+  [TICKET-13-12-2026-02](../../../artifacts/TICKET-13-12-2026-02-eval-loading-and-error-states-render-not.md)
   with a correct resolution path; `port-check.py` now counts `it.fails`/`it.failing` as off
   markers and compares per file against its reference (BASE for own files, upstream `3a43bc5f`
   for ported ones), so the five faithful tests are gate-visible without failing the gate —

@@ -2,7 +2,7 @@ Respond in caveman mode (terse, full technical substance) in your own output and
 
 # Task — shell part 2: `DcfShellComponent` extends `DcfModelDirective`
 
-Repo: /home/demerson/development/saaskit/angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
+Repo: @decaf-ts/for-angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
 Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md`, `workdocs/ai/LESSONS.md` (apply Confirmed entries — L-058
 on import cycles is directly relevant), `.specs/features/shell/analysis-shell.md` and the part 1 report
 `.specs/features/shell/report-shell-part1-component-models.md` (flagged decision 1 is what this task reverses).

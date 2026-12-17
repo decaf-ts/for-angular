@@ -4,7 +4,7 @@
 
 ## Playbook
 
-`feature` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/feature.md`) — documentation-only delivery (owner decision: Option B, document the trap and the `[attr.hidden]` host-hiding pattern; keep the `hidden` model input unchanged).
+`feature` (`~/.claude/skills/skt-teams/references/playbooks/feature.md`) — documentation-only delivery (owner decision: Option B, document the trap and the `[attr.hidden]` host-hiding pattern; keep the `hidden` model input unchanged).
 
 Route: **ticket** — the open artifact `workdocs/ai/artifacts/TICKET-15-12-2026-04-plain-hidden-binding-is-swallowed-by-the.md` is the source (not rewritten). Documentation does not count toward the >10-file spec threshold and no source behavior changes → ticket route.
 

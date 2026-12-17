@@ -119,9 +119,9 @@ decision 2).
 - URL: http://localhost:8110/features/form-elements (dev server was already up on 8110; reused).
 - Menu entry visible under Features after expanding the rail; both models render (11 wrapped
   crud-fields; every unwrapped tag present in expected counts); console errors: **none**.
-- Screenshots: [page-initial.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/form-elements-page-shots/page-initial.png),
-  [page-errors.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/form-elements-page-shots/page-errors.png),
-  [menu-expanded.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/form-elements-page-shots/menu-expanded.png).
+- Screenshots: [page-initial.png](form-elements-page-shots/page-initial.png),
+  [page-errors.png](form-elements-page-shots/page-errors.png),
+  [menu-expanded.png](form-elements-page-shots/menu-expanded.png).
 
 ## Difficulties and findings for the orchestrator
 

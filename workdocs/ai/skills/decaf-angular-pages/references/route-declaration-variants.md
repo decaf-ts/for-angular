@@ -47,7 +47,7 @@ Always prefer lazy loading: loaders for models, `loadComponent: () => import(...
 - View models (`list: { model }`, `crud: { model }`) carry own `static ngxProviders` (eager class view model's list is spread into route `providers` too); no component may appear in lists of two models of one route.
 
 ```ts
-// src/app/models/ClockPageModel.ts
+// src/app/pages/clock/clockPage.ts
 @uimodel('ngx-decaf-section', {})
 @model()
 export class ClockPageModel extends Model {
@@ -57,7 +57,7 @@ export class ClockPageModel extends Model {
 }
 
 // src/app/AppRoutes.ts — lazy (always preferred): nothing listed, the model chunk carries the import
-{ path: 'clock', model: () => import('./models/ClockPageModel').then((m) => m.ClockPageModel), isCrud: false },
+{ path: 'clock', model: () => import('./pages/clock/clockPage').then((m) => m.ClockPageModel), isCrud: false },
 
 // src/app/AppRoutes.ts — eager (valid reference form): constructor plus the model's list spread
 { path: 'clock', model: ClockPageModel, providers: [...ClockPageModel.ngxProviders] },
@@ -116,7 +116,7 @@ root!: IDcfUiRouteConfig;
 // Page model (type A, our default) — lazy, inside a group's children
 {
   path: 'scrum-model',
-  model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
+  model: () => import('./pages/scrum/scrumPage').then((m) => m.ScrumPageModel),
   isCrud: false,
   title: 'menu.features.scrum',
   menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
@@ -125,7 +125,7 @@ root!: IDcfUiRouteConfig;
 // Page model without card frame / full screen
 {
   path: 'dashboard',
-  model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
+  model: () => import('./pages/builder-dashboard/builder-dashboardPage').then((m) => m.BuilderDashboardModel),
   isCrud: false,
   operation: OperationKeys.CREATE,
   page: { card: 'blank', fullscreen: true },
@@ -133,7 +133,7 @@ root!: IDcfUiRouteConfig;
 },
 
 // Page model, eager (only when the class is needed at declaration)
-// import { KanbanPageModel } from './models/KanbanPageModel';
+// import { KanbanPageModel } from './pages/kanban/kanbanPage';
 { path: 'kanban', model: KanbanPageModel, providers: [...KanbanPageModel.ngxProviders], title: 'menu.features.kanban' },
 
 // Entity CRUD (list + create/read/update/delete children generated)
@@ -238,7 +238,7 @@ Default `DcfPageComponent` selects active `list` or `crud` view and forwards its
 Bare root model carries component tag and its inputs as `@uimodel` props; default `DcfPageComponent` materializes it through renderer, so no local page is needed (same shape as `LoginForm`, `ModelBuilderPageModel`).
 
 ```ts
-// src/app/models/KanbanPageModel.ts
+// src/app/pages/kanban/kanbanPage.ts
 import { DcfKanbanBoardComponent } from '@decaf-ts/for-angular/kanban';
 @uimodel('ngx-decaf-kanban-board', {
   items: TASKS,
@@ -253,7 +253,7 @@ export class KanbanPageModel extends Model {
 // src/app/AppRoutes.ts (inside the `models` group children)
 {
   path: 'kanban',
-  model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
+  model: () => import('./pages/kanban/kanbanPage').then((m) => m.KanbanPageModel),
   isCrud: false,
   title: 'menu.features.kanban',
   menu: { label: 'menu.features.kanban', icon: 'ti-layout-board' },

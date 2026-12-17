@@ -129,7 +129,7 @@ renders `GraphWorkflowFormModel` through `ngx-decaf-renderer`
   `BUG-11-12-2026-07`: after the standalone error blocks were removed from the form elements,
   the date-pickers no longer reference the host-drawn alert at all.
 - **Upstream parity**: the upstream gantt template
-  (`/home/demerson/development/_outros/for-angular/src/gantt/components/gantt.component.html`)
+  (`_outros/for-angular/src/gantt/components/gantt.component.html`)
   has NO built-in fields at all — only the `[ngx-decaf-gantt-task-detail]` slot. The panel is
   a local addition (grep upstream: zero hits for date-picker/input/select/form).
 - **Model already exists?** No. Demo task data exists as plain objects

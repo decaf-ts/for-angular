@@ -45,5 +45,5 @@ and dark palette story.
 
 The native progressbar preserves upstream `aria-valuetext` (`<percentage>%`). The library progress
 template renders the role, range, current value and label but has no `aria-valuetext` binding in
-[progress.component.html](file:///home/demerson/development/saaskit/angular/.claude/worktrees/native-fix/src/lib/components/progress/progress.component.html#L5).
+`progress.component.html`.
 Its track and fill classes remain in this component's Tailwind theme.

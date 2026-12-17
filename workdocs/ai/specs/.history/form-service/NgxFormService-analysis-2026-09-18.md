@@ -1,16 +1,16 @@
 # Deep Code Analysis: NgxFormService
 
 **Date:** 2026-09-18  
-**Scope:** Read-only architectural and implementation review of [`NgxFormService.ts`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts) and its interaction with [`NgxRenderingEngine.ts`](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts), form directives, and upstream (`for-angular`).  
+**Scope:** Read-only architectural and implementation review of `NgxFormService.ts` and its interaction with `NgxRenderingEngine.ts`, form directives, and upstream (`for-angular`).  
 **Target File:** `src/lib/services/NgxFormService.ts`  
 **Caller Reference:** `src/lib/engine/NgxRenderingEngine.ts`  
-**Upstream Reference:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/services/NgxFormService.ts`
+**Upstream Reference:** `src/lib/services/NgxFormService.ts`
 
 ---
 
 ## Executive Summary
 
-A comprehensive, read-only analysis of [`NgxFormService.ts`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts) was conducted to evaluate code redundancy, dead branches, design pitfalls against modern Angular 21 patterns (typed Reactive Forms, signals, DI architecture), and specifically investigate the user-reported **FOCUS ISSUE**: form inputs ending up creating both a `FormGroup` and a `FormControl` per input.
+A comprehensive, read-only analysis of `NgxFormService.ts` was conducted to evaluate code redundancy, dead branches, design pitfalls against modern Angular 21 patterns (typed Reactive Forms, signals, DI architecture), and specifically investigate the user-reported **FOCUS ISSUE**: form inputs ending up creating both a `FormGroup` and a `FormControl` per input.
 
 The analysis **confirms the user-reported FOCUS ISSUE** and pinpoints the exact mechanisms in `NgxFormService.resolveParentGroup` and `addFormControl` (as well as caller configuration in `NgxRenderingEngine.fromFieldDefinition`) where superfluous `FormGroup` allocations and registrations occur.
 
@@ -20,15 +20,15 @@ The analysis **confirms the user-reported FOCUS ISSUE** and pinpoints the exact 
 
 | ID         | Severity | Category               | File:Line                                                                                                                                                                                                                                                                                                                                                                                         | Description & Recommendation                                                                                                                                                                                                                                                                                           |
 | :--------- | :------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **SEC-01** | High     | Focus / Architecture   | [`NgxFormService.ts#L236-L241`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L236-L241)                                                                                                                                                                                                                                                                   | **FOCUS ISSUE 1: Premature/Spurious FormGroup registration in `resolveParentGroup`**. Intermediate path groups register `componentProps` to the `FormGroup` itself as if it were a control, causing both group and control to carry identical metadata in `controls` WeakMap.                                          |
-| **SEC-02** | Critical | Focus / Logic Defect   | [`NgxFormService.ts#L470`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L470)                                                                                                                                                                                                                                                                             | **FOCUS ISSUE 2: Input component receives intermediate/parent `FormGroup` as `formGroup` prop**. Every leaf input component (`CrudFieldComponent`) receives `componentProps['formGroup'] = rootGroup` in `addFormControl`, causing child inputs to carry and bind their enclosing `FormGroup` alongside `formControl`. |
-| **SEC-03** | High     | Regression vs Upstream | [`NgxFormService.ts#L908-L915`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L908-L915)                                                                                                                                                                                                                                                                   | **Silent Regression: Dropped validation filter**. Upstream filtered out `props[k] !== false && props[k] != null`. Local dropped this check, causing explicit `required: false` to be treated as mandatory.                                                                                                             |
-| **SEC-04** | High     | Architecture / Memory  | [`NgxFormService.ts#L64-L83`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L64-L83)                                                                                                                                                                                                                                                                       | **Global Static State & Leaks**. Entire service is static with static `WeakMap` and static `Map<string, FormParent>`. Blocks Angular DI, multi-tenant/SSR contexts, and test isolation.                                                                                                                                |
-| **SEC-05** | Medium   | Dead Code              | [`NgxFormService.ts#L522-L590`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L522-L590)                                                                                                                                                                                                                                                                   | **Unused Form Factories**: `createFormFromChildren` and `createFormFromComponents` are completely uncalled across `src/lib`. Dead legacy code.                                                                                                                                                                         |
-| **SEC-06** | Medium   | Dead Code              | [`NgxFormService.ts#L272-L304`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L272-L304)                                                                                                                                                                                                                                                                   | **Redundant Helpers**: `addGroupToParent` and `getGroupFromParent` only used in legacy `FieldsetComponent`. `getGroupFromParent` defaults to index 1 instead of 0.                                                                                                                                                     |
-| **SEC-07** | Medium   | Modern Angular 21      | [`NgxFormService.ts#L8`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L8), [`NgxFormService.ts#L947-L971`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L947-L971)                                                                                                                                                | **Untyped Reactive Forms**. Returns untyped `FormControl` / `FormGroup` / `FormArray` instead of Angular 14+ `FormControl<T>`. Loses strict type safety.                                                                                                                                                               |
-| **SEC-08** | Low      | Dead / Commented Code  | [`NgxFormService.ts#L318-L321`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L318-L321), [`NgxFormService.ts#L330-L333`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L330-L333), [`NgxFormService.ts#L888-L894`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L888-L894) | **Commented-out Blocks**: Dead commented code cluttering core methods (`cloneFormControl`, `validateFields`, `addFormControl`).                                                                                                                                                                                        |
-| **SEC-09** | Low      | Redundant Logic        | [`NgxFormService.ts#L377-L387`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L377-L387)                                                                                                                                                                                                                                                                   | **Identical Branches in `isUniqueOnGroup`**. Branch for `operation === OperationKeys.CREATE` and fallback branch are byte-for-byte identical.                                                                                                                                                                          |
+| **SEC-01** | High     | Focus / Architecture   | `NgxFormService.ts#L236-L241`                                                                                                                                                                                                                                                                   | **FOCUS ISSUE 1: Premature/Spurious FormGroup registration in `resolveParentGroup`**. Intermediate path groups register `componentProps` to the `FormGroup` itself as if it were a control, causing both group and control to carry identical metadata in `controls` WeakMap.                                          |
+| **SEC-02** | Critical | Focus / Logic Defect   | `NgxFormService.ts#L470`                                                                                                                                                                                                                                                                             | **FOCUS ISSUE 2: Input component receives intermediate/parent `FormGroup` as `formGroup` prop**. Every leaf input component (`CrudFieldComponent`) receives `componentProps['formGroup'] = rootGroup` in `addFormControl`, causing child inputs to carry and bind their enclosing `FormGroup` alongside `formControl`. |
+| **SEC-03** | High     | Regression vs Upstream | `NgxFormService.ts#L908-L915`                                                                                                                                                                                                                                                                   | **Silent Regression: Dropped validation filter**. Upstream filtered out `props[k] !== false && props[k] != null`. Local dropped this check, causing explicit `required: false` to be treated as mandatory.                                                                                                             |
+| **SEC-04** | High     | Architecture / Memory  | `NgxFormService.ts#L64-L83`                                                                                                                                                                                                                                                                       | **Global Static State & Leaks**. Entire service is static with static `WeakMap` and static `Map<string, FormParent>`. Blocks Angular DI, multi-tenant/SSR contexts, and test isolation.                                                                                                                                |
+| **SEC-05** | Medium   | Dead Code              | `NgxFormService.ts#L522-L590`                                                                                                                                                                                                                                                                   | **Unused Form Factories**: `createFormFromChildren` and `createFormFromComponents` are completely uncalled across `src/lib`. Dead legacy code.                                                                                                                                                                         |
+| **SEC-06** | Medium   | Dead Code              | `NgxFormService.ts#L272-L304`                                                                                                                                                                                                                                                                   | **Redundant Helpers**: `addGroupToParent` and `getGroupFromParent` only used in legacy `FieldsetComponent`. `getGroupFromParent` defaults to index 1 instead of 0.                                                                                                                                                     |
+| **SEC-07** | Medium   | Modern Angular 21      | `NgxFormService.ts#L8`, `NgxFormService.ts#L947-L971`                                                                                                                                                | **Untyped Reactive Forms**. Returns untyped `FormControl` / `FormGroup` / `FormArray` instead of Angular 14+ `FormControl<T>`. Loses strict type safety.                                                                                                                                                               |
+| **SEC-08** | Low      | Dead / Commented Code  | `NgxFormService.ts#L318-L321`, `NgxFormService.ts#L330-L333`, `NgxFormService.ts#L888-L894` | **Commented-out Blocks**: Dead commented code cluttering core methods (`cloneFormControl`, `validateFields`, `addFormControl`).                                                                                                                                                                                        |
+| **SEC-09** | Low      | Redundant Logic        | `NgxFormService.ts#L377-L387`                                                                                                                                                                                                                                                                   | **Identical Branches in `isUniqueOnGroup`**. Branch for `operation === OperationKeys.CREATE` and fallback branch are byte-for-byte identical.                                                                                                                                                                          |
 
 ---
 
@@ -43,11 +43,11 @@ In runtime forms, form inputs (such as `@uielement('ngx-decaf-crud-field')`) end
 
 ### 2.2 Trace of the Extra FormGroup Creation & Association
 
-Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts) and [`NgxFormService.ts`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts):
+Tracing through `NgxRenderingEngine.ts` and `NgxFormService.ts`:
 
 #### Step 1: Form Creation at Model Root
 
-1. In `NgxRenderingEngine.render()` ([`NgxRenderingEngine.ts#L421`](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts#L421)):
+1. In `NgxRenderingEngine.render()` (`NgxRenderingEngine.ts#L421`):
    ```typescript
    const formGroup = NgxFormService.createForm(formId, isArray);
    ```
@@ -55,7 +55,7 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
 
 #### Step 2: Recursive Child Processing in `NgxRenderingEngine.fromFieldDefinition`
 
-2. For each field in `fieldDef.children` ([`NgxRenderingEngine.ts#L259-L266`](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts#L259-L266)):
+2. For each field in `fieldDef.children` (`NgxRenderingEngine.ts#L259-L266`):
    ```typescript
    NgxFormService.addControlFromProps(
      registryFormId,
@@ -69,7 +69,7 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
 
 #### Step 3: Inside `NgxFormService.addControlFromProps`
 
-3. [`NgxFormService.ts#L631-L632`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L631-L632):
+3. `NgxFormService.ts#L631-L632`:
    ```typescript
    const isFormArray = componentPages >= 1 || props.multiple === true;
    let form = this.createForm(id, isFormArray, true);
@@ -82,7 +82,7 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
 
 #### Step 4: Where Extra FormGroups / References Get Spawned
 
-5. Inside `addFormControl` ([`NgxFormService.ts#L440-L446`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L440-L446)):
+5. Inside `addFormControl` (`NgxFormService.ts#L440-L446`):
 
    ```typescript
    const fullPath = childOf
@@ -98,7 +98,7 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
    );
    ```
 
-   **Sub-Issue A: Path Resolution Split ([`NgxFormService.ts#L204-L246`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L204-L246))**:
+   **Sub-Issue A: Path Resolution Split (`NgxFormService.ts#L204-L246`)**:
    - `parts = fullPath.split('.')`.
    - If a field is directly on the root (`fullPath = 'name'`), `parts = []`, `controlName = 'name'`, `parentGroup = formGroup` (the root `FormGroup`).
    - If a field has a `childOf` (e.g., `'category.name'`), `parts = ['category']`. `resolveParentGroup` creates `new FormGroup({})` for `'category'`. **This is correct for a nested model**.
@@ -114,7 +114,7 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
      ```
      `partFormGroup` is registered in `NgxFormService.controls` WeakMap **with the leaf input's `componentProps`**! So the intermediate `FormGroup` is registered as though it is the field itself.
 
-   **Sub-Issue B: `componentProps['formGroup']` Overwrite ([`NgxFormService.ts#L470-L471`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L470-L471))**:
+   **Sub-Issue B: `componentProps['formGroup']` Overwrite (`NgxFormService.ts#L470-L471`)**:
 
    ```typescript
    componentProps['formGroup'] = rootGroup as FormGroup;
@@ -122,24 +122,24 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
    ```
 
    `componentProps` is mutated to have **BOTH** `formGroup` and `formControl`.
-   When `NgxRenderingEngine` renders the component ([`NgxRenderingEngine.ts#L229-L233`](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts#L229-L233)) or passes it via `inputs`, the leaf input component (`CrudFieldComponent`) gets:
+   When `NgxRenderingEngine` renders the component (`NgxRenderingEngine.ts#L229-L233`) or passes it via `inputs`, the leaf input component (`CrudFieldComponent`) gets:
 
    ```html
    <ngx-decaf-crud-field [formGroup]="formGroup" [formControl]="formControl"></ngx-decaf-crud-field>
    ```
 
-   In [`CrudFieldComponent.html#L59`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/crud-field/crud-field.component.html#L59):
+   In [`CrudFieldComponent.html#L59`](../../../../../src/lib/components/crud-field/crud-field.component.html):
 
    ```html
    <ng-container [formGroup]="multiple ? activeFormGroup : formControl.parent"></ng-container>
    ```
 
-   And in [`CrudFieldComponent.ts#L697-L706`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/crud-field/crud-field.component.ts#L697-L706):
+   And in [`CrudFieldComponent.ts#L697-L706`](../../../../../src/lib/components/crud-field/crud-field.component.ts):
    If `this.formControl` is already assigned, but `this.formGroup` is ALSO passed, `CrudFieldComponent` attaches itself to both.
 
    **Sub-Issue C: Container/Layout duplication**:
    In `LayoutComponent` and `CrudFormComponent`:
-   [`layout.component.html#L81-L83`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/layout/layout.component.html#L81-L83):
+   [`layout.component.html#L81-L83`](../../../../../src/lib/components/layout/layout.component.html):
    `[parentForm]="parentForm || child.parentForm || child?.formGroup"`.
    Because `child.props['formGroup']` was set to `rootGroup` in `addFormControl`, `child?.formGroup` is passed down to every renderer as a `parentForm`, causing every wrapper to instantiate another reactive form boundary around each individual input!
 
@@ -147,15 +147,15 @@ Tracing through [`NgxRenderingEngine.ts`](file:///home/demerson/development/saas
 
 - **Confirmed**: YES.
 - **Where**:
-  1. [`NgxFormService.ts#L470`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L470): In `addFormControl`, `componentProps['formGroup'] = rootGroup as FormGroup` unconditionally sets `formGroup` on the leaf control props.
-  2. [`NgxFormService.ts#L236-L241`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L236-L241): In `resolveParentGroup`, intermediate `FormGroup` is registered as a field control with the leaf's `componentProps`.
-  3. [`NgxRenderingEngine.ts#L259-L266`](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts#L259-L266): `NgxRenderingEngine` passes mutable `child.props` directly into `addControlFromProps`. When `child` is a primitive input, it shouldn't hold a `formGroup` prop.
+  1. `NgxFormService.ts#L470`: In `addFormControl`, `componentProps['formGroup'] = rootGroup as FormGroup` unconditionally sets `formGroup` on the leaf control props.
+  2. `NgxFormService.ts#L236-L241`: In `resolveParentGroup`, intermediate `FormGroup` is registered as a field control with the leaf's `componentProps`.
+  3. `NgxRenderingEngine.ts#L259-L266`: `NgxRenderingEngine` passes mutable `child.props` directly into `addControlFromProps`. When `child` is a primitive input, it shouldn't hold a `formGroup` prop.
 - **Exception Case**:
-  - Handled properly? **Partially**. When `multiple: true` or `parentProps.type === 'Array'`, a `FormArray` containing `FormGroup` is created ([`NgxFormService.ts#L221`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L221)). But when an input is a single scalar field, it should ONLY get `formControl`, and NEVER have `componentProps['formGroup']` set on it.
+  - Handled properly? **Partially**. When `multiple: true` or `parentProps.type === 'Array'`, a `FormArray` containing `FormGroup` is created (`NgxFormService.ts#L221`). But when an input is a single scalar field, it should ONLY get `formControl`, and NEVER have `componentProps['formGroup']` set on it.
 
 ### 2.4 Minimal Correction Proposal
 
-In [`NgxFormService.ts#L469-L472`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L469-L472):
+In `NgxFormService.ts#L469-L472`:
 
 ```typescript
 // Current:
@@ -176,7 +176,7 @@ if (isNestedModelOrArray) {
 componentProps['formControl'] = parentGroup.get(controlName) as FormControl;
 ```
 
-And in `resolveParentGroup` ([`NgxFormService.ts#L240`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L240)):
+And in `resolveParentGroup` (`NgxFormService.ts#L240`):
 Do not register intermediate `partFormGroup` with `componentProps` of a child field:
 
 ```typescript
@@ -189,21 +189,21 @@ Do not register intermediate `partFormGroup` with `componentProps` of a child fi
 
 ### 3.1 Completely Dead Methods (No Callers Anywhere in Workspace)
 
-1. **`createFormFromChildren(id, registry, children)`** ([`NgxFormService.ts#L547-L555`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L547-L555)):
+1. **`createFormFromChildren(id, registry, children)`** (`NgxFormService.ts#L547-L555`):
    - Never called in `src/lib`, `src/app`, or `src/stories`.
    - Superseded by `addControlFromProps` called per child in `NgxRenderingEngine`.
-2. **`createFormFromComponents(id, components, registry)`** ([`NgxFormService.ts#L583-L590`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L583-L590)):
+2. **`createFormFromComponents(id, components, registry)`** (`NgxFormService.ts#L583-L590`):
    - Never called across the workspace.
-3. **`getParentEl(el, tag)`** ([`NgxFormService.ts#L1012-L1021`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L1012-L1021)):
+3. **`getParentEl(el, tag)`** (`NgxFormService.ts#L1012-L1021`):
    - Only called in `NgxFormFieldDirective.afterViewInit()` in upstream `for-angular`, which has not been ported to `src/lib` yet. In `@decaf-ts/for-angular`, it has zero references.
-4. **`getControlFromForm(formId, path)`** ([`NgxFormService.ts#L510-L519`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L510-L519)):
+4. **`getControlFromForm(formId, path)`** (`NgxFormService.ts#L510-L519`):
    - Utility with zero callers in the codebase.
-5. **`enableAllGroupControls(formGroup)`** ([`NgxFormService.ts#L398-L415`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L398-L415)):
-   - Called only at the end of `getFormData()` ([`NgxFormService.ts#L767`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L767)). However, enabling all controls after extracting form data is an undocumented side effect that mutates disabled controls without the caller's explicit consent.
+5. **`enableAllGroupControls(formGroup)`** (`NgxFormService.ts#L398-L415`):
+   - Called only at the end of `getFormData()` (`NgxFormService.ts#L767`). However, enabling all controls after extracting form data is an undocumented side effect that mutates disabled controls without the caller's explicit consent.
 
 ### 3.2 Over-General / Duplicated Branches
 
-1. **`isUniqueOnGroup` duplicate branches** ([`NgxFormService.ts#L377-L387`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L377-L387)):
+1. **`isUniqueOnGroup` duplicate branches** (`NgxFormService.ts#L377-L387`):
    Lines 377–382 and 384–387 execute the exact same array filtering code:
    ```typescript
    if (operation === OperationKeys.CREATE) {
@@ -277,10 +277,10 @@ In the local port, **this filter was accidentally omitted**! As a result, if any
 
 | Priority | Improvement Item                                             | Location                                                                                                                                                                                                                                                         |     Effort     | Risk | Rationale                                                                                                                                                       |
 | :------: | :----------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------: | :--: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|  **P0**  | **Restore validation filter in `validatorsFromProps`**       | [`NgxFormService.ts#L908-L915`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L908-L915)                                                                                                                                  |  Low (5 mins)  | Low  | Fixes broken `required: false` fields failing validation. Direct upstream fix.                                                                                  |
-|  **P0**  | **Fix Focus Issue: Conditional `formGroup` prop assignment** | [`NgxFormService.ts#L469-L473`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L469-L473), [`NgxFormService.ts#L236-L241`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L236-L241) | Low (15 mins)  | Low  | Stop attaching `formGroup` to leaf `componentProps`. Only attach `formGroup` for complex models or `multiple` collections.                                      |
-|  **P1**  | **Clean up duplicate & dead code**                           | [`NgxFormService.ts#L377-L387`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L377-L387), [`NgxFormService.ts#L522-L590`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L522-L590) | Low (30 mins)  | Low  | Remove redundant `if/else` in `isUniqueOnGroup`; remove dead unreferenced factories (`createFormFromChildren`, `createFormFromComponents`) and commented lines. |
-|  **P2**  | **Refactor `NgxFormService` to `@Injectable`**               | [`NgxFormService.ts#L64`](file:///home/demerson/development/saaskit/angular/src/lib/services/NgxFormService.ts#L64)                                                                                                                                              | Medium (2 hrs) | Med  | Replace static class with `@Injectable({ providedIn: 'root' })`. Clean lifecycle and testability.                                                               |
+|  **P0**  | **Restore validation filter in `validatorsFromProps`**       | `NgxFormService.ts#L908-L915`                                                                                                                                  |  Low (5 mins)  | Low  | Fixes broken `required: false` fields failing validation. Direct upstream fix.                                                                                  |
+|  **P0**  | **Fix Focus Issue: Conditional `formGroup` prop assignment** | `NgxFormService.ts#L469-L473`, `NgxFormService.ts#L236-L241` | Low (15 mins)  | Low  | Stop attaching `formGroup` to leaf `componentProps`. Only attach `formGroup` for complex models or `multiple` collections.                                      |
+|  **P1**  | **Clean up duplicate & dead code**                           | `NgxFormService.ts#L377-L387`, `NgxFormService.ts#L522-L590` | Low (30 mins)  | Low  | Remove redundant `if/else` in `isUniqueOnGroup`; remove dead unreferenced factories (`createFormFromChildren`, `createFormFromComponents`) and commented lines. |
+|  **P2**  | **Refactor `NgxFormService` to `@Injectable`**               | `NgxFormService.ts#L64`                                                                                                                                              | Medium (2 hrs) | Med  | Replace static class with `@Injectable({ providedIn: 'root' })`. Clean lifecycle and testability.                                                               |
 |  **P3**  | **Type Reactive Forms**                                      | Whole file                                                                                                                                                                                                                                                       | Medium (3 hrs) | Med  | Adopt typed forms (`FormControl<T>`, `FormGroup<T>`), eliminating loose `as unknown as KeyValue` casts.                                                         |
 
 ---

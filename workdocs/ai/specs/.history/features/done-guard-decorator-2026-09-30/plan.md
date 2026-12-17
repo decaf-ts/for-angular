@@ -3,7 +3,7 @@
 ## Problem
 
 Apps built on this library need the access contract the ew-frontend uses
-(`/home/demerson/development/pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/utils/types.ts:17`,
+(`pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/utils/types.ts:17`,
 `RouteLike = Route & { roles, namespaces, menu, children, blockOperations }`): the app's own guard
 (`ew-frontend/src/app/guards/auth.guard.ts:28-60`) reads those keys from `route.routeConfig`, and its
 menu (`ew-frontend/src/app/components/menu/menu.component.ts:78-120`) walks the same route objects.
@@ -182,6 +182,6 @@ export function provideDecafAccessRules(rules: DecafAccessRules): Provider;
 
 ## Sources
 
-- `/home/demerson/development/pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/app.routes.ts` and `utils/types.ts` - the RouteLike contract to satisfy
+- `pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/app.routes.ts` and `utils/types.ts` - the RouteLike contract to satisfy
 - `workdocs/ai/specs/features/guard-decorator/analysis-guard-decorator-2026-09-30.md` - analysis, rewritten to this decision
-- `/home/demerson/development/pdm/decaf/decaf-ts/ui-decorators/src/dashboard/decorators.ts` - decorator pattern to mirror
+- `pdm/decaf/decaf-ts/ui-decorators/src/dashboard/decorators.ts` - decorator pattern to mirror

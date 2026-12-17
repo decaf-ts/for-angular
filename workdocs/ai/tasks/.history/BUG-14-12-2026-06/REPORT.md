@@ -1,6 +1,6 @@
 # Implementer report — BUG-14-12-2026-06
 
-**Worktree:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.agents/worktrees/c31ee946`
+**Worktree:** `.agents/worktrees/c31ee946`
 **Branch:** `task/BUG-14-12-2026-06`
 
 ## Files changed
@@ -21,7 +21,7 @@
 
 ## Upstream bug
 
-- `/home/demerson/development/pdm/decaf/decaf-ts/ui-decorators/workdocs/ai/artifacts/BUG-14-12-2026-02-month-week-and-time-html5-input-types-fail-generic-type-validation.md`
+- `pdm/decaf/decaf-ts/ui-decorators/workdocs/ai/artifacts/BUG-14-12-2026-02-month-week-and-time-html5-input-types-fail-generic-type-validation.md`
   (created, uncommitted; covers `month`, `week` and `time`; no existing artifact covered them).
 
 ## Gates

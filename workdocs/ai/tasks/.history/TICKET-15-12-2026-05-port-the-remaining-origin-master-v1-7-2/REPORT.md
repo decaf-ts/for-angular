@@ -146,7 +146,7 @@ cause the recorded failure.
 
 | Gate | Result |
 | --- | --- |
-| `npm run test:fast -- --include='harness-ui/**/*.spec.ts' --include='lib/components/rich-content-channel.contract.spec.ts'` | exit 1 — 63 files: 62 passed, 1 failed; 813 tests: 812 passed, 1 failed. The only failure is pre-existing and unrelated: `src/harness-ui/projects/harness-scoped-panel-contrast.spec.ts > scoped-panel AA contrast tokens > defines the four AA-safe strong aliases against the theme foreground` (`color-mix( in srgb,` whitespace after prettier reflowed `src/harness-ui/theme/_tokens.scss`). Filed as [BUG-15-12-2026-03](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/artifacts/BUG-15-12-2026-03-scoped-panel-contrast-spec-fails-on-form.md). All `harness-ui/providers/**` and `harness-ui/workspaces/**` specs passed. |
+| `npm run test:fast -- --include='harness-ui/**/*.spec.ts' --include='lib/components/rich-content-channel.contract.spec.ts'` | exit 1 — 63 files: 62 passed, 1 failed; 813 tests: 812 passed, 1 failed. The only failure is pre-existing and unrelated: `src/harness-ui/projects/harness-scoped-panel-contrast.spec.ts > scoped-panel AA contrast tokens > defines the four AA-safe strong aliases against the theme foreground` (`color-mix( in srgb,` whitespace after prettier reflowed `src/harness-ui/theme/_tokens.scss`). Filed as [BUG-15-12-2026-03](../../../artifacts/BUG-15-12-2026-03-scoped-panel-contrast-spec-fails-on-form.md). All `harness-ui/providers/**` and `harness-ui/workspaces/**` specs passed. |
 | `npx tsc -p tsconfig.app.json --noEmit` | exit 0 |
 | `npx tsc -p tsconfig.spec.json --noEmit` | exit 0 |
 | `rtk proxy npm run lint` | exit 0 — 2 pre-existing warnings in `src/gen-ui/components/genui-node/genui-node.component.ts` (unexpected `any` at 110:23; unused eslint-disable at 111:5) |
@@ -178,7 +178,7 @@ Scoped rerun command for the implementer (one call, all affected globs):
 
 ## Planner notes
 
-- Upstream checkout `/home/demerson/development/_outros/for-angular` is READ
+- Upstream checkout `_outros/for-angular` is READ
   ONLY; read via `git -C ... show/diff`, never modify.
 - Version discrepancy: prompt said `v1.7.1`, but range tip `920edc95` bumps to
   `1.7.2`; port final `1.7.2` per "lose nothing from master".
@@ -229,7 +229,7 @@ What changed and why:
 Deviations from Decision:
 
 - None in content. One side effect, flagged for the owner: the repo's lefthook pre-commit hook
-  (`/home/demerson/development/pdm/decaf/decaf-ts/.git/modules/for-angular/hooks/pre-commit`) regenerates graphify and
+  (`pdm/decaf/decaf-ts/.git/modules/for-angular/hooks/pre-commit`) regenerates graphify and
   stages `graphify-out/graph.json` and `graphify-out/GRAPH_REPORT.md` into the commit. This happened in `40f1bef8`,
   `ab0dac8b` and `76d97ea2`. Those two files were already dirty and staged before I started. I did not amend or bypass
   the hook. If the owner wants task-only commits, amend or rewrite the three commits.

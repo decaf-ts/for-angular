@@ -50,7 +50,7 @@ Pending items:
 - BUG-07: likely resolved by TICKET-05 work. Archive only with owner ok.
 - TICKET-03, TICKET-04.
 
-Outside this repo: `/home/demerson/development/saaskit/utils` has uncommitted runner, skt-teams and dmc-orquestrator changes (incl. finish-claude-provider.sh). Owner commits those. The tokeneconomizer toolprune plugin had denied ai-memory tools here; now set to propose in this repo only.
+Outside this repo: `saaskit/utils` has uncommitted runner, skt-teams and dmc-orquestrator changes (incl. finish-claude-provider.sh). Owner commits those. The tokeneconomizer toolprune plugin had denied ai-memory tools here; now set to propose in this repo only.
 
 ## Open decisions
 

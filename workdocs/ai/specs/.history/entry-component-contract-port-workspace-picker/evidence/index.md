@@ -34,9 +34,9 @@ narratively in `REPORT.md` without a PNG.
   `in spec entry-component-contract-port-workspace-picker` in the parent `roadmap.md` (status and
   spec column) and in `evidence/inventory.tsv` (status column). Row 14 stays untouched.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessWorkspacePicker` and `harness-workspace-picker` across the checkout: 0 matches.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;
   the port is contract alignment in this repository. The roadmap records `saaskit: none` for the

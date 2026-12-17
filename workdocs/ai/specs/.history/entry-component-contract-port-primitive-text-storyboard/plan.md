@@ -30,9 +30,9 @@ This spec takes roadmap rows **99** (`PrimitiveTextComponent`, `ngx-decaf-primit
   not a foreign colour: the component skill sanctions `var(--dcf-color-primary, #5b2ecc)` as the
   raw-value-with-local-fallback pattern. It stays as that fallback; the three gray hexes are
   redundant fallbacks of Tailwind runtime tokens and are removed.
-- The `saaskit/angular` counterpart of the storyboard entry carries the same four hexes and no
+- The `@decaf-ts/for-angular` counterpart of the storyboard entry carries the same four hexes and no
   dark story (checked 2026-12-17), so there is no partial migration to carry over. The primitives
-  counterpart does not exist (`/home/demerson/development/saaskit/angular/src/primitives` absent),
+  counterpart does not exist (`@decaf-ts/for-angular/src/primitives` absent),
   matching the roadmap's `saaskit: none`.
 
 When this ships, `PrimitiveTextComponent` lives in its own contract folder with the six artifacts,
@@ -179,7 +179,7 @@ closing dark entry, and the shared roadmap and mechanical gates are green at the
 | Storyboard `#5b2ecc` | Keep it as the `var(--dcf-color-primary, #5b2ecc)` local fallback; remove only the three gray hex fallbacks | The dispatch states `#5b2ecc` is our own primary token, and the component skill sanctions exactly this raw-value-with-local-fallback pattern; the gray fallbacks duplicate Tailwind runtime tokens the stylesheet already reads | y (dispatch instruction) |
 | Storyboard dark story | Closing `DarkMode` with `enterDarkMode()` + `darkModeTemplate(..., { frame: false })`, a running placement scenario (`placementScenario()`, `autoStart`) and the theme-toggle import | The storybook skill's canonical closing story; the tutorial is a full-viewport overlay, so the full-bleed layout applies, and the placement scenario renders the bubble plus overlay the dark rules target | n |
 | Storyboard storyboard spec | No new spec; the 51-test component spec is the pin and stays unchanged | The SCSS change is styling with no spec-observable behavior; the story is proven by `storybook:build` and the mechanical gate | n |
-| `saaskit/angular` counterpart | The storyboard counterpart has the same four hexes and no dark story, so nothing is carried from it; the primitives counterpart does not exist | Checked 2026-12-17; roadmap records `saaskit: none` for row 99 and the counterpart path for row 137 | y |
+| `@decaf-ts/for-angular` counterpart | The storyboard counterpart has the same four hexes and no dark story, so nothing is carried from it; the primitives counterpart does not exist | Checked 2026-12-17; roadmap records `saaskit: none` for row 99 and the counterpart path for row 137 | y |
 | Contract gate | A new `check-primitive-text-storyboard-contract.mjs` in the spec folder, default mode validating the roadmap assignment and `--contract` validating code, preservation, palette and story | The program pattern (every spec ships its gate; the roadmap gate audits `ported` rows only, not `in spec` rows) | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -202,4 +202,4 @@ the component and styling skills, the storybook skill and the roadmap rows.
 - Current storyboard state: `src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss` (276 lines; hex at 223/265/270/274/275); `src/storyboard/components/storyboard-tutorial/README.md` (Specs and story at 118-124, Gotchas at 97-116); `src/stories/storyboard/storyboard-tutorial.stories.ts` (982 lines; meta at 772-796, matrix at 747-770, 18 story exports at 800-982); `src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.spec.ts` (51 tests, baseline green).
 - Story pattern: `src/stories/terminal/terminal-question.stories.ts` (`DarkMode` at 92-103 with `enterDarkMode()` and `darkModeTemplate(..., { frame: false })`); `src/stories/utils/dark-mode.ts` (`darkModeTemplate`, `enterDarkMode`); `src/lib/components/utils/theme-toggle/theme-toggle-button.component.ts` (`ngx-decaf-theme-toggle-button`).
 - Palette tokens: `src/assets/tailwind.theme.css` (`--color-primary: #5b2ecc` at 24; `@theme inline` scales; grays are Tailwind runtime tokens read as `var(--color-gray-*)` in SCSS).
-- `saaskit/angular` reference checkout: `src/storyboard/components/storyboard-tutorial/` carries the same four hexes and no dark story; `src/primitives` does not exist (checked 2026-12-17).
+- `@decaf-ts/for-angular` reference checkout: `src/storyboard/components/storyboard-tutorial/` carries the same four hexes and no dark story; `src/primitives` does not exist (checked 2026-12-17).

@@ -42,9 +42,9 @@ narratively in `REPORT.md` without a PNG.
   `.html`, no `.scss`, no `theme.ts`, no README, no `@Dynamic()`, no `IDecafComponent`), so it is
   not already ported. The scoped lib baseline is green at this tree.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `GraphCanvas`, `RunGraphMini`, `graph-canvas` and `run-graph-mini` across the checkout: matches
   only in `README.md`, `workdocs/5-HowToUse.md`, the upstream handover docs
   (`workdocs/ai/analisys/upstream-handover-d2-2026-12-08.md`,

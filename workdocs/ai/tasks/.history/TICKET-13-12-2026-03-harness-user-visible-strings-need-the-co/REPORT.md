@@ -2,7 +2,7 @@
 
 **Base commit:** db75b4e373b691c2ce7f0a00940b248763f15d0f
 **Route:** ticket — open `workdocs/ai/artifacts/TICKET-13-12-2026-03-harness-user-visible-strings-need-the-co.md` is the source, not rewritten or duplicated.
-**Playbook:** `small-fix` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/small-fix.md`) — the playbook table has no documentation-only row; this is a one-file, evident-cause documentation defect with a cheap command proof and no one-way door.
+**Playbook:** `small-fix` (`~/.claude/skills/skt-teams/references/playbooks/small-fix.md`) — the playbook table has no documentation-only row; this is a one-file, evident-cause documentation defect with a cheap command proof and no one-way door.
 
 ## Reproduction / cause
 
@@ -212,7 +212,7 @@ Full suite, builds, Storybook, docs and dev server not run (gate rule; no screen
   n/a (Markdown file, no rendered UI).
 - Visual verification: `not opened` — no browser was opened; the change is a Markdown file.
   The owner checks by reading
-  [src/harness-ui/README.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/README.md)
+  [src/harness-ui/README.md](../../../../../src/harness-ui/README.md)
   (the "Catalog contract (consumer-supplied strings)" section) — no URL to open.
 - Kit findings worth a ticket: none.
 - Flagged decisions: see above.

@@ -288,7 +288,7 @@ and gets its canonical story and story spec, keeping every behaviour.
 | Theme member name | Code editor keeps `theme`; math keeps the `theme` getter override | Both are existing shipped members and match the skill's `theme` rule | y |
 | Story shape | Code editor keeps its title/exports and adds `CustomHeight` + `Default` play; math keeps its title/exports and adds `Sizes`/`States`; both close with `Dark mode` via `enterDarkMode()` and gain a story spec | Storybook skill: keep the original behaviour when migrating an existing story; add what the coverage rule requires; the closing dark entry uses the helper | y |
 | Story spec shape | Three tests: meta/stories, meta args and output spy, per-story args and dark decorator | The program's delivered story-spec shape (`at-file-dock.stories.spec.ts`, `terminal.stories.spec.ts`) | y |
-| `saaskit/angular` counterpart | No source change adopted | The roadmap records counterparts but this delivery changes only palette values and documentation, not structure; no upstream visual is imported | y |
+| `@decaf-ts/for-angular` counterpart | No source change adopted | The roadmap records counterparts but this delivery changes only palette values and documentation, not structure; no upstream visual is imported | y |
 | No dependency promotion | No `BUG-*.md`/`TICKET-*.md` | Both packages are already optional peers with intact allowlists (AC 16) | y |
 | No neighbour gate relaxation | No neighbouring spec's gate pins rows 136/161 or an importer path | The series gates name other rows and folders; the lane gate owns rows 136/161 | n |
 

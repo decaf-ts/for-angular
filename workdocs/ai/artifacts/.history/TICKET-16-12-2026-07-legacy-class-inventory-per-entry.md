@@ -9,7 +9,7 @@ date: 2026-12-16
 ## Context
 
 Step 1 of "Follow-ups — legacy class cleanup (post-port)" in
-[roadmap.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/specs/features/entry-component-contract-port-program/roadmap.md)
+[roadmap.md](../../specs/features/entry-component-contract-port-program/roadmap.md)
 asks for a compiled-CSS audit **per entry**: compile the Storybook stylesheet, extract every class
 string from each component's `theme.ts` and templates, diff it against the compiled selectors, and
 classify each hit as (a) dead utility, (b) legacy selector hook or (c) custom SCSS class.

@@ -10,7 +10,7 @@ Bug (classification rule 3: it is a fix). The open BUG file is the source; no ne
 
 ## Playbook
 
-bug-fix (`/home/demerson/.claude/skills/skt-teams/references/playbooks/bug-fix.md`)
+bug-fix (`~/.claude/skills/skt-teams/references/playbooks/bug-fix.md`)
 
 ## Still applicable?
 

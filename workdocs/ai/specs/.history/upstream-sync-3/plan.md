@@ -163,13 +163,13 @@ Everything that works today still works.
 | Version bump | Three version strings edited by hand; no `npm install` | Version-only upstream change; npm reorders keys and dedupes lock entries (gotcha L-312) | n |
 | Port target | Upstream `6183eb1e` byte content for neutral and new files; three-way merge for `both` files of `upstream-files.tsv` | Same method as upstream-sync-150 and upstream-sync-2 | n |
 | Baseline ticket authoring | The planner wrote `BUG-15-12-2026-02` itself via the handoff path generator, without a writing subagent | The planner prompt forbids delegation; artifacts.md prefers a subagent author — owner instruction wins | y |
-| Upstream checkout | `/home/demerson/development/_outros/for-angular` is READ ONLY: reads via `git show`/`git diff` only | Delegates cannot write there (classifier); the owner rule marks it reference-only | n |
+| Upstream checkout | `_outros/for-angular` is READ ONLY: reads via `git show`/`git diff` only | Delegates cannot write there (classifier); the owner rule marks it reference-only | n |
 
 **Open questions:** none - all resolved or logged above.
 
 ## Sources
 
-- Upstream commits `c7b5fc90` (1.7.0), `86296bb7` (SAA-4568), `6183eb1e` (DECAF-895 more changes) in `/home/demerson/development/_outros/for-angular` - the behaviour to port
+- Upstream commits `c7b5fc90` (1.7.0), `86296bb7` (SAA-4568), `6183eb1e` (DECAF-895 more changes) in `_outros/for-angular` - the behaviour to port
 - `workdocs/ai/specs/.history/upstream-sync-150/` and `upstream-sync-2/` - the previous ports: their `REVIEW.md` lessons (H1 catalog keys, H3 populated fixtures, HIGH-1 selector swap, HIGH-2 build:lib before test:fast) are built into the criteria above
 - ai-memory `_rules/upstream-sync-no-loss-no-regression.md` - the owner rule the reviewer audits
 - `workdocs/ai/project/instructions.md` - local decisions that win over upstream shape

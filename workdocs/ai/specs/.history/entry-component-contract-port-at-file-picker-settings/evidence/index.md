@@ -40,7 +40,7 @@ deterministic specs and the recorded gate commands. A visual check may be noted 
 - Both rows are assigned to this spec by the orchestrator as two slices of one spec (the folders
   share no file and neither component imports the other), and row 127
   (`TerminalApprovalComponent`, column lane) stays outside this spec.
-- `saaskit: none` for both rows: grep over `/home/demerson/development/saaskit/angular/src` finds
+- `saaskit: none` for both rows: grep over `@decaf-ts/for-angular/src` finds
   no `AtFilePicker`/`AtFileSettings` counterpart; upstream `for-angular` holds the same files this
   repository already carries, so there is nothing to migrate.
 

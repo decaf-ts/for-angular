@@ -52,7 +52,7 @@ check-apex-line-pie-contract: 5 error(s)
 
 ## Planner gate findings
 
-- **`saaskit/angular` counterpart (read-only inspection):** both wrappers there are the pre-port
+- **`@decaf-ts/for-angular` counterpart (read-only inspection):** both wrappers there are the pre-port
   versions (`templateUrl: '../../echarts/chart.component.html'`, base from the flat
   `../apex-chart.component`, no specs). The local files are already updated and carry no artifact
   the reference lacks; nothing is migrated further.
@@ -66,7 +66,7 @@ check-apex-line-pie-contract: 5 error(s)
 
 ## Implementer block (filled by the implementer at the reviewed HEAD)
 
-Worktree `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/eccp-wave3`,
+Worktree `.claude/worktrees/eccp-wave3`,
 branch `spec/eccp-wave3`, base `c4170369`. Commands run from the worktree root, one heavy job at a
 time, with the real output below.
 

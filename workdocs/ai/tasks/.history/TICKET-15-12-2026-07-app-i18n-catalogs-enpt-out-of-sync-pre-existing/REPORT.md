@@ -2,7 +2,7 @@
 
 **Base commit:** 4b79a90aa9eacbd0e2724f06d1514cedcaa6f87a
 **Route:** ticket (open `workdocs/ai/artifacts/TICKET-15-12-2026-07-app-i18n-catalogs-enpt-out-of-sync-pre-existing.md` is the source, not duplicated or rewritten)
-**Playbook:** `small-fix` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/small-fix.md`)
+**Playbook:** `small-fix` (`~/.claude/skills/skt-teams/references/playbooks/small-fix.md`)
 
 ## Reproduction / cause
 

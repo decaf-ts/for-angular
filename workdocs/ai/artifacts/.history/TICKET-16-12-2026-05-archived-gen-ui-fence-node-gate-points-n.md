@@ -17,7 +17,7 @@ Commit `1ba4089c` ("DECAF-26 chore(specs): archive the gen-ui and harness-ui por
 
 ## Evidence
 
-[check-genui-fence-node-contract.mjs:137](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/specs/.history/entry-component-contract-port-genui-fence-node/check-genui-fence-node-contract.mjs#L137)
+[check-genui-fence-node-contract.mjs:137](../../specs/.history/entry-component-contract-port-genui-fence-node/check-genui-fence-node-contract.mjs)
 declares:
 
 ```js

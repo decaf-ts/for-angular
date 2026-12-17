@@ -1,7 +1,7 @@
 # REPORT — BUG-14-12-2026-04 (planner, proposals only)
 
 **Base commit (repro):** 650faf82d66ac49a64f71d2a4f43898608de119e
-**Playbook:** `bug-fix` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/bug-fix.md`)
+**Playbook:** `bug-fix` (`~/.claude/skills/skt-teams/references/playbooks/bug-fix.md`)
 **Route:** bug (open artifact is the source, not rewritten)
 **Scope:** Planner steps only (reproduce, root cause, upstream comparison, proposals, recommendation). No implementer or reviewer prompt written.
 
@@ -64,7 +64,7 @@ coerces the Date to its numeric time, so Invalid Date is rejected) and the worka
 
 ## Upstream comparison
 
-The prompt's upstream path `/home/demerson/development/pdm/decaf/decaf-ts/for-angular` resolves to
+The prompt's upstream path `.` resolves to
 the same working checkout. Compared instead against the upstream branch `DECAF-26_newForAngular`
 (`be29ebbf`) in this repository and the installed package:
 

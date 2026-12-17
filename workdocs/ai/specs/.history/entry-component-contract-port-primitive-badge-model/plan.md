@@ -199,7 +199,7 @@ shared roadmap and mechanical gates are green at the reviewed HEAD.
 | Hidden-property fixture | `@hideOn(OperationKeys.CREATE)` on an `@uielement` property | `Model.uiIsHidden` reads the `HIDDEN` metadata that `@hideOn` writes (verified in the installed `@decaf-ts/ui-decorators` overrides), so the drop is provable without an operation context | n |
 | Empty-state label | Keep the optional `TranslateService` lookup with the English `No UI properties` fallback and its two tests | Preserves the shipped behavior and its tests; switching to the translate pipe needs catalog keys that do not exist yet (out of scope, flagged) | n |
 | Story | No change; the contract gate resolves it and its dark entry | The story already imports the entry barrel, covers both components' inputs and ends with `Dark mode`; a move behind the barrel is transparent | n |
-| `saaskit/angular` counterpart | None for both rows | `/home/demerson/development/saaskit/angular/src/primitives` does not exist (checked 2026-12-16); the roadmap records `saaskit: none` for rows 95/96 | y |
+| `@decaf-ts/for-angular` counterpart | None for both rows | `@decaf-ts/for-angular/src/primitives` does not exist (checked 2026-12-16); the roadmap records `saaskit: none` for rows 95/96 | y |
 | Contract gate | A new `check-primitive-badge-model-contract.mjs` in the spec folder, default mode validating the roadmap assignment and `--contract` validating the code | The program pattern (every spec ships its gate; the roadmap gate audits `ported` rows only, not `in spec` rows) | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -220,4 +220,4 @@ the component skill, the styling decision of 2026-12-16 and the roadmap rows.
 - Story: `src/stories/primitives/primitives.stories.ts` (141 lines; meta title `Libraries/Primitives/Model` at 45, `Default` at 59, `Empty` at 66, `Badge tones` at 88, `Dark mode` at 119), importing both components from `@decaf-ts/for-angular/primitives` at 13-18.
 - Contract analogs: `src/lib/components/badge/theme.ts` (`IBadgeTheme`, `as const satisfies`, `Readonly<Record<BadgeColor, string>>` under `light` fill) and `src/harness-ui/projects/harness-workspace-picker/harness-workspace-picker.component.spec.ts:31-37` (`expectSlotRendered`).
 - i18n: `primitives.noUiProperties` is absent from `src/lib/i18n/data/en.json` and `pt.json` (grep 2026-12-16); the component's fallback keeps the rendered text today.
-- `saaskit/angular` reference checkout: `/home/demerson/development/saaskit/angular/src/primitives` does not exist; roadmap `saaskit: none` for both rows.
+- `@decaf-ts/for-angular` reference checkout: `@decaf-ts/for-angular/src/primitives` does not exist; roadmap `saaskit: none` for both rows.

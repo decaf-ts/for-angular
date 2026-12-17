@@ -3,7 +3,7 @@
 Working analysis for part 2 of the directive-chain/renderer plan. Consolidated into the
 `decaf-angular-renderer` skill (`references/contract-ground-truth.md` + `SKILL.md`) only at the end
 of the planning round. Parent analysis:
-[directive-chain-and-engine-analysis-2026-09-28.md](file:///home/demerson/development/saaskit/angular/workdocs/ai/analisys/directive-chain-and-engine-analysis-2026-09-28.md) §6.1.
+`directive-chain-and-engine-analysis-2026-09-28.md` §6.1.
 
 Non-regression bar: every current `<ngx-decaf-renderer>` usage keeps its behavior, and everything
 the ui-decorators contract / upstream renderers express through `globals` keeps working.

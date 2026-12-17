@@ -17,9 +17,9 @@ Planner run: 2026-12-16, branch `newForAngularMigrations`, base commit
   `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs`
   → `check-roadmap: 173 rows, 48 ported, 125 pending`.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository: `/home/demerson/development/saaskit/angular` (read-only, HEAD `390a69cb`, 2026-12-10).
+- Repository: `@decaf-ts/for-angular` (read-only, HEAD `390a69cb`, 2026-12-10).
 - Searched for `HarnessFilePreview`, `harness-file-preview`, `HarnessRewindConfirm`,
   `rewind-confirm`, `harness-provider-manager`, `session-activities` and the feature strings
   `filePreviewKind`, `fork at`, `rw-dialog` across `src/` and `tests/`: no matches.

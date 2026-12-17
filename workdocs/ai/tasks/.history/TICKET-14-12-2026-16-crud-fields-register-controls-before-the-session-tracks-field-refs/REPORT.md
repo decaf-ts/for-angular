@@ -140,10 +140,10 @@ Repository skills, read first:
 - `workdocs/ai/skills/decaf-angular-component/SKILL.md`
 
 Global skills:
-- `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`
-- `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`
-- `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`
-- `/home/demerson/development/saaskit/utils/ai/skills/code-reviewer/SKILL.md` (reviewer)
+- `saaskit/utils/ai/skills/angular/SKILL.md`
+- `saaskit/utils/ai/skills/typescript/SKILL.md`
+- `saaskit/utils/ai/skills/vitest/SKILL.md`
+- `saaskit/utils/ai/skills/code-reviewer/SKILL.md` (reviewer)
 
 ## Tokens
 
@@ -158,7 +158,7 @@ Global skills:
 Alternative A wins: use the field's own render hook (`@uionrender`), where the field ref is
 tracked and its control registered. P2 (`session.whenReady`) is rejected: no new engine code.
 The gap is already resolved in the consumer that opened the ticket:
-`/home/demerson/development/saaskit/cleancrew/src/app/handlers/ChangePinHandler.ts:57`
+`saaskit/cleancrew/src/app/handlers/ChangePinHandler.ts:57`
 (`host.session?.()?.componentRefs.find((r) => r.instance === host)` inside the field's own hook);
 `src/app/handlers/LoginHandler.ts:41` there may switch to `findElement`/`findComponent`, which now exist.
 

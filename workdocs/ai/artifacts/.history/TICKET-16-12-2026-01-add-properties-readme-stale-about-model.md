@@ -18,16 +18,16 @@ path, at HEAD `6dab94c4` / `3aa415ed`. Out-of-scope note N1 from that review.
 
 ## What is missing / stale
 
-[src/lib/components/add-properties/README.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/add-properties/README.md)
+[src/lib/components/add-properties/README.md](../../../../src/lib/components/add-properties/README.md)
 lines 66-67 state:
 
 > The component is not wired into `DcfModelBuilderComponent`; the local model builder owns its
 > own property editor.
 
 That is no longer true. The component is imported in
-[model-builder.component.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/builders/model/model-builder.component.ts)
+[model-builder.component.ts](../../../../src/lib/components/builders/model/model-builder.component.ts)
 (lines 52 and 119) and rendered in
-[model-builder.component.html](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/builders/model/model-builder.component.html)
+[model-builder.component.html](../../../../src/lib/components/builders/model/model-builder.component.html)
 (lines 462 and 602), introduced by commit `1b0a011a`.
 
 The README statement was true when the earlier ticket closed (`90fd2bfc`); the wiring landed

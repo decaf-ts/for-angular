@@ -2,7 +2,7 @@ Respond in caveman mode (terse, full technical substance) in your own output and
 
 # Task — routes part 1: `@UiRoute` decorator + `provideDecafRoutes` provider (creation only)
 
-Repo: /home/demerson/development/saaskit/angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
+Repo: @decaf-ts/for-angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
 Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md`, `workdocs/ai/LESSONS.md` (apply Confirmed entries), and
 the behavior contract `.specs/features/uiroutes/analysis-uiroutes-2026-09-28.md` — items 1–13 of §3 (Expected
 behaviors) are this task; items 14–18 are NOT.

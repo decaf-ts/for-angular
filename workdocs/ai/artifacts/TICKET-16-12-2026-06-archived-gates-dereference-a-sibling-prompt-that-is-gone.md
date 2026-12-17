@@ -17,7 +17,7 @@ one. Two are fixable by resolving the path against `specs/.history/`; this one i
 The block-palette gate hard-codes a path into the still-active root for a sibling spec that has
 been archived:
 
-[check-harness-block-palette-contract.mjs:32](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/specs/.history/entry-component-contract-port-harness-block-palette/check-harness-block-palette-contract.mjs#L32)
+[check-harness-block-palette-contract.mjs:32](../specs/.history/entry-component-contract-port-harness-block-palette/check-harness-block-palette-contract.mjs)
 declares:
 
 ```js

@@ -5,7 +5,7 @@
 
 ## Playbook: small-fix
 
-Playbook: `/home/demerson/.claude/skills/skt-teams/references/playbooks/small-fix.md`
+Playbook: `~/.claude/skills/skt-teams/references/playbooks/small-fix.md`
 
 ## Cause and proof (no reproduction run needed)
 

@@ -195,7 +195,7 @@ The radial wrapper carries its contract spec, and the family README names it.
 | Radial data-write surface | The radial spec asserts the live labels through `w.config.labels` (`['Desktop', 'Mobile']` to `['Desktop', 'Tablet']`) | `buildApexRadialOptions` emits top-level `labels` from `nameField`; the pie spec proves the same path | n |
 | Spec loads the wrapper | Each spec imports its wrapper from `@decaf-ts/for-angular/charts`, never by path | The family README gotcha records the bundle-cycle defect a second direct entry caused (BUG-24-11-2026-04); the direct-import guard keeps its own single direct import | n |
 | Story | Unchanged | It registers both wrappers (`Radar`, `Radial`, `RadialRings`, `SemiRadial`, `EditingRadar`, `EditingRadial`) and carries the `Dark mode` entry; no contract gap names the story | n |
-| `saaskit/angular` counterpart | Inspected: both wrappers there are the pre-port versions (ECharts template paths, base imported from the flat path, no specs); the local files are already updated and nothing else exists to migrate | The reference checkout is read-only and its radar/radial files carry no artifact this spec lacks | y |
+| `@decaf-ts/for-angular` counterpart | Inspected: both wrappers there are the pre-port versions (ECharts template paths, base imported from the flat path, no specs); the local files are already updated and nothing else exists to migrate | The reference checkout is read-only and its radar/radial files carry no artifact this spec lacks | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -219,7 +219,7 @@ and the roadmap rows. No production file changes and no rendered difference.
 - Story: `src/stories/charts/apex-chart.stories.ts` (title `Libraries/Charts/Apex` at :49; `Radar` :121, `Radial` :126, `RadialRings` :131, `SemiRadial` :136, `EditingRadar` :151, `EditingRadial` :156, `DarkMode` :161; all six classes registered in `getStoryMeta`).
 - Entry README: `src/charts/README.md:219-224` already states "Every wrapper selects its family, and the base selector renders bars by default." and points at `components/apex/apex-chart/README.md`; no edit is owed.
 - Public API: `src/charts/public-api.ts:18-23` exports the base and the five wrappers from their folders; no export changes.
-- `saaskit/angular` reference checkout `/home/demerson/development/saaskit/angular/src/charts/components/apex/{radar,radial}/` (read-only, inspected 2026-12-17): pre-port wrappers (`templateUrl: '../../echarts/chart.component.html'`, base from the flat `../apex-chart.component`), no specs, no README; nothing there is missing here.
+- `@decaf-ts/for-angular` reference checkout `@decaf-ts/for-angular/src/charts/components/apex/{radar,radial}/` (read-only, inspected 2026-12-17): pre-port wrappers (`templateUrl: '../../echarts/chart.component.html'`, base from the flat `../apex-chart.component`), no specs, no README; nothing there is missing here.
 - Repository contracts: `AGENTS.md`, `workdocs/ai/project/instructions.md`,
   `workdocs/ai/skills/decaf-angular-component/SKILL.md` (theme.ts contract, child components
   documented in the parent README), `decaf-angular-styling`, `decaf-angular-testing` (theme slot

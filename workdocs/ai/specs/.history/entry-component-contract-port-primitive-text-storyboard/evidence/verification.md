@@ -101,7 +101,7 @@ finding:
 ## Notes (non-blocking)
 
 - **N1** — a Storybook dev server is already running on `:6006`, but it serves the main checkout
-  (process cwd `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`), not this worktree;
+  (process cwd `.`), not this worktree;
   its index has the 18 storyboard stories and no `dark-mode` entry. Per the "never a second
   server" rule the optional dev-server check was not performed; the story gate is
   `npm run storybook:build` plus the built `index.json` probe above.

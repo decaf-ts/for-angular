@@ -53,7 +53,7 @@ check-apex-radar-radial-contract: 4 error(s)
 
 ## Planner gate findings
 
-- **`saaskit/angular` counterpart (read-only inspection):** both wrappers there are the pre-port
+- **`@decaf-ts/for-angular` counterpart (read-only inspection):** both wrappers there are the pre-port
   versions (`templateUrl: '../../echarts/chart.component.html'`, base from the flat
   `../apex-chart.component`, no specs). The local files are already updated and carry no artifact
   the reference lacks; nothing is migrated further.
@@ -74,7 +74,7 @@ check-apex-radar-radial-contract: 4 error(s)
 
 ## Implementer block (filled by the implementer at the reviewed HEAD)
 
-Worktree and branch: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/wave5`,
+Worktree and branch: `.claude/worktrees/wave5`,
 branch `spec/wave5`, base commit `abba34bc`. Commands run from the worktree root, one heavy job at a
 time, with the real output below.
 

@@ -27,7 +27,7 @@ both stories (`src/stories/agent/chat-code-block.stories.ts`,
 `pt.json`), the palette source (`src/tailwind.theme.css`, scales `primary-*`,
 `secondary-light-*`, `success-*`, `warning-*`, `error-*`; Tailwind `gray-*`/`neutral-*` neutrals),
 the program roadmap, inventory and `POLICY.md`, the delivered builder-dashboard slice (theme JSDoc
-style and `expectSlotRendered`), and the read-only `saaskit/angular` counterparts. Slot usage was
+style and `expectSlotRendered`), and the read-only `@decaf-ts/for-angular` counterparts. Slot usage was
 mapped against the templates: the code block renders 7 top-level slots plus the token map and
 renders none of the 3 `state` hooks; the conversation renders all 7 slots across the default and
 scrolled states.

@@ -2,7 +2,7 @@
 
 Reviewer run: 2026-12-12. Read-only; the only write is this file.
 
-- Repository: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, branch `DECAF-26_newForAngular`.
+- Repository: `.`, branch `DECAF-26_newForAngular`.
 - Base commit: `c2b6efe23f3368a7e1adb0a06bf96d9e2c3fffcd`.
 - Delivered tree: uncommitted worktree changes (the implementer was told not to commit).
 
@@ -27,7 +27,7 @@ committed).
   `Object.entries(formControl.errors)[0]`, caches it in `errorMessage`, sets the `error` signal. Unchanged.
 - `src/lib/components/crud-field/crud-field.component.html:201-206`: `[error]="getErrors() || errorMessage || ''"` —
   recompute-before-cache kept. Unchanged at base (file is untouched by the diff, so base == delivered).
-- Read-only reference `/home/demerson/development/saaskit/angular/src/lib/components/crud-field/crud-field.component.html:193-198`
+- Read-only reference `@decaf-ts/for-angular/src/lib/components/crud-field/crud-field.component.html:193-198`
   is still cache-first (`errorMessage || getErrors()`); the local order was not reverted.
 - `src/lib/services/NgxFormService/NgxFormService.ts:775-788` registers validators in `Object.keys(props)` order, so
   the new table row `{ type: 'password', required: true }` registers the type/pattern validator first, exactly the

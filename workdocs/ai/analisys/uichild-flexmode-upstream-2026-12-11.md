@@ -4,8 +4,8 @@ Analysis only. No source file was changed in either repository.
 
 ## Scope and evidence base
 
-- LOCAL: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, branch `DECAF-26_newForAngular`, HEAD `a9292c03`.
-- UPSTREAM: `/home/demerson/development/_outros/for-angular`, branch **`master`** (there is no `main`; `git rev-parse --verify main` exits 128), HEAD `dc0af142`.
+- LOCAL: `.`, branch `DECAF-26_newForAngular`, HEAD `a9292c03`.
+- UPSTREAM: `_outros/for-angular`, branch **`master`** (there is no `main`; `git rev-parse --verify main` exits 128), HEAD `dc0af142`.
   Its working tree is clean for `src/lib` — the only modified files are `package.json` and `src/app/forms/FieldsetForm.ts`, so every `src/lib` read below equals HEAD.
 - Installed `@decaf-ts/ui-decorators` is `1.5.0` in both repositories and the two `lib/esm/ui/Rendering.js` builds are byte-identical (md5 `6a09c3ea…`). The definition merge below is therefore the same code in both.
 - Open bug under test: `workdocs/ai/artifacts/BUG-11-12-2026-01-uichild-flexmode-never-reaches-crud-form.md`.

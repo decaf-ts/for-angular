@@ -3,7 +3,7 @@ Orchestrator notes (runner) — read on resume, not part of the prompt sent to t
 - Q1 independent reviewer: No
 - Reviewer harness: none
 - Implementer harness/model/effort: NOT chosen. User will pick and dispatch later (Implementation gate = No, prompt left in place).
-- Spec folder: /home/demerson/development/saaskit/angular/workdocs/ai/specs/features/dialog-component
+- Spec folder: saaskit/angular/workdocs/ai/specs/features/dialog-component
 - Precondition still open: overlay-vs-top-layer spike (see Answers below).
 - Archive: delete this file and move the spec folder to workdocs/ai/specs/.history/ only after review/analysis settle.
 -->
@@ -16,7 +16,7 @@ Respond in caveman mode (full) for all your own output. Written artifacts (code,
 
 Build the new `DcfDialogComponent` (`ngx-decaf-dialog`) in `src/lib/components/dialog/`: a signal-based Angular 21 component over the native HTML `<dialog>` element (`showModal()`), Tailwind-styled, no shadow DOM, carrying the full behavioural contract of Ionic's `ion-modal` under our own naming (`willPresentEvent`, `didPresentEvent`, `willDismissEvent`, `didDismissEvent`, ...). It replaces `ion-modal` for new use; existing `DcfModalComponent`, `DcfModalConfirmComponent` and their consumers are out of scope and must not change. No new dependencies, no `@ionic/*` inside the component, no Stencil, no `ng-primitives`.
 
-Spec: invoke the `spec-lean` skill and follow its Build instructions for feature `dialog-component`; approved artifacts at `/home/demerson/development/saaskit/angular/workdocs/ai/specs/features/dialog-component` (`plan.md`, `checks.md`; `.specs` is a symlink to `workdocs/ai/specs`). Write tests from the checks, never from the implementation. Never weaken or skip an assertion; a genuinely wrong check is a stop-and-flag, not an edit.
+Spec: invoke the `spec-lean` skill and follow its Build instructions for feature `dialog-component`; approved artifacts at `saaskit/angular/workdocs/ai/specs/features/dialog-component` (`plan.md`, `checks.md`; `.specs` is a symlink to `workdocs/ai/specs`). Write tests from the checks, never from the implementation. Never weaken or skip an assertion; a genuinely wrong check is a stop-and-flag, not an edit.
 Batch: follow the mechanism recorded under `## Handoff` in `checks.md` (one builder, or the batches it names, sequential and only on green). If it names batches, this run executes only the batch given on the line `Batch run:` appended below by the orchestrator; if that line is absent, run the whole feature.
 Answers to decisions the spec skill would ask during Implementation:
 - Profile: as declared in `checks.md` (`light` unless it says otherwise). Do not change it.
@@ -25,7 +25,7 @@ Answers to decisions the spec skill would ask during Implementation:
 
 ## Scope
 
-- Working directory: `/home/demerson/development/saaskit/angular`
+- Working directory: `saaskit/angular`
 - May write: `src/lib/components/dialog/**` (component `.ts`, `.html`, `.scss`, `.spec.ts`), `src/stories/dialog.stories.ts`, the top-level barrel `src/lib/components/index.ts` (one alphabetical export line; `public-apis.ts` already re-exports it), `src/lib/shared/{types,interfaces,constants,helpers}.ts` ONLY if a search proves no equivalent exists and `plan.md` allows it, and `workdocs/ai/specs/features/dialog-component/REPORT.md` (never `plan.md`, `checks.md` or `verification.md`).
 - Forbidden: remote git operations (push, force-push, branch deletion), dependency installs (`npm install`, `npm i`, adding to `package.json`), edits outside the paths above, touching `src/lib/components/modal/**`, `refs/**`, `dist/**`, `www/**`, `node_modules/**`, upstream reference repos, creating or editing app data/settings through a UI. Local commits are allowed.
 - Commit messages: format `refs #1: <type>(<scope>) <subject>`; no `Co-Authored-By`, no "Generated with", no tool or model attribution anywhere. Run the spec skill's `check_commit.py` before each commit.
@@ -34,7 +34,7 @@ Answers to decisions the spec skill would ask during Implementation:
 
 ## Completion gate
 
-End the run with an explicit summary: exactly which files were created/changed and how, and the result of every validator/test the task's own workflow defines. That includes, in order and all with no errors: `npx tsc -p tsconfig.spec.json --noEmit && npx tsc -p tsconfig.lib.json --noEmit && npx ng lint lib && npx ng test app --no-watch && npm run docs`, and a FULL `npx ng test app --no-watch` with no `--include` filter at least once (an isolated pass is not enough, L-028). Run every gate in the foreground and finish the turn only after the final answer is ready: in `--print` mode the process ends when your turn ends, so never leave a gate running in the background (L-037). Do not pre-install or remove `better-docs`/`taffydb`; `npm run docs` manages them itself (L-015). Use caveman-stats to collect how many tokens were used and how much was spent on this execution, and include that data in the summary. Also append an `## Execution` section (harness, model, reasoning effort, tokens, cost, duration) to `/home/demerson/development/saaskit/angular/workdocs/ai/specs/features/dialog-component/REPORT.md`. Also include implementation feedback: what was actually done and why, deviations from the plan, difficulties, decisions flagged, and any point that may need the user's attention. The orchestrator reads it to decide whether a reported point needs the user's attention. Silence or a vague "done" is not acceptable.
+End the run with an explicit summary: exactly which files were created/changed and how, and the result of every validator/test the task's own workflow defines. That includes, in order and all with no errors: `npx tsc -p tsconfig.spec.json --noEmit && npx tsc -p tsconfig.lib.json --noEmit && npx ng lint lib && npx ng test app --no-watch && npm run docs`, and a FULL `npx ng test app --no-watch` with no `--include` filter at least once (an isolated pass is not enough, L-028). Run every gate in the foreground and finish the turn only after the final answer is ready: in `--print` mode the process ends when your turn ends, so never leave a gate running in the background (L-037). Do not pre-install or remove `better-docs`/`taffydb`; `npm run docs` manages them itself (L-015). Use caveman-stats to collect how many tokens were used and how much was spent on this execution, and include that data in the summary. Also append an `## Execution` section (harness, model, reasoning effort, tokens, cost, duration) to `saaskit/angular/workdocs/ai/specs/features/dialog-component/REPORT.md`. Also include implementation feedback: what was actually done and why, deviations from the plan, difficulties, decisions flagged, and any point that may need the user's attention. The orchestrator reads it to decide whether a reported point needs the user's attention. Silence or a vague "done" is not acceptable.
 
 If you find a bug or missing work outside this task's scope, do not fix it: report it in the summary (the orchestrator opens the bug/ticket).
 

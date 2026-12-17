@@ -68,8 +68,8 @@ Result (2 independent runs, consistent):
 - Unwrapped section: 8 `ngx-decaf-field-error` elements ("* This field is required." — text, number, email, text-area, select, checkbox, date-picker, time-picker), each with the correct `<name>-error` id and matching `aria-describedby` references. Section duplicate ids: 0. Console errors: 0.
 - Wrapped section: 7 wrapper errors, one per invalid field, one error per field, helpers preserved, no own element errors. Section duplicate ids: 0. Console errors: 0.
 - Screenshots (section shots, tall viewport because `ion-content` scrolls internally):
-  - [unwrapped-errors-after.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/form-elements-own-error-shots/unwrapped-errors-after.png)
-  - [wrapped-errors-after.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/form-elements-own-error-shots/wrapped-errors-after.png)
+  - [unwrapped-errors-after.png](form-elements-own-error-shots/unwrapped-errors-after.png)
+  - [wrapped-errors-after.png](form-elements-own-error-shots/wrapped-errors-after.png)
 
 Expected deviations:
 

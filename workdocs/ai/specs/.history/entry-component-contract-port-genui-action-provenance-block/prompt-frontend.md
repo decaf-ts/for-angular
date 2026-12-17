@@ -22,14 +22,14 @@ in this run.
   `src/lib/shared/interfaces.ts:194` (`IDecafComponent`). Story service-stub analog:
   `src/stories/gen-ui/genui-panel-dock.stories.ts:57-70` (`useFactory` service) and
   `src/stories/gen-ui/genui-scene3d.stories.ts:147-151` (loader stub provider). Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md` (only if you add
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md` (only if you add
   visual states). Repository-local skills override the global ones where they differ.
 - **FACTS — gen-ui block (`src/gen-ui/components/genui-block/genui-block.component.ts`, 100 lines):**
   - Imports `:1-15`; class JSDoc `:17-30`; `@Component` `:31-37` (selector `:32`,

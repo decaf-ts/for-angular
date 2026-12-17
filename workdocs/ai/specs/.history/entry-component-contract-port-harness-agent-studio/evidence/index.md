@@ -41,9 +41,9 @@ narratively in `REPORT.md` without a PNG.
   `in spec entry-component-contract-port-harness-agent-studio` in the parent `roadmap.md` (status
   and spec column) and in `evidence/inventory.tsv` (status column). Row 78 stays untouched.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessAgentEditor`, `HarnessAgentLibrary`, `harness-agent-editor` and `harness-agent-library`
   across the checkout: 0 matches.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;

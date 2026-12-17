@@ -41,9 +41,9 @@ narratively in `REPORT.md` without a PNG.
   `.html`, no `.scss`, no `theme.ts`, no README, no `@Dynamic()`, no `IDecafComponent`), so it is
   not already ported. The scoped lib and app baselines are green at this tree.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessWorkflowCanvas` and `harness-workflow-canvas` across the checkout: matches only in its
   `README.md` and `workdocs/` catalog tables naming the same tag, no component source.
 - No component source file exists for the class in the reference checkout, so there is no partially

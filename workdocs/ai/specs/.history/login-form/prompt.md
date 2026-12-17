@@ -17,7 +17,7 @@ Do not port the legacy `ComponentRendererComponent` or `ModelRendererComponent`.
 Root:
 
 ```text
-/home/demerson/development/pdm/decaf/decaf-ts/for-angular
+.
 ```
 
 Read these files completely before implementing:
@@ -65,7 +65,7 @@ src/app/app.routes.ts
 Root:
 
 ```text
-/home/demerson/development/saaskit/angular/refs/ui-decorators
+@decaf-ts/for-angular/refs/ui-decorators
 ```
 
 Relevant contracts:

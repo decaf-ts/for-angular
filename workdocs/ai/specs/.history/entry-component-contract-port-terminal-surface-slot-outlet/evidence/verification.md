@@ -1,6 +1,6 @@
 # Verification — terminal surface and slot outlet contract port
 
-Reviewer run 2026-12-17. Worktree `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/wave5`,
+Reviewer run 2026-12-17. Worktree `.claude/worktrees/wave5`,
 branch `spec/wave5`, base `abba34bc`, head `fab34ea1` (lane commits `60c0085b` S1, `fab34ea1` S2).
 Read-only on code: this file is the only artifact written.
 

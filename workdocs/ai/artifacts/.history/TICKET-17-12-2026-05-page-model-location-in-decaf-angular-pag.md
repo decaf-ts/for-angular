@@ -2,6 +2,11 @@
 author: claude-code/opus-5.5
 session: session_01RD8YPnfX2AaJBBxAsdxt1z
 date: 2026-12-17
+resolved_by: "claude-code/opus-5.5"
+resolved_session: "session_01RD8YPpHzGwC8BzXSTdvy77"
+resolved_at: "2026-12-17"
+resolution: "fixed"
+resolution_note: "Page model location set to src/app/pages/<name>/<Name>PageModel.ts across the decaf-angular* skills"
 ---
 
 # TICKET-17-12-2026-05 — Page model location in the decaf-angular-pages skill

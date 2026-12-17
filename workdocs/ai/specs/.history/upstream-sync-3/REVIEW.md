@@ -1,6 +1,6 @@
 # upstream-sync-3 REVIEW
 
-Reviewer: the delegate reviewer itself (no further delegation). Branch `DECAF-26_mergingMaster`, spec base `26f0d9e0`, upstream READ-ONLY at `/home/demerson/development/_outros/for-angular`, range `c7b5fc90` (1.7.0) → `86296bb7` (SAA-4568) → `6183eb1e` (DECAF-895). The parallel tsoxos model-builder run (commits `6cb2ed30`, `e58a3a26`, `927fe6a1`, `1652ed10`, `8cb5c567`, `70f15628` + its uncommitted WIP) is ignored except where it touches this spec's proofs.
+Reviewer: the delegate reviewer itself (no further delegation). Branch `DECAF-26_mergingMaster`, spec base `26f0d9e0`, upstream READ-ONLY at `_outros/for-angular`, range `c7b5fc90` (1.7.0) → `86296bb7` (SAA-4568) → `6183eb1e` (DECAF-895). The parallel tsoxos model-builder run (commits `6cb2ed30`, `e58a3a26`, `927fe6a1`, `1652ed10`, `8cb5c567`, `70f15628` + its uncommitted WIP) is ignored except where it touches this spec's proofs.
 
 Note: `REVIEWER-PROMPT.md` does not exist (the planner died before writing it); the orchestrator replaced that step with REPORT/plan/checks + full diff + skills + proof re-runs, which is what was followed. The two-way audit follows the owner rule `_rules/upstream-sync-no-loss-no-regression.md` (nothing upstream is dropped; nothing local is rolled back).
 

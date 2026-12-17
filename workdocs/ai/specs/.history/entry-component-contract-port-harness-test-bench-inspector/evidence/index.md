@@ -47,9 +47,9 @@ narratively in `REPORT.md` without a PNG.
   `.html`, no `.scss`, no `theme.ts`, no README, no `@Dynamic()`, no `IDecafComponent`), so neither
   is already ported.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessAgentTestBench`, `HarnessBlockInspector`, `harness-agent-test-bench` and
   `harness-block-inspector` across the checkout: matches only in `README.md:887,890` and
   `workdocs/5-HowToUse.md:633,636`, both catalog tables naming the same tags and the same API

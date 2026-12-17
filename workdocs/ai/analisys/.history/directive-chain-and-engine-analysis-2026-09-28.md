@@ -11,7 +11,7 @@ This document supersedes and absorbs two earlier files (deleted 2026-09-28):
 be deleted without breaking the skill) and `handoff-2026-09-27-page-directive-crud.md`
 (now §9 — page-directive history, still-open items, superseded rules).
 
-Upstream reference: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular` (read-only).
+Upstream reference: `.` (read-only).
 
 ---
 
@@ -180,7 +180,7 @@ refresh) unless stated.
 
 Single source of truth for renderer-contract decisions (D1 option B kept, D2 operation from
 `globals`, D3 one property precedence), rejected alternatives, examples and the part 2 scope:
-[renderer-contract-part2-analysis-2026-09-28.md](file:///home/demerson/development/saaskit/angular/workdocs/ai/analisys/renderer-contract-part2-analysis-2026-09-28.md).
+`renderer-contract-part2-analysis-2026-09-28.md`.
 Do not duplicate them here. Decision 1 above is resolved there (option B).
 
 ## 7. Suggested plan order (for `spec-lean`)
@@ -209,7 +209,7 @@ The local implementation consolidates the two upstream public rendering entry po
 (`ModelRendererComponent` and `ComponentRendererComponent`) into `DcfRendererComponent`. It accepts
 a decorated model (instance or registered name), a direct component selector/type, or a
 pre-resolved definition, and routes all three through the unified `NgxRenderingEngine`
-request/node pipeline ([renderer.component.ts](file:///home/demerson/development/saaskit/angular/src/lib/components/renderer/renderer.component.ts), [rendering.types.ts](file:///home/demerson/development/saaskit/angular/src/lib/engine/types.ts)).
+request/node pipeline (`renderer.component.ts`, `rendering.types.ts`).
 
 The consolidation does **not** move page responsibilities into the renderer. The page keeps route
 interpretation, model/repository resolution, list/read state, CRUD orchestration, navigation and
@@ -450,22 +450,22 @@ pages almost never pass it.
 
 ### 8.11 Evidence index
 
-Local: [rendering.types.ts](file:///home/demerson/development/saaskit/angular/src/lib/engine/types.ts) (RenderSession contract) ·
-[NgxRenderingEngine.ts](file:///home/demerson/development/saaskit/angular/src/lib/engine/NgxRenderingEngine.ts) (`RenderSession`, `renderRequest`, `renderNode`, `prepareChildren`, `materializeDefinition`, event binding) ·
-[renderer.component.ts](file:///home/demerson/development/saaskit/angular/src/lib/components/renderer/renderer.component.ts) ·
-[layout.component.html](file:///home/demerson/development/saaskit/angular/src/lib/components/layout/layout.component.html) ·
-[model.page.ts](file:///home/demerson/development/saaskit/angular/src/app/pages/model/model.page.ts) ·
-[login.page.ts](file:///home/demerson/development/saaskit/angular/src/app/pages/login/login.page.ts) ·
-[model-builder.component.ts](file:///home/demerson/development/saaskit/angular/src/lib/components/builders/model/model-builder.component.ts) ·
-[providers.ts](file:///home/demerson/development/saaskit/angular/src/lib/engine/providers.ts).
+Local: `rendering.types.ts` (RenderSession contract) ·
+`NgxRenderingEngine.ts` (`RenderSession`, `renderRequest`, `renderNode`, `prepareChildren`, `materializeDefinition`, event binding) ·
+`renderer.component.ts` ·
+`layout.component.html` ·
+`model.page.ts` ·
+`login.page.ts` ·
+`model-builder.component.ts` ·
+`providers.ts`.
 
-Upstream: [model-renderer.component.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/model-renderer/model-renderer.component.ts) ·
-[component-renderer.component.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/component-renderer/component-renderer.component.ts) ·
-[NgxModelPageDirective.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/engine/NgxModelPageDirective.ts) ·
-[NgxRenderableComponentDirective.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/engine/NgxRenderableComponentDirective.ts) ·
-[NgxRenderingEngine.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/engine/NgxRenderingEngine.ts) ·
-[NgxPageDirective.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/engine/NgxPageDirective.ts) ·
-[model.page.html](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/app/pages/model/model.page.html).
+Upstream: [model-renderer.component.ts](../../../../src/lib/components/model-renderer/model-renderer.component.ts) ·
+[component-renderer.component.ts](../../../../src/lib/components/component-renderer/component-renderer.component.ts) ·
+[NgxModelPageDirective.ts](../../../../src/lib/engine/NgxModelPageDirective.ts) ·
+[NgxRenderableComponentDirective.ts](../../../../src/lib/engine/NgxRenderableComponentDirective.ts) ·
+[NgxRenderingEngine.ts](../../../../src/lib/engine/NgxRenderingEngine.ts) ·
+[NgxPageDirective.ts](../../../../src/lib/engine/NgxPageDirective.ts) ·
+[model.page.html](../../../../src/app/pages/model/model.page.html).
 
 ---
 

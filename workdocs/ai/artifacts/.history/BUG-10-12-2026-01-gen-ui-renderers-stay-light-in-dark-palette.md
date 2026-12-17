@@ -8,7 +8,7 @@ date: 2026-12-10
 
 ## Context
 
-Found in the before/after Storybook screenshots of the merge of `saaskit/angular` into this repository.
+Found in the before/after Storybook screenshots of the merge of `@decaf-ts/for-angular` into this repository.
 
 ## Symptom
 

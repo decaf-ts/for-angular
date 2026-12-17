@@ -32,7 +32,7 @@ the upstream scripts and CI targets exist, and every suite runs under Vitest or 
 ## Shape
 
 This reuses the upstream sources as the reference for every port (read from the read-only checkout
-`/home/demerson/development/pdm/decaf/decaf-ts/for-angular` at `5630d6f0`) and our existing library, entry points and
+`.` at `5630d6f0`) and our existing library, entry points and
 Vitest setup (`@angular/build:unit-test`) instead of adding a second test runner. The rules that change an outcome
 (visibility resolution, form participation) run in `src/lib` (`resolveDefinitionVisibility`, `NgxRenderingEngine`,
 `NgxFormService`), reached by `ng test`.
@@ -180,4 +180,4 @@ None - the product matches the source
 - `workdocs/ai/analisys/upstream-handover-2026-12-08.md` - binding - blockers B1-B4, decisions D1-D7
 - `workdocs/ai/analisys/upstream-handover-d2-2026-12-08.md` - binding - the 98 new files
 - `INCLUDE-HIDDEN.md` - binding - our hidden behaviour and the parity path
-- Upstream checkout `/home/demerson/development/pdm/decaf/decaf-ts/for-angular` @ `5630d6f0` - binding - every port's source
+- Upstream checkout `.` @ `5630d6f0` - binding - every port's source

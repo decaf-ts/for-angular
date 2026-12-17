@@ -19,7 +19,7 @@ Found while planning the handover of this repository over the upstream `decaf-ts
 
 Their specs are Jest and their stories target the upstream Storybook setup; this repository runs specs with Vitest through `npx ng test app --no-watch` (builder @angular/build:unit-test) and Storybook with @storybook/angular-vite.
 
-- Jest specs to convert (paths in the upstream checkout /home/demerson/development/pdm/decaf/decaf-ts/for-angular):
+- Jest specs to convert (paths in the upstream checkout .):
   - src/files: utils.spec.ts, services/AtFileService.spec.ts, components/at-file-picker/at-file-picker.component.spec.ts, components/at-file-settings/at-file-settings.component.spec.ts, components/at-file-dock/at-file-dock.component.spec.ts, components/at-file-composer/at-file-composer.component.spec.ts
   - src/gen-ui: social-text.spec.ts, panel.spec.ts, genui-panel.service.spec.ts, fence.spec.ts, sanitize.spec.ts, schedule-data.spec.ts, components/renderers/genui-schedule.component.spec.ts, components/renderers/genui-social-post.component.spec.ts, components/renderers/genui-gantt.component.spec.ts, components/genui-fence/genui-fence.component.spec.ts, components/genui-panel-dock/genui-panel-dock.component.spec.ts, components/genui-block/genui-block.component.spec.ts
   - primitives, slots, terminal: no specs (gap to note, not to fill unless cheap).

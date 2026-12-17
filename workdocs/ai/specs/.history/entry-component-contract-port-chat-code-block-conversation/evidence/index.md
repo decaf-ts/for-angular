@@ -51,9 +51,9 @@ Checked artifact by artifact:
 Conclusion: both rows are not complete; the gaps are exactly the ones the contract gate reports in
 `--contract` mode. Neither row is "already resolved".
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only),
+- Repository `@decaf-ts/for-angular` (read-only),
   `src/agent/components/chat-code-block/` and `.../chat-conversation/`: the reference holds the same
   six artifacts with the same gaps (hex token fallbacks, dead `state`, no theme JSDoc, generic theme
   walk, README without Consumer API/Gotchas/Testing).

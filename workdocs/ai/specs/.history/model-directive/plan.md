@@ -156,6 +156,6 @@ introduced, by this change`
 
 ## Sources
 
-- `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/engine/NgxModelPageDirective.ts` - the directive being ported (CRUD orchestration only, per scope above)
+- `src/lib/engine/NgxModelPageDirective.ts` - the directive being ported (CRUD orchestration only, per scope above)
 - `workdocs/ai/artifacts/BUG-22-09-2026-08.md` - the `mergeFormData` workaround this port retires
 - User direction, 2026-09-22 - `NgxPageDirective` out of scope; class becomes `DcfModelDirective`

@@ -62,7 +62,7 @@ ok 153
 
 │
 ◇  Output directory:
-│  /home/demerson/development/saaskit/angular/dist/storybook/for-angular
+│  @decaf-ts/for-angular/dist/storybook/for-angular
 │
 └  Storybook build completed successfully
 
@@ -256,21 +256,21 @@ WARN [2026-12-09T10:19:03.566Z] for-angular dcf-angular._NgxRenderingEngine - Un
 `npm run test:all -- --include='../tests/{package,gantt,kanban,scrum,security-poc}/**/*.spec.ts'` - exit 0
 
 ```
-    at pollDomTrigger (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10585:21)
-    at file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4415:27
-    at AfterRenderImpl.maybeTrace (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4472:75)
-    at file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4413:78
+    at pollDomTrigger (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10585:21)
+    at @decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4415:27
+    at AfterRenderImpl.maybeTrace (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4472:75)
+    at @decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4413:78
 ERROR ReferenceError: IntersectionObserver is not defined
-    at createIntersectionObserver (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:2118:3)
-    at file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10536:100
-    at NoopNgZone.runOutsideAngular (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_effect-chunk2.mjs:2618:12)
-    at file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10536:76
-    at onViewport (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:2131:17)
-    at onViewportWrapper (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10536:10)
-    at pollDomTrigger (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10585:21)
-    at file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4415:27
-    at AfterRenderImpl.maybeTrace (file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4472:75)
-    at file:///home/demerson/development/saaskit/angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4413:78
+    at createIntersectionObserver (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:2118:3)
+    at @decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10536:100
+    at NoopNgZone.runOutsideAngular (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_effect-chunk2.mjs:2618:12)
+    at @decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10536:76
+    at onViewport (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:2131:17)
+    at onViewportWrapper (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10536:10)
+    at pollDomTrigger (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:10585:21)
+    at @decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4415:27
+    at AfterRenderImpl.maybeTrace (@decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4472:75)
+    at @decaf-ts/for-angular/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:4413:78
 ```
 
 `npx playwright test --config playwright.config.ts --reporter=line` - exit 0

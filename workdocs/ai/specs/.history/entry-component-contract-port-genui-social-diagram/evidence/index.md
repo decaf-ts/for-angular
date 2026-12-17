@@ -37,9 +37,9 @@ narratively in `REPORT.md` without a PNG.
   rows 102-103 keep their own `entry-component-contract-port-genui-gantt-schedule` assignment;
   rows 105-109 stay outside this spec.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `GenuiSocialPost`, `GenuiDiagram`, `genui-social-post` and `genui-diagram` across `src/` and
   `tests/`: 0 matches.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;

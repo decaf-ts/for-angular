@@ -47,9 +47,9 @@ The audit listed a single gap (`no theme.ts`). Re-checked artifact by artifact:
 Conclusion: row 15 is not complete; the theme file name plus the unproven slots are the remaining
 work. The component is not "already resolved".
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), `src/builders/dashboard/`:
+- Repository `@decaf-ts/for-angular` (read-only), `src/builders/dashboard/`:
   the reference holds the same `builder-dashboard.component.html`, `.component.scss`, `.types.ts`
   and `README.md` byte for byte, and the same `builder-dashboard.theme.ts` file name.
 - `diff -u` against this checkout: `builder-dashboard.component.ts`, `builder-dashboard.theme.ts`,

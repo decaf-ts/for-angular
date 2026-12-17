@@ -158,4 +158,4 @@ Os codigos sao rotulos HTTP-analogos para o gate; no terminal todo erro e exit c
 
 - Respostas do usuario nesta sessao (decisoes 1 a 11, 2026-09-24) - regras de projeto, path, dedupe, erro e page
 - `workdocs/ai/skills/decaf-angular-storybook/SKILL.md` - stories centralizadas em `src/stories/`
-- `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/schematics/collection.json` - registro da `page` no upstream (somente leitura)
+- `schematics/collection.json` - registro da `page` no upstream (somente leitura)

@@ -41,9 +41,9 @@ narratively in `REPORT.md` without a PNG.
   `.html`, no `.scss`, no `theme.ts`, no README, no `@Dynamic()`, no `IDecafComponent`), so it is
   not already ported.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessWorkspacesPage` and `harness-workspaces-page` across the checkout: matches only in
   catalog and upstream handover documentation - catalog references naming the same tag, no
   component source.

@@ -15,7 +15,7 @@ Short requests are complete requests. "Create a dog breeds page", "create an ava
 
 | User asks for | Build (default) | Files go in | Skill |
 | --- | --- | --- | --- |
-| a page / tela / screen | Decaf page model: model + route, no page class | `src/app/models/<Name>PageModel.ts`, behavior in `src/app/handlers/<Name>Handler.ts`, route in `src/app/AppRoutes.ts`, strings in `src/assets/i18n/en.json` + `pt.json` | `decaf-angular-pages` → `references/page-types.md` (type A) |
+| a page / tela / screen | Decaf page model: model + route, no page class | `src/app/pages/<name>/<name>Page.ts`, behavior in `src/app/handlers/<Name>Handler.ts`, route in `src/app/AppRoutes.ts`, strings in `src/assets/i18n/en.json` + `pt.json` | `decaf-angular-pages` → `references/page-types.md` (type A) |
 | an Ionic page (said explicitly, or a page with very complex logic / heavy customization) | Ionic page class | `src/app/pages/<name>/<name>.page.{ts,html,scss}` | `decaf-angular-pages` → `references/page-types.md` (type B) |
 | a form / formulário | Decaf model without repository (no `pk`) | `src/app/forms/<Name>Form.ts` + submit handler in `src/app/handlers/` | `decaf-angular-pages` → `references/form-template.md` |
 | a model / entity / CRUD | Decaf model (has `pk`), list + CRUD route | `src/app/models/<Name>Model.ts` | `decaf-angular-pages` → `references/model-template.md` |
@@ -32,7 +32,7 @@ Short requests are complete requests. "Create a dog breeds page", "create an ava
 
 Model vs form: A form is a model without a repository (no `pk`): same `@model()` and decorators, lives in `src/app/forms/`. A model has a repository and `pk`, lives in `src/app/models/`.
 
-A Decaf page has nothing in `src/app/pages/`: that folder is only for Ionic pages.
+Every page lives in `src/app/pages/<name>/`: a Decaf page as `<name>Page.ts`, an Ionic page as `<name>.page.{ts,html,scss}`.
 
 
 

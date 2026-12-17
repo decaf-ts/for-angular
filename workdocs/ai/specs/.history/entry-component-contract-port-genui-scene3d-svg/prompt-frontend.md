@@ -16,14 +16,14 @@ in this run.
   `src/gen-ui/components/genui-visual/README.md:6` (What it is), `:18` (Consumer API), `:46`
   (security/contract), `:61` (Class and data hook contract), `:74` (Gotchas), `:90` (Spec).
   Contract interface: `src/lib/shared/interfaces.ts:194` (`IDecafComponent`). Binding.
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/frontend-design/SKILL.md` (only if you add
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`,
+  `saaskit/utils/ai/skills/frontend-design/SKILL.md` (only if you add
   visual states). Repository-local skills override the global ones where they differ.
 - **FACTS — gen-ui scene3d (`src/gen-ui/components/engines/genui-scene3d.component.ts`, 168 lines):**
   - Imports `:1-5`; `ThreeApi` `:7-47`; class JSDoc `:49-55`; `@Component` `:56-82` (selector `:57`,

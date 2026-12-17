@@ -2,14 +2,14 @@
 
 Data: 26-09-2026
 Autor: sessão AI (Claude)
-Componente avaliado: [dashboard-builder.component.ts](file:///home/demerson/development/saaskit/angular/src/lib/components/structure/dashboard-builder/dashboard-builder.component.ts)
+Componente avaliado: `dashboard-builder.component.ts`
 
 ## Estado atual
 
 Drag e resize são implementados à mão com `pointermove`/`pointerup` no `document`,
 recalculando posição via `pointerToGrid` e agendando preview por `requestAnimationFrame`
 (`schedulePreview`). Placement/colisão vêm de `canPlace`/`snapDrag`/`snapResize` em
-[dashboard-builder.utils.ts](file:///home/demerson/development/saaskit/angular/src/lib/components/structure/dashboard-builder/dashboard-builder.utils.ts).
+`dashboard-builder.utils.ts`.
 Sem inércia, sem multi-touch, sem restrição de eixo, sem animação de transição —
 motivo provável da UX ruim reportada.
 

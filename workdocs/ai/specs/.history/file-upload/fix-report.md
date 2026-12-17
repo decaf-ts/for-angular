@@ -5,7 +5,7 @@
 The background-session harness hard-blocks edits in the shared checkout. A linked worktree was
 created from the current HEAD (`fa7e02a`, the commit the review targets) at:
 
-`/home/demerson/development/saaskit/angular/.claude/worktrees/file-upload-review-fixes`
+`@decaf-ts/for-angular/.claude/worktrees/file-upload-review-fixes`
 
 All changes below are UNCOMMITTED in that worktree (git writes were forbidden by the task).
 The task's file scope was honored exactly; nothing outside it was modified (the worktree's

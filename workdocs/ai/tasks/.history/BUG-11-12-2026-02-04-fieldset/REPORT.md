@@ -92,9 +92,9 @@ edits are spec tests).
 
 ### Reference Map (frontend rules)
 
-- Target: [`fieldset.component.html:12-17` and `:24-28`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.component.html) (edit branch card and title), [`fieldset.component.html:260-271`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.component.html) (read branch) — read this run.
-- Analog, bordered block with padding: [`fieldset.component.scss:13-24`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.component.scss) (`.dcf-fieldset-read-item`, border + radius + `var(--dcf-padding-small)`); the fix reuses the kit's `small` card size instead of a new spacing value.
-- Analog, heading level 3: [`card.component.ts:75`](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/components/card/card.component.ts) (`DcfCardSubtitleComponent`, `aria-level="3" role="heading"`).
+- Target: [`fieldset.component.html:12-17` and `:24-28`](../../../../../src/lib/components/fieldset/fieldset.component.html) (edit branch card and title), [`fieldset.component.html:260-271`](../../../../../src/lib/components/fieldset/fieldset.component.html) (read branch) — read this run.
+- Analog, bordered block with padding: [`fieldset.component.scss:13-24`](../../../../../src/lib/components/fieldset/fieldset.component.scss) (`.dcf-fieldset-read-item`, border + radius + `var(--dcf-padding-small)`); the fix reuses the kit's `small` card size instead of a new spacing value.
+- Analog, heading level 3: [`card.component.ts:75`](../../../../../src/lib/components/card/card.component.ts) (`DcfCardSubtitleComponent`, `aria-level="3" role="heading"`).
 - Analog, escaping the blanket overflow rule: the former `fieldset.component.scss:92-99` item-card `overflow: visible !important` (removed this run, its cause removed).
 - Kit primitives used: `ngx-decaf-card` with `size` (`card.component.ts:266`), `ngx-decaf-card-title` with `ariaLevel` (`card.component.ts:100-124`), `cardTheme.bodyWrap` (`card/theme.ts:107-125`).
 - Tokens/styles inherited: card body `p-3` for `small`; `overflow: clip`; `0.25rem` inline ring room (no token exists for a 4 px ring-room value — flagged below).

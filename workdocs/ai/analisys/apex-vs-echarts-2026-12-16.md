@@ -3,7 +3,7 @@
 Read-only investigation. No code, spec, story or test was changed; no `BUG-*.md` / `TICKET-*.md`
 was filed (dispatch: the owner ordered the spec route).
 
-- Repository: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`
+- Repository: `.`
 - Branch: `newForAngularMigrations`, base commit `0d5db8394f881b08645ec6b162e71571a254e00d` (clean tree)
 - Date: 2026-12-16
 - Method: `graphify query` (graph present), `codegraph_explore`, then the source files cited below,

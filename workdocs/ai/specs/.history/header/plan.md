@@ -205,8 +205,8 @@ template introduces a color absent from the existing token set.
 
 ## Sources
 
-- `/home/demerson/development/pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/components/header/header.component.{ts,html}` - binding source for the menu-button/back-button/title/slot dynamic and property names (`showMenuButton`, `showBackButton`, `backButtonLink`, `title`, `[slot='start']`/`[slot='end']`), preferred over `for-angular`'s equivalent per user direction (2026-09-22)
-- `/home/demerson/development/pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/components/back-button/back-button.component.ts` - back-navigation premise (`Location.back()` / function / string link), reimplemented with this library's own `DcfButtonComponent`/`DcfIconComponent` instead of `ion-button`
+- `pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/components/header/header.component.{ts,html}` - binding source for the menu-button/back-button/title/slot dynamic and property names (`showMenuButton`, `showBackButton`, `backButtonLink`, `title`, `[slot='start']`/`[slot='end']`), preferred over `for-angular`'s equivalent per user direction (2026-09-22)
+- `pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app/components/back-button/back-button.component.ts` - back-navigation premise (`Location.back()` / function / string link), reimplemented with this library's own `DcfButtonComponent`/`DcfIconComponent` instead of `ion-button`
 - `refs/tailwind-angular/src/app/shared/layout/app-header/app-header.component.{ts,html}` - overall structural shape (search, theme-toggle placement) for the parts ew-frontend's header does not cover
 - Figma TailAdmin file (`twbsXCau4WPkGY3mcYEe37`, node `804:142570`) - `get_metadata` returned only the flattened "File Manager" board with no drillable header sub-layer; code references above are the binding source, styling stays on this library's existing tokens
 - `src/lib/components/menu/menu.component.ts` (`DcfMenuComponent`) - existing menu component `NgxMenuService` registers; `toggleCollapse()` (line ~503) is the callback the service invokes, `instanceId()` (line ~134) is the registration key

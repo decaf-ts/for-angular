@@ -1,6 +1,6 @@
 # Reproduction — toast options relaxation (Lane E)
 
-Worktree: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/eccp-wave2`
+Worktree: `.claude/worktrees/eccp-wave2`
 Branch: `spec/entry-component-contract-port-program` at `99b0fd7f` (2026-12-16).
 Dependencies installed; every command below ran from the worktree root.
 

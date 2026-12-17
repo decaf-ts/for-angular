@@ -9,7 +9,7 @@ Status vocabulary: `ported` (meets the component contract, no work) · `pending`
 `in spec <name>` · `done <commit>` · `excluded` (out of the port program; graph editor only, not
 audited as pending or ported). Gaps name every missing contract artifact found by the audit.
 The `saaskit:` note records the counterpart found in the read-only reference checkout
-`/home/demerson/development/saaskit/angular` on 2026-12-16 (115 of 173 have one; a counterpart
+`@decaf-ts/for-angular` on 2026-12-16 (115 of 173 have one; a counterpart
 must be inspected for partial migration before the port, as the owner asked).
 
 This file is the series guide: when a spec is delivered, the orchestrator dispatches the next planner

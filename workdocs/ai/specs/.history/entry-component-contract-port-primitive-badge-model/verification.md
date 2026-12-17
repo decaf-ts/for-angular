@@ -109,7 +109,7 @@ One heavy job at a time, run from the worktree root.
 
 ## Code-reviewer skill findings
 
-Run per `REVIEWER-PROMPT.md` (`code-reviewer` at `/home/demerson/.claude/skills/code-reviewer`,
+Run per `REVIEWER-PROMPT.md` (`code-reviewer` at `~/.claude/skills/code-reviewer`,
 `rules/universal.md` + `languages/typescript.md`), plus its deterministic analyzers:
 
 - `code_quality_checker.py src/primitives --language typescript`: average 97.8/100; all reported

@@ -1,7 +1,7 @@
 # Layout spacing and MAIN dashboard parity - survey (2026-12-10)
 
-HERE = /home/demerson/development/pdm/decaf/decaf-ts/for-angular
-MAIN = /home/demerson/development/_outros/for-angular (read-only)
+HERE = .
+MAIN = _outros/for-angular (read-only)
 
 ## 0. Method and limits
 - No server started (port 8110 was down). Both apps were loaded from their prebuilt `www/` through Playwright
@@ -24,7 +24,7 @@ MAIN equivalent: `ngx-decaf-component-renderer > * > div` (same block in MAIN la
 Runtime strip of the rule on ~30 demo routes (`experiment-reset*.txt`): the only computed change is
 `ngx-decaf-card-title > div.mb-2` 0 -> 8px, on /models/{math,charts,scrum,feature-flags,user-request,cron-selector}-model.
 The ticket's logo `mb-8!` case is NOT reproduced here (HERE logo sits in the shell menuHeader, not under a renderer).
-The ticket link points to saaskit/angular; the original note is in its `.history/TICKET-07-12-2026-01-*`.
+The ticket link points to @decaf-ts/for-angular; the original note is in its `.history/TICKET-07-12-2026-01-*`.
 
 ### 1.2 The visible spacing defects come from the gap/rhythm rules
 a. crud-form, fieldset (edit) and crud-wizard pass `gap="collapse"` (crud-form.component.html:26,93;

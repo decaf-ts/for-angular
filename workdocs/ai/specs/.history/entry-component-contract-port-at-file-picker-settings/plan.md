@@ -187,7 +187,7 @@ composer spec, which must stay green throughout), then the settings panel.
 | `@Dynamic()` on both components | Add it | The contract requires it on every library component; standalone direct imports keep working and the registry gains the tags | n |
 | Dark palette stub in both specs | Provide a `NgxMediaService` stub (signal + `toggleClass` toggling the host class) in TestBed | The delivered `at-file-dock` spec uses the same stub; it makes the effect assertion deterministic in jsdom | n |
 | `files` entry README | Not created | No entry README exists and no row gap names one; the entry README pattern applies only where it already exists | n |
-| `saaskit/angular` counterpart | None (`saaskit: none` for both rows) | Confirmed by grep over the read-only checkout: no `AtFilePicker`/`AtFileSettings` file exists there; upstream `for-angular` holds the same files this repository already carries, so there is nothing to migrate | y |
+| `@decaf-ts/for-angular` counterpart | None (`saaskit: none` for both rows) | Confirmed by grep over the read-only checkout: no `AtFilePicker`/`AtFileSettings` file exists there; upstream `for-angular` holds the same files this repository already carries, so there is nothing to migrate | y |
 
 **Open questions:** none - all resolved or logged above.
 

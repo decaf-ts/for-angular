@@ -71,7 +71,7 @@ palette rebuild (surface) and the missing specs are the remaining work. Neither 
 - `PrimitiveModelComponent` composes the stack and the surface
   (`primitive-model.component.ts:20-21`); its 11-test spec is the pin. Its spec file, template and
   body stay byte-identical; only the two import lines change.
-- `/home/demerson/development/saaskit/angular/src/primitives` does not exist (checked 2026-12-17),
+- `@decaf-ts/for-angular/src/primitives` does not exist (checked 2026-12-17),
   so there is no counterpart to inspect or carry over; the roadmap records `saaskit: none` for
   both rows.
 
@@ -88,8 +88,8 @@ Run one at a time from the repository root; the scoped commands are the ones `ch
 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 18 pending, 62 done, 8 in spec, 37 excluded`, exit 0 |
 | New spec state | `node workdocs/ai/specs/features/entry-component-contract-port-primitive-stack-surface/check-primitive-stack-surface-contract.mjs` | `check-primitive-stack-surface-contract: rows 97-98 assigned to this spec`, exit 0 |
 | New spec contract | `node .../check-primitive-stack-surface-contract.mjs --contract` | expected RED before the implementation - 22 errors (flat files still present, folders/theme/README missing, barrel and model imports on the flat paths) |
-| Plan validator | `python3 /home/demerson/development/saaskit/utils/ai/skills/spec-lean/scripts/validate_plan.py workdocs/ai/specs/features/entry-component-contract-port-primitive-stack-surface --root .` | 0 error(s), 0 warning(s), exit 0 |
-| Checks validator | `python3 /home/demerson/development/saaskit/utils/ai/skills/spec-lean/scripts/validate_checks.py workdocs/ai/specs/features/entry-component-contract-port-primitive-stack-surface --root .` | 0 error(s), 0 warning(s), exit 0 |
+| Plan validator | `python3 saaskit/utils/ai/skills/spec-lean/scripts/validate_plan.py workdocs/ai/specs/features/entry-component-contract-port-primitive-stack-surface --root .` | 0 error(s), 0 warning(s), exit 0 |
+| Checks validator | `python3 saaskit/utils/ai/skills/spec-lean/scripts/validate_checks.py workdocs/ai/specs/features/entry-component-contract-port-primitive-stack-surface --root .` | 0 error(s), 0 warning(s), exit 0 |
 
 The app suite is not a baseline for this change: no file under `src/app` imports
 `@decaf-ts/for-angular/primitives` (grep 2026-12-17).

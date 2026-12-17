@@ -2,7 +2,7 @@ Respond in caveman mode (full) for all your own output. Write every file (code, 
 
 # Task — uiroutes part 3: `@UiRoutes` / `@uipage` decorators read from metadata; finish Login and Categories
 
-Repo: /home/demerson/development/saaskit/angular, branch `refs#1_routeDecoration` (stay on it; no git writes).
+Repo: @decaf-ts/for-angular, branch `refs#1_routeDecoration` (stay on it; no git writes).
 Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md` (Decisions), `workdocs/ai/LESSONS.md` (Confirmed),
 `.specs/features/uiroutes/analysis-uiroutes-2026-09-28.md`, `src/lib/engine/helpers.ts` (`toAngularRoutes`,
 `transformRoute` + the TODO above it), `src/lib/engine/decorators.ts` (`UiRoute`), `src/lib/engine/providers.ts`
@@ -16,7 +16,7 @@ Skills (invoke via the Skill tool; if one does not resolve, read `workdocs/ai/sk
 ## The user's design (decided — do not re-open)
 
 1. **Decorators follow `@decaf-ts/ui-decorators` exactly.** How it works there (read it:
-   `/home/demerson/development/pdm/decaf/decaf-ts/ui-decorators/src/model/decorators.ts` `uimodel`,
+   `pdm/decaf/decaf-ts/ui-decorators/src/model/decorators.ts` `uimodel`,
    `src/ui/decorators.ts` `uielement`, `src/ui/utils.ts` `getUIAttributeKey`, `src/model/overrides.ts` `uiPropertiesOf` /
    `uiDecorationOf` / `uiModelOf`):
    - class decorator: `metadata(Metadata.key(<REFLECT>, <CLASS_KEY>), meta)(original)`;
@@ -92,15 +92,15 @@ Skills (invoke via the Skill tool; if one does not resolve, read `workdocs/ai/sk
 
 ## Worktree (if you run in one)
 
-If your session runs in a git worktree instead of `/home/demerson/development/saaskit/angular`, after every gate passes
+If your session runs in a git worktree instead of `@decaf-ts/for-angular`, after every gate passes
 and before your final summary: copy every file you created/changed (and the report) to the same path under the main
 checkout (only your task's files), confirm each with `diff -u --strip-trailing-cr`, then
-`cd /home/demerson/development/saaskit/angular && git worktree remove --force <worktree-path>`. Run the browser checks
+`cd @decaf-ts/for-angular && git worktree remove --force <worktree-path>`. Run the browser checks
 against the main checkout.
 
 ## Report (mandatory)
 
-Write `/home/demerson/development/saaskit/angular/REPORT-route-decorators.md` for the user (English): how
+Write `@decaf-ts/for-angular/REPORT-route-decorators.md` for the user (English): how
 ui-decorators records/reads decoration and how `@UiRoutes`/`@uipage` mirror it (with the exact keys), why decorators
 accumulate this way (how a future `@uiguard` plugs in), how the field type selects the page and the lazy-load
 trade-off (type import = eager; `import type` + `loadComponent` = lazy), how the properties reach the page, what was

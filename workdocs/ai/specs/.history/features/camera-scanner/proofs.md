@@ -67,7 +67,7 @@
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
-Warning: A vi.mock("@zxing/ngx-scanner") call in "/home/demerson/development/saaskit/angular/src/scanner/scanner/scanner.component.spec.ts" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
+Warning: A vi.mock("@zxing/ngx-scanner") call in "@decaf-ts/for-angular/src/scanner/scanner/scanner.component.spec.ts" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
 See: https://vitest.dev/guide/mocking/modules#how-it-works
 ```
 

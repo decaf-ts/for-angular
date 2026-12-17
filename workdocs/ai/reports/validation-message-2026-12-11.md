@@ -128,9 +128,9 @@ NOT changed (absent from `git status`).
 ## Screenshots
 
 - Before (factory change stashed, both sides show the canvas default):
-  [before-validation-message.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/validation-message-shots/before-validation-message.png) — probe log `PHASE=before rawKeyCount=2 customShown=false`
+  [before-validation-message.png](validation-message-shots/before-validation-message.png) — probe log `PHASE=before rawKeyCount=2 customShown=false`
 - After (change applied, right side carries the custom sentence):
-  [after-validation-message.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/validation-message-shots/after-validation-message.png) — probe log `PHASE=after rawKeyCount=1 customShown=true`
+  [after-validation-message.png](validation-message-shots/after-validation-message.png) — probe log `PHASE=after rawKeyCount=1 customShown=true`
 
 Viewport 1440x900, `chromium.launch({ channel: 'chrome' })`, run from the repo root through
 `node --input-type=module`.

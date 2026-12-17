@@ -1,6 +1,6 @@
 # Security round 2 - coverage check against this repository
 
-Date: 2026-11-19. Source report: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/security-assessment-round2-report.md`
+Date: 2026-11-19. Source report: `workdocs/security-assessment-round2-report.md`
 (written against the upstream `for-angular` v0.12.5). This repository is the port, so paths differ and several upstream files do not exist here.
 
 Method: static read of the current working tree (grep and file reads). Nothing was executed against a running app and the upstream POC specs were not ported, so

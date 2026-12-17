@@ -2,7 +2,7 @@
 
 Reviewer verdict: **APPROVED**
 
-- Worktree: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/wave6`
+- Worktree: `.claude/worktrees/wave6`
 - Branch: `spec/wave6`, base `c7868d45`, reviewed head `a64bfe2b` (lane 4 commits `ea76680d` S1,
   `4ca55bae` S2, `a64bfe2b` spec docs)
 - Sibling lanes committed after the review start (branch tip `1482c069`); lane 4 paths are

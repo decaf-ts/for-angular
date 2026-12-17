@@ -36,9 +36,9 @@ narratively in `REPORT.md` without a PNG.
   `in spec entry-component-contract-port-recovery-card-genui-visual` in the parent `roadmap.md`
   (status and spec column) and in `evidence/inventory.tsv` (status column). Row 9 stays `pending`.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessRecoveryCard`, `harness-recovery-card`, `GenuiVisual` and `genui-visual` across `src/` and
   `tests/`: 0 matches.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;

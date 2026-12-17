@@ -54,9 +54,9 @@ narratively in `REPORT.md` without a PNG.
   which only requires that row 91 is not assigned to *that* spec and stays green with this
   assignment. No gate pins a rail/shell importer path.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessRail`, `HarnessShell`, `harness-rail` and `harness-shell` across the checkout: no
   matches, so no component source exists there.
 - No partially migrated counterpart to compare; the port is contract alignment in this

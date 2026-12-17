@@ -44,9 +44,9 @@ narratively in `REPORT.md` without a PNG.
   (`[85, 87]`), which only requires that row 87 is not assigned to the projects-page spec and
   stays green with this assignment. No gate pins a files-tab importer path.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessWorkspaceFilesTab` and `harness-workspace-files-tab` across the checkout: matches only
   in `README.md` and `workdocs/5-HowToUse.md` (catalog references naming the same tag), no
   component source.

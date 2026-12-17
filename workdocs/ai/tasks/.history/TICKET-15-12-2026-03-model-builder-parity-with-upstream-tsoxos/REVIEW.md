@@ -5,7 +5,7 @@ Base `26f0d9e0` → HEAD `9c79e176`, plus the uncommitted task-folder files. Sco
 model-builder parity commits only (`6cb2ed3`, `e58a3a2`, `927fe6a`, `1652ed1`, `8cb5c56`,
 `70f1562`, `30e1c31`, `9c79e176`). The harness-ui / upstream-sync-3 commits in the same
 range (`81abdf5c`…`ac41807f`, `273ceb65`) were ignored per the reviewer prompt. Upstream
-reference (READ ONLY): `/home/demerson/development/_outros/for-angular` `origin/master`
+reference (READ ONLY): `_outros/for-angular` `origin/master`
 `src/lib/components/model-builder/model-builder.component.{ts,html}`.
 
 Reviewer focus skills applied: `decaf-angular-component` (theme.ts contract, `@Dynamic`

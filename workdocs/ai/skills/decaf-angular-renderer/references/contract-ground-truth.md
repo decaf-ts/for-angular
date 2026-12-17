@@ -4,7 +4,7 @@ Read this before proposing any change to the `ngx-decaf-renderer` inputs (`globa
 
 Verified 2026-09-28 against:
 
-- ui-decorators: `/home/demerson/development/pdm/decaf/decaf-ts/ui-decorators/src/ui/Rendering.ts` (`RenderingEngine.toFieldDefinition`, abstract `render`), `src/ui/DecafComponent.ts`.
+- ui-decorators: `@decaf-ts/ui-decorators: src/ui/Rendering.ts` (`RenderingEngine.toFieldDefinition`, abstract `render`), `src/ui/DecafComponent.ts`.
 - upstream for-angular: `src/lib/components/model-renderer/model-renderer.component.ts`, `src/lib/components/component-renderer/component-renderer.component.ts`, app page templates.
 
 Both repos are read-only references. Re-verify when their versions change.

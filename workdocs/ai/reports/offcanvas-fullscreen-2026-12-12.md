@@ -1,7 +1,7 @@
 # `fullscreen` input on `ngx-decaf-offcanvas` (k1)
 
 Owner task (2026-12-12), delegated prompt `prompts/offcanvas-fullscreen-k1.md`. Work tree
-`/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, HEAD 4d4f4588. No commit.
+`.`, HEAD 4d4f4588. No commit.
 
 ## Task
 

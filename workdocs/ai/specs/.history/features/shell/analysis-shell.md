@@ -2,7 +2,7 @@
 
 Started 2026-09-28. Update this file as the design evolves; prompts in this folder build from it.
 Related: `.specs/features/uiroutes/analysis-uiroutes-2026-09-28.md` (the shell is the layout route of
-`@UiRoute`), reference app `/home/demerson/development/pdm/decaf/decaf-ts/web-page` (read-only).
+`@UiRoute`), reference app `pdm/decaf/decaf-ts/web-page` (read-only).
 
 ## 1. Reference: how web-page does it
 

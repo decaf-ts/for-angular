@@ -22,7 +22,7 @@ At the base commit every local renderer already recomputes first (`getErrors() |
 `src/lib/components/crud-field/crud-field.component.html:201-206` and
 `src/lib/components/form-elements/password-field/password-field.component.html:97`, landed in commits `6362c39e`,
 `55ccd7f0`, `157467b8` (after the artifact was written). The read-only reference
-`/home/demerson/development/saaskit/angular/.../crud-field/crud-field.component.html:193-198` still uses the
+`@decaf-ts/for-angular/.../crud-field/crud-field.component.html:193-198` still uses the
 cache-first order, which is the mechanism of the reported bug — it must NOT be copied back.
 
 Live verification at the base commit (dev server on http://localhost:8110, confirmed to serve HEAD; playwright MCP

@@ -37,9 +37,9 @@ narratively in `REPORT.md` without a PNG.
   (status and spec column) and in `evidence/inventory.tsv` (status column). Row 101 stays
   `excluded`; rows 102-116 keep their own assignments; row 119 stays outside this spec.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `GenuiBlock`, `GenuiActionProvenance`, `genui-block` and `genui-action-provenance` across `src/`
   and `tests/`: 0 matching files.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;

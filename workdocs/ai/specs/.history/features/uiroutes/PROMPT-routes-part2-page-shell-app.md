@@ -6,14 +6,14 @@ Respond in caveman mode (full) for all your own output. Write every file (code, 
 report, give the chat summary and STOP. Each run is capped at ~10 minutes; the next batch arrives in a follow-up
 message in this same session.
 
-Repo: /home/demerson/development/saaskit/angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
+Repo: @decaf-ts/for-angular (Angular 21 + Ionic library in `src/lib`, demo app in `src/app`).
 Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md`, `workdocs/ai/LESSONS.md` (apply Confirmed entries),
 `.specs/features/uiroutes/analysis-uiroutes-2026-09-28.md` (§3 items 14–18 are this task),
 `.specs/features/uiroutes/report-routes-part1-decorator-provider.md`, `.specs/features/shell/analysis-shell.md`,
 `.specs/features/shell/report-shell-part2-model-directive-base.md`. Reference app (read-only, never modify):
-`/home/demerson/development/pdm/decaf/decaf-ts/web-page` (`src/app/app.routes.ts`, `src/app/structure/WebApp.ts`,
+`pdm/decaf/decaf-ts/web-page` (`src/app/app.routes.ts`, `src/app/structure/WebApp.ts`,
 `src/app/components/web-app-layout/`, `src/app/components/site-page/`). Upstream (read-only):
-`/home/demerson/development/pdm/decaf/decaf-ts/for-angular`.
+`.`.
 
 Skills (mandatory, invoke via the Skill tool; if one does not resolve, read `workdocs/ai/skills/<name>/SKILL.md` and say
 so): `decaf-angular-renderer` (renderer contract D1–D4 — before touching any renderer input or page template),
@@ -111,13 +111,13 @@ New cases in `routes.spec.ts` for (a)–(c), including a CRUD route nested in `c
 
 ## Worktree (if you run in one)
 
-If your session runs in a git worktree instead of `/home/demerson/development/saaskit/angular` itself, finish with these
+If your session runs in a git worktree instead of `@decaf-ts/for-angular` itself, finish with these
 steps, after every gate passes and before your final summary:
 
 1. Copy every file you created or changed (and your report file) from the worktree to the same path under
-   `/home/demerson/development/saaskit/angular`. Copy only your task's files; never overwrite anything else there.
+   `@decaf-ts/for-angular`. Copy only your task's files; never overwrite anything else there.
 2. Confirm each copy with `diff -u --strip-trailing-cr <worktree-file> <repo-file>` (no output).
-3. Discard the worktree: `cd /home/demerson/development/saaskit/angular && git worktree remove --force <worktree-path>`.
+3. Discard the worktree: `cd @decaf-ts/for-angular && git worktree remove --force <worktree-path>`.
 4. In the final summary, list the files landed and confirm the worktree was removed.
 
 ## Completion gate

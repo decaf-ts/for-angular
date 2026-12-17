@@ -1,8 +1,8 @@
-# lib remediation (security + a11y findings, saaskit/angular)
+# lib remediation (security + a11y findings, @decaf-ts/for-angular)
 
 ## Problem
 
-`src/lib` of saaskit/angular carries 25 audited defects: 6 security (P1: `NgxMediaService.loadSvg` claims "sanitizing" but injects fetched markup raw through `bypassSecurityTrustHtml` + `target.innerHTML` with no sanitizer; P2: confirm codes from `Math.random`, CWE-338) and 19 a11y (P1: form errors never announced/associated; multi-select options as bare divs with no option semantics or arrow keys). A11y defects break screen-reader and keyboard users; the security defects repeat injection classes already proven exploitable in the sibling library. Separately, the component test suite is broken at baseline: two spec files fail TypeScript compilation (`model.directive.spec.ts:501`, `renderable-component.directive.spec.ts:15`), so `npm test` exits 1 before any remediation starts — remediation without a green baseline cannot prove non-regression.
+`src/lib` of @decaf-ts/for-angular carries 25 audited defects: 6 security (P1: `NgxMediaService.loadSvg` claims "sanitizing" but injects fetched markup raw through `bypassSecurityTrustHtml` + `target.innerHTML` with no sanitizer; P2: confirm codes from `Math.random`, CWE-338) and 19 a11y (P1: form errors never announced/associated; multi-select options as bare divs with no option semantics or arrow keys). A11y defects break screen-reader and keyboard users; the security defects repeat injection classes already proven exploitable in the sibling library. Separately, the component test suite is broken at baseline: two spec files fail TypeScript compilation (`model.directive.spec.ts:501`, `renderable-component.directive.spec.ts:15`), so `npm test` exits 1 before any remediation starts — remediation without a green baseline cannot prove non-regression.
 
 Evidence: `workdocs/ai/analisys/security-analysis-src-lib.md` (S1-S6) and `workdocs/ai/analisys/a11y-analysis-src-lib.md` (A1-A19), both produced 2026-10-04 by delegated security-expert and frontend-expert agents against `refs1_engineBugFixes`.
 

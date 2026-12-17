@@ -47,9 +47,33 @@ Start with `get_metadata` (structure only, cheap) to locate the right node by la
 Before recolouring the drawer, read [menu-theming](references/menu-theming.md): hover, collapse button and focus
 ring break when only the background changes.
 
+## Design system spec (`DESIGN.md`) and token naming
+
+The design system is specified in [`DESIGN.md`](../../../../DESIGN.md) at the repository root, in the Google DESIGN.md format: normative token values in the YAML front matter (`colors` with `light-theme` / `dark-theme` groups, `typography`, `rounded`, `spacing`, `motion`), design intent and application rules in the prose (Overview, Colors, Themes, Typography, Layout, Elevation & Depth, Shapes, Motion, Components, Do's and Don'ts). Read it before adding or changing a token, a color role or a spacing value; this skill keeps only the rules for using them.
+
+Token names follow three tiers. Name a token by its ROLE, never by its hue or value (`--dcf-color-danger`, not `--dcf-color-red`).
+
+| Tier | Where | Name pattern | Examples |
+| --- | --- | --- | --- |
+| Reference (raw values) | `src/assets/theme/variables.scss` (SCSS) | `$dcf-<group>[-<variant>]` | `$dcf-color-primary`, `$dcf-spacement`, `$dcf-spacement-small`, `$dcf-font-family` |
+| System (semantic roles) | `src/assets/theme/variables.scss` (CSS custom properties) | `--dcf-color-<role>` + suffix `-contrast` (text on it), `-shade` (darker), `-tint` (lighter), `-rgb` (channels for `rgba()`); `--dcf-color-step-<50..950>` (tonal / elevation steps); `--dcf-radius-<size>` | `--dcf-color-primary`, `--dcf-color-primary-contrast`, `--dcf-color-surface`, `--dcf-color-outline`, `--dcf-color-step-100` |
+| Component | the component or `variables.scss` | `--dcf-<component>-<property>[-<state>]` | `--dcf-navbar-height`, `--dcf-sidebar-width-expanded`, `--dcf-card-background` |
+| Tailwind bridge | `src/tailwind.theme.css` | `--color-<role>` (+ `-shade`, `-tint`) in `@theme`; scales `--color-<role>-<25..950>` in `@theme inline`, computed with `color-mix` from `--dcf-color-<role>` | utilities `bg-primary`, `bg-primary-500`, `text-error-400` |
+
+Roles: `primary`, `secondary`, `tertiary` (brand); `success`, `warning`, `danger`, `info` (feedback; the Tailwind scale of `danger` is `error-*`); `light`, `medium`, `dark`, `neutral`, `gray` (neutrals); `surface`, `outline`, `text-primary`, `text-disabled` (structure).
+
+Spacing sizes run `xsmall`, `small`, base (no suffix), `medium`, `large`, `xlarge`, `2xlarge` (`$dcf-spacement-*`).
+
+Adding a token:
+
+1. Check `DESIGN.md` and both source files first; reuse an existing role or step.
+2. Raw value as `$dcf-*`, exposed as `--dcf-*` in `variables.scss`; a value components style with also gets its Tailwind `--color-*` in `tailwind.theme.css`, derived from the `--dcf-*` variable so a consumer theme can override it at runtime.
+3. Components consume tokens only through Tailwind utilities or `var(--dcf-*)`; never a literal color.
+4. Update `DESIGN.md` in the same change (YAML tokens for values, prose for guidance), then validate it: `npx @google/design.md lint DESIGN.md` and `npx @google/design.md export --format css-tailwind DESIGN.md`.
+
 ## Tokens and dark mode — how colors are used
 
-Source of truth: `src/tailwind.css`. Never write hex/rgb values or `prefers-color-scheme`.
+Source of truth: `src/tailwind.theme.css` (Tailwind `@theme`, shared by every compile entry) and `src/assets/theme/variables.scss` (`$dcf-*` and `--dcf-*`). Never write hex/rgb values or `prefers-color-scheme`.
 
 | Token family                                                                                                                                                        | Where defined                                                                                                                      | Use as                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

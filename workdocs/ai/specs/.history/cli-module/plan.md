@@ -125,5 +125,5 @@ O comando e uma casca: monta a linha do `ng` e devolve o resultado dele.
 ## Sources
 
 - Decisoes do usuario nesta sessao (2026-09-25) - CLI em `tools/`, comando `angular`, subcomando `generate`, so `component`/`page`/`storybook`; `@decaf-ts/cli` e `@inquirer/prompts` como peers opcionais na raiz
-- `node_modules/@decaf-ts/cli/lib/cjs/CliWrapper.cjs` do toolkit de referencia (`/home/demerson/development/pdm/pharmaledger/_ptp/workspace/toolkit`) - regras de descoberta, `CLI_FILE_NAME = "cli-module"` em `constants.cjs`
+- `node_modules/@decaf-ts/cli/lib/cjs/CliWrapper.cjs` do toolkit de referencia (`pdm/pharmaledger/_ptp/workspace/toolkit`) - regras de descoberta, `CLI_FILE_NAME = "cli-module"` em `constants.cjs`
 - `workdocs/ai/specs/.history/schematics-paths/plan.md` - regras de caminho e projeto que o wrapper nao repete

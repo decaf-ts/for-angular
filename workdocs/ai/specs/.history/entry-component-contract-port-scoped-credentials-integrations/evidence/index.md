@@ -39,9 +39,9 @@ narratively in `REPORT.md` without a PNG.
   `roadmap.md` (status and spec column) and in `evidence/inventory.tsv` (status column). Row 13
   stays `pending`.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessScopedCredentials`, `HarnessScopedIntegrations`, `harness-scoped-credentials` and
   `harness-scoped-integrations` across the checkout: 0 matches.
 - Conclusion: no counterpart exists there, so there is no partially migrated version to compare;

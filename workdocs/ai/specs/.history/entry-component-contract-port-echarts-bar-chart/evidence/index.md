@@ -84,7 +84,7 @@ check-echarts-bar-chart-contract: 30 error(s)
   `#111827` at :957 (`enableDarkMode: false`), and `#ffffff`/`#374151` at :951-953 (dark palette with
   no tokens set). The spec keeps those claims with the new values (token value or terminal token
   expression); no other base assertion changes.
-- **`saaskit/angular` counterpart (read-only inspection):** `chart.component.ts` differs only by
+- **`@decaf-ts/for-angular` counterpart (read-only inspection):** `chart.component.ts` differs only by
   Prettier formatting; `theme.ts`, `chart.component.html` and `bar/bar-chart.component.ts` are
   byte-identical (`diff -q` prints "identical"). No partial migration exists beyond this checkout.
 - **Story ids** derive from the meta title `Libraries/Charts`

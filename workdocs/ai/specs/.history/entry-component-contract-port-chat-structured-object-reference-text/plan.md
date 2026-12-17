@@ -261,7 +261,7 @@ The mechanical contract gate and the shared roadmap gate are green at the review
 | Theme JSDoc | Required on both theme modules in the delivered chat-code-block style | The component skill mandates theme.ts JSDoc (`@module`, `@interface`, `@const`, `@memberOf`); the delivered theme of row 46 is the reference style | y |
 | README sections | Five contract sections on both READMEs (new file for the reference text) | The program contract and the component skill require the LLM-facing README with Consumer API, Gotchas and the scoped test command | y |
 | Demo-app run (`npm run test:app`) | Not required | Grep over `src/app` finds no import of either component; the library typecheck covers the entry | y |
-| `saaskit/angular` counterpart | Inspected by the program audit; neither row has a partially migrated version beyond this checkout | The audit named the same gaps; the port is contract alignment here | y |
+| `@decaf-ts/for-angular` counterpart | Inspected by the program audit; neither row has a partially migrated version beyond this checkout | The audit named the same gaps; the port is contract alignment here | y |
 | Story state | Untouched: both already declare title, location and the closing `Dark mode` entry | No input, output or variant changes, so the storybook skill's trigger does not fire | y |
 
 **Open questions:** none - all resolved or logged above.

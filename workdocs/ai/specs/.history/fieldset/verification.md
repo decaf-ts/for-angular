@@ -74,6 +74,6 @@ No violation.
 
 ## Gate
 
-`python3 /home/demerson/.agents/skills/spec-lean/scripts/validate_verification.py workdocs/ai/specs/features/phase-3/fieldset` - result recorded after this report was written.
+`python3 ~/.agents/skills/spec-lean/scripts/validate_verification.py workdocs/ai/specs/features/phase-3/fieldset` - result recorded after this report was written.
 
 Note: checks.md's header cites the plan at `workdocs/ai/specs/features/fieldset/plan.md`; the approved plan actually lives at workdocs/ai/specs/features/phase-3/fieldset/plan.md. Stale relative path in the artifact header only - checks and plan content match.

@@ -1,8 +1,8 @@
 # Proposta de Adaptação de Git Hooks (`.githooks`)
 
 Data: 2026-09-29  
-Origem: `/home/demerson/development/cmx/wkworkspace/.githooks/`  
-Destino: `/home/demerson/development/saaskit/angular/.githooks/`  
+Origem: `cmx/wkworkspace/.githooks/`  
+Destino: `@decaf-ts/for-angular/.githooks/`  
 Repositório: `@decaf-ts/for-angular` (Angular 21 + Ionic 9 + Vitest + ng-packagr)
 
 ---

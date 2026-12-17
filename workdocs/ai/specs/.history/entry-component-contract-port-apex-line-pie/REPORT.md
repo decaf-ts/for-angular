@@ -34,7 +34,7 @@ with `xaxis.categories` and `chart.type: 'line'|'area'`; `buildApexPieOptions` a
 (`src/charts/direct-apex-wrapper-import.spec.ts`), the family README, the entry README apex section
 (`src/charts/README.md:200-223`), the story (`src/stories/charts/apex-chart.stories.ts`, 184 lines,
 `Libraries/Charts/Apex` with `Line`, `SmoothArea`, `CustomColors`, `Donut`, `Pie`, `DarkMode`), the
-program roadmap rows 18-22 and the shared-roadmap gate (`check-roadmap.mjs`). The `saaskit/angular`
+program roadmap rows 18-22 and the shared-roadmap gate (`check-roadmap.mjs`). The `@decaf-ts/for-angular`
 counterparts were inspected (read-only): pre-port wrappers, nothing to migrate.
 
 ## Data shape

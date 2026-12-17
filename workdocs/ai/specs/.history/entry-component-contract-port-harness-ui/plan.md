@@ -119,7 +119,7 @@ The component is proven on the surface the owner uses, with before and after pic
 | Structure preservation | Keep the DOM structure, the data-testids and every behavior; only the class source and the markup location move | The contract is alignment, not a redesign; no design source binds this change | n |
 | Shared entry README | Edit `src/harness-ui/README.md` only after the parent slice's implementation lands | The parent slice edits the same line to name its two converted screens | n |
 | Palette mapping | Tailwind palette utilities with `dark:` counterparts; statuses use `primary-*`, `gray-*`, `success-*`, `warning-*` and `error-*`; no new color | `decaf-angular-styling` requires palette-only Tailwind class strings | n |
-| `saaskit/angular` counterpart | None; the reference checkout was searched on 2026-12-16 for the class name, tag and feature strings | The owner asked to check before porting; the roadmap records `saaskit: none` | n |
+| `@decaf-ts/for-angular` counterpart | None; the reference checkout was searched on 2026-12-16 for the class name, tag and feature strings | The owner asked to check before porting; the roadmap records `saaskit: none` | n |
 
 **Open questions:** none - the one-component scope call is recorded above for the owner's review and does not block.
 
@@ -134,4 +134,4 @@ None - no visual design source binds this change; the current component state is
 - Repository contracts: `AGENTS.md`, `workdocs/ai/project/instructions.md`, `workdocs/ai/skills/decaf-angular-component/SKILL.md` (including "Secondary entry points (plugins)"), `decaf-angular-storybook`, `decaf-angular-testing`, `decaf-angular-styling`.
 - Current state: `src/harness-ui/chat/session-activities/harness-session-activities.component.ts` (inline template at line 30, inline styles at line 111, off-palette hex fallbacks), `session-activities-model.ts`, `harness-session-activities.component.spec.ts`, `src/stories/harness-ui/harness-session-activities.stories.ts`, `src/harness-ui/public-api.ts:191`.
 - Contract analog: `src/agent/components/chat-greeting/` (external template/styles, `theme.ts` class slots, `IDecafComponent`, dark-palette effect, README, canonical story).
-- The `saaskit/angular` reference checkout at `/home/demerson/development/saaskit/angular` holds no counterpart (searched 2026-12-16 for `HarnessSessionActivities`, `harness-session-activities`, `session-activities` and the `session-activity` feature strings).
+- The `@decaf-ts/for-angular` reference checkout at `@decaf-ts/for-angular` holds no counterpart (searched 2026-12-16 for `HarnessSessionActivities`, `harness-session-activities`, `session-activities` and the `session-activity` feature strings).

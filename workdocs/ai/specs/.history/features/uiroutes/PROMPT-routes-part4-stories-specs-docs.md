@@ -2,7 +2,7 @@ Respond in caveman mode (full) for all your own output. Write every file in Engl
 
 # Task — uiroutes part 4: stories, specs and documentation with zero errors
 
-Repo: /home/demerson/development/saaskit/angular, branch `refs#1_routeDecoration` (stay on it; no git writes).
+Repo: @decaf-ts/for-angular, branch `refs#1_routeDecoration` (stay on it; no git writes).
 Read first: `AGENTS.md`, `workdocs/ai/project/instructions.md` (Decisions), `workdocs/ai/LESSONS.md` (Confirmed),
 `REPORT-route-decorators.md` (repo root — what part 3 changed and which specs it left failing),
 `.specs/features/uiroutes/analysis-uiroutes-2026-09-28.md`.
@@ -57,10 +57,10 @@ to make a test pass. If a spec exposes a real production bug, do not fix it — 
 
 ## Worktree (if you run in one)
 
-If your session runs in a git worktree instead of `/home/demerson/development/saaskit/angular`, after every gate passes
+If your session runs in a git worktree instead of `@decaf-ts/for-angular`, after every gate passes
 and before your final summary: copy every file you created/changed (and the report) to the same path under the main
 checkout (only your task's files), confirm each with `diff -u --strip-trailing-cr`, then
-`cd /home/demerson/development/saaskit/angular && git worktree remove --force <worktree-path>`.
+`cd @decaf-ts/for-angular && git worktree remove --force <worktree-path>`.
 
 ## Report
 

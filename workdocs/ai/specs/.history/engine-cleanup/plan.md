@@ -48,7 +48,7 @@ None - no route or HTTP boundary changes; the route table produced by `toAngular
 
 | One-way door                             | Literal shape                                                                                                                                                       | Alternative rejected                                                                                                                                                                        |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| public export name of the route provider | `export function provideDecafRoutes(routes: UiRouteSource, options: IDcfRoutesOptions = {}): EnvironmentProviders`; `provideIDcfRouteOptionss` is removed, no alias | keep a deprecated alias - the package is still the temporary `@saaskit/angular` with no published consumer of the misspelled name; an alias is dead weight                                  |
+| public export name of the route provider | `export function provideDecafRoutes(routes: UiRouteSource, options: IDcfRoutesOptions = {}): EnvironmentProviders`; `provideIDcfRouteOptionss` is removed, no alias | keep a deprecated alias - the package is still the temporary `@@decaf-ts/for-angular` with no published consumer of the misspelled name; an alias is dead weight                                  |
 | module path of the route code            | `src/lib/engine/routes.ts` (spec `src/lib/engine/routes.spec.ts`), re-exported by `src/lib/engine/index.ts`                                                         | `src/lib/engine/uidecorators/routes.ts` - the transformation consumes `NgxRenderingEngine` and Angular routing, the uidecorators folder holds only decorators, readers, constants and types |
 
 - Nothing else in this change is hard to reverse
@@ -135,5 +135,5 @@ None - no route or HTTP boundary changes; the route table produced by `toAngular
 ## Sources
 
 - Ponytail audit of `src/lib/engine` and the user's per-item rulings, chat 2026-10-06.
-- Upstream `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/engine` (reference-only): `helpers.ts` has only repository/logger helpers, no `injectProviders`, registry typed inline as `{ constructor }`.
+- Upstream `src/lib/engine` (reference-only): `helpers.ts` has only repository/logger helpers, no `injectProviders`, registry typed inline as `{ constructor }`.
 - Engine work of 2026-10-07 (chat): contract specs in `src/lib/engine/contract/`, `workdocs/ai/skills/decaf-angular-renderer/references/decorators-engine-contract.md`, `workdocs/ai/project/instructions.md` Decisions, BUG-07-10-2026-02 (closed), BUG-07-10-2026-03 (model half fixed), TICKET-07-10-2026-01, -02, -03, `workdocs/ai/analisys/ui-decorators-list-item-props-leak-analysis.md`.

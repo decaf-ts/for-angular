@@ -48,7 +48,7 @@ Checked artifact by artifact at `c4170369`:
 | theme slots rendered | all 21 slots + 2 union keys referenced by template or class | all 42 slots referenced by template or class | no dead slot |
 | i18n keys | 10 keys under `component.agent.history` present in `en` and `pt` | 15 keys under `component.agent.knowledge_base_selector` present in `en` and `pt` | none |
 
-`saaskit/angular` counterparts (read-only, inspected, never modified): same files and the same
+`@decaf-ts/for-angular` counterparts (read-only, inspected, never modified): same files and the same
 gaps — no theme JSDoc, `implements OnInit, IDecafComponent`, generic theme scans, READMEs without
 the contract sections. Nothing there is migrated further than this checkout.
 

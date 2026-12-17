@@ -4,7 +4,7 @@ Status: decided and implemented (plan `plan.md`, checks `checks.md` in this fold
 the human-readable explanation of the decided design; options A-E of the first draft were replaced
 by the user's decision of 2026-09-30.
 
-Reference: `ew-frontend` (`/home/demerson/development/pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app`),
+Reference: `ew-frontend` (`pdm/pharmaledger/_ptp/workspace/ew-frontend/src/app`),
 read-only. Local code: `src/lib/engine/uidecorators/` (`@uiroutes`, `@uipage`, `@uiguard`),
 `src/lib/engine/helpers.ts` (`toAngularRoutes`, `transformRoute`, `crudChildRoutes`) and
 `src/lib/directives/visible-when.directive.ts` (`*visibleWhen`, `DECAF_ACCESS_RULES`,

@@ -7,7 +7,7 @@ Route: bug (classification rule 3: it is a fix). Still applicable at HEAD: yes.
 
 ## Playbook
 
-`bug-fix` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/bug-fix.md`). Sequential, one batch,
+`bug-fix` (`~/.claude/skills/skt-teams/references/playbooks/bug-fix.md`). Sequential, one batch,
 one implementer.
 
 ## Reproduction

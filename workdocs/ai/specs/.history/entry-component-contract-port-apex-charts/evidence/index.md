@@ -59,7 +59,7 @@ check-apex-charts-contract: 25 error(s)
   custom esbuild builder match `README.md` and fail with
   `No loader is configured for ".md" files: src/charts/components/apex/README.md`. The scoped
   command recorded in `checks.md` uses `**/*.spec.ts` globs in ONE `test:fast` call.
-- **`saaskit/angular` counterpart (read-only inspection):** the base component differs only by the
+- **`@decaf-ts/for-angular` counterpart (read-only inspection):** the base component differs only by the
   `APEX_DEFAULT_TYPE` default-type refactor (`guessType` → `return APEX_DEFAULT_TYPE` at
   `src/charts/components/apex/apex-chart.component.ts:109`); the bar wrapper, README and spec are
   byte-identical (`diff -q` prints "identical"). No partial migration exists beyond this checkout.

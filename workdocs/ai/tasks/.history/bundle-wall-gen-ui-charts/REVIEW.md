@@ -49,7 +49,7 @@ secondary import (it is not weakened to a subset check).
 6. Commit message conforms to the repo format: `DECAF-26 fix(tests): …`, ticket line, `Status: in review`,
    no attribution lines.
 
-## `code-reviewer` pass (skill at `/home/demerson/development/saaskit/utils/ai/skills/code-reviewer/SKILL.md`)
+## `code-reviewer` pass (skill at `saaskit/utils/ai/skills/code-reviewer/SKILL.md`)
 
 Loaded `rules/universal.md` and `languages/typescript.md`. Findings: none.
 

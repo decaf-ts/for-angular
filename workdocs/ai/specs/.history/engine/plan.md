@@ -3,7 +3,7 @@
 **Status:** Draft for implementation
 **Branch:** `refs#1_newEngine`
 **Scope:** First delivery of the unified renderer, engine-owned property hydration, and faithful list/form test fixtures
-**Upstream oracle:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular` (read-only)
+**Upstream oracle:** `.` (read-only)
 **UI oracle:** `http://localhost:8110/`
 
 ---
@@ -1059,7 +1059,7 @@ Because component and form registries are mutable shared state, renderer integra
 Root:
 
 ```text
-/home/demerson/development/pdm/decaf/decaf-ts/for-angular
+.
 ```
 
 Read these before implementing:
@@ -1101,7 +1101,7 @@ Never modify the upstream repository.
 Root:
 
 ```text
-/home/demerson/development/saaskit/angular/refs/ui-decorators
+@decaf-ts/for-angular/refs/ui-decorators
 ```
 
 Relevant files:

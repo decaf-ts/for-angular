@@ -20,7 +20,7 @@ DECISION FLAGGED FOR REVIEW: our `listProp` is mandatory (`canBuild` + `errors.m
 
 ## Contract table
 
-Upstream = `origin/master` of `/home/demerson/development/_outros/for-angular` (`65c74c42..origin/master`, tsoxos commits; READ ONLY). Ours = HEAD `26f0d9e0`. Upstream paths are `src/lib/components/model-builder/model-builder.component.*` unless noted.
+Upstream = `origin/master` of `_outros/for-angular` (`65c74c42..origin/master`, tsoxos commits; READ ONLY). Ours = HEAD `26f0d9e0`. Upstream paths are `src/lib/components/model-builder/model-builder.component.*` unless noted.
 
 | # | Behaviour | Upstream | Ours | Verdict |
 |---|-----------|----------|------|---------|

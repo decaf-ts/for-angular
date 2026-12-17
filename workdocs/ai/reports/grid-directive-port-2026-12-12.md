@@ -1,6 +1,6 @@
 # Grid directive port (`DcfGridDirective`) — 2026-12-12
 
-Source (read only): `/home/demerson/development/saaskit/cleancrew/src/app/directives/dcf-grid.directive.ts`
+Source (read only): `saaskit/cleancrew/src/app/directives/dcf-grid.directive.ts`
 (338 lines) and `dcf-grid.directive.spec.ts` (139 lines). Destination: `src/lib/directives/grid/`.
 
 ## Files created / changed

@@ -19,13 +19,13 @@ in this run.
   `[class]="theme.backdrop"` with `data-testid="rewind-confirm-backdrop"`). The grid/palette
   precedent for page surfaces is `src/harness-ui/board/harness-board-page/theme.ts:187`
   (`bg-gray-50 ... dark:bg-gray-950`) and `:241` (drawer surface `bg-white ... dark:bg-white/[0.03]`).
-- **SKILLS:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-component/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
-  `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
-  then `/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/typescript/SKILL.md`,
-  `/home/demerson/development/saaskit/utils/ai/skills/vitest/SKILL.md`.
+- **SKILLS:** `workdocs/ai/skills/decaf-angular-component/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-styling/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-storybook/SKILL.md`,
+  `workdocs/ai/skills/decaf-angular-testing/SKILL.md`,
+  then `saaskit/utils/ai/skills/angular/SKILL.md`,
+  `saaskit/utils/ai/skills/typescript/SKILL.md`,
+  `saaskit/utils/ai/skills/vitest/SKILL.md`.
 - **FACTS — `HarnessRailComponent` (`src/harness-ui/shell/harness-rail.component.ts`, 174 lines,
   moves to `src/harness-ui/shell/harness-rail/`):**
   - Inline template `:24-53`; inline styles `:54-152` (13 blocks: `:host` at 56-59 `display:

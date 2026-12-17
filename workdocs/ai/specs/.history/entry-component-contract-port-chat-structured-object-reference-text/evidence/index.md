@@ -90,7 +90,7 @@ Run one at a time from the repository root; the scoped commands are the ones `ch
 
 ## Scope notes
 
-- `saaskit/angular` was not inspected in this run; only the program audit's reference
+- `@decaf-ts/for-angular` was not inspected in this run; only the program audit's reference
   (`agent/components/chat-structured-object/...`, `agent/components/chat-reference-text/...`) was
   used, as recorded in `roadmap.md`. No partially migrated version is claimed.
 - `src/stories/agent/chat-structured-object.stories.spec.ts` and
@@ -149,6 +149,6 @@ Walk proofs:
   presentation rule (217 deleted lines for the structured object, 46 for the reference text).
 
 Visual verification: not performed. The only Storybook server answering on port 6006 belongs to the
-main checkout (process cwd `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, not this
+main checkout (process cwd `.`, not this
 worktree), so it does not serve this change; POLICY 2026-12-16 makes the specs the visual contract
 and no second server was started.

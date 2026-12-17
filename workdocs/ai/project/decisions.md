@@ -1,7 +1,7 @@
 # Decisions Log: deliberate divergences from `for-angular`
 
 Every entry here is a place where this repository **knowingly behaves differently from upstream**
-(`/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, read-only), or where a decision was
+(`.`, read-only), or where a decision was
 taken that may need to be rolled back. It exists so that a regression can be traced to a decision
 instead of being rediscovered.
 
@@ -132,6 +132,3 @@ Complements `instructions.md` (rules and conventions). This file holds the trade
 
 - **Where:** `src/lib/engine/SessionRamAdapter.ts` header. It deliberately does not re-read `localStorage` after boot. Local design, no upstream equivalent. Watch for multi-tab expectations.
 
-## D-020: Signal inputs
-
-- **Where:** repo-wide, recorded in nearly every component's MIGRATION NOTES. Upstream `@Input()` becomes `input()`; fields the component mutates become writable `model()`s. Consequence to remember: a signal input is read-only, so any upstream code that reassigned an input needs a local computed or model, and post-destroy writes to a `model()` raise NG0953 (see `LESSONS.md` L-023).

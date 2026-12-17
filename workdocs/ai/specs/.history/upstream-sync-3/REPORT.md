@@ -33,11 +33,11 @@ The shape has one obvious form: three-way merge of the upstream range against `6
 | `npm run build:prod` | exit 0; generated files restored |
 | `npm run storybook:build` | exit 0 |
 
-Baseline failures are pre-existing at the base commit and filed as [BUG-15-12-2026-02](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/artifacts/BUG-15-12-2026-02-component-class-names-get-numeric-suffix.md) (component class names get a numeric dedup suffix `2`, breaking name-identity contract specs; both suites, same signature). They are the expected-fail budget of this spec; the fix is out of scope.
+Baseline failures are pre-existing at the base commit and filed as [BUG-15-12-2026-02](../../../artifacts/BUG-15-12-2026-02-component-class-names-get-numeric-suffix.md) (component class names get a numeric dedup suffix `2`, breaking name-identity contract specs; both suites, same signature). They are the expected-fail budget of this spec; the fix is out of scope.
 
 ## Planner notes
 
-- Upstream checkout `/home/demerson/development/_outros/for-angular` is READ ONLY; the tsoxos model-builder commits of the range are excluded (owner ticket `TICKET-15-12-2026-03`).
+- Upstream checkout `_outros/for-angular` is READ ONLY; the tsoxos model-builder commits of the range are excluded (owner ticket `TICKET-15-12-2026-03`).
 - The planner authored `BUG-15-12-2026-02` itself (no writing subagent) because the owner's planner prompt forbids delegation; the artifact content follows rules/artifacts.md and the filename came from the handoff path generator.
 - `catalog-exceptions.txt` starts from upstream-sync-2's accumulated consumer-contract rows; the implementer appends rows for the new files citing `TICKET-13-12-2026-03`.
 - `port-check.py` measures the Tiago-only range (OLD `c7b5fc90`, NEW `6183eb1e`): the tsoxos commits touched no file this spec ports, so OLD/NEW isolate the owner-scoped delta; `deps` asserts that no dependency moved (the range changes only the version).

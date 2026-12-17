@@ -17,7 +17,7 @@ already carries an assigned spec name in the shared roadmap.
    delivered wrapper pattern), `chart/README.md`, `curve-editor/theme.ts|component|spec|README`,
    `chart.component.ts` (private token walker), `echarts-theme.ts` (soft resolver used by GenUI),
    both chart stories, the palette tokens in `variables.scss`, the roadmap/inventory rows, and the
-   `saaskit/angular` counterparts (curve theme byte-identical; wrapper files differ only by the
+   `@decaf-ts/for-angular` counterparts (curve theme byte-identical; wrapper files differ only by the
    delivered chart-folder paths).
 2. **Data shape** — the wrapper pattern is one shape with four instances (family + inherited
    presentation + inherited registries, proven through the live option and the DOM slots); the palette

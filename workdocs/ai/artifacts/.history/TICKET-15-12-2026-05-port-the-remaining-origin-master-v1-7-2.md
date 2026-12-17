@@ -77,7 +77,7 @@ ticket tracks the remaining delta.
 Execute the task folder
 `workdocs/ai/tasks/TICKET-15-12-2026-05-port-the-remaining-origin-master-v1-7-2/`
 (see `REPORT.md`, `IMPLEMENTER-PROMPT.md`, `REVIEWER-PROMPT.md`). Upstream
-reference checkout `/home/demerson/development/_outros/for-angular` is
+reference checkout `_outros/for-angular` is
 READ ONLY.
 
 ## Closing instruction

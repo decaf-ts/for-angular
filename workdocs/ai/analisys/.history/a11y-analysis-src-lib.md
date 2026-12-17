@@ -1,4 +1,4 @@
-# Accessibility Analysis — saaskit/angular `src/lib/**`
+# Accessibility Analysis — @decaf-ts/for-angular `src/lib/**`
 
 Branch: `refs1_engineBugFixes`. Scope: `src/lib/**` only (components, directives, services, pipes); `src/app` excluded. Scan phase, read-only — no source files were modified.
 

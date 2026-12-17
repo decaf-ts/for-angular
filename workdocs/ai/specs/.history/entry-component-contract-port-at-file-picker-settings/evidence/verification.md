@@ -1,7 +1,7 @@
 # Verification — entry component contract port, files slice (at-file picker and settings)
 
 Reviewer run 2026-12-17, worktree
-`/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/eccp-wave3`,
+`.claude/worktrees/eccp-wave3`,
 branch `spec/eccp-wave3`, HEAD `51993561` (base `c41703696eb518517952ff403c38dc3f4d82cbcc`).
 Read-only on code: no product file changed, no commit, no push; this file is the only write.
 
@@ -119,7 +119,7 @@ refreshed once with `npm run build:lib-css` when the wave closes.
   the Default story renders the three global rules and the Workspace play step reads
   `node_modules`, with no backend and no error line. No competing shape is better here.
 
-## code-reviewer skill (invoked as `Skill: code-reviewer`; the task's resolved path `/home/demerson/development/saaskit/utils/ai/skills/code-reviewer/` is byte-identical to the skill the tool loaded from `/home/demerson/.claude/skills/code-reviewer/`, verified with `diff -rq`)
+## code-reviewer skill (invoked as `Skill: code-reviewer`; the task's resolved path `saaskit/utils/ai/skills/code-reviewer/` is byte-identical to the skill the tool loaded from `~/.claude/skills/code-reviewer/`, verified with `diff -rq`)
 
 Loaded `SKILL.md`, `rules/universal.md`, `languages/typescript.md`. Ran the bundled tools
 (`code_quality_checker.py` per folder, `pr_analyzer.py --base c4170369 --head HEAD`):

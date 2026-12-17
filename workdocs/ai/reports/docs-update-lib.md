@@ -34,7 +34,7 @@ spread pattern and the camera import.
    - Line 172, row "A component that materializes OTHER components ... must declare every component it can render in
      its own `providers`": scope it to library-internal catalogs (model-builder's `CPTKN` list) or mark it as subject
      to the flagged decision below.
-2. **Global `angular` skill** (`/home/demerson/development/saaskit/utils/ai/skills/angular/SKILL.md:209`), current:
+2. **Global `angular` skill** (`saaskit/utils/ai/skills/angular/SKILL.md:209`), current:
    "Register dynamic rendering-engine elements as providers: boot via `provideDecafDynamicComponents(...)` in
    `app.config.ts`, passing app-local dynamic components as arguments". Proposed: "Boot the engine with
    `{ provide: CPTKN, useValue: provideDecafDynamicComponents(...) }` in `app.config.ts`, listing only components
@@ -42,9 +42,7 @@ spread pattern and the camera import.
    `static providers`; never list library `Dcf*` components."
 3. **`workdocs/ai/project/instructions.md`** Decision "Dynamic component registration is declarative and minimal: add
    to `providers` only renderable components absent from the component, its projected components and its host
-   imports/providers. The default `DcfPageComponent` already provides list, crud-form and fieldset" and **lesson
-   L-191** (`workdocs/ai/LESSONS.md`, via `/dmc-learn` only): both still describe listing renderable library
-   components in route `providers`. Update to rules 1–2.
+   imports/providers. The default `DcfPageComponent` already provides list, crud-form and fieldset
 4. **Demo app** `src/app/AppRoutes.ts` and `src/app/models/*PageModel.ts`: routes list library components
    (e.g. `DcfKanbanBoardComponent`, `DcfSectionComponent`) and duplicate model `static providers` lists
    (e.g. cron selector route vs `CronSelectorPageModel.providers`); most route models are eager. Code, not edited;

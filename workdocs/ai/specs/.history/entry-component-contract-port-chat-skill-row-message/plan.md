@@ -282,7 +282,7 @@ The mechanical contract gate and the shared roadmap gate are green at the review
 | README sections | Five contract sections on both READMEs (new file for the skill row, completed file for the message) | The program contract and the component skill require the LLM-facing README with Consumer API, Gotchas and the scoped test command | y |
 | Generated stylesheet | `src/assets/core.css` is regenerated and committed when the final theme strings introduce utilities it lacks; `check:lib-css` is the gate | `bin/check-lib-css.mjs` fails a commit whose theme changes ship a stale sheet; the regenerated asset is a normal delivery artifact (`6944c07e` is the precedent) | n |
 | Demo-app run (`npm run test:app`) | Not required | A grep over `src/app` finds no direct import of either component; the library typecheck covers the entry, and the agent-chat consumer spec covers the rendered edge | y |
-| `saaskit/angular` counterpart | Inspected by the program audit; neither row has a partially migrated version beyond this checkout | The audit named the same gaps; the port is contract alignment here | y |
+| `@decaf-ts/for-angular` counterpart | Inspected by the program audit; neither row has a partially migrated version beyond this checkout | The audit named the same gaps; the port is contract alignment here | y |
 | Story state | Untouched: both stories already declare title, location and a closing `Dark mode` entry | No input, output or variant changes, so the storybook skill's trigger does not fire | y |
 
 **Open questions:** none - all resolved or logged above.

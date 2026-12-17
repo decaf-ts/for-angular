@@ -4,7 +4,7 @@
 
 ## Playbook: bug-fix
 
-Source: `/home/demerson/.claude/skills/skt-teams/references/playbooks/bug-fix.md`.
+Source: `~/.claude/skills/skt-teams/references/playbooks/bug-fix.md`.
 Route: bug/ticket route, task folder
 `workdocs/ai/tasks/BUG-15-12-2026-03-scoped-panel-contrast-spec-fails-on-form/`.
 Open artifact (source, never duplicated or rewritten):

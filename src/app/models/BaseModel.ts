@@ -20,7 +20,7 @@ export class AppBaseModel extends Model {
   /**
    * @description Creation timestamp; list info; hidden on CREATE and UPDATE forms.
    * @summary Matches the `HLFBaseModel.createdAt` convention (toolkit reference,
-   * `/home/demerson/development/pdm/pharmaledger/_ptp/workspace/toolkit/src/shared/models/fabric/HLFBaseModel.ts`):
+   * `pdm/pharmaledger/_ptp/workspace/toolkit/src/shared/models/fabric/HLFBaseModel.ts`):
    * an audit timestamp is display-only in the list (`uilistprop('info')`), never a form control on
    * either CREATE or UPDATE. Rendering it as an editable/readonly UPDATE field submitted the
    * bound Date through `NgxFormService.getFormData`'s generic (non-date) branch, which stringified

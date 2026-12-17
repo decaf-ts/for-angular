@@ -23,16 +23,16 @@ Storybook rendered the caret correctly while the same class list did not resolve
 
 The reported root cause does **not** reproduce. `core.css` is not limited to `src/lib`.
 
-- [tailwind.lib.css](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/lib/tailwind.lib.css)
+- [tailwind.lib.css](../../../../src/lib/tailwind.lib.css)
   does declare `@source "./**/*.{html,ts}"` (relative to `src/lib/`) plus `@source not "../../workdocs"`.
 - Tailwind 4 automatic source detection is still active, so the compiled asset also contains class
   names that exist **only** outside `src/lib`:
-  - `.inset-ring-1` -> only [harness-decisions/theme.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/harness-ui/chat/harness-decisions/theme.ts)
-  - `.rotate-90` -> only [chat-greeting/theme.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/agent/components/chat-greeting/theme.ts)
-  - `[&_.dcf-calendar__marker]:bg-white` -> only [calendar/theme.ts](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/calendar/components/calendar/theme.ts)
+  - `.inset-ring-1` -> only [harness-decisions/theme.ts](../../../../src/harness-ui/chat/harness-decisions/theme.ts)
+  - `.rotate-90` -> only [chat-greeting/theme.ts](../../../../src/agent/components/chat-greeting/theme.ts)
+  - `[&_.dcf-calendar__marker]:bg-white` -> only [calendar/theme.ts](../../../../src/calendar/components/calendar/theme.ts)
 - A fresh build from the shipped input is byte-identical to the committed asset:
   `tailwindcss -i src/lib/tailwind.lib.css -o /tmp/core-check.css --minify` -> `cmp` reports
-  IDENTICAL with [core.css](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/assets/core.css) (211.9K).
+  IDENTICAL with [core.css](../../../../src/assets/core.css) (211.9K).
 - At `6af44f20` the committed `core.css` already held `.rotate-90` (from the agent entry) but not
   `.size-0` / `.border-y-transparent`, because the asset was last regenerated in `a3d013ee`, before
   the caret markup landed. The divergence was a **stale generated asset**, not scan scope.
@@ -52,7 +52,7 @@ $ cmp /tmp/core-check.css src/assets/core.css               -> identical
 
 ## What is actually missing
 
-- [core.css](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/assets/core.css)
+- [core.css](../../../../src/assets/core.css)
   is a generated artifact that is **committed** and refreshed only by `npm run build:lib-css`
   (`prebuild:lib`). Storybook and the dev app compile Tailwind live, so the two can and did diverge
   during development; a consumer that links/reads the committed `assets/main.scss` from a checkout

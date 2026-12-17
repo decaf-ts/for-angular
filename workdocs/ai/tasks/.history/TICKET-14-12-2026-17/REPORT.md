@@ -19,9 +19,9 @@ Missing case proven with `dist/lib` absent, then again non-destructively by
 pointing `DIST_LIB` at `dist/missing-lib` temporarily (restored after the run):
 
 ```text
-[tests/package/bare-host-install-hygiene] SKIPPED: dist/lib is missing at /home/demerson/development/pdm/decaf/decaf-ts/for-angular/.agents/worktrees/c31ee946/dist/missing-lib; run `npm run build:lib` before the package tests
+[tests/package/bare-host-install-hygiene] SKIPPED: dist/lib is missing at .agents/worktrees/c31ee946/dist/missing-lib; run `npm run build:lib` before the package tests
 ↓ for-angular-app tests/package/bare-host-install-hygiene.spec.ts (5 tests | 5 skipped)
-[tests/package/bundle-isolation] SKIPPED: dist/lib is missing at /home/demerson/development/pdm/decaf/decaf-ts/for-angular/.agents/worktrees/c31ee946/dist/missing-lib; run `npm run build:lib` before the package tests
+[tests/package/bundle-isolation] SKIPPED: dist/lib is missing at .agents/worktrees/c31ee946/dist/missing-lib; run `npm run build:lib` before the package tests
 ↓ for-angular-app tests/package/bundle-isolation.spec.ts (61 tests | 61 skipped)
 Test Files 2 skipped (2)
 Tests 66 skipped (66)

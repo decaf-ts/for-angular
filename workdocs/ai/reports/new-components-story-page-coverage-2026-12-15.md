@@ -1,7 +1,7 @@
 # Story and demo-page coverage — new components from upstream after 2026-11-11
 
 Date: 2026-12-15
-Repository: `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`, branch `DECAF-26_newForAngular` (HEAD `d721a281`).
+Repository: `.`, branch `DECAF-26_newForAngular` (HEAD `d721a281`).
 Method: read-only investigation. Components discovered from `git diff --name-status bba76aea..origin/master` (the
 upstream range after the 2026-11-11 merge base), cross-checked with `upstream-sync-150`/`upstream-sync-2`/
 `upstream-sync-3` reports, `TICKET-15-12-2026-05` coverage map and the D2 inventory (`after 11-11`). Stories searched

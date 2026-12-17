@@ -70,9 +70,9 @@ and the storyboard palette cleanup plus dark story are the remaining work. Neith
 - `PrimitiveModelComponent` composes the text primitive (`primitive-model.component.ts:22`,
   imports array at 39); its 11-test spec is the pin. Its spec, template and body stay
   byte-identical; only the one import line changes.
-- `/home/demerson/development/saaskit/angular/src/primitives` does not exist (checked 2026-12-17),
+- `@decaf-ts/for-angular/src/primitives` does not exist (checked 2026-12-17),
   so the primitives row has no counterpart; the roadmap records `saaskit: none`.
-- The storyboard counterpart `/home/demerson/development/saaskit/angular/src/storyboard/components/storyboard-tutorial/`
+- The storyboard counterpart `@decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/`
   carries the same four hexes (SCSS 223/265/270/274/275) and no dark story (checked 2026-12-17), so
   there is no partial migration to carry over.
 - Stylesheet tokens: grays are Tailwind runtime tokens (`var(--color-gray-*)`, used by the
@@ -92,8 +92,8 @@ Run one at a time from the repository root; the scoped commands are the ones `ch
 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 0 pending, 78 done, 10 in spec, 37 excluded`, exit 0 |
 | New spec state | `node workdocs/ai/specs/features/entry-component-contract-port-primitive-text-storyboard/check-primitive-text-storyboard-contract.mjs` | `check-primitive-text-storyboard-contract: rows 99,137 assigned to this spec`, exit 0 |
 | New spec contract | `node .../check-primitive-text-storyboard-contract.mjs --contract` | expected RED before the implementation - 23 errors (flat text file and missing folder, model import on the flat path, storyboard hexes and missing dark story) |
-| Plan validator | `python3 /home/demerson/development/saaskit/utils/ai/skills/spec-lean/scripts/validate_plan.py workdocs/ai/specs/features/entry-component-contract-port-primitive-text-storyboard --root .` | 0 error(s), 0 warning(s), exit 0 |
-| Checks validator | `python3 /home/demerson/development/saaskit/utils/ai/skills/spec-lean/scripts/validate_checks.py workdocs/ai/specs/features/entry-component-contract-port-primitive-text-storyboard --root .` | 0 error(s), 0 warning(s), exit 0 |
+| Plan validator | `python3 saaskit/utils/ai/skills/spec-lean/scripts/validate_plan.py workdocs/ai/specs/features/entry-component-contract-port-primitive-text-storyboard --root .` | 0 error(s), 0 warning(s), exit 0 |
+| Checks validator | `python3 saaskit/utils/ai/skills/spec-lean/scripts/validate_checks.py workdocs/ai/specs/features/entry-component-contract-port-primitive-text-storyboard --root .` | 0 error(s), 0 warning(s), exit 0 |
 
 The app suite is not a baseline for this change: no file under `src/app` imports the primitives
 entry, and the storyboard stylesheet/story change affects no app spec.

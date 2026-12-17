@@ -1,7 +1,7 @@
 # REPORT — BUG-14-12-2026-05 (planner, proposals only)
 
 **Base commit (repro):** 650faf82d66ac49a64f71d2a4f43898608de119e
-**Playbook:** `bug-fix` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/bug-fix.md`)
+**Playbook:** `bug-fix` (`~/.claude/skills/skt-teams/references/playbooks/bug-fix.md`)
 **Route:** bug (open artifact is the source, not rewritten)
 **Scope:** Planner steps only (reproduce, root cause, upstream comparison, proposals, recommendation). No implementer or reviewer prompt written.
 
@@ -78,7 +78,7 @@ Important nuanced findings (verified in repro; artifact claims need correction):
 
 ## Upstream comparison
 
-The prompt's upstream path `/home/demerson/development/pdm/decaf/decaf-ts/for-angular` resolves to
+The prompt's upstream path `.` resolves to
 the same working checkout. Compared against upstream branch `DECAF-26_newForAngular` (`be29ebbf`)
 and installed packages:
 
@@ -138,7 +138,7 @@ ui-decorators functions, not by normalizing inside `ValidatorFactory`:
    `src/lib/engine/uidecorators/utils.ts`, a TypeScript copy of `parseValueByType` from
    `@decaf-ts/ui-decorators` (installed:
    `node_modules/@decaf-ts/ui-decorators/lib/esm/ui/utils.js:36-79`; source of truth (read-only):
-   `/home/demerson/development/pdm/decaf/decaf-ts/ui-decorators/src/ui/utils.ts:51-106`). Add
+   `pdm/decaf/decaf-ts/ui-decorators/src/ui/utils.ts:51-106`). Add
    `HTML5InputTypes.MONTH` to the date branch so a valid `'YYYY-MM'` parses to a `Date` like
    `date`; copy its private helpers (`parseToNumber`, `escapeHtml`) locally. Above the function,
    the temporary-copy comment: local copy with the month fix; move it back to
@@ -151,7 +151,7 @@ ui-decorators functions, not by normalizing inside `ValidatorFactory`:
    updated function.
 3. **Expected type agrees — `translate` override in `NgxRenderingEngine`.** The expected type
    must agree: `RenderingEngine.translate('month', false)` (source
-   `/home/demerson/development/pdm/decaf/decaf-ts/ui-decorators/src/ui/Rendering.ts:121-165`;
+   `pdm/decaf/decaf-ts/ui-decorators/src/ui/Rendering.ts:121-165`;
    installed `node_modules/@decaf-ts/ui-decorators/lib/esm/ui/Rendering.js:51-88`) returns
    `'month'`. Add a `translate` override in `src/lib/engine/NgxRenderingEngine.ts` that, when
    `toView` is `false` and `key` is `HTML5InputTypes.MONTH`, delegates to

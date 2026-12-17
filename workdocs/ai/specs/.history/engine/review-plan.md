@@ -67,7 +67,7 @@ Permitted production/test scope:
 
 Forbidden:
 
-- modifications to `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`;
+- modifications to `.`;
 - modifications to `refs/ui-decorators`;
 - dependency installation;
 - remote git operations;

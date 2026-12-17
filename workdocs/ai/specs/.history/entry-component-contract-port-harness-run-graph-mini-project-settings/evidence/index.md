@@ -50,9 +50,9 @@ narratively in `REPORT.md` without a PNG.
   `.html`, no `.scss`, no `theme.ts`, no README, no `@Dynamic()`, no `IDecafComponent`), so neither
   is already ported. The scoped lib and app baselines are green at this tree.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `RunGraphMini`, `HarnessProjectSettings`, `run-graph-mini` and `harness-project-settings`
   across the checkout: matches only in `README.md`, `workdocs/5-HowToUse.md`, the upstream
   handover docs and generated graphify reports - catalog references naming the same tags, no

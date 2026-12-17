@@ -55,9 +55,9 @@ narratively in `REPORT.md` without a PNG.
   (`[87, 89]`), which only requires that row 89 is not assigned to the projects-page/workspaces
   spec and stays green with this assignment. No gate pins a palette/breadcrumb importer path.
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-- Repository `/home/demerson/development/saaskit/angular` (read-only), searched on 2026-12-16 for
+- Repository `@decaf-ts/for-angular` (read-only), searched on 2026-12-16 for
   `HarnessCommandPalette`, `HarnessBreadcrumb`, `harness-command-palette` and
   `harness-breadcrumb` across the checkout: no matches, so no component source exists there.
 - No partially migrated counterpart to compare; the port is contract alignment in this

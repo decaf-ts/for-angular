@@ -3,7 +3,7 @@
 Reviewer verification at HEAD `3c19ab6a` (branch `spec/entry-component-contract-port-program`),
 base `99b0fd7f`, lane commit `84c99cc3` plus the ticket commit `3c19ab6a`. Every command below ran
 from the worktree root
-`/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/eccp-wave2`.
+`.claude/worktrees/eccp-wave2`.
 
 **Verdict: APPROVED** (0 blocking findings; notes in the last section).
 

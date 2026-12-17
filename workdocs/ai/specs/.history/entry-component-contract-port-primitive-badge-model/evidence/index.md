@@ -81,9 +81,9 @@ palette rebuild are the remaining work. Neither component is "already resolved".
   for the model, `ngOnChanges` (signals API rule), and the inline `template`/`styles` metadata.
   They are folded into the port because the files are rewritten anyway (flagged in `REPORT.md`).
 
-## `saaskit/angular` reference check
+## `@decaf-ts/for-angular` reference check
 
-`/home/demerson/development/saaskit/angular/src/primitives` does not exist (checked 2026-12-16), so
+`@decaf-ts/for-angular/src/primitives` does not exist (checked 2026-12-16), so
 there is no counterpart to inspect or carry over; the roadmap records `saaskit: none` for both
 rows. The upstream `for-angular` checkout resolves to this same repository tree, so there is no
 partial migration elsewhere.

@@ -433,14 +433,14 @@ BUG-14-12-2026-05 planner (explicitly not touched/staged/reverted per dispatch).
 spec files passed, including all task specs. A second full run at the same head (after the
 defensive fix) reproduced the same single external failure (`479 passed` / `7557 passed`).
 
-End-of-task storybook build — `npm run storybook:build -- --output-dir=/home/demerson/.claude/jobs/5fe0c63f/tmp/storybook-dist`
+End-of-task storybook build — `npm run storybook:build -- --output-dir=~/.claude/jobs/5fe0c63f/tmp/storybook-dist`
 (EXIT=0, DURATION=51.39):
 
 ```text
 │  Vite ✓ built in 22.13s
 │
 ◇  Output directory:
-│  /home/demerson/.claude/jobs/5fe0c63f/tmp/storybook-dist
+│  ~/.claude/jobs/5fe0c63f/tmp/storybook-dist
 │
 └  Storybook build completed successfully
 

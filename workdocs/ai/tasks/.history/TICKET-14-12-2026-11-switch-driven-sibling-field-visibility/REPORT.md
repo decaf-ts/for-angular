@@ -4,7 +4,7 @@
 
 ## Playbook
 
-`feature` (`/home/demerson/.claude/skills/skt-teams/references/playbooks/feature.md`) — new behaviour.
+`feature` (`~/.claude/skills/skt-teams/references/playbooks/feature.md`) — new behaviour.
 Route: **ticket** (owner decreed in the dispatch; file count below confirms ≤ 10 production files).
 
 ## Trace (playbook step 1 — verified facts)

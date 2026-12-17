@@ -1,0 +1,165 @@
+---
+version: alpha
+name: Decaf Design System
+description: Token-driven, Tailwind-first design system of @decaf-ts/for-angular, built on Material Design 3 token tiers with OKLCH tonal scales and a class-based dark palette.
+colors:
+  primary: "#5b2ecc"
+  primary-shade: "#4c25b8"
+  primary-tint: "#f0eaff"
+  on-primary: "#ffffff"
+  secondary: "#2563eb"
+  secondary-shade: "#1d4ed8"
+  secondary-tint: "#dbeafe"
+  tertiary: "#0891b2"
+  tertiary-shade: "#0e7490"
+  tertiary-tint: "#cffafe"
+  success: "#00bfa5"
+  success-shade: "#009e89"
+  success-tint: "#d9f8f3"
+  warning: "#ffa420"
+  warning-shade: "#e28600"
+  warning-tint: "#fff1d6"
+  danger: "#dc2626"
+  danger-shade: "#b91c1c"
+  danger-tint: "#fee2e2"
+  info: "#2563eb"
+  info-shade: "#1d4ed8"
+  info-tint: "#dbeafe"
+  neutral: "#535862"
+  light: "#f5f5f5"
+  light-shade: "#d5d7da"
+  light-tint: "#f9fafb"
+  medium: "#535862"
+  medium-shade: "#475467"
+  medium-tint: "#98a2b3"
+  dark: "#182230"
+  dark-shade: "#101828"
+  dark-tint: "#414651"
+  light-theme:
+    background: "#ffffff"
+    surface: oklch(98.5% 0.002 247.839)
+    on-surface: oklch(21% 0.034 264.665)
+    outline: oklch(92.8% 0.006 264.531)
+    input-fill: oklch(96.7% 0.003 264.542)
+  dark-theme:
+    background: oklch(21% 0.034 264.665)
+    surface: oklch(27.8% 0.033 256.848)
+    on-surface: "#ffffff"
+    outline: oklch(37.3% 0.034 259.733)
+    input-fill: oklch(27.8% 0.033 256.848)
+typography:
+  body:
+    fontFamily: Inter
+  theme-sm:
+    fontFamily: Inter
+    fontSize: 14px
+    lineHeight: 20px
+  theme-xs:
+    fontFamily: Inter
+    fontSize: 12px
+    lineHeight: 16px
+rounded:
+  sm: 0.5rem
+  md: 0.75rem
+spacing:
+  xsmall: 0.5rem
+  small: 0.75rem
+  base: 1rem
+  medium: 1.5rem
+  large: 2rem
+  xlarge: 3rem
+  2xlarge: 5rem
+  page-x: 40px
+  page-y: 32px
+  navbar-height: 56px
+  sidebar-width: 42px
+  sidebar-width-min: 220px
+  sidebar-width-expanded: 240px
+  touch-target: 42px
+motion:
+  slide-top:
+    duration: 250ms
+    timingFunction: ease-out
+---
+
+# Decaf Design System
+
+## Overview
+
+The Decaf Design System is the visual language of `@decaf-ts/for-angular`, an Angular and Ionic component library whose screens are built from decorated models. It follows the Material Design 3 token tiers: reference values, semantic system roles, and component-scoped tokens. Every visual rule is expressed through tokens, consumed as Tailwind CSS 4 utilities, so a consumer application re-themes the whole library by overriding the brand roles at runtime. Accessibility is a baseline: text and interface colors meet WCAG 2.2 AA in both palettes.
+
+Token tiers and their names:
+
+| Tier | Source | Name pattern |
+| --- | --- | --- |
+| Reference (raw values) | `src/assets/theme/variables.scss` | `$dcf-<group>[-<variant>]` |
+| System (semantic roles) | `src/assets/theme/variables.scss` | `--dcf-color-<role>` with `-contrast`, `-shade`, `-tint`, `-rgb`; `--dcf-color-step-<50..950>`; `--dcf-radius-<size>` |
+| Component | the component, or `variables.scss` for app structure | `--dcf-<component>-<property>[-<state>]` |
+| Tailwind bridge | `src/tailwind.theme.css` | `--color-<role>` (+ `-shade`, `-tint`) and scales `--color-<role>-<25..950>` |
+
+A token is named after its role, never after its hue or value.
+
+## Colors
+
+The palette is a deep violet brand on cool gray neutrals, with a full set of feedback roles.
+
+- **Primary (violet):** the brand and the single driver of primary actions, active navigation and focus.
+- **Secondary (blue) and Tertiary (cyan):** supporting brand accents for secondary actions and highlights.
+- **Success, Warning, Danger, Info:** feedback only; never decorative.
+- **Light, Medium, Dark:** neutral roles for chips, muted text and dark surfaces.
+- **Surfaces:** the page background, card surface, outline and input fill change with the palette; the brand and feedback roles keep one value in both palettes.
+
+Each brand and feedback role exposes a `-shade` (pressed, hover on solid fills), a `-tint` (soft backgrounds) and a contrast color for text placed on it. Tonal scales `25` to `950` of `primary`, `secondary`, `success`, `warning` and `error` (the scale of `danger`) are generated in OKLCH with `color-mix` from the runtime role variable, so overriding one `--dcf-color-<role>` re-tints its whole scale.
+
+In the dark palette, text on a feedback color takes a lighter step of the same scale (`text-error-400` instead of `text-error-500`); the role itself is never redefined per palette. Muted text pairs `gray-500` in light with `gray-400` in dark.
+
+## Themes
+
+The light palette is the `:root` default. The dark palette applies under `.dcf-palette-dark` (toggled by `NgxMediaService`), and also under `.dark` and `body.dark` for the CSS variables; Tailwind `dark:` utilities react only to `.dcf-palette-dark`.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Page background | white | gray-900 |
+| Surface (cards) | gray-50 | gray-800 |
+| Text on surface | gray-900 | white |
+| Outline | gray-200 | gray-700 |
+| Input fill | gray-100 | gray-800 |
+| Step 50 → 950 | gray-50 → gray-950 | gray-900 → white |
+
+## Typography
+
+Inter is the single typeface for interface text, loaded through `--dcf-font-family-base` so a consumer can swap it. The theme adds two compact text levels, `theme-sm` (14/20) for menu items and dense controls and `theme-xs` (12/16) for metadata; everything else uses the Tailwind type scale.
+
+## Layout
+
+The app shell has a fixed 56px top bar, a lateral menu that collapses to a 42px icon rail and expands to 240px, and page content padded 40px horizontally and 32px vertically. Component spacing follows the `xsmall` to `2xlarge` scale, a 4px-based rhythm aligned with Tailwind spacing (`p-2` to `p-20`). Interactive controls keep a 42px minimum touch target even when the visible icon is smaller.
+
+Responsive breakpoints: `xs` 480px, `sm` 640px, `md` 992px, `lg` 1024px, `xl` 1200px, `2xl` 1536px.
+
+## Elevation & Depth
+
+Depth comes from tonal surfaces and outlines, not from heavy shadows. Cards sit on the surface color with a 1px outline; only two light shadows exist (`shadow-theme-xs`, `shadow-theme-sm`). In the dark palette, elevation is expressed by lighter gray surfaces (`step` tokens invert their luminance) instead of shadows.
+
+## Shapes
+
+Corners are soft and consistent: `sm` (0.5rem) for inputs, buttons and chips, `md` (0.75rem) for cards and panels.
+
+Focus is always visible: a 4px ring of the primary color at 12% opacity (`shadow-focus-ring`) around the focused control.
+
+## Motion & Micro-interaction
+
+Motion is short and functional. Entering overlays slide up 50% while fading in over 250ms with ease-out. A global `prefers-reduced-motion: reduce` guard collapses every animation and transition, so components add no per-component guard.
+
+## Components
+
+Components consume tokens only: Tailwind utilities in the component's `theme.ts` class map or template, or `var(--dcf-*)` in its stylesheet. Recurring pairs keep both palettes consistent: surface `bg-white dark:bg-white/[0.03]`, border `border-gray-200 dark:border-gray-700`, text `text-gray-900 dark:text-white`, muted text `text-gray-500 dark:text-gray-400`, active brand `bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400`. Solid semantic fills (`bg-primary-500 text-white`) are identical in both palettes.
+
+## Do's and Don'ts
+
+- Do name every new token by its role and add it to `variables.scss`, bridge it in `tailwind.theme.css` from its `--dcf-*` variable, and update this file in the same change.
+- Don't write hex or rgb literals in components; use utilities or `var(--dcf-*)`.
+- Don't use `prefers-color-scheme`; dark styling uses `dark:` utilities or `:host-context(.dcf-palette-dark)`.
+- Don't redefine a `--dcf-color-*` role inside the dark palette to fix contrast; pick a lighter step of the same scale.
+- Don't pair muted text as `text-gray-400 dark:text-gray-500`; it fails AA in both palettes.
+- Don't use inline `styles`, `style` attributes or host-bound classes; styles live in `<name>.component.scss` through `styleUrl`.
+- Don't add semantic or BEM class names as styling hooks; utilities only.

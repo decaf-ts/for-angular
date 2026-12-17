@@ -1,6 +1,6 @@
 # Verification — entry component contract port, harness-ui slice (scoped credentials and integrations)
 
-Reviewer run: 2026-12-16. Repository `/home/demerson/development/pdm/decaf/decaf-ts/for-angular`,
+Reviewer run: 2026-12-16. Repository `.`,
 branch `newForAngularMigrations`. Reviewed commits `c47e515e` (S1), `3bc56f6c` (S2) and `96a264b8`
 (S3) against base `ee9a48af3f6d5b1aaec65d3677381ed1ce6836f1`, plus the uncommitted working-tree
 state of the spec's files. No screenshot was produced, stored or indexed (`POLICY.md`, 2026-12-16).

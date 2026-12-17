@@ -4,7 +4,7 @@ Source of every fact: the Ionic Core installed in this repository, version **9.0
 (`node_modules/@ionic/core/package.json`). Read-only research, no web access, no runtime probe.
 
 Path convention: paths are relative to the repository root
-(`/home/demerson/development/pdm/decaf/decaf-ts/for-angular`). `IC` below is
+(`.`). `IC` below is
 `node_modules/@ionic/core`, used only to shorten the citations.
 
 `DECISION FLAGGED FOR REVIEW: cite minified stylesheets as path:1 vs omitting CSS citations — `IC/css/core.css` is a single minified line, so every rule in the global stylesheet is reported as `css/core.css:1` with the selector quoted. Exact line numbers only exist for the unminified component stylesheets (`menu.md.css`, `menu.ios.css`).`

@@ -1,7 +1,7 @@
 # Review — BUG-14-12-2026-06 and the BUG-15-12-2026-01 regression fix
 
 **Reviewer:** delegate reviewer (per `prompts/bug-14-12-06-review.md`, page `01a277d3-7942-7471-b9a4-a7177c58383c`)
-**Worktree:** `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.agents/worktrees/c31ee946`
+**Worktree:** `.agents/worktrees/c31ee946`
 **Branch:** `task/BUG-14-12-2026-06`
 **Reviewed commits:** `e62f3a94` (regression fix), `2643965d` (BUG-14-12-2026-06). `graphify-out/` ignored as instructed.
 **Concurrent implementer:** `src/lib/components/add-properties/**`, `src/stories/**`, i18n files — untouched by the reviewed commits; not reviewed here.

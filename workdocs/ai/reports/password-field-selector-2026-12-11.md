@@ -38,7 +38,7 @@ URL: `http://localhost:8110/features/form-elements` (existing dev server on 8110
 - Clicked the unwrapped form's Create button (`button[type="submit"]`, text "Create") with all fields empty.
 - The password field shows its OWN error element below the control: `ngx-decaf-field-error` with text `* This field is required.` — not a crud-field wrapper error.
 - Console errors: 0. Page errors: 0.
-- Screenshot: [unwrapped-password-after.png](file:///home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/reports/form-elements-own-error-shots/unwrapped-password-after.png) (Unwrapped section after the failed submit).
+- Screenshot: [unwrapped-password-after.png](form-elements-own-error-shots/unwrapped-password-after.png) (Unwrapped section after the failed submit).
 
 ## DECISION FLAGGED FOR REVIEW
 

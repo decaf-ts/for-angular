@@ -1,6 +1,6 @@
 # Verification — entry component contract port, charts slice (echarts bar and chart)
 
-Reviewer run, 2026-12-17. Worktree `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/.claude/worktrees/wave6`,
+Reviewer run, 2026-12-17. Worktree `.claude/worktrees/wave6`,
 branch `spec/wave6`. Base `c7868d45`; reviewed HEAD `1482c069` (lane 1 commits `f9e1d457` S1,
 `1482c069` S2; other lanes' commits interleave and are out of this review). Read-only on code:
 nothing changed, nothing committed. File placed under `evidence/` per the dispatch instruction

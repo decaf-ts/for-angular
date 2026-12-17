@@ -130,6 +130,6 @@ range. Boundary: clean.
 
 ## Gate
 
-`python3 /home/demerson/.agents/skills/spec-lean/scripts/validate_verification.py
-phase-3/file-upload --root /home/demerson/development/saaskit/angular` - run after this
+`python3 ~/.agents/skills/spec-lean/scripts/validate_verification.py
+phase-3/file-upload --root @decaf-ts/for-angular` - run after this
 report; result recorded in the Verifier's chat verdict.

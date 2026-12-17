@@ -126,7 +126,7 @@ as lone proofs on purpose.
   `src/gen-ui/components/genui-echart/genui-echart.component.ts:181,203`; not touched by this spec.
 - `src/assets/theme/variables.scss`: `--dcf-color-primary`/`-shade` at 131-132, gray tokens at
   204-212, `--dcf-background-color` at 276 (light) and 325 (dark), `--dcf-text-color` at 278/323.
-- `saaskit/angular` (read-only reference), inspected 2026-12-17: curve-editor `theme.ts`
+- `@decaf-ts/for-angular` (read-only reference), inspected 2026-12-17: curve-editor `theme.ts`
   byte-identical to this checkout; wrapper class files differ only by the local chart-folder
   template paths delivered in row 24. Nothing to migrate from there.
 

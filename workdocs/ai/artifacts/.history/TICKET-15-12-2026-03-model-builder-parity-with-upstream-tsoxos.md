@@ -10,7 +10,7 @@ date: 2026-12-15
 
 DECAF-26 master-merge round (branch `DECAF-26_mergingMaster`, base commit `26f0d9e0`), 2026-12-15.
 Owner request (verbatim): "o de tsoxos, nosso componente é uma versão diferente da dele, nossa única obrigação é cumprir o contrato de funcionalidade dele, entao é ler o codigo e garantir que fazemos o mesmo que ele cobre."
-The planner read the upstream tsoxos commits in `65c74c42..origin/master` of `/home/demerson/development/_outros/for-angular` (READ ONLY — the model-builder component and the model-builder page) and produced the behaviour-by-behaviour contract table in the task folder's `REPORT.md`.
+The planner read the upstream tsoxos commits in `65c74c42..origin/master` of `_outros/for-angular` (READ ONLY — the model-builder component and the model-builder page) and produced the behaviour-by-behaviour contract table in the task folder's `REPORT.md`.
 
 ## What is missing
 

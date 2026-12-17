@@ -106,7 +106,7 @@ ship with it. No screenshot evidence is produced or required (`POLICY.md`, 2026-
   106-118, freeform visual 120-150, security 152-164, heavy engines 166-171, i18n 173-177; it names
   neither the dock class nor its folder.
 - The component declares no change-detection strategy; per `POLICY.md` none is added.
-- `saaskit/angular`: searched on 2026-12-16 for `GenuiPanelDock`, `genui-panel-dock` and
+- `@decaf-ts/for-angular`: searched on 2026-12-16 for `GenuiPanelDock`, `genui-panel-dock` and
   `ngx-decaf-genui-panel-dock` across `src/` and `tests/` - 0 matches; no counterpart to compare.
 
 ## Data shape

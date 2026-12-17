@@ -47,9 +47,9 @@ options with `role="option"` and `aria-selected`, plus their explanatory hints.
 
 The native trigger and options preserve upstream listbox semantics. The button component API has no
 `aria-haspopup` or `role` forwarding input in
-[button.component.ts](file:///home/demerson/development/saaskit/angular/.claude/worktrees/native-fix/src/lib/components/button/button.component.ts#L151),
+`lib/components/button/button.component.ts`,
 and its inner button template forwards expanded/pressed state but not popup or option roles in
-[button.component.html](file:///home/demerson/development/saaskit/angular/.claude/worktrees/native-fix/src/lib/components/button/button.component.html#L37).
+`lib/components/button/button.component.html`.
 Theme slots retain palette-based focus outlines, target sizing and forced-colors behavior.
 
 ## Translation keys
