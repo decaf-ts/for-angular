@@ -5,7 +5,41 @@
  * live under `RouteKeys`; Angular activation callbacks use `RouteActivationHandlerKeys` so their
  * metadata remains distinct while sharing the same property decoration map.
  */
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { UIKeys } from '@decaf-ts/ui-decorators';
+
+/**
+ * @description Semantic action role constants.
+ * @summary Maps form and navigation actions to the role values emitted by library components.
+ * Mirrors `@decaf-ts/ui-decorators`' `ActionRoles` and adds `close`, which that constant lacks.
+ * @property {string} cancel - Cancel action.
+ * @property {string} confirm - Confirm action.
+ * @property {string} submit - Submit action.
+ * @property {string} clear - Clear action.
+ * @property {string} close - Close action.
+ * @property {string} back - Back action.
+ * @property {string} create - Create operation.
+ * @property {string} read - Read operation.
+ * @property {string} update - Update operation.
+ * @property {string} delete - Delete operation.
+ * @const ActionRoles
+ * @memberOf module:lib/engine/uidecorators/constants
+ */
+// TEMPORARY LOCAL COPY: `@decaf-ts/ui-decorators`' `ActionRoles` does not export `close` yet.
+// When ui-decorators adds `close` to its `ActionRoles`, delete this constant and import
+// `ActionRoles` directly from `@decaf-ts/ui-decorators`.
+export const ActionRoles = {
+  cancel: 'cancel',
+  confirm: 'confirm',
+  submit: 'submit',
+  clear: 'clear',
+  close: 'close',
+  back: 'back',
+  [OperationKeys.CREATE]: OperationKeys.CREATE,
+  [OperationKeys.READ]: OperationKeys.READ,
+  [OperationKeys.UPDATE]: OperationKeys.UPDATE,
+  [OperationKeys.DELETE]: OperationKeys.DELETE,
+} as const;
 
 /**
  * @description Metadata keys for route tables and page configuration.

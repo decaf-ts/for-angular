@@ -7,6 +7,7 @@
  * helpers used by {@link DcfModelBuilderComponent}.
  */
 
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { apply, DecorationKeys, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
 import type { Constructor } from '@decaf-ts/decoration';
 import type { Model } from '@decaf-ts/decorator-validation';
@@ -21,6 +22,7 @@ import {
   uilistprop,
   uiorder,
 } from '@decaf-ts/ui-decorators';
+import type { CrudOperationKeys, UIListItemPosition } from '@decaf-ts/ui-decorators';
 
 /**
  * @description Primitive data types a builder property can carry.
@@ -69,14 +71,6 @@ export type LayoutCol = 1 | 2 | 'half' | 'full';
  * @memberOf module:lib/components/builders/model/theme
  */
 export type OrderValue = 'first' | 'last' | '';
-
-/**
- * @description CRUD operations a property can be hidden on through the `hideOn` decorator.
- *
- * @typedef HideOnOp
- * @memberOf module:lib/components/builders/model/theme
- */
-export type HideOnOp = 'create' | 'read' | 'update' | 'delete';
 
 /**
  * @description Validator configuration collected for one property.
@@ -233,7 +227,7 @@ export interface UILayoutConfig {
   /**
    * @description Operations the property is hidden on.
    */
-  hideOn: HideOnOp[];
+  hideOn: CrudOperationKeys[];
 }
 
 /**
@@ -307,22 +301,13 @@ export interface PropertyConfig {
    * @summary Optional (flagged parity decision): it feeds the `uilistprop` decorator name only
    * while the `uilistpropOn` toggle is set — nothing enforces a slot at build time anymore.
    */
-  listProp?: ListItemProp;
+  listProp?: UIListItemPosition;
 
   /**
    * @description Whether the advanced configuration panel is open.
    */
   expanded: boolean;
 }
-
-/**
- * @description List item slot a property feeds.
- * @summary Mirrors the `ngx-decaf-list-item` display positions the `uilistprop` mapper accepts.
- *
- * @typedef ListItemProp
- * @memberOf module:lib/components/builders/model/theme
- */
-export type ListItemProp = 'title' | 'description' | 'info' | 'subinfo';
 
 /**
  * @description `@uichild` configuration collected for a nested model property.
@@ -409,7 +394,7 @@ export interface ListItemPropOption {
   /**
    * @description Slot value handed to `uilistprop`.
    */
-  value: ListItemProp;
+  value: UIListItemPosition;
 
   /**
    * @description Translation key describing the slot in the selector.
@@ -799,10 +784,15 @@ export const INPUT_TYPES = [
  * @description CRUD operations offered by the "Hide On" checkbox row.
  *
  * @const HIDE_ON_OPS
- * @type {HideOnOp[]}
+ * @type {CrudOperationKeys[]}
  * @memberOf module:lib/components/builders/model/theme
  */
-export const HIDE_ON_OPS: HideOnOp[] = ['create', 'read', 'update', 'delete'];
+export const HIDE_ON_OPS: CrudOperationKeys[] = [
+  OperationKeys.CREATE,
+  OperationKeys.READ,
+  OperationKeys.UPDATE,
+  OperationKeys.DELETE,
+];
 
 /**
  * @description Creates an empty property configuration.

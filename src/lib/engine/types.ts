@@ -71,9 +71,7 @@ export const FORM_FALLBACK_TAG = 'ngx-decaf-crud-form';
  * @typedef {Object} RenderDefinition
  * @memberOf module:lib/engine/types
  */
-export type RenderDefinition = FieldDefinition<AngularFieldDefinition> & {
-  component?: { constructor: Type<unknown> };
-};
+export type RenderDefinition = AngularFieldDef;
 
 /**
  * @description Application environment configuration consumed by `provideDecafEnvironment`.

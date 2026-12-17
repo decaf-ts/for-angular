@@ -11,11 +11,17 @@ import { AllOperationKeys, ContextOf, ContextualArgs, EventIds, OrderDirection, 
 import { CrudOperations, PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { Constructor } from '@decaf-ts/decoration';
 import { Model } from '@decaf-ts/decorator-validation';
-import { CrudOperationKeys, FieldProperties, IPagedComponentProperties, UIFunctionLike } from '@decaf-ts/ui-decorators';
+import {
+  CrudFormField,
+  CrudOperationKeys,
+  FieldProperties,
+  IPagedComponentProperties,
+  UIFunctionLike,
+} from '@decaf-ts/ui-decorators';
 import type { ButtonExpand } from '../components/button/theme';
 import type { DcfModelDirective } from '../directives/model/model.directive';
-import { ActionRoles } from './constants';
 import type {
+  ActionRole,
   AngularFieldDefinition,
   DecafRepository,
   ElementColor,
@@ -230,14 +236,6 @@ export interface IDecafComponent {
 }
 
 /**
- * @description Represents the possible values of an action role.
- * @summary This type is derived from the ActionRoles constant, allowing only its defined values.
- * @typeDef ActionRoleValue
- * @memberOf module:lib/shared/interfaces
- */
-export type ActionRoleValue = (typeof ActionRoles)[keyof typeof ActionRoles];
-
-/**
  * @description Interface for models that can be rendered
  * @summary Defines the basic structure for models that can be rendered by the engine.
  * Contains an optional rendererId that uniquely identifies the rendered instance.
@@ -391,15 +389,7 @@ export interface IComponentProperties extends FieldProperties, IPagedComponentPr
  * @interface IFormComponentProperties
  * @memberOf module:lib/shared/interfaces
  */
-export interface IFormComponentProperties extends IComponentProperties {
-  /** @description Event timing used to synchronize the field value with the model. */
-  updateMode?: FieldUpdateMode;
-  /** @description Parent form group containing the field control. */
-  formGroup?: FormGroup;
-  /** @description CRUD operation currently being performed by the form. */
-  operation?: CrudOperationKeys | undefined;
-  /** @description Angular control instance bound to the field. */
-  formControl?: FormControl;
+export interface IFormComponentProperties extends IComponentProperties, Partial<Pick<CrudFormField, 'operation'>> {
   /** @description Whether the field should merge its value into the parent form. */
   mergeInParent?: boolean;
 }
@@ -424,35 +414,6 @@ export interface IComponentConfig {
   injector: EnvironmentInjector | Injector;
   /** @description Optional nested component configurations. */
   children?: IComponentConfig[];
-}
-
-/**
- * @description Metadata structure for Angular components
- * @summary Defines the structure of metadata for Angular components, including
- * change detection strategy, selector, standalone status, imports, template, and styles.
- * This is used for reflection and dynamic component creation.
- * @interface ComponentMetadata
- * @property {number} changeDetection - The change detection strategy number
- * @property {string} selector - The CSS selector for the component
- * @property {boolean} standalone - Whether the component is standalone
- * @property imports - Array of imported modules/components
- * @property {string} template - The HTML template for the component
- * @property {string[]} styles - Array of CSS styles for the component
- * @memberOf module:lib/shared/interfaces
- */
-export interface ComponentMetadata {
-  /** @description Numeric Angular change detection strategy value. */
-  changeDetection: number;
-  /** @description Component selector used in templates and dynamic registration. */
-  selector: string;
-  /** @description Whether Angular treats the component as standalone. */
-  standalone: boolean;
-  /** @description Component or module types imported by the component. */
-  imports: (new (...args: unknown[]) => unknown)[];
-  /** @description Component template source. */
-  template: string;
-  /** @description Inline stylesheet sources associated with the component. */
-  styles: string[];
 }
 
 /**
@@ -597,7 +558,7 @@ export interface IBaseCustomEvent {
    * @description Semantic action role associated with the event.
    * @type {string}
    */
-  role?: ActionRoleValue;
+  role?: ActionRole;
   /** @description DOM element that originated the event. */
   target?: HTMLElement;
   /** @description Repository/model context associated with the event. */
@@ -683,7 +644,7 @@ export interface ICrudFormEvent<M = unknown> extends Omit<IBaseCustomEvent, 'dat
    * @description CRUD role that identifies the requested form action.
    * @type {string}
    */
-  role: ActionRoleValue & CrudOperationKeys;
+  role: ActionRole & CrudOperationKeys;
 }
 
 /**
@@ -969,25 +930,6 @@ export interface IFileUploadError {
   size?: number;
   /** @description Human-readable upload failure message. */
   error: string;
-}
-
-/**
- * @description Navigation tab item configuration.
- * @summary Defines optional display, navigation and value metadata used to render a tab.
- * @interface ITabItem
- * @memberOf module:lib/shared/interfaces
- */
-export interface ITabItem {
-  /** @description Visible tab title. */
-  title?: string;
-  /** @description Optional supporting text for the tab. */
-  description?: string;
-  /** @description Optional navigation URL associated with the tab. */
-  url?: string;
-  /** @description Optional application value represented by the tab. */
-  value?: string;
-  /** @description Optional icon identifier shown with the tab title. */
-  icon?: string;
 }
 
 /**

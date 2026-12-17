@@ -5,6 +5,7 @@
  * direction hints and the template class slots consumed by {@link DcfCardComponent} at
  * `lib/components/card`.
  */
+import { RouteDirections } from '../../shared/constants';
 import { ElementBoxShadow, ElementColor } from '../../shared/types';
 
 /**
@@ -13,7 +14,7 @@ import { ElementBoxShadow, ElementColor } from '../../shared/types';
  * @typeDef CardRouterDirection
  * @memberOf module:lib/components/card/card.theme
  */
-export type CardRouterDirection = 'forward' | 'back' | 'root';
+export type CardRouterDirection = `${RouteDirections}`;
 
 /**
  * @description Body padding scale accepted by {@link DcfCardComponent}.

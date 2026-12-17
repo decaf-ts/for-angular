@@ -176,34 +176,7 @@ export const DefaultModalOptions = {
   focusTrap: true,
 } as ModalOptions;
 
-/**
- * @description Semantic action role constants.
- * @summary Maps form and navigation actions to the role values emitted by library components.
- * @property {string} cancel - Cancel action.
- * @property {string} confirm - Confirm action.
- * @property {string} submit - Submit action.
- * @property {string} clear - Clear action.
- * @property {string} close - Close action.
- * @property {string} back - Back action.
- * @property {string} create - Create operation.
- * @property {string} read - Read operation.
- * @property {string} update - Update operation.
- * @property {string} delete - Delete operation.
- * @const ActionRoles
- * @memberOf module:lib/shared/constants
- */
-export const ActionRoles = {
-  cancel: 'cancel',
-  confirm: 'confirm',
-  submit: 'submit',
-  clear: 'clear',
-  close: 'close',
-  back: 'back',
-  [OperationKeys.CREATE]: OperationKeys.CREATE,
-  [OperationKeys.READ]: OperationKeys.READ,
-  [OperationKeys.UPDATE]: OperationKeys.UPDATE,
-  [OperationKeys.DELETE]: OperationKeys.DELETE,
-} as const;
+export { ActionRoles } from '../engine/uidecorators/constants';
 
 /**
  * @description Runtime list of the supported CRUD operation roles.
@@ -219,20 +192,7 @@ export const CrudOperationRoles = [
   OperationKeys.DELETE,
 ] as CrudOperations[];
 
-/**
- * @description Supported window color schemes.
- * @summary Provides the light, dark and unresolved values used by media and theme services.
- * @property {string} light - Light color scheme.
- * @property {string} dark - Dark color scheme.
- * @property {string} undefined - Unresolved color scheme.
- * @const WindowColorSchemes
- * @memberOf module:lib/shared/constants
- */
-export const WindowColorSchemes = {
-  light: 'light',
-  dark: 'dark',
-  undefined: 'undefined',
-} as const;
+export { WindowColorSchemes } from '@decaf-ts/ui-decorators';
 
 /**
  * @description Standard list-item display positions.

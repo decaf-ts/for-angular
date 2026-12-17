@@ -9,13 +9,9 @@
 /*
  * MIGRATION NOTES — decisions taken while porting from `for-angular`, to revisit as the port advances.
  *
- * 1. `presentModalAlert`'s default role is cast (`ActionRoles.close as unknown as ActionRole`):
- *    the local `ActionRole` type (shared/types) derives from `@decaf-ts/ui-decorators`' constant,
- *    which lacks `close`, while the local `shared/constants` `ActionRoles` — the upstream parity
- *    constant this file consumes — adds it. Drop the cast once `ActionRole` includes `'close'`.
- * 2. Upstream `showConfirmButton = true` re-assignments in `ngOnInit` are dropped: locally it is
+ * 1. Upstream `showConfirmButton = true` re-assignments in `ngOnInit` are dropped: locally it is
  *    a read-only signal input whose default (`true`) already covers both branches.
- * 3. User-directed API extension (2026-09-25), NOT upstream parity: `alert` renders a single OK
+ * 2. User-directed API extension (2026-09-25), NOT upstream parity: `alert` renders a single OK
  *    button (default `primary`) and confirm renders cancel + confirm with the confirm button
  *    defaulting to `danger`; both overridable through `buttonColor`. Upstream renders NO buttons
  *    for alert and colors the confirm button `danger` only for DELETE, `primary` otherwise.
@@ -310,7 +306,7 @@ export async function presentModalConfirm(
  */
 export async function presentModalAlert(
   props: KeyValue = {},
-  role: ActionRole = ActionRoles.close as unknown as ActionRole,
+  role: ActionRole = ActionRoles.close,
   injector?: EnvironmentInjector
 ): Promise<IonModal> {
   return await getNgxModalComponent(

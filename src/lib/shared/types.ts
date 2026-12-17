@@ -11,8 +11,6 @@ import { Context, CrudOperations, PrimaryKeyType, RepositoryFlags } from '@decaf
 import { Constructor } from '@decaf-ts/decoration';
 import { ComparisonValidationKeys, Model } from '@decaf-ts/decorator-validation';
 import {
-  ActionRoles,
-  DecafComponent,
   ElementPositions,
   ElementSizes,
   HTML5InputTypes,
@@ -24,7 +22,7 @@ import type { IonCheckbox, IonInput, IonSelect, IonTextarea } from '@ionic/angul
 import type { TextFieldTypes } from '@ionic/core';
 import { AxiosInstance } from 'axios';
 import type { DcfBaseDirective } from '../directives/base/base.directive';
-import { FormLayoutGaps, ListItemPositions } from './constants';
+import { ActionRoles, FormLayoutGaps } from './constants';
 import type {
   FormServiceControl,
   I18nResourceConfig,
@@ -542,7 +540,7 @@ export type WindowColorScheme = (typeof WindowColorSchemes)[keyof typeof WindowC
 
 /**
  * @description Represents the possible roles for an action.
- * @summary This type is derived from the `ActionRoles` constant, allowing only its defined keys as values.
+ * @summary This type is derived from the `ActionRoles` constant, allowing only its defined values (including `close`).
  * @typedef {string} ActionRole
  * @memberOf module:lib/shared/types
  */
@@ -565,14 +563,6 @@ export type LayoutGridGap = (typeof LayoutGridGaps)[keyof typeof LayoutGridGaps]
 export type FormLayoutGap = (typeof FormLayoutGaps)[keyof typeof FormLayoutGaps];
 
 /**
- * @description Represents the possible positions for a list item.
- * @summary This type is derived from the `ListItemPositions` constant, allowing only its defined keys as values.
- * @typedef {string} ListItemPosition
- * @memberOf module:lib/shared/types
- */
-export type ListItemPosition = (typeof ListItemPositions)[keyof typeof ListItemPositions];
-
-/**
  * @description Represents an Angular dependency injection provider.
  * @summary This type is a union of Angular's `EnvironmentProviders` and `Provider` types, allowing for flexible DI configuration.
  * @typedef {EnvironmentProviders | Provider} AngularProvider
@@ -592,14 +582,6 @@ export type PropsMapperFn<T extends DcfBaseDirective> = Record<
   keyof T,
   (instance: T, ...args: unknown[]) => Promise<UIFunctionLike>
 >;
-
-/**
- * @description Constructor signature for Decaf Angular components.
- * @summary Represents a component class that conforms to the Decaf component contract for model-backed views.
- * @typedef {DecafComponent<Model>} DecafComponentConstructor
- * @memberOf module:lib/shared/types
- */
-export type DecafComponentConstructor = DecafComponent<Model>;
 
 /**
  * @description Custom CRUD event emitted by Decaf form components.

@@ -5,7 +5,7 @@
  * consumed by {@link DcfButtonComponent}. Shared shapes such as {@link ElementColor} and
  * {@link ElementFill} are imported from `src/lib/shared/`, never redeclared here.
  */
-import type { ElementColor, ElementFill, ElementSize } from '../../shared/types';
+import type { ElementColor, ElementFill, ElementSize, HTMLFormTarget } from '../../shared/types';
 
 /**
  * @description Button width expansion options.
@@ -41,7 +41,7 @@ export type ButtonType = 'button' | 'submit' | 'reset';
  * @typeDef ButtonTarget
  * @memberOf module:lib/components/button/theme
  */
-export type ButtonTarget = '_blank' | '_self' | '_parent' | '_top' | string;
+export type ButtonTarget = HTMLFormTarget;
 
 /**
  * @description Class map describing the visual contract of the button.
