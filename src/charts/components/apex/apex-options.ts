@@ -10,7 +10,7 @@
 
 import type { ApexLegend, ApexOptions } from 'apexcharts';
 import { chartCategories, groupChartRows, seriesValues } from '../echarts/chart-options';
-import type { BarChartConfig, ChartRow, LineChartConfig } from '../echarts/theme';
+import type { BarChartConfig, ChartRow, LineChartConfig } from '../echarts/chart/theme';
 import type { ApexChartType, ApexPieChartConfig, ApexRadarChartConfig, ApexRadialChartConfig } from './apex-config';
 
 export type { ApexChartType } from './apex-config';

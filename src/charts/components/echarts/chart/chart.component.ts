@@ -1,9 +1,10 @@
 /**
- * @module charts/components/chart/chart.component
+ * @module charts/components/echarts/chart/chart.component
  * @description ECharts-backed chart components for the charts entry point.
  * @summary `DcfChartComponent` owns data loading, configuration editing,
  * accessible data alternatives and palette-aware rendering. Family wrappers
- * only select the chart type.
+ * only select the chart type and inherit this folder's template, stylesheet
+ * and theme.
  */
 
 import { CommonModule } from '@angular/common';
@@ -43,19 +44,22 @@ import type { IBaseCustomEvent, ICrudFormEvent } from '@decaf-ts/for-angular';
 import { TranslateService } from '@ngx-translate/core';
 import * as echarts from 'echarts';
 import type { ECharts, EChartsOption } from 'echarts';
-import { buildChartConfigModel, toPlainChartConfig } from './chart-config.models';
-import { buildChartOption, normalizeChartConfig } from './chart-options';
+import { buildChartConfigModel, toPlainChartConfig } from '../chart-config.models';
+import { buildChartOption, normalizeChartConfig } from '../chart-options';
 import type { ChartConfig, ChartConfigInput, ChartRow, ChartType, IChartTheme } from './theme';
 import {
+  CHART_BACKGROUND_TOKEN_CHAIN,
   CHART_DARK_SERIES_TOKENS,
   CHART_DEFAULT_TYPE,
+  CHART_GRID_TOKEN_CHAIN,
   CHART_LIGHT_SERIES_TOKENS,
   CHART_SERIES_SYMBOLS,
   CHART_TABLE_ROW_LIMIT,
+  CHART_TEXT_TOKEN_CHAIN,
   chartTheme,
 } from './theme';
-import { isChartDatasetSource, toChartRows } from './virtual-dataset';
-import type { ChartDatasetBinding, VirtualDatasetQuery } from './virtual-dataset';
+import { isChartDatasetSource, toChartRows } from '../virtual-dataset';
+import type { ChartDatasetBinding, VirtualDatasetQuery } from '../virtual-dataset';
 
 /**
  * @description Base class for the chart layout components.
@@ -65,7 +69,7 @@ import type { ChartDatasetBinding, VirtualDatasetQuery } from './virtual-dataset
  * configuration. Chart work runs outside Angular's zone and the ECharts
  * instance is disposed on destroy.
  * @class DcfChartComponent
- * @memberOf module:charts/components/echarts/chart.component
+ * @memberOf module:charts/components/echarts/chart/chart.component
  */
 @Dynamic()
 @Component({
@@ -355,26 +359,39 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
     });
   }
 
-  /** Adds palette tokens and reduced-motion behavior to the pure chart option. */
+  /**
+   * Adds palette tokens and reduced-motion behavior to the pure chart option.
+   * @summary Every colour channel walks its `--dcf-color-*` token chain: the first token of the
+   * chain that resolves in the computed style wins, and a chain that resolves nothing renders its
+   * terminal palette token as a `var(--dcf-color-…)` expression - never a literal hex. The dark
+   * palette class and the dark series table follow `enableDarkMode`; colour resolution itself
+   * always walks the chains. Forced-colors keeps the system colour keywords.
+   * @param option The pure option built from the configuration and rows.
+   * @return {EChartsOption} The option with the palette channels applied.
+   */
   private paletteOption(option: EChartsOption): EChartsOption {
     const style = getComputedStyle(this.host.nativeElement);
     const enabled = this.enableDarkMode();
     const dark = enabled && this.mediaService.isDarkModeSignal();
-    const token = (name: string, fallback: string): string => {
-      let value = style.getPropertyValue(name).trim();
-      for (let depth = 0; depth < 8; depth += 1) {
-        const reference = /^var\(\s*(--[\w-]+)/.exec(value);
-        if (!reference) break;
-        value = style.getPropertyValue(reference[1]).trim();
-        if (!value) return fallback;
+    const terminal = (chain: readonly string[]): string => `var(${chain[chain.length - 1]})`;
+    const token = (chain: readonly string[]): string => {
+      for (const name of chain) {
+        let value = style.getPropertyValue(name).trim();
+        if (!value) continue;
+        for (let depth = 0; depth < 8; depth += 1) {
+          const reference = /^var\(\s*(--[\w-]+)/.exec(value);
+          if (!reference) break;
+          value = style.getPropertyValue(reference[1]).trim();
+          if (!value) return terminal(chain);
+        }
+        return this.toEchartsColor(value);
       }
-      return this.toEchartsColor(value || fallback);
+      return terminal(chain);
     };
-    const useToken = (name: string, fallback: string): string => (enabled ? token(name, fallback) : fallback);
     const forcedColors = typeof window !== 'undefined' && window.matchMedia?.('(forced-colors: active)').matches;
-    const text = forcedColors ? 'CanvasText' : useToken('--dcf-text-color', dark ? '#ffffff' : '#111827');
-    const background = forcedColors ? 'Canvas' : useToken('--dcf-background-color', dark ? '#111827' : '#ffffff');
-    const grid = forcedColors ? 'GrayText' : useToken('--dcf-border-color', dark ? '#374151' : '#e5e7eb');
+    const text = forcedColors ? 'CanvasText' : token(CHART_TEXT_TOKEN_CHAIN);
+    const background = forcedColors ? 'Canvas' : token(CHART_BACKGROUND_TOKEN_CHAIN);
+    const grid = forcedColors ? 'GrayText' : token(CHART_GRID_TOKEN_CHAIN);
     const axis = {
       axisLabel: { color: text },
       axisLine: { lineStyle: { color: text } },
@@ -387,8 +404,8 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
     }
     const colors = forcedColors
       ? Array.from({ length: 5 }, () => 'CanvasText')
-      : (dark ? CHART_DARK_SERIES_TOKENS : CHART_LIGHT_SERIES_TOKENS).map(([name, fallback]) => {
-          const color = useToken(name, fallback);
+      : (dark ? CHART_DARK_SERIES_TOKENS : CHART_LIGHT_SERIES_TOKENS).map((chain) => {
+          const color = token(chain);
           return dark ? this.ensureContrast(color, background, 3) : color;
         });
     const motionReduced =

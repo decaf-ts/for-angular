@@ -13,7 +13,7 @@ import { DcfBarChartComponent } from '../../../charts/components/echarts/bar/bar
 import { DcfLineChartComponent } from '../../../charts/components/echarts/line/line-chart.component';
 import { DcfPieChartComponent } from '../../../charts/components/echarts/pie/pie-chart.component';
 import { DcfScatterChartComponent } from '../../../charts/components/echarts/scatter/scatter-chart.component';
-import type { ChartConfig, ChartRow, ChartType } from '../../../charts/components/echarts/theme';
+import type { ChartConfig, ChartRow, ChartType } from '../../../charts/components/echarts/chart/theme';
 
 /** Hosts the active ECharts family selected by the model-route handler. */
 @Dynamic()

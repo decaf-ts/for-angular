@@ -10,12 +10,12 @@ import { Observable, of } from 'rxjs';
 import type { TranslationObject } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DcfBarChartComponent } from './bar/bar-chart.component';
-import { DcfChartComponent } from './chart.component';
+import { DcfChartComponent } from './chart/chart.component';
 import { DcfLineChartComponent } from './line/line-chart.component';
 import { DcfPieChartComponent } from './pie/pie-chart.component';
 import { DcfScatterChartComponent } from './scatter/scatter-chart.component';
-import { chartTheme } from './theme';
-import type { ChartType } from './theme';
+import { chartTheme } from './chart/theme';
+import type { ChartType } from './chart/theme';
 
 const chartMock = { setOption: vi.fn(), resize: vi.fn(), dispose: vi.fn() };
 

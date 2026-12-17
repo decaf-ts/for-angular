@@ -9,7 +9,7 @@
  * the fallbacks belong to this family.
  */
 
-import type { IChartTheme } from '../../echarts/theme';
+import type { IChartTheme } from '../../echarts/chart/theme';
 
 /**
  * @description Light-mode text fallback of the chart palette.

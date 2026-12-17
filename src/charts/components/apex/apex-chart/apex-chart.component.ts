@@ -46,8 +46,8 @@ import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import type ApexCharts from 'apexcharts';
 import { toPlainChartConfig } from '../../echarts/chart-config.models';
-import type { ChartConfig, ChartConfigInput, ChartRow, IChartTheme } from '../../echarts/theme';
-import { CHART_DARK_SERIES_TOKENS, CHART_LIGHT_SERIES_TOKENS, CHART_TABLE_ROW_LIMIT } from '../../echarts/theme';
+import type { ChartConfig, ChartConfigInput, ChartRow, IChartTheme } from '../../echarts/chart/theme';
+import { CHART_DARK_SERIES_TOKENS, CHART_LIGHT_SERIES_TOKENS, CHART_TABLE_ROW_LIMIT } from '../../echarts/chart/theme';
 import { isChartDatasetSource, toChartRows } from '../../echarts/virtual-dataset';
 import type { ChartDatasetBinding, VirtualDatasetQuery } from '../../echarts/virtual-dataset';
 import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from '../apex-config';
@@ -394,9 +394,10 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
 
   /**
    * @description Resolves series, text and grid colors from the active palette tokens.
-   * @summary Series colors come from the shared `CHART_*_SERIES_TOKENS`; text and grid fall back
-   * to the Apex family's system-colour constants when the token does not resolve or dark mode is
-   * disabled.
+   * @summary Series colors come from the shared `CHART_*_SERIES_TOKENS` chains; the chain's
+   * terminal palette token is passed to the color resolver as a `var(…)` expression, never a hex.
+   * Text and grid fall back to the Apex family's system-colour constants when the token does not
+   * resolve or dark mode is disabled.
    * @return {IApexPalette} The resolved palette.
    * @private
    */
@@ -407,8 +408,8 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     return {
       colors: this.colors()?.length
         ? this.colors()!.map((color) => this.resolveColor(color, color))
-        : (dark ? CHART_DARK_SERIES_TOKENS : CHART_LIGHT_SERIES_TOKENS).map(([name, fallback]) =>
-            token(name, fallback)
+        : (dark ? CHART_DARK_SERIES_TOKENS : CHART_LIGHT_SERIES_TOKENS).map(([name, terminal]) =>
+            token(name, `var(${terminal})`)
           ),
       text: token('--dcf-text-color', dark ? APEX_TEXT_FALLBACK_DARK : APEX_TEXT_FALLBACK_LIGHT),
       grid: token('--dcf-border-color', APEX_GRID_FALLBACK),

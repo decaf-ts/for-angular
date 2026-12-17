@@ -16,14 +16,14 @@ import { Observable, firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { DcfChartComponent } from './chart.component';
-import { BarChartConfigModel, LineChartConfigModel } from './chart-config.models';
-import { DcfBarChartComponent } from './bar/bar-chart.component';
-import { DcfLineChartComponent } from './line/line-chart.component';
-import { DcfPieChartComponent } from './pie/pie-chart.component';
-import { DcfScatterChartComponent } from './scatter/scatter-chart.component';
+import { BarChartConfigModel, LineChartConfigModel } from '../chart-config.models';
+import { DcfBarChartComponent } from '../bar/bar-chart.component';
+import { DcfLineChartComponent } from '../line/line-chart.component';
+import { DcfPieChartComponent } from '../pie/pie-chart.component';
+import { DcfScatterChartComponent } from '../scatter/scatter-chart.component';
 import { chartTheme } from './theme';
-import { VirtualDataset } from './virtual-dataset';
-import type { VirtualDatasetQuery } from './virtual-dataset';
+import { VirtualDataset } from '../virtual-dataset';
+import type { VirtualDatasetQuery } from '../virtual-dataset';
 
 const chartMock = {
   setOption: vi.fn(),
@@ -949,19 +949,20 @@ describe('DcfChartComponent', () => {
     await fixture.whenStable();
     expect(host.classList.contains('dcf-palette-dark')).toBe(true);
     expect(chartMock.setOption.mock.calls.length).toBeGreaterThan(before);
-    expect(optionAt().textStyle?.color).toBe('#ffffff');
-    expect(optionAt().xAxis?.axisLabel?.color).toBe('#ffffff');
-    expect(optionAt().xAxis?.splitLine?.lineStyle?.color).toBe('#374151');
+    expect(optionAt().textStyle?.color).toBe('var(--dcf-color-gray-9)');
+    expect(optionAt().xAxis?.axisLabel?.color).toBe('var(--dcf-color-gray-9)');
+    expect(optionAt().xAxis?.splitLine?.lineStyle?.color).toBe('var(--dcf-color-gray-2)');
     expect(optionAt().xAxis?.splitLine?.lineStyle?.color).not.toBe(optionAt().textStyle?.color);
   });
 
   it('ignores the media service color scheme when enableDarkMode is false', async () => {
     const media = TestBed.inject(NgxMediaService);
+    (fixture.nativeElement as HTMLElement).style.setProperty('--dcf-text-color', '#222222');
     fixture.componentRef.setInput('enableDarkMode', false);
     await media.setColorScheme('dark');
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).classList.contains('dcf-palette-dark')).toBe(false);
-    expect(optionAt().textStyle?.color).toBe('#111827');
+    expect(optionAt().textStyle?.color).toBe('#222222');
   });
 
   it('renders every theme slot', async () => {

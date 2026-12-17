@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, model, output } from '@angular/core
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { DcfBaseDirective } from 'src/lib/directives';
 import { Dynamic } from 'src/lib/engine/decorators';
-import type { ChartType } from '../../../charts/components/echarts/theme';
+import type { ChartType } from '../../../charts/components/echarts/chart/theme';
 import { appChartControlsTheme } from './theme';
 import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
 

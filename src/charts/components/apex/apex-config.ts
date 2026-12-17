@@ -11,7 +11,7 @@
 import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { buildChartConfigModel, CHART_CONFIG_DEFAULTS, toPlainChartConfig } from '../echarts/chart-config.models';
-import type { CartesianChartConfig, ChartConfig, ChartConfigInput, LineChartConfig, PieChartConfig } from '../echarts/theme';
+import type { CartesianChartConfig, ChartConfig, ChartConfigInput, LineChartConfig, PieChartConfig } from '../echarts/chart/theme';
 
 /** Chart families the Apex implementation can render. */
 export type ApexChartType = 'bar' | 'line' | 'pie' | 'radar' | 'radial';

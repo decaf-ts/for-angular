@@ -1,9 +1,11 @@
 # Chart components
 
 The chart component family renders line, bar, pie and scatter data with ECharts. The base
-`DcfChartComponent` defaults to a line chart; the four wrappers pin a chart family and share
-its accessible template, data loading and configuration form. Import components and public
-helpers from `@decaf-ts/for-angular/charts`.
+`DcfChartComponent` defaults to a line chart; the four wrappers pin a chart family. The base owns
+this folder's template, stylesheet, `theme.ts` and spec; every wrapper **inherits** them through
+`templateUrl: '../chart/chart.component.html'`, `styleUrl: '../chart/chart.component.scss'` and the
+base class, and only declares its selector and family. Import components and public helpers from
+`@decaf-ts/for-angular/charts`.
 
 ## Usage
 
@@ -34,6 +36,10 @@ readonly data = [{ month: 'Jan', revenue: 18 }, { month: 'Feb', revenue: 25 }];
 | `DcfPieChartComponent`     | `ngx-decaf-pie-chart`     | Pie             |
 | `DcfScatterChartComponent` | `ngx-decaf-scatter-chart` | Scatter         |
 
+`DcfChartComponent` lives beside this README (`chart.component.ts`). The wrappers live in the
+sibling folders `../bar/`, `../line/`, `../pie/` and `../scatter/` and inherit this folder's
+template, stylesheet and theme; each wrapper folder keeps only its class file and its spec.
+
 All components extend `DcfFormDirective`, so they also receive its CRUD operation and renderer
 context. `READ` displays the chart. `CREATE` and `UPDATE` display the decorated configuration
 model above it. The nested renderer keeps its own field labels and standard form behavior.
@@ -60,10 +66,10 @@ Direct `data` wins when both it and `dataset` are set. A dataset source is sub-q
 query. Updates to `data`, `dataset`, `datasetQuery` load again. Updating `config` rerenders the
 existing rows. If another request starts first, the earlier result is discarded.
 
-`VirtualDataset` composes its base query with each sub-query: conditions are AND-combined,
-projections are intersected, limits take the smaller value and offsets add. Query allow flags
-use `@decaf-ts/core` semantics and reject disallowed clauses by default. The source's loader owns
-execution; the chart does not implement persistence or query execution.
+`VirtualDataset` (`../virtual-dataset.ts`) composes its base query with each sub-query: conditions
+are AND-combined, projections are intersected, limits take the smaller value and offsets add. Query
+allow flags use `@decaf-ts/core` semantics and reject disallowed clauses by default. The source's
+loader owns execution; the chart does not implement persistence or query execution.
 
 ## Accessible data and palette
 
@@ -85,19 +91,26 @@ The chart itself is not a keyboard-operated data editor; the table provides the 
 without relying on hover or color. The legend keeps the upstream click to show and hide a series;
 the owner accepted that it has no keyboard alternative (AD-018).
 
-When `enableDarkMode` is true, `NgxMediaService` applies the dark palette class and chart text,
-axes, split lines and series colors are read from the app's `--dcf-*` tokens. Text and axis labels
-use the palette text token; split lines use the subdued border token. Dark series colors meet 3:1
-against the chart background and use distinct line and symbol styles where neighboring colors
-are too similar. Pie slices receive their own palette colors and decal patterns. Decal colors
-contrast with the series fill. With `enableDarkMode` false, media-service palette changes are
-ignored. ECharts animation follows `prefers-reduced-motion`. Forced-colors mode uses system colors,
-distinct series and pie-slice dash/symbol patterns, a subdued grid color and ECharts accessibility
-decals.
+Every chart colour resolves through a `--dcf-color-*` token chain of `theme.ts`:
+`CHART_TEXT_TOKEN_CHAIN` (`--dcf-text-color` → `--dcf-color-gray-9`),
+`CHART_BACKGROUND_TOKEN_CHAIN` (`--dcf-background-color` → `--dcf-color-gray-1`),
+`CHART_GRID_TOKEN_CHAIN` (`--dcf-border-color` → `--dcf-color-gray-2`) and the two series tables
+`CHART_LIGHT_SERIES_TOKENS` / `CHART_DARK_SERIES_TOKENS`. The component walks each chain over the
+host computed style; the first token that resolves wins, and a chain that resolves nothing renders
+its terminal `var(--dcf-color-…)` expression - never a hex literal. Text and axis labels use the
+text chain; split lines use the grid chain. Dark series colors meet 3:1 against the chart
+background and use distinct line and symbol styles where neighboring colors are too similar. Pie
+slices receive their own palette colors and decal patterns. Decal colors contrast with the series
+fill. With `enableDarkMode` true, `NgxMediaService` applies the dark palette class and the dark
+series table; colour resolution always walks the chains, so the flag never switches a colour to a
+literal. With `enableDarkMode` false, media-service palette changes are ignored: the dark class is
+not applied and the light series table is used. ECharts animation follows
+`prefers-reduced-motion`. Forced-colors mode uses the system colors `Canvas`, `CanvasText` and
+`GrayText`, distinct series and pie-slice dash/symbol patterns and ECharts accessibility decals.
 
 ## Canvas layout (deliberate divergence from upstream)
 
-`chart-options.ts` places the chart header and the axis name of every family (BUG-23-11-2026-08):
+`../chart-options.ts` places the chart header and the axis name of every family (BUG-23-11-2026-08):
 
 - With a `title`, the title is pinned to the top of the canvas (`top: 4`), the legend sits right
   below it (`top: 28`) and the plot grid starts below both (`top: 76`). Without a title nothing
@@ -111,14 +124,11 @@ decals.
 Upstream draws the title at its default height, which is the legend's line, and puts the x-axis
 name after the end of the axis, where a narrow canvas clips it. Do not restore either.
 
-## Theme and tests
+## Theme
 
-`theme.ts` exports `IChartTheme`, `chartTheme` and the chart configuration/data types. The
+`./theme.ts` exports `IChartTheme`, `chartTheme` and the chart configuration/data types. The
 component template uses theme slots for its root, configuration form, canvas, hidden table,
-caption and empty text. The tests in `chart.component.spec.ts`, `chart-wrappers.spec.ts`,
-`chart-config.models.spec.ts`, `chart-options.spec.ts` and `virtual-dataset.spec.ts` cover the
-rendered slots, input signals, data precedence, query composition, stale loads, form events,
-accessible names/table references, load failures, palette changes, contrast and reduced motion.
+caption and empty text. The class strings are owned here; the wrappers do not redeclare them.
 
 ## Do not regress
 
@@ -127,14 +137,17 @@ accessible names/table references, load failures, palette changes, contrast and 
 - Keep the hidden table tied to the current chart title, mapped fields and rows.
 - Keep the table out of the tab order and cap its rendered body at 200 rows.
 - Keep palette updates, high-contrast axis colors, reduced-motion behavior and chart disposal.
+- Keep every chart colour on its `--dcf-color-*` token chain; never restore a hex fallback.
 - Keep the converted chart specs included in the app test target.
-- Keep the canvas layout above: `chart-options.spec.ts` asserts the title, legend and grid offsets with and without a title and the `nameLocation` of every named axis.
+- Keep the canvas layout above: `../chart-options.spec.ts` asserts the title, legend and grid
+  offsets with and without a title and the `nameLocation` of every named axis.
 
-## Preset option layer (`echarts-presets.ts`, `echarts-sanitize.ts`, `echarts-theme.ts`, `echarts-runtime.ts`)
+## Preset option layer (`../echarts-presets.ts`, `../echarts-sanitize.ts`, `../echarts-theme.ts`, `../echarts-runtime.ts`)
 
-The modules here also own the preset-based option layer the GenUI chart node consumes; the
-`@decaf-ts/for-angular/gen-ui` entry imports it from `@decaf-ts/for-angular/charts` instead of
-keeping its own ECharts bootstrap, presets, sanitizer, theme chains and runtime typing.
+The sibling modules at the `echarts/` area root also own the preset-based option layer the GenUI
+chart node consumes; the `@decaf-ts/for-angular/gen-ui` entry imports it from
+`@decaf-ts/for-angular/charts` instead of keeping its own ECharts bootstrap, presets, sanitizer,
+theme chains and runtime typing.
 
 | Export | Contract |
 | --- | --- |
@@ -147,12 +160,21 @@ keeping its own ECharts bootstrap, presets, sanitizer, theme chains and runtime 
 
 The twelve presets that predate this layer (`bar`, `line`, `area`, `bigline`, `pie`, `scatter`,
 `funnel`, `gauge`, `radar`, `sankey`, `graph`, `treemap`) keep their option graph unchanged and
-are compared against the previous builder by `echarts-presets.spec.ts`. `heatmap` emits category
+are compared against the previous builder by `../echarts-presets.spec.ts`. `heatmap` emits category
 `xAxis`/`yAxis`, a `visualMap` and `[xIndex, 0, value]` data; `wordCloud` emits one axis-less
 `type: 'wordCloud'` series with `{ name, value }` data (BUG-16-12-2026-02). The `wordCloud` series
 needs the `echarts-wordcloud` extension registered by the consumer; without it ECharts logs
 `Unknown series wordCloud` and draws nothing, but the option no longer throws on cartesian axes.
 
-The specs are `echarts-presets.spec.ts`, `echarts-sanitize.spec.ts`, `echarts-theme.spec.ts` and
-`echarts-runtime.spec.ts`; the presets spec renders the corrected heatmap through the real ECharts
-SSR renderer and reproduces the old `xAxis "0" not found` failure against the previous shape.
+## Tests
+
+The contract specs are `chart.component.spec.ts` (beside this README; slot walk, data loading,
+status, i18n, table, palette, contrast, forced-colors, a11y), `../bar/bar-chart.component.spec.ts`
+(the bar wrapper's inherited contract), `../chart-wrappers.spec.ts`, `../chart-config.models.spec.ts`,
+`../chart-options.spec.ts` and `../virtual-dataset.spec.ts`; the preset layer specs are
+`../echarts-presets.spec.ts`, `../echarts-sanitize.spec.ts`, `../echarts-theme.spec.ts` and
+`../echarts-runtime.spec.ts`. Run the scoped charts suite from the repository root:
+
+```bash
+npm run test:fast -- --include='**/charts/**/*.spec.ts'
+```

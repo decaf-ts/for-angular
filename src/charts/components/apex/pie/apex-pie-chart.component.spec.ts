@@ -27,8 +27,8 @@ interface IApexChart {
   };
 }
 
-/** First light token of the shared series palette, the default when `colors` is unset. */
-const FIRST_TOKEN = '#4c25b8';
+/** Terminal of the first light series chain (`--dcf-color-primary`), the default when `colors` is unset. */
+const FIRST_TOKEN = 'var(--dcf-color-primary)';
 
 const slices = [
   { name: 'Desktop', value: 48 },

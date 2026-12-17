@@ -10,7 +10,7 @@ export * from './components/echarts/curve-editor/curve-interpolation';
 export * from './components/echarts/curve-editor/theme';
 
 export { DcfBarChartComponent } from './components/echarts/bar/bar-chart.component';
-export { DcfChartComponent } from './components/echarts/chart.component';
+export { DcfChartComponent } from './components/echarts/chart/chart.component';
 export { DcfLineChartComponent } from './components/echarts/line/line-chart.component';
 export { DcfPieChartComponent } from './components/echarts/pie/pie-chart.component';
 export { DcfScatterChartComponent } from './components/echarts/scatter/scatter-chart.component';
@@ -72,7 +72,7 @@ export type { EChartStyleReader, EChartThemeColors } from './components/echarts/
 export { resolveEChartRuntime } from './components/echarts/echarts-runtime';
 export type { EChartsApi, EChartsInstance } from './components/echarts/echarts-runtime';
 
-export { CHART_TYPES, chartTheme } from './components/echarts/theme';
+export { CHART_TYPES, chartTheme } from './components/echarts/chart/theme';
 export type {
   BarChartConfig,
   CartesianChartConfig,
@@ -85,7 +85,7 @@ export type {
   LineChartConfig,
   PieChartConfig,
   ScatterChartConfig,
-} from './components/echarts/theme';
+} from './components/echarts/chart/theme';
 
 export {
   BarChartConfigModel,

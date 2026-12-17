@@ -155,7 +155,9 @@ decorated configuration model through `ngx-decaf-renderer`:
 | `DcfPieChartComponent` | `ngx-decaf-pie-chart` | pie | `PieChartConfigModel` |
 | `DcfScatterChartComponent` | `ngx-decaf-scatter-chart` | scatter | `ScatterChartConfigModel` |
 
-The components live in `components/echarts/` and share one template and theme.
+The base component lives in `components/echarts/chart/` with its template, stylesheet and theme;
+the four wrappers live in their own folders and inherit them. The component contract, theme slots
+and tests are documented in [`components/echarts/chart/README.md`](components/echarts/chart/README.md).
 `config` is a model; Angular's `configChange` output is available alongside the
 preserved `configChanged` output. `chartError` emits data-loading or rendering
 failures. `READ` hides the form; `CREATE` and `UPDATE` render it.
@@ -271,7 +273,7 @@ and `isEChartPreset` expose the names; `sanitizeEChartOption` cleans raw options
 `buildEChartThemeDefaults` and `withEChartThemeDefaults` resolve the app palette and merge it
 under authored values; `EChartsApi`, `EChartsInstance` and `resolveEChartRuntime` type and
 resolve a lazily loaded engine. The `@decaf-ts/for-angular/gen-ui` entry imports this layer from
-`@decaf-ts/for-angular/charts`; see [`components/echarts/README.md`](components/echarts/README.md).
+`@decaf-ts/for-angular/charts`; see [`components/echarts/chart/README.md`](components/echarts/chart/README.md).
 
 
 ## Chart lifecycle and accessibility
