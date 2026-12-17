@@ -23,8 +23,8 @@ import { registerProductionRendererComponents } from '../../tests/TestEngine';
 import ptCatalog from '../../lib/i18n/data/pt.json';
 import { DcfCardComponent } from '@decaf-ts/for-angular';
 import { DcfBuilderDashboardComponent } from './builder-dashboard.component';
-import type { BuilderDashboardMode } from './builder-dashboard.theme';
-import { BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS, builderDashboardTheme } from './builder-dashboard.theme';
+import type { BuilderDashboardMode } from './theme';
+import { BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS, builderDashboardTheme } from './theme';
 import type { DashDocument } from './builder-dashboard.types';
 
 // Story/demo parity: the card is an ordinary library component registered as a palette entry.

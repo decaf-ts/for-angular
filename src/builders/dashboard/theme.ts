@@ -1,5 +1,5 @@
 /**
- * @module builders/dashboard/builder-dashboard.theme
+ * @module builders/dashboard/theme
  * @description Visual slots for the GridStack-powered builder dashboard component.
  * @summary Keeps the editor palette, the grid canvas, the tile markup and the confirmation
  * surfaces on the local Tailwind palette. GridStack creates its item DOM outside Angular, so the
@@ -13,7 +13,7 @@
  * maps to the GridStack per-side margin that produces the visual gap between tiles.
  *
  * @typedef DashboardGap
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export type DashboardGap = 'small' | 'medium' | 'large';
 
@@ -23,7 +23,7 @@ export type DashboardGap = 'small' | 'medium' | 'large';
  * {@link DASHBOARD_CELL_HEIGHTS}; `default` preserves the historical 72px canvas.
  *
  * @typedef DashboardDensity
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export type DashboardDensity = 'compact' | 'default' | 'large';
 
@@ -33,7 +33,7 @@ export type DashboardDensity = 'compact' | 'default' | 'large';
  * closing gaps left by moved/removed tiles (GridStack `top` layout mode).
  *
  * @typedef DashboardLayout
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export type DashboardLayout = 'float' | 'compact';
 
@@ -44,7 +44,7 @@ export type DashboardLayout = 'float' | 'compact';
  * source of truth — `operation` keeps only the CRUD event semantics.
  *
  * @typedef BuilderDashboardMode
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export type BuilderDashboardMode = 'edit' | 'view';
 
@@ -54,7 +54,7 @@ export type BuilderDashboardMode = 'edit' | 'view';
  * (see {@link BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS}).
  *
  * @typedef BuilderDashboardEditButtonPosition
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export type BuilderDashboardEditButtonPosition =
   'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -66,7 +66,7 @@ export type BuilderDashboardEditButtonPosition =
  *
  * @const BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS
  * @type {BuilderDashboardEditButtonPosition[]}
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export const BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS: readonly BuilderDashboardEditButtonPosition[] = [
   'top-left',
@@ -83,7 +83,7 @@ export const BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS: readonly BuilderDashboardE
  *
  * @const DASHBOARD_GAP_MARGINS
  * @type {Record<DashboardGap, number>}
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export const DASHBOARD_GAP_MARGINS: Record<DashboardGap, number> = {
   small: 4,
@@ -98,7 +98,7 @@ export const DASHBOARD_GAP_MARGINS: Record<DashboardGap, number> = {
  *
  * @const DASHBOARD_CELL_HEIGHTS
  * @type {Record<DashboardDensity, number>}
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export const DASHBOARD_CELL_HEIGHTS: Record<DashboardDensity, number> = {
   compact: 56,
@@ -107,12 +107,34 @@ export const DASHBOARD_CELL_HEIGHTS: Record<DashboardDensity, number> = {
 };
 
 /**
+ * @description Class marking a palette entry as an external GridStack drag source.
+ * @summary Rendered through the {@link IBuilderDashboardTheme.paletteDrag} slot; the GridStack
+ * drag-in setup and the widget acceptance both read the selector form.
+ *
+ * @const PALETTE_DRAG_CLASS
+ * @type {string}
+ * @memberOf module:builders/dashboard/theme
+ */
+export const PALETTE_DRAG_CLASS = 'dcf-builder-dashboard-palette-drag';
+
+/**
+ * @description CSS selector form of {@link PALETTE_DRAG_CLASS}.
+ * @summary Consumed by `GridStack.setupDragIn` and `acceptWidgets`, and as the `handle` of the
+ * palette drag.
+ *
+ * @const PALETTE_DRAG_SELECTOR
+ * @type {string}
+ * @memberOf module:builders/dashboard/theme
+ */
+export const PALETTE_DRAG_SELECTOR = `.${PALETTE_DRAG_CLASS}`;
+
+/**
  * @description Class slots consumed by the builder dashboard template and tile markup.
  * @summary Every slot is a Tailwind class string with a stable `dcf-` hook; palette-dependent
  * surfaces include dark variants.
  *
  * @interface IBuilderDashboardTheme
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export interface IBuilderDashboardTheme {
   /**
@@ -151,6 +173,13 @@ export interface IBuilderDashboardTheme {
    * @summary Applied through the button `className` input (lands on the native button).
    */
   paletteItem: string;
+
+  /**
+   * @description Palette drag hook classes.
+   * @summary Marks the palette button host as an external GridStack drag source; bound in the
+   * template and mirrored by {@link PALETTE_DRAG_SELECTOR} for the engine.
+   */
+  paletteDrag: string;
 
   /**
    * @description Palette empty-state classes.
@@ -263,11 +292,6 @@ export interface IBuilderDashboardTheme {
   editButtonPositions: Readonly<Record<BuilderDashboardEditButtonPosition, string>>;
 
   /**
-   * @description Confirm overlay classes.
-   */
-  confirmOverlay: string;
-
-  /**
    * @description Confirm card classes.
    */
   confirmCard: string;
@@ -305,7 +329,7 @@ export interface IBuilderDashboardTheme {
  *
  * @const builderDashboardTheme
  * @type {IBuilderDashboardTheme}
- * @memberOf module:builders/dashboard/builder-dashboard.theme
+ * @memberOf module:builders/dashboard/theme
  */
 export const builderDashboardTheme = {
   root: 'dcf-builder-dashboard w-full min-w-0 text-gray-900 dark:text-white',
@@ -319,6 +343,7 @@ export const builderDashboardTheme = {
   paletteItems: 'dcf-builder-dashboard-palette-items grid gap-2 sm:grid-cols-2 lg:grid-cols-1',
   paletteItem:
     'dcf-builder-dashboard-palette-item w-full! justify-start! gap-2! text-left! cursor-grab active:cursor-grabbing',
+  paletteDrag: PALETTE_DRAG_CLASS,
   paletteEmpty: 'dcf-builder-dashboard-palette-empty py-5 text-theme-sm text-gray-500 dark:text-gray-400',
   paletteToggle: 'dcf-builder-dashboard-palette-toggle ml-auto! p-1!',
   settingsGroup: 'dcf-builder-dashboard-settings-group flex flex-col gap-3',
@@ -352,8 +377,6 @@ export const builderDashboardTheme = {
     'bottom-left': 'dcf-builder-dashboard-edit-button-bottom-left bottom-4 left-4',
     'bottom-right': 'dcf-builder-dashboard-edit-button-bottom-right bottom-4 right-4',
   },
-  confirmOverlay:
-    'dcf-builder-dashboard-confirm-overlay absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-gray-900/45 p-4',
   confirmCard:
     'dcf-builder-dashboard-confirm-card w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-theme-sm dark:border-gray-700 dark:bg-gray-900',
   confirmTitle: 'dcf-builder-dashboard-confirm-title text-lg font-semibold text-gray-900 dark:text-white',

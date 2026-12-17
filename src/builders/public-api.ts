@@ -5,6 +5,6 @@
  * Lives in its own entry point so the root bundle does not import `gridstack`.
  */
 export * from './dashboard/builder-dashboard.component';
-export * from './dashboard/builder-dashboard.theme';
+export * from './dashboard/theme';
 export * from './dashboard/builder-dashboard.types';
 export * from './dashboard/dashboard-catalog.service';
