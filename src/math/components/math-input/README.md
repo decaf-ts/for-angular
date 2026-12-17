@@ -47,6 +47,11 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
 - SCSS styles MathLive through CSS custom properties (including caret, selection,
   placeholder, UI font size and line height) and the `menu-toggle` and
   `virtual-keyboard-toggle` parts. MathLive exposes no input for swapping those icons.
+- Every colour in `math-input.component.scss` reads a library palette token with no hex
+  fallback: `--dcf-color-primary` (caret, selection, focus border and glow, part hover),
+  `--color-primary-shade` (focus outline), `--color-primary-tint` (dark focus outline),
+  `--dcf-color-gray-5` (placeholder and part icons, the muted-text pair of the input
+  field) and `--dcf-color-gray-4` (dark placeholder and dark part icons).
 
 ## Gotchas (do not regress)
 - **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
@@ -60,11 +65,21 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
    `translate`): `syncAttributes()` translates the key when `translatable` is on and the
    constructor re-resolves it on `onLangChange` (searchbar pattern, L-064). Model routes pass
    translation keys as props. Proof: "translates a placeholder key on the field" in the spec.
+5. Never reintroduce a hex or `rgb(`/`rgba(`/`hsl(`/`hsla(` value in
+   `math-input.component.scss`: every colour reads a library palette token
+   (`--dcf-color-primary`, `--color-primary-shade`, `--color-primary-tint`,
+   `--dcf-color-gray-5`, `--dcf-color-gray-4`). The numbered `--color-primary-*` scales are
+   `@theme inline` and emit no runtime variables, so they are not usable here.
 
 ## Testing
+
+```bash
+npm run test:fast -- --include='**/math-input.component.spec.ts' --include='**/math-input.stories.spec.ts'
+```
 
 Spec: `math-input.component.spec.ts` — creation, field render, LaTeX input and two-way
 value, placeholder/disabled sync, translated placeholder keys, inherited theme + `className`
 classes, translated `aria-label`, inherited `IDecafComponent` signals and dark-palette wiring.
 
-Stories: `src/stories/math/math-input.stories.ts`.
+Story contract: `src/stories/math/math-input.stories.spec.ts`. Stories:
+`src/stories/math/math-input.stories.ts`.

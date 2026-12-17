@@ -13,34 +13,34 @@
 
 math-field {
   --text-font-family: inherit;
-  --caret-color: var(--dcf-color-primary, #5b2ecc);
+  --caret-color: var(--dcf-color-primary);
   --selection-background-color: color-mix(
     in srgb,
-    var(--dcf-color-primary, #5b2ecc) 20%,
+    var(--dcf-color-primary) 20%,
     transparent
   );
   --selection-color: inherit;
   --contains-highlight-background-color: transparent;
   --smart-fence-color: currentcolor;
-  --placeholder-color: var(--dcf-color-gray-5, #6a7282); // gray-500, same as the input placeholder
+  --placeholder-color: var(--dcf-color-gray-5); // gray-500, same as the input placeholder
   --placeholder-opacity: 1;
   --hue: 258; // purple of the primary palette for the remaining MathLive accents
 
   &:focus-within {
-    outline: 2px solid var(--color-primary-shade, #4c25b8);
+    outline: 2px solid var(--color-primary-shade);
     outline-offset: 2px;
-    border-color: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 50%, white);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 20%, transparent);
+    border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
   }
 
   &::part(virtual-keyboard-toggle),
   &::part(menu-toggle) {
-    color: #6b7280; // gray-500
+    color: var(--dcf-color-gray-5); // gray-500
   }
 
   &::part(virtual-keyboard-toggle):hover,
   &::part(menu-toggle):hover {
-    color: var(--dcf-color-primary, #5b2ecc);
+    color: var(--dcf-color-primary);
   }
 
   // Same size variations as the input field (small h-9, default h-11, large h-14). The font size
@@ -61,20 +61,20 @@ math-field {
 }
 
 :host(.dcf-palette-dark) math-field {
-  --placeholder-color: rgb(255 255 255 / 50%);
+  --placeholder-color: var(--dcf-color-gray-4);
   --selection-background-color: color-mix(
     in srgb,
-    var(--dcf-color-primary, #5b2ecc) 35%,
+    var(--dcf-color-primary) 35%,
     transparent
   );
 
   &:focus-within {
-    outline-color: var(--color-primary-tint, #f0eaff);
-    border-color: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 45%, black);
+    outline-color: var(--color-primary-tint);
+    border-color: color-mix(in oklch, var(--dcf-color-primary) 45%, black);
   }
 
   &::part(virtual-keyboard-toggle),
   &::part(menu-toggle) {
-    color: #9ca3af;
+    color: var(--dcf-color-gray-4);
   }
 }
