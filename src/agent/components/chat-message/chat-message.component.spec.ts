@@ -141,6 +141,21 @@ function articleOf(fixture: ComponentFixture<DcfChatMessageComponent>): HTMLElem
   return element(fixture).querySelector('.dcf-chat-message') as HTMLElement;
 }
 
+/**
+ * Asserts one theme slot renders: scans the DOM for ONE element carrying every token of the
+ * slot's class string, then asserts each token individually (theme contract rule).
+ */
+function expectSlotRendered(root: HTMLElement, classes: string, message: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const host = Array.from(root.querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(host, `${message}: no element carries the full slot class list`).toBeTruthy();
+  for (const token of tokens) {
+    expect((host as HTMLElement).classList.contains(token), `${message}: missing "${token}"`).toBe(true);
+  }
+}
+
 describe('DcfChatMessageComponent', () => {
   beforeEach(() => {
     dark = signal(false);
@@ -366,43 +381,82 @@ describe('DcfChatMessageComponent', () => {
     expect(component.elementClass()).toContain(chatMessageTheme.root);
     expect(component.elementClass()).toContain('custom-root');
   });
-  it('renders every theme slot and every union key with its fallback', () => {
+  it('renders every base theme slot through the DOM', () => {
     const host = element(
       mount({
-        parts: PARTS.filter((part) => part.kind !== 'attachment'),
-        attachments: [ATTACHMENT],
-        actions: ['Export'],
+        parts: PARTS,
         createdAt: '2026-01-01T00:00:00Z',
         streaming: true,
       })
     );
-    for (const classes of [
-      chatMessageTheme.root,
-      chatMessageTheme.avatar,
-      chatMessageTheme.body,
-      chatMessageTheme.meta,
-      chatMessageTheme.role,
-      chatMessageTheme.time,
-      chatMessageTheme.streaming,
-      chatMessageTheme.content,
-      chatMessageTheme.text,
-      chatMessageTheme.caret,
-      chatMessageTheme.part,
-      chatMessageTheme.toolHeader,
-      chatMessageTheme.toolName,
-      chatMessageTheme.toolStatus,
-      chatMessageTheme.toolError,
-      chatMessageTheme.toolDetails,
-      chatMessageTheme.toolSummary,
-      chatMessageTheme.toolJson,
-      chatMessageTheme.attachment,
-      chatMessageTheme.attachmentMeta,
-      chatMessageTheme.attachments,
-      chatMessageTheme.actions,
-      chatMessageTheme.actionChip,
-    ])
-      expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
-    for (const state of Object.values(chatMessageTheme.state)) expect(state).toBeTruthy();
+    for (const [slot, classes] of Object.entries({
+      root: chatMessageTheme.root,
+      avatar: chatMessageTheme.avatar,
+      body: chatMessageTheme.body,
+      meta: chatMessageTheme.meta,
+      role: chatMessageTheme.role,
+      time: chatMessageTheme.time,
+      streaming: chatMessageTheme.streaming,
+      content: chatMessageTheme.content,
+      text: chatMessageTheme.text,
+      textStreaming: chatMessageTheme.textStreaming,
+      caret: chatMessageTheme.caret,
+      part: chatMessageTheme.part,
+      toolHeader: chatMessageTheme.toolHeader,
+      toolName: chatMessageTheme.toolName,
+      toolStatus: chatMessageTheme.toolStatus,
+      toolError: chatMessageTheme.toolError,
+      toolDetails: chatMessageTheme.toolDetails,
+      toolSummary: chatMessageTheme.toolSummary,
+      toolJson: chatMessageTheme.toolJson,
+    }))
+      expectSlotRendered(host, classes, slot);
+  });
+
+  it('renders the attachment, list and action slots through the DOM', () => {
+    const withPart = element(mount({ parts: PARTS }));
+    expectSlotRendered(withPart, chatMessageTheme.attachment, 'attachment');
+    expectSlotRendered(withPart, chatMessageTheme.attachmentMeta, 'attachmentMeta');
+
+    const withLists = element(mount({ attachments: [ATTACHMENT], actions: ['Export'] }));
+    expectSlotRendered(withLists, chatMessageTheme.attachments, 'attachments');
+    expectSlotRendered(withLists, chatMessageTheme.actions, 'actions');
+    expectSlotRendered(withLists, chatMessageTheme.actionChip, 'actionChip');
+  });
+
+  it('renders every state and bodyState key through the DOM', () => {
+    const user = element(mount({ role: 'user', attachments: [ATTACHMENT] }));
+    expectSlotRendered(user, chatMessageTheme.state.user, 'state.user');
+    expectSlotRendered(user, chatMessageTheme.bodyState.user, 'bodyState.user');
+    expectSlotRendered(user, chatMessageTheme.metaUser, 'metaUser');
+    expectSlotRendered(user, chatMessageTheme.listsUser, 'listsUser');
+
+    expectSlotRendered(element(mount()), chatMessageTheme.state.assistant, 'state.assistant');
+
+    const system = element(mount({ role: 'system' }));
+    expectSlotRendered(system, chatMessageTheme.state.system, 'state.system');
+    expectSlotRendered(system, chatMessageTheme.bodyState.system, 'bodyState.system');
+
+    const error = element(mount({ role: 'error' }));
+    expectSlotRendered(error, chatMessageTheme.state.error, 'state.error');
+    expectSlotRendered(error, chatMessageTheme.bodyState.error, 'bodyState.error');
+
+    const pending = element(mount({ pending: true }));
+    expectSlotRendered(pending, chatMessageTheme.state.pending, 'state.pending');
+    expectSlotRendered(pending, chatMessageTheme.bodyState.pending, 'bodyState.pending');
+    expectSlotRendered(pending, chatMessageTheme.rolePending, 'rolePending');
+
+    const active = element(mount({ streaming: true }));
+    expectSlotRendered(active, chatMessageTheme.state.active, 'state.active');
+  });
+
+  it('renders every toolState key through the DOM', () => {
+    const tool = (status: 'succeeded' | 'running' | 'failed') =>
+      element(mount({ parts: [{ id: `p-tool-${status}`, kind: 'tool', name: 'lookup', status }] }));
+
+    expectSlotRendered(tool('succeeded'), chatMessageTheme.toolState.succeeded, 'toolState.succeeded');
+    expectSlotRendered(tool('running'), chatMessageTheme.toolState.running, 'toolState.running');
+    expectSlotRendered(tool('failed'), chatMessageTheme.toolState.failed, 'toolState.failed');
   });
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {
     expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem');
