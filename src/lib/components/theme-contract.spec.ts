@@ -32,7 +32,6 @@ const PENDING: string[] = [
     'DcfSearchbarComponent',
     'DcfShellComponent',
     'DcfTabComponent',
-    'DcfTableComponent',
     'DcfThemeToggleButtonComponent',
 ];
 
