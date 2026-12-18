@@ -17,7 +17,6 @@ import type { IDecafComponent } from '../shared/interfaces';
 const PENDING: string[] = [
     'DcfAddPropertiesComponent',
     'DcfAlertComponent',
-    'DcfBadgeComponent',
     'DcfCardComponent',
     'DcfCardDescriptionComponent',
     'DcfCardMetaComponent',
