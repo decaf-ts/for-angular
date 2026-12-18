@@ -130,3 +130,15 @@ npm run test:fast -- --include='**/card.component.spec.ts' --include='**/card-ba
 ```
 
 Stories: `src/stories/card.stories.ts` (provides a router; covers title translation and borders).
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-card-meta [theme]="{ base: 'custom-class' }">…</ngx-decaf-card-meta>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
