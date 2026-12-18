@@ -41,10 +41,10 @@
 
     <div [class]="contentClasses">
       @if (header()) {
-        <div [class]="theme.header">{{ header() }}</div>
+        <div [class]="theme.header">{{ translatable() ? (header() | translate) : header() }}</div>
       }
       @if (message()) {
-        <div [class]="theme.message">{{ message() }}</div>
+        <div [class]="theme.message">{{ translatable() ? (message() | translate) : message() }}</div>
       }
       <ng-content></ng-content>
     </div>

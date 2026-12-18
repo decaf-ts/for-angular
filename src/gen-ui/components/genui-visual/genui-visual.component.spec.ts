@@ -4,7 +4,9 @@ import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { DcfAlertComponent, NgxMediaService } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import { GENUI_VISUAL_BRIDGE, MAX_VISUAL_ERROR_LENGTH, MAX_VISUAL_FRAME_HEIGHT } from '../../visual-document';
@@ -105,7 +107,10 @@ function mediaProvider(): { provide: unknown; useValue: unknown } {
 
 describe('GenuiVisualComponent', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [GenuiVisualComponent], providers: [mediaProvider()] });
+    TestBed.configureTestingModule({
+      imports: [GenuiVisualComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([]), mediaProvider()],
+    });
     // jsdom's `getComputedStyle` result has no `getPropertyValue`; give the
     // theme relay a stable empty style so every token resolves to its fallback.
     vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }));

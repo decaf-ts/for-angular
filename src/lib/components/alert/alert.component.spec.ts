@@ -1,6 +1,8 @@
+import { isSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { DcfAlertComponent } from './alert.component';
 import { ALERT_ASSERTIVE_COLORS, alertTheme } from './theme';
@@ -77,17 +79,94 @@ describe('DcfAlertComponent', () => {
     expect(NgxRenderingEngine.components('ngx-decaf-alert').constructor).toBe(DcfAlertComponent);
   });
 
+  it('C16: DcfAlertComponent extends DcfBaseDirective and inherits its signal contract', () => {
+    expect(component).toBeInstanceOf(DcfBaseDirective);
+    const signals = [
+      'header',
+      'message',
+      'visible',
+      'baseClassName',
+      'borders',
+      'className',
+      'translatable',
+      'enableDarkMode',
+      'session',
+      'name',
+      'handlers',
+      'events',
+    ] as const;
+    for (const key of signals) {
+      expect(isSignal((component as unknown as Record<string, unknown>)[key])).toBe(true);
+    }
+    expect(component.className()).toBe('');
+    expect(component.translatable()).toBe(true);
+    expect(component.enableDarkMode()).toBe(true);
+    expect(component.session()).toBeUndefined();
+    expect(component.name()).toBe('');
+    expect(component.handlers()).toEqual({});
+    expect(component.events()).toEqual({});
+    expect(component.borders()).toBe(false);
+    expect(component.baseClassName()).toBe(alertTheme.base);
+  });
+
+  describe('header and message translation', () => {
+    let translate: TranslateService;
+
+    beforeEach(() => {
+      translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', { 'alert.title': 'Saved', 'alert.message': 'Item saved' });
+      translate.setTranslation('pt', { 'alert.title': 'Salvo', 'alert.message': 'Item salvo' });
+      translate.use('en');
+    });
+
+    it('defaults translatable to true and translates the header and message keys', async () => {
+      await set('header', 'alert.title');
+      await set('message', 'alert.message');
+      expect(surface()?.textContent).toContain('Saved');
+      expect(surface()?.textContent).toContain('Item saved');
+    });
+
+    it('follows language changes for the translated header and message', async () => {
+      await set('header', 'alert.title');
+      await set('message', 'alert.message');
+      expect(surface()?.textContent).toContain('Saved');
+
+      translate.use('pt');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(surface()?.textContent).toContain('Salvo');
+      expect(surface()?.textContent).toContain('Item salvo');
+    });
+
+    it('renders the keys verbatim when translatable is false', async () => {
+      await set('translatable', false);
+      await set('header', 'alert.title');
+      await set('message', 'alert.message');
+      expect(surface()?.textContent).toContain('alert.title');
+      expect(surface()?.textContent).toContain('alert.message');
+      expect(surface()?.textContent).not.toContain('Saved');
+    });
+
+    it('renders literal strings without a matching key unchanged', async () => {
+      await set('header', 'Hello header');
+      await set('message', 'Hello message');
+      expect(surface()?.textContent).toContain('Hello header');
+      expect(surface()?.textContent).toContain('Hello message');
+    });
+  });
+
   describe('no overlay behavior', () => {
     it('does not auto-hide and does not move to document.body', () => {
       vi.useFakeTimers();
       try {
+        const before = document.body.querySelectorAll('.dcf-alert').length;
         const next = TestBed.createComponent(DcfAlertComponent);
         next.detectChanges();
         vi.advanceTimersByTime(60000);
         next.detectChanges();
         expect(next.componentInstance.visible()).toBe(true);
         expect(next.nativeElement.querySelector('.dcf-alert')).toBeTruthy();
-        expect(document.body.querySelectorAll('.dcf-alert').length).toBe(1);
+        expect(document.body.querySelectorAll('.dcf-alert').length).toBe(before + 1);
         expect(Array.from(document.body.children)).not.toContain(next.nativeElement.querySelector('.dcf-alert'));
         expect(next.nativeElement.contains(next.nativeElement.querySelector('.dcf-alert'))).toBe(true);
       } finally {

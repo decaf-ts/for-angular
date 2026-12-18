@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideGenui } from '../../genui.config';
 import { GenuiPanelService } from '../../genui-panel.service';
@@ -54,7 +55,7 @@ describe('visual node wiring', () => {
     vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }));
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideGenui({ autoRelay: false })],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideGenui({ autoRelay: false })],
     });
   });
 

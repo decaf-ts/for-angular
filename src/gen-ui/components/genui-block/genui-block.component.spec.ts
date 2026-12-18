@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { GenuiActionService } from '../../genui-action.service';
@@ -142,6 +143,7 @@ describe('GenuiBlockComponent', () => {
     TestBed.configureTestingModule({
       imports: [GenuiBlockComponent, TranslateModule.forRoot()],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideGenui({ autoRelay: false }),
