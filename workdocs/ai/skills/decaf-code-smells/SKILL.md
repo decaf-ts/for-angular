@@ -19,7 +19,7 @@ style it in `decaf-angular-styling`.
 | S1  | Hand-rolled card surface (border + radius + background by hand) | Wrap the content in `ngx-decaf-card`; change the surface through the card inputs or `className` | [`references/card-surfaces.md`](./references/card-surfaces.md)    |
 | S2  | Double space inside a `theme.ts` class string                 | Single-space every slot; the contract spec splits on spaces and an empty token never matches (L-048) | [`references/card-surfaces.md`](./references/card-surfaces.md#s2) |
 | S3  | Literal bound with brackets: `[size]="sm"`                    | A literal is `size="small"`; brackets read a component property named `sm`, which is `undefined` | [`references/card-surfaces.md`](./references/card-surfaces.md#s3) |
-| S4  | Theme property named `<x>Theme` (`mathInputTheme`, `inputFieldTheme`) instead of `theme` | The property is `protected override readonly theme: I<X>Theme = <x>Theme`; only the exported const keeps `<x>Theme` | [`references/card-surfaces.md`](./references/card-surfaces.md#s4) |
+| S4  | Theme property named `<x>Theme` (`mathInputTheme`, `inputFieldTheme`) instead of `theme` | The property is the public input `readonly theme = input<Partial<I<X>Theme>>()` plus the protected `resolvedTheme` computed; only the exported const keeps `<x>Theme` | [`references/card-surfaces.md`](./references/card-surfaces.md#s4) |
 
 ## How to use
 

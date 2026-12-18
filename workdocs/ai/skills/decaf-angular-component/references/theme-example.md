@@ -104,6 +104,14 @@ export const cardTheme = {
 } as const satisfies ICardTheme;
 ```
 
+The component consumes it through the `theme` input and reads the merged map:
+
+```ts
+readonly theme = input<Partial<ICardTheme>>();
+protected readonly resolvedTheme = computed<ICardTheme>(() => mergeTheme<ICardTheme>(cardTheme, this.theme()));
+// template: [ngClass]="resolvedTheme().base"
+```
+
 The class values above are deliberately fake (`EXAMPLE-...`) so nobody mistakes them for real classes. Replace every one following "Where the real class strings come from".
 
 ## Validation note

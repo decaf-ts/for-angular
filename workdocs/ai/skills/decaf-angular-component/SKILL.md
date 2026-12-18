@@ -65,7 +65,7 @@ A gotcha found while USING a component (a binding that misfires, an input that i
 
 ## theme.ts contract
 
-The component property exposing the theme to the template is always `theme` (`protected override readonly theme: I<X>Theme = <x>Theme` when the base directive declares the slot; no `override` when there is no base member); the exported const keeps the `<x>Theme` name. Resolved by TICKET-20-11-2026-01 on 2026-11-20. Never `mathInputTheme`-style properties (smell S4 in `decaf-code-smells`).
+The component exposes the public input `readonly theme = input<Partial<I<X>Theme>>()` and the effective map `protected readonly resolvedTheme = computed<I<X>Theme>(() => mergeTheme<I<X>Theme>(<x>Theme, this.theme()))`; template and class code read `resolvedTheme().<slot>`, never `theme()` directly. `mergeTheme` (`src/lib/shared/helpers.ts`) merges one level: an override map key replaces only its sub-keys, siblings keep the defaults. The exported const keeps the `<x>Theme` name. Never `mathInputTheme`-style properties (smell S4 in `decaf-code-smells`).
 
 ```
 <name>/
@@ -77,7 +77,7 @@ The component property exposing the theme to the template is always `theme` (`pr
 ```
 
 - Shape: an `I<Name>Theme` interface plus one object constant `<name>Theme` holding the class strings per slot / variant / state. Reuse shared unions (`ElementColor`, `ElementFill`, `ElementSizes`, …) as `Readonly<Record<ElementColor, string>>` keys.
-- Written as `export const <name>Theme = {...} as const satisfies I<Name>Theme` over a `readonly` interface: literal class strings, and the compiler forces every shared union member to be covered. No factory, injection layer or merge helper.
+- Written as `export const <name>Theme = {...} as const satisfies I<Name>Theme` over a `readonly` interface: literal class strings, and the compiler forces every shared union member to be covered. No factory or injection layer; the only merge is `mergeTheme` in the component (see above).
 - Naming (`typescript` skill): interface = `I` + PascalCase, no `Dcf` (`Dcf` is reserved for component, directive and service class names); type alias = PascalCase, no `I`; object constant = camelCase; non-object constant = `UPPER_SNAKE_CASE`; no enums (use `as const` objects); `import type` in its own statement, from the real file, never a barrel.
 - JSDoc follows the global prompts (`interface.md`, `constant.md`): `@description`, `@summary`, `@property {type} name - detailed description` for every property, `@interface`/`@const` name, then `@memberOf module:<path>`. Object constants reference their interface with `@type`.
 - `references/theme-example.md` is ILLUSTRATIVE: follow it for structure, naming, typing and JSDoc, **never for values**. Its class strings and slots are placeholders. A real theme's class strings come from the component's current code (moved byte for byte when consolidating or migrating; any change is flagged, never silent) or from the design source when the component is new.

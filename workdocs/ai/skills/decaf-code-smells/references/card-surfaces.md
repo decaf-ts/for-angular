@@ -115,23 +115,22 @@ vocabulary of the component you are binding to.
 **Signal.** A component declares `protected readonly mathInputTheme = mathInputTheme` (or
 `inputFieldTheme`) and the template reads `mathInputTheme.field`.
 
-**Why.** `DcfBaseDirective` already declares `protected theme: unknown = {}` and tells components to
-redeclare that slot with their concrete interface
-([`base.directive.ts`](../../../../../src/lib/directives/base/base.directive.ts) near the `theme` member).
-A second name forks the contract: the template and the base disagree about where the slots are, and a
-subclass that wants another theme must add yet another property. Owner rule, 2026-11-19: `theme`, not
-`mathInputTheme`.
+**Why.** `DcfBaseDirective` declares the abstract `theme` member and documents the contract
+([`base.directive.ts`](../../../../../src/lib/directives/base/base.directive.ts) near the `theme` member):
+a public `theme` input for consumer overrides plus a `resolvedTheme` computed. A second name forks the
+contract and consumers cannot override it. Owner rule, 2026-11-19: `theme`, not `mathInputTheme`.
 
-**Fix.** Keep the exported const named `<name>Theme` (repo convention) and bind it to the inherited name:
+**Fix.** Keep the exported const named `<name>Theme` (repo convention) and expose it through the input:
 
 ```ts
-protected override readonly theme: IMathInputTheme = mathInputTheme;
+readonly theme = input<Partial<IMathInputTheme>>();
+protected readonly resolvedTheme = computed<IMathInputTheme>(() => mergeTheme<IMathInputTheme>(mathInputTheme, this.theme()));
 ```
 
 ```html
-<math-field [ngClass]="theme.field" />
+<math-field [ngClass]="resolvedTheme().field" />
 ```
 
-Reference implementation: `DcfSelectComponent` (`protected override readonly theme: ISelectTheme = selectTheme`)
+Reference implementation: `DcfSelectComponent` (`readonly theme = input<Partial<ISelectTheme>>()` + `resolvedTheme`)
 and `DcfMathInputComponent`. Still on the old name: `DcfInputFieldComponent` (`inputFieldTheme`), which
 `DcfMathInputComponent` reads through its template for the group and hint slots until the input field is renamed.
