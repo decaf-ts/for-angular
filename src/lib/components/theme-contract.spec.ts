@@ -20,7 +20,6 @@ const PENDING: string[] = [
     'DcfLangToggleButtonComponent',
     'DcfMenuComponent',
     'DcfNotFoundComponent',
-    'DcfPageComponent',
     'DcfShellComponent',
     'DcfThemeToggleButtonComponent',
 ];

@@ -77,3 +77,15 @@ before/after hooks and transaction-model construction. Unhandled non-submit even
 CRUD renderer reuse, and repository selection. `route-data-precedence-contract.spec.ts` covers
 both route config shapes and shorthand precedence. `page.component.spec.ts` and
 `page.directive.spec.ts` cover renderer forwarding and page state.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-page [theme]="{ root: 'custom-class' }">…</ngx-decaf-page>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
