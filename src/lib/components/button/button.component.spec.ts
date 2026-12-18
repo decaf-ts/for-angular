@@ -508,6 +508,47 @@ describe('DcfButtonComponent', () => {
     });
   });
 
+  describe('anchor hardening', () => {
+    it('DcfButtonComponent adds a safe rel for target _blank', () => {
+      fixture.componentRef.setInput('href', 'https://example.com');
+      fixture.componentRef.setInput('target', '_blank');
+      fixture.detectChanges();
+      const anchor = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+      const rel = anchor.getAttribute('rel')!.split(/\s+/);
+      expect(rel).toContain('noopener');
+      expect(rel).toContain('noreferrer');
+
+      fixture.componentRef.setInput('rel', 'noopener external');
+      fixture.detectChanges();
+      const merged = anchor.getAttribute('rel')!.split(/\s+/);
+      expect(merged).toEqual(['noopener', 'external', 'noreferrer']);
+      expect(new Set(merged).size).toBe(merged.length);
+    });
+
+    it('DcfButtonComponent blocks a disabled anchor', () => {
+      fixture.componentRef.setInput('href', 'https://example.com');
+      fixture.componentRef.setInput('disabled', true);
+      const emitted: Event[] = [];
+      component.clickEvent.subscribe((event) => emitted.push(event));
+      fixture.detectChanges();
+      const anchor = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+      expect(anchor.getAttribute('tabindex')).toBe('-1');
+      expect(anchor.getAttribute('aria-disabled')).toBe('true');
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      anchor.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(emitted).toHaveLength(0);
+    });
+
+    it('DcfButtonComponent native button unchanged', () => {
+      const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+      expect(fixture.nativeElement.querySelector('a')).toBeNull();
+      expect(button.hasAttribute('tabindex')).toBe(false);
+      for (const token of buttonTheme.base.split(/\s+/).filter(Boolean)) expect(button.classList.contains(token)).toBe(true);
+      expect(button.type).toBe('button');
+    });
+  });
+
   describe('flex input', () => {
     const flexCases: Array<[ButtonFlex, string]> = [
       ['start', 'dcf-flex dcf-flex-left'],

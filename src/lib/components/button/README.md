@@ -64,7 +64,12 @@ Use `@uionrender` to capture the rendered button before updating its state from 
 ### Behavior contracts
 
 - Anchor branch: `href` present renders `<a>`; when `disabled()`, the anchor's `href`
-  attribute is dropped and `aria-disabled` is set.
+  attribute is dropped, `aria-disabled="true"` and `tabindex="-1"` are set, and the click is
+  prevented without emitting `clickEvent`.
+- Anchor `target="_blank"` always yields `noopener` and `noreferrer` in `rel`, appended to any
+  caller tokens without duplicates.
+- Theme override: `[theme]="{ size: { large: 'px-8 py-4' }, color: { primary: { solid: 'bg-primary-600' } } }"`
+  is merged one level deep over `buttonTheme` by the `theme` input.
 - Disabled buttons never emit `clickEvent` — `handleClick` preventDefaults and returns.
 - Clicks dispatched on the host (outside the inner element) are delegated to the inner
   `button`/`a` via `@HostListener('click')`, so wrapping consumers still trigger the action.

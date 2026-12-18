@@ -67,3 +67,14 @@ STATUS: pending
 Tests: `npm run test:fast -- --include='lib/text/**/*.spec.ts' --include='lib/components/theme-contract.spec.ts'`
 -> 2 files passed, 8 tests passed.
 Lint: All files pass linting.
+
+### S1a — button anchor hardening
+
+- `DcfButtonComponent.resolvedRel` appends `noopener` and `noreferrer` for `target="_blank"` without
+  duplicating caller tokens; disabled anchors render `tabindex="-1"` and the click handler already
+  prevents default and suppresses `clickEvent`.
+- Button README, spec (anchor hardening cases C13-C15) and story (`theme` arg) updated.
+
+Tests: `npm run test:fast -- --include='lib/components/button/**/*.spec.ts' --include='lib/components/theme-contract.spec.ts'`
+-> 2 files passed, 127 tests passed.
+Lint: All files pass linting.

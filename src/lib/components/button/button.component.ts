@@ -118,7 +118,8 @@ export class DcfButtonComponent implements IDecafComponent {
   target = input<ButtonTarget | undefined>(undefined);
   /**
    * @description Anchor relationship value.
-   * @summary Forwards the relationship metadata to the anchor for navigation and security policies.
+   * @summary Forwards the relationship metadata to the anchor; `target="_blank"` always appends
+   * `noopener` and `noreferrer` without duplicating caller tokens.
    */
   rel = input<string | undefined>(undefined);
   /**
@@ -216,6 +217,22 @@ export class DcfButtonComponent implements IDecafComponent {
    * @summary Derives the template branch from whether an `href` value is available.
    */
   isAnchor = computed(() => !!this.href());
+
+  /**
+   * @description Effective anchor relationship tokens.
+   * @summary Adds `noopener` and `noreferrer` whenever `target` is `_blank`, keeping caller
+   * tokens without duplicates; returns `undefined` when the token list is empty.
+   * @type {Signal<string | undefined>}
+   */
+  readonly resolvedRel = computed<string | undefined>(() => {
+    const tokens = (this.rel() ?? '').split(/\s+/).filter(Boolean);
+    if (this.target() === '_blank') {
+      for (const required of ['noopener', 'noreferrer']) {
+        if (!tokens.includes(required)) tokens.push(required);
+      }
+    }
+    return tokens.length ? tokens.join(' ') : undefined;
+  });
 
   /**
    * @description Native button type used by the template.

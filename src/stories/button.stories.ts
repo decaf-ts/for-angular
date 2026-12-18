@@ -36,6 +36,7 @@ const meta: Meta<DcfButtonComponent> = {
       ariaHasPopup: undefined,
       tabIndex: undefined,
       unstyled: false,
+      theme: undefined,
       clickEvent: fn(),
     },
     argTypes: {
@@ -120,7 +121,7 @@ type Story = StoryObj<DcfButtonComponent>;
 export const Default: Story = {
   render: (args) => ({
     props: args,
-    template: `<ngx-decaf-button [color]="color" [fill]="fill" [size]="size" [shape]="shape" [type]="type" [expand]="expand" [strong]="strong" [disabled]="disabled" [ariaPressed]="ariaPressed" [ariaControls]="ariaControls" [ariaHasPopup]="ariaHasPopup" [tabIndex]="tabIndex" [unstyled]="unstyled" (clickEvent)="clickEvent($event)">Button</ngx-decaf-button>`,
+    template: `<ngx-decaf-button [color]="color" [fill]="fill" [size]="size" [shape]="shape" [type]="type" [expand]="expand" [strong]="strong" [disabled]="disabled" [ariaPressed]="ariaPressed" [ariaControls]="ariaControls" [ariaHasPopup]="ariaHasPopup" [tabIndex]="tabIndex" [unstyled]="unstyled" [theme]="theme" (clickEvent)="clickEvent($event)">Button</ngx-decaf-button>`,
   }),
 };
 

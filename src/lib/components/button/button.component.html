@@ -6,7 +6,7 @@
       [class]="elementClass"
       [href]="disabled() ? null : href()"
       [target]="target()"
-      [rel]="rel()"
+      [rel]="resolvedRel()"
       [attr.download]="download()"
       [attr.aria-disabled]="disabled() || null"
       [attr.aria-label]="
@@ -20,7 +20,7 @@
       [attr.aria-haspopup]="
         resolvedAriaHasPopup() === undefined ? null : resolvedAriaHasPopup()
       "
-      [attr.tabindex]="tabIndex() ?? null"
+      [attr.tabindex]="disabled() ? -1 : (tabIndex() ?? null)"
       [attr.autofocus]="autofocus() ? '' : null"
       (click)="handleClick($event)"
     >
