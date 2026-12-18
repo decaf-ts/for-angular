@@ -1,7 +1,12 @@
 import { Component, OnDestroy, inject, input, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fireEvent, userEvent, waitFor } from 'storybook/test';
-import { DcfStoryboardTutorialComponent, StoryboardTutorialService } from '@decaf-ts/for-angular/storyboard';
+import {
+  DcfStoryboardTutorialComponent,
+  GuideCalloutMessageStrategy,
+  SpotlightFocusStrategy,
+  StoryboardTutorialService,
+} from '@decaf-ts/for-angular/storyboard';
 import type {
   StoryboardTutorialLabels,
   StoryboardTutorialScenario,
@@ -87,11 +92,16 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
     footer.appendChild(previous);
 
     const isLast = !!context.step.final || context.state.steps.length <= 1;
-    footer.appendChild(
-      this.button(doc, isLast ? (context.labels.finish ?? 'Finish') : (context.labels.next ?? 'Next'), () => {
+    const requireAction = !!(context.completion?.requireAction && context.completion.action);
+    const advance = this.button(
+      doc,
+      isLast ? (context.labels.finish ?? 'Finish') : (context.labels.next ?? 'Next'),
+      () => {
         void context.controls.complete('next');
-      })
+      }
     );
+    advance.disabled = requireAction;
+    footer.appendChild(advance);
     footer.appendChild(this.button(doc, context.labels.abort ?? 'Skip', () => context.controls.abort()));
 
     panel.appendChild(footer);
@@ -654,6 +664,41 @@ function combinedScenario(): StoryboardTutorialScenario {
   };
 }
 
+/** Scenario requiring a click action before the step can complete. */
+function requireActionScenario(): StoryboardTutorialScenario {
+  return {
+    id: 'sb-require-action',
+    name: 'Required action',
+    focus: new SpotlightFocusStrategy(),
+    message: new GuideCalloutMessageStrategy(),
+    completion: {
+      requireAction: true,
+      timeout: 5000,
+      action: { type: 'click', selector: '#sb-tut-nav-settings' },
+    },
+    steps: [
+      {
+        id: 'required-1',
+        title: 'Open settings',
+        content: 'Timeout and manual controls are blocked until you click Settings.',
+        target: '#sb-tut-nav-settings',
+        whitelist: ['#sb-tut-nav-settings'],
+        placement: 'bottom',
+      },
+      {
+        id: 'required-2',
+        title: 'Done',
+        content: 'The required click advanced the storyboard.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        final: true,
+        completion: false,
+      },
+    ],
+  };
+}
+
 /** A realistic five-step settings/list/form walkthrough with dynamic rewriting. */
 function complexScenario(): StoryboardTutorialScenario {
   return {
@@ -759,6 +804,7 @@ const MATRIX = `
 | DragAction | action.drag (threshold) | true | false | default | default | started/stepped |
 | MinTimeFloor | minTime | true | false | default | default | started/stepped |
 | CombinedCompletion | timeout+minTime+action | true | false | default | default | started/stepped |
+| RequireAction | requireAction click (timeout ignored, controls disabled) | true | false | spotlight | callout | started/stepped |
 | AutoStart | simple | true | false | default | default | started |
 | ManualStart | simple | false | false | default | default | started (on Start) |
 | PersistEnabled | simple | true | true | default | default | started/stepped |
@@ -838,6 +884,11 @@ export const MinTimeFloor: Story = {
 export const CombinedCompletion: Story = {
   name: 'Combined Completion',
   args: { scenario: combinedScenario(), autoStart: true },
+};
+
+export const RequireAction: Story = {
+  name: 'Require Action',
+  args: { scenario: requireActionScenario(), autoStart: true },
 };
 
 export const AutoStart: Story = {

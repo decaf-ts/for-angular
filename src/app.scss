@@ -58,7 +58,6 @@
 
 .dcf-storyboard__overlay--soft {
   background-color: color-mix(in srgb, var(--color-dark) 35%, transparent);
-  backdrop-filter: blur(4px);
 }
 
 .dcf-storyboard__focus-target {

@@ -8,9 +8,12 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import type { InputInputEventDetail } from '../../../lib/directives/form-field/form-field.directive';
+import { TUTORIAL_BLUR_LAYER_ATTRIBUTE, TUTORIAL_BLUR_PANEL_ATTRIBUTE } from '../../../storyboard/public-api';
 import type {
   StoryboardTutorialScenario,
   StoryboardTutorialState,
+  TutorialFocusContext,
+  TutorialFocusStrategy,
   TutorialStatus,
 } from '../../../storyboard/public-api';
 import { StoryboardPage } from './storyboard.page';
@@ -107,6 +110,76 @@ describe('StoryboardPage — scenario and event projection', () => {
 
     expect(page.name()).toBe('Ada Lovelace');
     expect(page.confirmedValue()).toBe('Ada Lovelace');
+  });
+
+  it('soft spotlight blur excludes highlighted targets and preserves overlay holes', () => {
+    const page = createPage();
+    const focus = page.scenario.focus as TutorialFocusStrategy;
+    const root = document.createElement('div');
+    const overlay = document.createElement('div');
+    const target = document.createElement('button');
+    document.body.append(root, overlay, target);
+    const targetRect = {
+      left: 10,
+      top: 20,
+      right: 110,
+      bottom: 70,
+      width: 100,
+      height: 50,
+      x: 10,
+      y: 20,
+      toJSON: () => ({}),
+    } as DOMRect;
+    vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(targetRect);
+    overlay.style.clipPath = 'polygon(evenodd, 0 0)';
+    const context: TutorialFocusContext = {
+      step: page.scenario.steps[0],
+      state: state('Welcome'),
+      targets: [target],
+      anchor: target,
+      overlay,
+      root,
+      labels: {},
+    };
+    try {
+      focus.apply(context);
+
+      expect(overlay.classList.contains('dcf-storyboard__overlay--soft')).toBe(true);
+      expect(overlay.style.clipPath).toBe('polygon(evenodd, 0 0)');
+      expect(overlay.style.pointerEvents).toBe('');
+      expect(target.classList.contains('dcf-storyboard__focus-target')).toBe(true);
+      const panels = Array.from(root.querySelectorAll<HTMLElement>(`[${TUTORIAL_BLUR_PANEL_ATTRIBUTE}]`));
+      expect(panels.length).toBeGreaterThan(0);
+      panels.forEach((panel) => {
+        const left = parseFloat(panel.style.left);
+        const top = parseFloat(panel.style.top);
+        const box = {
+          left,
+          top,
+          right: left + parseFloat(panel.style.width),
+          bottom: top + parseFloat(panel.style.height),
+        };
+        const overlaps =
+          box.left < targetRect.right &&
+          box.right > targetRect.left &&
+          box.top < targetRect.bottom &&
+          box.bottom > targetRect.top;
+        expect(overlaps).toBe(false);
+        expect(panel.style.getPropertyValue('backdrop-filter')).toBe('blur(4px)');
+      });
+
+      focus.clear(context);
+
+      expect(root.querySelector(`[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`)).toBeNull();
+      expect(overlay.classList.contains('dcf-storyboard__overlay--soft')).toBe(false);
+      expect(target.classList.contains('dcf-storyboard__focus-target')).toBe(false);
+      expect(overlay.style.clipPath).toBe('polygon(evenodd, 0 0)');
+    } finally {
+      focus.clear(context);
+      root.remove();
+      overlay.remove();
+      target.remove();
+    }
   });
 
   it('projects start, step, and finish events into the last-event line', () => {

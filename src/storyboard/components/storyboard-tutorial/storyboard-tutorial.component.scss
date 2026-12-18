@@ -28,10 +28,6 @@
   background: color-mix(in oklab, var(--color-gray-950) 45%, transparent);
   transition: background 150ms ease;
 
-  &--fade {
-    backdrop-filter: blur(2px);
-  }
-
   &--highlight {
     background: color-mix(in oklab, var(--color-gray-950) 25%, transparent);
   }

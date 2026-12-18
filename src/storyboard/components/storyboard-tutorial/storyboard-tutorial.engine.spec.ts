@@ -447,5 +447,121 @@ describe('StoryboardTutorialEngine', () => {
       await clock.advance(4000);
       expect(engine.active?.id).toBe('two');
     });
+
+    it('blocks timeout, bypassing completions and next() while requireAction is pending', async () => {
+      const clock = new FakeClock();
+      const engine = new StoryboardTutorialEngine<Ctx>(undefined, clock);
+      engine.start({
+        id: 'require-action',
+        completion: {
+          requireAction: true,
+          timeout: 1000,
+          action: { type: 'click', selector: '#go' },
+        },
+        steps: [
+          {
+            id: 'one',
+            run: async () => {
+              await Promise.resolve();
+            },
+          },
+          { id: 'two', completion: false },
+        ],
+      });
+
+      await clock.advance(5000);
+      expect(engine.active?.id).toBe('one');
+      expect(await engine.complete('timeout')).toBe(false);
+      expect(await engine.complete('close')).toBe(false);
+      expect(await engine.complete('next')).toBe(false);
+      expect(await engine.complete('external')).toBe(false);
+      expect((await engine.next())?.steps[0].id).toBe('one');
+
+      const first = engine.complete('action');
+      const concurrent = engine.complete('action');
+      expect(await first).toBe(true);
+      expect(await concurrent).toBe(false);
+      expect(engine.active?.id).toBe('two');
+    });
+
+    it('respects minTime before a required action advances the step', async () => {
+      const clock = new FakeClock();
+      const engine = new StoryboardTutorialEngine<Ctx>(undefined, clock);
+      engine.start({
+        id: 'require-action-min-time',
+        completion: {
+          requireAction: true,
+          minTime: 1000,
+          action: { type: 'click' },
+        },
+        steps: [{ id: 'one' }, { id: 'two', completion: false }],
+      });
+
+      expect(await engine.complete('action')).toBe(false);
+      expect(engine.active?.id).toBe('one');
+
+      await clock.advance(999);
+      expect(engine.active?.id).toBe('one');
+
+      await clock.advance(1);
+      expect(engine.active?.id).toBe('two');
+    });
+
+    it('keeps previous, abort and end working on a requireAction step', async () => {
+      const engine = new StoryboardTutorialEngine<Ctx>();
+      engine.start({
+        id: 'require-action-navigation',
+        completion: { requireAction: true, action: { type: 'click' } },
+        steps: [{ id: 'one' }, { id: 'two', completion: false }, { id: 'three' }],
+      });
+
+      expect(await engine.complete('action')).toBe(true);
+      expect(engine.active?.id).toBe('two');
+      expect(ids(engine.previous())).toEqual(['one', 'two', 'three']);
+      expect(engine.active?.id).toBe('one');
+
+      engine.abort();
+      expect(engine.state).toBeNull();
+      expect(engine.status).toBe('aborted');
+
+      engine.start({
+        id: 'require-action-end',
+        completion: { requireAction: true, action: { type: 'click' } },
+        steps: [{ id: 'one' }],
+      });
+      engine.end();
+      expect(engine.state).toBeNull();
+      expect(engine.status).toBe('completed');
+    });
+
+    it('preserves the combined timeout and manual behavior when requireAction is not set', async () => {
+      const clock = new FakeClock();
+      const engine = new StoryboardTutorialEngine<Ctx>(undefined, clock);
+      engine.start({
+        id: 'default-completion',
+        steps: [
+          {
+            id: 'one',
+            completion: { timeout: 5000, action: { type: 'click' } },
+          },
+          { id: 'two' },
+        ],
+      });
+
+      expect(await engine.complete('next')).toBe(true);
+      expect(engine.active?.id).toBe('two');
+    });
+
+    it('rejects a requireAction policy without a resolved action', () => {
+      const engine = new StoryboardTutorialEngine<Ctx>();
+      expect(() =>
+        engine.start({
+          id: 'invalid-require-action',
+          completion: { requireAction: true },
+          steps: [{ id: 'one' }],
+        })
+      ).toThrow(BadRequestError);
+      expect(engine.state).toBeNull();
+    });
   });
 });

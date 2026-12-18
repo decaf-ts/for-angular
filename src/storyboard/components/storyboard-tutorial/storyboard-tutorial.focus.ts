@@ -8,6 +8,7 @@
  */
 
 import { resolveTutorialAction } from './storyboard-tutorial.completion';
+import { safeQuerySelector, safeQuerySelectorAll } from './storyboard-tutorial.dom';
 import {
   TUTORIAL_FADE_CLASS,
   TUTORIAL_FADE_TARGET_CLASS,
@@ -21,6 +22,7 @@ import {
   TUTORIAL_SPOTLIGHT_OUTLINE_CLASS,
   TUTORIAL_SPOTLIGHT_TARGET_CLASS,
 } from './theme';
+import { TUTORIAL_BLUR_LAYER_ATTRIBUTE, TUTORIAL_BLUR_PANEL_ATTRIBUTE } from './storyboard-tutorial.types';
 import type {
   StoryboardTutorialLabels,
   TutorialContext,
@@ -29,10 +31,192 @@ import type {
 } from './storyboard-tutorial.types';
 
 /**
+ * @description Viewport-space rectangle, in CSS pixels.
+ * @interface TutorialRect
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.focus
+ */
+interface TutorialRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Internal bookkeeping for one mounted excluded-blur layer. */
+interface TutorialBlurState<C extends TutorialContext> {
+  layer: HTMLElement;
+  context: TutorialFocusContext<C>;
+  cleanup: () => void;
+}
+
+/**
+ * @description Backdrop-blur layer that never paints over excluded elements.
+ * @summary Builds fixed, pointer-transparent panels covering the viewport minus
+ * the union of the active targets and the message anchor. Each panel carries the
+ * requested `backdrop-filter`, so the blur never overlaps a highlighted element
+ * even when clip-path holes are absent or stale. Geometry is recomputed on scroll
+ * and resize, coalesced into one `requestAnimationFrame` repaint per frame; `clear`
+ * removes the layer, its listeners and any pending frame.
+ * @class TutorialBlurExclusion
+ * @template C the tutorial context type
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.focus
+ */
+export class TutorialBlurExclusion<C extends TutorialContext = TutorialContext> {
+  private readonly states = new WeakMap<HTMLElement, TutorialBlurState<C>>();
+
+  /**
+   * @description Creates an exclusion blur helper.
+   * @param blur CSS `backdrop-filter` value applied to each panel; defaults to `blur(2px)`.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.focus
+   */
+  constructor(private readonly blur: string = 'blur(2px)') {}
+
+  /**
+   * @description Applies the excluded blur layer for a focus context.
+   * @param context the active focus context.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.focus
+   */
+  apply(context: TutorialFocusContext<C>): void {
+    this.clear(context);
+    const document = context.root.ownerDocument;
+    const win = document.defaultView;
+    const layer = document.createElement('div');
+    layer.setAttribute(TUTORIAL_BLUR_LAYER_ATTRIBUTE, 'true');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.position = 'fixed';
+    layer.style.inset = '0';
+    layer.style.pointerEvents = 'none';
+    context.root.appendChild(layer);
+
+    let frame: number | null = null;
+    const paintNow = (): void => this.paint(layer, context);
+    const onViewportChange = (): void => {
+      if (frame !== null) return;
+      if (win && typeof win.requestAnimationFrame === 'function') {
+        frame = win.requestAnimationFrame(() => {
+          frame = null;
+          paintNow();
+        });
+        return;
+      }
+      paintNow();
+    };
+    document.addEventListener('scroll', onViewportChange, true);
+    win?.addEventListener('resize', onViewportChange);
+    this.states.set(context.root, {
+      layer,
+      context,
+      cleanup: () => {
+        document.removeEventListener('scroll', onViewportChange, true);
+        win?.removeEventListener('resize', onViewportChange);
+        if (frame !== null) {
+          win?.cancelAnimationFrame?.(frame);
+          frame = null;
+        }
+      },
+    });
+    paintNow();
+  }
+
+  /**
+   * @description Removes the excluded blur layer and its viewport listeners.
+   * @param context the active focus context.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.focus
+   */
+  clear(context: TutorialFocusContext<C>): void {
+    const state = this.states.get(context.root);
+    if (state) {
+      state.cleanup();
+      state.layer.remove();
+      this.states.delete(context.root);
+      return;
+    }
+    safeQuerySelectorAll(context.root, `[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`).forEach((element) => element.remove());
+  }
+
+  /** Returns the elements whose rectangles must stay out of the blur. */
+  private excludedElements(context: TutorialFocusContext<C>): HTMLElement[] {
+    const excluded = new Set<HTMLElement>(context.targets);
+    if (context.anchor) excluded.add(context.anchor);
+    if (context.step.target) {
+      const anchor = safeQuerySelector(context.root.ownerDocument, context.step.target);
+      if (anchor instanceof HTMLElement) excluded.add(anchor);
+    }
+    return [...excluded];
+  }
+
+  /** Rebuilds the blur panels around the current excluded rectangles. */
+  private paint(layer: HTMLElement, context: TutorialFocusContext<C>): void {
+    const document = layer.ownerDocument;
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+
+    const win = document.defaultView;
+    const width = win?.innerWidth || document.documentElement?.clientWidth || 0;
+    const height = win?.innerHeight || document.documentElement?.clientHeight || 0;
+    if (width <= 0 || height <= 0) return;
+
+    const rects = this.excludedElements(context)
+      .map((element) => element.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+      .map((rect) => ({
+        left: Math.max(0, Math.min(width, rect.left)),
+        top: Math.max(0, Math.min(height, rect.top)),
+        right: Math.max(0, Math.min(width, rect.right)),
+        bottom: Math.max(0, Math.min(height, rect.bottom)),
+      }))
+      .filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
+
+    const fragments = document.createDocumentFragment();
+    this.complementRects(rects, width, height).forEach((rect) => {
+      const panel = document.createElement('div');
+      panel.setAttribute(TUTORIAL_BLUR_PANEL_ATTRIBUTE, 'true');
+      panel.setAttribute('aria-hidden', 'true');
+      panel.style.position = 'fixed';
+      panel.style.left = `${rect.left}px`;
+      panel.style.top = `${rect.top}px`;
+      panel.style.width = `${rect.right - rect.left}px`;
+      panel.style.height = `${rect.bottom - rect.top}px`;
+      panel.style.pointerEvents = 'none';
+      panel.style.setProperty('backdrop-filter', this.blur);
+      panel.style.setProperty('-webkit-backdrop-filter', this.blur);
+      fragments.appendChild(panel);
+    });
+    layer.appendChild(fragments);
+  }
+
+  /** Computes the viewport rectangle complement of the excluded rectangles. */
+  private complementRects(rects: TutorialRect[], width: number, height: number): TutorialRect[] {
+    if (!rects.length) return [{ left: 0, top: 0, right: width, bottom: height }];
+    const xs = Array.from(new Set([0, width, ...rects.flatMap((rect) => [rect.left, rect.right])])).sort(
+      (a, b) => a - b
+    );
+    const panels: TutorialRect[] = [];
+    for (let index = 0; index < xs.length - 1; index++) {
+      const left = xs[index];
+      const right = xs[index + 1];
+      if (right <= left) continue;
+      const mid = (left + right) / 2;
+      const intervals = rects
+        .filter((rect) => rect.left <= mid && rect.right >= mid)
+        .map((rect) => [rect.top, rect.bottom] as [number, number])
+        .sort((a, b) => a[0] - b[0]);
+      let cursor = 0;
+      intervals.forEach(([top, bottom]) => {
+        if (top > cursor) panels.push({ left, top: cursor, right, bottom: Math.min(top, height) });
+        cursor = Math.max(cursor, bottom);
+      });
+      if (cursor < height) panels.push({ left, top: cursor, right, bottom: height });
+    }
+    return panels.filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
+  }
+}
+
+/**
  * @description Focus strategy that fades/blurs everything but the targets.
- * @summary Adds a backdrop blur to the blocking overlay so all page content
- * outside the whitelisted target holes appears faded, and marks the targets as
- * focused so they stay crisp above the overlay.
+ * @summary Dims through the blocking overlay and paints the backdrop blur as
+ * excluded panels around the whitelisted targets and the message anchor, so the
+ * highlighted target stays crisp and no blur paint ever covers it. Targets are
+ * marked as focused for accent styling.
  * @class FadeFocusStrategy
  * @implements {TutorialFocusStrategy}
  * @template C the tutorial context type
@@ -42,6 +226,8 @@ export class FadeFocusStrategy<C extends TutorialContext = TutorialContext> impl
   /** @inheritdoc */
   readonly name: string = 'fade';
 
+  private readonly blur = new TutorialBlurExclusion<C>();
+
   /**
    * @description Applies the fade/blur attention effect.
    * @param context the active focus context.
@@ -50,6 +236,7 @@ export class FadeFocusStrategy<C extends TutorialContext = TutorialContext> impl
   apply(context: TutorialFocusContext<C>): void {
     context.overlay.classList.add(TUTORIAL_FADE_CLASS);
     context.targets.forEach((target) => target.classList.add(TUTORIAL_FADE_TARGET_CLASS));
+    this.blur.apply(context);
   }
 
   /**
@@ -58,6 +245,7 @@ export class FadeFocusStrategy<C extends TutorialContext = TutorialContext> impl
    * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.focus
    */
   clear(context: TutorialFocusContext<C>): void {
+    this.blur.clear(context);
     context.overlay.classList.remove(TUTORIAL_FADE_CLASS);
     context.targets.forEach((target) => target.classList.remove(TUTORIAL_FADE_TARGET_CLASS));
   }
@@ -194,7 +382,7 @@ export class SpotlightFocusStrategy<C extends TutorialContext = TutorialContext>
     const layer = this.layers.get(context.root);
     layer?.remove();
     this.layers.delete(context.root);
-    context.root.querySelectorAll(`.${TUTORIAL_SPOTLIGHT_LAYER_CLASS}`).forEach((element) => element.remove());
+    safeQuerySelectorAll(context.root, `.${TUTORIAL_SPOTLIGHT_LAYER_CLASS}`).forEach((element) => element.remove());
   }
 
   /**

@@ -11,6 +11,8 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { BadRequestError } from '@decaf-ts/db-decorators';
 import { StoryboardTutorialEngine } from './storyboard-tutorial.engine';
+import { deserializeStoryboardTutorial } from './storyboard-tutorial.serialization';
+import type { StoryboardTutorialSerializedScenario } from './storyboard-tutorial.serialization';
 import {
   StoryboardTutorialControls,
   StoryboardTutorialScenario,
@@ -20,6 +22,19 @@ import {
   TutorialContext,
   TutorialStatus,
 } from './storyboard-tutorial.types';
+
+/**
+ * @description Options for triggering a serialized storyboard at runtime.
+ * @interface StoryboardTutorialTriggerOptions
+ * @template C the tutorial context type
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.service
+ */
+export interface StoryboardTutorialTriggerOptions<C extends TutorialContext = TutorialContext> {
+  /** Optional initial context overriding the serialized scenario's context. */
+  context?: C;
+  /** Whether the triggered run persists its snapshot for hard-reload survival. */
+  persist?: boolean;
+}
 
 /**
  * @description Serializable snapshot of a running tutorial.
@@ -75,6 +90,16 @@ export class StoryboardTutorialService<C extends TutorialContext = TutorialConte
   }
 
   /**
+   * @description The scenario backing the active run, or null when idle.
+   * @summary Lets the mounted host apply scenario-level focus/message/labels/completion
+   * defaults for runs started by {@link trigger} or by a bound scenario.
+   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.service
+   */
+  get runningScenario(): StoryboardTutorialScenario<C> | null {
+    return this.engine.currentScenario;
+  }
+
+  /**
    * @description Registers a scenario and resumes or starts it.
    * @summary Called by the host component whenever a scenario input is bound. It
    * registers the scenario so a persisted run can be rebuilt, restores the run when
@@ -113,8 +138,35 @@ export class StoryboardTutorialService<C extends TutorialContext = TutorialConte
   }
 
   /**
+   * @description Triggers a serialized storyboard at runtime.
+   * @summary Validates and deserializes the JSON string or plain serialized object,
+   * aborts/replaces any active run, registers the scenario and starts it with optional
+   * initial context. Built-in focus/message names resolve to strategy instances and the
+   * mounted `ngx-decaf-storyboard-tutorial` host renders the run using the active scenario's
+   * defaults even when its `[scenario]` input is unset. Invalid payloads throw
+   * `BadRequestError` without disturbing an active run.
+   * @param serialized serialized scenario as a JSON string or plain object.
+   * @param options optional initial context and persistence override.
+   * @returns the initial storyboard state of the triggered run.
+   * @throws {BadRequestError} when the serialized payload is invalid.
+   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.service
+   */
+  trigger(
+    serialized: string | StoryboardTutorialSerializedScenario | Record<string, unknown>,
+    options: StoryboardTutorialTriggerOptions<C> = {}
+  ): StoryboardTutorialState<C> {
+    const scenario = deserializeStoryboardTutorial<C>(serialized);
+    if (this.state()) this.abort();
+    if (options.persist !== undefined) this.persistEnabled = options.persist;
+    if (scenario.persist !== undefined) this.persistEnabled = scenario.persist;
+    this.engine.register(scenario);
+    return this.engine.start(scenario, options.context);
+  }
+
+  /**
    * @description Advances to the next step.
-   * @returns the resulting state, or null when the tutorial ended.
+   * @returns the resulting state, or null when the tutorial ended. When the active
+   * step requires an action, returns the unchanged state until that action completes it.
    * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.service
    */
   next(): Promise<StoryboardTutorialState<C> | null> {
