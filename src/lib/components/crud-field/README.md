@@ -326,3 +326,15 @@ export class FieldReadyHandler extends NgxEventHandler {
 - A hidden node (`visibility.hidden`, or `includeHidden`) never fires its render hook
   (`NgxRenderingEngine.ts:1565`), so nothing runs for it.
 - READ/DELETE have no form group: `control` is `undefined`.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-crud-field [theme]="{ field: 'custom-class' }">…</ngx-decaf-crud-field>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
