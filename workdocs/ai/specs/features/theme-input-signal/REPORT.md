@@ -143,4 +143,34 @@ not available
 - Generated theme-override tests verify the merged `resolvedTheme` map (every string leaf) rather
   than each slot through the DOM; DOM default assertions in the existing specs stay unchanged.
 
+
+
+
+## Review round 1 — blockers B1-B4
+
+- **B1:** `DcfTextComponent.resolvedTheme` changed to `protected readonly`.
+- **B2:** 60 existing component stories expose `theme: undefined` in args; explicit
+  `[theme]="theme"` bindings were added to custom templates and `ThemeOverride` stories were added
+  where the Default story is auto-driven. `theme-toggle`, `text`, `button`, `link` included.
+- **B3:** `src/lib/shared/theme-testing.ts` adds a DOM helper that walks every string leaf of the
+  resolved theme, sets each leaf through `setInput('theme', ...)`, and asserts the RENDERED
+  element class lists (`theme-probe-slot` present on active slots, default classes preserved,
+  restored DOM after `theme: undefined`). The C24 test now exists in every component folder
+  (including new specs for `menu-list` and `dropdown-item`). Template fixes found by the DOM
+  proof: list-item base+className combined binding, menu/imenu theme forwarding to menu-list,
+  shell header/content theme bindings, layout flexMode slot binding.
+- **B4:** text C11 and link C21 nested color-key tests now set `color='primary'`, assert the
+  override class renders, assert the default primary tokens are gone, then switch color to
+  `success` and assert the sibling default still renders.
+
+Commands:
+- `npm run test:fast -- --include='lib/components/**/*.spec.ts' --include='lib/text/**/*.spec.ts' --include='lib/link/**/*.spec.ts'`
+  -> 81 test files passed, 1801 tests passed.
+- `rtk proxy npm run lint` -> All files pass linting.
+- `npm run build:lib` -> success.
+
+DECISION FLAGGED FOR REVIEW: C24 DOM proof iterates every theme leaf through `setInput`; slots
+gated behind inactive variants are asserted not to leak, while active slots must appear in the
+rendered class list. Existing variant specs continue to cover each variant's default classes.
+
 STATUS: DONE
