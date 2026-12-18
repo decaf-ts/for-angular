@@ -77,7 +77,7 @@ export class DcfTextComponent implements IDecafComponent {
   readonly theme = input<Partial<ITextTheme>>();
 
   /** @description Effective theme map: {@link textTheme} merged with the consumer `theme` override. */
-  readonly resolvedTheme = computed<ITextTheme>(() => mergeTheme<ITextTheme>(textTheme, this.theme()));
+  protected readonly resolvedTheme = computed<ITextTheme>(() => mergeTheme<ITextTheme>(textTheme, this.theme()));
 
   /** @description Resolved class string for the text element. */
   readonly elementClass = computed<string>(() => {

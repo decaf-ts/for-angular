@@ -176,11 +176,18 @@ describe('DcfLinkComponent', () => {
     expect(anchor().classList.contains('x-base')).toBe(true);
     expect(anchor().classList.contains(linkTheme.base.split(' ')[0])).toBe(false);
 
-    fixture.componentRef.setInput('color', 'success');
+    fixture.componentRef.setInput('color', 'primary');
     fixture.componentRef.setInput('theme', { color: { primary: 'x-primary' } });
     fixture.detectChanges();
-    expect(anchor().classList.contains(linkTheme.color.success.split(' ')[0])).toBe(true);
-    expect(anchor().classList.contains('x-primary')).toBe(false);
+    expect(anchor().classList.contains('x-primary')).toBe(true);
+    for (const token of linkTheme.color.primary.split(/\s+/).filter(Boolean)) {
+      expect(anchor().classList.contains(token)).toBe(false);
+    }
+    fixture.componentRef.setInput('color', 'success');
+    fixture.detectChanges();
+    for (const token of linkTheme.color.success.split(/\s+/).filter(Boolean)) {
+      expect(anchor().classList.contains(token)).toBe(true);
+    }
 
     fixture.componentRef.setInput('theme', { size: { medium: 'x-size' } });
     fixture.componentRef.setInput('size', 'medium');

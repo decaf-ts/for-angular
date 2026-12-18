@@ -85,11 +85,18 @@ describe('DcfTextComponent', () => {
     expect(root().classList.contains(textTheme.base)).toBe(false);
     expect(root().classList.contains(textTheme.color.primary.split(' ')[0])).toBe(true);
 
-    fixture.componentRef.setInput('color', 'success');
+    fixture.componentRef.setInput('color', 'primary');
     fixture.componentRef.setInput('theme', { color: { primary: 'x-primary' } });
     fixture.detectChanges();
-    expect(root().classList.contains(textTheme.color.success.split(' ')[0])).toBe(true);
-    expect(root().classList.contains('x-primary')).toBe(false);
+    expect(root().classList.contains('x-primary')).toBe(true);
+    for (const token of textTheme.color.primary.split(/\s+/).filter(Boolean)) {
+      expect(root().classList.contains(token)).toBe(false);
+    }
+    fixture.componentRef.setInput('color', 'success');
+    fixture.detectChanges();
+    for (const token of textTheme.color.success.split(/\s+/).filter(Boolean)) {
+      expect(root().classList.contains(token)).toBe(true);
+    }
   });
 
   it('renders projected content and the id input', () => {
