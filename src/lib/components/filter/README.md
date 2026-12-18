@@ -86,3 +86,15 @@ Stories: `src/stories/filter.stories.ts`.
 
 The suggestion input uses combobox/listbox semantics. Arrow keys, Home, End and Escape
 navigate or close suggestions while focus stays in the input.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-filter [theme]="{ componentWrap: 'custom-class' }">…</ngx-decaf-filter>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
