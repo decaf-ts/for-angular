@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IonButton } from '@ionic/angular';
 import { DcfBaseDirective } from 'src/lib/directives';
@@ -12,6 +12,11 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
   imports: [TranslatePipe, IonButton],
 })
 export class AppCardTitleComponent extends DcfBaseDirective implements OnInit {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   protected override get OperationKeys(): typeof OperationKeys {
     return OperationKeys;
   }

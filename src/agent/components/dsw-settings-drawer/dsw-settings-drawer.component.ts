@@ -35,7 +35,7 @@ export type DswSettingsModel = string | Model | Type<Model>;
   },
 })
 export class DcfDswSettingsDrawerComponent implements IDecafComponent {
-  protected readonly theme: IDswSettingsDrawerTheme = dswSettingsDrawerTheme;
+  readonly theme: IDswSettingsDrawerTheme = dswSettingsDrawerTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

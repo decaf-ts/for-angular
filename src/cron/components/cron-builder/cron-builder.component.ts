@@ -78,7 +78,7 @@ export class DcfCronBuilderComponent implements IDecafComponent, OnInit {
    * @type {ICronBuilderTheme}
    * @memberOf DcfCronBuilderComponent
    */
-  protected readonly theme: ICronBuilderTheme = cronBuilderTheme;
+  readonly theme: ICronBuilderTheme = cronBuilderTheme;
   protected readonly String = String;
 
   /**

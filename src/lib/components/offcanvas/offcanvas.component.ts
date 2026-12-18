@@ -42,6 +42,7 @@ import type {
   OffcanvasSide,
 } from './theme';
 import { offcanvasTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /** Selector of the focusable elements honoured by the focus-in and Tab containment logic. */
 const FOCUSABLE_SELECTOR =
@@ -87,9 +88,19 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    * @type {IOffcanvasTheme}
    * @memberOf DcfOffcanvasComponent
    */
-  protected override get theme(): IOffcanvasTheme {
-    return offcanvasTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IOffcanvasTheme>>}
+   */
+  readonly theme = input<Partial<IOffcanvasTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IOffcanvasTheme>}
+   */
+  protected readonly resolvedTheme = computed<IOffcanvasTheme>(() => mergeTheme<IOffcanvasTheme>(offcanvasTheme, this.theme()));
 
   /**
    * @description Open state of the panel.

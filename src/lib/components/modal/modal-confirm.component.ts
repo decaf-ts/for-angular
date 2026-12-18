@@ -17,7 +17,7 @@
  *    for alert and colors the confirm button `danger` only for DELETE, `primary` otherwise.
  */
 
-import { Component, EnvironmentInjector, OnInit, input, model, signal } from '@angular/core';
+import { Component, EnvironmentInjector, OnInit, input, model, signal, computed} from '@angular/core';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { IonModal } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -32,6 +32,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfModalComponent, getNgxModalComponent } from './modal.component';
 import type { IModalConfirmTheme, IModalTheme } from './theme';
 import { modalConfirmTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Confirmation and alert dialog component.
@@ -65,9 +66,19 @@ export class DcfModalConfirmComponent extends DcfModalComponent implements OnIni
    * @type {IModalConfirmTheme}
    * @memberOf DcfModalConfirmComponent
    */
-  protected override get theme(): IModalTheme & IModalConfirmTheme {
-    return modalConfirmTheme as unknown as IModalTheme & IModalConfirmTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IModalTheme & IModalConfirmTheme>>}
+   */
+  override readonly theme = input<Partial<IModalTheme & IModalConfirmTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IModalTheme & IModalConfirmTheme>}
+   */
+  protected override readonly resolvedTheme = computed<IModalTheme & IModalConfirmTheme>(() => mergeTheme<IModalTheme & IModalConfirmTheme>(modalConfirmTheme as unknown as IModalTheme & IModalConfirmTheme, this.theme()));
 
   /**
    * @description Data used to generate the confirmation message.

@@ -1,6 +1,6 @@
 <div [class]="elementClass">
   <div
-    [class]="theme.tabList(position(), mode())"
+    [class]="resolvedTheme().tabList(position(), mode())"
     role="tablist"
     [attr.aria-orientation]="position() === 'left' ? 'vertical' : 'horizontal'"
   >
@@ -43,7 +43,7 @@
       "
       [attr.tabindex]="!panelTemplate() && selectedIndex() >= 0 ? 0 : null"
       [hidden]="panelTemplate() !== undefined || selectedIndex() < 0"
-      [class]="theme.panel"
+      [class]="resolvedTheme().panel"
     >
       <ng-content />
     </section>
@@ -56,7 +56,7 @@
           [attr.aria-labelledby]="tabId(index)"
           [attr.tabindex]="0"
           [hidden]="index !== selectedIndex()"
-          [class]="theme.panel"
+          [class]="resolvedTheme().panel"
         >
           <ng-container
             [ngTemplateOutlet]="template"
@@ -73,7 +73,7 @@
             [attr.aria-labelledby]="tabId(index)"
             [attr.tabindex]="-1"
             [hidden]="true"
-            [class]="theme.panel"
+            [class]="resolvedTheme().panel"
           ></section>
         }
       }

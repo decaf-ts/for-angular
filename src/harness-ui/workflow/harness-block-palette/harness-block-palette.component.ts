@@ -53,7 +53,7 @@ import { harnessBlockPaletteTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessBlockPalette
 export class HarnessBlockPalette implements IDecafComponent {
   /** Theme slots of the block palette. */
-  protected readonly theme: IHarnessBlockPaletteTheme = harnessBlockPaletteTheme;
+  readonly theme: IHarnessBlockPaletteTheme = harnessBlockPaletteTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

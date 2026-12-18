@@ -6,7 +6,7 @@
  * merge step (C6-C9) and the architecture one-way doors (C10-C11) — see
  * workdocs/ai/specs/features/model-directive/checks.md.
  */
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { oneToOne, pk } from '@decaf-ts/core';
 import { Metadata } from '@decaf-ts/decoration';
@@ -91,6 +91,11 @@ class ModelDirectiveItem extends Model {
  */
 @Component({ selector: 'test-model-page', template: '', standalone: true })
 class TestModelPage extends DcfModelDirective<ModelDirectiveItem> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   // LoggedClass's constructor is protected; redeclare it public so TestBed can instantiate.
   constructor() {
     super();
@@ -139,6 +144,11 @@ class ModelDirectiveWrapper extends Model {
  */
 @Component({ selector: 'test-wrapper-page', template: '', standalone: true })
 class TestWrapperPage extends DcfModelDirective<ModelDirectiveWrapper> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   constructor() {
     super();
   }

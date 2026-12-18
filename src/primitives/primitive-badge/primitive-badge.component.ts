@@ -32,7 +32,7 @@ import type { PrimitiveTone } from '../types';
 })
 export class PrimitiveBadgeComponent implements IDecafComponent {
   /** Theme slots of the badge. */
-  protected readonly theme: IPrimitiveBadgeTheme = primitiveBadgeTheme;
+  readonly theme: IPrimitiveBadgeTheme = primitiveBadgeTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

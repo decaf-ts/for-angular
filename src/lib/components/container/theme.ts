@@ -32,3 +32,26 @@ export const ContainerSizeClasses: Partial<Record<ContainerSizes, string>> = {
   xlarge: 'dcf-container-xlarge',
   expand: 'dcf-container-expand',
 };
+
+
+/**
+ * @description Class map of the container component.
+ * @summary Exposes the width and vertical padding maps as theme slots so consumers can override them through the `theme` input.
+ * @interface IContainerTheme
+ * @memberOf module:lib/components/container/theme
+ */
+export interface IContainerTheme {
+  readonly size: Readonly<Partial<Record<ContainerSizes, string>>>;
+  readonly verticalPadding: Readonly<Record<ContainerSizes, string>>;
+}
+
+/**
+ * @description Default theme of the container component.
+ * @const containerTheme
+ * @type {IContainerTheme}
+ * @memberOf module:lib/components/container/theme
+ */
+export const containerTheme: IContainerTheme = {
+  size: ContainerSizeClasses,
+  verticalPadding: ContainerVerticalPaddingClasses,
+};

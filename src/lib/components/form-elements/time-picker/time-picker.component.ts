@@ -26,6 +26,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { timePickerTheme } from './theme';
 import type { ITimePickerTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone time picker component integrating Flatpickr.
@@ -70,9 +71,19 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective implements Aft
    * @type {ITimePickerTheme}
    * @memberOf DcfTimePickerComponent
    */
-  protected override get theme(): ITimePickerTheme {
-    return timePickerTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ITimePickerTheme>>}
+   */
+  readonly theme = input<Partial<ITimePickerTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ITimePickerTheme>}
+   */
+  protected readonly resolvedTheme = computed<ITimePickerTheme>(() => mergeTheme<ITimePickerTheme>(timePickerTheme, this.theme()));
 
   /**
    * @description Initial default time value.

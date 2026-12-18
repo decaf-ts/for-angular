@@ -11,8 +11,9 @@ import { Dynamic } from '../../engine/decorators';
 import { DcfSafeHtmlPipe } from '../../pipes';
 import { IDecafComponent } from '../../shared/interfaces';
 import { ElementColor, ElementFill, ElementShape } from '../../shared/types';
-import type { ButtonExpand, ButtonFlex, ButtonHasPopup, ButtonSize, ButtonTarget, ButtonType } from './theme';
+import type { ButtonExpand, ButtonFlex, ButtonHasPopup, ButtonSize, ButtonTarget, ButtonType, IButtonTheme } from './theme';
 import { buttonTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Configurable standalone action button.
@@ -41,6 +42,12 @@ import { buttonTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfButtonComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IButtonTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IButtonTheme>(() => mergeTheme<IButtonTheme>(buttonTheme, this.theme()));
+
   /** @description Event callbacks registered by the renderer, including the render hook. */
   readonly events: Record<string, UIFunctionLike> = {};
 
@@ -233,14 +240,14 @@ export class DcfButtonComponent implements IDecafComponent {
    */
   get elementClass(): string {
     if (this.unstyled()) return this.className().trim();
-    const size = buttonTheme.size[this.size()];
-    const shape = buttonTheme.shape[this.shape() === 'round' ? 'round' : 'default'];
-    const expand = buttonTheme.expand[this.expand()];
-    const flex = buttonTheme.flex[this.flex()];
-    const weight = buttonTheme.weight[this.strong() ? 'bold' : 'regular'];
-    const variant = buttonTheme.color[this.color()][this.fill()];
-    const interaction = buttonTheme.interaction[this.disabled() ? 'disabled' : 'enabled'];
-    return `${buttonTheme.base} ${expand} ${flex} ${shape} ${weight} ${size} ${variant} ${interaction} ${this.className()}`.trim();
+    const size = this.resolvedTheme().size[this.size()];
+    const shape = this.resolvedTheme().shape[this.shape() === 'round' ? 'round' : 'default'];
+    const expand = this.resolvedTheme().expand[this.expand()];
+    const flex = this.resolvedTheme().flex[this.flex()];
+    const weight = this.resolvedTheme().weight[this.strong() ? 'bold' : 'regular'];
+    const variant = this.resolvedTheme().color[this.color()][this.fill()];
+    const interaction = this.resolvedTheme().interaction[this.disabled() ? 'disabled' : 'enabled'];
+    return `${this.resolvedTheme().base} ${expand} ${flex} ${shape} ${weight} ${size} ${variant} ${interaction} ${this.className()}`.trim();
   }
 
   /**

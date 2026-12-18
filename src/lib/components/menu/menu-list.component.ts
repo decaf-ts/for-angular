@@ -9,7 +9,7 @@
  */
 
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, computed} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { IDcfMenuItem } from '../../shared/interfaces';
@@ -17,6 +17,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import type { DcfMenuComponent } from './menu.component';
 import type { IMenuTheme } from './theme';
 import { menuTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Renders one nesting level of the menu item tree.
@@ -41,7 +42,19 @@ export class DcfMenuListComponent {
    * @type {IMenuTheme}
    * @memberOf DcfMenuListComponent
    */
-  protected readonly theme: IMenuTheme = menuTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IMenuTheme>>}
+   */
+  readonly theme = input<Partial<IMenuTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IMenuTheme>}
+   */
+  protected readonly resolvedTheme = computed<IMenuTheme>(() => mergeTheme<IMenuTheme>(menuTheme, this.theme()));
 
   /** @description Owning menu component holding the expansion and active-route state. */
   readonly menu = input.required<DcfMenuComponent>();

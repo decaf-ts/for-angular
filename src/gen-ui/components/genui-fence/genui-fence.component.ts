@@ -45,7 +45,7 @@ import { GenuiBlockComponent } from '../genui-block/genui-block.component';
 })
 export class GenuiFenceComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the fence renderer. */
-  protected readonly theme: IGenuiFenceTheme = genuiFenceTheme;
+  readonly theme: IGenuiFenceTheme = genuiFenceTheme;
   private readonly panels = inject(GenuiPanelService);
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -15,6 +15,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { textAreaTheme } from './theme';
 import type { ITextAreaTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone multi-line textarea input component.
@@ -55,9 +56,19 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective {
    * @type {ITextAreaTheme}
    * @memberOf DcfTextAreaComponent
    */
-  protected override get theme(): ITextAreaTheme {
-    return textAreaTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ITextAreaTheme>>}
+   */
+  readonly theme = input<Partial<ITextAreaTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ITextAreaTheme>}
+   */
+  protected readonly resolvedTheme = computed<ITextAreaTheme>(() => mergeTheme<ITextAreaTheme>(textAreaTheme, this.theme()));
 
   /**
    * @description Number of visible text lines.

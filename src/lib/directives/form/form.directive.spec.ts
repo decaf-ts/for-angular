@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
@@ -12,6 +12,11 @@ import { DcfParentComponentDirective } from '../parent-component/parent-componen
   standalone: true,
 })
 class TestFormDirectiveComponent extends DcfFormDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   setTestFormGroup(fg: FormGroup) {
     this.formGroup = fg;
   }

@@ -121,7 +121,7 @@ function clockLabel(minutes: number): string {
 })
 export class GenuiScheduleComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the schedule renderer. */
-  protected readonly theme: IGenuiScheduleTheme = genuiScheduleTheme;
+  readonly theme: IGenuiScheduleTheme = genuiScheduleTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

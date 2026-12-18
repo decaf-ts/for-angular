@@ -109,7 +109,7 @@ function emptyDraft(): IntegrationDraft {
 })
 export class HarnessScopedIntegrationsComponent implements IDecafComponent {
   /** Theme slots of the scoped integration bindings panel. */
-  protected readonly theme: IHarnessScopedIntegrationsTheme = harnessScopedIntegrationsTheme;
+  readonly theme: IHarnessScopedIntegrationsTheme = harnessScopedIntegrationsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

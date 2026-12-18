@@ -9,7 +9,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { NgxTranslateService } from '../services/translate/translate.service';
 import * as helpers from './helpers';
 
-const { generateRandomValue, isFormOperation, itemMapper, mapperProperty } = helpers;
+const { generateRandomValue, isFormOperation, itemMapper, mapperProperty, mergeTheme } = helpers;
 
 describe('isFormOperation', () => {
   it.each([
@@ -139,5 +139,23 @@ describe('resolveFormLayoutGap', () => {
     expect(helpers.resolveFormLayoutGap(undefined)).toBe('medium');
     expect(helpers.resolveFormLayoutGap('xlarge')).toBe('medium');
     expect(helpers.resolveFormLayoutGap(3)).toBe('medium');
+  });
+});
+
+
+describe('mergeTheme', () => {
+  const base = { a: 'x', m: { p: '1', q: '2' } };
+
+  it('returns a copy equal to base when override is undefined without mutating base', () => {
+    const result = mergeTheme(base, undefined);
+    expect(result).toEqual(base);
+    expect(result).not.toBe(base);
+    expect(base).toEqual({ a: 'x', m: { p: '1', q: '2' } });
+  });
+
+  it('merges nested maps one level deep and replaces scalar keys', () => {
+    expect(mergeTheme(base, { m: { p: '9' } })).toEqual({ a: 'x', m: { p: '9', q: '2' } });
+    expect(mergeTheme(base, { a: 'y' })).toEqual({ a: 'y', m: { p: '1', q: '2' } });
+    expect(base).toEqual({ a: 'x', m: { p: '1', q: '2' } });
   });
 });

@@ -1,5 +1,5 @@
 <div
-  [class]="theme.field"
+  [class]="resolvedTheme().field"
   [class.dcf-hidden]="isHidden"
   [hidden]="isHidden"
   data-testid="field"
@@ -234,7 +234,7 @@
     />
   }
   @if (helperText()) {
-    <p [class]="theme.helper" [attr.id]="helperDomId()">
+    <p [class]="resolvedTheme().helper" [attr.id]="helperDomId()">
       {{ helperText() | translate }}
     </p>
   }

@@ -2,9 +2,9 @@
   <div
     role="alert"
     [attr.id]="errorId() || null"
-    [class]="theme.wrapper + ' dcf-error-message ' + className()"
+    [class]="resolvedTheme().wrapper + ' dcf-error-message ' + className()"
   >
-    <p [class]="theme.text">
+    <p [class]="resolvedTheme().text">
       {{ error() }}
     </p>
   </div>

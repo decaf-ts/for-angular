@@ -451,7 +451,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected get viewScales(): typeof GANTT_VIEW_SCALES {
     return GANTT_VIEW_SCALES;
   }
-  protected get theme(): IGanttTheme {
+  get theme(): IGanttTheme {
     return ganttTheme;
   }
   /**

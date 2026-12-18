@@ -7,7 +7,7 @@
  * choice persists to local storage so the selection survives reloads.
  */
 
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
 import { DCF_LANG_STORAGE_KEY } from '../../../shared/constants';
@@ -19,6 +19,9 @@ import type { ButtonSize } from '../../button/theme';
 import { DcfDropdownComponent } from '../../dropdown/dropdown.component';
 import { DcfDropdownItemComponent } from '../../dropdown/item/dropdown-item.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { mergeTheme } from '../../../shared/helpers';
+import type { ILangToggleTheme } from './theme';
+import { langToggleTheme } from './theme';
 
 /**
  * @description A selectable language entry of the toggle dropdown.
@@ -53,6 +56,12 @@ export interface LangToggleOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfLangToggleButtonComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<ILangToggleTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ILangToggleTheme>(() => mergeTheme<ILangToggleTheme>(langToggleTheme, this.theme()));
+
   private readonly translateService = inject(TranslateService);
 
   /**
@@ -136,13 +145,8 @@ export class DcfLangToggleButtonComponent implements IDecafComponent {
    * @return {string} Base classes, border classes when bordered, and the caller's `className`.
    */
   get elementClass(): string {
-    const borderClass = this.borders()
-      ? 'border border-gray-200 dark:border-gray-700 hover:border-gray-500 dark:hover:border-gray-400'
-      : '';
-    const base =
-      this.mode() === 'full'
-        ? 'h-10 text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-white/[0.03]'
-        : '!p-0 !w-10 !h-10 text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-white/[0.03]';
+    const borderClass = this.borders() ? this.resolvedTheme().border : '';
+    const base = this.mode() === 'full' ? this.resolvedTheme().full : this.resolvedTheme().icon;
     return `${base} ${borderClass} ${this.className()}`.trim();
   }
 

@@ -68,7 +68,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, O
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatKnowledgeBaseSelectorTheme = chatKnowledgeBaseSelectorTheme;
+  readonly theme: IChatKnowledgeBaseSelectorTheme = chatKnowledgeBaseSelectorTheme;
   readonly elementClass = computed(() => `${chatKnowledgeBaseSelectorTheme.root} ${this.className()}`.trim());
   /** Whether the selector panel is open. */
   readonly open = input<boolean>(true);

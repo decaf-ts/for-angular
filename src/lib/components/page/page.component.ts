@@ -14,6 +14,7 @@ import {
   OnInit,
   Provider,
   runInInjectionContext,
+    computed,
 } from '@angular/core';
 import { Model } from '@decaf-ts/decorator-validation';
 import { ElementSizes } from '@decaf-ts/ui-decorators';
@@ -31,6 +32,7 @@ import { DcfListComponent } from '../list/list.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { pageTheme } from './theme';
 import type { IPageTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Default page component for model-driven Decaf routes.
@@ -61,9 +63,19 @@ import type { IPageTheme } from './theme';
 })
 export class DcfPageComponent extends DcfPageDirective<Model> implements OnInit {
   /** @description Theme slots used by the page template. */
-  protected override get theme(): IPageTheme {
-    return pageTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IPageTheme>>}
+   */
+  readonly theme = input<Partial<IPageTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IPageTheme>}
+   */
+  protected readonly resolvedTheme = computed<IPageTheme>(() => mergeTheme<IPageTheme>(pageTheme, this.theme()));
 
   /** @description Card size preset applied to the page's optional card wrapper. */
   readonly card = input<CardSize, CardSize | undefined>(ElementSizes.default, {

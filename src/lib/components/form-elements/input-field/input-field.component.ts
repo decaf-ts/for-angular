@@ -17,6 +17,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IInputFieldTheme } from './theme';
 import { inputFieldTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone form input field component.
@@ -57,9 +58,19 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
    * @type {IInputFieldTheme}
    * @memberOf DcfInputFieldComponent
    */
-  protected override get theme(): IInputFieldTheme {
-    return inputFieldTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IInputFieldTheme>>}
+   */
+  readonly theme = input<Partial<IInputFieldTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IInputFieldTheme>}
+   */
+  protected readonly resolvedTheme = computed<IInputFieldTheme>(() => mergeTheme<IInputFieldTheme>(inputFieldTheme, this.theme()));
 
   /**
    * @description Internal fallback control of the no-form branch.

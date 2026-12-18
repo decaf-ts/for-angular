@@ -184,7 +184,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
    * @description Template class slots of the storyboard tutorial.
    * @summary Exposes the hook classes consumed by the template.
    */
-  protected readonly theme = storyboardTutorialTheme;
+  readonly theme = storyboardTutorialTheme;
 
   /**
    * @description The root tutorial service.

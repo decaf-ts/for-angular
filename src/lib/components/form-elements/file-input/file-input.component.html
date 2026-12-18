@@ -8,7 +8,7 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="theme.hint" [attr.id]="helperDomId()">
+    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
       {{ hint() || helperText() | translate }}
     </p>
   }
@@ -19,7 +19,7 @@
   operation() === OperationKeys.DELETE ||
   readonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -27,7 +27,7 @@
         [className]="className()"
       />
     }
-    <div [class]="theme.readonlyText">
+    <div [class]="resolvedTheme().readonlyText">
       <span>{{ value() || '-' }}</span>
     </div>
   </div>
@@ -36,7 +36,7 @@
     <div
       [formGroup]="resolvedFormGroup"
       #container
-      [class]="theme.group"
+      [class]="resolvedTheme().group"
     >
       @if (label()) {
         <ngx-decaf-label
@@ -46,7 +46,7 @@
           [className]="className()"
         />
       }
-      <div [class]="theme.inputWrap">
+      <div [class]="resolvedTheme().inputWrap">
         <input
           [id]="inputId()"
           [name]="name()"
@@ -58,8 +58,8 @@
           [attr.aria-describedby]="describedBy()"
           [formControlName]="name()"
           [class]="
-            theme.input +
-            (disabled() ? theme.inputDisabled : theme.inputDefault) +
+            resolvedTheme().input +
+            (disabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
             className()
           "
           (change)="handleChange($event)"
@@ -71,7 +71,7 @@
   } @else {
     <div
       #container
-      [class]="theme.group"
+      [class]="resolvedTheme().group"
     >
       @if (label()) {
         <ngx-decaf-label
@@ -81,7 +81,7 @@
           [className]="className()"
         />
       }
-      <div [class]="theme.inputWrap">
+      <div [class]="resolvedTheme().inputWrap">
         <input
           [id]="inputId()"
           [name]="name()"
@@ -92,8 +92,8 @@
           [attr.aria-invalid]="error() ? true : null"
           [attr.aria-describedby]="describedBy()"
           [class]="
-            theme.input +
-            (disabled() ? theme.inputDisabled : theme.inputDefault) +
+            resolvedTheme().input +
+            (disabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
             className()
           "
           (change)="handleChange($event)"

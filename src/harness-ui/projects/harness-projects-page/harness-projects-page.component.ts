@@ -82,7 +82,7 @@ import { harnessProjectsPageTheme } from './theme';
 })
 export class HarnessProjectsPage implements IDecafComponent {
   /** Theme slots of the projects page. */
-  protected readonly theme: IHarnessProjectsPageTheme = harnessProjectsPageTheme;
+  readonly theme: IHarnessProjectsPageTheme = harnessProjectsPageTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

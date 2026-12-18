@@ -25,14 +25,14 @@
     [attr.aria-hidden]="isOpen() ? null : 'true'"
   >
     <div
-      [class]="theme.header"
+      [class]="resolvedTheme().header"
       [attr.hidden]="hasHeader() ? null : ''"
     >
-      <div [class]="theme.headerContent">
+      <div [class]="resolvedTheme().headerContent">
         @if (title().length) {
           <h2
             [id]="uid() + '-title'"
-            [class]="theme.title"
+            [class]="resolvedTheme().title"
           >
             {{ title() | translate }}
           </h2>
@@ -42,13 +42,13 @@
         </div>
       </div>
       @if (hasCloseButton()) {
-        <div [class]="theme.actions">
+        <div [class]="resolvedTheme().actions">
           <ngx-decaf-button
             type="button"
             [fill]="closeSettings().fill"
             [color]="closeSettings().color"
             [size]="closeSettings().size"
-            [class]="theme.closeButton"
+            [class]="resolvedTheme().closeButton"
             [className]="closeSettings().className ?? ''"
             [ariaLabel]="closeSettings().ariaLabel"
             (clickEvent)="close()"
@@ -69,7 +69,7 @@
 
     <div
       #bodyContent
-      [class]="theme.body"
+      [class]="resolvedTheme().body"
     >
       <ng-content />
       @if (model(); as offcanvasModel) {
@@ -86,14 +86,14 @@
         />
       }
       @if (isEmpty()) {
-        <p [class]="theme.empty">
+        <p [class]="resolvedTheme().empty">
           {{ 'component.offcanvas.empty' | translate }}
         </p>
       }
     </div>
 
     <div
-      [class]="theme.footer"
+      [class]="resolvedTheme().footer"
       [attr.hidden]="hasFooter() ? null : ''"
     >
       <div #footerSlot>

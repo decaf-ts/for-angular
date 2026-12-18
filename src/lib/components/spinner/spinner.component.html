@@ -18,7 +18,7 @@
     >
       <circle
         class="dcf-spinner-crescent-track"
-        [ngClass]="theme.crescentTrack"
+        [ngClass]="resolvedTheme().crescentTrack"
         cx="12"
         cy="12"
         [attr.r]="crescentRadius()"
@@ -44,7 +44,7 @@
     >
       <circle
         class="dcf-spinner-dot"
-        [ngClass]="theme.variants.dots"
+        [ngClass]="resolvedTheme().variants.dots"
         cx="6"
         cy="13"
         [attr.r]="stroke()"
@@ -54,7 +54,7 @@
       />
       <circle
         class="dcf-spinner-dot"
-        [ngClass]="theme.variants.dots"
+        [ngClass]="resolvedTheme().variants.dots"
         cx="12"
         cy="13"
         [attr.r]="stroke()"
@@ -64,7 +64,7 @@
       />
       <circle
         class="dcf-spinner-dot"
-        [ngClass]="theme.variants.dots"
+        [ngClass]="resolvedTheme().variants.dots"
         cx="18"
         cy="13"
         [attr.r]="stroke()"
@@ -86,7 +86,7 @@
         cy="12"
         r="10"
         fill="currentColor"
-        [ngClass]="theme.variants.pulse"
+        [ngClass]="resolvedTheme().variants.pulse"
         [style.animation-duration.ms]="duration()"
         [style.animation-play-state]="playState()"
       />

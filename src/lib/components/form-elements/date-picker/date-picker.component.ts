@@ -32,6 +32,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { datePickerTheme } from './theme';
 import type { IDatePickerTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone date picker component integrating Flatpickr.
@@ -77,9 +78,19 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
    * @type {IDatePickerTheme}
    * @memberOf DcfDatePickerComponent
    */
-  protected override get theme(): IDatePickerTheme {
-    return datePickerTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IDatePickerTheme>>}
+   */
+  readonly theme = input<Partial<IDatePickerTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IDatePickerTheme>}
+   */
+  protected readonly resolvedTheme = computed<IDatePickerTheme>(() => mergeTheme<IDatePickerTheme>(datePickerTheme, this.theme()));
 
   /**
    * @description Flatpickr calendar selection mode.

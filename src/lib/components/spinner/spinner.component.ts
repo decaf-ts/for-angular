@@ -27,6 +27,7 @@ import { ElementColor } from '../../shared/types';
 import type { IDecafComponent } from '../../shared/interfaces';
 import { spinnerLoadingKey, spinnerTheme } from './theme';
 import type { ISpinnerTheme, SpinnerName, SpinnerSize } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Spinner component rendering animated loading indicators with the `ion-spinner` input contract.
@@ -132,7 +133,19 @@ export class DcfSpinnerComponent implements IDecafComponent {
    * @type {ISpinnerTheme}
    * @memberOf DcfSpinnerComponent
    */
-  protected readonly theme: ISpinnerTheme = spinnerTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ISpinnerTheme>>}
+   */
+  readonly theme = input<Partial<ISpinnerTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ISpinnerTheme>}
+   */
+  protected readonly resolvedTheme = computed<ISpinnerTheme>(() => mergeTheme<ISpinnerTheme>(spinnerTheme, this.theme()));
 
   /**
    * @description Translate service used to resolve the default screen-reader label.

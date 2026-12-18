@@ -111,7 +111,7 @@ export class DcfBarcodeComponent implements IDecafComponent {
   /** Event registry written by the rendering engine (see {@link handlers}). */
   readonly events = model<Record<string, UIFunctionLike>>({});
 
-  protected readonly theme: IBarcodeTheme = barcodeTheme;
+  readonly theme: IBarcodeTheme = barcodeTheme;
   protected readonly errorMessage = signal('');
   /**
    * @description Computed class string for the barcode root.

@@ -22,7 +22,7 @@ const preview: Preview = {
   // document's <html> — the same class NgxMediaService toggles — so every story (and every
   // canvas on a docs page) reacts at once. This replaces the per-canvas toggle buttons.
   globalTypes: {
-    theme: {
+    colorScheme: {
       name: 'Theme',
       description: 'Component palette: light or dark (dcf-palette-dark)',
       defaultValue: 'light',
@@ -39,7 +39,7 @@ const preview: Preview = {
     (Story, context) => {
       // Persist the choice BEFORE Angular boots: NgxMediaService resolves its initial scheme
       // from this localStorage key, so the service and the class never fight each other.
-      const theme = context.globals['theme'] === 'dark' ? 'dark' : 'light';
+      const theme = context.globals['colorScheme'] === 'dark' ? 'dark' : 'light';
       localStorage.setItem('dcf-color-scheme', theme);
       const root = document.documentElement;
       root.classList.toggle('dcf-palette-dark', theme === 'dark');
@@ -87,7 +87,7 @@ const preview: Preview = {
     }),
     moduleMetadata({ imports: [IonApp] }),
     // Ionic components expect to live inside <ion-app>. Theme is controlled centrally by
-    // the toolbar global (see globalTypes.theme) — no per-canvas toggle buttons.
+    // the toolbar global (see globalTypes.colorScheme) — no per-canvas toggle buttons.
     // height: the ion-app is the positioned ancestor of every absolutely-positioned
     // ion-modal host; without an explicit height the canvas collapses to auto and
     // presented modals render 0px tall (the app gets full viewport from body rules).

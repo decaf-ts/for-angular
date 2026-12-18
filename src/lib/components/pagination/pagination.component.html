@@ -4,10 +4,10 @@
   #component
 >
   @if (pages().length > 1 || bookMarkPagination()) {
-    <div [class]="theme.width">
+    <div [class]="resolvedTheme().width">
       @if (!bookMarkPagination()) {
         <div
-          [class]="theme.resume"
+          [class]="resolvedTheme().resume"
           [innerHTML]="
             locale() + '.resume' | translate: { '0': current(), '1': last() }
           "
@@ -16,13 +16,13 @@
 
       <div
         #paginationComponent
-        [class]="theme.pagination"
+        [class]="resolvedTheme().pagination"
         [class.dcf-bookmark-pagination]="bookMarkPagination()"
       >
         <div
           role="button"
           [attr.aria-label]="locale() + '.previous' | translate"
-          [ngClass]="isDisabled() ? theme.nav.prev : ''"
+          [ngClass]="isDisabled() ? resolvedTheme().nav.prev : ''"
           [attr.aria-disabled]="current() <= 1 ? 'true' : null"
           [attr.tabindex]="current() <= 1 ? null : 0"
           (click)="previous()"
@@ -62,7 +62,7 @@
               (keydown.space)="$event.preventDefault(); navigate(page['index'])"
               [class.dcf-active]="current() === page['index']"
             >
-              <span [class]="theme.pageItem">{{ page['text'] }}</span>
+              <span [class]="resolvedTheme().pageItem">{{ page['text'] }}</span>
             </div>
           }
         }
@@ -74,7 +74,7 @@
             role="button"
             [attr.aria-label]="locale() + '.next' | translate"
             tabindex="0"
-            [ngClass]="isDisabled() ? theme.nav.next : ''"
+            [ngClass]="isDisabled() ? resolvedTheme().nav.next : ''"
             (click)="next()"
             (keydown.enter)="next()"
             (keydown.space)="$event.preventDefault(); next()"

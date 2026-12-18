@@ -51,7 +51,7 @@ import { terminalSurfaceTheme } from './theme';
 })
 export class TerminalSurfaceComponent implements IDecafComponent {
   /** Theme slots of the terminal surface. */
-  protected readonly theme: ITerminalSurfaceTheme = terminalSurfaceTheme;
+  readonly theme: ITerminalSurfaceTheme = terminalSurfaceTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

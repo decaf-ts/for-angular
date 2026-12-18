@@ -31,7 +31,7 @@ import type { PrimitiveTone } from '../types';
 })
 export class PrimitiveTextComponent implements IDecafComponent {
   /** Theme slots of the text primitive. */
-  protected readonly theme: IPrimitiveTextTheme = primitiveTextTheme;
+  readonly theme: IPrimitiveTextTheme = primitiveTextTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

@@ -28,10 +28,10 @@
           [class.dcf-dragging]="dragging"
         >
           @if (!files.length) {
-            <div [class]="theme.emptyColumn">
+            <div [class]="resolvedTheme().emptyColumn">
               @if (showIcon()) {
-                <div [class]="theme.iconWrap">
-                  <div [class]="theme.iconCircle">
+                <div [class]="resolvedTheme().iconWrap">
+                  <div [class]="resolvedTheme().iconCircle">
                     <ngx-decaf-icon
                       name="ti-cloud-upload"
                       size="29"
@@ -39,14 +39,14 @@
                   </div>
                 </div>
               }
-              <p [class]="theme.dragDescription">
+              <p [class]="resolvedTheme().dragDescription">
                 {{
                   label()
                     ? (label() | translate)
                     : (locale() + '.drag_file' | translate)
                 }}
               </p>
-              <span [class]="theme.dropHint">
+              <span [class]="resolvedTheme().dropHint">
                 {{
                   locale() + '.drop_hint'
                     | translate
@@ -57,7 +57,7 @@
                 }}
               </span>
               <ngx-decaf-button
-                [class]="theme.selectButton"
+                [class]="resolvedTheme().selectButton"
                 color="primary"
                 (click)="$event.stopPropagation()"
                 (clickEvent)="handleClickToSelect()"
@@ -73,26 +73,26 @@
               </ngx-decaf-button>
               <div #container>
                 <span
-                  [class]="theme.errorText"
+                  [class]="resolvedTheme().errorText"
                   role="alert"
                   [innerHTML]="getErrors(container)"
                 ></span>
               </div>
             </div>
           } @else {
-            <div [class]="theme.filesColumn">
-              <div [class]="theme.headerRow">
-                <p [class]="theme.headerTitle">
+            <div [class]="resolvedTheme().filesColumn">
+              <div [class]="resolvedTheme().headerRow">
+                <p [class]="resolvedTheme().headerTitle">
                   {{
                     locale() + '.uploaded_files'
                       | translate: { '0': files.length }
                   }}
                 </p>
-                <div [class]="theme.headerActions">
+                <div [class]="resolvedTheme().headerActions">
                   @if (multiple() || enableDirectoryMode()) {
                     <button
                       type="button"
-                      [class]="theme.addMoreLink"
+                      [class]="resolvedTheme().addMoreLink"
                       (click)="handleClickToSelect()"
                     >
                       <ngx-decaf-icon
@@ -103,7 +103,7 @@
                     </button>
                   }
                   <ngx-decaf-button
-                    [class]="theme.clearAllLink"
+                    [class]="resolvedTheme().clearAllLink"
                     color="error"
                     fill="light"
                     (click)="$event.stopPropagation()"
@@ -114,7 +114,7 @@
                 </div>
               </div>
               @if (errors.length > 0 && (multiple() || enableDirectoryMode())) {
-                <p [class]="theme.selectionError">
+                <p [class]="resolvedTheme().selectionError">
                   {{
                     locale() + '.selection_error'
                       | translate
@@ -127,11 +127,11 @@
                   }}
                 </p>
               }
-              <div [class]="theme.grid">
+              <div [class]="resolvedTheme().grid">
                 @for (file of files; track $index) {
-                  <div [class]="theme.card">
+                  <div [class]="resolvedTheme().card">
                     <div
-                      [class]="theme.thumb"
+                      [class]="resolvedTheme().thumb"
                       role="button"
                       tabindex="0"
                       [attr.aria-label]="file.name"
@@ -156,7 +156,7 @@
                     >
                       @if (file.type?.startsWith('image')) {
                         <img
-                          [class]="theme.thumbImage"
+                          [class]="resolvedTheme().thumbImage"
                           [src]="previewUrls[$index] || ''"
                           [alt]="file.name"
                         />
@@ -169,7 +169,7 @@
                       <button
                         type="button"
                         [class]="
-                          theme.removeButton + ' dcf-touch-target-hit'
+                          resolvedTheme().removeButton + ' dcf-touch-target-hit'
                         "
                         (click)="$event.stopPropagation(); handleRemove($index)"
                         [attr.aria-label]="
@@ -183,10 +183,10 @@
                         />
                       </button>
                     </div>
-                    <p [class]="theme.fileName">
+                    <p [class]="resolvedTheme().fileName">
                       {{ file.name }}
                     </p>
-                    <p [class]="theme.fileSize">
+                    <p [class]="resolvedTheme().fileSize">
                       {{
                         (file.size || 0) / 1024 < 1024
                           ? ((file.size || 0) / 1024 | number: '1.1-1') + ' KB'
@@ -199,16 +199,16 @@
                 @if (multiple() || enableDirectoryMode()) {
                   <button
                     type="button"
-                    [class]="theme.addTile"
+                    [class]="resolvedTheme().addTile"
                     (click)="handleClickToSelect()"
                   >
-                    <span [class]="theme.addTileIcon">
+                    <span [class]="resolvedTheme().addTileIcon">
                       <ngx-decaf-icon
                         name="ti-plus"
                         size="20"
                       />
                     </span>
-                    <span [class]="theme.addTileLabel">
+                    <span [class]="resolvedTheme().addTileLabel">
                       {{ locale() + '.add_more' | translate }}
                     </span>
                   </button>
@@ -217,19 +217,19 @@
             </div>
           }
           @if (errors.length > 0) {
-            <div [class]="theme.errorGrid">
+            <div [class]="resolvedTheme().errorGrid">
               @for (file of errors; track $index) {
-                <div [class]="theme.errorCard">
-                  <div [class]="theme.errorThumb">
+                <div [class]="resolvedTheme().errorCard">
+                  <div [class]="resolvedTheme().errorThumb">
                     <ngx-decaf-icon
                       name="ti-alert-circle"
                       size="36"
                     />
                   </div>
-                  <p [class]="theme.fileName">
+                  <p [class]="resolvedTheme().fileName">
                     {{ file.name }}
                   </p>
-                  <p [class]="theme.errorReason">
+                  <p [class]="resolvedTheme().errorReason">
                     {{
                       locale() + '.errors.' + file.error
                         | translate
@@ -241,7 +241,7 @@
                             }
                     }}
                   </p>
-                  <p [class]="theme.fileSize">
+                  <p [class]="resolvedTheme().fileSize">
                     {{
                       (file.size || 0) / 1024 < 1024
                         ? ((file.size || 0) / 1024 | number: '1.1-1') + ' KB'
@@ -260,9 +260,9 @@
           {{ label() | translate }}
         </ion-label>
         @if (!files.length) {
-          <div [class]="theme.emptyState">
+          <div [class]="resolvedTheme().emptyState">
             @if (!refreshing() && initialized()) {
-              <span [class]="theme.emptyText">
+              <span [class]="resolvedTheme().emptyText">
                 {{ locale() + '.empty' | translate }}
               </span>
             } @else {
@@ -270,11 +270,11 @@
             }
           </div>
         } @else {
-          <div [class]="theme.readList">
+          <div [class]="resolvedTheme().readList">
             @for (file of files; track $index) {
               <ngx-decaf-list-item>
                 <div
-                  [class]="theme.readRow"
+                  [class]="resolvedTheme().readRow"
                   role="button"
                   tabindex="0"
                   (click)="handleReadPreview($index)"
@@ -283,12 +283,12 @@
                 >
                   @if (isPreviewableImage(file) && previewUrls[$index]) {
                     <img
-                      [class]="theme.readThumbImage"
+                      [class]="resolvedTheme().readThumbImage"
                       [src]="previewUrls[$index]"
                       [alt]="file.name"
                     />
                   } @else {
-                    <div [class]="theme.readThumb">
+                    <div [class]="resolvedTheme().readThumb">
                       <ngx-decaf-icon
                         [name]="
                           isPreviewableImage(file) ? 'ti-photo' : 'ti-file-text'
@@ -297,10 +297,10 @@
                       />
                     </div>
                   }
-                  <div [class]="theme.readName">
+                  <div [class]="resolvedTheme().readName">
                     {{ files.length > 1 ? file.name : name() || file.name }}
                   </div>
-                  <div [class]="theme.readEnd">
+                  <div [class]="resolvedTheme().readEnd">
                     <ngx-decaf-icon
                       name="eye"
                       size="22"

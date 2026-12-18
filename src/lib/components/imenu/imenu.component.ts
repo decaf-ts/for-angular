@@ -17,6 +17,7 @@ import {
   effect,
   inject,
   input,
+  computed,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -27,6 +28,9 @@ import type { IDcfMenuItem } from '../../shared/interfaces';
 import { DcfIconComponent } from '../icon/icon.component';
 import { DcfMenuListComponent } from '../menu/menu-list.component';
 import { DcfMenuComponent } from '../menu/menu.component';
+import { mergeTheme } from '../../shared/helpers';
+import { menuTheme } from '../menu/theme';
+import type { IMenuTheme } from '../menu/theme';
 import { IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY } from './theme';
 
 /**
@@ -56,6 +60,12 @@ import { IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY } from './theme';
   host: { '[class.dcf-imenu-glass]': 'glassEffect()' },
 })
 export class DcfIMenuComponent extends DcfMenuComponent {
+  /** @description Consumer theme override input. */
+  override readonly theme = input<Partial<IMenuTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected override readonly resolvedTheme = computed<IMenuTheme>(() => mergeTheme<IMenuTheme>(menuTheme, this.theme()));
+
   /** @description Ionic menu controller used to close the menu on leaf navigation. */
   private readonly ionicMenuController = inject(MenuController);
 

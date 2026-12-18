@@ -62,7 +62,7 @@ export class DcfChatArtifactEditorComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactEditorTheme = chatArtifactEditorTheme;
+  readonly theme: IChatArtifactEditorTheme = chatArtifactEditorTheme;
   readonly elementClass = computed(() => `${chatArtifactEditorTheme.root} ${this.className()}`.trim());
   readonly editorMode = computed<'code' | 'formula'>(() => (this.kind() === 'code' ? 'code' : 'formula'));
   readonly kindIcon = computed(() => KIND_ICONS[this.kind()]);

@@ -12,14 +12,14 @@
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageFull"
+        [class]="resolvedTheme().imageFull"
       />
     }
     @if (image() && imagePosition() === 'left') {
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageSide"
+        [class]="resolvedTheme().imageSide"
       />
     }
 
@@ -27,9 +27,9 @@
       @if (title()) {
         <div
           [class]="
-            theme.titleWrap +
+            resolvedTheme().titleWrap +
             (showDivider()
-              ? ' ' + theme.titleDivider + ' ' + dividerClasses
+              ? ' ' + resolvedTheme().titleDivider + ' ' + dividerClasses
               : '')
           "
         >
@@ -40,9 +40,9 @@
         </div>
       }
       <div
-        [class]="theme.bodyWrap(size())"
+        [class]="resolvedTheme().bodyWrap(size())"
       >
-        <div [class]="theme.bodyContent">
+        <div [class]="resolvedTheme().bodyContent">
           <ng-content></ng-content>
         </div>
       </div>
@@ -52,14 +52,14 @@
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageSide"
+        [class]="resolvedTheme().imageSide"
       />
     }
     @if (image() && imagePosition() === 'bottom') {
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageFull"
+        [class]="resolvedTheme().imageFull"
       />
     }
   </a>
@@ -75,14 +75,14 @@
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageFull"
+        [class]="resolvedTheme().imageFull"
       />
     }
     @if (image() && imagePosition() === 'left') {
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageSide"
+        [class]="resolvedTheme().imageSide"
       />
     }
 
@@ -90,9 +90,9 @@
       @if (title()) {
         <div
           [class]="
-            theme.titleWrap +
+            resolvedTheme().titleWrap +
             (showDivider()
-              ? ' ' + theme.titleDivider + ' ' + dividerClasses
+              ? ' ' + resolvedTheme().titleDivider + ' ' + dividerClasses
               : '')
           "
         >
@@ -103,9 +103,9 @@
         </div>
       }
       <div
-        [class]="theme.bodyWrap(size())"
+        [class]="resolvedTheme().bodyWrap(size())"
       >
-        <div [class]="theme.bodyContent">
+        <div [class]="resolvedTheme().bodyContent">
           <ng-content></ng-content>
         </div>
       </div>
@@ -115,14 +115,14 @@
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageSide"
+        [class]="resolvedTheme().imageSide"
       />
     }
     @if (image() && imagePosition() === 'bottom') {
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageFull"
+        [class]="resolvedTheme().imageFull"
       />
     }
   </button>
@@ -132,14 +132,14 @@
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageFull"
+        [class]="resolvedTheme().imageFull"
       />
     }
     @if (image() && imagePosition() === 'left') {
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageSide"
+        [class]="resolvedTheme().imageSide"
       />
     }
 
@@ -147,9 +147,9 @@
       @if (title()) {
         <div
           [class]="
-            theme.titleWrap +
+            resolvedTheme().titleWrap +
             (showDivider()
-              ? ' ' + theme.titleDivider + ' ' + dividerClasses
+              ? ' ' + resolvedTheme().titleDivider + ' ' + dividerClasses
               : '')
           "
         >
@@ -160,9 +160,9 @@
         </div>
       }
       <div
-        [class]="theme.bodyWrap(size())"
+        [class]="resolvedTheme().bodyWrap(size())"
       >
-        <div [class]="theme.bodyContent">
+        <div [class]="resolvedTheme().bodyContent">
           <ng-content></ng-content>
         </div>
       </div>
@@ -172,14 +172,14 @@
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageSide"
+        [class]="resolvedTheme().imageSide"
       />
     }
     @if (image() && imagePosition() === 'bottom') {
       <img
         [src]="image()"
         [alt]="imageAlt()"
-        [class]="theme.imageFull"
+        [class]="resolvedTheme().imageFull"
       />
     }
   </div>

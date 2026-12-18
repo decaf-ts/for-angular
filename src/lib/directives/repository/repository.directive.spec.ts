@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Condition, OrderDirection, pk, Repository } from '@decaf-ts/core';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
@@ -50,6 +50,11 @@ class RepositoryDirectiveSecondModel extends Model {
  */
 @Component({ template: '', standalone: true })
 class TestRepositoryComponent extends DcfRepositoryDirective<RepositoryDirectiveFixtureModel> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   // Public constructor override: the LoggedClass chain carries a protected constructor, which
   // TestBed.createComponent would otherwise reject.
   constructor() {

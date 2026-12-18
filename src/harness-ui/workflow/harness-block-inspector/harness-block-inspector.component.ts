@@ -55,7 +55,7 @@ import { harnessBlockInspectorTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessBlockInspector
 export class HarnessBlockInspector implements IDecafComponent {
   /** Theme slots of the inspector. */
-  protected readonly theme: IHarnessBlockInspectorTheme = harnessBlockInspectorTheme;
+  readonly theme: IHarnessBlockInspectorTheme = harnessBlockInspectorTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

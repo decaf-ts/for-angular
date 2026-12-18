@@ -32,3 +32,24 @@ export interface IListMetadata {
  * @memberOf module:lib/components/list/theme
  */
 export const ListComponentClass = 'dcf-list-component';
+
+
+/**
+ * @description Class map of the list component.
+ * @summary Exposes the list root class as a theme slot so consumers can override it through the `theme` input.
+ * @interface IListTheme
+ * @memberOf module:lib/components/list/theme
+ */
+export interface IListTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the list component.
+ * @const listTheme
+ * @type {IListTheme}
+ * @memberOf module:lib/components/list/theme
+ */
+export const listTheme: IListTheme = {
+  base: ListComponentClass,
+};

@@ -1,4 +1,4 @@
-import { Component, model } from '@angular/core';
+import { Component, model, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, RouterOutlet, withComponentInputBinding } from '@angular/router';
@@ -41,6 +41,11 @@ class FormOnlyPageFixture extends Model {
   standalone: true,
 })
 class TestPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   override readonly locale = model('Category');
   override readonly modelName = model<string>(PageDirectiveSpecModel.name);
   override readonly route = model<string>('/test-page');
@@ -57,6 +62,11 @@ class TestPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {
   standalone: true,
 })
 class ReentrantInitPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   initializeRuns = 0;
 
   override readonly locale = model('Category');
@@ -354,7 +364,12 @@ describe('DcfPageDirective', () => {
 });
 
 @Component({ selector: 'app-route-page-test', standalone: true, template: '' })
-class RouteDataPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {}
+class RouteDataPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 @Component({
   selector: 'app-route-page-host',

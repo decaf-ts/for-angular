@@ -23,6 +23,7 @@ import { AngularEngineKeys } from '../../shared/constants';
 import type { IDecafComponent } from '../../shared/interfaces';
 import { progressSizes, progressTheme } from './theme';
 import type { IProgressPaletteEntry, IProgressTheme, ProgressLabelPosition, ProgressSize } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /** Matches the hex colours that are applied inline, including the alpha form. */
 const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
@@ -143,7 +144,19 @@ export class DcfProgressComponent implements IDecafComponent {
   readonly refreshing = model<boolean>(false);
 
   /** Theme class slots consumed by the template. */
-  protected readonly theme: IProgressTheme = progressTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IProgressTheme>>}
+   */
+  readonly theme = input<Partial<IProgressTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IProgressTheme>}
+   */
+  protected readonly resolvedTheme = computed<IProgressTheme>(() => mergeTheme<IProgressTheme>(progressTheme, this.theme()));
 
   /** The greatest valid value for the progress range. */
   protected readonly resolvedMax = computed<number>(() => {
@@ -169,7 +182,7 @@ export class DcfProgressComponent implements IDecafComponent {
 
   /** Track classes combining the surface slot and the selected height. */
   protected readonly trackClasses = computed<string>(
-    () => `${this.theme.track} ${progressSizes[this.size()] ?? progressSizes.default}`
+    () => `${this.resolvedTheme().track} ${progressSizes[this.size()] ?? progressSizes.default}`
   );
 
   /** Whether the percent renders at the end of the bar row. */
@@ -199,16 +212,16 @@ export class DcfProgressComponent implements IDecafComponent {
   /** Exactly one colour source: palette class, gradient slot or the default colour slot. */
   protected readonly fillClasses = computed<string>(() => {
     const paletteColor = this.resolvedPaletteColor();
-    if (paletteColor?.hex) return this.theme.fill;
-    if (paletteColor?.classes) return `${this.theme.fill} ${paletteColor.classes}`;
-    return `${this.theme.fill} ${this.gradient() ? this.theme.gradient : this.theme.fillColor}`;
+    if (paletteColor?.hex) return this.resolvedTheme().fill;
+    if (paletteColor?.classes) return `${this.resolvedTheme().fill} ${paletteColor.classes}`;
+    return `${this.resolvedTheme().fill} ${this.gradient() ? this.resolvedTheme().gradient : this.resolvedTheme().fillColor}`;
   });
 
   /** Inline background applied for a hex palette colour, or `null` for class colours. */
   protected readonly fillBackgroundColor = computed<string | null>(() => this.resolvedPaletteColor()?.hex ?? null);
 
   /** Composite class string applied to the progress wrapper. */
-  readonly elementClass = computed<string>(() => `${this.theme.base} ${this.className()}`.trim());
+  readonly elementClass = computed<string>(() => `${this.resolvedTheme().base} ${this.className()}`.trim());
 
   private readonly elementRef = inject(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, input, computed} from '@angular/core';
 import { twoColumnImageGridTheme } from './theme';
 import type { ITwoColumnImageGridTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 @Component({
   selector: 'ngx-decaf-two-column-image-grid',
@@ -16,5 +17,17 @@ export class DcfTwoColumnImageGridComponent {
    * @type {ITwoColumnImageGridTheme}
    * @memberOf DcfTwoColumnImageGridComponent
    */
-  protected readonly theme: ITwoColumnImageGridTheme = twoColumnImageGridTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ITwoColumnImageGridTheme>>}
+   */
+  readonly theme = input<Partial<ITwoColumnImageGridTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ITwoColumnImageGridTheme>}
+   */
+  protected readonly resolvedTheme = computed<ITwoColumnImageGridTheme>(() => mergeTheme<ITwoColumnImageGridTheme>(twoColumnImageGridTheme, this.theme()));
 }

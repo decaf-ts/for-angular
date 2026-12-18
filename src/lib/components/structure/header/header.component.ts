@@ -23,6 +23,7 @@ import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
 import { DcfThemeToggleButtonComponent } from '../../utils/theme-toggle/theme-toggle-button.component';
 import { headerTheme } from './theme';
 import type { IHeaderTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Structural top-bar header component.
@@ -61,7 +62,19 @@ export class DcfHeaderComponent implements IDecafComponent {
    * @type {IHeaderTheme}
    * @memberOf DcfHeaderComponent
    */
-  protected readonly theme: IHeaderTheme = headerTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IHeaderTheme>>}
+   */
+  readonly theme = input<Partial<IHeaderTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IHeaderTheme>}
+   */
+  protected readonly resolvedTheme = computed<IHeaderTheme>(() => mergeTheme<IHeaderTheme>(headerTheme, this.theme()));
 
   /** @description Additional CSS class names provided by the consumer. */
   readonly className = input<string>('');

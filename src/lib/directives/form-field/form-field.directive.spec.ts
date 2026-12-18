@@ -1,5 +1,5 @@
 import { HttpBackend, HttpEvent, HttpRequest, HttpResponse } from '@angular/common/http';
-import { Component, Type } from '@angular/core';
+import { Component, Type, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { readFileSync } from 'fs';
@@ -54,7 +54,12 @@ class FakeCatalogBackend implements HttpBackend {
   template: '',
   standalone: true,
 })
-class TestFieldComponent extends DcfFormFieldDirective {}
+class TestFieldComponent extends DcfFormFieldDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 /** Field families rendered by every form-field host below. */
 const FIELD_COMPONENTS = [

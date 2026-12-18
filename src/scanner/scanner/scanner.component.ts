@@ -155,7 +155,7 @@ export class DcfScannerComponent implements IDecafComponent {
    */
   readonly closed = output<void>();
 
-  protected readonly theme: IScannerTheme = scannerTheme;
+  readonly theme: IScannerTheme = scannerTheme;
   /** Formats the scanner accepts after normalization. */
   readonly acceptedFormats = computed(() => normalizeFormats(this.formats()));
   protected readonly zxingFormats = computed(() => toZxingFormats(this.acceptedFormats()));

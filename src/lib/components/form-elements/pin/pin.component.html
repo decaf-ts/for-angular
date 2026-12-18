@@ -3,7 +3,7 @@
   operation() === OperationKeys.DELETE ||
   readonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -11,7 +11,7 @@
         [className]="className()"
       />
     }
-    <div [class]="theme.readonlyText">
+    <div [class]="resolvedTheme().readonlyText">
       <span [attr.id]="inputId()">{{ readonlyDisplay() }}</span>
     </div>
   </div>
@@ -26,11 +26,11 @@
   }
 
   @if (resolvedFormGroup) {
-    <div [class]="theme.group.form" [formGroup]="resolvedFormGroup">
+    <div [class]="resolvedTheme().group.form" [formGroup]="resolvedFormGroup">
       <ng-container [ngTemplateOutlet]="fieldBody" />
     </div>
   } @else {
-    <div [class]="theme.group.standalone">
+    <div [class]="resolvedTheme().group.standalone">
       <ng-container [ngTemplateOutlet]="fieldBody" />
     </div>
   }
@@ -39,20 +39,20 @@
 <ng-template #fieldBody>
   <div class="flex flex-col items-center">
     @if (showIcon()) {
-      <div [class]="theme.iconWrap" aria-hidden="true">
+      <div [class]="resolvedTheme().iconWrap" aria-hidden="true">
         <ngx-decaf-icon name="lock" [size]="20" />
       </div>
     }
 
-    <p [class]="theme.title">{{ titleKey() | translate }}</p>
+    <p [class]="resolvedTheme().title">{{ titleKey() | translate }}</p>
 
     @if (reasonText() && reasonPosition() === 'above') {
-      <div [class]="theme.reasonWrap">
-        <p [class]="theme.reason">{{ reasonText() | translate }}</p>
+      <div [class]="resolvedTheme().reasonWrap">
+        <p [class]="resolvedTheme().reason">{{ reasonText() | translate }}</p>
       </div>
     }
 
-    <div [class]="theme.row">
+    <div [class]="resolvedTheme().row">
       @for (i of placeholders(); track i) {
         <input
           #pinBox
@@ -78,19 +78,19 @@
         />
         <label
           [for]="boxInputId(i)"
-          [class]="theme.srOnly"
+          [class]="resolvedTheme().srOnly"
         >{{ 'component.pin.digit' | translate: { '0': i + 1, '1': resolvedLength() } }}</label>
       }
     </div>
 
     @if (reasonText() && reasonPosition() === 'below') {
-      <div [class]="theme.reasonWrap">
-        <p [class]="theme.reason">{{ reasonText() | translate }}</p>
+      <div [class]="resolvedTheme().reasonWrap">
+        <p [class]="resolvedTheme().reason">{{ reasonText() | translate }}</p>
       </div>
     }
 
     @if (mismatch()) {
-      <p role="alert" [class]="theme.mismatch">{{ 'component.pin.mismatch' | translate }}</p>
+      <p role="alert" [class]="resolvedTheme().mismatch">{{ 'component.pin.mismatch' | translate }}</p>
     }
 
     @if (error() && !inCrudField) {
@@ -100,7 +100,7 @@
       />
     }
     @if (hint() || helperText()) {
-      <p [class]="theme.hint" [attr.id]="helperDomId()">
+      <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
         {{ hint() || helperText() | translate }}
       </p>
     }

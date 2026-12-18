@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, output, OutputEmitterRef } from '@angular/core';
+import { Component, computed, inject, input, output, OutputEmitterRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { IDecafComponent } from '../../../shared/interfaces';
+import { mergeTheme } from '../../../shared/helpers';
+import type { IDropdownItemTheme } from './theme';
+import { dropdownItemTheme } from './theme';
 
 /**
  * @module lib/components/dropdown/item/dropdown-item
@@ -17,6 +20,12 @@ import { IDecafComponent } from '../../../shared/interfaces';
   imports: [CommonModule],
 })
 export class DcfDropdownItemComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IDropdownItemTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IDropdownItemTheme>(() => mergeTheme<IDropdownItemTheme>(dropdownItemTheme, this.theme()));
+
   readonly route = input<string>('');
   readonly disabled = input(false);
 
@@ -43,9 +52,7 @@ export class DcfDropdownItemComponent implements IDecafComponent {
    */
   clickEvent: OutputEmitterRef<Event> = output<Event>();
 
-  baseClassName = input(
-    'block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300'
-  );
+  baseClassName = input('');
 
   /**
    * @description Router used for route-item navigation.
@@ -61,7 +68,7 @@ export class DcfDropdownItemComponent implements IDecafComponent {
    * @return {string} Composite CSS class string.
    */
   get elementClass(): string {
-    return `${this.baseClassName()} ${this.className()}`.trim();
+    return `${this.baseClassName() || this.resolvedTheme().base} ${this.className()}`.trim();
   }
 
   /**

@@ -112,7 +112,7 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
 })
 export class HarnessBoardPage implements IDecafComponent {
   /** Theme slots of the board page. */
-  protected readonly theme: IHarnessBoardPageTheme = harnessBoardPageTheme;
+  readonly theme: IHarnessBoardPageTheme = harnessBoardPageTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

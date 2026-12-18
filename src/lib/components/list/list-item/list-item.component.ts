@@ -51,7 +51,9 @@ import type { IListItemCustomEvent } from '../../../shared/interfaces';
 import type { KeyValue, MapperLike } from '../../../shared/types';
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfIconComponent } from '../../icon/icon.component';
-import type { IListItemResolved, PopoverElement } from './theme';
+import type { IListItemResolved, IListItemTheme, PopoverElement } from './theme';
+import { listItemTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description The default list item renderer for Decaf lists.
@@ -104,6 +106,12 @@ import type { IListItemResolved, PopoverElement } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfListItemComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IListItemTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IListItemTheme>(() => mergeTheme<IListItemTheme>(listItemTheme, this.theme()));
+
   /**
    * @description The mapped entry rendered by this item.
    * @summary Carries the list positions produced by the list mapper (`uid`, `title`,

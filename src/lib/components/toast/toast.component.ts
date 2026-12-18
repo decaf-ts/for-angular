@@ -32,7 +32,9 @@ import type {
 } from '../../shared/types';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfIconComponent } from '../icon/icon.component';
+import type { IToastTheme } from './theme';
 import { toastTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Custom standalone toast component matching Flowbite layout and Ionic overlay lifecycle events.
@@ -61,9 +63,15 @@ import { toastTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfToastComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IToastTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IToastTheme>(() => mergeTheme<IToastTheme>(toastTheme, this.theme()));
+
   protected readonly component = inject(ElementRef);
 
-  baseClassName = input<string>(toastTheme.base);
+  baseClassName = input<string>('');
 
   /**
    * @description Controls whether the toast surface border takes the active icon color.
@@ -84,9 +92,9 @@ export class DcfToastComponent {
    */
   get elementClass(): string {
     const border = this.borders()
-      ? (toastTheme.border[this.color() ?? 'default'] ?? toastTheme.border['default'])
-      : toastTheme.border['neutral'];
-    return `${this.baseClassName()} ${border} ${this.className()}`.trim();
+      ? (this.resolvedTheme().border[this.color() ?? 'default'] ?? this.resolvedTheme().border['default'])
+      : this.resolvedTheme().border['neutral'];
+    return `${this.baseClassName() || this.resolvedTheme().base} ${border} ${this.className()}`.trim();
   }
 
   /**
@@ -97,10 +105,10 @@ export class DcfToastComponent {
    */
   get contentClasses(): string {
     if (this.layout() === 'stacked') {
-      return toastTheme.content.stacked;
+      return this.resolvedTheme().content.stacked;
     }
     const hasDivider = (this.icon() || this.contextualIcon()) && this.layout() === 'baseline';
-    return hasDivider ? toastTheme.content.divider : toastTheme.content.plain;
+    return hasDivider ? this.resolvedTheme().content.divider : this.resolvedTheme().content.plain;
   }
 
   /**
@@ -109,7 +117,7 @@ export class DcfToastComponent {
    * card top-right corner with the stacked layout.
    */
   get closeButtonClasses(): string {
-    return toastTheme.close[this.layout()];
+    return this.resolvedTheme().close[this.layout()];
   }
 
   /**
@@ -279,7 +287,7 @@ export class DcfToastComponent {
    * @description Computed badge CSS class collection for icon container based on color tokens.
    * @summary Selects the icon badge foreground and background classes for the active semantic color.
    */
-  readonly iconBadgeClasses = computed(() => toastTheme.icon[this.color() ?? 'default'] ?? toastTheme.icon['default']);
+  readonly iconBadgeClasses = computed(() => this.resolvedTheme().icon[this.color() ?? 'default'] ?? this.resolvedTheme().icon['default']);
 
   /**
    * @description Normalized list of IToastButton objects.

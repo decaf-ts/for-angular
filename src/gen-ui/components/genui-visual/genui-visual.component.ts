@@ -105,7 +105,7 @@ import {
 })
 export class GenuiVisualComponent implements IDecafComponent, OnInit, OnDestroy {
   /** Theme slots (published class hooks) of the visual renderer. */
-  protected readonly theme: IGenuiVisualTheme = genuiVisualTheme;
+  readonly theme: IGenuiVisualTheme = genuiVisualTheme;
   private readonly doc = inject(DOCUMENT);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly i18n = inject(GenuiI18nService);

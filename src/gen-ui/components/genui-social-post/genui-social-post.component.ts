@@ -112,7 +112,7 @@ function handleOf(author: { handle?: string }): string | undefined {
 })
 export class GenuiSocialPostComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the social post renderer. */
-  protected readonly theme: IGenuiSocialPostTheme = genuiSocialPostTheme;
+  readonly theme: IGenuiSocialPostTheme = genuiSocialPostTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

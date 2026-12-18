@@ -7,7 +7,7 @@
  * persistence, the outcome toast and the return to the previous history entry.
  */
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, computed, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CrudOperations } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
@@ -52,6 +52,11 @@ export function normalizeOperation(operation: string = '', allowed: CrudOperatio
   imports: [CommonModule, IonContent, DcfCardComponent, DcfListComponent, DcfRendererComponent],
 })
 export class ModelPage extends DcfModelDirective<Model> implements OnInit {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   /**
    * @description Supported CRUD operations.
    * @summary Named apart from the inherited `operations` input so the page can grant the full

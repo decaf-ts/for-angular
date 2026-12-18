@@ -1,5 +1,5 @@
 @if (showSearchbar()) {
-  <div [class]="theme.gridActions">
+  <div [class]="resolvedTheme().gridActions">
     <ngx-decaf-searchbar
       [model]="resolvedModel()"
       [locale]="locale()"
@@ -9,9 +9,9 @@
       (searchEvent)="handleSearch($event)"
     />
     @if (filterModel()) {
-      <div [class]="theme.filterContainer">
+      <div [class]="resolvedTheme().filterContainer">
         <ngx-decaf-select
-          [class]="theme.filterSelect"
+          [class]="resolvedTheme().filterSelect"
           [value]="filterValue() ?? ''"
           [options]="filterSelectOptions()"
           [translatable]="true"
@@ -35,13 +35,13 @@
 }
 
 <div
-  [class]="theme.tableContainer"
+  [class]="resolvedTheme().tableContainer"
   [class.dcf-empty]="!items().length"
   tabindex="-1"
   #component
 >
   @if (items().length) {
-    <table [class]="theme.table">
+    <table [class]="resolvedTheme().table">
       <caption class="sr-only">
         {{
           (locale() + '.title' | translate) ||
@@ -92,7 +92,7 @@
                   "
                 ></td>
               } @else {
-                <td [class]="theme.colActions">
+                <td [class]="resolvedTheme().colActions">
                   @if (rowOperations().includes(OperationKeys.UPDATE)) {
                     <ngx-decaf-icon
                       [button]="true"
@@ -149,7 +149,7 @@
     </table>
   } @else if (!searching()) {
     <ngx-decaf-empty-state
-      [class]="theme.emptyState"
+      [class]="resolvedTheme().emptyState"
       [translatable]="true"
       [title]="locale() + '.empty.title'"
       [subtitle]="locale() + '.empty.subtitle'"
@@ -162,7 +162,7 @@
     />
   } @else {
     <ngx-decaf-empty-state
-      [class]="theme.emptyState"
+      [class]="resolvedTheme().emptyState"
       [translatable]="true"
       [title]="locale() + '.list.search.title'"
       [subtitle]="locale() + '.list.search.subtitle'"
@@ -172,7 +172,7 @@
   }
 </div>
 
-<div [class]="theme.pagination">
+<div [class]="resolvedTheme().pagination">
   @if (type() === ListComponentsTypes.PAGINATED || bookMarkPagination()) {
     <ngx-decaf-pagination
       [totalPages]="pages()"

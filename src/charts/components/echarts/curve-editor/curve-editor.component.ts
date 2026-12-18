@@ -336,7 +336,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @type {ICurveEditorTheme}
    * @memberOf DcfCurveEditorComponent
    */
-  protected readonly theme: ICurveEditorTheme = curveEditorTheme;
+  readonly theme: ICurveEditorTheme = curveEditorTheme;
 
   /**
    * @description Composite class string applied to the component wrapper.

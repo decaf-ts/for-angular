@@ -56,6 +56,7 @@ import type { KeyValue } from '../../shared/types';
 import { DcfIconComponent } from '../icon/icon.component';
 import type { IPaginationTheme } from './theme';
 import { paginationTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description A pagination component for navigating through multiple pages of content.
@@ -114,9 +115,19 @@ export class DcfPaginationComponent extends DcfBaseDirective implements OnInit {
    * @type {IPaginationTheme}
    * @memberOf DcfPaginationComponent
    */
-  protected override get theme(): IPaginationTheme {
-    return paginationTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IPaginationTheme>>}
+   */
+  readonly theme = input<Partial<IPaginationTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IPaginationTheme>}
+   */
+  protected readonly resolvedTheme = computed<IPaginationTheme>(() => mergeTheme<IPaginationTheme>(paginationTheme, this.theme()));
 
   /**
    * @description Name identifier for the component instance.

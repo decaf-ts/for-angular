@@ -19,6 +19,9 @@ import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfColComponent } from './col/col.component';
 import { DcfGridComponent } from './grid/grid.component';
 import { resolveFlexWidth, resolveGridWidth } from './layout.helpers';
+import { mergeTheme } from '../../shared/helpers';
+import type { ILayoutTheme } from './theme';
+import { layoutTheme } from './theme';
 
 /**
  * @description Responsive row orchestrator for metadata-driven child renderers.
@@ -49,6 +52,12 @@ import { resolveFlexWidth, resolveGridWidth } from './layout.helpers';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfLayoutComponent extends DcfParentComponentDirective implements OnInit {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<ILayoutTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ILayoutTheme>(() => mergeTheme<ILayoutTheme>(layoutTheme, this.theme()));
+
   /** @description Gap preset or custom value applied between layout columns. */
   readonly gap = input<LayoutGridGap | string>(LayoutGridGaps.collapse);
   /** @description Whether children are arranged using the grid layout. */
@@ -67,7 +76,7 @@ export class DcfLayoutComponent extends DcfParentComponentDirective implements O
    * @return {string} The caller class name plus the flex-mode marker when active.
    */
   protected readonly rowClassName = computed(() =>
-    [this.className(), this.flexMode() && 'dcf-flex-mode'].filter(Boolean).join(' ')
+    [this.className(), this.flexMode() && this.resolvedTheme().flexMode].filter(Boolean).join(' ')
   );
 
   /** @description Computed row definitions with child widths and visibility resolved. */

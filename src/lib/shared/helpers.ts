@@ -1051,3 +1051,43 @@ export function resolveFormLayoutGap(value: unknown): FormLayoutGap {
   if (value === LayoutGridGaps.none) return FormLayoutGaps.default;
   return (Object.values(FormLayoutGaps) as unknown[]).includes(value) ? (value as FormLayoutGap) : FORM_LAYOUT_GAP;
 }
+
+/**
+ * @description Merges a partial theme override over a base theme, one level deep.
+ * @summary Returns a new object; every top-level key absent from `override` (or set to
+ * `undefined`) keeps the base value. When both the base and override values for a key are plain
+ * objects, they are merged one level (a nested map keeps its sibling keys); any other value
+ * replaces the base value. Neither argument is mutated.
+ * @template T - Theme object type.
+ * @param {T} base - Base theme object (never mutated).
+ * @param {Partial<T>} [override] - Optional partial theme override.
+ * @return {T} A new theme object with the override applied.
+ * @function mergeTheme
+ * @memberOf module:lib/shared/helpers
+ */
+export type ThemeOverride<T extends object> = {
+  [K in keyof T]?: T[K] extends object ? Partial<T[K]> : T[K];
+};
+
+/**
+ * @description One-level partial override shape accepted by {@link mergeTheme}.
+ * @summary Scalar keys keep the base type; object keys accept a partial of the nested map.
+ * @typeDef ThemeOverride
+ * @memberOf module:lib/shared/helpers
+ */
+export function mergeTheme<T extends object>(base: T, override?: ThemeOverride<T>): T {
+  const merged: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  if (!override) return merged as T;
+  for (const [key, value] of Object.entries(override)) {
+    if (value === undefined) continue;
+    const baseValue = merged[key];
+    merged[key] =
+      isObject(value) &&
+      !Array.isArray(value) &&
+      isObject(baseValue) &&
+      !Array.isArray(baseValue)
+        ? { ...baseValue, ...value }
+        : value;
+  }
+  return merged as T;
+}

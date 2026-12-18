@@ -62,7 +62,7 @@ import { harnessRunGraphMiniTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is RunGraphMini
 export class RunGraphMini implements IDecafComponent {
   /** Theme slots of the mini graph. */
-  protected readonly theme: IHarnessRunGraphMiniTheme = harnessRunGraphMiniTheme;
+  readonly theme: IHarnessRunGraphMiniTheme = harnessRunGraphMiniTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

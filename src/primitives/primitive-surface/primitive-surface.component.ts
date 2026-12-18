@@ -35,7 +35,7 @@ import type { PrimitiveTone } from '../types';
 })
 export class PrimitiveSurfaceComponent implements IDecafComponent {
   /** Theme slots of the surface. */
-  protected readonly theme: IPrimitiveSurfaceTheme = primitiveSurfaceTheme;
+  readonly theme: IPrimitiveSurfaceTheme = primitiveSurfaceTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

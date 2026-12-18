@@ -1,5 +1,5 @@
 <ul
-  [class]="theme.list"
+  [class]="resolvedTheme().list"
   [class.ml-4]="depth() > 0 && !menu().collapsed()"
 >
   @for (item of items(); track menu().trackByItem($index, item)) {
@@ -14,12 +14,12 @@
         <!-- Depth-0 groups share a collapsed marker. Nested dropdowns keep their icon. -->
         <div
           [class]="
-            item.separator ? theme.separatorSection : theme.dropdownSection
+            item.separator ? resolvedTheme().separatorSection : resolvedTheme().dropdownSection
           "
         >
           @if (menu().collapsed() && depth() === 0) {
             <div
-              [class]="theme.separatorCollapsedMarker"
+              [class]="resolvedTheme().separatorCollapsedMarker"
               [attr.title]="translatedLabel"
               [attr.aria-label]="translatedLabel"
             >
@@ -32,7 +32,7 @@
           @if (item.separator) {
             <button
               type="button"
-              [class]="theme.separatorButton"
+              [class]="resolvedTheme().separatorButton"
               [class.hidden]="menu().collapsed()"
               [class.group-hover:flex]="menu().collapsed()"
               [class.group-focus-within:flex]="menu().collapsed()"
@@ -44,18 +44,18 @@
             >
               <ngx-decaf-icon
                 name="chevron-down"
-                [class]="theme.separatorChevron"
+                [class]="resolvedTheme().separatorChevron"
                 [class.rotate-180]="!expanded"
                 [size]="16"
               />
-              <span [class]="theme.separatorLabel">
+              <span [class]="resolvedTheme().separatorLabel">
                 {{ translatedLabel }}
               </span>
             </button>
           } @else {
             <button
               type="button"
-              [class]="theme.dropdownButton"
+              [class]="resolvedTheme().dropdownButton"
               [class.menu-item-active]="dropdownActive && depth() === 0"
               [class.menu-item-child-active]="dropdownActive && depth() > 0"
               [class.menu-item-inactive]="!dropdownActive && depth() === 0"
@@ -77,16 +77,16 @@
               @if (item.icon) {
                 <ngx-decaf-icon
                   [name]="item.icon"
-                  [class]="theme.itemIcon"
+                  [class]="resolvedTheme().itemIcon"
                   [ngClass]="
                     dropdownActive
-                      ? theme.iconState.active
-                      : theme.iconState.inactive
+                      ? resolvedTheme().iconState.active
+                      : resolvedTheme().iconState.inactive
                   "
                 />
               }
               <span
-                [class]="theme.dropdownLabel"
+                [class]="resolvedTheme().dropdownLabel"
                 [class.hidden]="menu().collapsed()"
                 [class.group-hover:inline]="menu().collapsed()"
                 [class.group-focus-within:inline]="menu().collapsed()"
@@ -95,13 +95,13 @@
               </span>
               <ngx-decaf-icon
                 name="chevron-down"
-                [class]="theme.chevron"
+                [class]="resolvedTheme().chevron"
                 [size]="20"
                 [class.rotate-180]="expanded"
                 [ngClass]="[
                   expanded
-                    ? theme.chevronState.active
-                    : theme.chevronState.inactive,
+                    ? resolvedTheme().chevronState.active
+                    : resolvedTheme().chevronState.inactive,
                   menu().collapsed()
                     ? 'hidden hidden! group-hover:inline-block group-hover:inline-block! group-focus-within:inline-block group-focus-within:inline-block!'
                     : '',
@@ -112,7 +112,7 @@
           <div
             [id]="groupId"
             [attr.inert]="!expanded && !menu().collapsed() ? '' : null"
-            [class]="theme.childGroup"
+            [class]="resolvedTheme().childGroup"
             [class.dcf-group-closed]="!expanded"
             [class.grid-rows-[1fr]]="expanded"
             [class.grid-rows-[0fr]]="!expanded"
@@ -132,9 +132,9 @@
         </div>
       } @else if (item.separator) {
         <!-- Childless separator: plain non-interactive heading without aria-controls -->
-        <div [class]="theme.separatorSection">
+        <div [class]="resolvedTheme().separatorSection">
           <div
-            [class]="theme.separatorHeading"
+            [class]="resolvedTheme().separatorHeading"
             [class.hidden]="menu().collapsed()"
             [class.group-hover:block]="menu().collapsed()"
             [class.group-focus-within:block]="menu().collapsed()"
@@ -146,7 +146,7 @@
         <!-- Leaf navigation link -->
         <a
           [routerLink]="item.url"
-          [class]="theme.leafLink"
+          [class]="resolvedTheme().leafLink"
           [class.menu-item-active]="leafActive && depth() === 0"
           [class.menu-item-child-active]="leafActive && depth() > 0"
           [class.menu-item-inactive]="!leafActive && depth() === 0"
@@ -162,14 +162,14 @@
           @if (item.icon) {
             <ngx-decaf-icon
               [name]="item.icon"
-              [class]="theme.itemIcon"
+              [class]="resolvedTheme().itemIcon"
               [ngClass]="
-                leafActive ? theme.iconState.active : theme.iconState.inactive
+                leafActive ? resolvedTheme().iconState.active : resolvedTheme().iconState.inactive
               "
             />
           }
           <span
-            [class]="theme.leafLabel"
+            [class]="resolvedTheme().leafLabel"
             [class.hidden]="menu().collapsed()"
             [class.group-hover:inline]="menu().collapsed()"
             [class.group-focus-within:inline]="menu().collapsed()"

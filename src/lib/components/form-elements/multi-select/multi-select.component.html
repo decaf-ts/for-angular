@@ -3,7 +3,7 @@
   operation() === OperationKeys.DELETE ||
   readonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -11,15 +11,15 @@
         [className]="className()"
       />
     }
-    <div [class]="theme.readonlyChipsRow">
+    <div [class]="resolvedTheme().readonlyChipsRow">
       @if (selectedValuesText.length > 0) {
         @for (text of selectedValuesText; track $index) {
-          <span [class]="theme.chipStatic">
+          <span [class]="resolvedTheme().chipStatic">
             {{ text }}
           </span>
         }
       } @else {
-        <span [class]="theme.readonlyEmpty">-</span>
+        <span [class]="resolvedTheme().readonlyEmpty">-</span>
       }
     </div>
   </div>
@@ -27,7 +27,7 @@
   <!-- One control surface for both cases: the combobox is not a native ControlValueAccessor,
        so this element never needs a `[formGroup]`/`formControlName` context — it writes the
        bound control directly (`handleSelect`, `removeOption`). -->
-  <div [class]="theme.row">
+  <div [class]="resolvedTheme().row">
     @if (label()) {
       <ngx-decaf-label
         [id]="inputId() + '-label'"
@@ -37,11 +37,11 @@
       />
     }
     <div
-      [class]="theme.dropdownWrap"
+      [class]="resolvedTheme().dropdownWrap"
       [class.z-30]="isOpen()"
       (focusout)="handleFocusOut($event)"
     >
-      <div [class]="theme.triggerCol">
+      <div [class]="resolvedTheme().triggerCol">
         <div
           #comboboxEl
           [id]="inputId()"
@@ -69,19 +69,19 @@
           "
           [class]="triggerClasses"
         >
-          <div [class]="theme.chipsWrap">
+          <div [class]="resolvedTheme().chipsWrap">
             @if (selectedValuesText.length > 0) {
               @for (
                 text of selectedValuesText;
                 track $index;
                 let i = $index
               ) {
-                <div [class]="theme.chip">
-                  <span [class]="theme.chipText">
+                <div [class]="resolvedTheme().chip">
+                  <span [class]="resolvedTheme().chipText">
                     {{ text }}
                   </span>
                   @if (!disabled() && !readonly()) {
-                    <div [class]="theme.chipRemoveWrap">
+                    <div [class]="resolvedTheme().chipRemoveWrap">
                       <div
                         role="button"
                         tabindex="0"
@@ -101,12 +101,12 @@
                           removeOption(selectedOptions()[i]);
                           $event.stopPropagation()
                         "
-                        [class]="theme.chipRemove + ' dcf-touch-target-hit'"
+                        [class]="resolvedTheme().chipRemove + ' dcf-touch-target-hit'"
                       >
                         <ngx-decaf-icon
                           name="x"
                           [size]="14"
-                          [class]="theme.chipRemoveIcon"
+                          [class]="resolvedTheme().chipRemoveIcon"
                         />
                       </div>
                     </div>
@@ -114,7 +114,7 @@
                 </div>
               }
             } @else {
-              <span [class]="theme.placeholder">
+              <span [class]="resolvedTheme().placeholder">
                 {{
                   placeholder()
                     ? (placeholder() | translate)
@@ -123,11 +123,11 @@
               </span>
             }
           </div>
-          <div [class]="theme.chevronWrap">
+          <div [class]="resolvedTheme().chevronWrap">
             <button
               type="button"
               (click)="toggleDropdown(); $event.stopPropagation()"
-              [class]="theme.chevronButton"
+              [class]="resolvedTheme().chevronButton"
               [attr.aria-label]="
                 'component.multi_select.toggle_options' | translate
               "
@@ -142,14 +142,14 @@
           </div>
         </div>
         @if (isOpen()) {
-          <div [class]="theme.dropdown">
+          <div [class]="resolvedTheme().dropdown">
             @if (searchable()) {
-              <div [class]="theme.search">
+              <div [class]="resolvedTheme().search">
                 <input
                   #searchEl
                   type="text"
                   autocomplete="off"
-                  [class]="theme.searchInput"
+                  [class]="resolvedTheme().searchInput"
                   [value]="searchTerm()"
                   [attr.aria-label]="'component.select.search' | translate"
                   [attr.aria-controls]="inputId() + '-listbox'"
@@ -174,7 +174,7 @@
               [attr.aria-labelledby]="inputId() + '-label'"
               tabindex="0"
               (keydown.escape)="handleEscape()"
-              [class]="theme.dropdownInner"
+              [class]="resolvedTheme().dropdownInner"
             >
               @for (option of visibleOptions(); track $index) {
                 <div
@@ -190,7 +190,7 @@
                     $event.preventDefault(); handleSelect(option.value)
                   "
                   (keydown.escape)="handleEscape()"
-                  [class]="theme.option"
+                  [class]="resolvedTheme().option"
                   [ngClass]="optionStateClasses(option.value)"
                 >
                   <span>
@@ -199,7 +199,7 @@
                     }}
                   </span>
                   @if (selectedOptions().includes(option.value)) {
-                    <span [class]="theme.optionCheck"></span>
+                    <span [class]="resolvedTheme().optionCheck"></span>
                   }
                 </div>
               }
@@ -207,7 +207,7 @@
             @if (!visibleOptions().length) {
               <div
                 role="status"
-                [class]="theme.empty"
+                [class]="resolvedTheme().empty"
               >
                 {{ 'component.select.no_results' | translate }}
               </div>
@@ -224,7 +224,7 @@
       />
     }
     @if (hint() || helperText()) {
-      <p [class]="theme.hint" [attr.id]="helperDomId()">
+      <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
         {{ hint() || helperText() | translate }}
       </p>
     }

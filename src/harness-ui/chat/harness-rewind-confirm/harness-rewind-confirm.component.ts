@@ -59,7 +59,7 @@ let rewindConfirmSequence = 0;
 })
 export class HarnessRewindConfirmComponent implements IDecafComponent {
   /** Theme slots of the confirmation dialog. */
-  protected readonly theme: IHarnessRewindConfirmTheme = harnessRewindConfirmTheme;
+  readonly theme: IHarnessRewindConfirmTheme = harnessRewindConfirmTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

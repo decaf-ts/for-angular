@@ -41,7 +41,7 @@ const DEFAULT_ACCEPT = ['image/*', 'text/*'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatAttachmentInputComponent implements IDecafComponent {
-  protected readonly theme: IChatAttachmentInputTheme = chatAttachmentInputTheme;
+  readonly theme: IChatAttachmentInputTheme = chatAttachmentInputTheme;
   readonly uid = input<string>(generateRandomValue());
   readonly locale = model<string>('en');
   readonly refreshing = model(false);

@@ -8,7 +8,7 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="theme.hint" [attr.id]="helperDomId()">
+    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
       {{ hint() || helperText() | translate }}
     </p>
   }
@@ -19,7 +19,7 @@
   operation() === OperationKeys.DELETE ||
   readonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -27,7 +27,7 @@
         [className]="className()"
       />
     }
-    <div [class]="theme.readonlyText">
+    <div [class]="resolvedTheme().readonlyText">
       <span>{{ value() || '-' }}</span>
     </div>
   </div>
@@ -42,11 +42,11 @@
       />
     }
     <div
-      [class]="theme.group.form"
+      [class]="resolvedTheme().group.form"
       [formGroup]="resolvedFormGroup"
       #container
     >
-      <div [class]="theme.inputWrap">
+      <div [class]="resolvedTheme().inputWrap">
         <input
           #dateInput
           [id]="inputId()"
@@ -68,22 +68,22 @@
           <button
             type="button"
             (click)="handleClearValue($event)"
-            [class]="theme.clearButton"
+            [class]="resolvedTheme().clearButton"
             [attr.aria-label]="'component.date_picker.clear' | translate"
           >
             <ngx-decaf-icon
               name="x"
               [size]="18"
-              [class]="theme.clearIcon"
+              [class]="resolvedTheme().clearIcon"
             />
           </button>
         }
 
-        <span [class]="theme.iconWrap">
+        <span [class]="resolvedTheme().iconWrap">
           <ngx-decaf-icon
             name="calendar"
             [size]="18"
-            [class]="theme.icon"
+            [class]="resolvedTheme().icon"
           />
         </span>
       </div>
@@ -100,10 +100,10 @@
       />
     }
     <div
-      [class]="theme.group.standalone"
+      [class]="resolvedTheme().group.standalone"
       #container
     >
-      <div [class]="theme.inputWrap">
+      <div [class]="resolvedTheme().inputWrap">
         <input
           #dateInput
           [id]="inputId()"
@@ -126,22 +126,22 @@
           <button
             type="button"
             (click)="handleClearValue($event)"
-            [class]="theme.clearButton"
+            [class]="resolvedTheme().clearButton"
             [attr.aria-label]="'component.date_picker.clear' | translate"
           >
             <ngx-decaf-icon
               name="x"
               [size]="18"
-              [class]="theme.clearIcon"
+              [class]="resolvedTheme().clearIcon"
             />
           </button>
         }
 
-        <span [class]="theme.iconWrap">
+        <span [class]="resolvedTheme().iconWrap">
           <ngx-decaf-icon
             name="calendar"
             [size]="18"
-            [class]="theme.icon"
+            [class]="resolvedTheme().icon"
           />
         </span>
       </div>

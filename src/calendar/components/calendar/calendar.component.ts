@@ -78,7 +78,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfCalendarComponent implements IDecafComponent {
-  protected readonly theme: ICalendarTheme = calendarTheme;
+  readonly theme: ICalendarTheme = calendarTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);

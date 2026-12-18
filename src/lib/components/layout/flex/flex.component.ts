@@ -8,6 +8,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Dynamic } from '../../../engine/decorators';
 import type { IDecafComponent } from '../../../shared/interfaces';
 import type { LayoutGridGap } from '../../../shared/types';
+import { mergeTheme } from '../../../shared/helpers';
+import type { IFlexTheme } from './theme';
+import { flexTheme } from './theme';
 
 /** Flex container exposing the existing Decaf flex CSS contract. */
 @Dynamic()
@@ -19,6 +22,12 @@ import type { LayoutGridGap } from '../../../shared/types';
   host: { '[class]': 'hostClass()' },
 })
 export class DcfFlexComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IFlexTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IFlexTheme>(() => mergeTheme<IFlexTheme>(flexTheme, this.theme()));
+
   readonly justify = input<'left' | 'center' | 'right' | 'between' | 'around' | undefined>();
   readonly align = input<'stretch' | 'top' | 'middle' | 'bottom' | undefined>();
   readonly direction = input<'row' | 'row-reverse' | 'column' | 'column-reverse' | undefined>();
@@ -28,7 +37,7 @@ export class DcfFlexComponent implements IDecafComponent {
 
   readonly hostClass = computed(() =>
     [
-      'dcf-flex',
+      this.resolvedTheme().base,
       this.justify() && `dcf-flex-${this.justify()}`,
       this.align() && `dcf-flex-${this.align()}`,
       this.direction() && `dcf-flex-${this.direction()}`,

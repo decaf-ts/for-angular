@@ -1,14 +1,14 @@
 <div class="dcf-searchbar-component {{ elementClass }}">
-  <div [class]="theme.shell + ' ' + theme.size[size()].shell">
+  <div [class]="resolvedTheme().shell + ' ' + resolvedTheme().size[size()].shell">
     <ngx-decaf-icon
       [name]="resolvedSearchIcon()"
       [size]="18"
-      [class]="theme.icon"
+      [class]="resolvedTheme().icon"
       aria-hidden="true"
     />
     <input
       #visibleInput
-      [class]="theme.input + ' ' + theme.size[size()].input"
+      [class]="resolvedTheme().input + ' ' + resolvedTheme().size[size()].input"
       [type]="type() ?? 'search'"
       [placeholder]="resolvedPlaceholder()"
       [attr.aria-label]="
@@ -26,7 +26,7 @@
       (keyup.enter)="preventChange($event)"
     />
     @if (showShortcutBadge()) {
-      <div [class]="theme.shortcutBadge">
+      <div [class]="resolvedTheme().shortcutBadge">
         <span>⌘</span>
         <span>K</span>
       </div>
@@ -36,7 +36,7 @@
         type="button"
         (click)="handleClear()"
         (keyup.enter)="preventChange($event)"
-        [class]="theme.clearButton"
+        [class]="resolvedTheme().clearButton"
         [attr.aria-label]="'component.searchbar.clear' | translate"
       >
         <ngx-decaf-icon
@@ -48,12 +48,12 @@
     }
   </div>
   @if (showCancel()) {
-    <div [class]="theme.cancelRow">
+    <div [class]="resolvedTheme().cancelRow">
       <button
         type="button"
         (click)="handleCancel()"
         (keyup.enter)="preventChange($event)"
-        [class]="theme.cancelButton"
+        [class]="resolvedTheme().cancelButton"
       >
         {{ buttonCancelText() }}
       </button>

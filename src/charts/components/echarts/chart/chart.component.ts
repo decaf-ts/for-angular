@@ -83,6 +83,9 @@ import type { ChartDatasetBinding, VirtualDatasetQuery } from '../virtual-datase
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChartComponent extends DcfFormDirective implements OnInit, AfterViewInit, OnDestroy {
+  /** @description Effective theme map (secondary entry: wraps its class map). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme);
+
   /** Current chart configuration (plain object or decorated model instance). */
   readonly config = model<ChartConfigInput>(undefined);
   /** Dataset binding: a query source to sub-query or an already narrowed view. */
@@ -104,7 +107,7 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
   }
 
   /** Theme slots shared by the base and family wrappers. */
-  protected override get theme(): IChartTheme {
+  override get theme(): IChartTheme {
     return chartTheme;
   }
   /** Chart element queried as an Angular signal. */

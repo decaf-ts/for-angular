@@ -27,6 +27,7 @@ import type { IDecafComponent } from '../../shared/interfaces';
 import { DcfIconComponent } from '../icon/icon.component';
 import type { IAddPropertiesTheme } from './theme';
 import { addPropertiesTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Editable key/value properties editor.
@@ -114,7 +115,19 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
    * @type {IAddPropertiesTheme}
    * @memberOf DcfAddPropertiesComponent
    */
-  protected readonly theme: IAddPropertiesTheme = addPropertiesTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IAddPropertiesTheme>>}
+   */
+  readonly theme = input<Partial<IAddPropertiesTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IAddPropertiesTheme>}
+   */
+  protected readonly resolvedTheme = computed<IAddPropertiesTheme>(() => mergeTheme<IAddPropertiesTheme>(addPropertiesTheme, this.theme()));
 
   /**
    * @description Name typed in the new-property row.
@@ -147,7 +160,7 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
    * @summary Merges the theme root slot with the caller-supplied `className`.
    * @type {Signal<string>}
    */
-  readonly elementClass = computed<string>(() => `${this.theme.root} ${this.className()}`.trim());
+  readonly elementClass = computed<string>(() => `${this.resolvedTheme().root} ${this.className()}`.trim());
 
   /**
    * @description Host element reference used for dark palette class synchronization.

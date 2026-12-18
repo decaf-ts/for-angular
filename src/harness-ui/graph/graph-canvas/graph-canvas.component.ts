@@ -81,7 +81,7 @@ const MAX_SCALE = 3;
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is GraphCanvas
 export class GraphCanvas implements IDecafComponent {
   /** Theme slots of the task-graph canvas. */
-  protected readonly theme: IHarnessGraphCanvasTheme = harnessGraphCanvasTheme;
+  readonly theme: IHarnessGraphCanvasTheme = harnessGraphCanvasTheme;
   private readonly api = inject(HarnessUiApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);

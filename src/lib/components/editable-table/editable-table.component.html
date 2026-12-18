@@ -1,5 +1,5 @@
 @if (showSearchbar()) {
-  <div [class]="theme.gridActions">
+  <div [class]="resolvedTheme().gridActions">
     <ngx-decaf-searchbar
       [model]="resolvedModel()"
       [locale]="locale()"
@@ -9,9 +9,9 @@
       (searchEvent)="handleSearch($event)"
     />
     @if (filterModel()) {
-      <div [class]="theme.filterContainer">
+      <div [class]="resolvedTheme().filterContainer">
         <ngx-decaf-select
-          [class]="theme.filterSelect"
+          [class]="resolvedTheme().filterSelect"
           [value]="filterValue() ?? ''"
           [options]="filterSelectOptions()"
           [translatable]="true"
@@ -35,18 +35,18 @@
 }
 
 <div
-  [class]="theme.tableContainer"
+  [class]="resolvedTheme().tableContainer"
   [class.dcf-empty]="!items().length"
   tabindex="-1"
   #component
 >
   @if (items().length || !searching()) {
-    <table [class]="theme.table">
-      <caption [class]="theme.srOnly">
+    <table [class]="resolvedTheme().table">
+      <caption [class]="resolvedTheme().srOnly">
         {{ tableCaption() | translate }}
       </caption>
       <thead>
-        <tr [class]="theme.headerRow">
+        <tr [class]="resolvedTheme().headerRow">
           @for (column of resolvedColumns(); track column.key) {
             <th
               scope="col"
@@ -58,9 +58,9 @@
           @if (showRemoveColumn()) {
             <th
               scope="col"
-              [class]="theme.headerActionCell"
+              [class]="resolvedTheme().headerActionCell"
             >
-              <span [class]="theme.srOnly">
+              <span [class]="resolvedTheme().srOnly">
                 {{ removeColumnLabel() | translate }}
               </span>
             </th>
@@ -81,16 +81,16 @@
           track trackItemFn($index, row);
           let rowIndex = $index
         ) {
-          <tr [class]="theme.bodyRow">
+          <tr [class]="resolvedTheme().bodyRow">
             @for (
               column of resolvedColumns();
               track column.key;
               let colIndex = $index
             ) {
               @let cell = row[colIndex];
-              <td [class]="theme.bodyCell">
+              <td [class]="resolvedTheme().bodyCell">
                 <label
-                  [class]="theme.srOnly"
+                  [class]="resolvedTheme().srOnly"
                   [attr.for]="cellId(column, rowIndex)"
                 >
                   {{ columnLabel(column) | translate }} {{ rowIndex + 1 }}
@@ -114,13 +114,13 @@
               </td>
             }
             @if (showRemoveColumn()) {
-              <td [class]="theme.actionCell">
+              <td [class]="resolvedTheme().actionCell">
                 <ngx-decaf-icon
                   [button]="true"
                   name="ti-trash"
                   color="danger"
                   [disabled]="disabled()"
-                  [className]="theme.removeIcon"
+                  [className]="resolvedTheme().removeIcon"
                   [ariaLabel]="
                     removeRowLabel() | translate: { index: rowIndex + 1 }
                   "
@@ -129,7 +129,7 @@
               </td>
             }
             @if (rowOperations().length) {
-              <td [class]="theme.colActions">
+              <td [class]="resolvedTheme().colActions">
                 @if (rowOperations().includes(OperationKeys.UPDATE)) {
                   <ngx-decaf-icon
                     [button]="true"
@@ -185,7 +185,7 @@
     </table>
   } @else {
     <ngx-decaf-empty-state
-      [class]="theme.emptyState"
+      [class]="resolvedTheme().emptyState"
       [translatable]="true"
       [title]="locale() + '.list.search.title'"
       [subtitle]="locale() + '.list.search.subtitle'"
@@ -196,7 +196,7 @@
 </div>
 
 @if (showAddRow()) {
-  <div [class]="theme.addRowContainer">
+  <div [class]="resolvedTheme().addRowContainer">
     <ngx-decaf-button
       size="small"
       fill="outline"
@@ -207,7 +207,7 @@
   </div>
 }
 
-<div [class]="theme.pagination">
+<div [class]="resolvedTheme().pagination">
   @if (type() === ListComponentsTypes.PAGINATED || bookMarkPagination()) {
     <ngx-decaf-pagination
       [totalPages]="pages()"

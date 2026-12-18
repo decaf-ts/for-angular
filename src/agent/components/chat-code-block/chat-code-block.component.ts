@@ -285,7 +285,7 @@ export function tokenizeAgentChatCode(code: string, language: string | null, hig
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatCodeBlockComponent implements IDecafComponent {
-  protected readonly theme: IChatCodeBlockTheme = chatCodeBlockTheme;
+  readonly theme: IChatCodeBlockTheme = chatCodeBlockTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Source code rendered by the block. */

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,7 +8,12 @@ import { DcfFormSelectorFieldDirective } from './form-selector-field.directive';
   selector: 'ngx-decaf-test-selector',
   template: `<div></div>`,
 })
-class TestSelectorComponent extends DcfFormSelectorFieldDirective {}
+class TestSelectorComponent extends DcfFormSelectorFieldDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 describe('DcfFormSelectorFieldDirective', () => {
   let fixture: ComponentFixture<TestSelectorComponent>;

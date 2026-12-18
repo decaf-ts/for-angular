@@ -15,6 +15,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { fileInputTheme } from './theme';
 import type { IFileInputTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone file selection input component.
@@ -48,9 +49,19 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
    * @type {IFileInputTheme}
    * @memberOf DcfFileInputComponent
    */
-  protected override get theme(): IFileInputTheme {
-    return fileInputTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IFileInputTheme>>}
+   */
+  readonly theme = input<Partial<IFileInputTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IFileInputTheme>}
+   */
+  protected readonly resolvedTheme = computed<IFileInputTheme>(() => mergeTheme<IFileInputTheme>(fileInputTheme, this.theme()));
 
   /**
    * @description Accepted file MIME types or extensions.

@@ -47,7 +47,7 @@ export class DcfChatArtifactVersionFooterComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactVersionFooterTheme = chatArtifactVersionFooterTheme;
+  readonly theme: IChatArtifactVersionFooterTheme = chatArtifactVersionFooterTheme;
   readonly elementClass = computed(() => `${chatArtifactVersionFooterTheme.root} ${this.className()}`.trim());
   readonly total = computed(() => Math.max(1, this.versions().length || this.totalVersions()));
   readonly current = computed(() => Math.min(Math.max(1, Math.floor(this.currentVersion())), this.total()));

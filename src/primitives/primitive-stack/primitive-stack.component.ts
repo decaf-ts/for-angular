@@ -35,7 +35,7 @@ import { primitiveStackTheme } from './theme';
 })
 export class PrimitiveStackComponent implements IDecafComponent {
   /** Theme slots of the stack. */
-  protected readonly theme: IPrimitiveStackTheme = primitiveStackTheme;
+  readonly theme: IPrimitiveStackTheme = primitiveStackTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

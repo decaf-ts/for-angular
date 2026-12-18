@@ -1,17 +1,17 @@
 <div
   #container
-  [class]="theme.field + ' ' + operation() + ' ' + elementClass"
+  [class]="resolvedTheme().field + ' ' + operation() + ' ' + elementClass"
 >
   @if (!isReadOnlyOperation) {
-    <div [class]="theme.header">
+    <div [class]="resolvedTheme().header">
       <span
         [class]="
-          collapsable() ? theme.label : theme.label + ' ' + theme.labelFixed
+          collapsable() ? resolvedTheme().label : resolvedTheme().label + ' ' + resolvedTheme().labelFixed
         "
       >
         {{ label() | translate }}
         @if (required()) {
-          <span [class]="theme.requiredMark">*</span>
+          <span [class]="resolvedTheme().requiredMark">*</span>
         }
       </span>
 
@@ -42,7 +42,7 @@
   }
 
   @if (open()) {
-    <div [class]="theme.body">
+    <div [class]="resolvedTheme().body">
       @for (key of [builderKey()]; track key) {
         <ngx-decaf-cron-builder
           [label]="label() || ''"

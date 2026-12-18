@@ -47,7 +47,7 @@ import type { IChatHistoryItemTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatHistoryItemComponent implements IDecafComponent {
-  protected readonly theme: IChatHistoryItemTheme = chatHistoryItemTheme;
+  readonly theme: IChatHistoryItemTheme = chatHistoryItemTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly media = inject(NgxMediaService);
   readonly entry = input.required<AgentChatHistoryEntry>();

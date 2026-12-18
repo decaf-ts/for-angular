@@ -19,6 +19,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { multiInputTheme } from './theme';
 import type { IMultiInputTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone repeatable input field component.
@@ -79,9 +80,19 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
    * @type {IMultiInputTheme}
    * @memberOf DcfMultiInputComponent
    */
-  protected override get theme(): IMultiInputTheme {
-    return multiInputTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IMultiInputTheme>>}
+   */
+  readonly theme = input<Partial<IMultiInputTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IMultiInputTheme>}
+   */
+  protected readonly resolvedTheme = computed<IMultiInputTheme>(() => mergeTheme<IMultiInputTheme>(multiInputTheme, this.theme()));
 
   /**
    * @description Name identifier for the component instance.
@@ -175,10 +186,10 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
    * @memberOf DcfMultiInputComponent
    */
   get rowStateClasses(): string {
-    if (this.disabled()) return this.theme.rowStates.disabled;
-    if (this.error()) return this.theme.rowStates.error;
-    if (this.success()) return this.theme.rowStates.success;
-    return this.theme.rowStates.default;
+    if (this.disabled()) return this.resolvedTheme().rowStates.disabled;
+    if (this.error()) return this.resolvedTheme().rowStates.error;
+    if (this.success()) return this.resolvedTheme().rowStates.success;
+    return this.resolvedTheme().rowStates.default;
   }
 
   /**

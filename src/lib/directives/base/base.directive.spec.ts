@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { Component, ElementRef, input, isSignal, model, signal } from '@angular/core';
+import { Component, ElementRef, input, isSignal, model, signal, computed } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -13,13 +13,23 @@ import type { IDcfRenderSession } from '../../engine/interfaces';
   template: '',
   standalone: true,
 })
-class TestBaseDirectiveComponent extends DcfBaseDirective {}
+class TestBaseDirectiveComponent extends DcfBaseDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 @Component({
   template: '',
   standalone: true,
 })
 class MapperTargetComponent extends DcfBaseDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   writable = model<string>('initial');
   readOnly = input<string>('initial');
   plain = 'initial';

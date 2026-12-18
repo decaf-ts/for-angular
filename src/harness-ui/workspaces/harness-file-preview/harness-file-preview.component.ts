@@ -354,7 +354,7 @@ function parseMarkdown(source: string): MarkdownBlock[] {
 })
 export class HarnessFilePreviewComponent implements IDecafComponent {
   /** Theme slots of the file preview. */
-  protected readonly theme: IHarnessFilePreviewTheme = harnessFilePreviewTheme;
+  readonly theme: IHarnessFilePreviewTheme = harnessFilePreviewTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

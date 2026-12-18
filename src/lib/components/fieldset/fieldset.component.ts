@@ -102,6 +102,7 @@ import { presentModalConfirm } from '../modal/modal-confirm.component';
 import type { IFieldsetTheme } from './theme';
 import { fieldsetTheme } from './theme';
 import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Dynamic fieldset component with collapsible functionality.
@@ -199,9 +200,19 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
    * @type {IFieldsetTheme}
    * @memberOf DcfFieldsetComponent
    */
-  protected override get theme(): IFieldsetTheme {
-    return fieldsetTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IFieldsetTheme>>}
+   */
+  readonly theme = input<Partial<IFieldsetTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IFieldsetTheme>}
+   */
+  protected readonly resolvedTheme = computed<IFieldsetTheme>(() => mergeTheme<IFieldsetTheme>(fieldsetTheme, this.theme()));
 
   /**
    * @description Spacing of this component's own layout grid.
@@ -222,7 +233,7 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
   protected readonly layoutGridGap = computed<LayoutGridGap>(() => FORM_LAYOUT_GRID_GAPS[this.layoutGap()]);
 
   /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
-  protected readonly layoutRowGap = computed<string>(() => this.theme.layoutRowGap[this.layoutGap()]);
+  protected readonly layoutRowGap = computed<string>(() => this.resolvedTheme().layoutRowGap[this.layoutGap()]);
 
   /**
    * @description Name identifier for the component instance.

@@ -50,7 +50,7 @@ const LAST_ORDER = Number.MAX_SAFE_INTEGER;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatMessageActionsComponent implements IDecafComponent {
-  protected readonly theme: IChatMessageActionsTheme = chatMessageActionsTheme;
+  readonly theme: IChatMessageActionsTheme = chatMessageActionsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Id of the message the actions apply to. */

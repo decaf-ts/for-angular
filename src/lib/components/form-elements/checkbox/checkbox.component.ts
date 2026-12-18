@@ -15,6 +15,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { ICheckboxTheme } from './theme';
 import { checkboxTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone checkbox input component.
@@ -53,9 +54,19 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    * @type {ICheckboxTheme}
    * @memberOf DcfCheckboxComponent
    */
-  protected override get theme(): ICheckboxTheme {
-    return checkboxTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ICheckboxTheme>>}
+   */
+  readonly theme = input<Partial<ICheckboxTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ICheckboxTheme>}
+   */
+  protected readonly resolvedTheme = computed<ICheckboxTheme>(() => mergeTheme<ICheckboxTheme>(checkboxTheme, this.theme()));
 
   /**
    * @description Controls the layout of a checkbox options group.

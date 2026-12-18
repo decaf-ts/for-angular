@@ -57,7 +57,7 @@ import {
 })
 export class HarnessSessionActivitiesComponent implements IDecafComponent {
   /** Theme slots of the session activities group. */
-  protected readonly theme: IHarnessSessionActivitiesTheme = harnessSessionActivitiesTheme;
+  readonly theme: IHarnessSessionActivitiesTheme = harnessSessionActivitiesTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

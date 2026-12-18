@@ -40,7 +40,9 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfPaginationComponent } from '../pagination/pagination.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfSearchbarComponent } from '../searchbar/searchbar.component';
-import { ListComponentClass } from './theme';
+import type { IListTheme } from './theme';
+import { listTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /*
  * MIGRATION NOTES (from for-angular list.component.ts / list.component.html):
@@ -126,6 +128,12 @@ import { ListComponentClass } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfListComponent<M extends Model> extends DcfListDirective<M> implements OnInit {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IListTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IListTheme>(() => mergeTheme<IListTheme>(listTheme, this.theme()));
+
   /**
    * @description Locale root used to resolve translated labels.
    * @summary Prefixes the empty-state and search placeholder keys; defaults to the upstream
@@ -303,7 +311,7 @@ export class DcfListComponent<M extends Model> extends DcfListDirective<M> imple
    * @return {string} The classes applied to the always-rendered list root.
    */
   override get elementClass(): string {
-    return `${ListComponentClass} ${this.className()}`.trim();
+    return `${this.resolvedTheme().base} ${this.className()}`.trim();
   }
 
   /**

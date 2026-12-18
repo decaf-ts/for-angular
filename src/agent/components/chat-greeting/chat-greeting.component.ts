@@ -48,7 +48,7 @@ import type { IChatGreetingTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatGreetingComponent implements IDecafComponent {
-  protected readonly theme: IChatGreetingTheme = chatGreetingTheme;
+  readonly theme: IChatGreetingTheme = chatGreetingTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

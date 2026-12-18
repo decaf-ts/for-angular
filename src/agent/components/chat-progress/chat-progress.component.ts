@@ -36,7 +36,7 @@ import type { IChatProgressTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatProgressComponent implements IDecafComponent {
-  protected readonly theme: IChatProgressTheme = chatProgressTheme;
+  readonly theme: IChatProgressTheme = chatProgressTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

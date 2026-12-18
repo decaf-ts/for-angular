@@ -28,6 +28,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IPinCodeCompleteEvent, IPinTheme, PinInputType, PinReasonPosition, PinStage } from './theme';
 import { pinTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone pin input component.
@@ -70,9 +71,19 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
    * @type {IPinTheme}
    * @memberOf DcfPinComponent
    */
-  protected override get theme(): IPinTheme {
-    return pinTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IPinTheme>>}
+   */
+  readonly theme = input<Partial<IPinTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IPinTheme>}
+   */
+  protected readonly resolvedTheme = computed<IPinTheme>(() => mergeTheme<IPinTheme>(pinTheme, this.theme()));
 
   /**
    * @description Fallback control of the no-form branch.
@@ -653,16 +664,16 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
   protected boxClasses(index: number): string {
     const value = this.boxValue(index);
     const state = this.disabled()
-      ? this.theme.boxDisabled
+      ? this.resolvedTheme().boxDisabled
       : this.mismatch() || this.error()
-        ? this.theme.boxError
+        ? this.resolvedTheme().boxError
         : this.success()
-          ? this.theme.boxSuccess
+          ? this.resolvedTheme().boxSuccess
           : value
-            ? this.theme.boxFilled
-            : this.theme.boxIdle;
-    const hidden = this.isCodeHidden() && value ? this.theme.codeHidden : '';
-    return [this.theme.box, this.theme.fill[this.fill()], state, hidden].filter(Boolean).join(' ');
+            ? this.resolvedTheme().boxFilled
+            : this.resolvedTheme().boxIdle;
+    const hidden = this.isCodeHidden() && value ? this.resolvedTheme().codeHidden : '';
+    return [this.resolvedTheme().box, this.resolvedTheme().fill[this.fill()], state, hidden].filter(Boolean).join(' ');
   }
 
   /**

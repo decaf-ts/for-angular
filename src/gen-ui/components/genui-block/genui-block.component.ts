@@ -50,7 +50,7 @@ import { GenuiNodeComponent } from '../genui-node/genui-node.component';
 })
 export class GenuiBlockComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the block renderer. */
-  protected readonly theme: IGenuiBlockTheme = genuiBlockTheme;
+  readonly theme: IGenuiBlockTheme = genuiBlockTheme;
   private readonly actions = inject(GenuiActionService);
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

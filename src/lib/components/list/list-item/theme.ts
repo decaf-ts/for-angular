@@ -34,3 +34,24 @@ export type PopoverElement = HTMLElement & {
   event?: Event;
   isOpen?: boolean;
 };
+
+
+/**
+ * @description Class map of the list item component.
+ * @summary Exposes the list item root class as a theme slot.
+ * @interface IListItemTheme
+ * @memberOf module:lib/components/list/list-item/theme
+ */
+export interface IListItemTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the list item component.
+ * @const listItemTheme
+ * @type {IListItemTheme}
+ * @memberOf module:lib/components/list/list-item/theme
+ */
+export const listItemTheme: IListItemTheme = {
+  base: 'dcf-list-item',
+};

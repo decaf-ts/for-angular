@@ -78,7 +78,7 @@ import { genuiEchartTheme } from './theme';
 })
 export class GenuiEchartComponent implements IDecafComponent, OnInit, OnDestroy {
   /** Theme slots (published class hooks) of the chart renderer. */
-  protected readonly theme: IGenuiEchartTheme = genuiEchartTheme;
+  readonly theme: IGenuiEchartTheme = genuiEchartTheme;
   private readonly doc = inject(DOCUMENT);
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly i18n = inject(GenuiI18nService);

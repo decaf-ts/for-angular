@@ -156,7 +156,7 @@ export class DcfCameraComponent implements IDecafComponent, AfterViewInit {
   /** Whether the active track reports the `torch` capability. */
   readonly hasTorch = this.hasTorchSignal.asReadonly();
 
-  protected readonly theme: ICameraTheme = cameraTheme;
+  readonly theme: ICameraTheme = cameraTheme;
   protected readonly video = viewChild<ElementRef<HTMLVideoElement>>('preview');
 
   /** Whether the preview is flipped horizontally. */

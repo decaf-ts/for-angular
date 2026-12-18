@@ -74,7 +74,7 @@ let mermaidSequence = 0;
 })
 export class GenuiMermaidComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the Mermaid renderer. */
-  protected readonly theme: IGenuiMermaidTheme = genuiMermaidTheme;
+  readonly theme: IGenuiMermaidTheme = genuiMermaidTheme;
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly i18n = inject(GenuiI18nService);

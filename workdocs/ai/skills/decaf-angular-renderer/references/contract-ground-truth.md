@@ -33,7 +33,7 @@ Both repos are read-only references. Re-verify when their versions change.
 | Caller context | `globals` | `globals` | Parity |
 | Root-only inputs | `globals.props` / `globals.item` unwrapped (component renderer) | local-only `[props]` input (component sources) | **Gap**: local does not unwrap `globals.props`/`globals.item` — a ported upstream template silently loses them |
 | `props` on model sources | n/a (no `props` input) | merged over globals (D3) | Local extension |
-| Globals inheritance to descendants | via `toFieldDefinition` recursion | only `locale`/`theme`/`context` | Local narrowing, deliberate |
+| Globals inheritance to descendants | via `toFieldDefinition` recursion | only `locale`/`colorScheme`/`context` (renamed from `theme`) | Local narrowing, deliberate |
 
 ## Decisions — 2026-09-28 contract, updated against current source 2026-10-04
 

@@ -1,5 +1,5 @@
 <div
-  [class]="theme.spinnerContainer"
+  [class]="resolvedTheme().spinnerContainer"
   role="status"
   [attr.aria-busy]="refreshing()"
   [attr.aria-label]="loadingLabel"
@@ -51,7 +51,7 @@
         [fill]="fill()"
         [color]="color()"
         [size]="size()"
-        [className]="theme.actionButton[size()]"
+        [className]="resolvedTheme().actionButton[size()]"
         (clickEvent)="handleButtonClick()"
       >
         @if (buttonText()) {

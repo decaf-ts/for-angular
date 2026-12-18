@@ -12,8 +12,11 @@ import { FormLayoutGaps } from '../../shared/constants';
 import type { FormLayoutGap } from '../../shared/types';
 import { DcfCrudFormComponent } from '../crud-form/crud-form.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
-import type { SectionPadding } from './theme';
+import type { ISectionTheme, SectionPadding } from './theme';
 import { sectionTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
+import type { InputSignal } from '@angular/core';
+import type { ICrudFormTheme } from '../crud-form/theme';
 
 /**
  * @description Layout wrapper rendered by the tag `ngx-decaf-section`.
@@ -34,6 +37,17 @@ import { sectionTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfSectionComponent extends DcfCrudFormComponent {
+  /** @description Consumer theme override input. */
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant in its write type; a subclass whose
+  // theme interface differs from the parent component's cannot narrow the inherited input.
+  // The runtime input accepts the component's own partial theme; the static type matches the parent.
+  override readonly theme = input<Partial<ISectionTheme>>() as unknown as InputSignal<Partial<ICrudFormTheme> | undefined>;
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected override readonly resolvedTheme = computed<ISectionTheme & ICrudFormTheme>(() =>
+    mergeTheme<ISectionTheme & ICrudFormTheme>(sectionTheme as ISectionTheme & ICrudFormTheme, this.theme() as Partial<ISectionTheme & ICrudFormTheme>)
+  );
+
   /** @description Whether the layout columns match the height of the tallest one. */
   override match = input<boolean>(false);
 
@@ -70,10 +84,10 @@ export class DcfSectionComponent extends DcfCrudFormComponent {
   protected readonly sectionClass = computed(() => {
     const framed = this.framed();
     return [
-      sectionTheme.root,
-      (this.outline() ?? framed) && sectionTheme.outline,
-      (this.rounded() ?? framed) && sectionTheme.rounded,
-      sectionTheme.padding(this.padding() ?? (framed ? 'default' : 'blank')),
+      this.resolvedTheme().root,
+      (this.outline() ?? framed) && this.resolvedTheme().outline,
+      (this.rounded() ?? framed) && this.resolvedTheme().rounded,
+      this.resolvedTheme().padding(this.padding() ?? (framed ? 'default' : 'blank')),
       this.className(),
     ]
       .filter(Boolean)
@@ -83,8 +97,8 @@ export class DcfSectionComponent extends DcfCrudFormComponent {
   /** @description Classes forwarded to the inner layout rows. */
   protected readonly layoutClass = computed(() =>
     [
-      sectionTheme.layout,
-      this.match() ? sectionTheme.match && sectionTheme.match : this.centered() && sectionTheme.centered,
+      this.resolvedTheme().layout,
+      this.match() ? this.resolvedTheme().match && this.resolvedTheme().match : this.centered() && this.resolvedTheme().centered,
     ]
       .filter(Boolean)
       .join(' ')

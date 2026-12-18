@@ -60,6 +60,7 @@ import type { InputFieldSize } from '../../shared/types';
 import { DcfIconComponent } from '../icon/icon.component';
 import type { DebounceReturnType, ISearchbarTheme } from './theme';
 import { searchbarTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Searchbar component for Angular applications.
@@ -92,9 +93,19 @@ import { searchbarTheme } from './theme';
 })
 export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
   /** @description Theme classes consumed by the search bar template. */
-  protected override get theme(): ISearchbarTheme {
-    return searchbarTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ISearchbarTheme>>}
+   */
+  readonly theme = input<Partial<ISearchbarTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ISearchbarTheme>}
+   */
+  protected readonly resolvedTheme = computed<ISearchbarTheme>(() => mergeTheme<ISearchbarTheme>(searchbarTheme, this.theme()));
 
   /**
    * @description Reference to the component's own visible input element.

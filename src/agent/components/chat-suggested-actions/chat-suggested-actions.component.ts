@@ -35,7 +35,7 @@ import type { IChatSuggestedActionsTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatSuggestedActionsComponent implements IDecafComponent {
-  protected readonly theme: IChatSuggestedActionsTheme = chatSuggestedActionsTheme;
+  readonly theme: IChatSuggestedActionsTheme = chatSuggestedActionsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   readonly suggestions = input<string[]>([]);

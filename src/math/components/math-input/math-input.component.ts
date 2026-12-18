@@ -22,6 +22,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -45,6 +46,8 @@ import {
 import { ElementSizes } from '@decaf-ts/ui-decorators';
 import type { IMathfieldElementLike, IMathInputTheme } from './theme';
 import { mathInputTheme } from './theme';
+import { mergeTheme } from '../../../lib/shared/helpers';
+import type { InputSignal } from '@angular/core';
 
 /**
  * @description LaTeX formula input backed by MathLive.
@@ -91,9 +94,11 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
    * @type {IMathInputTheme}
    * @memberOf DcfMathInputComponent
    */
-  protected override get theme(): IInputFieldTheme & IMathInputTheme {
-    return { ...inputFieldTheme, ...mathInputTheme };
-  }
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant; secondary component extends a migrated parent.
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant in its write type; a subclass whose
+  // theme interface differs from the parent component's cannot narrow the inherited input.
+  // The runtime input accepts the component's own partial theme; the static type matches the parent.
+  override readonly theme = input<Partial<IInputFieldTheme & IMathInputTheme>>() as unknown as InputSignal<Partial<IInputFieldTheme> | undefined>;
 
   /**
    * @description Reference to the embedded `<math-field>` element, set after the first render.

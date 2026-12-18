@@ -37,7 +37,7 @@ let sidebarSequence = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfDswSidebarComponent implements IDecafComponent {
-  protected readonly theme: IDswSidebarTheme = dswSidebarTheme;
+  readonly theme: IDswSidebarTheme = dswSidebarTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

@@ -44,7 +44,7 @@ export class DcfChatIconComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatIconTheme = chatIconTheme;
+  readonly theme: IChatIconTheme = chatIconTheme;
   readonly elementClass = computed(() => `${chatIconTheme.root} ${this.className()}`.trim());
   readonly resolvedName = computed(
     () => chatIconGlyphs[this.name() as keyof typeof chatIconGlyphs] ?? chatIconGlyphs.info

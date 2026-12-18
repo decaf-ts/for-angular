@@ -44,7 +44,7 @@ const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = ['desktop.ini', '
 })
 export class AtFileSettingsComponent implements IDecafComponent, OnInit {
   /** Theme slots of the settings panel. */
-  protected readonly theme: IAtFileSettingsTheme = atFileSettingsTheme;
+  readonly theme: IAtFileSettingsTheme = atFileSettingsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

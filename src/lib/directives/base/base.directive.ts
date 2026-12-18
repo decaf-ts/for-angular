@@ -22,6 +22,7 @@ import {
   OnDestroy,
   output,
   Renderer2,
+  Signal,
   signal,
   untracked,
   viewChild,
@@ -562,19 +563,27 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
   }
 
   /**
-   * @description Template class-slot map of the component's theme.
-   * @summary Uniform slot every component exposes to its template: the component assigns its
-   * own `theme.ts` constant here. The base type is intentionally `unknown` — a component
-   * redeclares the slot with its concrete theme interface
-   * (`protected override theme: IMyTheme = myTheme;`), which keeps the template's theme-slot
-   * accesses type-checked by strictTemplates while the slot NAME stays uniform across the
-   * library.
-   * @type {unknown}
+   * @description Consumer theme override input.
+   * @summary Public signal input every concrete component declares as
+   * `readonly theme = input<Partial<I<X>Theme>>()`; consumers pass `[theme]="{ slot: '...' }"`
+   * (or `@uielement` props / engine `setInput('theme', ...)`) to override only the given slots.
+   * @type {InputSignal<object | undefined> | object}
+   * @memberOf DcfBaseDirective
+   * @summary The `object` arm keeps secondary-entry components (out of scope of this spec)
+   * compiling with their existing public class-map `theme` member.
+   */
+  abstract readonly theme: InputSignal<object | undefined> | object;
+
+  /**
+   * @description Effective class-slot map of the component's theme.
+   * @summary Concrete components declare it as
+   * `protected readonly resolvedTheme = computed(() => mergeTheme(<x>Theme, this.theme()))`,
+   * merging the consumer `theme` override over the component's own `theme.ts` constant. Templates
+   * and class code read theme slots from this computed.
+   * @type {Signal<object>}
    * @memberOf DcfBaseDirective
    */
-  protected get theme(): unknown {
-    return {};
-  }
+  protected abstract readonly resolvedTheme: Signal<object>;
 
   /**
    * @description Resolved composite CSS classes for the host element.

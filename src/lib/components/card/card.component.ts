@@ -26,7 +26,17 @@ import type { IDecafComponent } from '../../shared/interfaces';
 import type { ElementBoxShadow, ElementColor } from '../../shared/types';
 import type { ButtonTarget, ButtonType } from '../button/theme';
 import type { CardRouterDirection, CardSize, ICardTheme } from './theme';
-import { CARD_BORDER_SHADES, CARD_COLOR_CLASSES, cardTheme } from './theme';
+import {
+  CARD_BORDER_SHADES,
+  CARD_COLOR_CLASSES,
+  cardDescriptionTheme,
+  cardMetaTheme,
+  cardSubtitleTheme,
+  cardTheme,
+  cardTitleTheme,
+} from './theme';
+import type { ICardDescriptionTheme, ICardMetaTheme, ICardSubtitleTheme, ICardTitleTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Navigation direction hints accepted by {@link DcfCardComponent}.
@@ -46,12 +56,18 @@ import { CARD_BORDER_SHADES, CARD_COLOR_CLASSES, cardTheme } from './theme';
   selector: 'ngx-decaf-card-meta',
   imports: [],
   standalone: true,
-  template: `<span [class]="'block text-gray-500 text-theme-xs dark:text-gray-400 ' + className()"
+  template: `<span [class]="resolvedTheme().base + className()"
     ><ng-content
   /></span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfCardMetaComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<ICardMetaTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ICardMetaTheme>(() => mergeTheme<ICardMetaTheme>(cardMetaTheme, this.theme()));
+
   /**
    * @description Additional classes appended to the meta text.
    * @summary Lets callers extend the generated utility classes without replacing them.
@@ -70,12 +86,18 @@ export class DcfCardMetaComponent implements IDecafComponent {
   selector: 'ngx-decaf-card-subtitle',
   imports: [],
   standalone: true,
-  template: `<p aria-level="3" role="heading" [class]="'text-sm text-gray-500 dark:text-gray-400 ' + className()">
+  template: `<p aria-level="3" role="heading" [class]="resolvedTheme().base + className()">
     <ng-content />
   </p>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfCardSubtitleComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<ICardSubtitleTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ICardSubtitleTheme>(() => mergeTheme<ICardSubtitleTheme>(cardSubtitleTheme, this.theme()));
+
   /**
    * @description Additional classes appended to the subtitle.
    * @summary Lets callers extend the generated utility classes without replacing them.
@@ -98,7 +120,7 @@ export class DcfCardSubtitleComponent implements IDecafComponent {
   template: `<div
     [aria-level]="ariaLevel()"
     role="heading"
-    [class]="'mb-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white ' + className()"
+    [class]="resolvedTheme().base + className()"
   >
     @if (content()) {
       {{ translatable() ? (content() | translate) : content() }}
@@ -108,6 +130,12 @@ export class DcfCardSubtitleComponent implements IDecafComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfCardTitleComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<ICardTitleTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ICardTitleTheme>(() => mergeTheme<ICardTitleTheme>(cardTitleTheme, this.theme()));
+
   /**
    * @description Additional classes appended to the title.
    * @summary Lets callers extend the generated utility classes without replacing them.
@@ -151,18 +179,24 @@ export class DcfCardTitleComponent implements IDecafComponent {
   standalone: true,
   providers: [DcfCardTitleComponent, DcfCardSubtitleComponent],
   template: `@if (lines().length) {
-      <p [class]="'font-normal text-gray-500 dark:text-gray-400 ' + className()">
+      <p [class]="resolvedTheme().base + className()">
         @for (line of lines(); track $index) {
           <!-- Rendered through Angular's default sanitizer; do not bypass it. -->
           <span class="block" [innerHTML]="translatable() ? (line | translate) : line"></span>
         }
       </p>
     } @else {
-      <p [class]="'font-normal text-gray-500 dark:text-gray-400 ' + className()"><ng-content /></p>
+      <p [class]="resolvedTheme().base + className()"><ng-content /></p>
     }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfCardDescriptionComponent extends DcfBaseDirective {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<ICardDescriptionTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ICardDescriptionTheme>(() => mergeTheme<ICardDescriptionTheme>(cardDescriptionTheme, this.theme()));
+
   /**
    * @description Description text as an input, for hosts with no template to project into.
    * @summary When it holds a non-empty string (or array of strings, one block line per item) it replaces the projected content. Parsed as HTML and sanitized by
@@ -231,9 +265,19 @@ export class DcfCardComponent extends DcfBaseDirective {
    * @type {ICardTheme}
    * @memberOf DcfCardComponent
    */
-  protected override get theme(): ICardTheme {
-    return cardTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ICardTheme>>}
+   */
+  readonly theme = input<Partial<ICardTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ICardTheme>}
+   */
+  protected readonly resolvedTheme = computed<ICardTheme>(() => mergeTheme<ICardTheme>(cardTheme, this.theme()));
 
   /**
    * @description Muted paragraph rendered under the title.

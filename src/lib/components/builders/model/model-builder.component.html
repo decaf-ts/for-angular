@@ -1,11 +1,11 @@
 <div [ngClass]="elementClass">
   <!-- Builder Panel -->
-  <div [ngClass]="theme.panel">
-    <div [ngClass]="theme.header">
-      <h2 [ngClass]="theme.title">
+  <div [ngClass]="resolvedTheme().panel">
+    <div [ngClass]="resolvedTheme().header">
+      <h2 [ngClass]="resolvedTheme().title">
         {{ 'component.model_builder.title' | translate }}
       </h2>
-      <div [ngClass]="theme.actions">
+      <div [ngClass]="resolvedTheme().actions">
         <ngx-decaf-button
           [fill]="'clear'"
           [size]="'small'"
@@ -41,14 +41,14 @@
 
     <!-- Model Settings -->
     <details
-      [ngClass]="theme.settings"
+      [ngClass]="resolvedTheme().settings"
       open
     >
-      <summary [ngClass]="theme.settingsSummary">
+      <summary [ngClass]="resolvedTheme().settingsSummary">
         {{ 'component.model_builder.model_settings' | translate }}
       </summary>
-      <div [ngClass]="theme.settingsContent">
-        <div [ngClass]="theme.grid2">
+      <div [ngClass]="resolvedTheme().settingsContent">
+        <div [ngClass]="resolvedTheme().grid2">
           <ngx-decaf-input
             [required]="true"
             [label]="'component.model_builder.model_name'"
@@ -122,12 +122,12 @@
         </div>
 
         @if (selectedRenderExtras.length) {
-          <div [ngClass]="theme.extrasSection">
-            <h4 [ngClass]="theme.groupTitle">
+          <div [ngClass]="resolvedTheme().extrasSection">
+            <h4 [ngClass]="resolvedTheme().groupTitle">
               {{ 'component.model_builder.component_props' | translate }}
             </h4>
             @if (selectedInputExtras.length) {
-              <div [ngClass]="theme.grid3">
+              <div [ngClass]="resolvedTheme().grid3">
                 @for (extra of selectedInputExtras; track extra.field) {
                   @switch (extra.kind) {
                     @case ('number') {
@@ -155,7 +155,7 @@
               </div>
             }
             @if (selectedBooleanExtras.length) {
-              <div [ngClass]="theme.checkboxRow">
+              <div [ngClass]="resolvedTheme().checkboxRow">
                 @for (extra of selectedBooleanExtras; track extra.field) {
                   <ngx-decaf-checkbox
                     [label]="extra.label"
@@ -176,9 +176,9 @@
     </details>
 
     <!-- Properties -->
-    <div [ngClass]="theme.section">
-      <div [ngClass]="theme.sectionHeader">
-        <h3 [ngClass]="theme.subtitle">
+    <div [ngClass]="resolvedTheme().section">
+      <div [ngClass]="resolvedTheme().sectionHeader">
+        <h3 [ngClass]="resolvedTheme().subtitle">
           {{ 'component.model_builder.properties' | translate }}
         </h3>
         <ngx-decaf-button
@@ -198,36 +198,36 @@
       </div>
 
       @if (!hasProperties()) {
-        <div [ngClass]="theme.empty">
+        <div [ngClass]="resolvedTheme().empty">
           <ngx-decaf-icon
             name="ti-cube"
             class="text-gray-500 dark:text-gray-400"
           />
-          <p [ngClass]="theme.emptyText">
+          <p [ngClass]="resolvedTheme().emptyText">
             {{ 'component.model_builder.empty_properties' | translate }}
           </p>
         </div>
       } @else {
-        <div [ngClass]="theme.properties">
+        <div [ngClass]="resolvedTheme().properties">
           <ion-reorder-group
             (ionItemReorder)="handleReorderProperties($any($event))"
           >
             @for (prop of properties(); track $index; let i = $index) {
-              <ion-reorder [ngClass]="theme.propertyReorder">
+              <ion-reorder [ngClass]="resolvedTheme().propertyReorder">
                 <div
                   [ngClass]="[
-                    theme.property,
-                    prop.expanded ? theme.propertyExpanded : '',
+                    resolvedTheme().property,
+                    prop.expanded ? resolvedTheme().propertyExpanded : '',
                   ]"
                 >
                   <!-- Property Header (always visible) -->
-                  <div [ngClass]="theme.propertyHeader">
-                    <span [ngClass]="theme.propertyIndex">
+                  <div [ngClass]="resolvedTheme().propertyHeader">
+                    <span [ngClass]="resolvedTheme().propertyIndex">
                       {{ i + 1 }}
                     </span>
                     <button
                       type="button"
-                      [ngClass]="theme.propertyToggle"
+                      [ngClass]="resolvedTheme().propertyToggle"
                       (click)="toggleExpanded(i)"
                       [attr.aria-label]="
                         (prop.name ||
@@ -245,21 +245,21 @@
                         aria-hidden="true"
                       />
                     </button>
-                    <span [ngClass]="theme.propertyName">
+                    <span [ngClass]="resolvedTheme().propertyName">
                       {{
                         prop.name ||
                           ('component.model_builder.unnamed' | translate)
                       }}
                     </span>
                     @if (prop.primaryKey) {
-                      <span [ngClass]="theme.propertyPrimaryKey">
+                      <span [ngClass]="resolvedTheme().propertyPrimaryKey">
                         {{ 'component.model_builder.pk_badge' | translate }}
                       </span>
                     }
-                    <span [ngClass]="theme.propertyType">
+                    <span [ngClass]="resolvedTheme().propertyType">
                       {{ prop.type }}
                     </span>
-                    <span [ngClass]="theme.propertyComponent">
+                    <span [ngClass]="resolvedTheme().propertyComponent">
                       {{
                         prop.ui.tag === 'custom'
                           ? prop.ui.customTag
@@ -272,7 +272,7 @@
                       data-prop-handle="true"
                       [button]="true"
                       [className]="
-                        theme.propertyDrag +
+                        resolvedTheme().propertyDrag +
                         ' cursor-grab active:cursor-grabbing'
                       "
                       [ariaLabel]="
@@ -284,7 +284,7 @@
                       (keydown.arrowup)="handleKeyReorder($event, i, -1)"
                       (keydown.arrowdown)="handleKeyReorder($event, i, 1)"
                     />
-                    <div [ngClass]="theme.propertyActions">
+                    <div [ngClass]="resolvedTheme().propertyActions">
                       <ngx-decaf-button
                         [fill]="'clear'"
                         [size]="'small'"
@@ -325,7 +325,7 @@
                   </div>
 
                   <!-- Basic fields (always visible) -->
-                  <div [ngClass]="theme.propertyBasic">
+                  <div [ngClass]="resolvedTheme().propertyBasic">
                     <ngx-decaf-input
                       [label]="'component.model_builder.fields.name'"
                       [placeholder]="'component.model_builder.fields.name_placeholder'"
@@ -371,9 +371,9 @@
 
                   <!-- Advanced fields (collapsible) -->
                   @if (prop.expanded) {
-                    <div [ngClass]="theme.propertyAdvanced">
+                    <div [ngClass]="resolvedTheme().propertyAdvanced">
                       <!-- Primary key (single pk per model) -->
-                      <div [ngClass]="theme.checkboxRow">
+                      <div [ngClass]="resolvedTheme().checkboxRow">
                         <ngx-decaf-checkbox
                           [label]="
                             'component.model_builder.fields.primary_key'
@@ -388,8 +388,8 @@
 
                       <!-- Nested child model configuration -->
                       @if (prop.type === 'model') {
-                        <div [ngClass]="theme.group">
-                          <div [ngClass]="theme.grid2">
+                        <div [ngClass]="resolvedTheme().group">
+                          <div [ngClass]="resolvedTheme().grid2">
                             <ngx-decaf-input
                               [label]="'component.model_builder.fields.ui_child_tag'"
                               [placeholder]="'ngx-decaf-fieldset'"
@@ -399,7 +399,7 @@
                               "
                             />
                           </div>
-                          <div [ngClass]="theme.checkboxRow">
+                          <div [ngClass]="resolvedTheme().checkboxRow">
                             <ngx-decaf-checkbox
                               [label]="'component.model_builder.fields.is_array'"
                               [checked]="prop.uiChild?.isArray === true"
@@ -448,12 +448,12 @@
 
                         @if (prop.uiChild?.uilistpropExpanded) {
                           <div
-                            [ngClass]="theme.group"
+                            [ngClass]="resolvedTheme().group"
                             [hidden]="
                               blacklist().includes(blacklistItems.UILISTPROP)
                             "
                           >
-                            <h4 [ngClass]="theme.groupTitle">
+                            <h4 [ngClass]="resolvedTheme().groupTitle">
                               {{
                                 'component.model_builder.groups.ui_child_props'
                                   | translate
@@ -461,7 +461,7 @@
                             </h4>
                             <ngx-decaf-add-properties
                               [inputObject]="prop.uiChild?.props ?? {}"
-                              [className]="theme.grid3"
+                              [className]="resolvedTheme().grid3"
                               [readonlyProperties]="['name', 'multiple']"
                               (objectBuildEvent)="updateUiChildProperties(i, $event)"
                             />
@@ -469,7 +469,7 @@
                         }
 
                         <div
-                          [ngClass]="theme.groupSub"
+                          [ngClass]="resolvedTheme().groupSub"
                           [hidden]="
                             blacklist().includes(blacklistItems.UICHILD)
                           "
@@ -486,7 +486,7 @@
                         </div>
                       } @else {
                         <!-- Default value (typed per property) -->
-                        <div [ngClass]="theme.grid2">
+                        <div [ngClass]="resolvedTheme().grid2">
                           @if (prop.type === 'boolean') {
                             <ngx-decaf-select
                               [label]="
@@ -526,7 +526,7 @@
                         </div>
 
                         <!-- Decorator toggles (uielement / uilayoutprop / uilistprop) -->
-                        <div [ngClass]="theme.checkboxRow">
+                        <div [ngClass]="resolvedTheme().checkboxRow">
                           <ngx-decaf-checkbox
                             [label]="
                               'component.model_builder.toggles.uielement'
@@ -586,14 +586,14 @@
                         <!-- Optional uilistprop extra props -->
                         @if (prop.ui.uilistpropOn === true) {
                           <div
-                            [ngClass]="theme.group"
+                            [ngClass]="resolvedTheme().group"
                             [attr.hidden]="
                               blacklist().includes(blacklistItems.UILISTPROP)
                                 ? ''
                                 : null
                             "
                           >
-                            <h4 [ngClass]="theme.groupTitle">
+                            <h4 [ngClass]="resolvedTheme().groupTitle">
                               {{
                                 'component.model_builder.groups.list_prop'
                                   | translate
@@ -601,7 +601,7 @@
                             </h4>
                             <ngx-decaf-add-properties
                               [inputObject]="prop.ui.uilistpropProps ?? {}"
-                              [className]="theme.grid3"
+                              [className]="resolvedTheme().grid3"
                               (objectBuildEvent)="handleUiListPropProps(i, $event)"
                             />
                           </div>
@@ -610,20 +610,20 @@
                         <!-- UI Element Configuration -->
                         @if (prop.ui.uielement !== false) {
                           <div
-                            [ngClass]="theme.group"
+                            [ngClass]="resolvedTheme().group"
                             [attr.hidden]="
                               blacklist().includes(blacklistItems.UIELEMENT)
                                 ? ''
                                 : null
                             "
                           >
-                            <h4 [ngClass]="theme.groupTitle">
+                            <h4 [ngClass]="resolvedTheme().groupTitle">
                               {{
                                 'component.model_builder.groups.ui_element'
                                   | translate
                               }}
                             </h4>
-                            <div [ngClass]="theme.grid3">
+                            <div [ngClass]="resolvedTheme().grid3">
                               @if (prop.ui.tag === 'custom') {
                                 <ngx-decaf-input
                                   [label]="'component.model_builder.fields.custom_tag'"
@@ -728,14 +728,14 @@
                         }
 
                         <!-- Layout Configuration -->
-                        <div [ngClass]="theme.group">
-                          <h4 [ngClass]="theme.groupTitle">
+                        <div [ngClass]="resolvedTheme().group">
+                          <h4 [ngClass]="resolvedTheme().groupTitle">
                             {{
                               'component.model_builder.groups.layout'
                                 | translate
                             }}
                           </h4>
-                          <div [ngClass]="theme.grid3">
+                          <div [ngClass]="resolvedTheme().grid3">
                             @if (prop.ui.uilayoutprop === true) {
                               <ngx-decaf-select
                                 [attr.hidden]="
@@ -810,20 +810,20 @@
 
                           @if (prop.ui.uielement !== false) {
                             <div
-                              [ngClass]="theme.groupSub"
+                              [ngClass]="resolvedTheme().groupSub"
                               [attr.hidden]="
                                 blacklist().includes(blacklistItems.HIDEON)
                                   ? ''
                                   : null
                               "
                             >
-                              <span [ngClass]="theme.groupLabel">
+                              <span [ngClass]="resolvedTheme().groupLabel">
                                 {{
                                   'component.model_builder.fields.hide_on'
                                     | translate
                                 }}
                               </span>
-                              <div [ngClass]="theme.checkboxRow">
+                              <div [ngClass]="resolvedTheme().checkboxRow">
                                 @for (op of hideOnOps; track op) {
                                   <ngx-decaf-checkbox
                                     [label]="
@@ -839,14 +839,14 @@
                         </div>
 
                         <!-- Validators -->
-                        <div [ngClass]="theme.group">
-                          <h4 [ngClass]="theme.groupTitle">
+                        <div [ngClass]="resolvedTheme().group">
+                          <h4 [ngClass]="resolvedTheme().groupTitle">
                             {{
                               'component.model_builder.groups.validators'
                                 | translate
                             }}
                           </h4>
-                          <div [ngClass]="theme.checkboxRow">
+                          <div [ngClass]="resolvedTheme().checkboxRow">
                             <ngx-decaf-checkbox
                               [label]="'component.model_builder.validators.required'"
                               [checked]="prop.validators.required"
@@ -889,7 +889,7 @@
                             }
                           </div>
 
-                          <div [ngClass]="theme.grid4">
+                          <div [ngClass]="resolvedTheme().grid4">
                             @if (prop.type === 'number') {
                               <ngx-decaf-input
                                 [type]="'number'"
@@ -926,7 +926,7 @@
                                   handleValidatorNumber(i, 'maxlength', $event)
                                 "
                               />
-                              <div [ngClass]="theme.itemWide">
+                              <div [ngClass]="resolvedTheme().itemWide">
                                 <ngx-decaf-input
                                   [label]="'component.model_builder.validators.pattern'"
                                   [placeholder]="'component.model_builder.validators.pattern_placeholder'"
@@ -956,10 +956,10 @@
     </div>
 
     <!-- Build Button -->
-    <div [ngClass]="theme.footer">
+    <div [ngClass]="resolvedTheme().footer">
       @if (isChildBuilder) {
-        <div [ngClass]="theme.checkboxRow">
-          <span [ngClass]="theme.groupLabel">
+        <div [ngClass]="resolvedTheme().checkboxRow">
+          <span [ngClass]="resolvedTheme().groupLabel">
             {{
               canBuild() || !hasProperties()
                 ? ('component.model_builder.auto_build' | translate)
@@ -989,7 +989,7 @@
       }
 
       @if (buildError()) {
-        <div [ngClass]="theme.error">
+        <div [ngClass]="resolvedTheme().error">
           <ngx-decaf-icon
             name="ti-alert-circle"
             [size]="16"
@@ -1000,7 +1000,7 @@
       }
 
       @if (buildInfo() && !buildError()) {
-        <div [ngClass]="theme.success">
+        <div [ngClass]="resolvedTheme().success">
           <ngx-decaf-icon
             name="ti-circle-check"
             [size]="16"
@@ -1021,19 +1021,19 @@
 
   <!-- Preview Panel -->
   @if (preview()) {
-    <div [ngClass]="theme.preview">
-      <div [ngClass]="theme.previewHeader">
-        <h2 [ngClass]="theme.title">
+    <div [ngClass]="resolvedTheme().preview">
+      <div [ngClass]="resolvedTheme().previewHeader">
+        <h2 [ngClass]="resolvedTheme().title">
           {{ 'component.model_builder.live_preview' | translate }}
         </h2>
         @if (builtModel()) {
-          <span [ngClass]="theme.previewModelName">
+          <span [ngClass]="resolvedTheme().previewModelName">
             {{ builtModel()!.constructor.name }}
           </span>
         }
       </div>
 
-      <div [ngClass]="theme.previewBody">
+      <div [ngClass]="resolvedTheme().previewBody">
         @if (builtModel()) {
           <ngx-decaf-renderer
             [model]="builtModel()!"
@@ -1041,12 +1041,12 @@
             [globals]="{ operation: previewOperation }"
           />
         } @else {
-          <div [ngClass]="theme.empty">
+          <div [ngClass]="resolvedTheme().empty">
             <ngx-decaf-icon
               name="ti-eye"
               class="text-gray-500 dark:text-gray-400"
             />
-            <p [ngClass]="theme.emptyText">
+            <p [ngClass]="resolvedTheme().emptyText">
               {{ 'component.model_builder.preview_empty' | translate }}
             </p>
           </div>

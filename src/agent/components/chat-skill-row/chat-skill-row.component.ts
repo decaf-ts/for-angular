@@ -52,7 +52,7 @@ let skillRowSequence = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatSkillRowComponent implements IDecafComponent {
-  protected readonly theme: IChatSkillRowTheme = chatSkillRowTheme;
+  readonly theme: IChatSkillRowTheme = chatSkillRowTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

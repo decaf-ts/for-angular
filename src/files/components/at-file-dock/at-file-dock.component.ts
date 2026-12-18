@@ -43,7 +43,7 @@ import { atFileDockTheme } from './theme.js';
 })
 export class AtFileDockComponent implements IDecafComponent {
   /** Theme slots of the reference dock. */
-  protected readonly theme: IAtFileDockTheme = atFileDockTheme;
+  readonly theme: IAtFileDockTheme = atFileDockTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

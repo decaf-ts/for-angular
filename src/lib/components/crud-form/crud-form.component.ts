@@ -43,6 +43,7 @@ import { CrudFormComponentClass, crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
 import type { ElementColor, ElementFill, FormLayoutGap, LayoutGridGap } from '../../shared/types';
 import type { ButtonExpand } from '../button/theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Standalone CRUD form component managing dynamic form layout and submissions.
@@ -86,9 +87,19 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
    * @type {ICrudFormTheme}
    * @memberOf DcfCrudFormComponent
    */
-  protected override get theme(): ICrudFormTheme {
-    return crudFormTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ICrudFormTheme>>}
+   */
+  readonly theme = input<Partial<ICrudFormTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ICrudFormTheme>}
+   */
+  protected readonly resolvedTheme = computed<ICrudFormTheme>(() => mergeTheme<ICrudFormTheme>(crudFormTheme, this.theme()));
 
   /**
    * @description Resolves the class list applied to the crud form root element.
@@ -121,7 +132,7 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   protected readonly layoutGridGap = computed<LayoutGridGap>(() => FORM_LAYOUT_GRID_GAPS[this.layoutGap()]);
 
   /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
-  protected readonly layoutRowGap = computed<string>(() => this.theme.layoutRowGap[this.layoutGap()]);
+  protected readonly layoutRowGap = computed<string>(() => this.resolvedTheme().layoutRowGap[this.layoutGap()]);
 
   /**
    * @description short handof for clearButton Whether the cancel / back button is displayed in the form button bar.

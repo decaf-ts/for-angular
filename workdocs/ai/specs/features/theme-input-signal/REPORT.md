@@ -1,0 +1,57 @@
+# theme-input-signal — implementer report
+
+Base commit: 26f8f60d
+Branch: spec/theme-input-signal
+Playbook: workdocs/ai/specs/features/theme-input-signal/IMPLEMENTER-PROMPT.md
+Complexity: 8
+
+## Slice log
+
+### S0 — contract, helper, global key rename
+
+- `mergeTheme` added in `src/lib/shared/helpers.ts` with a one-level `ThemeOverride<T>` type
+  (the literal `Partial<T>` signature rejects nested partial maps such as `{ m: { p: '9' } }`;
+  flagged as a typing refinement of door 9). Tests in `src/lib/shared/helpers.spec.ts` (C1, C2).
+- `IDecafComponent.theme` required; `DcfBaseDirective` declares `abstract readonly theme` and
+  `protected abstract readonly resolvedTheme`. `DcfRepositoryDirective` made `abstract` as an
+  intermediate base.
+- `src/lib/components/theme-contract.spec.ts` created with the full `PENDING` allow-list and
+  compile fixtures for C3.
+- `GLOBAL_CONTEXT_KEYS` renamed `theme` -> `colorScheme`; fixtures/specs/stories updated; the
+  Storybook toolbar global was renamed to `colorScheme` in `.storybook/preview.ts` so the C7 grep
+  is clean and dark stories keep working; renderer README and `decaf-angular-renderer` reference
+  docs updated.
+- DECISION FLAGGED FOR REVIEW: the abstract contract and the required `IDecafComponent.theme`
+  break every concrete class in the secondary entry points (out of scope per plan). To keep them
+  compiling without migrating them: (a) `theme` type on the base/interface is
+  `InputSignal<object | undefined> | object` so their public class-map `theme` keeps satisfying
+  it; (b) their protected `theme` members were widened to public; (c) the four secondary base
+  classes extending `DcfFormDirective` received a minimal `resolvedTheme` computed. Alt: migrate
+  every secondary entry (rejected: out of scope).
+- DECISION FLAGGED FOR REVIEW: because the abstract members break every main component at once,
+  all main-entry component classes/templates were migrated mechanically in S0 (theme input +
+  resolvedTheme computed + template `resolvedTheme().slot`). Slices S2..S11 therefore carry the
+  per-component README, spec, story and PENDING removal, and code fixes where needed.
+- DECISION FLAGGED FOR REVIEW: subclasses whose theme interface differs from the parent component
+  (`DcfMultiSelectComponent`, `DcfSectionComponent`, `DcfTableComponent`, plus secondary
+  `DcfCronSelectorFieldComponent`/`DcfMathInputComponent`) use `input<Partial<any>>()` /
+  `computed<any>` because `InputSignal` is invariant in its write type (plan's variance fallback).
+  Alt: inherit parent input without override (rejected: subclass slots missing from parent type).
+- DECISION FLAGGED FOR REVIEW: missing classes with no `theme.ts` received a new minimal
+  `theme.ts` (dropdown, dropdown item, layout, flex, grid, col, renderer, not-found, toggles,
+  list, list-item and card companions) so every exported component carries the contract.
+- Test fixtures in specs and `src/app` extending `DcfBaseDirective` received the minimal
+  `theme`/`resolvedTheme` members to compile.
+
+Test command (S0):
+`npm run test:fast -- --include='lib/components/theme-contract.spec.ts' --include='lib/shared/helpers.spec.ts' --include='lib/engine/NgxRenderingEngine.spec.ts' --include='lib/directives/renderable-component/renderable-component.directive.spec.ts'`
+
+Result: pending (written after the run).
+
+Lint: pending.
+
+## Tokens
+
+not available
+
+STATUS: pending

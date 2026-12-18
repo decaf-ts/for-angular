@@ -7,7 +7,7 @@
   />
 }
 <div
-  [class]="theme.group.standalone"
+  [class]="resolvedTheme().group.standalone"
   #container
 >
   <math-field
@@ -25,7 +25,7 @@
   />
 
   @if (hint() || helperText()) {
-    <p [class]="theme.hint">
+    <p [class]="resolvedTheme().hint">
       {{ (hint() || helperText() || '') | translate }}
     </p>
   }

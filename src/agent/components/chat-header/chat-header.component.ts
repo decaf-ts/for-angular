@@ -35,7 +35,7 @@ import type { IChatHeaderTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatHeaderComponent implements IDecafComponent {
-  protected readonly theme: IChatHeaderTheme = chatHeaderTheme;
+  readonly theme: IChatHeaderTheme = chatHeaderTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   readonly titleKey = input('component.agent.header.title');

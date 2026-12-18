@@ -38,6 +38,10 @@ import type {
   IEditableTableTheme,
 } from './theme';
 import { editableTableTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
+import type { InputSignal } from '@angular/core';
+import type { IListTheme } from '../list/theme';
+import type { ITableTheme } from '../table/theme';
 
 /**
  * @description Inline-editable data table component.
@@ -224,9 +228,21 @@ export class DcfEditableTableComponent<M extends Model = Model> extends DcfTable
    * @return {IEditableTableTheme} Theme map consumed by the editable table template.
    * @memberOf DcfEditableTableComponent
    */
-  protected override get theme(): IEditableTableTheme {
-    return editableTableTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IEditableTableTheme>>}
+   */
+  override readonly theme = input<Partial<IEditableTableTheme>>() as unknown as InputSignal<Partial<IListTheme> | undefined>;
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IEditableTableTheme>}
+   */
+  protected override readonly resolvedTheme = computed<IEditableTableTheme & ITableTheme & IListTheme>(() =>
+    mergeTheme<IEditableTableTheme & ITableTheme & IListTheme>(editableTableTheme as IEditableTableTheme & ITableTheme & IListTheme, this.theme() as Partial<IEditableTableTheme & ITableTheme & IListTheme>)
+  );
 
   constructor() {
     super();
@@ -308,7 +324,7 @@ export class DcfEditableTableComponent<M extends Model = Model> extends DcfTable
    * @return {string} Combined class string.
    */
   headerCellClass(key: string): string {
-    return `${this.theme.headerCell} dcf-th-${key}`.trim();
+    return `${this.resolvedTheme().headerCell} dcf-th-${key}`.trim();
   }
 
   /**
@@ -317,7 +333,7 @@ export class DcfEditableTableComponent<M extends Model = Model> extends DcfTable
    * @return {string} Combined class string.
    */
   cellInputClass(column: IEditableTableColumn): string {
-    return column.className ? `${this.theme.cellInput} ${column.className}`.trim() : this.theme.cellInput;
+    return column.className ? `${this.resolvedTheme().cellInput} ${column.className}`.trim() : this.resolvedTheme().cellInput;
   }
 
   /**

@@ -61,7 +61,7 @@ import { atFileComposerTheme } from './theme.js';
 })
 export class AtFileComposerComponent implements IDecafComponent, OnInit {
   /** Theme slots of the reference composer. */
-  protected readonly theme: IAtFileComposerTheme = atFileComposerTheme;
+  readonly theme: IAtFileComposerTheme = atFileComposerTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

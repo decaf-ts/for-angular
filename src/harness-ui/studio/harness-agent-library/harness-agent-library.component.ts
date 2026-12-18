@@ -48,7 +48,7 @@ import { harnessAgentLibraryTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessAgentLibrary
 export class HarnessAgentLibrary implements IDecafComponent, OnInit {
   /** Theme slots of the library screen. */
-  protected readonly theme: IHarnessAgentLibraryTheme = harnessAgentLibraryTheme;
+  readonly theme: IHarnessAgentLibraryTheme = harnessAgentLibraryTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

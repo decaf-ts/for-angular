@@ -1,20 +1,20 @@
 <div [class]="gridClass()">
   @for (image of images(); track image.src) {
     @if (image.caption) {
-      <figure [class]="theme.figure">
+      <figure [class]="resolvedTheme().figure">
         <ngx-decaf-image
           [src]="image.src"
           [alt]="image.alt ?? ''"
-          [className]="theme.image"
+          [className]="resolvedTheme().image"
         />
-        <figcaption [class]="theme.figcaption">{{ image.caption }}</figcaption>
+        <figcaption [class]="resolvedTheme().figcaption">{{ image.caption }}</figcaption>
       </figure>
     } @else {
       <div>
         <img
           [src]="image.src"
           [alt]="image.alt ?? ''"
-          [class]="theme.image"
+          [class]="resolvedTheme().image"
         />
       </div>
     }

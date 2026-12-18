@@ -36,7 +36,7 @@ export class DcfChatArtifactSkeletonComponent implements IDecafComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translateService = inject(TranslateService);
   private readonly translationLanguage = signal(this.translateService.currentLang || 'en');
-  protected readonly theme: IChatArtifactSkeletonTheme = chatArtifactSkeletonTheme;
+  readonly theme: IChatArtifactSkeletonTheme = chatArtifactSkeletonTheme;
   readonly className = input('');
   readonly elementClass = computed(() => `${chatArtifactSkeletonTheme.root} ${this.className()}`);
   readonly uid = input(`dcf-chat-artifact-skeleton-${generateRandomValue()}`);

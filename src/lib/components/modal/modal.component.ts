@@ -67,6 +67,7 @@ import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfSpinnerComponent } from '../spinner/spinner.component';
 import type { IModalTheme, ModalOverlayElement } from './theme';
 import { modalTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /** Data-less events a field emits while the user interacts with it; the modal must not dismiss on them. */
 const MODAL_FIELD_EVENTS: readonly string[] = [
@@ -133,9 +134,19 @@ export class DcfModalComponent extends DcfParentComponentDirective implements On
    * @type {IModalTheme}
    * @memberOf DcfModalComponent
    */
-  protected override get theme(): IModalTheme {
-    return modalTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IModalTheme>>}
+   */
+  readonly theme = input<Partial<IModalTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IModalTheme>}
+   */
+  protected readonly resolvedTheme = computed<IModalTheme>(() => mergeTheme<IModalTheme>(modalTheme, this.theme()));
 
   /**
    * @description Reference to the rendered Ionic modal instance.

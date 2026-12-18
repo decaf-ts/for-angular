@@ -95,6 +95,7 @@ import {
 } from './theme';
 import { ModelBuilderBlacklist } from './theme';
 import type { InnerModelErrors, ModelBuilderBlacklistKey, UiChildConfig } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Interactive builder that assembles a Decaf model from editable settings.
@@ -155,9 +156,19 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @type {IModelBuilderTheme}
    * @memberOf DcfModelBuilderComponent
    */
-  protected override get theme(): IModelBuilderTheme {
-    return modelBuilderTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IModelBuilderTheme>>}
+   */
+  readonly theme = input<Partial<IModelBuilderTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IModelBuilderTheme>}
+   */
+  protected readonly resolvedTheme = computed<IModelBuilderTheme>(() => mergeTheme<IModelBuilderTheme>(modelBuilderTheme, this.theme()));
 
   /**
    * @description Whether the live preview panel is rendered beside the builder.

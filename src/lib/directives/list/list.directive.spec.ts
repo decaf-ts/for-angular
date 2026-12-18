@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { pk, Repository } from '@decaf-ts/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
@@ -96,7 +96,12 @@ class FirstFetchListDirectiveFixture extends Model {
   }`,
   standalone: true,
 })
-class TestListComponent extends DcfListDirective<ListDirectiveFixtureModel> {}
+class TestListComponent extends DcfListDirective<ListDirectiveFixtureModel> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 describe('DcfListDirective', () => {
   let fixture: ComponentFixture<TestListComponent>;

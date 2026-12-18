@@ -40,7 +40,7 @@ import { harnessAgentEditorTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessAgentEditor
 export class HarnessAgentEditor implements IDecafComponent {
   /** Theme slots of the editor. */
-  protected readonly theme: IHarnessAgentEditorTheme = harnessAgentEditorTheme;
+  readonly theme: IHarnessAgentEditorTheme = harnessAgentEditorTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

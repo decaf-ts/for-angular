@@ -71,7 +71,7 @@ export interface HarnessPlanStep {
 })
 export class HarnessPlanTableComponent implements IDecafComponent {
   /** Theme slots of the plan table. */
-  protected readonly theme: IHarnessPlanTableTheme = harnessPlanTableTheme;
+  readonly theme: IHarnessPlanTableTheme = harnessPlanTableTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

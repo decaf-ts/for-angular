@@ -49,7 +49,7 @@ import { terminalQuestionTheme } from './theme';
 })
 export class TerminalQuestionComponent implements IDecafComponent {
   /** Theme slots of the question form. */
-  protected readonly theme: ITerminalQuestionTheme = terminalQuestionTheme;
+  readonly theme: ITerminalQuestionTheme = terminalQuestionTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

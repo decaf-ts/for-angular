@@ -195,7 +195,7 @@ export class DcfChatArtifactDiffComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactDiffTheme = chatArtifactDiffTheme;
+  readonly theme: IChatArtifactDiffTheme = chatArtifactDiffTheme;
   readonly elementClass = computed(() => `${chatArtifactDiffTheme.root} ${this.className()}`.trim());
 
   /** Emits the selected diff mode. */

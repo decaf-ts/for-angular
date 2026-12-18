@@ -114,6 +114,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfSearchbarComponent } from '../searchbar/searchbar.component';
 import type { IFilterTheme } from './theme';
 import { filterTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Advanced filter component for creating dynamic search filters with step-by-step construction.
@@ -178,9 +179,19 @@ export class DcfFilterComponent extends DcfBaseDirective implements OnInit {
    * @type {IFilterTheme}
    * @memberOf DcfFilterComponent
    */
-  protected override get theme(): IFilterTheme {
-    return filterTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IFilterTheme>>}
+   */
+  readonly theme = input<Partial<IFilterTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IFilterTheme>}
+   */
+  protected readonly resolvedTheme = computed<IFilterTheme>(() => mergeTheme<IFilterTheme>(filterTheme, this.theme()));
 
   /**
    * @description Name identifier for the component instance.

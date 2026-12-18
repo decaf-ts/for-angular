@@ -166,7 +166,7 @@ export function summarizeAgentChatStructuredValue(value: unknown, limit = 120): 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatStructuredObjectComponent implements IDecafComponent {
-  protected readonly theme: IChatStructuredObjectTheme = chatStructuredObjectTheme;
+  readonly theme: IChatStructuredObjectTheme = chatStructuredObjectTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Structured value to render. */

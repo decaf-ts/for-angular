@@ -42,7 +42,7 @@ import type { PrimitiveTone } from './../types';
 })
 export class PrimitiveModelComponent implements IDecafComponent {
   /** Theme slots of the model renderer. */
-  protected readonly theme: IPrimitiveModelTheme = primitiveModelTheme;
+  readonly theme: IPrimitiveModelTheme = primitiveModelTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly translate = inject(TranslateService, { optional: true });

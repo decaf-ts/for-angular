@@ -54,6 +54,7 @@ import { DcfTextAreaComponent } from '../form-elements/text-area/text-area.compo
 import { DcfFileUploadComponent } from '../file-upload/file-upload.component';
 import { crudFieldTheme } from './theme';
 import type { ICrudFieldTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Dynamic CRUD form field adapter component.
@@ -99,9 +100,19 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
    * @type {ICrudFieldTheme}
    * @memberOf DcfCrudFieldComponent
    */
-  protected override get theme(): ICrudFieldTheme {
-    return crudFieldTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ICrudFieldTheme>>}
+   */
+  readonly theme = input<Partial<ICrudFieldTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ICrudFieldTheme>}
+   */
+  protected readonly resolvedTheme = computed<ICrudFieldTheme>(() => mergeTheme<ICrudFieldTheme>(crudFieldTheme, this.theme()));
 
   constructor() {
     super();

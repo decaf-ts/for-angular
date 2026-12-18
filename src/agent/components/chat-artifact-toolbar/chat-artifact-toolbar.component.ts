@@ -48,7 +48,7 @@ export class DcfChatArtifactToolbarComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactToolbarTheme = chatArtifactToolbarTheme;
+  readonly theme: IChatArtifactToolbarTheme = chatArtifactToolbarTheme;
   readonly elementClass = computed(() => `${chatArtifactToolbarTheme.root} ${this.className()}`.trim());
   readonly internalSelected = signal<AgentChatArtifactKind | null>(null);
   readonly active = computed(() => this.selected() ?? this.internalSelected());

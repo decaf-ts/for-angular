@@ -59,7 +59,7 @@ let pickerSequence = 0;
 })
 export class AtFilePickerComponent implements IDecafComponent {
   /** Theme slots of the `@path` picker. */
-  protected readonly theme: IAtFilePickerTheme = atFilePickerTheme;
+  readonly theme: IAtFilePickerTheme = atFilePickerTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

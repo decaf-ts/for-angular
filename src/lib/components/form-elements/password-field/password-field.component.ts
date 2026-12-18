@@ -4,7 +4,7 @@
  * @summary Exposes {@link DcfPasswordFieldComponent}, a secure password input control extending {@link DcfFormFieldDirective} with interactive visibility toggle and full reactive form validation.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal, computed} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
@@ -17,6 +17,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { passwordFieldTheme } from './theme';
 import type { IPasswordFieldTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone password field component with toggleable visibility.
@@ -56,9 +57,19 @@ export class DcfPasswordFieldComponent extends DcfInputFieldComponent {
    * @type {IPasswordFieldTheme}
    * @memberOf DcfPasswordFieldComponent
    */
-  protected override get theme(): IInputFieldTheme & IPasswordFieldTheme {
-    return passwordFieldTheme as unknown as IInputFieldTheme & IPasswordFieldTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IInputFieldTheme & IPasswordFieldTheme>>}
+   */
+  override readonly theme = input<Partial<IInputFieldTheme & IPasswordFieldTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IInputFieldTheme & IPasswordFieldTheme>}
+   */
+  protected override readonly resolvedTheme = computed<IInputFieldTheme & IPasswordFieldTheme>(() => mergeTheme<IInputFieldTheme & IPasswordFieldTheme>(passwordFieldTheme as unknown as IInputFieldTheme & IPasswordFieldTheme, this.theme()));
 
   /**
    * @description Reactive signal tracking password plain-text visibility.

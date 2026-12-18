@@ -9,13 +9,14 @@
  * swap) plus the optional title/subtitle text block, mirroring the menu item labels'
  * `group` / `group-hover:` Tailwind pattern.
  */
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, untracked, computed} from '@angular/core';
 import { Dynamic } from '../../../engine/decorators';
 import { NgxMediaService } from '../../../services/media/media.service';
 import { AngularEngineKeys } from '../../../shared/constants';
 import type { IDecafComponent } from '../../../shared/interfaces';
 import { logoTheme } from './theme';
-import type { LogoDimension } from './theme';
+import type { ILogoTheme, LogoDimension } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone brand/logo block component.
@@ -50,7 +51,19 @@ export class DcfLogoComponent implements IDecafComponent {
   /**
    * @description Class slots used by the logo template.
    */
-  readonly theme = logoTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ILogoTheme>>}
+   */
+  readonly theme = input<Partial<ILogoTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ILogoTheme>}
+   */
+  protected readonly resolvedTheme = computed<ILogoTheme>(() => mergeTheme<ILogoTheme>(logoTheme, this.theme()));
 
   /** Host element that receives the active dark-palette class. */
   private readonly elementRef = inject(ElementRef);
@@ -135,7 +148,7 @@ export class DcfLogoComponent implements IDecafComponent {
    * @return {string} Base layout classes plus the caller's `className`.
    */
   get elementClass(): string {
-    return `${this.theme.root} ${this.className()}`.trim();
+    return `${this.resolvedTheme().root} ${this.className()}`.trim();
   }
 
   /**
@@ -155,8 +168,8 @@ export class DcfLogoComponent implements IDecafComponent {
    */
   resolveLogoClass(dark: boolean): string {
     const hasCustomSize = this.logoWidth() !== undefined || this.logoHeight() !== undefined;
-    if (dark) return hasCustomSize ? this.theme.logoDarkSized : this.theme.logoDark;
-    return hasCustomSize ? this.theme.logoLightSized : this.theme.logoLight;
+    if (dark) return hasCustomSize ? this.resolvedTheme().logoDarkSized : this.resolvedTheme().logoDark;
+    return hasCustomSize ? this.resolvedTheme().logoLightSized : this.resolvedTheme().logoLight;
   }
 
   /**

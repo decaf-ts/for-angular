@@ -50,7 +50,7 @@ import type { IPageResult, RepositoryObserverPayload } from './config';
  *   DcfRepositoryDirective-->>Component: update data and mark for check
  */
 @Directive()
-export class DcfRepositoryDirective<M extends Model> extends DcfBaseDirective implements OnDestroy {
+export abstract class DcfRepositoryDirective<M extends Model> extends DcfBaseDirective implements OnDestroy {
   /**
    * @description Explicit repository context assigned to this directive.
    * @summary Stores the repository supplied through the `repository` setter (or subclass code)

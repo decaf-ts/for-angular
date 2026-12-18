@@ -1,4 +1,4 @@
-import { Component, EventEmitter, output } from '@angular/core';
+import { Component, EventEmitter, output, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
@@ -19,6 +19,11 @@ class RenderedEventsComponent {
 
 @Component({ template: '<ng-template #componentOuter></ng-template>', standalone: true })
 class TestRenderableDirectiveComponent extends DcfRenderableComponentDirective<Model> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   renderTestComponent(): IDcfRenderResult {
     this.destroyRenderSession();
     const result = this.engine.renderRequest({
@@ -104,7 +109,7 @@ describe('renderable-component.directive', () => {
   });
 
   it('accepts globals supplied by its host', () => {
-    const globals = { theme: 'dark', customId: '123' };
+    const globals = { colorScheme: 'dark', customId: '123' };
     fixture.componentRef.setInput('globals', globals);
     expect(component.globals()).toEqual(globals);
   });

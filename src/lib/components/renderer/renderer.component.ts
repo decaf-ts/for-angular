@@ -7,7 +7,7 @@
  * the resolved component through {@link NgxRenderingEngine}. Descendants are rendered
  * recursively through this same component, keeping one pipeline for the whole tree.
  */
-import { ChangeDetectionStrategy, Component, effect, inject, input, PendingTasks, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, PendingTasks, untracked } from '@angular/core';
 import type { Type } from '@angular/core';
 import type { CrudOperations, PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { OperationKeys } from '@decaf-ts/db-decorators';
@@ -17,6 +17,9 @@ import { Dynamic } from '../../engine/decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import type { RenderDefinition } from '../../engine/types';
 import type { FormParent, HandlerLike, KeyValue } from '../../shared';
+import { mergeTheme } from '../../shared/helpers';
+import type { IRendererTheme } from './theme';
+import { rendererTheme } from './theme';
 
 /**
  * @description Unified public renderer for Decaf Angular UIs.
@@ -43,6 +46,12 @@ import type { FormParent, HandlerLike, KeyValue } from '../../shared';
   host: { '[attr.id]': 'uid()' },
 })
 export class DcfRendererComponent extends DcfRenderableComponentDirective<Model> {
+  /** @description Consumer theme override input. */
+  override readonly theme = input<Partial<IRendererTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected override readonly resolvedTheme = computed<IRendererTheme>(() => mergeTheme<IRendererTheme>(rendererTheme, this.theme()));
+
   private readonly pendingTasks = inject(PendingTasks);
 
   /**

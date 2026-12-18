@@ -24,6 +24,14 @@ registered name. `globals` carries tree context; `props` overrides it for the ro
 their renderer-level contracts. Parent definitions do not pass handlers to children; each child
 inherits handlers from its linked model class, with declared `@uichild` handlers replacing them wholesale (shallow props merge).
 
+## Consumer migration: `theme` global renamed to `colorScheme`
+
+The engine global context key `theme` was renamed to `colorScheme` (no alias): every library
+component now declares a public `theme` input for partial theme overrides, so forwarding a global
+named `theme` would collide with it. Only `locale`, `colorScheme` and `context` flow to
+descendants. Consumers passing `globals: { theme: 'dark' }` must migrate to
+`globals: { colorScheme: 'dark' }`; a `theme` global is no longer forwarded to any input.
+
 ## Selection and data
 
 - A lone `tag` renders that component.

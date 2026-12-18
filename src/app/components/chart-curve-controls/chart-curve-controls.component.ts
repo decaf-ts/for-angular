@@ -2,7 +2,7 @@
  * @module app/components/chart-curve-controls/chart-curve-controls.component
  * @description Model-driven curve editor controls.
  */
-import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, model, output, computed, input } from '@angular/core';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { DcfBaseDirective } from 'src/lib/directives';
 import { Dynamic } from 'src/lib/engine/decorators';
@@ -47,6 +47,11 @@ import { DcfSelectComponent } from '../../../lib/components/form-elements/select
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppChartCurveControlsComponent extends DcfBaseDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   override readonly handlers = model<Record<string, UIFunctionLike>>({});
   override readonly events = model<Record<string, UIFunctionLike>>({});
   readonly interpolation = model<CurveInterpolation>('monotonic');

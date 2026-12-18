@@ -5,10 +5,13 @@
  * error state with the 404 artwork inlined (no external asset dependency), a themed back
  * button and translatable copy. Render it on a `**` wildcard route to handle unknown URLs.
  */
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { DcfButtonComponent } from '../../button/button.component';
+import { mergeTheme } from '../../../shared/helpers';
+import type { INotFoundTheme } from './theme';
+import { notFoundTheme } from './theme';
 
 /**
  * @description Standalone not-found (404) page component.
@@ -30,7 +33,7 @@ import { DcfButtonComponent } from '../../button/button.component';
   imports: [DcfButtonComponent, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="relative flex flex-col items-center justify-center min-h-screen p-6 overflow-hidden">
+    <div [class]="resolvedTheme().base">
       <div class="mx-auto w-full max-w-[242px] text-center sm:max-w-[472px]">
         <h1 class="mb-8 font-bold text-xl text-gray-800 dark:text-white/90 xl:text-4xl">
           {{ 'notFound.title' | translate }}
@@ -143,6 +146,12 @@ import { DcfButtonComponent } from '../../button/button.component';
   `,
 })
 export class DcfNotFoundComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<INotFoundTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<INotFoundTheme>(() => mergeTheme<INotFoundTheme>(notFoundTheme, this.theme()));
+
   private router = inject(Router);
 
   /**

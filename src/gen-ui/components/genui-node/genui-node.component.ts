@@ -97,7 +97,7 @@ interface QuizGrade {
 })
 export class GenuiNodeComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the node renderer. */
-  protected readonly theme: IGenuiNodeTheme = genuiNodeTheme;
+  readonly theme: IGenuiNodeTheme = genuiNodeTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

@@ -76,6 +76,9 @@ import { APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT, 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfApexChartComponent extends DcfFormDirective implements OnInit, AfterViewInit, OnDestroy {
+  /** @description Effective theme map (secondary entry: wraps its class map). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme);
+
   /** Current chart configuration (plain object or decorated model instance). */
   /** Handler callbacks populated by the rendering engine for model routes. */
   override readonly handlers = model<Record<string, UIFunctionLike>>({});
@@ -107,7 +110,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   }
 
   /** Theme slots owned by the Apex family. */
-  protected override get theme(): IChartTheme {
+  override get theme(): IChartTheme {
     return apexChartTheme;
   }
   /** Chart element queried as an Angular signal. */

@@ -64,7 +64,7 @@ import { harnessWorkspaceFilesTabTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessWorkspaceFilesTab
 export class HarnessWorkspaceFilesTab implements IDecafComponent {
   /** Theme slots of the workspace files tab. */
-  protected readonly theme: IHarnessWorkspaceFilesTabTheme = harnessWorkspaceFilesTabTheme;
+  readonly theme: IHarnessWorkspaceFilesTabTheme = harnessWorkspaceFilesTabTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

@@ -113,6 +113,9 @@ import { DcfDashboardCatalogService } from './dashboard-catalog.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfBuilderDashboardComponent extends DcfFormDirective implements OnInit {
+  /** @description Effective theme map (secondary entry: wraps its class map). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme);
+
   /**
    * @description Template class slots of the builder dashboard component.
    * @summary Carries the theme map consumed by the template and the tile markup.
@@ -120,7 +123,7 @@ export class DcfBuilderDashboardComponent extends DcfFormDirective implements On
    * @type {IBuilderDashboardTheme}
    * @memberOf DcfBuilderDashboardComponent
    */
-  protected override get theme(): IBuilderDashboardTheme {
+  override get theme(): IBuilderDashboardTheme {
     return builderDashboardTheme;
   }
 

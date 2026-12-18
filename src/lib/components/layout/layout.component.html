@@ -14,7 +14,7 @@
         </ngx-decaf-grid>
       } @else {
         <div
-          class="dcf-layout-row"
+          [class]="resolvedTheme().row"
           [class.dcf-flex-mode]="flexMode()"
         >
           <ng-container
@@ -35,7 +35,7 @@
       width="full"
       [breakpoint]="breakpoint() || 'medium'"
       [first]="true"
-      className="dcf-grid-title"
+      [className]="resolvedTheme().title"
     >
       <h3>{{ row['title'] | translate }}</h3>
     </ngx-decaf-col>

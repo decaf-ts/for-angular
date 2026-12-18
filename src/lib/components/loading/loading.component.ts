@@ -24,6 +24,7 @@ import {
   output,
   signal,
   untracked,
+    computed,
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Dynamic } from '../../engine/decorators';
@@ -33,6 +34,7 @@ import { DcfSpinnerComponent } from '../spinner/spinner.component';
 import type { SpinnerName } from '../spinner/theme';
 import type { ILoadingTheme } from './theme';
 import { loadingTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Custom standalone loading overlay matching the `ion-loading` API and Flowbite styling.
@@ -195,7 +197,19 @@ export class DcfLoadingComponent implements IDecafComponent {
    * @type {ILoadingTheme}
    * @memberOf DcfLoadingComponent
    */
-  protected readonly theme: ILoadingTheme = loadingTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ILoadingTheme>>}
+   */
+  readonly theme = input<Partial<ILoadingTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ILoadingTheme>}
+   */
+  protected readonly resolvedTheme = computed<ILoadingTheme>(() => mergeTheme<ILoadingTheme>(loadingTheme, this.theme()));
 
   /**
    * @description Internal rendering state signal.

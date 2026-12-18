@@ -9,6 +9,7 @@ import { Dynamic } from '../../../engine/decorators';
 import type { IDecafComponent } from '../../../shared/interfaces';
 import type { ILabelTheme } from './theme';
 import { labelTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone form field label component.
@@ -40,7 +41,19 @@ export class DcfLabelComponent implements IDecafComponent {
    * @type {ILabelTheme}
    * @memberOf DcfLabelComponent
    */
-  protected readonly theme: ILabelTheme = labelTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ILabelTheme>>}
+   */
+  readonly theme = input<Partial<ILabelTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ILabelTheme>}
+   */
+  protected readonly resolvedTheme = computed<ILabelTheme>(() => mergeTheme<ILabelTheme>(labelTheme, this.theme()));
 
   /**
    * @description Additional CSS class names supplied by the caller.

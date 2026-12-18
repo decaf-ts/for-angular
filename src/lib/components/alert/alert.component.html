@@ -2,11 +2,11 @@
   <div
     [class]="elementClass"
     [attr.role]="role()"
-    [animate.enter]="animated() ? theme.animation.enter : ''"
-    [animate.leave]="animated() ? theme.animation.leave : ''"
+    [animate.enter]="animated() ? resolvedTheme().animation.enter : ''"
+    [animate.leave]="animated() ? resolvedTheme().animation.leave : ''"
   >
     @if (startButtons().length > 0) {
-      <div [class]="theme.buttonsStart[layout()]">
+      <div [class]="resolvedTheme().buttonsStart[layout()]">
         @for (btn of startButtons(); track $index) {
           <ngx-decaf-button
             [fill]="getButtonFill(btn)"
@@ -29,7 +29,7 @@
 
     @if (icon() || contextualIcon()) {
       <div
-        [class]="theme.iconBox[layout()] + ' ' + iconBadgeClasses()"
+        [class]="resolvedTheme().iconBox[layout()] + ' ' + iconBadgeClasses()"
         aria-hidden="true"
       >
         <ngx-decaf-icon
@@ -41,16 +41,16 @@
 
     <div [class]="contentClasses">
       @if (header()) {
-        <div [class]="theme.header">{{ translatable() ? (header() | translate) : header() }}</div>
+        <div [class]="resolvedTheme().header">{{ translatable() ? (header() | translate) : header() }}</div>
       }
       @if (message()) {
-        <div [class]="theme.message">{{ translatable() ? (message() | translate) : message() }}</div>
+        <div [class]="resolvedTheme().message">{{ translatable() ? (message() | translate) : message() }}</div>
       }
       <ng-content></ng-content>
     </div>
 
     @if (endButtons().length > 0) {
-      <div [class]="theme.buttonsEnd[layout()]">
+      <div [class]="resolvedTheme().buttonsEnd[layout()]">
         @for (btn of endButtons(); track $index) {
           <ngx-decaf-button
             [fill]="getButtonFill(btn)"
@@ -76,7 +76,7 @@
         [fill]="'clear'"
         [size]="'small'"
         [color]="'medium'"
-        [className]="theme.close[layout()]"
+        [className]="resolvedTheme().close[layout()]"
         (clickEvent)="close()"
       >
         <span class="sr-only">{{ 'component.alert.close' | translate }}</span>

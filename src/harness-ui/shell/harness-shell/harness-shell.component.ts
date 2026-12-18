@@ -58,7 +58,7 @@ import { harnessShellTheme } from './theme';
 })
 export class HarnessShellComponent implements IDecafComponent {
   /** Theme slots of the application shell. */
-  protected readonly theme: IHarnessShellTheme = harnessShellTheme;
+  readonly theme: IHarnessShellTheme = harnessShellTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

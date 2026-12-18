@@ -82,7 +82,7 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, input, model } from '@angular/core';
+import { Component, OnInit, input, model, computed} from '@angular/core';
 import { ComponentEventNames, HTML5InputTypes } from '@decaf-ts/ui-decorators';
 import type { InputChangeEventDetail } from '@ionic/angular';
 import { IonLabel, IonSkeletonText } from '@ionic/angular';
@@ -99,6 +99,7 @@ import { DcfListItemComponent } from '../list/list-item/list-item.component';
 import { presentNgxInlineModal, presentNgxLightBoxModal } from '../modal/modal.component';
 import type { IFileUploadTheme } from './theme';
 import { fileUploadTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description File upload component for Angular applications.
@@ -146,9 +147,19 @@ export class DcfFileUploadComponent extends DcfFormFieldDirective implements OnI
    * @type {IFileUploadTheme}
    * @memberOf DcfFileUploadComponent
    */
-  protected override get theme(): IFileUploadTheme {
-    return fileUploadTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IFileUploadTheme>>}
+   */
+  readonly theme = input<Partial<IFileUploadTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IFileUploadTheme>}
+   */
+  protected readonly resolvedTheme = computed<IFileUploadTheme>(() => mergeTheme<IFileUploadTheme>(fileUploadTheme, this.theme()));
 
   /**
    * @description Name identifier for the component instance.
@@ -414,12 +425,12 @@ export class DcfFileUploadComponent extends DcfFormFieldDirective implements OnI
    */
   get dropAreaClasses(): string {
     const state = this.dragging
-      ? this.theme.dropArea.dragging
+      ? this.resolvedTheme().dropArea.dragging
       : this.files.length
-        ? this.theme.dropArea.hasFiles
-        : this.theme.dropArea.empty;
+        ? this.resolvedTheme().dropArea.hasFiles
+        : this.resolvedTheme().dropArea.empty;
     return [
-      this.theme.dropArea.base,
+      this.resolvedTheme().dropArea.base,
       `dcf-flex-${this.position()}`,
       `dcf-text-${this.position()}`,
       `dcf-${this.size()}`,

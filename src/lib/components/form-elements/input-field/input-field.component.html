@@ -3,7 +3,7 @@
   operation() === OperationKeys.DELETE ||
   readonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -11,7 +11,7 @@
         [className]="className()"
       />
     }
-    <div [class]="theme.readonlyText">
+    <div [class]="resolvedTheme().readonlyText">
       @if (type() === 'password') {
         <span>••••••••</span>
       } @else {
@@ -30,11 +30,11 @@
   }
 
   @if (resolvedFormGroup) {
-    <div [class]="theme.group.form" [formGroup]="resolvedFormGroup">
+    <div [class]="resolvedTheme().group.form" [formGroup]="resolvedFormGroup">
       <ng-container [ngTemplateOutlet]="fieldBody" />
     </div>
   } @else {
-    <div [class]="theme.group.standalone">
+    <div [class]="resolvedTheme().group.standalone">
       <ng-container [ngTemplateOutlet]="fieldBody" />
     </div>
   }
@@ -45,7 +45,7 @@
      ControlContainer at the DECLARATION site, NG01050); the input binds the standalone
      `[formControl]` directive to the component-resolved control instead. -->
 <ng-template #fieldBody>
-  <div [class]="theme.inputWrap">
+  <div [class]="resolvedTheme().inputWrap">
     <input
       [type]="type()"
       [id]="inputId()"
@@ -81,13 +81,13 @@
       <button
         type="button"
         (click)="handleClearValue($event)"
-        [class]="theme.clearButton"
+        [class]="resolvedTheme().clearButton"
         [attr.aria-label]="'component.input_field.clear' | translate"
       >
         <ngx-decaf-icon
           name="x"
           [size]="18"
-          [class]="theme.clearIcon"
+          [class]="resolvedTheme().clearIcon"
         />
       </button>
     }
@@ -100,7 +100,7 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="theme.hint" [attr.id]="helperDomId()">
+    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
       {{ hint() || helperText() | translate }}
     </p>
   }

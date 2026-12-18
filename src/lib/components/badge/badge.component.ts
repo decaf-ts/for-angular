@@ -10,8 +10,9 @@ import { DcfSafeHtmlPipe } from '../../pipes';
 import type { IDecafComponent } from '../../shared/interfaces';
 import type { ElementFill } from '../../shared/types';
 import { DcfIconComponent } from '../icon/icon.component';
-import type { BadgeAriaLive, BadgeColor, BadgeShape, BadgeSize } from './theme';
+import type { BadgeAriaLive, BadgeColor, BadgeShape, BadgeSize, IBadgeTheme } from './theme';
 import { badgeTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Resolves a badge icon slot value into its render view.
@@ -66,6 +67,12 @@ interface IconSlotView {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfBadgeComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IBadgeTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IBadgeTheme>(() => mergeTheme<IBadgeTheme>(badgeTheme, this.theme()));
+
   /**
    * @description Controls whether the badge uses a lightly tinted surface or a solid color fill; defaults to the light treatment.
    * @summary Selects the background and text treatment used for the badge's semantic color.
@@ -146,9 +153,9 @@ export class DcfBadgeComponent implements IDecafComponent {
    * @summary Combines the shared badge layout classes with the selected size and the variant-specific semantic color classes so the template stays synchronized with the component inputs.
    */
   elementClass = computed(() => {
-    const shape = badgeTheme.shape[this.shape()];
-    const size = badgeTheme.size[this.size()];
-    const color = badgeTheme.color[this.fill()][this.color()];
-    return `${badgeTheme.base} ${shape} ${size} ${color}`.trim();
+    const shape = this.resolvedTheme().shape[this.shape()];
+    const size = this.resolvedTheme().size[this.size()];
+    const color = this.resolvedTheme().color[this.fill()][this.color()];
+    return `${this.resolvedTheme().base} ${shape} ${size} ${color}`.trim();
   });
 }

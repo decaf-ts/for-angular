@@ -61,7 +61,7 @@ import type { IChatMessageTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatMessageComponent implements IDecafComponent {
-  protected readonly theme: IChatMessageTheme = chatMessageTheme;
+  readonly theme: IChatMessageTheme = chatMessageTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Author role driving the avatar and default styling. */

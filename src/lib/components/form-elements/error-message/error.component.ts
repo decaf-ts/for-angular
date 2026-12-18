@@ -3,11 +3,12 @@
  * @description Form field validation error message display component.
  * @summary Exposes {@link DcfFieldErrorComponent}, a standalone error presentation component that renders localized or formatted error text.
  */
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, computed} from '@angular/core';
 import { Dynamic } from '../../../engine/decorators';
 import type { IDecafComponent } from '../../../shared/interfaces';
 import { errorMessageTheme } from './theme';
 import type { IErrorMessageTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone form field error message component.
@@ -39,7 +40,19 @@ export class DcfFieldErrorComponent implements IDecafComponent {
    * @type {IErrorMessageTheme}
    * @memberOf DcfFieldErrorComponent
    */
-  protected readonly theme: IErrorMessageTheme = errorMessageTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IErrorMessageTheme>>}
+   */
+  readonly theme = input<Partial<IErrorMessageTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IErrorMessageTheme>}
+   */
+  protected readonly resolvedTheme = computed<IErrorMessageTheme>(() => mergeTheme<IErrorMessageTheme>(errorMessageTheme, this.theme()));
 
   className = input<string>('');
 

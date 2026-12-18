@@ -4,7 +4,7 @@
  * @summary Keeps exactly one concrete chart wrapper in the view, so changing family changes the
  * rendered tag and avoids keeping hidden chart canvases alive.
  */
-import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, model, output, computed, input } from '@angular/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { DcfBaseDirective } from 'src/lib/directives';
@@ -26,6 +26,11 @@ import type { ChartConfig, ChartRow, ChartType } from '../../../charts/component
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppChartFamilyComponent extends DcfBaseDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   /** Handler callbacks populated by the rendering engine for model routes. */
   override readonly handlers = model<Record<string, UIFunctionLike>>({});
 

@@ -2,7 +2,7 @@
  * @module app/components/chart-controls/chart-controls.component
  * @description Family-aware ECharts option controls for model-driven demos.
  */
-import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, model, output, computed, input } from '@angular/core';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { DcfBaseDirective } from 'src/lib/directives';
 import { Dynamic } from 'src/lib/engine/decorators';
@@ -56,6 +56,11 @@ import { DcfCheckboxComponent } from '../../../lib/components/form-elements/chec
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppChartControlsComponent extends DcfBaseDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   override readonly handlers = model<Record<string, UIFunctionLike>>({});
   override readonly events = model<Record<string, UIFunctionLike>>({});
   readonly family = model<ChartType>('line');

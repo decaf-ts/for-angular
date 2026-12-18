@@ -63,7 +63,7 @@ export class DcfChatAttachmentPartComponent implements IDecafComponent {
   /** Whether the component follows the media service's dark palette. */
   readonly enableDarkMode = input(true);
 
-  protected readonly theme: IChatAttachmentPartTheme = chatAttachmentPartTheme;
+  readonly theme: IChatAttachmentPartTheme = chatAttachmentPartTheme;
   readonly elementClass = computed(() => `${chatAttachmentPartTheme.root} ${this.className()}`);
   readonly isImage = computed(() => /^image\//i.test(this.attachment()?.mime ?? ''));
   readonly isText = computed(() => isTextMime(this.attachment()?.mime ?? ''));

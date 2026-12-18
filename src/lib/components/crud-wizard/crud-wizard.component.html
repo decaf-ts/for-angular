@@ -1,30 +1,30 @@
 <section
   #component
-  [class]="theme.host"
+  [class]="resolvedTheme().host"
 >
   @if (!initialized()) {
-    <div [class]="theme.loadingContainer"><ngx-decaf-spinner /></div>
+    <div [class]="resolvedTheme().loadingContainer"><ngx-decaf-spinner /></div>
   } @else {
     <form
-      [class]="theme.form"
+      [class]="resolvedTheme().form"
       novalidate
     >
       @if (paginated()) {
         <nav
-          [class]="theme.steps"
+          [class]="resolvedTheme().steps"
           [attr.aria-label]="'component.crud_wizard.steps' | translate"
         >
           @for (title of resolvedTitles(); track $index) {
-            <div [class]="theme.step">
+            <div [class]="resolvedTheme().step">
               <div
                 [class]="
-                  theme.stepBadge +
+                  resolvedTheme().stepBadge +
                   ' ' +
                   ($index + 1 === currentPage()
-                    ? theme.stepActive
+                    ? resolvedTheme().stepActive
                     : $index + 1 < currentPage()
-                      ? theme.stepPassed
-                      : theme.stepUpcoming)
+                      ? resolvedTheme().stepPassed
+                      : resolvedTheme().stepUpcoming)
                 "
                 [attr.aria-current]="
                   $index + 1 === currentPage() ? 'step' : null
@@ -32,9 +32,9 @@
               >
                 {{ $index + 1 }}
               </div>
-              <div [class]="theme.stepInfo">
-                <div [class]="theme.stepTitle">{{ title.title | translate }}</div>
-                <div [class]="theme.stepDescription">
+              <div [class]="resolvedTheme().stepInfo">
+                <div [class]="resolvedTheme().stepTitle">{{ title.title | translate }}</div>
+                <div [class]="resolvedTheme().stepDescription">
                   {{ title.description | translate }}
                 </div>
               </div>
@@ -43,8 +43,8 @@
               <div
                 [class]="
                   $index + 1 < currentPage()
-                    ? theme.stepConnectorPassed
-                    : theme.stepConnector
+                    ? resolvedTheme().stepConnectorPassed
+                    : resolvedTheme().stepConnector
                 "
                 aria-hidden="true"
               ></div>
@@ -54,20 +54,20 @@
         @if (
           pageTitle(currentPage()).title || pageTitle(currentPage()).description
         ) {
-          <div [class]="theme.currentStep">
+          <div [class]="resolvedTheme().currentStep">
             @if (pageTitle(currentPage()).title) {
-              <h2 [class]="theme.currentStepTitle">
+              <h2 [class]="resolvedTheme().currentStepTitle">
                 {{ pageTitle(currentPage()).title | translate }}
               </h2>
             }
             @if (pageTitle(currentPage()).description) {
-              <p [class]="theme.currentStepDescription">
+              <p [class]="resolvedTheme().currentStepDescription">
                 {{ pageTitle(currentPage()).description | translate }}
               </p>
             }
           </div>
         }
-        <div [class]="theme.fieldsContainer">
+        <div [class]="resolvedTheme().fieldsContainer">
           <ngx-decaf-layout
             [children]="pageChildren()"
             [session]="session()"
@@ -83,12 +83,12 @@
             [cols]="cols()"
           />
         </div>
-        <div [class]="theme.buttonsContainer">
+        <div [class]="resolvedTheme().buttonsContainer">
           <ngx-decaf-button
             fill="outline"
             type="button"
             color="primary"
-            [class]="theme.backButton"
+            [class]="resolvedTheme().backButton"
             [disabled]="currentPage() <= 1"
             (clickEvent)="handleBack()"
           >
@@ -97,7 +97,7 @@
           <ngx-decaf-button
             type="button"
             color="primary"
-            [class]="theme.nextButton"
+            [class]="resolvedTheme().nextButton"
             (clickEvent)="handleNext(isLastPage())"
           >
             {{
@@ -108,11 +108,11 @@
         </div>
       } @else {
         @for (section of sectionChildren(); track $index) {
-          <section [class]="theme.section">
-            <h2 [class]="theme.sectionTitle">
+          <section [class]="resolvedTheme().section">
+            <h2 [class]="resolvedTheme().sectionTitle">
               {{ section.title | translate }}
             </h2>
-            <p [class]="theme.sectionDescription">
+            <p [class]="resolvedTheme().sectionDescription">
               {{ section.description | translate }}
             </p>
             <ngx-decaf-layout
@@ -130,7 +130,7 @@
             />
           </section>
         }
-        <div [class]="theme.buttonsContainer">
+        <div [class]="resolvedTheme().buttonsContainer">
           <ngx-decaf-button
             fill="outline"
             type="button"

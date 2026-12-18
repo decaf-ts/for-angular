@@ -1,6 +1,6 @@
 <ion-content [fullscreen]="true">
   <div
-    [ngClass]="theme.root"
+    [ngClass]="resolvedTheme().root"
     data-testid="decaf-page"
   >
     @if (fullscreen()) {

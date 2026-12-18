@@ -1,8 +1,8 @@
 <div [class]="elementClass()">
   @if (label()) {
-    <span [class]="theme.label">{{ label() }}</span>
+    <span [class]="resolvedTheme().label">{{ label() }}</span>
   }
-  <div [class]="theme.row">
+  <div [class]="resolvedTheme().row">
     <div
       [class]="trackClasses()"
       role="progressbar"
@@ -14,18 +14,18 @@
       [attr.aria-labelledby]="ariaLabelledBy() ?? null"
     >
       <div
-        [class]="indeterminate() ? theme.indeterminate : fillClasses()"
+        [class]="indeterminate() ? resolvedTheme().indeterminate : fillClasses()"
         [style.width.%]="indeterminate() ? null : progressPercent()"
         [style.background-color]="indeterminate() ? null : fillBackgroundColor()"
         aria-hidden="true"
       >
         @if (showInnerLabel()) {
-          <span [class]="theme.innerLabel">{{ percentText() }}</span>
+          <span [class]="resolvedTheme().innerLabel">{{ percentText() }}</span>
         }
       </div>
     </div>
     @if (showOutsideLabel()) {
-      <span [class]="theme.percentLabel">{{ percentText() }}</span>
+      <span [class]="resolvedTheme().percentLabel">{{ percentText() }}</span>
     }
   </div>
 </div>

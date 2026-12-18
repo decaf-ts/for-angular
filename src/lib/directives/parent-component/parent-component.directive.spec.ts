@@ -1,4 +1,4 @@
-import { Component, isSignal } from '@angular/core';
+import { Component, isSignal, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -9,7 +9,12 @@ import { DcfParentComponentDirective } from './parent-component.directive';
   template: '',
   standalone: true,
 })
-class TestParentDirectiveComponent extends DcfParentComponentDirective {}
+class TestParentDirectiveComponent extends DcfParentComponentDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 describe('parent-component.directive', () => {
   let fixture: ComponentFixture<TestParentDirectiveComponent>;

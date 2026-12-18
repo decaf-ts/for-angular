@@ -69,7 +69,7 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactDocumentTheme = chatArtifactDocumentTheme;
+  readonly theme: IChatArtifactDocumentTheme = chatArtifactDocumentTheme;
   readonly elementClass = computed(() => `${chatArtifactDocumentTheme.root} ${this.className()}`.trim());
 
   /** Emits the document once it loads successfully. */

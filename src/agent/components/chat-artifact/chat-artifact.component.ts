@@ -54,7 +54,7 @@ export class DcfChatArtifactComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactTheme = chatArtifactTheme;
+  readonly theme: IChatArtifactTheme = chatArtifactTheme;
   readonly elementClass = computed(() => `${chatArtifactTheme.root} ${this.className()}`.trim());
   readonly resolvedKind = computed<AgentChatArtifactKind>(() =>
     this.kind() in chatArtifactTheme.kindIcons ? this.kind() : 'text'

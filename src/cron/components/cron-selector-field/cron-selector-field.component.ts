@@ -22,6 +22,9 @@ import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { DcfCronBuilderComponent } from '../cron-builder/cron-builder.component';
 import type { ICronSelectorFieldTheme } from './theme';
 import { cronSelectorFieldTheme } from './theme';
+import { mergeTheme } from '../../../lib/shared/helpers';
+import type { InputSignal } from '@angular/core';
+import type { ICrudFieldTheme } from '../../../lib/components/crud-field/theme';
 
 /**
  * @description Dynamic cron schedule form field adapter.
@@ -55,9 +58,11 @@ export class DcfCronSelectorFieldComponent extends DcfCrudFieldComponent impleme
    * @type {ICronSelectorFieldTheme}
    * @memberOf DcfCronSelectorFieldComponent
    */
-  protected override get theme(): ICronSelectorFieldTheme {
-    return cronSelectorFieldTheme;
-  }
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant; secondary component extends a migrated parent.
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant in its write type; a subclass whose
+  // theme interface differs from the parent component's cannot narrow the inherited input.
+  // The runtime input accepts the component's own partial theme; the static type matches the parent.
+  override readonly theme = input<Partial<ICronSelectorFieldTheme>>() as unknown as InputSignal<Partial<ICrudFieldTheme> | undefined>;
 
   /**
    * @description Resolved composite CSS class string for the field root.

@@ -12,8 +12,9 @@ import { Dynamic } from '../../engine/decorators';
 import { ElementColor } from '../../shared/types';
 import type { IDecafComponent } from '../../shared/interfaces';
 import type { ElementFill } from '../../shared/types';
-import type { IconShape, IconSize } from './theme';
+import type { IIconTheme, IconShape, IconSize } from './theme';
 import { iconTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Icon component rendering Tabler icons via an SVG sprite with the `ion-icon` input contract.
@@ -39,6 +40,12 @@ import { iconTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfIconComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IIconTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IIconTheme>(() => mergeTheme<IIconTheme>(iconTheme, this.theme()));
+
   className = input<string>('');
 
   /**
@@ -182,11 +189,11 @@ export class DcfIconComponent implements IDecafComponent {
     if (!fill) {
       return undefined;
     }
-    const palette = iconTheme.fill[fill] as Readonly<Record<string, string>>;
+    const palette = this.resolvedTheme().fill[fill] as Readonly<Record<string, string>>;
     const color = palette[this.color() ?? ''] ?? palette['primary'];
     const shape = this.shape();
-    const shapeClasses = shape ? iconTheme.shape[shape] : '';
-    return `${iconTheme.fillBase} ${color} ${shapeClasses}`.trim();
+    const shapeClasses = shape ? this.resolvedTheme().shape[shape] : '';
+    return `${this.resolvedTheme().fillBase} ${color} ${shapeClasses}`.trim();
   });
 
   /**
@@ -200,7 +207,7 @@ export class DcfIconComponent implements IDecafComponent {
    */
   protected readonly buttonClasses = computed(() => {
     const fill = this.fillClasses();
-    const focus = iconTheme.buttonFocus;
+    const focus = this.resolvedTheme().buttonFocus;
     return fill ? `${fill} m-0 cursor-pointer ${focus}` : `bg-transparent border-none p-0 m-0 cursor-pointer ${focus}`;
   });
 

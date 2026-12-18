@@ -3,6 +3,7 @@ import { imageTheme } from './image.theme';
 import type { IImageTheme } from './image.theme';
 import { imageGridTheme } from './image-grid.theme';
 import type { IImageGridTheme } from './image-grid.theme';
+import { mergeTheme } from '../../shared/helpers';
 
 @Component({
   selector: 'ngx-decaf-image',
@@ -20,7 +21,19 @@ export class DcfImageComponent {
    * @type {IImageTheme}
    * @memberOf DcfImageComponent
    */
-  protected readonly theme: IImageTheme = imageTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IImageTheme>>}
+   */
+  readonly theme = input<Partial<IImageTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IImageTheme>}
+   */
+  protected readonly resolvedTheme = computed<IImageTheme>(() => mergeTheme<IImageTheme>(imageTheme, this.theme()));
 
   src = input.required<string>();
   alt = input('');
@@ -51,7 +64,21 @@ export class DcfImageGridComponent {
    * @type {IImageGridTheme}
    * @memberOf DcfImageGridComponent
    */
-  protected readonly theme: IImageGridTheme = imageGridTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IImageGridTheme>>}
+   */
+  readonly theme = input<Partial<IImageGridTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IImageGridTheme>}
+   */
+  protected readonly resolvedTheme = computed<IImageGridTheme>(() =>
+    mergeTheme<IImageGridTheme>(imageGridTheme, this.theme())
+  );
 
   images = input.required<{ src: string; alt?: string; caption?: string }[]>();
   columns = input<1 | 2 | 3>(2);

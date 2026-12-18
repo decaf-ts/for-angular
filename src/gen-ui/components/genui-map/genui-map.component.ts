@@ -111,7 +111,7 @@ interface MapLibreGlobalLike {
 })
 export class GenuiMapComponent implements IDecafComponent, OnDestroy {
   /** Theme slots (published class hooks) of the map renderer. */
-  protected readonly theme: IGenuiMapTheme = genuiMapTheme;
+  readonly theme: IGenuiMapTheme = genuiMapTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

@@ -106,7 +106,7 @@ const LAST_WORKFLOW_KEY = 'decaf.harness.workflow.last';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessWorkflowCanvas
 export class HarnessWorkflowCanvas implements IDecafComponent, OnInit, OnDestroy {
   /** Theme slots of the workflow canvas. */
-  protected readonly theme: IHarnessWorkflowCanvasTheme = harnessWorkflowCanvasTheme;
+  readonly theme: IHarnessWorkflowCanvasTheme = harnessWorkflowCanvasTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

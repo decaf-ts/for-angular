@@ -4,7 +4,7 @@
  * @summary Exposes {@link DcfMultiSelectComponent}, a multi-value selection dropdown extending {@link DcfSelectComponent} with chips, tag removal, and dropdown toggling.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, model, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, model, OnInit, output, signal, input, computed} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -18,6 +18,8 @@ import { multiSelectTheme } from './theme';
 import { DcfLabelComponent } from '../label/label.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { mergeTheme } from '../../../shared/helpers';
+import type { InputSignal } from '@angular/core';
 
 /**
  * @description Standalone multi-select dropdown component.
@@ -53,9 +55,24 @@ import { DcfIconComponent } from '../../icon/icon.component';
 export class DcfMultiSelectComponent extends DcfSelectComponent implements OnInit {
   private readonly languageChange = toSignal(inject(TranslateService, { optional: true })?.onLangChange ?? EMPTY);
 
-  protected override get theme(): ISelectTheme & IMultiSelectTheme {
-    return multiSelectTheme as unknown as ISelectTheme & IMultiSelectTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ISelectTheme & IMultiSelectTheme>>}
+   */
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant in its write type; a subclass whose
+  // theme interface differs from the parent component's cannot narrow the inherited input.
+  // The runtime input accepts the component's own partial theme; the static type matches the parent.
+  override readonly theme = input<Partial<ISelectTheme>>() as unknown as InputSignal<Partial<ISelectTheme> | undefined>;
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ISelectTheme & IMultiSelectTheme>}
+   */
+  protected override readonly resolvedTheme = computed<ISelectTheme & IMultiSelectTheme>(() =>
+    mergeTheme<ISelectTheme & IMultiSelectTheme>(multiSelectTheme as unknown as ISelectTheme & IMultiSelectTheme, this.theme() as Partial<ISelectTheme & IMultiSelectTheme>)
+  );
 
   /**
    * @description Two-way bindable model signal holding the array of selected values.

@@ -56,7 +56,7 @@ export type ResolvedUiRouteConfig = IDcfUiRouteConfig & {
 };
 
 /** @description Request globals allowed to propagate into every descendant definition. */
-export const GLOBAL_CONTEXT_KEYS = ['locale', 'theme', 'context'] as const;
+export const GLOBAL_CONTEXT_KEYS = ['locale', 'colorScheme', 'context'] as const;
 
 /** @description Fixed renderer selector used for list-mode models. */
 export const LIST_CONTAINER_TAG = ComponentsTagNames.LIST;

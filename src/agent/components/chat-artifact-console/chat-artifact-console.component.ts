@@ -60,7 +60,7 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  protected readonly theme: IChatArtifactConsoleTheme = chatArtifactConsoleTheme;
+  readonly theme: IChatArtifactConsoleTheme = chatArtifactConsoleTheme;
   readonly elementClass = computed(() => `${chatArtifactConsoleTheme.root} ${this.className()}`.trim());
   readonly lowerBound = computed(() => Math.max(48, Math.min(this.minHeight(), this.maxHeight())));
   readonly upperBound = computed(() => Math.max(this.lowerBound(), this.maxHeight()));

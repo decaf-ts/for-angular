@@ -97,7 +97,7 @@ import { harnessWorkspacesPageTheme } from './theme';
 })
 export class HarnessWorkspacesPage implements IDecafComponent {
   /** Theme slots of the workspaces page. */
-  protected readonly theme: IHarnessWorkspacesPageTheme = harnessWorkspacesPageTheme;
+  readonly theme: IHarnessWorkspacesPageTheme = harnessWorkspacesPageTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

@@ -203,7 +203,7 @@ export class DcfCodeEditorComponent implements AfterViewInit, OnDestroy, IDecafC
   readonly showFallback = signal(false);
 
   /** Template class slots for the host and native textarea. */
-  protected readonly theme: ICodeEditorTheme = codeEditorTheme;
+  readonly theme: ICodeEditorTheme = codeEditorTheme;
 
   private readonly host = viewChild<ElementRef<HTMLElement>>('host');
   private readonly elementRef = inject(ElementRef<HTMLElement>);

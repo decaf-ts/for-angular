@@ -53,7 +53,7 @@ import { harnessBreadcrumbTheme } from './theme';
 })
 export class HarnessBreadcrumbComponent implements IDecafComponent {
   /** Theme slots of the breadcrumb trail. */
-  protected readonly theme: IHarnessBreadcrumbTheme = harnessBreadcrumbTheme;
+  readonly theme: IHarnessBreadcrumbTheme = harnessBreadcrumbTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

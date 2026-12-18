@@ -39,7 +39,7 @@ import { GenuiI18nService } from '../../i18n/genui-i18n';
 })
 export class GenuiActionProvenanceComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the provenance renderer. */
-  protected readonly theme: IGenuiActionProvenanceTheme = genuiActionProvenanceTheme;
+  readonly theme: IGenuiActionProvenanceTheme = genuiActionProvenanceTheme;
   private readonly actions = inject(GenuiActionService);
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

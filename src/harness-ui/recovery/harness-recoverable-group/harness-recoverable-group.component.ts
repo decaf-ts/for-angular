@@ -59,7 +59,7 @@ import type { SessionAutoResumeItem } from '../harness-recovery.types';
 })
 export class HarnessRecoverableGroupComponent implements IDecafComponent {
   /** Theme slots of the recoverable group. */
-  protected readonly theme: IHarnessRecoverableGroupTheme = harnessRecoverableGroupTheme;
+  readonly theme: IHarnessRecoverableGroupTheme = harnessRecoverableGroupTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

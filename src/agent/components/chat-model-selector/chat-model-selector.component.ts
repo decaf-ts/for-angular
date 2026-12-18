@@ -74,7 +74,7 @@ export class DcfChatModelSelectorComponent implements IDecafComponent {
   /** Emits every open/closed transition. */
   readonly openChange = output<boolean>();
 
-  protected readonly theme: IChatModelSelectorTheme = chatModelSelectorTheme;
+  readonly theme: IChatModelSelectorTheme = chatModelSelectorTheme;
   readonly elementClass = computed(() => `${chatModelSelectorTheme.root} ${this.className()}`.trim());
   readonly isOpen = signal(false);
   readonly pane = signal<'root' | 'model' | 'effort'>('root');

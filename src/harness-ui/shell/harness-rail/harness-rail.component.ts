@@ -53,7 +53,7 @@ import { harnessRailTheme } from './theme';
 })
 export class HarnessRailComponent implements IDecafComponent {
   /** Theme slots of the navigation rail. */
-  protected readonly theme: IHarnessRailTheme = harnessRailTheme;
+  readonly theme: IHarnessRailTheme = harnessRailTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

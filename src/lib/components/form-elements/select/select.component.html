@@ -1,8 +1,8 @@
 <ng-template #customSelect>
   <div
     #component
-    [class]="theme.combo + ' ' + className()"
-    [ngClass]="isOpen() ? theme.comboOpen : ''"
+    [class]="resolvedTheme().combo + ' ' + className()"
+    [ngClass]="isOpen() ? resolvedTheme().comboOpen : ''"
     (focusout)="handleFocusOut($event)"
   >
     <div
@@ -40,11 +40,11 @@
       (focus)="handleFocus($event)"
     >
       @if (selectedOption(); as selected) {
-        <span [class]="theme.triggerText">
+        <span [class]="resolvedTheme().triggerText">
           {{ translatable() ? (selected.text | translate) : selected.text }}
         </span>
       } @else {
-        <span [class]="theme.placeholder">
+        <span [class]="resolvedTheme().placeholder">
           {{
             placeholder()
               ? (placeholder() | translate)
@@ -64,30 +64,30 @@
       <button
         type="button"
         (click)="handleClearValue($event)"
-        [class]="theme.clearButton"
+        [class]="resolvedTheme().clearButton"
         [attr.aria-label]="'component.select.clear' | translate"
       >
         <ngx-decaf-icon
           name="x"
           size="small"
           aria-hidden="true"
-          [class]="theme.clearIcon"
+          [class]="resolvedTheme().clearIcon"
         />
       </button>
     }
 
     @if (isOpen()) {
       <div
-        [class]="theme.dropdown"
-        [ngClass]="theme.dropdownGap"
+        [class]="resolvedTheme().dropdown"
+        [ngClass]="resolvedTheme().dropdownGap"
       >
         @if (searchable()) {
-          <div [class]="theme.search">
+          <div [class]="resolvedTheme().search">
             <input
               #searchEl
               type="text"
               autocomplete="off"
-              [class]="theme.searchInput"
+              [class]="resolvedTheme().searchInput"
               [value]="searchTerm()"
               [attr.aria-label]="'component.select.search' | translate"
               [attr.aria-controls]="listboxId()"
@@ -111,7 +111,7 @@
           [attr.aria-label]="
             label() ? null : (placeholder() || 'common.select' | translate)
           "
-          [class]="theme.list"
+          [class]="resolvedTheme().list"
           (mousedown)="$event.preventDefault()"
         >
           @for (option of visibleOptions(); track $index) {
@@ -121,13 +121,13 @@
               [id]="inputId() + '-option-' + $index"
               [attr.aria-selected]="compareValues(option.value, shownValue())"
               [attr.aria-disabled]="option.disabled ? true : null"
-              [class]="theme.option"
+              [class]="resolvedTheme().option"
               [ngClass]="[
                 compareValues(option.value, shownValue())
-                  ? theme.optionSelected
-                  : theme.optionUnselected,
-                $index === activeIndex() ? theme.optionActive : '',
-                option.disabled ? theme.optionDisabled : '',
+                  ? resolvedTheme().optionSelected
+                  : resolvedTheme().optionUnselected,
+                $index === activeIndex() ? resolvedTheme().optionActive : '',
+                option.disabled ? resolvedTheme().optionDisabled : '',
               ]"
               (click)="handleSelect(option.value, $event)"
               (keydown.enter)="handleSelect(option.value, $event)"
@@ -145,7 +145,7 @@
                   name="check"
                   size="small"
                   aria-hidden="true"
-                  [class]="theme.optionCheckIcon"
+                  [class]="resolvedTheme().optionCheckIcon"
                 />
               }
             </div>
@@ -154,7 +154,7 @@
         @if (!visibleOptions().length) {
           <div
             role="status"
-            [class]="theme.empty"
+            [class]="resolvedTheme().empty"
             (mousedown)="$event.preventDefault()"
           >
             {{ 'component.select.no_results' | translate }}
@@ -177,7 +177,7 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="theme.hint" [attr.id]="helperDomId()">
+    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
       {{ hint() || helperText() | translate }}
     </p>
   }
@@ -188,7 +188,7 @@
   operation() === OperationKeys.DELETE ||
   readonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -196,7 +196,7 @@
         [className]="className()"
       />
     }
-    <div [class]="theme.readonlyText">
+    <div [class]="resolvedTheme().readonlyText">
       <span>
         {{
           translatable() && hasSelectedOption(value())
@@ -218,17 +218,17 @@
       />
     }
     <div
-      [class]="theme.formRow"
+      [class]="resolvedTheme().formRow"
       [formGroup]="resolvedFormGroup"
       #container
     >
       @if (native()) {
         <ng-container *ngTemplateOutlet="customSelect" />
       } @else {
-        <div [class]="theme.combo">
+        <div [class]="resolvedTheme().combo">
           <ion-select
             #component
-            [class]="theme.ionicTrigger"
+            [class]="resolvedTheme().ionicTrigger"
             [attr.aria-required]="required()"
             [id]="inputId()"
             [class.dcf-select-error]="error()"
@@ -280,14 +280,14 @@
             <button
               type="button"
               (click)="handleClearValue($event)"
-              [class]="theme.clearButton"
+              [class]="resolvedTheme().clearButton"
               [attr.aria-label]="'component.select.clear' | translate"
             >
               <ngx-decaf-icon
                 name="x"
                 size="small"
                 aria-hidden="true"
-                [class]="theme.clearIcon"
+                [class]="resolvedTheme().clearIcon"
               />
             </button>
           }
@@ -307,16 +307,16 @@
       />
     }
     <div
-      [class]="theme.row"
+      [class]="resolvedTheme().row"
       #container
     >
       @if (native()) {
         <ng-container *ngTemplateOutlet="customSelect" />
       } @else {
-        <div [class]="theme.combo">
+        <div [class]="resolvedTheme().combo">
           <ion-select
             #component
-            [class]="theme.ionicTrigger"
+            [class]="resolvedTheme().ionicTrigger"
             [attr.aria-required]="required()"
             [id]="inputId()"
             [class.dcf-select-error]="error()"
@@ -368,14 +368,14 @@
             <button
               type="button"
               (click)="handleClearValue($event)"
-              [class]="theme.clearButton"
+              [class]="resolvedTheme().clearButton"
               [attr.aria-label]="'component.select.clear' | translate"
             >
               <ngx-decaf-icon
                 name="x"
                 size="small"
                 aria-hidden="true"
-                [class]="theme.clearIcon"
+                [class]="resolvedTheme().clearIcon"
               />
             </button>
           }

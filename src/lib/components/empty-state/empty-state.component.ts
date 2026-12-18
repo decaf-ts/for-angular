@@ -16,6 +16,7 @@ import { DcfCardComponent, DcfCardSubtitleComponent, DcfCardTitleComponent } fro
 import { DcfIconComponent } from '../icon/icon.component';
 import type { IEmptyStateTheme } from './theme';
 import { emptyStateTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /** Displays an icon, message and optional action inside the local card primitive. */
 @Dynamic()
@@ -43,9 +44,19 @@ export class DcfEmptyStateComponent extends DcfBaseDirective implements OnInit {
    * @type {IEmptyStateTheme}
    * @memberOf DcfEmptyStateComponent
    */
-  protected override get theme(): IEmptyStateTheme {
-    return emptyStateTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IEmptyStateTheme>>}
+   */
+  readonly theme = input<Partial<IEmptyStateTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IEmptyStateTheme>}
+   */
+  protected readonly resolvedTheme = computed<IEmptyStateTheme>(() => mergeTheme<IEmptyStateTheme>(emptyStateTheme, this.theme()));
 
   /** Resolves the loading announcement synchronously, with a safe label for minimal host mocks. */
   protected get loadingLabel(): string {

@@ -187,7 +187,7 @@ A per-render-tree transient ownership/context object: one root render and all it
 - Register every selector used by decorator metadata before materialization.
 - Treat `operation` as execution context, independent of tag selection.
 - For nested definitions reuse the parent `session` and `parentForm`.
-- `globals` inheritance is limited to `locale`, `theme`, `context`.
+- `globals` inheritance is limited to `locale`, `colorScheme`, `context`. The former `theme` global key was renamed to `colorScheme` (no alias) to avoid colliding with the component `theme` input; consumers must migrate.
 - Destroying a renderer tears down only its own session.
 - Recommended: `DcfRendererComponent` is the sole public dynamic-rendering entry point; `[model]` for model-driven forms, `[tag]` for an explicit component; model/repository/CRUD handling lives in inherited model directives; pass the original operation even when forcing a default component; let the root create the session; register the full catalog before model-builder previews; verify event payloads at the model handler and custom actions at the page boundary.
 

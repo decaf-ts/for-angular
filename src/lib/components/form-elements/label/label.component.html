@@ -7,6 +7,6 @@
   }
   <ng-content></ng-content>
   @if (required()) {
-    <span [class]="theme.requiredMark" aria-hidden="true">*</span>
+    <span [class]="resolvedTheme().requiredMark" aria-hidden="true">*</span>
   }
 </label>

@@ -36,7 +36,7 @@ import { DcfRendererComponent } from '../renderer.component';
   selector: 'ngx-decaf-fixture-plain',
   template: `<div data-testid="plain">
     {{ label() }}:{{ value() }}:{{ operation() }}:{{ extraSignal() }}:{{ publicField }}
-    <span data-testid="plain-context">{{ locale() }}:{{ theme() }}:{{ context() }}</span>
+    <span data-testid="plain-context">{{ locale() }}:{{ colorScheme() }}:{{ context() }}</span>
   </div>`,
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,9 +69,9 @@ export class FixturePlainComponent {
   readonly locale = input<string | undefined>();
 
   /**
-   * @description Declared theme input, filled by inherited global context.
+   * @description Declared colorScheme input, filled by inherited global context.
    */
-  readonly theme = input<string | undefined>();
+  readonly colorScheme = input<string | undefined>();
 
   /**
    * @description Declared context input, filled by inherited global context.
@@ -207,4 +207,22 @@ export class FixtureModel extends Model {
   constructor(args?: Record<string, unknown>) {
     super(args as never);
   }
+}
+
+/**
+ * @description Fixture proving a global named `theme` is not forwarded to a component `theme` input.
+ * @summary Every library component exposes a public `theme` input; the engine must not set it from
+ * globals after the global context key was renamed to `colorScheme`.
+ * @component FixtureThemeProbeComponent
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-fixture-theme-probe',
+  template: `<span data-testid="theme-probe">{{ theme() ?? '' }}</span>`,
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FixtureThemeProbeComponent {
+  /** @description Theme override input; must never be populated from engine globals. */
+  readonly theme = input<object | undefined>();
 }

@@ -29,7 +29,7 @@ import { DswComposerSlotDirective } from './dsw-composer-slot.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfDswComposerShellComponent implements IDecafComponent {
-  protected readonly theme: IDswComposerShellTheme = dswComposerShellTheme;
+  readonly theme: IDswComposerShellTheme = dswComposerShellTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

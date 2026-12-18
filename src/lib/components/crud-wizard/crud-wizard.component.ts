@@ -32,6 +32,7 @@ import { DcfSpinnerComponent } from '../spinner/spinner.component';
 import { crudWizardTheme, ICrudWizardTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
 import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Title and optional field metadata displayed for one wizard section.
@@ -85,9 +86,19 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
   /** @description Translation namespace used for wizard labels. */
   override readonly locale = model<string>('component.crud_wizard');
   /** @description Theme classes applied to wizard elements by the template. */
-  protected override get theme(): ICrudWizardTheme {
-    return crudWizardTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ICrudWizardTheme>>}
+   */
+  readonly theme = input<Partial<ICrudWizardTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ICrudWizardTheme>}
+   */
+  protected readonly resolvedTheme = computed<ICrudWizardTheme>(() => mergeTheme<ICrudWizardTheme>(crudWizardTheme, this.theme()));
 
   /**
    * @description Spacing of this component's own layout grid.
@@ -108,7 +119,7 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
   protected readonly layoutGridGap = computed<LayoutGridGap>(() => FORM_LAYOUT_GRID_GAPS[this.layoutGap()]);
 
   /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
-  protected readonly layoutRowGap = computed<string>(() => this.theme.layoutRowGap[this.layoutGap()]);
+  protected readonly layoutRowGap = computed<string>(() => this.resolvedTheme().layoutRowGap[this.layoutGap()]);
   /** @description One-based index of the currently selected page. */
   protected readonly currentPage = signal(1);
   /** @description Page titles resolved from explicit input or configured page count. */

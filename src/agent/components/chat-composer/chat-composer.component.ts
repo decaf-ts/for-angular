@@ -71,7 +71,7 @@ export class DcfChatComposerComponent implements IDecafComponent {
   /** Emits when the host should dismiss the `@path` picker. */
   readonly atDismiss = output<void>();
 
-  protected readonly theme: IChatComposerTheme = chatComposerTheme;
+  readonly theme: IChatComposerTheme = chatComposerTheme;
   readonly elementClass = computed(() => `${chatComposerTheme.root} ${this.className()}`.trim());
   readonly draft = linkedSignal(() => this.value());
   /** Active `@path` token span, when the composer is showing a query. */

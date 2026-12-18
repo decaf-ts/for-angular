@@ -128,13 +128,13 @@ export const EffortPane: Story = {
 };
 export const ModelPaneDark: Story = {
   name: 'Model pane, dark',
-  globals: { theme: 'dark' },
+  globals: { colorScheme: 'dark' },
   parameters: { layout: 'centered' },
   play: openModelPane,
 };
 export const EffortPaneDark: Story = {
   name: 'Effort pane, dark',
-  globals: { theme: 'dark' },
+  globals: { colorScheme: 'dark' },
   parameters: { layout: 'centered' },
   play: openEffortPane,
 };

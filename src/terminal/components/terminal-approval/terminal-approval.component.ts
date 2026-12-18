@@ -35,7 +35,7 @@ import { terminalApprovalTheme } from './theme';
 })
 export class TerminalApprovalComponent implements IDecafComponent {
   /** Theme slots of the approval card. */
-  protected readonly theme: ITerminalApprovalTheme = terminalApprovalTheme;
+  readonly theme: ITerminalApprovalTheme = terminalApprovalTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

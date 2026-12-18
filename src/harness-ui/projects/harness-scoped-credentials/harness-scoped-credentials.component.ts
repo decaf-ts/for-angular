@@ -95,7 +95,7 @@ function emptyDraft(): DraftState {
 })
 export class HarnessScopedCredentialsComponent implements IDecafComponent {
   /** Theme slots of the scoped credential bindings panel. */
-  protected readonly theme: IHarnessScopedCredentialsTheme = harnessScopedCredentialsTheme;
+  readonly theme: IHarnessScopedCredentialsTheme = harnessScopedCredentialsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

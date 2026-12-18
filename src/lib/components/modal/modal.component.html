@@ -1,6 +1,6 @@
 <ion-modal
   [id]="uid()"
-  [class]="theme.host + ' ' + className()"
+  [class]="resolvedTheme().host + ' ' + className()"
   [isOpen]="isOpen()"
   (willDismiss)="handleWillDismiss($event)"
   (didDismiss)="handleDidDismiss()"
@@ -19,9 +19,9 @@
   #component
 >
   <ng-template>
-    <div [class]="theme.center">
+    <div [class]="resolvedTheme().center">
       <section
-        [class]="theme.panel"
+        [class]="resolvedTheme().panel"
         role="dialog"
         aria-modal="true"
         [attr.aria-labelledby]="title().length ? uid() + '-title' : null"
@@ -32,7 +32,7 @@
       >
         @if (showHeader()) {
           <div
-            [class]="theme.panelHeader"
+            [class]="resolvedTheme().panelHeader"
             [class.dcf-modal-header-borderless]="
               !title().length || !borders() || headerTransparent() || lightBox()
             "
@@ -47,7 +47,7 @@
             @if (title().length) {
               <h3
                 [id]="uid() + '-title'"
-                [class]="theme.panelTitle"
+                [class]="resolvedTheme().panelTitle"
                 [ngClass]="
                   lightBox() || headerTransparent()
                     ? 'rounded-lg bg-gray-200 px-3 py-1.5 text-gray-900! dark:bg-gray-800 dark:text-white!'
@@ -56,13 +56,13 @@
                 [innerHTML]="title()! | translate"
               ></h3>
             }
-            <div [class]="theme.panelActions">
+            <div [class]="resolvedTheme().panelActions">
               @if (expandable() && !fullscreen()) {
                 <ngx-decaf-button
                   type="button"
                   fill="clear"
                   size="small"
-                  [class]="theme.expandButton"
+                  [class]="resolvedTheme().expandButton"
                   [aria-label]="
                     locale() +
                       (expanded ? '.buttons.collapse' : '.buttons.expand')
@@ -83,7 +83,7 @@
                   fill="clear"
                   color="dark"
                   size="small"
-                  [class]="theme.closeButton"
+                  [class]="resolvedTheme().closeButton"
                   [className]="
                     lightBox() || headerTransparent()
                       ? 'bg-gray-200! dark:bg-gray-700! dark:text-gray-100! h-9! w-9! p-0! rounded-lg! shadow-theme-xs!'
@@ -103,7 +103,7 @@
         }
 
         <div
-          [class]="theme.panelBody"
+          [class]="resolvedTheme().panelBody"
           [ngClass]="
             lightBox() || (headerTransparent() && !title().length)
               ? 'p-0!'
@@ -113,12 +113,12 @@
           "
         >
           <section
-            [class]="theme.body"
+            [class]="resolvedTheme().body"
             [class.dcf-has-title]="finalTile?.length"
             [class.dcf-modal-body-center]="lightBox()"
           >
             @if (!tag() && !model() && !inlineContent()) {
-              <div [class]="theme.loadingContainer">
+              <div [class]="resolvedTheme().loadingContainer">
                 <ngx-decaf-spinner
                   name="crescent"
                   color="primary"
@@ -127,7 +127,7 @@
             } @else {
               @if (inlineContent() && inlineContentPosition() === 'top') {
                 <div
-                  [class]="theme.content"
+                  [class]="resolvedTheme().content"
                   id="dcf-modal-content"
                   #inlineContentHost
                   [innerHTML]="inlineContentIsElement ? null : inlineContent()"
@@ -148,7 +148,7 @@
               }
               @if (inlineContent() && inlineContentPosition() === 'bottom') {
                 <div
-                  [class]="theme.content"
+                  [class]="resolvedTheme().content"
                   id="dcf-modal-content"
                   #inlineContentHost
                   [innerHTML]="inlineContentIsElement ? null : inlineContent()"

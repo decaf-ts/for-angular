@@ -1,7 +1,7 @@
-<header [class]="theme.header + ' ' + elementClass()">
+<header [class]="resolvedTheme().header + ' ' + elementClass()">
   @if (showMenuButton()) {
     <ngx-decaf-button
-      [class]="theme.menuToggle"
+      [class]="resolvedTheme().menuToggle"
       fill="clear"
       shape="round"
       className="text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-300"
@@ -13,7 +13,7 @@
   }
   @if (showBackButton()) {
     <ngx-decaf-button
-      [class]="theme.backButton"
+      [class]="resolvedTheme().backButton"
       fill="clear"
       shape="round"
       className="text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-300"
@@ -25,12 +25,12 @@
   }
   <ng-content select="[slot='start']" />
   @if (title()) {
-    <h1 [class]="theme.title">
+    <h1 [class]="resolvedTheme().title">
       {{ title() }}
     </h1>
   }
 
-  <div [class]="theme.controls">
+  <div [class]="resolvedTheme().controls">
     @if (showSearch()) {
       <ngx-decaf-searchbar
         [class]="searchClass()"
@@ -38,11 +38,11 @@
       />
     }
     @if (showThemeButton()) {
-      <ngx-decaf-theme-toggle-button [class]="theme.themeToggle" />
+      <ngx-decaf-theme-toggle-button [class]="resolvedTheme().themeToggle" />
     }
     @if (showLangButton()) {
       <ngx-decaf-lang-toggle-button
-        [class]="theme.themeToggle"
+        [class]="resolvedTheme().themeToggle"
         [mode]="showLangButton() === 'full' ? 'full' : 'icon'"
       />
     }

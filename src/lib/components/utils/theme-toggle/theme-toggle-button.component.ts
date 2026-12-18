@@ -5,7 +5,7 @@
  * to toggle between light and dark themes with persistent storage synchronization.
  */
 
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
 import { NgxMediaService } from '../../../services/media/media.service';
@@ -14,6 +14,9 @@ import { ElementColor, ElementFill, ElementShape } from '../../../shared/types';
 import { DcfButtonComponent } from '../../button/button.component';
 import type { ButtonSize } from '../../button/theme';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { mergeTheme } from '../../../shared/helpers';
+import type { IThemeToggleTheme } from './theme';
+import { themeToggleTheme } from './theme';
 
 /**
  * @description Reusable theme toggle button component.
@@ -36,6 +39,12 @@ import { DcfIconComponent } from '../../icon/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfThemeToggleButtonComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IThemeToggleTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IThemeToggleTheme>(() => mergeTheme<IThemeToggleTheme>(themeToggleTheme, this.theme()));
+
   protected readonly mediaService = inject(NgxMediaService);
 
   /**
@@ -104,10 +113,8 @@ export class DcfThemeToggleButtonComponent implements IDecafComponent {
    * @return {string} Base classes, border classes when bordered, and the caller's `className`.
    */
   get elementClass(): string {
-    const borderClass = this.borders()
-      ? 'border border-gray-200 dark:border-gray-700 hover:border-gray-500 dark:hover:border-gray-400'
-      : '';
-    const base = '!p-0 !w-10 !h-10 text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-white/[0.03]';
+    const borderClass = this.borders() ? this.resolvedTheme().border : '';
+    const base = this.resolvedTheme().base;
     return `${base} ${borderClass} ${this.className()}`.trim();
   }
 

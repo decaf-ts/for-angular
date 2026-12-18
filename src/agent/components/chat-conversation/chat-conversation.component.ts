@@ -39,7 +39,7 @@ import type { IChatConversationTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatConversationComponent implements IDecafComponent, AfterViewChecked {
-  protected readonly theme: IChatConversationTheme = chatConversationTheme;
+  readonly theme: IChatConversationTheme = chatConversationTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Messages rendered in the transcript. */

@@ -36,7 +36,7 @@ import { genuiSvgTheme } from './theme';
 })
 export class GenuiSvgComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the inline SVG renderer. */
-  protected readonly theme: IGenuiSvgTheme = genuiSvgTheme;
+  readonly theme: IGenuiSvgTheme = genuiSvgTheme;
   private readonly sanitizer = inject(DomSanitizer);
   private readonly i18n = inject(GenuiI18nService);
   private readonly mediaService = inject(NgxMediaService);

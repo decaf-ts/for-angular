@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   Injector,
@@ -13,6 +14,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { DcfBaseDirective } from '../../directives/base/base.directive';
+import { mergeTheme } from '../../shared/helpers';
+import type { IDropdownTheme } from './theme';
+import { dropdownTheme } from './theme';
 
 @Component({
   selector: 'ngx-decaf-dropdown',
@@ -22,12 +26,20 @@ import { DcfBaseDirective } from '../../directives/base/base.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfDropdownComponent extends DcfBaseDirective {
+  /** @description Consumer theme override input. */
+  override readonly theme = input<Partial<IDropdownTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected override readonly resolvedTheme = computed<IDropdownTheme>(() => mergeTheme<IDropdownTheme>(dropdownTheme, this.theme()));
+
   private static readonly MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';
   private readonly hostElement = inject(ElementRef<HTMLElement>);
   private readonly renderInjector = inject(Injector);
-  override baseClassName = input<string>(
-    'absolute z-40 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800'
-  );
+  override baseClassName = input<string>('');
+  /** @description Resolved classes: explicit `baseClassName` else theme base, plus caller classes. */
+  override get elementClass(): string {
+    return `${this.baseClassName() || this.resolvedTheme().base} ${this.className()}`.trim();
+  }
   isOpen = input(false);
   /**
    * @description Optional DOM id assigned to the rendered `role="menu"` panel.

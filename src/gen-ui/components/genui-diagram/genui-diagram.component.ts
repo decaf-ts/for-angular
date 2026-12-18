@@ -76,7 +76,7 @@ const TYPE_STYLE: Record<string, { fill: string; stroke: string }> = {
 })
 export class GenuiDiagramComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the diagram renderer. */
-  protected readonly theme: IGenuiDiagramTheme = genuiDiagramTheme;
+  readonly theme: IGenuiDiagramTheme = genuiDiagramTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

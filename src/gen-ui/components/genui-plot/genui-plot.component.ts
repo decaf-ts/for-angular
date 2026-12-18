@@ -69,7 +69,7 @@ const PALETTE = [
 })
 export class GenuiPlotComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the plot renderer. */
-  protected readonly theme: IGenuiPlotTheme = genuiPlotTheme;
+  readonly theme: IGenuiPlotTheme = genuiPlotTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly mediaService = inject(NgxMediaService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

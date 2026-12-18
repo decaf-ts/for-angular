@@ -28,7 +28,7 @@
     @if (showSpinner) {
       <div
         class="dcf-loading-spinner"
-        [ngClass]="theme.spinnerBox"
+        [ngClass]="resolvedTheme().spinnerBox"
       >
         <ngx-decaf-spinner
           [name]="spinner() ?? 'crescent'"
@@ -40,7 +40,7 @@
     @if (hasMessage()) {
       <span
         class="dcf-loading-content"
-        [ngClass]="theme.content"
+        [ngClass]="resolvedTheme().content"
         [attr.id]="messageId"
       >
         {{ message() }}

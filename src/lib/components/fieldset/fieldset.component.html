@@ -3,7 +3,7 @@
     [attr.role]="
       ['create', 'update'].includes(operation()) ? 'group' : 'region'
     "
-    [class]="theme.component + ' ' + operation()"
+    [class]="resolvedTheme().component + ' ' + operation()"
     [class.dcf-empty]="!items.length"
     [class.dcf-open]="isOpen"
     [id]="name().toLowerCase() + '-fieldset'"
@@ -17,11 +17,11 @@
       [divider]="false"
     >
       <div
-        [class]="theme.content"
+        [class]="resolvedTheme().content"
         [class.dcf-empty]="!items.length && !isOpen"
       >
-        <div [class]="theme.headerRow">
-          <div [class]="theme.titleColumn">
+        <div [class]="resolvedTheme().headerRow">
+          <div [class]="resolvedTheme().titleColumn">
             <ngx-decaf-card-title
               ariaLevel="3"
               className="text-base! font-semibold! m-2"
@@ -55,7 +55,7 @@
         </div>
         @if (activePage) {
           <div
-            [class]="theme.formArea"
+            [class]="resolvedTheme().formArea"
             [hidden]="items.length === max() && !updatingItem"
           >
             <ngx-decaf-layout
@@ -81,7 +81,7 @@
         @if (multiple() && ['create', 'update'].includes(operation())) {
           @if (multiple() && items.length) {
             <ion-list
-              [class]="theme.fieldsList"
+              [class]="resolvedTheme().fieldsList"
               lines="none"
             >
               <ion-reorder-group
@@ -94,7 +94,7 @@
                   track trackItemFn(item.index, item.title)
                 ) {
                   <div
-                    [class]="theme.itemCard"
+                    [class]="resolvedTheme().itemCard"
                     [class.not-unique]="
                       isUniqueError && item.title === isUniqueError
                     "
@@ -105,7 +105,7 @@
                       $any(item)?.[pk()] ?? pk() + ': ' + $any(item)[pk()]
                     "
                   >
-                    <div [class]="theme.itemWrap">
+                    <div [class]="resolvedTheme().itemWrap">
                       <ngx-decaf-list-item
                         [item]="{
                           uid: $any(item)?.[pk()],
@@ -128,7 +128,7 @@
                     @if (ordenable()) {
                       <ion-reorder
                         slot="end"
-                        [class]="theme.dragHandle"
+                        [class]="resolvedTheme().dragHandle"
                       >
                         <ngx-decaf-icon
                           name="switch-vertical"
@@ -152,13 +152,13 @@
           }
 
           @if (isUniqueError) {
-            <div [class]="theme.notUniqueContainer">
+            <div [class]="resolvedTheme().notUniqueContainer">
               <ngx-decaf-icon
-                [class]="theme.notUniqueIcon"
+                [class]="resolvedTheme().notUniqueIcon"
                 name="ti-alert-circle"
                 size="18"
               />
-              <span [class]="theme.notUniqueText">
+              <span [class]="resolvedTheme().notUniqueText">
                 {{
                   locale() + '.not_unique' | translate: { '0': isUniqueError }
                 }}
@@ -167,13 +167,13 @@
           }
 
           @if (max()) {
-            <div [class]="theme.maxMessageContainer">
+            <div [class]="resolvedTheme().maxMessageContainer">
               <span
-                [class]="theme.maxMessageText"
+                [class]="resolvedTheme().maxMessageText"
                 [ngClass]="
                   items.length !== max()
-                    ? theme.maxMessage.pending
-                    : theme.maxMessage.reached
+                    ? resolvedTheme().maxMessage.pending
+                    : resolvedTheme().maxMessage.reached
                 "
               >
                 {{
@@ -186,7 +186,7 @@
             </div>
           }
 
-          <div [class]="theme.buttonsRow">
+          <div [class]="resolvedTheme().buttonsRow">
             @if (updatingItem) {
               <div>
                 <ngx-decaf-button
@@ -217,7 +217,7 @@
                   <ngx-decaf-button
                     size="small"
                     fill="light"
-                    [class]="theme.addButton"
+                    [class]="resolvedTheme().addButton"
                     color="primary"
                     (clickEvent)="handleCreateItem()"
                     [aria-label]="locale() + '.create_item' | translate"
@@ -247,7 +247,7 @@
 } @else {
   @if (refreshing()) {
     <div
-      [class]="theme.loadingContainer"
+      [class]="resolvedTheme().loadingContainer"
       role="status"
       aria-busy="true"
       [attr.aria-label]="loadingLabel"
@@ -265,7 +265,7 @@
       [borders]="borders()"
       [divider]="false"
     >
-      <div [class]="theme.content">
+      <div [class]="resolvedTheme().content">
         <ngx-decaf-card-title
           ariaLevel="3"
           className="text-base! font-semibold! m-2"
@@ -283,7 +283,7 @@
         } @else {
           @for (item of items; track trackItemFn($index, item)) {
             <div
-              [class]="theme.readItem"
+              [class]="resolvedTheme().readItem"
               [class.dcf-accordion]="multiple()"
             >
               <div>

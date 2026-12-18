@@ -67,7 +67,7 @@ export class DcfChatVisibilitySelectorComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   readonly visibilityChange = output<AgentChatVisibility>();
-  protected readonly theme: IChatVisibilitySelectorTheme = chatVisibilitySelectorTheme;
+  readonly theme: IChatVisibilitySelectorTheme = chatVisibilitySelectorTheme;
   readonly elementClass = computed(() => `${chatVisibilitySelectorTheme.root} ${this.className()}`.trim());
   readonly isOpen = signal(false);
   readonly current = linkedSignal(() => this.visibility());

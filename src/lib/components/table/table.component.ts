@@ -39,6 +39,9 @@ import { DcfPaginationComponent } from '../pagination/pagination.component';
 import { DcfSearchbarComponent } from '../searchbar/searchbar.component';
 import type { ITableTheme } from './theme';
 import { tableTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
+import type { InputSignal } from '@angular/core';
+import type { IListTheme } from '../list/theme';
 
 /*
  * MIGRATION NOTES (style alignment with the Tailwind reference, 2026-09-22):
@@ -149,9 +152,24 @@ export class DcfTableComponent<M extends Model = Model> extends DcfListComponent
    * @type {ITableTheme}
    * @memberOf DcfTableComponent
    */
-  protected override get theme(): ITableTheme {
-    return tableTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ITableTheme>>}
+   */
+  // DECISION FLAGGED FOR REVIEW: InputSignal is invariant in its write type; a subclass whose
+  // theme interface differs from the parent component's cannot narrow the inherited input.
+  // The runtime input accepts the component's own partial theme; the static type matches the parent.
+  override readonly theme = input<Partial<ITableTheme>>() as unknown as InputSignal<Partial<IListTheme> | undefined>;
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ITableTheme>}
+   */
+  protected override readonly resolvedTheme = computed<ITableTheme & IListTheme>(() =>
+    mergeTheme<ITableTheme & IListTheme>(tableTheme as ITableTheme & IListTheme, this.theme() as Partial<ITableTheme & IListTheme>)
+  );
 
   /**
    * @description Dynamic child component definitions rendered inside the table.

@@ -29,7 +29,7 @@
         <ng-content #formContent></ng-content>
       } @else {
         <ngx-decaf-layout
-          [className]="theme.layoutGrid + ' ' + layoutRowGap()"
+          [className]="resolvedTheme().layoutGrid + ' ' + layoutRowGap()"
           [children]="decoratedChildren()"
           [session]="session()"
           [includeHidden]="includeHidden()"
@@ -48,11 +48,11 @@
         />
       }
       @if (resolvedHelperText()) {
-        <p [class]="theme.helperText">
+        <p [class]="resolvedTheme().helperText">
           {{ resolvedHelperText() | translate }}
         </p>
       }
-      <div [class]="theme.buttonsGrid">
+      <div [class]="resolvedTheme().buttonsGrid">
         @if (showClearButton()) {
           <div>
             <ngx-decaf-button
@@ -134,7 +134,7 @@
       [id]="uid()"
     >
       <ngx-decaf-layout
-        [className]="theme.layoutGrid + ' ' + layoutRowGap()"
+        [className]="resolvedTheme().layoutGrid + ' ' + layoutRowGap()"
         [children]="decoratedChildren()"
         [session]="session()"
         [includeHidden]="includeHidden()"
@@ -153,11 +153,11 @@
         [cols]="cols()"
       />
       @if (resolvedHelperText()) {
-        <p [class]="theme.helperText">
+        <p [class]="resolvedTheme().helperText">
           {{ resolvedHelperText() | translate }}
         </p>
       }
-      <div [class]="theme.buttonsGrid">
+      <div [class]="resolvedTheme().buttonsGrid">
         @if (showClearButton()) {
           <ngx-decaf-button
             [color]="clearColor()"

@@ -135,3 +135,80 @@ export const cardTheme = {
     large: 'shadow-lg',
   },
 } as const satisfies ICardTheme;
+
+
+/**
+ * @description Class map of the card meta line.
+ * @interface ICardMetaTheme
+ * @memberOf module:lib/components/card/theme
+ */
+export interface ICardMetaTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the card meta line.
+ * @const cardMetaTheme
+ * @type {ICardMetaTheme}
+ * @memberOf module:lib/components/card/theme
+ */
+export const cardMetaTheme: ICardMetaTheme = {
+  base: 'block text-gray-500 text-theme-xs dark:text-gray-400 ',
+};
+
+/**
+ * @description Class map of the card subtitle line.
+ * @interface ICardSubtitleTheme
+ * @memberOf module:lib/components/card/theme
+ */
+export interface ICardSubtitleTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the card subtitle line.
+ * @const cardSubtitleTheme
+ * @type {ICardSubtitleTheme}
+ * @memberOf module:lib/components/card/theme
+ */
+export const cardSubtitleTheme: ICardSubtitleTheme = {
+  base: 'text-sm text-gray-500 dark:text-gray-400 ',
+};
+
+/**
+ * @description Class map of the card title line.
+ * @interface ICardTitleTheme
+ * @memberOf module:lib/components/card/theme
+ */
+export interface ICardTitleTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the card title line.
+ * @const cardTitleTheme
+ * @type {ICardTitleTheme}
+ * @memberOf module:lib/components/card/theme
+ */
+export const cardTitleTheme: ICardTitleTheme = {
+  base: 'mb-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white ',
+};
+
+/**
+ * @description Class map of the card description line.
+ * @interface ICardDescriptionTheme
+ * @memberOf module:lib/components/card/theme
+ */
+export interface ICardDescriptionTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the card description line.
+ * @const cardDescriptionTheme
+ * @type {ICardDescriptionTheme}
+ * @memberOf module:lib/components/card/theme
+ */
+export const cardDescriptionTheme: ICardDescriptionTheme = {
+  base: 'font-normal text-gray-500 dark:text-gray-400 ',
+};

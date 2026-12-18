@@ -72,7 +72,7 @@ export class DcfChatSlashCommandsComponent implements IDecafComponent {
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly close = output<void>();
 
-  protected readonly theme: IChatSlashCommandsTheme = chatSlashCommandsTheme;
+  readonly theme: IChatSlashCommandsTheme = chatSlashCommandsTheme;
   readonly elementClass = computed(() => `${chatSlashCommandsTheme.root} ${this.className()}`.trim());
   readonly normalizedQuery = computed(() => this.query().replace(/^\//, '').trim().toLowerCase());
   readonly filtered = computed<AgentChatSlashCommand[]>(() => {

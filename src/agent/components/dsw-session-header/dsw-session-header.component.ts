@@ -28,7 +28,7 @@ export type DswSessionStatus = 'idle' | 'running' | 'done' | 'error';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfDswSessionHeaderComponent implements IDecafComponent {
-  protected readonly theme: IDswSessionHeaderTheme = dswSessionHeaderTheme;
+  readonly theme: IDswSessionHeaderTheme = dswSessionHeaderTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

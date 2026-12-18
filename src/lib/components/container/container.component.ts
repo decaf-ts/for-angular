@@ -8,13 +8,14 @@
  * in the UIKit container documentation (a single `<div class="uk-container">`).
  */
 
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input } from '@angular/core';
 import { ElementSizes } from '@decaf-ts/ui-decorators';
 import { Dynamic } from '../../engine/decorators';
 import type { IDecafComponent } from '../../shared/interfaces';
 import type { ElementSize, FlexPosition } from '../../shared/types';
-import type { ContainerSizes } from './theme';
-import { ContainerSizeClasses, ContainerVerticalPaddingClass, ContainerVerticalPaddingClasses } from './theme';
+import type { ContainerSizes, IContainerTheme } from './theme';
+import { ContainerSizeClasses, ContainerVerticalPaddingClass, containerTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Flexible layout container component.
@@ -50,6 +51,12 @@ import { ContainerSizeClasses, ContainerVerticalPaddingClass, ContainerVerticalP
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfContainerComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IContainerTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IContainerTheme>(() => mergeTheme<IContainerTheme>(containerTheme, this.theme()));
+
   /**
    * @description Additional CSS classes appended to the container.
    * @summary Lets callers extend or override the generated utility classes.
@@ -114,14 +121,14 @@ export class DcfContainerComponent implements IDecafComponent {
    * @return {string} The classes applied to the container element.
    */
   get elementClass(): string {
-    const sizeClass = ContainerSizeClasses[this.size()] ?? '';
+    const sizeClass = this.resolvedTheme().size[this.size()] ?? '';
     const verticalPadding = this.verticalPadding();
     const verticalPaddingClass =
       typeof verticalPadding === 'boolean'
         ? verticalPadding
           ? ContainerVerticalPaddingClass
           : ''
-        : ContainerVerticalPaddingClasses[verticalPadding];
+        : this.resolvedTheme().verticalPadding[verticalPadding];
     const flexClass = this.flex() ? `dcf-flex dcf-flex-${this.position()}` : '';
     const fullscreenClass = this.fullscreen() ? 'min-h-screen' : '';
 

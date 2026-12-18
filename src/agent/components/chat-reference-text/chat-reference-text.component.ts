@@ -40,7 +40,7 @@ import { parseReferenceTokens, type ReferenceChipToken, type ReferenceToken } fr
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatReferenceTextComponent implements IDecafComponent {
-  protected readonly theme: IChatReferenceTextTheme = chatReferenceTextTheme;
+  readonly theme: IChatReferenceTextTheme = chatReferenceTextTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

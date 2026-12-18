@@ -70,7 +70,7 @@ export class DcfChatSuggestionDialogComponent implements IDecafComponent {
   /** Emits when the suggestion is ignored or dismissed. */
   readonly ignore = output<void>();
 
-  protected readonly theme: IChatSuggestionDialogTheme = chatSuggestionDialogTheme;
+  readonly theme: IChatSuggestionDialogTheme = chatSuggestionDialogTheme;
   readonly elementClass = computed(() => `${chatSuggestionDialogTheme.root} ${this.className()}`.trim());
   readonly canApply = computed(() => this.suggestion().trim().length > 0);
   readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');

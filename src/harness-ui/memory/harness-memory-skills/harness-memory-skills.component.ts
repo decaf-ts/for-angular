@@ -72,7 +72,7 @@ type MemoryPanel = 'none' | 'rename' | 'merge' | 'history' | 'settings';
 })
 export class HarnessMemorySkillsComponent implements IDecafComponent {
   /** Theme slots of the memory-skill management surface. */
-  protected readonly theme: IHarnessMemorySkillsTheme = harnessMemorySkillsTheme;
+  readonly theme: IHarnessMemorySkillsTheme = harnessMemorySkillsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

@@ -1,9 +1,9 @@
 <div
-  [class]="theme.body"
+  [class]="resolvedTheme().body"
   [class.dcf-modal-alert]="alert()"
 >
   <div
-    [class]="theme.iconBadge + ' ' + badgeColorClasses"
+    [class]="resolvedTheme().iconBadge + ' ' + badgeColorClasses"
     aria-hidden="true"
   >
     <ngx-decaf-icon
@@ -12,31 +12,31 @@
     />
   </div>
   @if (alert()) {
-    <div [class]="theme.titleContainer">
+    <div [class]="resolvedTheme().titleContainer">
       @if (title().length) {
         <h2
-          [class]="theme.title"
+          [class]="resolvedTheme().title"
           [innerHTML]="translatable() ? (title()! | translate) : title()"
         ></h2>
       }
     </div>
   } @else {
     <h2
-      [class]="theme.title"
+      [class]="resolvedTheme().title"
       [innerHTML]="translatable() ? (title()! | translate) : title()"
     ></h2>
   }
 
-  <div [class]="theme.content">
+  <div [class]="resolvedTheme().content">
     <div
       [innerHTML]="translatable() ? (message()! | translate) : message()"
     ></div>
   </div>
 
   @if (requireConfirmCode()) {
-    <div [class]="theme.confirmCodeContainer">
+    <div [class]="resolvedTheme().confirmCodeContainer">
       <div
-        [class]="theme.message"
+        [class]="resolvedTheme().message"
         [id]="uid() + '-confirm-code-message'"
         [innerHTML]="
           'component.modal.confirm.code.message'
@@ -46,7 +46,7 @@
       <ngx-decaf-input
         type="text"
         size="small"
-        [className]="theme.codeInput"
+        [className]="resolvedTheme().codeInput"
         [ariaDescribedBy]="uid() + '-confirm-code-message'"
         [label]="'component.modal.confirm.code.label' | translate"
         [autocomplete]="'one-time-code'"
@@ -55,7 +55,7 @@
       />
     </div>
   }
-  <div [class]="theme.buttonsGrid">
+  <div [class]="resolvedTheme().buttonsGrid">
     @if (alert()) {
       @if (showConfirmButton()) {
         <ngx-decaf-button

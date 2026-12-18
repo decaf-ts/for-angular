@@ -20,6 +20,8 @@ import type {
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfIconComponent } from '../icon/icon.component';
 import { ALERT_ASSERTIVE_COLORS, alertTheme } from './theme';
+import type { IAlertTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Persistent in-flow alert block with the toast content model.
@@ -194,9 +196,19 @@ export class DcfAlertComponent extends DcfBaseDirective {
    * @description Theme slots for the template.
    * @summary A getter, not a field: import-bound field initializers are unsafe in templates (L-251).
    */
-  override get theme(): typeof alertTheme {
-    return alertTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IAlertTheme>>}
+   */
+  readonly theme = input<Partial<IAlertTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IAlertTheme>}
+   */
+  protected readonly resolvedTheme = computed<IAlertTheme>(() => mergeTheme<IAlertTheme>(alertTheme, this.theme()));
 
   /**
    * @description Classes of the alert surface.

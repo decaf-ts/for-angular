@@ -11,3 +11,23 @@ export const ColBreakPointSuffix: Readonly<Record<string, string>> = {
   large: 'l',
   xlarge: 'xl',
 };
+
+
+/**
+ * @description Class map of the column component.
+ * @interface IColTheme
+ * @memberOf module:lib/components/layout/col/theme
+ */
+export interface IColTheme {
+  readonly base: string;
+}
+
+/**
+ * @description Default theme of the column component.
+ * @const colTheme
+ * @type {IColTheme}
+ * @memberOf module:lib/components/layout/col/theme
+ */
+export const colTheme: IColTheme = {
+  base: '',
+};

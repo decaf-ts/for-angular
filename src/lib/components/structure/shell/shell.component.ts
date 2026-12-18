@@ -16,7 +16,7 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { OperationKeys, type PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { IonRouterOutlet, IonSplitPane } from '@ionic/angular';
 import { DcfModelDirective } from '../../../directives/model/model.directive';
@@ -28,7 +28,9 @@ import { DcfIMenuComponent } from '../../imenu/imenu.component';
 import { DcfLogoComponent } from '../../utils/logo/logo.component';
 import { DcfHeaderComponent } from '../header/header.component';
 import { ShellModel } from './ShellModel';
+import type { IShellTheme } from './theme';
 import { SHELL_CONTENT_ID, shellTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Application shell layout with independently route-controlled menu and header.
@@ -59,6 +61,12 @@ import { SHELL_CONTENT_ID, shellTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfShellComponent extends DcfModelDirective<ShellModel> {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IShellTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IShellTheme>(() => mergeTheme<IShellTheme>(shellTheme, this.theme()));
+
   /**
    * @description Writable backing record of {@link DcfShellComponent.shellModel}.
    * @summary Seeded with the {@link ShellModel} class defaults and replaced by
@@ -84,7 +92,7 @@ export class DcfShellComponent extends DcfModelDirective<ShellModel> {
    * @type {Signal<string>}
    */
   override get elementClass() {
-    return [shellTheme.shell, this.menuService.visible() ? '' : shellTheme.shellFull, this.className()]
+    return [this.resolvedTheme().shell, this.menuService.visible() ? '' : this.resolvedTheme().shellFull, this.className()]
       .filter(Boolean)
       .join(' ');
   }

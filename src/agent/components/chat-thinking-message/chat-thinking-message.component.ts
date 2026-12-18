@@ -32,7 +32,7 @@ import type { IChatThinkingMessageTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatThinkingMessageComponent implements IDecafComponent {
-  protected readonly theme: IChatThinkingMessageTheme = chatThinkingMessageTheme;
+  readonly theme: IChatThinkingMessageTheme = chatThinkingMessageTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

@@ -25,6 +25,7 @@ import {
   ViewContainerRef,
   ViewRef,
   WritableSignal,
+  computed,
 } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
@@ -48,6 +49,7 @@ import {
   FixtureNodeComponent,
   FixturePlainComponent,
   FixtureReadComponent,
+  FixtureThemeProbeComponent,
 } from '../components/renderer/testing/fixture-components';
 import { DcfBaseDirective } from '../directives/base/base.directive';
 import { NgxRouterService } from '../services/router/router.service';
@@ -167,7 +169,12 @@ class SpecItemComponent {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class SpecDecafComponent extends DcfBaseDirective {}
+class SpecDecafComponent extends DcfBaseDirective {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+}
 
 /**
  * @description Spec-local handler-ready decorated model.
@@ -759,7 +766,7 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
   });
 
   describe('global context inheritance', () => {
-    it('propagates locale/theme/context globals to every descendant without overwriting local values (Blocker-4)', () => {
+    it('propagates locale/colorScheme/context globals to every descendant without overwriting local values (Blocker-4)', () => {
       const result = engine.renderRequest({
         source: {
           kind: 'component',
@@ -775,7 +782,7 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
             } as unknown as RenderDefinition,
           ],
         },
-        globals: { locale: 'global-locale', theme: 'dark', context: 'spec', label: 'root-only' },
+        globals: { locale: 'global-locale', colorScheme: 'dark', context: 'spec', label: 'root-only' },
         injector: host.injector,
         vcr: host.vcr,
       });
@@ -788,14 +795,34 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
       // Precedence: child explicit props and definition props win over globals.
       expect(child.label()).toBe('child-local');
       expect(definitionWins.locale()).toBe('definition-locale');
-      // Allowed global context (locale/theme/context) reaches child and grandchild alike.
+      // Allowed global context (locale/colorScheme/context) reaches child and grandchild alike.
       for (const node of [child, grandchild]) {
         expect(node.locale()).toBe('global-locale');
-        expect(node.theme()).toBe('dark');
+        expect(node.colorScheme()).toBe('dark');
         expect(node.context()).toBe('spec');
       }
       // Non-allowlisted globals never leak into descendants.
       expect(grandchild.label()).toBe('');
+      result.session.destroy();
+    });
+
+    it('does not forward a global named theme', () => {
+      const result = engine.renderRequest({
+        source: {
+          kind: 'component',
+          component: FixtureNodeComponent,
+          props: {},
+          children: [{ tag: 'ngx-decaf-fixture-theme-probe', props: {} } as unknown as RenderDefinition],
+        },
+        globals: { theme: 'dark' },
+        injector: host.injector,
+        vcr: host.vcr,
+      });
+      hostFixture.detectChanges();
+      const probe = hostFixture.debugElement
+        .query(By.directive(FixtureThemeProbeComponent))
+        .injector.get(FixtureThemeProbeComponent);
+      expect(probe.theme()).toBeUndefined();
       result.session.destroy();
     });
   });

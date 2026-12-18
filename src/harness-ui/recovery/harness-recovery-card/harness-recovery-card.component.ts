@@ -104,7 +104,7 @@ let recoveryCardSequence = 0;
 })
 export class HarnessRecoveryCardComponent implements IDecafComponent {
   /** Theme slots of the recovery card. */
-  protected readonly theme: IHarnessRecoveryCardTheme = harnessRecoveryCardTheme;
+  readonly theme: IHarnessRecoveryCardTheme = harnessRecoveryCardTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

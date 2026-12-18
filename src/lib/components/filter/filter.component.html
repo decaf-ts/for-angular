@@ -6,13 +6,13 @@
 }
 
 <div
-  [class]="theme.componentWrap"
+  [class]="resolvedTheme().componentWrap"
   [class.dcf-hidden]="!indexes.length"
   #component
 >
-  <div [class]="theme.expandColumn">
-    <div [class]="theme.filterBox">
-      <div [class]="theme.inputRow">
+  <div [class]="resolvedTheme().expandColumn">
+    <div [class]="resolvedTheme().filterBox">
+      <div [class]="resolvedTheme().inputRow">
         @for (
           filter of filterValue;
           track trackItemFn($index, filter?.['index'] ?? '')
@@ -26,7 +26,7 @@
           @if (filter?.['value']; as val) {
             <ion-chip
               [outline]="true"
-              [class]="theme.valueChip"
+              [class]="resolvedTheme().valueChip"
             >
               {{ val }}
               <ngx-decaf-icon
@@ -42,7 +42,7 @@
         @if (step > 1 && lastFilter.index; as draftIndex) {
           <ion-chip
             [outline]="true"
-            [class]="theme.draftChip"
+            [class]="resolvedTheme().draftChip"
           >
             {{ draftIndex }}
           </ion-chip>
@@ -50,15 +50,15 @@
         @if (step > 2 && lastFilter.condition; as draftCondition) {
           <ion-chip
             [outline]="true"
-            [class]="theme.draftChip"
+            [class]="resolvedTheme().draftChip"
           >
             {{ draftCondition }}
           </ion-chip>
         }
-        <div [class]="theme.inputWrap">
+        <div [class]="resolvedTheme().inputWrap">
           <input
             fill="none"
-            [class]="theme.toggle"
+            [class]="resolvedTheme().toggle"
             [(ngModel)]="value"
             (keydown.enter)="handleEnter($event)"
             (keydown)="handleComboboxKeydown($event)"
@@ -100,7 +100,7 @@
             <div
               [id]="uid() + '-listbox'"
               role="listbox"
-              [class]="theme.dropdown"
+              [class]="resolvedTheme().dropdown"
               [class.dcf-active]="suggestionsVisible()"
               #optionsFilterElement
             >
@@ -111,7 +111,7 @@
                       [id]="uid() + '-option-' + $index"
                       role="option"
                       [attr.aria-selected]="activeOptionIndex === $index"
-                      [class]="theme.item"
+                      [class]="resolvedTheme().item"
                       tabindex="-1"
                       (mousedown)="$event.preventDefault()"
                       (keydown.enter)="selectOption(key)"
@@ -128,7 +128,7 @@
                   }
                 } @else {
                   <div
-                    [class]="theme.empty"
+                    [class]="resolvedTheme().empty"
                     (mousedown)="$event.preventDefault()"
                     (click)="restoreSuggestions()"
                     tabindex="0"
@@ -146,7 +146,7 @@
         </div>
       </div>
       @if (filterValue.length > 0) {
-        <div [class]="theme.clearIcon">
+        <div [class]="resolvedTheme().clearIcon">
           <ngx-decaf-icon
             [button]="true"
             size="small"
@@ -157,7 +157,7 @@
           />
         </div>
       }
-      <div [class]="theme.searchIcon">
+      <div [class]="resolvedTheme().searchIcon">
         <ngx-decaf-icon
           [button]="true"
           size="small"
@@ -172,7 +172,7 @@
       <div
         [id]="uid() + '-listbox'"
         role="listbox"
-        [class]="theme.dropdown"
+        [class]="resolvedTheme().dropdown"
         [class.dcf-active]="suggestionsVisible()"
         #optionsFilterElement
       >
@@ -183,7 +183,7 @@
                 [id]="uid() + '-option-' + $index"
                 role="option"
                 [attr.aria-selected]="activeOptionIndex === $index"
-                [class]="theme.item"
+                [class]="resolvedTheme().item"
                 tabindex="-1"
                 (mousedown)="$event.preventDefault()"
                 (keydown.enter)="selectOption(key)"
@@ -198,7 +198,7 @@
             }
           } @else {
             <div
-              [class]="theme.empty"
+              [class]="resolvedTheme().empty"
               (mousedown)="$event.preventDefault()"
               (click)="restoreSuggestions()"
               tabindex="0"
@@ -213,18 +213,18 @@
     }
   </div>
   @if (!disableSort()) {
-    <div [class]="theme.sortContainer">
-      <div [class]="theme.sortGrid">
-        <div [class]="theme.expandColumn">
+    <div [class]="resolvedTheme().sortContainer">
+      <div [class]="resolvedTheme().sortGrid">
+        <div [class]="resolvedTheme().expandColumn">
           <ngx-decaf-select
-            [class]="theme.sortSelect"
+            [class]="resolvedTheme().sortSelect"
             [value]="sortValue"
             [options]="sortSelectOptions"
             [placeholder]="locale() + '.sort'"
             (changeEvent)="handleSortChange($event)"
           />
         </div>
-        <div [class]="theme.sortAuto">
+        <div [class]="resolvedTheme().sortAuto">
           <ngx-decaf-icon
             (click)="handleSortDirectionChange()"
             [button]="true"

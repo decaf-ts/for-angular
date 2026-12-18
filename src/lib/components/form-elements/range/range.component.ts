@@ -14,6 +14,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { labelTheme } from '../label/theme';
 import type { IRangeTheme, RangeSize } from './theme';
 import { rangeTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone native range slider.
@@ -41,9 +42,19 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
    * @type {IRangeTheme}
    * @memberOf DcfRangeComponent
    */
-  protected override get theme(): IRangeTheme {
-    return rangeTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IRangeTheme>>}
+   */
+  readonly theme = input<Partial<IRangeTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IRangeTheme>}
+   */
+  protected readonly resolvedTheme = computed<IRangeTheme>(() => mergeTheme<IRangeTheme>(rangeTheme, this.theme()));
 
   /**
    * @description Mirror of the bound form control's value.

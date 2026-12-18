@@ -2,7 +2,7 @@
  * @module app/components/storyboard-demo/storyboard-demo.component
  * @description App-only playground and status view for the storyboard model route.
  */
-import { ChangeDetectionStrategy, Component, inject, model, OnDestroy, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, model, OnDestroy, output, computed, input } from '@angular/core';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfBaseDirective } from 'src/lib/directives';
@@ -71,6 +71,9 @@ import { DcfInputFieldComponent } from '../../../lib/components/form-elements/in
   `,
 })
 export class AppStoryboardDemoComponent extends DcfBaseDirective implements OnDestroy {
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme);
+
   private readonly tutorial = inject(StoryboardTutorialService);
   override readonly handlers = model<Record<string, UIFunctionLike>>({});
   override readonly events = model<Record<string, UIFunctionLike>>({});
@@ -83,7 +86,7 @@ export class AppStoryboardDemoComponent extends DcfBaseDirective implements OnDe
   readonly nameInputEvent = output<string>();
   readonly confirmEvent = output<void>();
 
-  protected override get theme(): typeof appStoryboardDemoTheme {
+  override get theme(): typeof appStoryboardDemoTheme {
     return appStoryboardDemoTheme;
   }
 

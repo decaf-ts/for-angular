@@ -3,7 +3,7 @@
   operation() === OperationKeys.DELETE ||
   resolvedReadonly()
 ) {
-  <div [class]="theme.readonlyGroup">
+  <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -12,19 +12,19 @@
       />
     }
     @if (!readValues.length) {
-      <div [class]="theme.readonlyText">
+      <div [class]="resolvedTheme().readonlyText">
         <span>-</span>
       </div>
     } @else {
       @for (entry of readValues; track $index) {
-        <div [class]="theme.readonlyText">
+        <div [class]="resolvedTheme().readonlyText">
           <span>{{ entry }}</span>
         </div>
       }
     }
   </div>
 } @else {
-  <div [class]="theme.component">
+  <div [class]="resolvedTheme().component">
     @if (label()) {
       <ngx-decaf-label
         [for]="inputId()"
@@ -34,19 +34,19 @@
       />
     }
 
-    <div [class]="theme.rowsList">
+    <div [class]="resolvedTheme().rowsList">
       <ion-reorder-group
-        [class]="theme.reorderGroup"
+        [class]="resolvedTheme().reorderGroup"
         [disabled]="!ordenable() || disabled()"
         (ionReorderEnd)="handleReorderRows($any($event))"
       >
         @for (row of rows(); track $index) {
           <div
-            [class]="theme.row"
+            [class]="resolvedTheme().row"
             [ngClass]="rowStateClasses"
           >
             <input
-              [class]="theme.rowInput"
+              [class]="resolvedTheme().rowInput"
               [type]="$any(type())"
               [id]="$index === 0 ? inputId() : null"
               [value]="row"
@@ -70,21 +70,21 @@
                 name="ti-trash"
                 [button]="true"
                 [size]="16"
-                [className]="theme.removeButton"
+                [className]="resolvedTheme().removeButton"
                 [ariaLabel]="locale() + '.remove' | translate"
                 (clickEvent)="handleRemoveRow($index)"
               />
             }
 
             @if (ordenable() && !disabled()) {
-              <ion-reorder [class]="theme.dragHandle">
+              <ion-reorder [class]="resolvedTheme().dragHandle">
                 <ngx-decaf-icon
                   name="switch-vertical"
                   data-multi-input-handle="true"
                   [button]="true"
                   [size]="16"
                   [disabled]="rows().length < 2"
-                  [className]="theme.dragHandleButton"
+                  [className]="resolvedTheme().dragHandleButton"
                   [ariaLabel]="locale() + '.reorder' | translate"
                   (keydown.arrowup)="handleKeyReorder($event, $index, -1)"
                   (keydown.arrowdown)="handleKeyReorder($event, $index, 1)"
@@ -97,13 +97,13 @@
     </div>
 
     @if (maxItems()) {
-      <div [class]="theme.maxMessageContainer">
+      <div [class]="resolvedTheme().maxMessageContainer">
         <span
-          [class]="theme.maxMessageText"
+          [class]="resolvedTheme().maxMessageText"
           [ngClass]="
             rows().length !== maxItems()
-              ? theme.maxMessage.pending
-              : theme.maxMessage.reached
+              ? resolvedTheme().maxMessage.pending
+              : resolvedTheme().maxMessage.reached
           "
         >
           {{
@@ -117,11 +117,11 @@
     }
 
     @if (canAdd) {
-      <div [class]="theme.buttonsRow">
+      <div [class]="resolvedTheme().buttonsRow">
         <ngx-decaf-button
           size="small"
           fill="light"
-          [class]="theme.addButton"
+          [class]="resolvedTheme().addButton"
           color="primary"
           (clickEvent)="handleAddRow()"
           [aria-label]="locale() + '.add' | translate"
@@ -142,7 +142,7 @@
       />
     }
     @if (hint() || helperText()) {
-      <p [class]="theme.hint" [attr.id]="helperDomId()">
+      <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
         {{ hint() || helperText() | translate }}
       </p>
     }

@@ -16,6 +16,7 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IRadioTheme, RadioMode } from './theme';
 import { radioModes, radioTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone radio button component.
@@ -50,9 +51,19 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    * @type {IRadioTheme}
    * @memberOf DcfRadioComponent
    */
-  protected override get theme(): IRadioTheme {
-    return radioTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IRadioTheme>>}
+   */
+  readonly theme = input<Partial<IRadioTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IRadioTheme>}
+   */
+  protected readonly resolvedTheme = computed<IRadioTheme>(() => mergeTheme<IRadioTheme>(radioTheme, this.theme()));
 
   /**
    * @description Controls the layout of a radio options group.

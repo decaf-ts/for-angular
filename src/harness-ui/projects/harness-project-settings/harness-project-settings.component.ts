@@ -82,7 +82,7 @@ import { harnessProjectSettingsTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessProjectSettings
 export class HarnessProjectSettings implements IDecafComponent {
   /** Theme slots of the project settings section. */
-  protected readonly theme: IHarnessProjectSettingsTheme = harnessProjectSettingsTheme;
+  readonly theme: IHarnessProjectSettingsTheme = harnessProjectSettingsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

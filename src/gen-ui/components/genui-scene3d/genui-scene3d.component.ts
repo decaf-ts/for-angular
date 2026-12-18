@@ -92,7 +92,7 @@ interface ThreeApi {
 })
 export class GenuiScene3dComponent implements IDecafComponent, OnDestroy {
   /** Theme slots (published class hooks) of the 3D scene renderer. */
-  protected readonly theme: IGenuiScene3dTheme = genuiScene3dTheme;
+  readonly theme: IGenuiScene3dTheme = genuiScene3dTheme;
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly i18n = inject(GenuiI18nService);
   private readonly mediaService = inject(NgxMediaService);

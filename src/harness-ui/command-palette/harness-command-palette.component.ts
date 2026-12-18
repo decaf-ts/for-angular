@@ -63,7 +63,7 @@ import { harnessCommandPaletteTheme } from './theme';
 })
 export class HarnessCommandPaletteComponent implements IDecafComponent {
   /** Theme slots of the command palette. */
-  protected readonly theme: IHarnessCommandPaletteTheme = harnessCommandPaletteTheme;
+  readonly theme: IHarnessCommandPaletteTheme = harnessCommandPaletteTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly platformId = inject(PLATFORM_ID);

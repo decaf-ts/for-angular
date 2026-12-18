@@ -66,7 +66,7 @@ import { harnessWorkspacePickerTheme } from './theme';
 })
 export class HarnessWorkspacePickerComponent implements IDecafComponent, ControlValueAccessor {
   /** Theme slots of the workspace picker. */
-  protected readonly theme: IHarnessWorkspacePickerTheme = harnessWorkspacePickerTheme;
+  readonly theme: IHarnessWorkspacePickerTheme = harnessWorkspacePickerTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

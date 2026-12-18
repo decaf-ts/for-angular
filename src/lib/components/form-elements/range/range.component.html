@@ -2,7 +2,7 @@
   @if (label()) {
     <label
       [attr.for]="inputId()"
-      [class]="theme.label"
+      [class]="resolvedTheme().label"
     >
       {{ label() | translate }}
       @if (required()) {
@@ -68,7 +68,7 @@
   }
   @if (showValue()) {
     <p
-      [class]="theme.feedback"
+      [class]="resolvedTheme().feedback"
       data-testid="range-value"
       aria-hidden="true"
     >

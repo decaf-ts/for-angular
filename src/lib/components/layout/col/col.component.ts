@@ -8,7 +8,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import type { UIMediaBreakPointsType } from '@decaf-ts/ui-decorators';
 import { Dynamic } from '../../../engine/decorators';
 import type { IDecafComponent } from '../../../shared/interfaces';
-import { ColBreakPointSuffix } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
+import type { IColTheme } from './theme';
+import { ColBreakPointSuffix, colTheme } from './theme';
 
 /** Layout column applying width and visibility classes to its host. */
 @Dynamic()
@@ -20,6 +22,12 @@ import { ColBreakPointSuffix } from './theme';
   host: { '[class]': 'hostClass()' },
 })
 export class DcfColComponent implements IDecafComponent {
+  /** @description Consumer theme override input. */
+  readonly theme = input<Partial<IColTheme>>();
+
+  /** @description Effective theme map: component default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<IColTheme>(() => mergeTheme<IColTheme>(colTheme, this.theme()));
+
   readonly width = input('');
   readonly breakpoint = input<UIMediaBreakPointsType | string>('medium');
   readonly hidden = input(false);
@@ -40,6 +48,7 @@ export class DcfColComponent implements IDecafComponent {
     const resolvedWidth = this.resolveWidth();
     const breakpoint = ColBreakPointSuffix[String(this.breakpoint()).toLowerCase()] ?? String(this.breakpoint());
     return [
+      this.resolvedTheme().base,
       resolvedWidth && `dcf-width-${resolvedWidth}@${breakpoint}`,
       this.first() && 'dcf-first-column',
       this.hidden() && 'dcf-hidden',

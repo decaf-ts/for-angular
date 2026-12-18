@@ -4,7 +4,7 @@
  * @summary Exercises repository resolution, CRUD transactions, final outcomes, feedback and
  * consumer overrides through a real model directive backed by SessionRamAdapter.
  */
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { oneToOne, pk } from '@decaf-ts/core';
 import { Metadata } from '@decaf-ts/decoration';
@@ -101,6 +101,11 @@ class TransactionWrapperRecord extends Model {
 /** @description Concrete directive host for transaction tests. */
 @Component({ selector: 'test-transaction-page', standalone: true, template: '' })
 class TestTransactionPage extends DcfModelDirective<TransactionHandlerRecord> {
+  /** @description Theme input (fixture shim). */
+  readonly theme = input<Partial<object>>();
+  /** @description Effective theme map (fixture shim). */
+  protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
+
   constructor() {
     super();
   }

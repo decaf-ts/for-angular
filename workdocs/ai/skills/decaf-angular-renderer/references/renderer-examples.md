@@ -60,7 +60,7 @@ The root renderer owns the session. Descendants borrow it, never destroy it. A s
 />
 ```
 
-The root receives the globals. Only supported inheritable values such as `locale`, `theme`, and `context` flow down automatically, and child-local props win.
+The root receives the globals. Only supported inheritable values such as `locale`, `colorScheme` (renamed from `theme`; migrate `globals: { theme: ... }` to `colorScheme`), and `context` flow down automatically, and child-local props win.
 
 ## Runtime model builder
 

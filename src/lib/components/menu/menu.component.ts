@@ -37,6 +37,7 @@ import { DcfMenuListComponent } from './menu-list.component';
 import { builMenu, filterRoutes } from './menu.builder';
 import type { IMenuTheme } from './theme';
 import { menuTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Framework-agnostic navigation menu component.
@@ -71,7 +72,19 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
    * @type {IMenuTheme}
    * @memberOf DcfMenuComponent
    */
-  protected readonly theme: IMenuTheme = menuTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<IMenuTheme>>}
+   */
+  readonly theme = input<Partial<IMenuTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<IMenuTheme>}
+   */
+  protected readonly resolvedTheme = computed<IMenuTheme>(() => mergeTheme<IMenuTheme>(menuTheme, this.theme()));
 
   /**
    * @description Resolves the sidebar panel class set.

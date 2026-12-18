@@ -76,7 +76,7 @@ export interface HarnessDecision {
 })
 export class HarnessDecisionsComponent implements IDecafComponent {
   /** Theme slots of the decision cards. */
-  protected readonly theme: IHarnessDecisionsTheme = harnessDecisionsTheme;
+  readonly theme: IHarnessDecisionsTheme = harnessDecisionsTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

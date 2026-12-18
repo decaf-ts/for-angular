@@ -31,6 +31,7 @@ import type { IDecafComponent } from '../../shared/interfaces';
 import { DcfIconComponent } from '../icon/icon.component';
 import type { ITabItem, ITabPanelContext, ITabTheme, TabMode, TabPosition } from './theme';
 import { tabTheme } from './theme';
+import { mergeTheme } from '../../shared/helpers';
 
 /**
  * @description Accessible item-driven tab widget.
@@ -103,7 +104,19 @@ export class DcfTabComponent implements IDecafComponent {
   readonly tabChange = output<{ index: number; item: ITabItem }>();
 
   protected readonly panelTemplate = contentChild<TemplateRef<ITabPanelContext>>(TemplateRef);
-  protected readonly theme: ITabTheme = tabTheme;
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ITabTheme>>}
+   */
+  readonly theme = input<Partial<ITabTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ITabTheme>}
+   */
+  protected readonly resolvedTheme = computed<ITabTheme>(() => mergeTheme<ITabTheme>(tabTheme, this.theme()));
   private readonly mediaService = inject(NgxMediaService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   protected readonly selectedIndex = computed(() => {

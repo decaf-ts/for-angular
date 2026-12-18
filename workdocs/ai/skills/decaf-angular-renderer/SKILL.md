@@ -105,7 +105,7 @@ props>, globals, { handlers })`). Field props (`@uielement`) are never overridde
 - Model `@uihandlers` are applied last inside `toFieldDefinition`: `globals.handlers` cannot replace them. Default page's top-level route `handlers` use dedicated render-request field and merge afterward, so route keys replace matching model keys.
 - Model-route list root without explicit tag receives its model `@uihandlers`; explicit list tag uses direct-component path and does not apply model `@uihandlers`. Dedicated route handlers merge after `toFieldDefinition` and replace matching keys. CRUD roots keep that precedence.
 - Child nodes inherit linked-model class `@uihandlers`; declared `@uichild` `handlers` replace them wholesale (shallow props merge). Parent handlers do not propagate. Child's own `@uion*` decorators write `props.events` and remain unaffected.
-- Only `locale`, `theme` and `context` flow to descendants; child-local props win.
+- Only `locale`, `colorScheme` and `context` flow to descendants; child-local props win. The global context key was renamed from `theme` to `colorScheme` (no alias) because every component now exposes a public `theme` input for partial theme overrides; consumers passing `globals: { theme: ... }` must migrate to `colorScheme`.
 
 ```html
 <!-- CRUD page: operation travels inside globals, no [operation] binding -->

@@ -58,7 +58,7 @@ import { harnessAgentTestBenchTheme } from './theme';
 // eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessAgentTestBench
 export class HarnessAgentTestBench implements IDecafComponent {
   /** Theme slots of the dry-run panel. */
-  protected readonly theme: IHarnessAgentTestBenchTheme = harnessAgentTestBenchTheme;
+  readonly theme: IHarnessAgentTestBenchTheme = harnessAgentTestBenchTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   private readonly api = inject(HarnessUiApi);

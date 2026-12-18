@@ -35,6 +35,7 @@ import { DcfIconComponent } from '../../icon/icon.component';
 import { getNgxSelectOptionsModal } from '../../modal/modal.component';
 import type { ISelectTheme } from './theme';
 import { SELECT_SEARCH_THRESHOLD, selectTheme } from './theme';
+import { mergeTheme } from '../../../shared/helpers';
 
 /*
  * MIGRATION NOTES (ion-select branch ported from upstream crud-field.component, 2026-10-27):
@@ -175,9 +176,19 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
   }
 
   /** @description Theme class map consumed by the select template. */
-  protected override get theme(): ISelectTheme {
-    return selectTheme;
-  }
+  /**
+   * @description Consumer theme override input.
+   * @summary Overrides individual slots of the component theme; the effective map is {@link resolvedTheme}.
+   * @type {InputSignal<Partial<ISelectTheme>>}
+   */
+  readonly theme = input<Partial<ISelectTheme>>();
+
+  /**
+   * @description Effective theme map.
+   * @summary Default component theme merged one level deep with the consumer `theme` override.
+   * @type {Signal<ISelectTheme>}
+   */
+  protected readonly resolvedTheme = computed<ISelectTheme>(() => mergeTheme<ISelectTheme>(selectTheme, this.theme()));
 
   /** @description Whether the combobox panel is open (shared with the multi-select). */
   isOpen = signal(false);
@@ -228,12 +239,12 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
 
   /** @description Trigger classes: shared form-field state classes plus the theme layout, padded for the clear button. */
   get triggerClasses(): string {
-    return `${this.elementClass} ${this.theme.trigger}${this.showClear() ? ` ${this.theme.triggerClearable}` : ''}`;
+    return `${this.elementClass} ${this.resolvedTheme().trigger}${this.showClear() ? ` ${this.resolvedTheme().triggerClearable}` : ''}`;
   }
 
   /** @description Classes of the chevron `ngx-decaf-icon`, rotated while the panel is open. */
   get chevronIconClasses(): string {
-    return this.isOpen() ? `${this.theme.chevronIcon} ${this.theme.chevronOpen}` : this.theme.chevronIcon;
+    return this.isOpen() ? `${this.resolvedTheme().chevronIcon} ${this.resolvedTheme().chevronOpen}` : this.resolvedTheme().chevronIcon;
   }
 
   /** @description Whether the clear button renders: a value, editable, and `clearInput` or not required. */

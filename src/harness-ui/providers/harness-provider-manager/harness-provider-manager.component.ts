@@ -297,7 +297,7 @@ let nextManagerId = 0;
 })
 export class HarnessProviderManagerComponent implements IDecafComponent, OnInit {
   /** Theme slots of the provider management surface. */
-  protected readonly theme: IHarnessProviderManagerTheme = harnessProviderManagerTheme;
+  readonly theme: IHarnessProviderManagerTheme = harnessProviderManagerTheme;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 

@@ -1,31 +1,31 @@
 @if (caption()) {
-  <figure [class]="theme.figure">
-    <div [class]="theme.wrap">
+  <figure [class]="resolvedTheme().figure">
+    <div [class]="resolvedTheme().wrap">
       <img
         [src]="src()"
         [alt]="alt()"
         [width]="width()"
         [class]="
-          (!width() ? theme.imageFluid : '') +
+          (!width() ? resolvedTheme().imageFluid : '') +
           ' ' +
-          theme.imageBase +
+          resolvedTheme().imageBase +
           ' ' +
           className()
         "
       />
     </div>
-    <figcaption [class]="theme.figcaption">{{ caption() }}</figcaption>
+    <figcaption [class]="resolvedTheme().figcaption">{{ caption() }}</figcaption>
   </figure>
 } @else {
-  <div [class]="theme.wrap">
+  <div [class]="resolvedTheme().wrap">
     <img
       [src]="src()"
       [alt]="alt()"
       [width]="width()"
       [class]="
-        (!width() ? theme.imageFluid : '') +
+        (!width() ? resolvedTheme().imageFluid : '') +
         ' ' +
-        theme.imageBase +
+        resolvedTheme().imageBase +
         ' ' +
         className()
       "

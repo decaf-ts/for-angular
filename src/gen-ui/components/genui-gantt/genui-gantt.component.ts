@@ -176,7 +176,7 @@ function isGroup(row: GenuiGanttRow): row is Extract<GenuiGanttRow, { group: str
 })
 export class GenuiGanttComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the gantt renderer. */
-  protected readonly theme: IGenuiGanttTheme = genuiGanttTheme;
+  readonly theme: IGenuiGanttTheme = genuiGanttTheme;
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);

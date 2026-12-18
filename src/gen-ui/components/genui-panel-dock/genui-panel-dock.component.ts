@@ -50,7 +50,7 @@ import { GenuiBlockComponent } from '../genui-block/genui-block.component';
 })
 export class GenuiPanelDockComponent implements IDecafComponent {
   /** Theme slots (published class hooks) of the session panel dock. */
-  protected readonly theme: IGenuiPanelDockTheme = genuiPanelDockTheme;
+  readonly theme: IGenuiPanelDockTheme = genuiPanelDockTheme;
   private readonly panels = inject(GenuiPanelService);
   private readonly i18n = inject(GenuiI18nService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

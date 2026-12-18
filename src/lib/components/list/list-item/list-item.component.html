@@ -2,7 +2,7 @@
   <ion-item-sliding>
     <ion-item
       #component
-      class="dcf-list-item"
+      [class]="resolvedTheme().base"
       [id]="resolvedUid() ? 'item-' + resolvedUid() : uid()"
       [lines]="lines()"
       [class.dcf-lines-full]="lines() === 'full'"
