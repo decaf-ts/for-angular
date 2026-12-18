@@ -69,7 +69,6 @@ const PENDING: string[] = [
     'DcfThemeToggleButtonComponent',
     'DcfThreeColumnImageGridComponent',
     'DcfTimePickerComponent',
-    'DcfToastComponent',
     'DcfTwoColumnImageGridComponent',
 ];
 
