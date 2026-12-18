@@ -24,6 +24,7 @@ export * from './engine';
 export * from './for-angular-common.module';
 export * from './handlers';
 export * from './i18n';
+export * from './link';
 export * from './pipes';
 export * from './services';
 export * from './shared';

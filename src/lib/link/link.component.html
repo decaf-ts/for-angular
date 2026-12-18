@@ -1,0 +1,35 @@
+<ng-template #linkContent><ng-content></ng-content></ng-template>
+@if (mode() === 'button') {
+  <ngx-decaf-button
+    [color]="color()"
+    [size]="buttonSize()"
+    [href]="href()"
+    [target]="target()"
+    [rel]="resolvedRel()"
+    [disabled]="disabled()"
+  >
+    <ng-container [ngTemplateOutlet]="linkContent"></ng-container>
+  </ngx-decaf-button>
+} @else if (disabled()) {
+  <a
+    [class]="elementClass()"
+    [target]="target() ?? null"
+    [rel]="resolvedRel() ?? null"
+    aria-disabled="true"
+    tabindex="-1"
+    (click)="handleClick($event)"
+    (keydown)="handleKeydown($event)"
+  >
+    <ng-container [ngTemplateOutlet]="linkContent"></ng-container>
+  </a>
+} @else {
+  <a
+    [class]="elementClass()"
+    [href]="href()"
+    [target]="target() ?? null"
+    [rel]="resolvedRel() ?? null"
+    (click)="handleClick($event)"
+  >
+    <ng-container [ngTemplateOutlet]="linkContent"></ng-container>
+  </a>
+}

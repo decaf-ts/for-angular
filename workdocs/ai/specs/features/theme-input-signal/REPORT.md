@@ -78,3 +78,18 @@ Lint: All files pass linting.
 Tests: `npm run test:fast -- --include='lib/components/button/**/*.spec.ts' --include='lib/components/theme-contract.spec.ts'`
 -> 2 files passed, 127 tests passed.
 Lint: All files pass linting.
+
+### S1b — ngx-decaf-link
+
+- New `src/lib/link/`: `theme.ts` (`ILinkTheme`, `linkTheme`, `LinkColor`, `LinkMode`),
+  `link.component.ts` (`DcfLinkComponent`, `@Dynamic()`, modes button/text/none, theme input +
+  `resolvedTheme`, safe `rel`, disabled anchor branch without `href`), html, spec, README, index.
+- Exported from `src/lib/public-apis.ts`; story `src/stories/link.stories.ts`.
+- Checks C16-C22 covered by `link.component.spec.ts` + export/README/story files.
+- Flagged: `disabled` native anchor renders through a separate branch so the `[href]` binding
+  (Angular URL sanitizer) is never combined with an attribute-based href; sanitization asserted
+  as `unsafe:javascript:alert(1)`.
+
+Tests: `npm run test:fast -- --include='lib/link/**/*.spec.ts' --include='lib/components/theme-contract.spec.ts'`
+-> 2 files passed, 9 tests passed.
+Lint: All files pass linting.
