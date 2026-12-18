@@ -98,3 +98,15 @@ npm test -- --include="**/searchbar.component.spec.ts"
 ```
 
 Story: `src/stories/searchbar.stories.ts`.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-searchbar [theme]="{ shell: 'custom-class' }">…</ngx-decaf-searchbar>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
