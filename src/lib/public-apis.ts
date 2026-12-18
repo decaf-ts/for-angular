@@ -28,4 +28,5 @@ export * from './pipes';
 export * from './services';
 export * from './shared';
 export * from './storage';
+export * from './text';
 export * from './utils';

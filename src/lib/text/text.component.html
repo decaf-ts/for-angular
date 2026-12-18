@@ -1,0 +1,10 @@
+<span
+  [class]="elementClass()"
+  [attr.id]="uid() || null"
+>
+  @if (content()) {
+    {{ content() }}
+  } @else {
+    <ng-content></ng-content>
+  }
+</span>

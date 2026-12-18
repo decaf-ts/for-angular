@@ -55,3 +55,15 @@ Lint: pending.
 not available
 
 STATUS: pending
+
+### S1 — ngx-decaf-text
+
+- New `src/lib/text/`: `theme.ts` (`ITextTheme`, `textTheme`, `TextColor` from `ElementColor`),
+  `text.component.ts` (`DcfTextComponent`, `@Dynamic()`, theme input + `resolvedTheme`),
+  `text.component.html`, `text.component.spec.ts`, `README.md`, `index.ts`.
+- Exported from `src/lib/public-apis.ts`; story `src/stories/text.stories.ts`.
+- Checks C8-C12 covered by `text.component.spec.ts` + grep proof.
+
+Tests: `npm run test:fast -- --include='lib/text/**/*.spec.ts' --include='lib/components/theme-contract.spec.ts'`
+-> 2 files passed, 8 tests passed.
+Lint: All files pass linting.
