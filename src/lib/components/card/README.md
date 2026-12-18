@@ -12,12 +12,19 @@ the content companions `DcfCardTitleComponent` (`ngx-decaf-card-title`),
 (`ngx-decaf-card-description`) and `DcfCardMetaComponent` (`ngx-decaf-card-meta`). All
 are `@Dynamic()` registered.
 
+`DcfCardComponent` extends `DcfBaseDirective` and is a first-class engine node: a card field
+undergoes `@uionrender` with the card as `this` and first argument, `findElement`/`findComponent`
+resolve the card through `session.componentRefs`, and inherited `session`, `name`, `handlers` and
+`events` (registries), `className`, `enableDarkMode` and `uid` apply. Because the base injects
+`Router`, the card requires a router provider (tests and stories provide one).
+
 ## Consumer API
 
 ```html
 <ngx-decaf-card
-  [title]="'Invoice'"           <!-- non-empty renders the header block -->
-  [description]="'Muted text'"  <!-- rendered only together with a title -->
+  [title]="'Invoice'"           <!-- non-empty renders the header block; translated by default -->
+  [translatable]="true"         <!-- inherited; false renders title verbatim -->
+  [description]="'Muted text'"  <!-- rendered only together with a title; never translated -->
   [divider]="false"             <!-- header/body hairline; default true -->
   [image]="src"                 <!-- image placed at imagePosition -->
   [imagePosition]="'left'"      <!-- 'top' (default) | 'bottom' | 'left' | 'right' -->
@@ -60,23 +67,36 @@ per item; `translatable` applies to every item; empty/whitespace items are skipp
 empty or all-blank value falls back to `<ng-content />`.
 `content` is HTML (`<b>`, `<a>`, `<br>` render) sanitized by Angular's `[innerHTML]`.
 
+### Title translation
+
+`title` (default `''`) and `translatable` (default `true`, transform preserves the default for
+`undefined`) are inherited from `DcfBaseDirective`. The title renders through `TranslatePipe` in all
+three branches (anchor/button/static) and follows language changes; `[translatable]="false"` renders
+it verbatim. Literal titles without a matching key render unchanged. `description` is not translated.
+
+```ts
+@uielement('ngx-decaf-card', { title: 'account.title' })
+@uielement('ngx-decaf-card', { title: 'account.title', translatable: false })
+```
+
 ### Behavior contracts
 
 - **Internal routing**: an `href` starting with `/` (but not `//`) without an explicit
   `target` is navigated via `Router.navigateByUrl`, storing `navigationDirection` in
-  router state; external URLs stay native anchors. Router is optional-injected, so
-  static surfaces work outside routed contexts.
-- **Border default**: `border` undefined follows the surface — default and `light`
-  surfaces carry the outline, colored and `transparent` surfaces don't. Explicit value
-  forces either way.
+  router state; external URLs stay native anchors. The router comes from the base directive,
+  so every card needs a router provider.
+- **Border default**: `borders` is a tri-state input defaulting to `undefined` (the base
+  and section defaults were widened to `boolean | undefined` for this). Undefined follows the
+  surface — default and `light` surfaces carry the outline, colored and `transparent` surfaces
+  don't. Explicit `true`/`false` forces either way.
 - **Colored surfaces** switch title/description to contrast text and use
   `CARD_BORDER_SHADES[color]` for the divider.
 - Side images (`left`/`right`) switch the root to `flex-row` and wrap content in a
   column; top/bottom keep a full-width image over a column layout.
 - Disabled cards preventDefault clicks, drop the anchor `href` attribute, and never emit
   `clickEvent`.
-- Dark-mode sync effect mirrors `DcfBaseDirective`'s `enableDarkMode`; disable it with
-  `[enableDarkMode]="false"`.
+- Dark-mode sync effect mirrors `DcfBaseDirective`'s inherited `enableDarkMode`; disable it
+  with `[enableDarkMode]="false"`.
 
 ## Gotchas (do not regress)
 
@@ -101,12 +121,12 @@ empty or all-blank value falls back to `<ng-content />`.
 
 ## Testing
 
-Spec: `card.component.spec.ts` — static/anchor/button branches, image placement,
-surface/border/divider matrix, internal navigation, disabled gating, engine
-registration (C8–C15), theme contract sweeps, and the content companions. Run:
+Specs: `card.component.spec.ts` (branches, image placement, surface/border/divider matrix,
+navigation, disabled gating, engine registration C8–C15, theme sweeps, companions) and
+`card-base-directive.contract.spec.ts` (base-directive inheritance). Run:
 
 ```bash
-npm test -- --include="**/card.component.spec.ts"
+npm run test:fast -- --include='**/card.component.spec.ts' --include='**/card-base-directive.contract.spec.ts'
 ```
 
-Stories: `src/stories/card.stories.ts` (provides a router).
+Stories: `src/stories/card.stories.ts` (provides a router; covers title translation and borders).

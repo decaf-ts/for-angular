@@ -18,11 +18,9 @@ import {
   output,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfBaseDirective } from '../../directives/base/base.directive';
 import { Dynamic } from '../../engine/decorators';
-import { NgxMediaService } from '../../services/media/media.service';
 import { AngularEngineKeys } from '../../shared/constants';
 import type { IDecafComponent } from '../../shared/interfaces';
 import type { ElementBoxShadow, ElementColor } from '../../shared/types';
@@ -199,7 +197,9 @@ export class DcfCardDescriptionComponent extends DcfBaseDirective {
  * @summary Renders a static surface, a clickable button or an anchor depending on the `button` and
  * `href` inputs, applies the ion-card compatible attributes (`color`, `disabled`, `download`,
  * `rel`, `routerAnimation`, `routerDirection`, `target`, `type`), and keeps the upstream
- * title, description and image layout slots.
+ * title, description and image layout slots. Extends {@link DcfBaseDirective} so the rendering
+ * engine hooks it, tracks it in the render session ({@link findElement}/{@link findComponent})
+ * and inherits `title`, `translatable`, `className` and `enableDarkMode`.
  * @class DcfCardComponent
  * @example
  * ```html
@@ -217,12 +217,12 @@ export class DcfCardDescriptionComponent extends DcfBaseDirective {
 @Component({
   selector: 'ngx-decaf-card',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfCardComponent implements IDecafComponent {
+export class DcfCardComponent extends DcfBaseDirective {
   /**
    * @description Template class slots of the card component.
    * @summary Carries the theme map consumed by the template (image placements, header block
@@ -231,13 +231,9 @@ export class DcfCardComponent implements IDecafComponent {
    * @type {ICardTheme}
    * @memberOf DcfCardComponent
    */
-  protected readonly theme: ICardTheme = cardTheme;
-
-  /**
-   * @description Card heading rendered in the body header.
-   * @summary When non-empty, renders the header block with this text and the optional description.
-   */
-  title = input<string>('');
+  protected override get theme(): ICardTheme {
+    return cardTheme;
+  }
 
   /**
    * @description Muted paragraph rendered under the title.
@@ -250,12 +246,6 @@ export class DcfCardComponent implements IDecafComponent {
    * changes the divider's shade, this input toggles it entirely.
    */
   divider = input(true);
-
-  /**
-   * @description Additional classes appended to the computed card classes.
-   * @summary Lets callers add local utility classes after the component's generated presentation classes.
-   */
-  className = input<string>('');
 
   /**
    * @description Body padding scale.
@@ -298,7 +288,7 @@ export class DcfCardComponent implements IDecafComponent {
    * the outline, colored and `transparent` cards don't. An explicit `true`/`false` forces the
    * border on or off regardless of the surface.
    */
-  borders = input<boolean | undefined>(undefined);
+  override readonly borders = input<boolean | undefined>(undefined);
   /**
    * @description Prevents interaction and applies disabled styling.
    * @summary Blocks the click path, drops the anchor destination and adds the disabled visual state.
@@ -345,31 +335,13 @@ export class DcfCardComponent implements IDecafComponent {
    * @description Emits native click events from enabled interactive cards.
    * @summary Exposes the original browser event after disabled controls have been prevented.
    */
-  clickEvent = output<Event>();
+  override readonly clickEvent = output<Event>();
 
-  /**
-   * @description Controls whether the card follows the color scheme applied by the media service.
-   * @summary Enables or disables the effect that syncs the dark palette class onto the card host,
-   * matching the `enableDarkMode` input of `DcfBaseDirective`.
-   * @type {InputSignal<boolean>}
-   */
-  enableDarkMode = input<boolean>(true);
-
-  /**
-   * @description Optional router used to navigate internal `href` routes.
-   * @summary Kept optional so static surfaces work outside a routed context.
-   */
-  private router = inject(Router, { optional: true });
   /**
    * @description Host element reference used for dark palette class synchronization.
    * @summary Lets the media service toggle the dark palette class on the card host.
    */
   private elementRef = inject(ElementRef);
-  /**
-   * @description Media service used to observe the active color scheme.
-   * @summary Source of the dark-mode signal consumed by the constructor effect.
-   */
-  private mediaService = inject(NgxMediaService);
 
   /**
    * @description Elevation of the card surface.
@@ -383,6 +355,7 @@ export class DcfCardComponent implements IDecafComponent {
   boxShadow = input<ElementBoxShadow>('default');
 
   constructor() {
+    super();
     effect(() => {
       if (!this.enableDarkMode()) return;
       const isDark = this.mediaService.isDarkModeSignal();
@@ -424,7 +397,7 @@ export class DcfCardComponent implements IDecafComponent {
    * caller-supplied classes for rendering.
    * @return {string} CSS classes for the card root element.
    */
-  get elementClass(): string {
+  override get elementClass(): string {
     const color = this.color();
     // Flowbite default surface: border-gray-100 bg-white (light), translucent white in dark;
     // the shadow size comes from the boxShadow input, left uncolored so it stays visible
@@ -506,9 +479,9 @@ export class DcfCardComponent implements IDecafComponent {
    * @summary Keeps disabled controls from activating, routes internal `href` values through the
    * router with the configured direction, and forwards enabled clicks through the output.
    * @param {Event} event - Native click event received from the template.
-   * @return {void} Does not return a value.
+   * @return {Promise<void>} Resolves once the click has been handled.
    */
-  handleClick(event: Event): void {
+  override async handleClick(event: Event): Promise<void> {
     if (this.disabled()) {
       event.preventDefault();
       return;
@@ -516,7 +489,7 @@ export class DcfCardComponent implements IDecafComponent {
     const href = this.href();
     if (href && !this.target() && this.isInternalHref(href)) {
       event.preventDefault();
-      void this.router?.navigateByUrl(href, {
+      void this.router.navigateByUrl(href, {
         state: { navigationDirection: this.routerDirection() },
       });
     }
