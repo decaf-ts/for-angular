@@ -110,3 +110,15 @@ See [range.component.spec.ts](./range.component.spec.ts) for the rendered size/d
 slots, input and output synchronization, accessible naming, native disabled state, dark
 palette class contract, the midpoint fill while no value exists yet, and the form-control /
 form-group fill tracking (no invented values).
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-range [theme]="{ disabled: 'custom-class' }">…</ngx-decaf-range>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
