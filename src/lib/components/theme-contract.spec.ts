@@ -18,7 +18,6 @@ const PENDING: string[] = [
     'DcfAddPropertiesComponent',
     'DcfAlertComponent',
     'DcfBadgeComponent',
-    'DcfButtonComponent',
     'DcfCardComponent',
     'DcfCardDescriptionComponent',
     'DcfCardMetaComponent',
