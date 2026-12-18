@@ -38,7 +38,6 @@ const PENDING: string[] = [
     'DcfInputFieldComponent',
     'DcfLabelComponent',
     'DcfLangToggleButtonComponent',
-    'DcfLayoutComponent',
     'DcfListComponent',
     'DcfListItemComponent',
     'DcfMenuComponent',
