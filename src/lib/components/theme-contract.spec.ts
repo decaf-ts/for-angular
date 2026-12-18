@@ -43,7 +43,6 @@ const PENDING: string[] = [
     'DcfTabComponent',
     'DcfTableComponent',
     'DcfThemeToggleButtonComponent',
-    'DcfTimePickerComponent',
 ];
 
 interface IComponentClass {
