@@ -70,3 +70,15 @@ render as fallback content. The footer component receives no inputs; inject `Ngx
 rendered structure, model updates, visibility bridge, state bridge, and each slot. Route visibility
 resolution lives in `src/lib/services/menu.service.spec.ts`; route shape lives in
 `src/app/shell/app.routes.spec.ts`.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-shell [theme]="{ shell: 'custom-class' }">…</ngx-decaf-shell>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
