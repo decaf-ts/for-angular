@@ -44,3 +44,15 @@ removal can make Ionic reject an in-flight presentation with `framework delegate
 frame delay also prevents Ionic from re-attaching the overlay after teardown (BUG-24-11-2026-03,
 BUG-23-11-2026-07). The popover teardown tests in `list-item.component.spec.ts` cover the open,
 opening and same-tick cases.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-list-item [theme]="{ base: 'custom-class' }">…</ngx-decaf-list-item>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
