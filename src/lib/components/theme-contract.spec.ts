@@ -15,7 +15,6 @@ import type { IDecafComponent } from '../shared/interfaces';
  * allow-list; slice S12 leaves it empty.
  */
 const PENDING: string[] = [
-    'DcfDropdownComponent',
     'DcfDropdownItemComponent',
     'DcfHeaderComponent',
     'DcfIMenuComponent',
