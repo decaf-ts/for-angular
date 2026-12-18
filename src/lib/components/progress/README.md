@@ -86,3 +86,15 @@ both gradient stops (`primary-500` is `#5b2ecc`, 7.77:1 on white; `primary-700` 
 palette parsing and precedence, hex versus class application, indeterminate behaviour, signal and
 `IDecafComponent` contracts, every theme slot and size key, dark-mode reaction, and the public
 barrel export. The canonical story set is in `src/stories/progress.stories.ts`.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-progress [theme]="{ base: 'custom-class' }">…</ngx-decaf-progress>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
