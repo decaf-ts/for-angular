@@ -83,3 +83,15 @@ Stories: `src/stories/empty-state.stories.ts`.
 The spinner wrapper is a `role="status"` live region that stays mounted with a translated label;
 `aria-busy` follows `refreshing()`, and the wrapper takes no height while idle (only while the
 spinner renders).
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-empty-state [theme]="{ spinnerContainer: 'custom-class' }">…</ngx-decaf-empty-state>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
