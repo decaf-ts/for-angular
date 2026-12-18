@@ -89,3 +89,15 @@ npm test -- --include="**/file-input.component.spec.ts"
 ```
 
 Stories: `src/stories/file-input.stories.ts`.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-file-input [theme]="{ readonlyGroup: 'custom-class' }">…</ngx-decaf-file-input>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.

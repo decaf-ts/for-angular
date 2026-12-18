@@ -23,7 +23,6 @@ const PENDING: string[] = [
     'DcfDropdownItemComponent',
     'DcfEditableTableComponent',
     'DcfFieldsetComponent',
-    'DcfFileInputComponent',
     'DcfFileUploadComponent',
     'DcfFilterComponent',
     'DcfHeaderComponent',
