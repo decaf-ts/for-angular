@@ -36,7 +36,6 @@ const PENDING: string[] = [
     'DcfModalComponent',
     'DcfModalConfirmComponent',
     'DcfMultiInputComponent',
-    'DcfMultiSelectComponent',
     'DcfNotFoundComponent',
     'DcfOffcanvasComponent',
     'DcfPageComponent',
