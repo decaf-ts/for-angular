@@ -19,7 +19,9 @@ import { getStoryMeta } from './utils/story-meta';
  * galleries keep inline `render` templates for the projected child components. Coverage: the
  * title/description defaults, the `className` override, the composed projected content, the forced
  * dark palette, the `button`/`href` behavior modes (with `clickEvent` wired through `fn()`), every
- * `color` value, the image `imagePosition` treatments and the empty-title edge case.
+ * `color` value, the image `imagePosition` treatments, the empty-title edge case, the inherited
+ * `title`/`translatable` translation contract (`TranslatableTitle`) and the tri-state `borders`
+ * contract (`Borders`).
  */
 const meta: Meta<DcfCardComponent> = {
   title: 'For Angular/Card',
@@ -168,6 +170,33 @@ export const ImagePositions: Story = {
           image="/assets/images/grid-image/image-02.svg"
           imagePosition="left"
         />
+      </div>
+    `,
+  }),
+};
+
+export const TranslatableTitle: Story = {
+  name: 'Translatable title',
+  render: () => ({
+    template: `
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ngx-decaf-card title="menu.dashboard" description="Translated with the default translatable=true." />
+        <ngx-decaf-card title="menu.dashboard" [translatable]="false" description="Rendered verbatim with translatable=false." />
+      </div>
+    `,
+  }),
+};
+
+export const Borders: Story = {
+  name: 'Borders',
+  render: () => ({
+    template: `
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ngx-decaf-card title="Default surface" description="Borders undefined follows the surface (outlined)." />
+        <ngx-decaf-card title="Forced border" description="borders=true on the neutral surface." [borders]="true" />
+        <ngx-decaf-card title="No border" description="borders=false removes the outline." [borders]="false" />
+        <ngx-decaf-card title="Colored default" description="Color surface has no outline by default." color="primary" />
+        <ngx-decaf-card title="Colored border" description="borders=true forces the outline on a colored surface." color="primary" [borders]="true" />
       </div>
     `,
   }),

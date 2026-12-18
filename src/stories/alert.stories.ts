@@ -11,7 +11,8 @@ import { getStoryMeta } from './utils/story-meta';
  * the page flow (no overlay, no timer).
  * @summary Coverage: Default (args-driven), the full `color` gallery, the stacked layout, action
  * buttons, a non-closable alert, close/reopen through the two-way `visible` model with an
- * interaction test, and the closing `Dark mode` story (enters in dark, carries the toggle).
+ * interaction test, the inherited `translatable` header/message contract (`Translatable content`),
+ * and the closing `Dark mode` story (enters in dark, carries the toggle).
  */
 const meta: Meta<DcfAlertComponent> = {
   title: 'For Angular/Alert',
@@ -140,6 +141,18 @@ export const LongContent: Story = {
         3
       ),
   },
+};
+
+export const TranslatableContent: Story = {
+  name: 'Translatable content',
+  render: () => ({
+    template: `
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ngx-decaf-alert color="info" header="menu.dashboard" message="menu.reports"></ngx-decaf-alert>
+        <ngx-decaf-alert color="info" header="menu.dashboard" message="menu.reports" [translatable]="false"></ngx-decaf-alert>
+      </div>
+    `,
+  }),
 };
 
 /**

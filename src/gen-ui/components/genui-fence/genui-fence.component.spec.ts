@@ -3,6 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { GenuiPanelService } from '../../genui-panel.service';
@@ -50,6 +51,7 @@ describe('GenuiFenceComponent', () => {
     TestBed.configureTestingModule({
       imports: [GenuiFenceComponent, TranslateModule.forRoot()],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideGenui({ autoRelay: false }),

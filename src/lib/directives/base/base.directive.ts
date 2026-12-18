@@ -320,11 +320,12 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
 
   /**
    * @description Controls whether visual borders are displayed around the component.
-   * @summary Mirrors upstream `NgxComponentDirective.borders` (default `false`). The effective
-   * value after model definitions are merged is {@link borders}.
-   * @type {InputSignal<boolean>}
+   * @summary Mirrors upstream `NgxComponentDirective.borders` (default `false`). Derived
+   * components may widen the signal to accept `undefined` (tri-state: unset follows the
+   * component default). The effective value after model definitions are merged is {@link borders}.
+   * @type {InputSignal<boolean | undefined>}
    */
-  override borders = input<boolean>(false);
+  override borders = input<boolean | undefined>(false);
 
   /**
    * @description Props merged with the decorator props of the bound model.

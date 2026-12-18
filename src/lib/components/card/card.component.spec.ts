@@ -2,6 +2,7 @@ import { Component, isSignal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { NgxMediaService } from '../../services/media/media.service';
 import { WindowColorSchemes } from '../../shared/constants';
@@ -20,7 +21,7 @@ describe('DcfCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DcfCardComponent],
+      imports: [DcfCardComponent, TranslateModule.forRoot()],
       providers: [provideRouter([])],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfCardComponent);
@@ -58,6 +59,50 @@ describe('DcfCardComponent', () => {
     const p = fixture.nativeElement.querySelector('p');
     expect(h3.textContent).toContain('Card Title');
     expect(p.textContent).toContain('Card description.');
+  });
+
+  it('should render a literal non-key title unchanged', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'card.title': 'Invoice' });
+    translate.use('en');
+    fixture.componentRef.setInput('title', 'Card Title');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('h3').textContent).toBe('Card Title');
+  });
+
+  describe('inherited title translation', () => {
+    let translate: TranslateService;
+
+    beforeEach(() => {
+      translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', { 'card.title': 'Invoice' });
+      translate.setTranslation('pt', { 'card.title': 'Fatura' });
+      translate.use('en');
+    });
+
+    it('defaults translatable to true and translates the inherited title key', () => {
+      expect(component.translatable()).toBe(true);
+      fixture.componentRef.setInput('title', 'card.title');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('h3').textContent).toBe('Invoice');
+    });
+
+    it('follows language changes for the translated title', () => {
+      fixture.componentRef.setInput('title', 'card.title');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('h3').textContent).toBe('Invoice');
+
+      translate.use('pt');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('h3').textContent).toBe('Fatura');
+    });
+
+    it('renders the key verbatim when translatable is false', () => {
+      fixture.componentRef.setInput('title', 'card.title');
+      fixture.componentRef.setInput('translatable', false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('h3').textContent).toBe('card.title');
+    });
   });
 
   it('should not render the header block without a title', () => {
@@ -326,6 +371,33 @@ describe('DcfCardComponent', () => {
     expect(isSignal(component.image)).toBe(true);
     expect(isSignal(component.imagePosition)).toBe(true);
     expect(isSignal(component.className)).toBe(true);
+  });
+
+  it('C16: DcfCardComponent extends DcfBaseDirective and inherits its signal contract', () => {
+    expect(component).toBeInstanceOf(DcfBaseDirective);
+    const signals = [
+      'title',
+      'className',
+      'translatable',
+      'borders',
+      'enableDarkMode',
+      'session',
+      'name',
+      'handlers',
+      'events',
+    ] as const;
+    for (const key of signals) {
+      expect(isSignal((component as unknown as Record<string, unknown>)[key])).toBe(true);
+    }
+    expect(component.title()).toBe('');
+    expect(component.className()).toBe('');
+    expect(component.translatable()).toBe(true);
+    expect(component.borders()).toBeUndefined();
+    expect(component.enableDarkMode()).toBe(true);
+    expect(component.session()).toBeUndefined();
+    expect(component.name()).toBe('');
+    expect(component.handlers()).toEqual({});
+    expect(component.events()).toEqual({});
   });
 
   it('C14: DcfCardComponent receives the dark palette class from NgxMediaService', () => {

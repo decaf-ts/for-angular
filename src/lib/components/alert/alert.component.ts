@@ -7,6 +7,7 @@
  */
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
 import { Dynamic } from '../../engine/decorators';
 import type {
   ElementColor,
@@ -24,7 +25,9 @@ import { ALERT_ASSERTIVE_COLORS, alertTheme } from './theme';
  * @description Persistent in-flow alert block with the toast content model.
  * @summary Standalone component with signal inputs. Not a `DcfToastComponent` subclass on purpose: the toast
  * owns timers, animation phases and an overlay lifecycle that cannot be switched off cleanly, while the alert
- * only needs a visibility flag.
+ * only needs a visibility flag. Extends {@link DcfBaseDirective} so the rendering engine hooks it, tracks it
+ * in the render session ({@link findElement}/{@link findComponent}) and inherits `translatable`,
+ * `className` and `enableDarkMode`.
  *
  * @class DcfAlertComponent
  * @example
@@ -47,24 +50,20 @@ import { ALERT_ASSERTIVE_COLORS, alertTheme } from './theme';
   imports: [DcfButtonComponent, DcfIconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfAlertComponent {
+export class DcfAlertComponent extends DcfBaseDirective {
   /**
    * @description Base surface classes; defaults to the theme `base` slot.
-   * @summary Callers may replace the whole surface treatment.
+   * @summary Callers may replace the whole surface treatment. Overrides the base directive
+   * `baseClassName` to keep the alert surface classes as the default.
    */
-  readonly baseClassName = input<string>(alertTheme.base);
-
-  /**
-   * @description Caller-provided extra classes appended to the alert surface.
-   * @summary Same styling contract as the toast `className` input.
-   */
-  readonly className = input<string>('');
+  override readonly baseClassName = input<string>(alertTheme.base);
 
   /**
    * @description Takes the border color from the active color instead of the neutral gray.
-   * @summary Unknown colors fall back to the primary border.
+   * @summary Unknown colors fall back to the primary border. Widened to `boolean | undefined` to
+   * match the base directive signal; the default stays `false`.
    */
-  readonly borders = input<boolean>(false);
+  override readonly borders = input<boolean | undefined>(false);
 
   /**
    * @description Optional actions; strings are shorthand for `{ text }`.
@@ -92,7 +91,8 @@ export class DcfAlertComponent {
 
   /**
    * @description Header text above the message.
-   * @summary Optional short heading.
+   * @summary Optional short heading. Translated through `TranslatePipe` unless the inherited
+   * `translatable` input is `false`; literal values without a matching key render unchanged.
    */
   readonly header = input<string | undefined>(undefined);
 
@@ -110,7 +110,9 @@ export class DcfAlertComponent {
 
   /**
    * @description Message text of the alert body.
-   * @summary Extra content may be projected next to it.
+   * @summary Extra content may be projected next to it. Translated through `TranslatePipe` unless
+   * the inherited `translatable` input is `false`; literal values without a matching key render
+   * unchanged.
    */
   readonly message = input<string | undefined>(undefined);
 
@@ -192,7 +194,7 @@ export class DcfAlertComponent {
    * @description Theme slots for the template.
    * @summary A getter, not a field: import-bound field initializers are unsafe in templates (L-251).
    */
-  get theme(): typeof alertTheme {
+  override get theme(): typeof alertTheme {
     return alertTheme;
   }
 
@@ -200,7 +202,7 @@ export class DcfAlertComponent {
    * @description Classes of the alert surface.
    * @summary Base, layout direction, border and caller classes. A getter because `[class]` does not unwrap signals.
    */
-  get elementClass(): string {
+  override get elementClass(): string {
     const border = this.borders()
       ? (alertTheme.border[this.color() ?? 'default'] ?? alertTheme.border['default'])
       : alertTheme.border['neutral'];

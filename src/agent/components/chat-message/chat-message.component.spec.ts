@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { ElementRef, isSignal, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -61,6 +62,7 @@ function resolvedUtilityValue(className: string, property: string): string {
 }
 function providers() {
   return [
+    provideRouter([]),
     { provide: TranslateService, useValue: new FakeTranslateService() },
     {
       provide: NgxMediaService,

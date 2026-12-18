@@ -16,6 +16,12 @@ switched off cleanly from a subclass. Only the pure helpers (button normalizatio
 are reproduced here. Shared types (`ToastColor`, `ToastLayout`, `IToastButton`, `IToastEventDetail`) come from
 `src/lib/shared`.
 
+`DcfAlertComponent` extends `DcfBaseDirective` and is a first-class engine node: a field rendered through
+`ngx-decaf-alert` undergoes `@uionrender` with the alert as `this` and first argument,
+`findElement`/`findComponent` resolve it through `session.componentRefs`, and inherited `session`, `name`,
+`handlers`/`events` (registries), `translatable`, `className`, `enableDarkMode` and `uid` apply. Because the
+base injects `Router`, the alert requires a router provider (tests and stories provide one).
+
 ## Consumer API
 
 ```html
@@ -29,13 +35,25 @@ are reproduced here. Shared types (`ToastColor`, `ToastLayout`, `IToastButton`, 
   [buttons]="[{ text: 'Undo', handler, role, icon, color, fill, side }]"
   [closable]="true"                    <!-- false: no close button -->
   [animated]="true"                    <!-- false: no enter/leave animation -->
-  [borders]="false"                    <!-- true: border takes the color -->
-  [className]="'extra'"
+  [borders]="false"                    <!-- true: border takes the color (boolean | undefined) -->
+  [translatable]="true"                <!-- inherited; false renders header/message verbatim -->
+  [className]="'extra'"                <!-- inherited -->
   [baseClassName]="..."                <!-- overrides the theme base slot -->
   (closeEvent)="..."                   <!-- IToastEventDetail { data: undefined, role } -->
 >
   projected content
 </ngx-decaf-alert>
+```
+
+### Header and message translation
+
+`translatable` (default `true`, inherited from `DcfBaseDirective`) drives both `header` and `message`.
+With the default, each renders through `TranslatePipe` and follows language changes; `[translatable]="false"`
+renders the values verbatim. Literal strings without a matching key render unchanged either way.
+
+```ts
+@uielement('ngx-decaf-alert', { header: 'menu.dashboard', message: 'menu.reports' })
+@uielement('ngx-decaf-alert', { header: 'Raw header', translatable: false })
 ```
 
 ### Behavior contracts
@@ -63,10 +81,23 @@ lifecycle events, no `NgxToast`-style helper. The close button shows with action
 ## Gotchas
 
 - The host is `display: block`; the surface is `w-full`. Constrain width from the parent.
-- `theme` is a getter, not a field (L-251). Theme strings must stay single-spaced (L-048).
+- `theme` and `elementClass` are overriding getters, not fields (L-251). Theme strings must stay single-spaced (L-048).
 - Not hidden by a timer: the host owns `visible`.
+- Base inheritance adds inputs/outputs the alert does not drive: `title` is unused (the alert renders
+  `header`), and `clickEvent`, `refreshEvent`, `listenEvent`, `handlers`/`events` are only wired through the
+  engine. `borders` is typed `boolean | undefined` to match the base; the alert default stays `false`.
+- A router provider is required (base injects `Router`).
 
-## Spec
+## Testing
 
-`alert.component.spec.ts` (content, variants, layouts, no overlay behavior, close/reopen, leave animation,
-roles, theme contract).
+Specs: `alert.component.spec.ts` (content, variants, layouts, no overlay behavior, close/reopen, leave
+animation, roles, theme contract, base-directive inheritance and header/message translation) and
+`alert-base-directive.contract.spec.ts` (engine-materialized alert: `@uionrender` identity, session lookup,
+inherited `translatable` hydration and translation). Run:
+
+```bash
+npm run test:fast -- --include='**/alert.component.spec.ts' --include='**/alert-base-directive.contract.spec.ts'
+```
+
+Stories: `src/stories/alert.stories.ts` (`For Angular/Alert`; covers the translated/verbatim header and
+message contract).

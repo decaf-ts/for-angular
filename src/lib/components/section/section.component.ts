@@ -38,7 +38,7 @@ export class DcfSectionComponent extends DcfCrudFormComponent {
   override match = input<boolean>(false);
 
   /** @description Whether the layout rows render bordered. */
-  override borders = input<boolean>(false);
+  override borders = input<boolean | undefined>(false);
 
   /**
    * @description Master switch of the frame.
