@@ -104,3 +104,15 @@ The active page number in the step indicator carries `aria-current="step"`.
 With `includeHidden: true` the node is created visually hidden, validated and submitted; the `render`
 hook stays skipped. Both flags are inherited by the subtree. Shared rule: `resolveDefinitionVisibility`
 (`src/lib/shared/helpers.ts`). Spec: `src/lib/engine/visibility.spec.ts`.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-crud-wizard [theme]="{ host: 'custom-class' }">…</ngx-decaf-crud-wizard>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
