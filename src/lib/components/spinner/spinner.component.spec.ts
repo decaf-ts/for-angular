@@ -8,6 +8,7 @@ import { WindowColorSchemes } from '../../shared/constants';
 import type { ElementColor, KeyValue } from '../../shared/types';
 import { DcfSpinnerComponent } from './spinner.component';
 import { spinnerTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 /**
  * @description The `component.spinner.loading` value from the bundled en catalog.
@@ -275,5 +276,9 @@ describe('DcfSpinnerComponent', () => {
       expect(svg().classList.contains(spinnerTheme.variants.dots)).toBe(false);
       expect(svg().classList.contains(spinnerTheme.variants.pulse)).toBe(false);
     });
+  });
+
+  it('DcfSpinnerComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DcfResponsiveImageComponent } from './responsive-image.component';
 import { responsiveImageTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfResponsiveImageComponent', () => {
   let fixture: ComponentFixture<DcfResponsiveImageComponent>;
@@ -49,5 +50,9 @@ describe('DcfResponsiveImageComponent', () => {
       expectSlotRendered(responsiveImageTheme.frame);
       expectSlotRendered(responsiveImageTheme.image);
     });
+  });
+
+  it('DcfResponsiveImageComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });

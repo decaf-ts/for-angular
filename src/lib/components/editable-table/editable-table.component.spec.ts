@@ -39,6 +39,7 @@ import { DcfTableComponent } from '../table/table.component';
 import { DcfEditableTableComponent } from './editable-table.component';
 import type { IEditableTableCellEditEvent, IEditableTableColumn, IEditableTableRowEvent } from './theme';
 import { editableTableTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 const CHART_COLUMNS: IEditableTableColumn[] = [
   { key: 'category', labelKey: 'component.editable_table.title', type: 'text' },
@@ -498,45 +499,16 @@ describe('DcfEditableTableComponent', () => {
     });
   });
 
-  it('DcfEditableTableComponent theme input overrides every theme slot one level deep', () => {
-    const read = (): Record<string, unknown> =>
-      (component as unknown as { resolvedTheme: () => Record<string, unknown> }).resolvedTheme();
-    expect(typeof (component as unknown as { theme: unknown }).theme).toBe('function');
-    const defaults = read();
-    const leaves: string[][] = [];
-    const walk = (value: unknown, path: string[]): void => {
-      if (typeof value === 'string') {
-        leaves.push(path);
-        return;
-      }
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        for (const [key, child] of Object.entries(value)) walk(child, [...path, key]);
-      }
-    };
-    walk(defaults, []);
-    expect(leaves.length).toBeGreaterThan(0);
-    const valueAt = (source: unknown, path: string[]): unknown =>
-      path.reduce<unknown>((acc, key) => (acc as Record<string, unknown>)[key], source);
-    for (const path of leaves) {
-      const override: Record<string, unknown> = {};
-      let cursor = override;
-      path.forEach((key, index) => {
-        if (index === path.length - 1) {
-          cursor[key] = 'theme-probe-slot';
-        } else {
-          cursor[key] = {};
-          cursor = cursor[key] as Record<string, unknown>;
-        }
-      });
-      fixture.componentRef.setInput('theme', override);
-      fixture.detectChanges();
-      expect(valueAt(read(), path), path.join('.')).toBe('theme-probe-slot');
-      for (const other of leaves.filter((p) => p.join('.') !== path.join('.') && !(path.length > 2 && p.slice(0, 2).join('.') === path.slice(0, 2).join('.')))) {
-        expect(valueAt(read(), other), `sibling ${other.join('.')}`).toBe(valueAt(defaults, other));
-      }
-    }
-    fixture.componentRef.setInput('theme', undefined);
+  it('DcfEditableTableComponent theme input overrides every theme slot', async () => {
+    await createEditableTable({
+      columns: CHART_COLUMNS,
+      rows: INITIAL_ROWS,
+      showSearchbar: true,
+      filterModel: (): Promise<SelectOption[]> => Promise.resolve([{ value: 'Revenue', text: 'Revenue' }]),
+    });
+    await component.handleSearch('zzz-no-match');
+    await vi.waitFor(() => expect(component.searching()).toBe(true));
     fixture.detectChanges();
-    expect(read()).toEqual(defaults);
+    expectThemeOverrideRendered(fixture);
   });
 })

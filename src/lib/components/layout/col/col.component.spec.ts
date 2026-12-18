@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DcfFlexComponent } from '../flex/flex.component';
 import { DcfGridComponent } from '../grid/grid.component';
 import { DcfColComponent } from './col.component';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfColComponent', () => {
   it('C9: maps widths and all named breakpoints', async () => {
@@ -33,5 +34,11 @@ describe('DcfColComponent', () => {
     expect(col.nativeElement.className).toContain('dcf-hidden');
     expect(col.nativeElement.className).toContain('dcf-first-column');
     expect([col, grid, flex].every((fixture) => fixture.nativeElement.className.includes('x y'))).toBe(true);
+  });
+
+  it('DcfColComponent theme input overrides every theme slot', () => {
+    const fixture = TestBed.createComponent(DcfColComponent);
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });

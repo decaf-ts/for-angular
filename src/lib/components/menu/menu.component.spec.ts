@@ -35,6 +35,7 @@ import type { IDcfMenuItem } from '../../shared/interfaces';
 import { provideDecafMenu } from '../../shared/providers';
 import { DcfIconComponent } from '../icon/icon.component';
 import { menuTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 @Component({
   standalone: true,
@@ -1362,5 +1363,12 @@ describe('DcfMenuComponent', () => {
         expect(slot).toContain('focus-visible:ring-primary-500');
       }
     });
+  });
+
+  it('DcfMenuComponent theme input overrides every theme slot', async () => {
+    const fixture = TestBed.createComponent(DcfMenuComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expectThemeOverrideRendered(fixture);
   });
 });

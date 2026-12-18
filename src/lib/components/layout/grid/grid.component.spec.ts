@@ -4,6 +4,7 @@ import { NgxRenderingEngine } from '../../../engine/NgxRenderingEngine';
 import { DcfColComponent } from '../col/col.component';
 import { DcfFlexComponent } from '../flex/flex.component';
 import { DcfGridComponent } from './grid.component';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 @Component({
   imports: [DcfGridComponent, DcfColComponent],
@@ -41,5 +42,12 @@ describe('DcfGridComponent', () => {
     expect(NgxRenderingEngine.components('ngx-decaf-grid').constructor).toBe(DcfGridComponent);
     expect(NgxRenderingEngine.components('ngx-decaf-flex').constructor).toBe(DcfFlexComponent);
     expect(NgxRenderingEngine.components('ngx-decaf-col').constructor).toBe(DcfColComponent);
+  });
+
+  it('DcfGridComponent theme input overrides every theme slot', () => {
+    const fixture = TestBed.createComponent(DcfGridComponent);
+    fixture.componentRef.setInput('gap', 'small');
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });

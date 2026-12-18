@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DcfIconComponent } from './icon.component';
 import { iconTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 describe('DcfIconComponent', () => {
   let fixture: ComponentFixture<DcfIconComponent>;
@@ -323,5 +324,13 @@ describe('DcfIconComponent', () => {
       expect(svg().getAttribute('stroke')).toBeNull();
       expect(svg().style.color).toBe('');
     });
+  });
+
+  it('DcfIconComponent theme input overrides every theme slot', () => {
+    fixture.componentRef.setInput('button', true);
+    fixture.componentRef.setInput('fill', 'light');
+    fixture.componentRef.setInput('shape', 'circled');
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });

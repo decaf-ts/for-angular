@@ -16,6 +16,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfModalConfirmComponent } from './modal-confirm.component';
 import { modalConfirmTheme } from './theme';
 import { ModalTestProviders, TestModalCatalog } from './testing/theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 describe('DcfModalConfirmComponent (modal checks)', () => {
   let fixture: ComponentFixture<TestHostComponent>;
@@ -313,5 +314,10 @@ describe('DcfModalConfirmComponent (modal checks)', () => {
     const named = (label?.textContent ?? '').trim().length > 0 || (input.getAttribute('aria-label') ?? '').length > 0;
     expect(named).toBe(true);
     expect(input.getAttribute('autocomplete')).toBe('one-time-code');
+  });
+
+  it('DcfModalConfirmComponent theme input overrides every theme slot', () => {
+    fixture.detectChanges();
+    expectThemeOverrideRendered(modalRef);
   });
 });

@@ -14,8 +14,7 @@
         </ngx-decaf-grid>
       } @else {
         <div
-          [class]="resolvedTheme().row"
-          [class.dcf-flex-mode]="flexMode()"
+          [class]="resolvedTheme().row + ' ' + (flexMode() ? resolvedTheme().flexMode : '')"
         >
           <ng-container
             *ngTemplateOutlet="rowContent; context: { $implicit: row }"

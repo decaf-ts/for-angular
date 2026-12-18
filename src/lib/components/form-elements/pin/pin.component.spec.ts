@@ -25,6 +25,7 @@ import { DcfPinComponent } from './pin.component';
 import { presentModalPin } from './pin-modal';
 import type { IPinCodeCompleteEvent } from './theme';
 import { pinTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfPinComponent', () => {
   let fixture: ComponentFixture<DcfPinComponent>;
@@ -447,6 +448,10 @@ describe('DcfPinComponent', () => {
       fixture.detectChanges();
       expectSlotRendered(pinTheme.mismatch);
     });
+  });
+
+  it('DcfPinComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });
 

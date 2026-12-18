@@ -14,6 +14,7 @@ import {
   DcfCardTitleComponent,
 } from './card.component';
 import { cardTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 describe('DcfCardComponent', () => {
   let fixture: ComponentFixture<DcfCardComponent>;
@@ -532,6 +533,12 @@ describe('DcfCardComponent', () => {
       expect(component.elementClass).toContain('bg-transparent');
       expect(component.elementClass.split(' ')).toContain('border');
     });
+  });
+
+  it('DcfCardComponent theme input overrides every theme slot', () => {
+    fixture.componentRef.setInput('title', 'Card title');
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });
 

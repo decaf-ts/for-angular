@@ -9,6 +9,7 @@ import { provideTestEngine } from '../../../tests/TestEngine';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfPageComponent } from './page.component';
 import { pageTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 /**
  * @description Spec-local page model fixture.
@@ -240,6 +241,11 @@ describe('DcfPageComponent', () => {
     fixture.detectChanges();
     return fixture;
   }
+
+  it('DcfPageComponent theme input overrides every theme slot', async () => {
+    const fixture = await createPage();
+    expectThemeOverrideRendered(fixture);
+  });
 });
 
 function expectSlotRendered(root: HTMLElement, classes: string): void {

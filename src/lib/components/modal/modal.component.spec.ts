@@ -39,6 +39,7 @@ import { FixtureModel } from '../renderer/testing/fixture-components';
 import { DcfModalComponent } from './modal.component';
 import { modalTheme } from './theme';
 import { ModalTestProviders } from './testing/theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 /**
  * @description Resolves on the next animation frame.
@@ -788,5 +789,10 @@ describe('DcfModalComponent (modal checks)', () => {
       expectSlotRendered(modalTheme.panelActions);
       expectSlotRendered(modalTheme.panelBody);
     });
+  });
+
+  it('DcfModalComponent theme input overrides every theme slot', async () => {
+    await createModal();
+    expectThemeOverrideRendered(modalRef);
   });
 });

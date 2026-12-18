@@ -9,6 +9,7 @@ import { DcfFlexComponent } from './flex/flex.component';
 import { DcfGridComponent } from './grid/grid.component';
 import { DcfLayoutComponent } from './layout.component';
 import { resolveFlexWidth, resolveGridWidth } from './layout.helpers';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 function child(row: number, col?: number | string, hidden?: string[]): Record<string, unknown> {
   return { tag: 'ngx-decaf-empty-state', props: { row, col, hidden, title: `row-${row}` } };
@@ -355,5 +356,15 @@ describe('DcfLayoutComponent', () => {
     expect(includedCols).toHaveLength(2);
     expect(includedCols[0].classList.contains('dcf-hidden')).toBe(true);
     expect(includedCols[1].classList.contains('dcf-hidden')).toBe(false);
+  });
+
+  it('DcfLayoutComponent theme input overrides every theme slot', async () => {
+    const fixture = TestBed.createComponent(DcfLayoutComponent);
+    fixture.componentRef.setInput('children', [titledChild('Title')]);
+    fixture.componentRef.setInput('grid', false);
+    fixture.componentRef.setInput('flexMode', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expectThemeOverrideRendered(fixture);
   });
 });

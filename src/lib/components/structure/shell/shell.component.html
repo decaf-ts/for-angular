@@ -69,7 +69,7 @@
   >
     @if (menuService.headerVisible()) {
       <ngx-decaf-header
-        class="dcf-shell-header"
+        [class]="resolvedTheme().header"
         [class.dcf-shell-header-mobile-only]="shellModel().header.mobileOnly"
         [showSearch]="shellModel().header.showSearch"
         [showThemeButton]="shellModel().header.showThemeButton"
@@ -77,7 +77,7 @@
         [searchBreakpoint]="shellModel().header.searchBreakpoint"
       />
     }
-    <div class="dcf-shell-content">
+    <div [class]="resolvedTheme().content">
       <ion-router-outlet />
     </div>
   </div>

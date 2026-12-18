@@ -23,6 +23,7 @@ import {
 import type { RenderDefinition } from '../../engine/types';
 import type { Model } from '@decaf-ts/decorator-validation';
 import type { KeyValue } from '../../shared/types';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 /**
  * @description Spec-local event-emitting item instrument.
@@ -414,5 +415,11 @@ describe('DcfRendererComponent', () => {
       expect(el.textContent).toContain('two:2');
       expect(el.textContent).not.toContain('one:1');
     });
+  });
+
+  it('DcfRendererComponent theme input overrides every theme slot', () => {
+    const fixture = TestBed.createComponent(DcfRendererComponent);
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });

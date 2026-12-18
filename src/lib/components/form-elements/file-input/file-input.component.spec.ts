@@ -8,6 +8,7 @@ import { InputComponentErrors } from '../../../shared/constants';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 import { afterEach, vi } from 'vitest';
 import { fileInputTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfFileInputComponent', () => {
   let fixture: ComponentFixture<DcfFileInputComponent>;
@@ -267,5 +268,9 @@ describe('DcfFileInputComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('PDF up to 1MB');
+  });
+
+  it('DcfFileInputComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });

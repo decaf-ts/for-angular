@@ -10,6 +10,7 @@ import { DcfCardComponent } from '../card/card.component';
 import { DcfContainerComponent } from '../container/container.component';
 import { DcfEmptyStateComponent } from './empty-state.component';
 import { emptyStateTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 describe('DcfEmptyStateComponent', () => {
   it('C24: projects ordered empty-state content into an input-empty card and registers dynamically', async () => {
@@ -277,5 +278,15 @@ describe('DcfEmptyStateComponent', () => {
       expect(emptyStateTheme.actionButton.small).toBe('h-auto min-h-[34px]');
       expect(emptyStateTheme.actionButton.large).toBe('h-auto');
     });
+  });
+
+  it('DcfEmptyStateComponent theme input overrides every theme slot', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const emptyFixture = TestBed.createComponent(DcfEmptyStateComponent);
+    emptyFixture.detectChanges();
+    expectThemeOverrideRendered(emptyFixture);
   });
 });

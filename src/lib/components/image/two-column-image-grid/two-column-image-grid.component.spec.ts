@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DcfTwoColumnImageGridComponent } from './two-column-image-grid.component';
 import { twoColumnImageGridTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfTwoColumnImageGridComponent', () => {
   let fixture: ComponentFixture<DcfTwoColumnImageGridComponent>;
@@ -57,5 +58,9 @@ describe('DcfTwoColumnImageGridComponent', () => {
         }
       }
     });
+  });
+
+  it('DcfTwoColumnImageGridComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });

@@ -6,6 +6,7 @@ import { DcfRadioComponent } from './radio.component';
 import { radioTheme } from './theme';
 import { checkboxTheme } from '../checkbox/theme';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfRadioComponent', () => {
   let fixture: ComponentFixture<DcfRadioComponent>;
@@ -674,5 +675,9 @@ describe('DcfRadioComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Some hint');
+  });
+
+  it('DcfRadioComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });

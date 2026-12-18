@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DcfFlexComponent } from './flex.component';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfFlexComponent', () => {
   it('C8: applies only configured flex modifier classes', async () => {
@@ -16,5 +17,11 @@ describe('DcfFlexComponent', () => {
         fixture.nativeElement.classList.contains(name)
       )
     ).toBe(true);
+  });
+
+  it('DcfFlexComponent theme input overrides every theme slot', () => {
+    const fixture = TestBed.createComponent(DcfFlexComponent);
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });

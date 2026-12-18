@@ -6,6 +6,7 @@ import { provideTestEngine } from '../../../tests/TestEngine';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import { DcfSectionComponent } from './section.component';
 import { sectionTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 describe('DcfSectionComponent', () => {
   async function createSection(inputs: Record<string, unknown> = {}) {
@@ -96,5 +97,10 @@ describe('DcfSectionComponent', () => {
     expect(nativeElement.id).toBe('S1');
     expect(nativeElement.querySelectorAll('#S1').length).toBe(0);
     expect(root(nativeElement).hasAttribute('id')).toBe(false);
+  });
+
+  it('DcfSectionComponent theme input overrides every theme slot', async () => {
+    const fixture = await createSection();
+    expectThemeOverrideRendered(fixture);
   });
 });

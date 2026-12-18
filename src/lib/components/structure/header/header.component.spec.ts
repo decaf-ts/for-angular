@@ -26,6 +26,7 @@ import { NgxMenuService } from '../../../services/menu/menu.service';
 import { DcfMenuComponent } from '../../menu/menu.component';
 import { DcfHeaderComponent } from './header.component';
 import { headerTheme } from './theme';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 @Component({
   standalone: true,
@@ -482,6 +483,11 @@ describe('DcfHeaderComponent', () => {
       expectSlotRendered(headerTheme.backButton);
       expectSlotRendered(headerTheme.title);
     });
+  });
+
+  it('DcfHeaderComponent theme input overrides every theme slot', async () => {
+    await createHeader();
+    expectThemeOverrideRendered(fixture);
   });
 });
 

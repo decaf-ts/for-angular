@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDcfMenuItem } from '../../shared/interfaces';
 import { DcfIMenuComponent } from './imenu.component';
 import { IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY } from './theme';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 @Component({
   standalone: true,
@@ -98,6 +99,15 @@ describe('DcfIMenuComponent', () => {
   function imenu(fixture: ReturnType<typeof TestBed.createComponent<TestIMenuHostComponent>>): DcfIMenuComponent {
     return fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
   }
+
+  it('DcfIMenuComponent theme input overrides every theme slot', async () => {
+    const fixture = TestBed.createComponent(DcfIMenuComponent);
+    fixture.componentRef.setInput('contentId', 'test-content');
+    fixture.componentRef.setInput('items', [{ label: 'Dashboard', url: '/dashboard' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expectThemeOverrideRendered(fixture);
+  });
 
   it('C1: renders an ion-menu shell bound to contentId, type, side and swipeGesture, registered under the menu instance id', () => {
     const fixture = createFixture();
@@ -522,4 +532,5 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
       expect(`${line} [${stylesheet.indexOf(line)}]`).toMatch(/ion-split-pane/);
     }
   });
+
 });

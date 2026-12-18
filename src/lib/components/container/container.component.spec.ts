@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { DcfContainerComponent } from './container.component';
+import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
 describe('DcfContainerComponent', () => {
   let fixture: ComponentFixture<DcfContainerComponent>;
@@ -101,6 +102,10 @@ describe('DcfContainerComponent', () => {
     const publicApis = await import('../../public-apis');
     expect(barrel.DcfContainerComponent).toBe(DcfContainerComponent);
     expect(publicApis.DcfContainerComponent).toBe(DcfContainerComponent);
+  });
+
+  it('DcfContainerComponent theme input overrides every theme slot', () => {
+    expectThemeOverrideRendered(fixture);
   });
 });
 

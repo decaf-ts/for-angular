@@ -40,6 +40,7 @@ import libEn from '../../../i18n/data/en.json';
 import libPt from '../../../i18n/data/pt.json';
 import { DcfListComponent } from '../../list/list.component';
 import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 /**
  * Reads the explicit `@uiorder` value the built model carries for one property.
@@ -663,5 +664,11 @@ describe('DcfModelBuilderComponent — property reordering', () => {
         expect((handle.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0);
       }
     });
+  });
+
+  it('DcfModelBuilderComponent theme input overrides every theme slot', () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
   });
 });

@@ -23,6 +23,7 @@ import { DcfHeaderComponent } from '../header/header.component';
 import { DcfShellComponent } from './shell.component';
 import { shellTheme } from './theme';
 import { ShellHeader, ShellLogo, ShellMenu, ShellModel } from './ShellModel';
+import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 @Component({
   standalone: true,
@@ -258,5 +259,10 @@ describe('DcfShellComponent', () => {
     expect(el.querySelector('ngx-decaf-imenu')).toBeTruthy();
     const splitPane = el.querySelector('ion-split-pane') as (HTMLElement & { when?: string }) | null;
     expect(splitPane?.when).toBe('(min-width: 1200px)');
+  });
+
+  it('DcfShellComponent theme input overrides every theme slot', async () => {
+    const fixture = await renderShell();
+    expectThemeOverrideRendered(fixture);
   });
 });

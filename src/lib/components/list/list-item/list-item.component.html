@@ -2,14 +2,13 @@
   <ion-item-sliding>
     <ion-item
       #component
-      [class]="resolvedTheme().base"
+      [class]="resolvedTheme().base + ' ' + className()"
       [id]="resolvedUid() ? 'item-' + resolvedUid() : uid()"
       [lines]="lines()"
       [class.dcf-lines-full]="lines() === 'full'"
       [class.dcf-lines-inset]="lines() === 'inset'"
       [class.dcf-lines-none]="lines() === 'none'"
       [button]="clickable() ? button() : false"
-      [class]="className()"
       [class.dcf-modal-child]="isModalChild()"
       (click)="
         clickable() && operations().includes(operationsRead)
