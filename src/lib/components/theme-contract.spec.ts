@@ -17,7 +17,6 @@ import type { IDecafComponent } from '../shared/interfaces';
 const PENDING: string[] = [
     'DcfIMenuComponent',
     'DcfLangToggleButtonComponent',
-    'DcfMenuComponent',
     'DcfNotFoundComponent',
     'DcfThemeToggleButtonComponent',
 ];
