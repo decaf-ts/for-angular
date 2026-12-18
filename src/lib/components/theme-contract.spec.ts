@@ -44,7 +44,6 @@ const PENDING: string[] = [
     'DcfOffcanvasComponent',
     'DcfPageComponent',
     'DcfPaginationComponent',
-    'DcfPasswordFieldComponent',
     'DcfPinComponent',
     'DcfRadioComponent',
     'DcfRangeComponent',
