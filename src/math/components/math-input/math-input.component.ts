@@ -46,7 +46,7 @@ import {
 import { ElementSizes } from '@decaf-ts/ui-decorators';
 import type { IMathfieldElementLike, IMathInputTheme } from './theme';
 import { mathInputTheme } from './theme';
-import { mergeTheme } from '../../../lib/shared/helpers';
+import { mergeTheme } from '@decaf-ts/for-angular';
 import type { InputSignal } from '@angular/core';
 
 /**

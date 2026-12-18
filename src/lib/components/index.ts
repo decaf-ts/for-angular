@@ -11,6 +11,7 @@ export * from './button/button.component';
 export * from './card/card.component';
 export * from './container/container.component';
 export * from './crud-field/crud-field.component';
+export * from './crud-field/theme';
 export * from './crud-form/crud-form.component';
 export * from './crud-wizard/crud-wizard.component';
 export * from './dropdown/dropdown.component';

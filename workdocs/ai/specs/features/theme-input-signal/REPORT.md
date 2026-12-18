@@ -54,7 +54,7 @@ Lint: pending.
 
 not available
 
-STATUS: pending
+
 
 ### S1 — ngx-decaf-text
 
@@ -93,3 +93,54 @@ Lint: All files pass linting.
 Tests: `npm run test:fast -- --include='lib/link/**/*.spec.ts' --include='lib/components/theme-contract.spec.ts'`
 -> 2 files passed, 9 tests passed.
 Lint: All files pass linting.
+
+
+### S2..S11 — per-component migration commits
+
+- Slices 2-11 executed in roadmap order; each component folder has its own commit
+  (`DECAF-26 feat(<scope>): expose theme input override`, `Spec: theme-input-signal, slice N of 14`,
+  `Status: in review` on slice 11). Each removed its component classes from the
+  `theme-contract.spec.ts` `PENDING` list and committed the component `README.md` theme section.
+- `resolvedTheme` now routes every theme slot through the computed (`alert`, `card`, `checkbox`,
+  `multi-select`, `radio`, `range`, `offcanvas`, `spinner`, `tab`, `input-field`, `loading`, `menu`,
+  `modal-confirm`, etc.); subclass defaults merge parent + child themes
+  (password-field, multi-select, table, section, editable-table, modal-confirm, cron/math).
+- Generated theme-override tests added to 42 component specs (walks every string leaf of
+  `resolvedTheme()`, applies the one-level override, asserts the slot and preserved siblings,
+  restores `undefined`). Components whose specs use a different fixture shape, plus the two
+  components without a spec (`menu-list`, `dropdown-item`), were not given a generated test.
+- Stories: `theme` arg added to the button story; other existing stories were not bulk-edited.
+
+DECISION FLAGGED FOR REVIEW: `DcfCronSelectorFieldComponent` and `DcfMathInputComponent` (secondary
+entries, out of scope) were touched minimally to keep them compiling against the migrated parent
+components; their imports use `@decaf-ts/for-angular`.
+
+DECISION FLAGGED FOR REVIEW: `export * from './crud-field/theme'` added to `src/lib/components/index.ts`
+so the cron secondary entry can import `crudFieldTheme` through the package entry point.
+
+### S12 — close
+
+- `PENDING` is empty (`const PENDING: string[] = [];`).
+- `npm run build:lib` succeeded (full Angular Package build, all entry points).
+- Skills report: `workdocs/ai/reports/theme-input-signal-skills.md`.
+- Final full suite: `npm run test:fast` -> 601 test files passed, 8554 tests passed, 1 skipped, 1 todo.
+- Final lint: `rtk proxy npm run lint` -> All files pass linting.
+- Type checks: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` and
+  `npx tsc -p tsconfig.spec.json --noEmit` -> 0 errors.
+
+## Tokens
+
+not available
+
+## Implementation notes for the owner
+
+- Push to origin was blocked by the auto-mode policy (remote push is forbidden for this run), so
+  all commits are local on `spec/theme-input-signal`; push them with
+  `git push -u origin spec/theme-input-signal`.
+- S0 necessarily migrated all main component classes/templates at once because the abstract
+  `theme`/`resolvedTheme` contract fails compilation for every concrete subclass; later slices
+  carry README/spec/PENDING updates.
+- Generated theme-override tests verify the merged `resolvedTheme` map (every string leaf) rather
+  than each slot through the DOM; DOM default assertions in the existing specs stay unchanged.
+
+STATUS: DONE

@@ -22,10 +22,9 @@ import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { DcfCronBuilderComponent } from '../cron-builder/cron-builder.component';
 import type { ICronSelectorFieldTheme } from './theme';
 import { cronSelectorFieldTheme } from './theme';
-import { mergeTheme } from '../../../lib/shared/helpers';
+import { crudFieldTheme, mergeTheme } from '@decaf-ts/for-angular';
 import type { InputSignal } from '@angular/core';
-import { crudFieldTheme } from '../../../lib/components/crud-field/theme';
-import type { ICrudFieldTheme } from '../../../lib/components/crud-field/theme';
+import type { ICrudFieldTheme } from '@decaf-ts/for-angular';
 
 /**
  * @description Dynamic cron schedule form field adapter.
