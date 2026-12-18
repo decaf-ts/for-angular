@@ -45,6 +45,7 @@ const meta: Meta<DcfNotFoundComponent> = {
         },
       },
       args: {
+        theme: undefined,
         appName: '',
         homeRoute: '/',
       },
@@ -104,4 +105,13 @@ export const DarkMode: Story = {
     `,
       'Not Found Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-not-found [theme]="theme"></ngx-decaf-not-found>`,
+  }),
 };

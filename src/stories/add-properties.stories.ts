@@ -21,6 +21,7 @@ const meta: Meta<DcfAddPropertiesComponent> = {
   component: DcfAddPropertiesComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       className: '',
       enableDarkMode: true,
       uid: 'add-properties-story',
@@ -138,4 +139,13 @@ export const DarkMode: Story = {
       `,
       'Add Properties Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-add-properties [theme]="theme"></ngx-decaf-add-properties>`,
+  }),
 };

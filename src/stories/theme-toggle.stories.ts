@@ -38,6 +38,7 @@ const meta: Meta<DcfThemeToggleButtonComponent> = {
     [],
     {
       args: {
+        theme: undefined,
         borders: false,
         size: 'default',
         shape: 'round',
@@ -241,4 +242,13 @@ export const DarkMode: Story = {
       `,
       'Theme Toggle Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-theme-toggle-button [theme]="theme"></ngx-decaf-theme-toggle-button>`,
+  }),
 };

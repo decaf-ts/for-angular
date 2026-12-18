@@ -36,6 +36,7 @@ const meta: Meta<DcfMultiSelectComponent> = {
   component: DcfMultiSelectComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Multi Select Options',
       placeholder: 'Choose options',
       options: multiSelectOptions,
@@ -163,5 +164,14 @@ export const DarkMode: Story = {
     `,
       'Multi Select Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-multi-select [theme]="theme"></ngx-decaf-multi-select>`,
   }),
 };

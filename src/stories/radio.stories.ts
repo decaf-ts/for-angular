@@ -39,6 +39,7 @@ const meta: Meta<DcfRadioComponent> = {
   component: DcfRadioComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Radio Button',
       name: 'radio-default',
       options: radioOptions,
@@ -388,5 +389,14 @@ export const DarkMode: Story = {
     `,
       'Radio Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-radio [theme]="theme"></ngx-decaf-radio>`,
   }),
 };

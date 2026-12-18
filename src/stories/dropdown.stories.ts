@@ -42,6 +42,7 @@ const meta: Meta<DcfDropdownComponent> = {
     ],
     {
       args: {
+        theme: undefined,
         isOpen: true,
         id: undefined,
         className: '',
@@ -72,7 +73,7 @@ export const Default: Story = {
       <div class="flex min-h-64 items-start justify-end p-6">
         <div class="relative">
           <span class="dropdown-toggle inline-block rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-theme-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">Account menu</span>
-          <ngx-decaf-dropdown [id]="id" [isOpen]="isOpen" [className]="className" (closeEvent)="closeEvent($event)">
+          <ngx-decaf-dropdown [theme]="theme" [id]="id" [isOpen]="isOpen" [className]="className" (closeEvent)="closeEvent($event)">
             <ngx-decaf-dropdown-item (clickEvent)="clickEvent($event)">Profile</ngx-decaf-dropdown-item>
             <ngx-decaf-dropdown-item (clickEvent)="clickEvent($event)">Billing</ngx-decaf-dropdown-item>
             <ngx-decaf-dropdown-item (clickEvent)="clickEvent($event)">Sign out</ngx-decaf-dropdown-item>

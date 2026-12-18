@@ -19,6 +19,7 @@ const meta: Meta<DcfAlertComponent> = {
   component: DcfAlertComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       visible: true,
       message: 'This is an alert message that stays in the page flow.',
       header: 'Notice',
@@ -208,5 +209,14 @@ export const DarkMode: Story = {
     `,
       'Alert Theme Colors'
     ).template,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-alert [theme]="theme"></ngx-decaf-alert>`,
   }),
 };

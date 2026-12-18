@@ -25,6 +25,7 @@ const meta: Meta<DcfIconComponent> = {
   component: DcfIconComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       name: 'home',
       color: 'primary',
       size: 'large',
@@ -333,5 +334,14 @@ export const AllIcons: Story = {
         }
       </div>
     `,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-icon [theme]="theme"></ngx-decaf-icon>`,
   }),
 };

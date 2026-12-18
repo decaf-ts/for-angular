@@ -39,6 +39,7 @@ const meta: Meta<DcfLayoutComponent> = {
   title: 'For Angular/Layout',
   component: DcfLayoutComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    args: { theme: undefined },
     parameters: {
       docs: {
         description: {
@@ -54,7 +55,7 @@ const meta: Meta<DcfLayoutComponent> = {
       },
       template: `
       <div class="mx-auto max-w-2xl rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
-        <ngx-decaf-layout
+        <ngx-decaf-layout [theme]="theme"
           [children]="children"
           [parentForm]="parentForm"
           [gap]="gap"

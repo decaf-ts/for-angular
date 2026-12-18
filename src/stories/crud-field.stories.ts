@@ -225,6 +225,7 @@ const meta: Meta<DcfCrudFieldComponent> = {
   component: DcfCrudFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, DcfCrudFormComponent], [], {
     args: {
+      theme: undefined,
       // a binding that passes undefined overrides an input() default — pin the scalars
       type: 'text',
       label: 'Field',
@@ -962,4 +963,13 @@ export const DarkMode: Story = {
       ),
     };
   },
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-crud-field [theme]="theme"></ngx-decaf-crud-field>`,
+  }),
 };

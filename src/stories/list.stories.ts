@@ -59,6 +59,7 @@ const meta: Meta<DcfListComponent<CategoryModel>> = {
         },
       },
       args: {
+        theme: undefined,
         type: ListComponentsTypes.INFINITE,
         model: new CategoryModel({}),
         showSearchbar: true,
@@ -219,5 +220,14 @@ export const DarkMode: Story = {
     `,
       'List Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-list [theme]="theme"></ngx-decaf-list>`,
   }),
 };

@@ -57,6 +57,7 @@ const meta: Meta<DcfHeaderComponent> = {
     ],
     {
       args: {
+        theme: undefined,
         title: 'Dashboard',
         showMenuButton: true,
         showBackButton: false,
@@ -230,5 +231,14 @@ export const DarkMode: Story = {
         </main>
       </div>
     `,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-header [theme]="theme"></ngx-decaf-header>`,
   }),
 };

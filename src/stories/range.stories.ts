@@ -15,6 +15,7 @@ const meta: Meta<DcfRangeComponent> = {
   component: DcfRangeComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Volume',
       value: 50,
       min: 0,
@@ -82,5 +83,14 @@ export const DarkMode: Story = {
     `,
       'Range Slider Dark Mode'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-range [theme]="theme"></ngx-decaf-range>`,
   }),
 };

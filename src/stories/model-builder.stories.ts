@@ -16,6 +16,7 @@ const meta: Meta<DcfModelBuilderComponent> = {
   component: DcfModelBuilderComponent,
   ...getStoryMeta([], [], {
     args: {
+      theme: undefined,
       preview: false,
       flavour: '',
       blacklist: [],
@@ -27,6 +28,7 @@ const meta: Meta<DcfModelBuilderComponent> = {
       props: args,
       template: `
         <ngx-decaf-model-builder
+          [theme]="theme"
           [preview]="preview"
           [flavour]="flavour"
           [blacklist]="blacklist"

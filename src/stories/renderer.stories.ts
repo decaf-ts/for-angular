@@ -43,11 +43,12 @@ type Story = StoryObj<DcfRendererComponent>;
  * materializes the registered card and hydrates the caller `props` bag onto its declared inputs.
  */
 export const Default: Story = {
+  args: { theme: undefined },
   render: (args) => ({
     props: { ...args, listenEvent: fn() },
     template: `
       <div class="mx-auto max-w-md">
-        <ngx-decaf-renderer
+        <ngx-decaf-renderer [theme]="theme"
           [tag]="'ngx-decaf-card'"
           [props]="{ title: 'Rendered by tag', description: 'Dynamically materialized by the engine from a registered selector.', image: 'https://picsum.photos/seed/dcf-renderer-card/640/360', imageAlt: 'Rendered card cover' }"
           (listenEvent)="listenEvent($event)"

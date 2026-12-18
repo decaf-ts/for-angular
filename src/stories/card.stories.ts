@@ -37,6 +37,7 @@ const meta: Meta<DcfCardComponent> = {
     [],
     {
       args: {
+        theme: undefined,
         title: 'Card Title',
         description: 'Card description text.',
         className: '',
@@ -237,4 +238,13 @@ export const DarkMode: Story = {
     `,
       'Card Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-card [theme]="theme"></ngx-decaf-card>`,
+  }),
 };

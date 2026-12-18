@@ -23,6 +23,7 @@ const meta: Meta<DcfSpinnerComponent> = {
   component: DcfSpinnerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       name: 'crescent',
       color: 'primary',
       duration: undefined,
@@ -290,4 +291,13 @@ export const DarkMode: Story = {
     `,
       'Spinner Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-spinner [theme]="theme"></ngx-decaf-spinner>`,
+  }),
 };

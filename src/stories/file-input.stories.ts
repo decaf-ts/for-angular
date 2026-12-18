@@ -25,6 +25,7 @@ const meta: Meta<DcfFileInputComponent> = {
   component: DcfFileInputComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'File Input',
       accept: '',
       valueType: 'base64',
@@ -173,4 +174,13 @@ export const DarkMode: Story = {
     `,
       'File Input Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-file-input [theme]="theme"></ngx-decaf-file-input>`,
+  }),
 };

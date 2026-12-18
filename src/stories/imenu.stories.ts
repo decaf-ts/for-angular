@@ -203,6 +203,7 @@ const meta: Meta<DcfIMenuComponent> = {
         template: `
       <div class="flex h-screen bg-gray-50 dark:bg-gray-950">
         <ngx-decaf-imenu
+          [theme]="theme"
           [(collapsed)]="collapsed"
           [(fixed)]="fixed"
           [collapsible]="collapsible"
@@ -282,6 +283,7 @@ export const Default: Story = {
     },
   },
   args: {
+    theme: undefined,
     contentId: 'imenu-default-content',
     collapsed: false,
     collapsible: true,

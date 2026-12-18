@@ -28,6 +28,7 @@ const meta: Meta<DcfPaginationComponent> = {
   component: DcfPaginationComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       totalPages: 10,
       current: 1,
       truncatePages: true,
@@ -191,4 +192,13 @@ export const DarkMode: Story = {
     `,
       'Pagination Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-pagination [theme]="theme"></ngx-decaf-pagination>`,
+  }),
 };

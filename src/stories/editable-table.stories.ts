@@ -44,6 +44,7 @@ const meta: Meta<DcfEditableTableComponent> = {
     [],
     {
       args: {
+        theme: undefined,
         columns: CHART_COLUMNS,
         rows: INITIAL_ROWS,
         newRowFactory: DEFAULT_ROW_FACTORY,
@@ -139,5 +140,14 @@ export const DarkMode: Story = {
     `,
       'Editable Table Theme Colors'
     ).template,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-editable-table [theme]="theme"></ngx-decaf-editable-table>`,
   }),
 };

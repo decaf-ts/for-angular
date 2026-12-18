@@ -22,6 +22,7 @@ const meta: Meta<DcfMultiInputComponent> = {
   component: DcfMultiInputComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Tags',
       placeholder: 'Enter a value',
       value: ['alpha', 'beta'],
@@ -178,4 +179,13 @@ export const DarkMode: Story = {
     `,
       'Multi Input Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-multi-input [theme]="theme"></ngx-decaf-multi-input>`,
+  }),
 };

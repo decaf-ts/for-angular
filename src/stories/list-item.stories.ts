@@ -19,6 +19,7 @@ const meta: Meta<DcfListItemComponent> = {
     moduleMetadata({ imports: [DcfListItemComponent] }),
   ],
   args: {
+    theme: undefined,
     item: { uid: 42, title: 'Category name', description: 'A category row', info: 'Active', subinfo: 'Updated today' },
     model: { id: 42, name: 'Category name' },
     pk: 'id',
@@ -84,5 +85,14 @@ export const LineVariants: Story = {
   render: (args) => ({
     props: args,
     template: `<div class="space-y-2"><ngx-decaf-list-item [item]="item" lines="full" /><ngx-decaf-list-item [item]="item" lines="inset" /><ngx-decaf-list-item [item]="item" lines="none" /></div>`,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-list-item [theme]="theme"></ngx-decaf-list-item>`,
   }),
 };

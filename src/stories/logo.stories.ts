@@ -20,6 +20,7 @@ const meta: Meta<DcfLogoComponent> = {
   component: DcfLogoComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       collapsed: false,
       title: '',
       alt: undefined,
@@ -85,6 +86,7 @@ const meta: Meta<DcfLogoComponent> = {
       template: `
         <div class="group inline-flex w-[290px] items-center rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
           <ngx-decaf-logo
+            [theme]="theme"
             [collapsed]="collapsed"
             [title]="title"
             [alt]="alt"

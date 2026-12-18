@@ -75,6 +75,7 @@ const meta: Meta<DcfFileUploadComponent> = {
   component: DcfFileUploadComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       operation: OperationKeys.CREATE,
       valueType: 'base64',
       buttonLabel: 'Choose file',
@@ -212,4 +213,13 @@ export const DarkMode: Story = {
       ...darkModeTemplate(uploadBindingsTemplate, 'File Upload Theme Colors'),
     };
   },
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-file-upload [theme]="theme"></ngx-decaf-file-upload>`,
+  }),
 };

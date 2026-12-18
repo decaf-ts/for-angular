@@ -60,7 +60,8 @@ const meta: Meta<DcfGridComponent> = {
       gap: { control: 'select', options: ['collapse', 'small', 'medium', 'large', ''] },
       childWidth: { control: 'select', options: ['1-2', '1-3', '1-4', '1-6', 'auto', 'expand'] },
     },
-    args: { gap: 'small', match: false, divider: false, bordered: false },
+    args: {      theme: undefined,
+ gap: 'small', match: false, divider: false, bordered: false },
     render: (args) => ({
       props: args,
       template: `
@@ -190,4 +191,13 @@ export const DarkMode: Story = {
     `,
       'Grid Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-grid [theme]="theme"></ngx-decaf-grid>`,
+  }),
 };

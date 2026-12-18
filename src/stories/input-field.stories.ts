@@ -24,6 +24,7 @@ const meta: Meta<DcfInputFieldComponent> = {
   component: DcfInputFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Input Field',
       placeholder: 'Enter text...',
       value: '',
@@ -195,4 +196,13 @@ export const DarkMode: Story = {
     `,
       'Input Field Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-input [theme]="theme"></ngx-decaf-input>`,
+  }),
 };

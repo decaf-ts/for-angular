@@ -33,6 +33,7 @@ const meta: Meta<DcfContainerComponent> = {
     `,
     }),
     args: {
+      theme: undefined,
       className: '',
       flex: true,
       position: 'center',
@@ -100,4 +101,13 @@ export const DarkMode: Story = {
     `,
       'Container Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-container [theme]="theme"></ngx-decaf-container>`,
+  }),
 };

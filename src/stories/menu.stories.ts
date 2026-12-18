@@ -164,6 +164,7 @@ const meta: Meta<DcfMenuComponent> = {
         template: `
       <div class="flex h-screen bg-gray-50 dark:bg-gray-950">
         <ngx-decaf-menu
+          [theme]="theme"
           [(collapsed)]="collapsed"
           [(fixed)]="fixed"
           [collapsible]="collapsible"
@@ -221,6 +222,7 @@ type Story = StoryObj<DcfMenuComponent>;
 
 export const Default: Story = {
   args: {
+    theme: undefined,
     collapsed: false,
     collapsible: true,
     breakpoint: 1200,

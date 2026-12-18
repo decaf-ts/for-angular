@@ -26,6 +26,7 @@ const meta: Meta<DcfSearchbarComponent> = {
   component: DcfSearchbarComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       // Unset so the default story demonstrates the translated fallback; the control still
       // accepts a consumer value, which the component now renders verbatim (including 'Search').
       placeholder: undefined,
@@ -196,4 +197,13 @@ export const DarkMode: Story = {
     `,
       'Searchbar Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-searchbar [theme]="theme"></ngx-decaf-searchbar>`,
+  }),
 };

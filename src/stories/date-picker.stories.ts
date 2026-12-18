@@ -25,6 +25,7 @@ const meta: Meta<DcfDatePickerComponent> = {
   component: DcfDatePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Date Picker',
       placeholder: 'Pick a date',
       value: '',
@@ -178,4 +179,13 @@ export const DarkMode: Story = {
     `,
       'Date Picker Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-date-picker [theme]="theme"></ngx-decaf-date-picker>`,
+  }),
 };

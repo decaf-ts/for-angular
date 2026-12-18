@@ -20,6 +20,7 @@ const meta: Meta<DcfFieldErrorComponent> = {
   component: DcfFieldErrorComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       error: 'This is a validation error',
       className: '',
     },
@@ -100,4 +101,13 @@ export const DarkMode: Story = {
     `,
       'Error Message Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-field-error [theme]="theme"></ngx-decaf-field-error>`,
+  }),
 };

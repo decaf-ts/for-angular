@@ -114,6 +114,7 @@ export default meta;
 type Story = StoryObj<{ shellModel?: ShellModel }>;
 
 export const Default: Story = {
+  args: { theme: undefined },
   parameters: {
     docs: {
       description: {
@@ -125,7 +126,7 @@ export const Default: Story = {
     },
   },
   render: () => ({
-    template: `<ngx-decaf-shell />`,
+    template: `<ngx-decaf-shell [theme]="theme" />`,
   }),
 };
 

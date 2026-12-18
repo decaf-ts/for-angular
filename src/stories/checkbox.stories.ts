@@ -38,6 +38,7 @@ const meta: Meta<DcfCheckboxComponent> = {
   component: DcfCheckboxComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Check me',
       checked: false,
       indeterminate: false,
@@ -335,5 +336,14 @@ export const DarkMode: Story = {
     `,
       'Checkbox Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-checkbox [theme]="theme"></ngx-decaf-checkbox>`,
   }),
 };

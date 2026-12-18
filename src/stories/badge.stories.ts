@@ -49,6 +49,7 @@ const meta: Meta<DcfBadgeComponent> = {
       },
     },
     args: {
+      theme: undefined,
       color: 'primary',
       fill: 'light',
       shape: 'circled',
@@ -64,7 +65,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <ngx-decaf-badge [color]="color" [fill]="fill" [shape]="shape" [size]="size" [ariaLive]="ariaLive">Badge</ngx-decaf-badge>
+      <ngx-decaf-badge [theme]="theme" [color]="color" [fill]="fill" [shape]="shape" [size]="size" [ariaLive]="ariaLive">Badge</ngx-decaf-badge>
     `,
   }),
 };

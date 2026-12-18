@@ -24,6 +24,7 @@ const meta: Meta<DcfTimePickerComponent> = {
   component: DcfTimePickerComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Time Picker',
       placeholder: 'Pick a time',
       value: '',
@@ -143,4 +144,13 @@ export const DarkMode: Story = {
     `,
       'Time Picker Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-time-picker [theme]="theme"></ngx-decaf-time-picker>`,
+  }),
 };

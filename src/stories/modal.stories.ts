@@ -45,6 +45,7 @@ let storyInjector: EnvironmentInjector | undefined;
  * render and the dark mode story) stay in sync.
  */
 const modalBindings = `
+  [theme]="theme"
   [title]="title"
   [inlineContent]="inlineContent"
   [inlineContentPosition]="inlineContentPosition"
@@ -169,6 +170,7 @@ type Story = StoryObj<DcfModalComponent>;
 const storyTitle = 'Modal title';
 const loremBody = `<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p><p class="mt-3">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur, sed do eiusmod tempor incididunt.</p>`;
 const storyDefaults = {
+  theme: undefined,
   title: storyTitle,
   inlineContent: loremBody,
   inlineContentPosition: 'top' as const,

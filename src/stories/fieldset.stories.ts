@@ -69,6 +69,7 @@ const meta: Meta<DcfFieldsetComponent> = {
   component: DcfFieldsetComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       operation: OperationKeys.CREATE,
       name: 'FieldsetComponent',
       title: 'Contacts',
@@ -276,5 +277,14 @@ export const DarkMode: Story = {
     `,
       'Fieldset Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-fieldset [theme]="theme"></ngx-decaf-fieldset>`,
   }),
 };

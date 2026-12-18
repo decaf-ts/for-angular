@@ -18,6 +18,7 @@ const meta: Meta<DcfProgressComponent> = {
   component: DcfProgressComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       value: 35,
       max: 100,
       indeterminate: false,
@@ -176,5 +177,14 @@ export const DarkMode: Story = {
       'Progress Theme Colors'
     ),
     props: { paletteRules },
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-progress [theme]="theme"></ngx-decaf-progress>`,
   }),
 };

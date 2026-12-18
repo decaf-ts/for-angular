@@ -20,6 +20,7 @@ const meta: Meta<DcfLabelComponent> = {
   component: DcfLabelComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       uid: '',
       label: 'Username',
       text: '',
@@ -58,7 +59,7 @@ type Story = StoryObj<DcfLabelComponent>;
 export const Default: Story = {
   render: (args) => ({
     props: args,
-    template: `<ngx-decaf-label [uid]="uid" [label]="label" [text]="text" [for]="for" [required]="required" [className]="className" />`,
+    template: `<ngx-decaf-label [theme]="theme" [uid]="uid" [label]="label" [text]="text" [for]="for" [required]="required" [className]="className" />`,
   }),
 };
 

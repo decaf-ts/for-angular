@@ -60,7 +60,8 @@ const meta: Meta<DcfFlexComponent> = {
       wrap: { control: 'select', options: ['wrap', 'nowrap', 'wrap-reverse'] },
       gap: { control: 'select', options: ['collapse', 'small', 'medium', 'large', ''] },
     },
-    args: { justify: 'between', align: 'middle', direction: 'row', wrap: 'wrap', gap: 'small' },
+    args: {      theme: undefined,
+ justify: 'between', align: 'middle', direction: 'row', wrap: 'wrap', gap: 'small' },
     render: (args) => ({
       props: args,
       template: `
@@ -183,4 +184,13 @@ export const DarkMode: Story = {
     `,
       'Flex Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-flex [theme]="theme"></ngx-decaf-flex>`,
+  }),
 };

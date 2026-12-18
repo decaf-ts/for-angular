@@ -57,7 +57,7 @@ function loadingTemplate(loadingBindings: string, previewExtra = ''): string {
       @if (previewExtra) {
         <p class="text-xs text-gray-500 dark:text-gray-400">{{ previewExtra }}</p>
       }
-      <ngx-decaf-loading [(isOpen)]="open" ${loadingBindings}></ngx-decaf-loading>
+      <ngx-decaf-loading [(isOpen)]="open" [theme]="theme" ${loadingBindings}></ngx-decaf-loading>
     </div>
   `;
 }
@@ -79,6 +79,7 @@ const meta: Meta<DcfLoadingComponent> = {
       },
     },
     args: {
+      theme: undefined,
       message: 'Loading records...',
       spinner: 'crescent',
       spinnerColor: 'primary',

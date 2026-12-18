@@ -25,6 +25,7 @@ const meta: Meta<DcfOffcanvasComponent> = {
   component: DcfOffcanvasComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent, DcfButtonComponent], [], {
     args: {
+      theme: undefined,
       isOpen: true,
       side: 'right',
       mode: 'slide',
@@ -72,7 +73,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <ngx-decaf-offcanvas
+      <ngx-decaf-offcanvas [theme]="theme"
         [isOpen]="isOpen"
         [side]="side"
         [mode]="mode"

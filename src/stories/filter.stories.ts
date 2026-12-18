@@ -23,6 +23,7 @@ const meta: Meta<DcfFilterComponent> = {
   component: DcfFilterComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       model: new CategoryModel({}),
       multiple: true,
       disableSort: false,
@@ -156,5 +157,14 @@ export const DarkMode: Story = {
     `,
       'Filter Theme Colors'
     ).template,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-filter [theme]="theme"></ngx-decaf-filter>`,
   }),
 };

@@ -24,6 +24,7 @@ const meta: Meta<DcfToastComponent> = {
   component: DcfToastComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       isOpen: true,
       message: 'This is a toast notification message.',
       header: 'Notification',
@@ -394,5 +395,14 @@ export const DarkMode: Story = {
     `,
       'Toast Theme Colors'
     ).template,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-toast [theme]="theme"></ngx-decaf-toast>`,
   }),
 };

@@ -131,6 +131,7 @@ const meta: Meta<DcfCrudWizardComponent> = {
   component: DcfCrudWizardComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       // a binding that passes undefined overrides an input() default — pin the scalars
       paginated: true,
       notifyOnInvalidSubmit: false,
@@ -351,5 +352,14 @@ export const DarkMode: Story = {
     `,
       'Crud Wizard Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-crud-wizard [theme]="theme"></ngx-decaf-crud-wizard>`,
   }),
 };

@@ -23,6 +23,7 @@ const meta: Meta<DcfPasswordFieldComponent> = {
   component: DcfPasswordFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Password',
       placeholder: 'Enter password',
       value: '',
@@ -173,4 +174,13 @@ export const DarkMode: Story = {
     `,
       'Password Field Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-password-field [theme]="theme"></ngx-decaf-password-field>`,
+  }),
 };

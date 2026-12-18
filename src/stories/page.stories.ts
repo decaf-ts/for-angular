@@ -14,7 +14,8 @@ const meta: Meta<DcfPageComponent> = {
   title: 'For Angular/Page',
   component: DcfPageComponent,
   ...getStoryMeta([], [], {
-    args: { fullscreen: false, size: 'expand', className: '' },
+    args: {      theme: undefined,
+ fullscreen: false, size: 'expand', className: '' },
     parameters: {
       docs: {
         description: {
@@ -49,4 +50,13 @@ export const PropsForwarding: Story = {
     route: '/Demos/categories',
     views: { list: { props: { searchbarPlaceholder: 'Filter categories…' } } },
   },
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-page [theme]="theme"></ngx-decaf-page>`,
+  }),
 };

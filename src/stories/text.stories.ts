@@ -19,7 +19,7 @@ const meta: Meta<DcfTextComponent> = {
       size: { control: 'inline-radio', options: ['none', 'small', 'medium', 'large'] },
       transform: { control: 'inline-radio', options: ['none', 'lowercase', 'uppercase'] },
     },
-    args: { color: 'primary', size: 'none', transform: 'none' },
+    args: { theme: undefined, color: 'primary', size: 'none', transform: 'none' },
   }),
 };
 export default meta;
@@ -28,7 +28,7 @@ type Story = StoryObj<DcfTextComponent>;
 export const Default: Story = {
   render: (args) => ({
     props: args,
-    template: `<ngx-decaf-text [color]="color" [size]="size" [transform]="transform">The quick brown fox</ngx-decaf-text>`,
+    template: `<ngx-decaf-text [theme]="theme" [color]="color" [size]="size" [transform]="transform">The quick brown fox</ngx-decaf-text>`,
   }),
 };
 

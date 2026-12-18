@@ -33,6 +33,7 @@ const meta: Meta<DcfLangToggleButtonComponent> = {
       },
     },
     args: {
+      theme: undefined,
       mode: 'icon',
       borders: false,
     },
@@ -115,4 +116,13 @@ export const DarkMode: Story = {
     `,
       'Lang Toggle Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-header [theme]="theme"></ngx-decaf-header>`,
+  }),
 };

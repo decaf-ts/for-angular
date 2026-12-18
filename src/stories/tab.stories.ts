@@ -17,6 +17,7 @@ const meta: Meta<DcfTabComponent> = {
   component: DcfTabComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       items: [
         { title: 'Overview', icon: 'layout-dashboard', value: 'overview' },
         { title: 'Details', icon: 'info-circle', value: 'details' },
@@ -123,4 +124,13 @@ export const DarkMode: Story = {
     props: args,
   }),
   args: { items: [{ title: 'Overview' }, { title: 'Details' }] },
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-tab [theme]="theme"></ngx-decaf-tab>`,
+  }),
 };

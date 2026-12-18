@@ -24,6 +24,7 @@ const meta: Meta<DcfEmptyStateComponent> = {
   component: DcfEmptyStateComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       icon: 'folder-open',
       title: 'No records yet',
       subtitle: 'Create the first record to get started.',
@@ -118,7 +119,7 @@ export const Default: Story = {
   render: () => ({
     template: `
       <div class="mx-auto max-w-xl">
-        <ngx-decaf-empty-state />
+        <ngx-decaf-empty-state [theme]="theme" />
       </div>
     `,
   }),

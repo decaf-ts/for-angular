@@ -37,6 +37,7 @@ const meta: Meta<DcfImageComponent> = {
     [],
     {
       args: {
+        theme: undefined,
         src: '/assets/images/grid-image/image-01.svg',
         alt: 'Deterministic demo placeholder',
         className: '',
@@ -80,7 +81,7 @@ export const Default: Story = {
     props: { ...args },
     template: `
       <div class="mx-auto max-w-xl">
-        <ngx-decaf-image [src]="src" [alt]="alt" [className]="className" />
+        <ngx-decaf-image [theme]="theme" [src]="src" [alt]="alt" [className]="className" />
       </div>
     `,
   }),

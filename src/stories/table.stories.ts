@@ -146,6 +146,7 @@ const meta: Meta<DcfTableComponent> = {
     [],
     {
       args: {
+        theme: undefined,
         customSource: true,
         data: [
           { id: '1', name: 'Ada Lovelace', status: 'Active' },
@@ -317,5 +318,14 @@ export const DarkMode: Story = {
     `,
       'Table Theme Colors'
     ).template,
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-table [theme]="theme"></ngx-decaf-table>`,
   }),
 };

@@ -22,6 +22,7 @@ const meta: Meta<DcfTextAreaComponent> = {
   component: DcfTextAreaComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Text Area',
       placeholder: 'Enter details...',
       value: '',
@@ -168,4 +169,13 @@ export const DarkMode: Story = {
     `,
       'Text Area Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-text-area [theme]="theme"></ngx-decaf-text-area>`,
+  }),
 };

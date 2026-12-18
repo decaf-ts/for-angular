@@ -21,6 +21,7 @@ const meta: Meta<DcfPinComponent> = {
   component: DcfPinComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'PIN',
       name: 'pin',
       length: 4,
@@ -217,4 +218,13 @@ export const DarkMode: Story = {
     `,
       'Pin Theme Colors'
     ),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-pin [theme]="theme"></ngx-decaf-pin>`,
+  }),
 };

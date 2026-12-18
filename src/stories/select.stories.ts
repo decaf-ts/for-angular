@@ -60,6 +60,7 @@ const meta: Meta<DcfSelectComponent> = {
   component: DcfSelectComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       label: 'Select Options',
       placeholder: 'Choose an option',
       value: '',
@@ -387,4 +388,13 @@ export const DarkOpen: Story = {
     `,
   }),
   play: openFirst,
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-select [theme]="theme"></ngx-decaf-select>`,
+  }),
 };

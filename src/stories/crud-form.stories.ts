@@ -107,6 +107,7 @@ const meta: Meta<DcfCrudFormComponent> = {
   component: DcfCrudFormComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
+      theme: undefined,
       // a binding that passes undefined overrides an input() default — pin the scalars
       operation: OperationKeys.CREATE,
       children: toChildren(DEMO_FIELDS) as never,
@@ -534,5 +535,14 @@ export const DarkMode: Story = {
     `,
       'Crud Form Theme Colors'
     ),
+  }),
+};
+
+export const ThemeOverride: Story = {
+  name: 'Theme override',
+  args: { theme: undefined },
+  render: (args) => ({
+    props: args,
+    template: `<ngx-decaf-crud-form [theme]="theme"></ngx-decaf-crud-form>`,
   }),
 };
