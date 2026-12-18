@@ -12,3 +12,11 @@ Skills whose theme guidance changed with the `theme` input signal and `resolvedT
 | `decaf-angular` | `workdocs/ai/skills/decaf-angular/SKILL.md` | component row (line 23) | Consumer override recipe: `<ngx-decaf-card [theme]="{ header: 'custom-class' }">`; partial theme maps merge one level over the component default. |
 | `decaf-angular-renderer` | `workdocs/ai/skills/decaf-angular-renderer/SKILL.md` (updated in S0) | Globals inheritance | Only `locale`, `colorScheme` and `context` flow to descendants; global `theme` was renamed to `colorScheme` with no alias. |
 | `decaf-code-smells` | `workdocs/ai/skills/decaf-code-smells/SKILL.md` | Catalog row S4 (line 22) | The property is the public `theme` input signal (`readonly theme = input<Partial<I<X>Theme>>()`) plus the protected `resolvedTheme` computed; only the exported const keeps `<x>Theme`. |
+
+
+## Regression coverage
+
+`src/lib/components/theme-regression.spec.ts` covers the contract boundaries across entries:
+`colorScheme` global rename (no `theme` forwarding), public `theme` class maps on representative
+secondary-entry components (agent, primitives, terminal) still rendering default classes, and
+backwards-compatible `[theme]` binding as a plain partial object.

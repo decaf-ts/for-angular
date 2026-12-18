@@ -173,4 +173,27 @@ DECISION FLAGGED FOR REVIEW: C24 DOM proof iterates every theme leaf through `se
 gated behind inactive variants are asserted not to leak, while active slots must appear in the
 rendered class list. Existing variant specs continue to cover each variant's default classes.
 
+
+
+
+## Review round 2 — final regression gates
+
+- Added `src/lib/components/theme-regression.spec.ts` (6 tests): `GLOBAL_CONTEXT_KEYS` exact
+  value; engine forwards `colorScheme` to a descendant and does not forward a global named
+  `theme` to a component `theme` input; representative secondary-entry classes (agent
+  `DcfChatIconComponent`, primitives `PrimitiveBadgeComponent`, terminal
+  `TerminalApprovalComponent`) keep a public `theme` class map and render their default classes;
+  backwards-compatible template binding `[theme]="{ base, color: { primary } }"` on
+  `ngx-decaf-text` renders the plain partial object and keeps sibling defaults.
+- Gates run once at final HEAD:
+  - `npm run test:fast` (full): 604 test files passed, 8588 tests passed, 1 skipped, 1 todo.
+  - `npm run test:app`: 74 files passed, 435 tests passed; 1 file failed, 4 tests failed —
+    `src/app/pages/harness/providers/providers.page.spec.ts` (`NG0201: No provider found for
+    ActivatedRoute`). Verified at base `26f8f60d` with a detached worktree: same 4 failures.
+    Documented in `workdocs/ai/artifacts/TICKET-18-12-2026-01-providers-page-spec-missing-activatedroute.md`.
+  - `rtk proxy npm run lint`: All files pass linting.
+  - `npm run build:lib`: success.
+- Skills report updated to mention the regression spec
+  (`workdocs/ai/reports/theme-input-signal-skills.md`).
+
 STATUS: DONE
