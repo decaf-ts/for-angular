@@ -180,7 +180,7 @@ export class DcfSpinnerComponent implements IDecafComponent {
    * the icon falls back to the primary palette for non-palette colors.
    */
   protected readonly resolvedName = computed<SpinnerName>(() =>
-    spinnerTheme.variants[this.name()] ? this.name() : 'crescent'
+    this.resolvedTheme().variants[this.name()] ? this.name() : 'crescent'
   );
 
   /**
@@ -198,8 +198,8 @@ export class DcfSpinnerComponent implements IDecafComponent {
    * animations are applied to their inner circles instead of the svg box.
    */
   protected readonly svgClasses = computed(() => {
-    const animation = this.resolvedName() === 'crescent' ? ` ${spinnerTheme.variants.crescent}` : '';
-    return `${spinnerTheme.svg}${animation}`;
+    const animation = this.resolvedName() === 'crescent' ? ` ${this.resolvedTheme().variants.crescent}` : '';
+    return `${this.resolvedTheme().svg}${animation}`;
   });
 
   /**
@@ -209,7 +209,7 @@ export class DcfSpinnerComponent implements IDecafComponent {
    */
   protected readonly sizeClasses = computed<string>(() => {
     const size = this.size();
-    return typeof size === 'number' ? '' : size ? spinnerTheme.size[size] : '';
+    return typeof size === 'number' ? '' : size ? this.resolvedTheme().size[size] : '';
   });
 
   /**
@@ -249,6 +249,6 @@ export class DcfSpinnerComponent implements IDecafComponent {
    * @return {string} CSS classes for the status wrapper element.
    */
   get elementClass(): string {
-    return `${spinnerTheme.base} ${spinnerTheme.color[this.color()]} ${this.className()}`.trim();
+    return `${this.resolvedTheme().base} ${this.resolvedTheme().color[this.color()]} ${this.className()}`.trim();
   }
 }

@@ -16,6 +16,7 @@ import type { ISectionTheme, SectionPadding } from './theme';
 import { sectionTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
 import type { InputSignal } from '@angular/core';
+import { crudFormTheme } from '../crud-form/theme';
 import type { ICrudFormTheme } from '../crud-form/theme';
 
 /**
@@ -45,7 +46,7 @@ export class DcfSectionComponent extends DcfCrudFormComponent {
 
   /** @description Effective theme map: component default merged with the `theme` override. */
   protected override readonly resolvedTheme = computed<ISectionTheme & ICrudFormTheme>(() =>
-    mergeTheme<ISectionTheme & ICrudFormTheme>(sectionTheme as ISectionTheme & ICrudFormTheme, this.theme() as Partial<ISectionTheme & ICrudFormTheme>)
+    mergeTheme<ISectionTheme & ICrudFormTheme>({ ...crudFormTheme, ...sectionTheme } as ISectionTheme & ICrudFormTheme, this.theme() as Partial<ISectionTheme & ICrudFormTheme>)
   );
 
   /** @description Whether the layout columns match the height of the tallest one. */

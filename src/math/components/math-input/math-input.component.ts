@@ -100,6 +100,14 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
   // The runtime input accepts the component's own partial theme; the static type matches the parent.
   override readonly theme = input<Partial<IInputFieldTheme & IMathInputTheme>>() as unknown as InputSignal<Partial<IInputFieldTheme> | undefined>;
 
+  /** @description Effective theme map: input-field defaults merged with math-input slots and the `theme` override. */
+  protected override readonly resolvedTheme = computed<IInputFieldTheme & IMathInputTheme>(() =>
+    mergeTheme<IInputFieldTheme & IMathInputTheme>(
+      { ...inputFieldTheme, ...mathInputTheme } as unknown as IInputFieldTheme & IMathInputTheme,
+      this.theme() as Partial<IInputFieldTheme & IMathInputTheme>
+    )
+  );
+
   /**
    * @description Reference to the embedded `<math-field>` element, set after the first render.
    * @summary Read through the signal-based `viewChild()` API; `undefined` until the view mounts.

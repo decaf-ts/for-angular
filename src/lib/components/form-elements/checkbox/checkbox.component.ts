@@ -137,11 +137,11 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    */
   get layoutRowClasses(): string {
     const placement = this.labelPlacement();
-    const row = [`flex ${checkboxTheme.justify[this.justify()]}`];
+    const row = [`flex ${this.resolvedTheme().justify[this.justify()]}`];
     if (placement === 'stacked') {
       row.push('flex-col', 'items-start');
     } else {
-      row.push(checkboxTheme.alignment[this.alignment()]);
+      row.push(this.resolvedTheme().alignment[this.alignment()]);
     }
     return row.join(' ');
   }
@@ -182,7 +182,7 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    * @return {string} The composed checked palette classes.
    */
   get boxColorClasses(): string {
-    return checkboxTheme.boxChecked[this.color()];
+    return this.resolvedTheme().boxChecked[this.color()];
   }
 
   /**
@@ -194,9 +194,9 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    * @return {string} The hint class string of the active branch.
    */
   protected get hintClasses(): string {
-    if (this.switcher()) return checkboxTheme.hint.switcher;
-    if (this.options()?.length) return checkboxTheme.hint.options;
-    return checkboxTheme.hint.single;
+    if (this.switcher()) return this.resolvedTheme().hint.switcher;
+    if (this.options()?.length) return this.resolvedTheme().hint.options;
+    return this.resolvedTheme().hint.single;
   }
 
   constructor() {
@@ -247,8 +247,8 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    * @memberOf DcfCheckboxComponent
    */
   get switchLabelClasses(): string {
-    const state = this.disabled() ? checkboxTheme.switchLabel.disabled : checkboxTheme.switchLabel.enabled;
-    return `${checkboxTheme.switchLabel.base} ${state} ${this.layoutRowClasses} ${this.className()}`;
+    const state = this.disabled() ? this.resolvedTheme().switchLabel.disabled : this.resolvedTheme().switchLabel.enabled;
+    return `${this.resolvedTheme().switchLabel.base} ${state} ${this.layoutRowClasses} ${this.className()}`;
   }
 
   /**
@@ -260,9 +260,9 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    */
   get switchTrackClasses(): string {
     if (this.disabled()) {
-      return `${checkboxTheme.switch.trackBase} ${checkboxTheme.switch.trackDisabled}`;
+      return `${this.resolvedTheme().switch.trackBase} ${this.resolvedTheme().switch.trackDisabled}`;
     }
-    return `${checkboxTheme.switch.trackBase} ${checkboxTheme.switchTrack[this.color()][this.checked() ? 'on' : 'off']}`;
+    return `${this.resolvedTheme().switch.trackBase} ${this.resolvedTheme().switchTrack[this.color()][this.checked() ? 'on' : 'off']}`;
   }
 
   /**
@@ -272,7 +272,7 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    * @memberOf DcfCheckboxComponent
    */
   get switchKnobClasses(): string {
-    return `${checkboxTheme.switch.knobBase} ${checkboxTheme.switchKnob[this.checked() ? 'on' : 'off']}`;
+    return `${this.resolvedTheme().switch.knobBase} ${this.resolvedTheme().switchKnob[this.checked() ? 'on' : 'off']}`;
   }
 
   /**

@@ -144,7 +144,7 @@ export class DcfTabComponent implements IDecafComponent {
    * @return {string} Composite root class string.
    */
   get elementClass(): string {
-    return `${tabTheme.root(this.position())} ${this.className()}`.trim();
+    return `${this.resolvedTheme().root(this.position())} ${this.className()}`.trim();
   }
 
   /**
@@ -192,11 +192,11 @@ export class DcfTabComponent implements IDecafComponent {
    */
   tabClasses(item: ITabItem, index: number): string {
     const state = item.disabled
-      ? tabTheme.disabled
+      ? this.resolvedTheme().disabled
       : index === this.selectedIndex()
-        ? tabTheme.active(this.position(), this.mode())
-        : tabTheme.inactive(this.position(), this.mode());
-    return `${tabTheme.tab(this.position(), this.mode())} ${state}`;
+        ? this.resolvedTheme().active(this.position(), this.mode())
+        : this.resolvedTheme().inactive(this.position(), this.mode());
+    return `${this.resolvedTheme().tab(this.position(), this.mode())} ${state}`;
   }
 
   /**

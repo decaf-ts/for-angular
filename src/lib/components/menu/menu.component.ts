@@ -93,7 +93,7 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
    * @memberOf DcfMenuComponent
    */
   get panelClasses(): string {
-    return `${menuTheme.panel} ${this.elementClass()}`;
+    return `${this.resolvedTheme().panel} ${this.elementClass()}`;
   }
 
   /**

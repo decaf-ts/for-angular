@@ -398,12 +398,12 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    */
   get rootClasses(): string {
     const placement =
-      this.mode() === 'push' ? offcanvasTheme.rootPush[this.side()] : offcanvasTheme.rootPosition[this.side()];
+      this.mode() === 'push' ? this.resolvedTheme().rootPush[this.side()] : this.resolvedTheme().rootPosition[this.side()];
     // while fullscreen may show the root in the top layer, the UA `[popover]` styles must be
     // neutralized: the opposite side is pinned auto again and the UA box decorations are zeroed
-    const fullscreenLayer = this.fullscreen() && !this.isPush() ? ` ${offcanvasTheme.rootFullscreen[this.side()]}` : '';
-    const state = this.mode() === 'push' ? '' : offcanvasTheme.rootState[this.isOpen() ? 'open' : 'closed'];
-    return `${offcanvasTheme.root} ${placement} ${fullscreenLayer} ${state} ${this.className()}`.trim();
+    const fullscreenLayer = this.fullscreen() && !this.isPush() ? ` ${this.resolvedTheme().rootFullscreen[this.side()]}` : '';
+    const state = this.mode() === 'push' ? '' : this.resolvedTheme().rootState[this.isOpen() ? 'open' : 'closed'];
+    return `${this.resolvedTheme().root} ${placement} ${fullscreenLayer} ${state} ${this.className()}`.trim();
   }
 
   /**
@@ -422,7 +422,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    * @return {string} The composed mask class string.
    */
   get maskClasses(): string {
-    return `${offcanvasTheme.mask} ${offcanvasTheme.maskState[this.isOpen() ? 'open' : 'closed']}`;
+    return `${this.resolvedTheme().mask} ${this.resolvedTheme().maskState[this.isOpen() ? 'open' : 'closed']}`;
   }
 
   /**
@@ -430,13 +430,13 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    * @return {string} The composed panel class string.
    */
   get panelClasses(): string {
-    const position = offcanvasTheme.panelPosition[this.side()];
+    const position = this.resolvedTheme().panelPosition[this.side()];
     const open = this.isOpen() ? 'open' : 'closed';
-    const state = this.mode() === 'push' ? offcanvasTheme.panelPush : offcanvasTheme.panelTransform[this.side()][open];
+    const state = this.mode() === 'push' ? this.resolvedTheme().panelPush : this.resolvedTheme().panelTransform[this.side()][open];
     // The elevation is state-driven, never part of the panel base: a closed panel slides off
     // screen but still paints its shadow, leaking a faint vertical line on the viewport edge.
-    const elevation = this.mode() === 'push' ? '' : offcanvasTheme.panelState[open];
-    return `${offcanvasTheme.panel} ${position} ${state} ${elevation}`.trim();
+    const elevation = this.mode() === 'push' ? '' : this.resolvedTheme().panelState[open];
+    return `${this.resolvedTheme().panel} ${position} ${state} ${elevation}`.trim();
   }
 
   /**

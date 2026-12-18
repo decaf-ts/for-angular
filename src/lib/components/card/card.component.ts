@@ -391,7 +391,7 @@ export class DcfCardComponent extends DcfBaseDirective {
    * @description Elevation of the card surface.
    * @summary Picks the drop shadow from the theme scale: `none` is flat, `small` is the subtlest
    * and `large` the most pronounced; `default` sits between `small` and `medium`. The class map
-   * lives in `cardTheme.shadow`. A `blank` card never casts a shadow. An interactive card
+   * lives in `this.resolvedTheme().shadow`. A `blank` card never casts a shadow. An interactive card
    * still deepens its shadow on hover.
    * @type {InputSignal<ElementBoxShadow>}
    * @default 'default'
@@ -466,7 +466,7 @@ export class DcfCardComponent extends DcfBaseDirective {
       : this.isInteractive()
         ? 'cursor-pointer transition hover:shadow-theme-sm'
         : '';
-    return `dcf-card overflow-hidden rounded-lg ${border} ${surface} ${cardTheme.shadow[shadow]} ${layout} ${interaction} ${this.className()}`.trim();
+    return `dcf-card overflow-hidden rounded-lg ${border} ${surface} ${this.resolvedTheme().shadow[shadow]} ${layout} ${interaction} ${this.className()}`.trim();
   }
 
   /**

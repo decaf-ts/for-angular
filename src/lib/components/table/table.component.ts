@@ -41,6 +41,7 @@ import type { ITableTheme } from './theme';
 import { tableTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
 import type { InputSignal } from '@angular/core';
+import { listTheme } from '../list/theme';
 import type { IListTheme } from '../list/theme';
 
 /*
@@ -168,7 +169,7 @@ export class DcfTableComponent<M extends Model = Model> extends DcfListComponent
    * @type {Signal<ITableTheme>}
    */
   protected override readonly resolvedTheme = computed<ITableTheme & IListTheme>(() =>
-    mergeTheme<ITableTheme & IListTheme>(tableTheme as ITableTheme & IListTheme, this.theme() as Partial<ITableTheme & IListTheme>)
+    mergeTheme<ITableTheme & IListTheme>({ ...listTheme, ...tableTheme } as ITableTheme & IListTheme, this.theme() as Partial<ITableTheme & IListTheme>)
   );
 
   /**

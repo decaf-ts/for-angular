@@ -232,8 +232,8 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
    * @memberOf DcfRangeComponent
    */
   override get elementClass(): string {
-    const stateClasses = this.disabled() ? rangeTheme.disabled : 'cursor-pointer bg-gray-200 dark:bg-gray-700';
-    return `dcf-range-input w-full appearance-none rounded-full ${rangeTheme.size[this.size()]} ${stateClasses} ${rangeTheme.focus} ${this.className()}`.trim();
+    const stateClasses = this.disabled() ? this.resolvedTheme().disabled : 'cursor-pointer bg-gray-200 dark:bg-gray-700';
+    return `dcf-range-input w-full appearance-none rounded-full ${this.resolvedTheme().size[this.size()]} ${stateClasses} ${this.resolvedTheme().focus} ${this.className()}`.trim();
   }
 
   /**

@@ -525,7 +525,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @return {string} Composite CSS class string.
    */
   override get elementClass(): string {
-    const root = this.preview() ? modelBuilderTheme.rootWithPreview : modelBuilderTheme.root;
+    const root = this.preview() ? this.resolvedTheme().rootWithPreview : this.resolvedTheme().root;
     return `${root} ${this.className()}`.trim();
   }
 

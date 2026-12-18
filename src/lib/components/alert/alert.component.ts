@@ -170,7 +170,7 @@ export class DcfAlertComponent extends DcfBaseDirective {
    * @description Icon badge classes for the active color.
    * @summary Unknown colors use the `default` entry.
    */
-  readonly iconBadgeClasses = computed(() => alertTheme.icon[this.color() ?? 'default'] ?? alertTheme.icon['default']);
+  readonly iconBadgeClasses = computed(() => this.resolvedTheme().icon[this.color() ?? 'default'] ?? this.resolvedTheme().icon['default']);
 
   /**
    * @description Buttons normalized to objects.
@@ -216,9 +216,10 @@ export class DcfAlertComponent extends DcfBaseDirective {
    */
   override get elementClass(): string {
     const border = this.borders()
-      ? (alertTheme.border[this.color() ?? 'default'] ?? alertTheme.border['default'])
-      : alertTheme.border['neutral'];
-    return `${this.baseClassName()} ${alertTheme.layout[this.layout()]} ${border} ${this.className()}`.trim();
+      ? (this.resolvedTheme().border[this.color() ?? 'default'] ?? this.resolvedTheme().border['default'])
+      : this.resolvedTheme().border['neutral'];
+    const base = this.baseClassName() === alertTheme.base ? this.resolvedTheme().base : this.baseClassName();
+    return `${base} ${this.resolvedTheme().layout[this.layout()]} ${border} ${this.className()}`.trim();
   }
 
   /**
@@ -226,10 +227,10 @@ export class DcfAlertComponent extends DcfBaseDirective {
    * @summary The divider shows only for the baseline layout with an icon.
    */
   get contentClasses(): string {
-    if (this.layout() === 'stacked') return alertTheme.content.stacked;
+    if (this.layout() === 'stacked') return this.resolvedTheme().content.stacked;
     return (this.icon() || this.contextualIcon()) && this.layout() === 'baseline'
-      ? alertTheme.content.divider
-      : alertTheme.content.plain;
+      ? this.resolvedTheme().content.divider
+      : this.resolvedTheme().content.plain;
   }
 
   /**

@@ -570,4 +570,5 @@ describe('presentModalPin and modal contract', () => {
 
     expect(code).toBeUndefined();
   });
-});
+
+})

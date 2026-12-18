@@ -31,7 +31,7 @@ import { DcfInputFieldComponent } from '../form-elements/input-field/input-field
 import { DcfIconComponent } from '../icon/icon.component';
 import { DcfModalComponent, getNgxModalComponent } from './modal.component';
 import type { IModalConfirmTheme, IModalTheme } from './theme';
-import { modalConfirmTheme } from './theme';
+import { modalConfirmTheme, modalTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
 
 /**
@@ -78,7 +78,7 @@ export class DcfModalConfirmComponent extends DcfModalComponent implements OnIni
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<IModalTheme & IModalConfirmTheme>}
    */
-  protected override readonly resolvedTheme = computed<IModalTheme & IModalConfirmTheme>(() => mergeTheme<IModalTheme & IModalConfirmTheme>(modalConfirmTheme as unknown as IModalTheme & IModalConfirmTheme, this.theme()));
+  protected override readonly resolvedTheme = computed<IModalTheme & IModalConfirmTheme>(() => mergeTheme<IModalTheme & IModalConfirmTheme>({ ...modalTheme, ...modalConfirmTheme } as unknown as IModalTheme & IModalConfirmTheme, this.theme()));
 
   /**
    * @description Data used to generate the confirmation message.
@@ -161,7 +161,7 @@ export class DcfModalConfirmComponent extends DcfModalComponent implements OnIni
    * @type {string}
    */
   protected get badgeColorClasses(): string {
-    return modalConfirmTheme.iconBadgeColor[this.badgeColor] ?? modalConfirmTheme.iconBadgeColor.default;
+    return this.resolvedTheme().iconBadgeColor[this.badgeColor] ?? this.resolvedTheme().iconBadgeColor['default'];
   }
 
   /**

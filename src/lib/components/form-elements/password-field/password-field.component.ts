@@ -12,6 +12,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { DcfIconComponent } from '../../icon/icon.component';
 
 import { DcfInputFieldComponent } from '../input-field/input-field.component';
+import { inputFieldTheme } from '../input-field/theme';
 import type { IInputFieldTheme } from '../input-field/theme';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
@@ -69,7 +70,7 @@ export class DcfPasswordFieldComponent extends DcfInputFieldComponent {
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<IInputFieldTheme & IPasswordFieldTheme>}
    */
-  protected override readonly resolvedTheme = computed<IInputFieldTheme & IPasswordFieldTheme>(() => mergeTheme<IInputFieldTheme & IPasswordFieldTheme>(passwordFieldTheme as unknown as IInputFieldTheme & IPasswordFieldTheme, this.theme()));
+  protected override readonly resolvedTheme = computed<IInputFieldTheme & IPasswordFieldTheme>(() => mergeTheme<IInputFieldTheme & IPasswordFieldTheme>({ ...inputFieldTheme, ...passwordFieldTheme } as unknown as IInputFieldTheme & IPasswordFieldTheme, this.theme()));
 
   /**
    * @description Reactive signal tracking password plain-text visibility.

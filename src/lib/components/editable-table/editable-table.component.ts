@@ -40,7 +40,9 @@ import type {
 import { editableTableTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
 import type { InputSignal } from '@angular/core';
+import { listTheme } from '../list/theme';
 import type { IListTheme } from '../list/theme';
+import { tableTheme } from '../table/theme';
 import type { ITableTheme } from '../table/theme';
 
 /**
@@ -241,7 +243,7 @@ export class DcfEditableTableComponent<M extends Model = Model> extends DcfTable
    * @type {Signal<IEditableTableTheme>}
    */
   protected override readonly resolvedTheme = computed<IEditableTableTheme & ITableTheme & IListTheme>(() =>
-    mergeTheme<IEditableTableTheme & ITableTheme & IListTheme>(editableTableTheme as IEditableTableTheme & ITableTheme & IListTheme, this.theme() as Partial<IEditableTableTheme & ITableTheme & IListTheme>)
+    mergeTheme<IEditableTableTheme & ITableTheme & IListTheme>({ ...listTheme, ...tableTheme, ...editableTableTheme } as IEditableTableTheme & ITableTheme & IListTheme, this.theme() as Partial<IEditableTableTheme & ITableTheme & IListTheme>)
   );
 
   constructor() {

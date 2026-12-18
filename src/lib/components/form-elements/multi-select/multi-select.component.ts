@@ -11,6 +11,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EMPTY } from 'rxjs';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfSelectComponent } from '../select/select.component';
+import { selectTheme } from '../select/theme';
 import type { ISelectTheme } from '../select/theme';
 import type { IMultiSelectTheme } from './theme';
 import { multiSelectTheme } from './theme';
@@ -71,7 +72,7 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
    * @type {Signal<ISelectTheme & IMultiSelectTheme>}
    */
   protected override readonly resolvedTheme = computed<ISelectTheme & IMultiSelectTheme>(() =>
-    mergeTheme<ISelectTheme & IMultiSelectTheme>(multiSelectTheme as unknown as ISelectTheme & IMultiSelectTheme, this.theme() as Partial<ISelectTheme & IMultiSelectTheme>)
+    mergeTheme<ISelectTheme & IMultiSelectTheme>({ ...selectTheme, ...multiSelectTheme } as unknown as ISelectTheme & IMultiSelectTheme, this.theme() as Partial<ISelectTheme & IMultiSelectTheme>)
   );
 
   /**
@@ -167,11 +168,11 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
    */
   override get triggerClasses(): string {
     const state = this.disabled()
-      ? multiSelectTheme.trigger['disabled']
+      ? this.resolvedTheme().trigger['disabled']
       : this.error()
-        ? multiSelectTheme.trigger['error']
-        : multiSelectTheme.trigger['default'];
-    return `${multiSelectTheme.trigger['base']} ${state} ${multiSelectTheme.triggerWrap} ${this.className()}`.trim();
+        ? this.resolvedTheme().trigger['error']
+        : this.resolvedTheme().trigger['default'];
+    return `${this.resolvedTheme().trigger['base']} ${state} ${this.resolvedTheme().triggerWrap} ${this.className()}`.trim();
   }
 
   /**
@@ -180,7 +181,7 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
    * @return {string} CSS classes applied to the chevron icon.
    */
   get chevronClasses(): string {
-    return this.isOpen() ? `${multiSelectTheme.chevron} ${multiSelectTheme.chevronOpen}` : multiSelectTheme.chevron;
+    return this.isOpen() ? `${this.resolvedTheme().chevron} ${this.resolvedTheme().chevronOpen}` : this.resolvedTheme().chevron;
   }
 
   /**
@@ -191,6 +192,6 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
    * @return {string} CSS classes applied to the option row.
    */
   optionStateClasses(value: string | number): string {
-    return this.selectedOptions().includes(value) ? multiSelectTheme.optionSelected : multiSelectTheme.optionUnselected;
+    return this.selectedOptions().includes(value) ? this.resolvedTheme().optionSelected : this.resolvedTheme().optionUnselected;
   }
 }

@@ -703,4 +703,5 @@ describe('DcfCardDescriptionComponent content input', () => {
     const f = make({ content: 'k' });
     expect(para(f).textContent).toBe('k');
   });
-});
+
+})

@@ -80,7 +80,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    * @return {string} The hint class string of the active branch.
    */
   protected get hintClasses(): string {
-    return this.options()?.length ? radioTheme.hint.options : radioTheme.hint.single;
+    return this.options()?.length ? this.resolvedTheme().hint.options : this.resolvedTheme().hint.single;
   }
 
   /** IDs of elements describing the control, in addition to its validation error. */
@@ -182,11 +182,11 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    */
   get layoutRowClasses(): string {
     const placement = this.labelPlacement();
-    const row = [`flex ${radioTheme.justify[this.justify()]}`];
+    const row = [`flex ${this.resolvedTheme().justify[this.justify()]}`];
     if (placement === 'stacked') {
-      row.push('flex-col', radioTheme.alignment[this.alignment()]);
+      row.push('flex-col', this.resolvedTheme().alignment[this.alignment()]);
     } else {
-      row.push(radioTheme.alignment[this.alignment()]);
+      row.push(this.resolvedTheme().alignment[this.alignment()]);
     }
     return row.join(' ');
   }
@@ -223,7 +223,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    * @return {string} The checked control classes.
    */
   get controlColorClasses(): string {
-    return radioTheme.controlChecked[this.color()];
+    return this.resolvedTheme().controlChecked[this.color()];
   }
 
   /**
@@ -231,7 +231,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    * @return {string} The enabled dot classes.
    */
   get dotColorClasses(): string {
-    return radioTheme.dotEnabled[this.color()];
+    return this.resolvedTheme().dotEnabled[this.color()];
   }
 
   /**
@@ -244,12 +244,12 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    */
   get modeInputClasses(): string {
     if (this.mode() === 'checkbox') {
-      return `${radioTheme.modeInput.checkbox} ${radioTheme.modeChecked[this.color()]}`;
+      return `${this.resolvedTheme().modeInput.checkbox} ${this.resolvedTheme().modeChecked[this.color()]}`;
     }
     if (this.mode() === 'switcher') {
-      return radioTheme.modeInput.switcher;
+      return this.resolvedTheme().modeInput.switcher;
     }
-    return radioTheme.input;
+    return this.resolvedTheme().input;
   }
 
   /**
@@ -262,9 +262,9 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    */
   modeSwitchTrackClasses(isChecked: boolean): string {
     if (this.disabled()) {
-      return `${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrackDisabled}`;
+      return `${this.resolvedTheme().modeControl.switcher} ${this.resolvedTheme().modeSwitchTrackDisabled}`;
     }
-    return `${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack[this.color()][isChecked ? 'on' : 'off']}`;
+    return `${this.resolvedTheme().modeControl.switcher} ${this.resolvedTheme().modeSwitchTrack[this.color()][isChecked ? 'on' : 'off']}`;
   }
 
   /**
@@ -276,7 +276,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    * @return {string} The composed knob class string.
    */
   modeSwitchKnobClasses(isChecked: boolean): string {
-    return `${radioTheme.modeSwitchKnobBase} ${radioTheme.modeSwitchKnob[isChecked ? 'on' : 'off']}`;
+    return `${this.resolvedTheme().modeSwitchKnobBase} ${this.resolvedTheme().modeSwitchKnob[isChecked ? 'on' : 'off']}`;
   }
 
   /**

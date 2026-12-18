@@ -142,4 +142,5 @@ describe('library component stylesheets palette contract', () => {
     );
     expect(offenders).toEqual([]);
   });
-});
+
+})

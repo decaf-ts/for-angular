@@ -311,7 +311,7 @@ export class DcfLoadingComponent implements IDecafComponent {
    * @return {string} CSS classes for the card element.
    */
   get wrapperClasses(): string {
-    return loadingTheme.wrapper;
+    return this.resolvedTheme().wrapper;
   }
 
   /**

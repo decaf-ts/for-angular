@@ -24,6 +24,7 @@ import type { ICronSelectorFieldTheme } from './theme';
 import { cronSelectorFieldTheme } from './theme';
 import { mergeTheme } from '../../../lib/shared/helpers';
 import type { InputSignal } from '@angular/core';
+import { crudFieldTheme } from '../../../lib/components/crud-field/theme';
 import type { ICrudFieldTheme } from '../../../lib/components/crud-field/theme';
 
 /**
@@ -63,6 +64,14 @@ export class DcfCronSelectorFieldComponent extends DcfCrudFieldComponent impleme
   // theme interface differs from the parent component's cannot narrow the inherited input.
   // The runtime input accepts the component's own partial theme; the static type matches the parent.
   override readonly theme = input<Partial<ICronSelectorFieldTheme>>() as unknown as InputSignal<Partial<ICrudFieldTheme> | undefined>;
+
+  /** @description Effective theme map: crud-field defaults merged with cron-selector slots and the `theme` override. */
+  protected override readonly resolvedTheme = computed<ICrudFieldTheme & ICronSelectorFieldTheme>(() =>
+    mergeTheme<ICrudFieldTheme & ICronSelectorFieldTheme>(
+      { ...crudFieldTheme, ...cronSelectorFieldTheme } as unknown as ICrudFieldTheme & ICronSelectorFieldTheme,
+      this.theme() as Partial<ICrudFieldTheme & ICronSelectorFieldTheme>
+    )
+  );
 
   /**
    * @description Resolved composite CSS class string for the field root.
