@@ -120,3 +120,15 @@ npm run test:all -- --include='lib/components/form-elements/multi-input/**/*.spe
 
 Stories: `src/stories/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,
 Types, Max, States and Dark mode galleries.
+
+## Theme override (`theme` input)
+
+`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
+default theme constant by the `resolvedTheme` computed, so only the given slots change.
+
+```html
+<ngx-decaf-multi-input [theme]="{ component: 'custom-class' }">…</ngx-decaf-multi-input>
+```
+
+Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
+`undefined` restores the defaults.
