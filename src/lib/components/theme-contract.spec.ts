@@ -50,7 +50,6 @@ const PENDING: string[] = [
     'DcfRadioComponent',
     'DcfRangeComponent',
     'DcfSearchbarComponent',
-    'DcfSectionComponent',
     'DcfSelectComponent',
     'DcfShellComponent',
     'DcfTabComponent',
