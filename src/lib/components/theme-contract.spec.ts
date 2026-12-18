@@ -31,7 +31,6 @@ const PENDING: string[] = [
     'DcfFileInputComponent',
     'DcfFileUploadComponent',
     'DcfFilterComponent',
-    'DcfGridComponent',
     'DcfHeaderComponent',
     'DcfIMenuComponent',
     'DcfInputFieldComponent',
