@@ -111,7 +111,11 @@ export interface TutorialActionDetection {
  * detected and `minTime` is a universal floor that delays any completion (manual
  * close, action or timeout) until the step has been visible for that long. With
  * both `action` and `timeout` set the first trigger wins; with `minTime` alone the
- * step completes on an explicit close/imperative trigger after the floor.
+ * step completes on an explicit close/imperative trigger after the floor. When
+ * `requireAction` is `true` the step may only complete through the declared
+ * `action` (reason `'action'`): timeout, bubble controls, imperative `complete()`
+ * and `next()` are blocked until that interaction is detected. `requireAction`
+ * with no resolved action is rejected with `BadRequestError`.
  * @interface TutorialCompletionConfig
  * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
@@ -122,6 +126,14 @@ export interface TutorialCompletionConfig {
   minTime?: number;
   /** Advance when this user interaction is detected. */
   action?: TutorialActionDetection;
+  /**
+   * Require the declared `action` before the step may complete.
+   * @summary Defaults to `false` (combined timeout+action and manual navigation).
+   * When `true`, timeouts, bubble Next/Finish/close, non-action `complete()` calls
+   * and `next()` are ignored; only `complete('action')` (respecting `minTime`)
+   * advances the step. Requires a resolved `action`.
+   */
+  requireAction?: boolean;
 }
 
 /**
@@ -184,7 +196,8 @@ export interface StoryboardTutorialControls<C extends TutorialContext = Tutorial
    * @summary This is the config-aware, idempotent trigger used by timeouts,
    * detected user actions, the message bubble's close control and app buttons. It
    * honours the step's `minTime` floor (deferring an early request until the
-   * floor elapses) and never advances the same step twice.
+   * floor elapses) and never advances the same step twice. When the step sets
+   * `requireAction`, only the `'action'` reason may complete it.
    * @param reason why the completion is being requested.
    * @returns true when the step advanced, false when the request was deferred or ignored.
    */
@@ -344,6 +357,13 @@ export interface TutorialFocusContext<C extends TutorialContext = TutorialContex
   state: StoryboardTutorialState<C>;
   /** The whitelisted target elements for the active step. */
   targets: HTMLElement[];
+  /**
+   * The element the message anchors to, when resolved.
+   * @summary Focus strategies that blur the page must keep this element (along
+   * with the whitelisted targets) outside their blur region so the highlighted
+   * target stays crisp even when it is not whitelisted.
+   */
+  anchor?: HTMLElement | null;
   /** The blocking overlay element the strategy may style. */
   overlay: HTMLElement;
   /** The tutorial host element. */
@@ -442,6 +462,18 @@ export const DEFAULT_TUTORIAL_MESSAGE = 'bubble';
  * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const TUTORIAL_WHITELIST_ATTRIBUTE = 'data-dcf-tutorial-whitelisted';
+
+/**
+ * @description Attribute set on the layer that carries the excluded backdrop-blur panels.
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
+ */
+export const TUTORIAL_BLUR_LAYER_ATTRIBUTE = 'data-dcf-tutorial-blur-layer';
+
+/**
+ * @description Attribute set on each backdrop-blur panel that excludes a target hole.
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
+ */
+export const TUTORIAL_BLUR_PANEL_ATTRIBUTE = 'data-dcf-tutorial-blur-panel';
 
 /**
  * @description sessionStorage key used to persist the active run across reloads.

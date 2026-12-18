@@ -9,6 +9,7 @@
  */
 
 import { BadRequestError } from '@decaf-ts/db-decorators';
+import { safeClosest } from './storyboard-tutorial.dom';
 import { DEFAULT_TUTORIAL_DRAG_THRESHOLD, DEFAULT_TUTORIAL_INPUT_LENGTH } from './storyboard-tutorial.types';
 import type {
   StoryboardTutorialControls,
@@ -23,10 +24,13 @@ import type {
  * @description Resolves the effective completion policy for a step.
  * @summary A step may override the scenario default field by field, so a step can
  * add an action or a timeout without losing the scenario's `minTime`. A step-level
- * `completion: false` disables the scenario default for that step only.
+ * `completion: false` disables the scenario default for that step only. When the
+ * merged policy sets `requireAction: true` without a resolved action it throws a
+ * {@link BadRequestError}, because the step could never complete.
  * @param step the active step.
  * @param scenario the running scenario, when there is one.
  * @returns the merged completion policy, or undefined when none applies.
+ * @throws {BadRequestError} when `requireAction` is true without a resolved action.
  * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
  */
 export function resolveTutorialCompletion<C extends TutorialContext = TutorialContext>(
@@ -37,11 +41,17 @@ export function resolveTutorialCompletion<C extends TutorialContext = TutorialCo
   const base = scenario?.completion;
   const override = step.completion;
   if (!base && !override && !step.action) return undefined;
-  return {
+  const resolved: TutorialCompletionConfig = {
     ...(base ?? {}),
     ...(override ?? {}),
     action: override?.action ?? step.action ?? base?.action,
   };
+  if (resolved.requireAction && !resolved.action) {
+    throw new BadRequestError(
+      `Storyboard tutorial step "${step.id || 'unknown'}" sets requireAction without a resolved action`
+    );
+  }
+  return resolved;
 }
 
 /**
@@ -208,7 +218,7 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
     if (!(target instanceof Element)) return false;
     if (root.contains(target)) return false;
     if (!selectors.length) return true;
-    return selectors.some((selector) => !!target.closest(selector));
+    return selectors.some((selector) => safeClosest(target, selector));
   }
 
   /**

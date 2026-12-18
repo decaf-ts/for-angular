@@ -17,7 +17,11 @@ import type {
   TutorialFocusStrategy,
   TutorialStatus,
 } from '../../../storyboard/public-api';
-import { DcfStoryboardTutorialComponent, StoryboardTutorialService } from '../../../storyboard/public-api';
+import {
+  DcfStoryboardTutorialComponent,
+  StoryboardTutorialService,
+  TutorialBlurExclusion,
+} from '../../../storyboard/public-api';
 import {
   DcfButtonComponent,
   DcfContainerComponent,
@@ -31,18 +35,17 @@ const CONTROLS_TARGET = '[data-tutorial="controls"]';
 /** Keeps the page interactive while the tutorial highlights its current target. */
 class SoftSpotlightFocusStrategy implements TutorialFocusStrategy {
   readonly name = 'soft-spotlight';
+  private readonly blur = new TutorialBlurExclusion('blur(4px)');
 
   apply(context: TutorialFocusContext): void {
     context.overlay.classList.add('dcf-storyboard__overlay--soft');
-    context.overlay.style.pointerEvents = 'none';
-    context.overlay.style.clipPath = 'none';
+    this.blur.apply(context);
     context.targets.forEach((target) => target.classList.add('dcf-storyboard__focus-target'));
   }
 
   clear(context: TutorialFocusContext): void {
+    this.blur.clear(context);
     context.overlay.classList.remove('dcf-storyboard__overlay--soft');
-    context.overlay.style.pointerEvents = '';
-    context.overlay.style.clipPath = '';
     context.targets.forEach((target) => target.classList.remove('dcf-storyboard__focus-target'));
   }
 }

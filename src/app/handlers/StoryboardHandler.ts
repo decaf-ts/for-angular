@@ -5,7 +5,13 @@
  */
 import { EnvironmentInjector } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import type { StoryboardTutorialScenario, StoryboardTutorialState, TutorialStatus } from '../../storyboard/public-api';
+import { TutorialBlurExclusion } from '../../storyboard/public-api';
+import type {
+  StoryboardTutorialScenario,
+  StoryboardTutorialState,
+  TutorialFocusContext,
+  TutorialStatus,
+} from '../../storyboard/public-api';
 import { NgxEventHandler } from 'src/lib/handlers';
 import { NgxRenderingEngine } from 'src/lib/engine';
 
@@ -53,16 +59,15 @@ const NO_STATUS: TutorialStatus = 'idle';
 
 class SoftSpotlightFocusStrategy {
   readonly name = 'soft-spotlight';
-  apply(context: { overlay: HTMLElement; targets: HTMLElement[] }): void {
+  private readonly blur = new TutorialBlurExclusion('blur(4px)');
+  apply(context: TutorialFocusContext): void {
     context.overlay.classList.add('dcf-storyboard__overlay--soft');
-    context.overlay.style.pointerEvents = 'none';
-    context.overlay.style.clipPath = 'none';
+    this.blur.apply(context);
     context.targets.forEach((target) => target.classList.add('dcf-storyboard__focus-target'));
   }
-  clear(context: { overlay: HTMLElement; targets: HTMLElement[] }): void {
+  clear(context: TutorialFocusContext): void {
+    this.blur.clear(context);
     context.overlay.classList.remove('dcf-storyboard__overlay--soft');
-    context.overlay.style.pointerEvents = '';
-    context.overlay.style.clipPath = '';
     context.targets.forEach((target) => target.classList.remove('dcf-storyboard__focus-target'));
   }
 }

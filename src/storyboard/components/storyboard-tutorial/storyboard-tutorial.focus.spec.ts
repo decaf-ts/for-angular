@@ -9,6 +9,7 @@
 import { vi } from 'vitest';
 
 import {
+  FadeFocusStrategy,
   SpotlightFocusStrategy,
   tutorialActionHint,
   TUTORIAL_SPOTLIGHT_ARROW_CLASS,
@@ -19,6 +20,8 @@ import {
   TUTORIAL_SPOTLIGHT_OUTLINE_CLASS,
   TUTORIAL_SPOTLIGHT_TARGET_CLASS,
 } from './storyboard-tutorial.focus';
+import { TUTORIAL_FADE_CLASS, TUTORIAL_FADE_TARGET_CLASS } from './theme';
+import { TUTORIAL_BLUR_LAYER_ATTRIBUTE, TUTORIAL_BLUR_PANEL_ATTRIBUTE } from './storyboard-tutorial.types';
 import type {
   StoryboardTutorialState,
   StoryboardTutorialStep,
@@ -26,6 +29,10 @@ import type {
 } from './storyboard-tutorial.types';
 
 type Ctx = Record<string, unknown>;
+
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
 
 function rect(left: number, top: number, width: number, height: number): DOMRect {
   return {
@@ -292,5 +299,168 @@ describe('SpotlightFocusStrategy', () => {
     strategy.clear(context);
 
     expect(layerOf(context.root)).toBeNull();
+  });
+});
+
+describe('FadeFocusStrategy blur exclusion', () => {
+  afterEach(() => {
+    document.querySelectorAll('body > *').forEach((element) => element.remove());
+  });
+
+  function panelsOf(root: HTMLElement): HTMLElement[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(`[${TUTORIAL_BLUR_PANEL_ATTRIBUTE}]`));
+  }
+
+  function panelRect(panel: HTMLElement): { left: number; top: number; right: number; bottom: number } {
+    const left = parseFloat(panel.style.left);
+    const top = parseFloat(panel.style.top);
+    return {
+      left,
+      top,
+      right: left + parseFloat(panel.style.width),
+      bottom: top + parseFloat(panel.style.height),
+    };
+  }
+
+  function intersects(
+    a: { left: number; top: number; right: number; bottom: number },
+    b: { left: number; top: number; right: number; bottom: number }
+  ): boolean {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+
+  it('paints blur panels around the target without ever covering it', () => {
+    const target = makeTarget('fade-target', rect(100, 100, 60, 30));
+    const context = makeContext({ id: 's1' }, [target]);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+
+    expect(context.overlay.classList.contains(TUTORIAL_FADE_CLASS)).toBe(true);
+    expect(target.classList.contains(TUTORIAL_FADE_TARGET_CLASS)).toBe(true);
+    expect(context.overlay.style.backdropFilter).toBe('');
+    const panels = panelsOf(context.root);
+    expect(panels.length).toBeGreaterThan(0);
+    const targetRect = target.getBoundingClientRect();
+    let area = 0;
+    panels.forEach((panel) => {
+      expect(panel.style.getPropertyValue('backdrop-filter')).toBe('blur(2px)');
+      expect(panel.style.pointerEvents).toBe('none');
+      const box = panelRect(panel);
+      expect(intersects(box, targetRect)).toBe(false);
+      area += (box.right - box.left) * (box.bottom - box.top);
+    });
+    expect(area).toBe(window.innerWidth * window.innerHeight - 60 * 30);
+  });
+
+  it('also excludes the message anchor from the blur panels', () => {
+    const target = makeTarget('fade-anchor-target', rect(100, 100, 60, 30));
+    const anchor = makeTarget('fade-anchor', rect(300, 200, 80, 40));
+    const context = makeContext({ id: 's1' }, [target]);
+    context.anchor = anchor;
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+
+    const targetRect = target.getBoundingClientRect();
+    const anchorRect = anchor.getBoundingClientRect();
+    panelsOf(context.root).forEach((panel) => {
+      const box = panelRect(panel);
+      expect(intersects(box, targetRect)).toBe(false);
+      expect(intersects(box, anchorRect)).toBe(false);
+    });
+  });
+
+  it('resolves a step target selector as an exclusion even when the anchor is not supplied', () => {
+    const anchor = makeTarget('fade-step-anchor', rect(250, 150, 70, 35));
+    const context = makeContext({ id: 's1', target: '#fade-step-anchor' }, []);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+
+    const anchorRect = anchor.getBoundingClientRect();
+    panelsOf(context.root).forEach((panel) => {
+      expect(intersects(panelRect(panel), anchorRect)).toBe(false);
+    });
+  });
+
+  it('recomputes the blur panels on scroll after the scheduled animation frame', async () => {
+    const target = makeTarget('fade-scroll', rect(100, 100, 60, 30));
+    let current = rect(100, 100, 60, 30);
+    vi.spyOn(target, 'getBoundingClientRect').mockImplementation(() => current);
+    const context = makeContext({ id: 's1' }, [target]);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+    expect(panelsOf(context.root).some((panel) => intersects(panelRect(panel), current))).toBe(false);
+
+    current = rect(500, 400, 60, 30);
+    document.dispatchEvent(new Event('scroll'));
+    await nextFrame();
+
+    const moved = current;
+    const panels = panelsOf(context.root);
+    expect(panels.some((panel) => intersects(panelRect(panel), moved))).toBe(false);
+    expect(panels.some((panel) => intersects(panelRect(panel), rect(100, 100, 60, 30)))).toBe(true);
+  });
+
+  it('coalesces rapid scroll/resize repaints into one frame and cancels a pending frame on clear', async () => {
+    const target = makeTarget('fade-throttle', rect(100, 100, 60, 30));
+    let current = rect(100, 100, 60, 30);
+    vi.spyOn(target, 'getBoundingClientRect').mockImplementation(() => current);
+    const context = makeContext({ id: 's1' }, [target]);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+    current = rect(500, 400, 60, 30);
+    document.dispatchEvent(new Event('scroll'));
+    document.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('resize'));
+    expect(panelsOf(context.root).some((panel) => intersects(panelRect(panel), current))).toBe(true);
+
+    await nextFrame();
+    expect(panelsOf(context.root).some((panel) => intersects(panelRect(panel), current))).toBe(false);
+
+    document.dispatchEvent(new Event('scroll'));
+    strategy.clear(context);
+    await nextFrame();
+    expect(context.root.querySelector(`[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`)).toBeNull();
+  });
+
+  it('ignores a malformed step target selector when resolving blur exclusions', () => {
+    const target = makeTarget('fade-malformed-target', rect(100, 100, 60, 30));
+    const context = makeContext({ id: 's1', target: '##' }, [target]);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    expect(() => strategy.apply(context)).not.toThrow();
+    expect(panelsOf(context.root).length).toBeGreaterThan(0);
+    strategy.clear(context);
+  });
+
+  it('removes the blur layer and target styling on clear', () => {
+    const target = makeTarget('fade-clear', rect(100, 100, 60, 30));
+    const context = makeContext({ id: 's1' }, [target]);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+    expect(context.root.querySelector(`[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`)).not.toBeNull();
+
+    strategy.clear(context);
+
+    expect(context.root.querySelector(`[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`)).toBeNull();
+    expect(panelsOf(context.root)).toHaveLength(0);
+    expect(context.overlay.classList.contains(TUTORIAL_FADE_CLASS)).toBe(false);
+    expect(target.classList.contains(TUTORIAL_FADE_TARGET_CLASS)).toBe(false);
+  });
+
+  it('does not accumulate blur layers when applied repeatedly', () => {
+    const target = makeTarget('fade-repeat', rect(100, 100, 60, 30));
+    const context = makeContext({ id: 's1' }, [target]);
+    const strategy = new FadeFocusStrategy<Ctx>();
+
+    strategy.apply(context);
+    strategy.apply(context);
+
+    expect(context.root.querySelectorAll(`[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`)).toHaveLength(1);
   });
 });

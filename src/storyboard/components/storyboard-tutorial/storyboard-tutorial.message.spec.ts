@@ -20,6 +20,7 @@ import type {
   StoryboardTutorialControls,
   StoryboardTutorialState,
   StoryboardTutorialStep,
+  TutorialCompletionConfig,
   TutorialMessageContext,
 } from './storyboard-tutorial.types';
 
@@ -52,7 +53,7 @@ function makeContext(
     cursor?: number;
     container?: HTMLElement;
     anchor?: HTMLElement | null;
-    completion?: { action?: { type: 'click' | 'drag' | 'input' | 'keys' } };
+    completion?: TutorialCompletionConfig;
   } = {}
 ): TutorialMessageContext<Ctx> & { container: HTMLElement } {
   const cursor = options.cursor ?? 0;
@@ -194,5 +195,44 @@ describe('GuideCalloutMessageStrategy', () => {
 
     expect(context.container.querySelectorAll(`.${TUTORIAL_BUBBLE_CLASS}`)).toHaveLength(1);
     expect(context.container.querySelectorAll(`.${TUTORIAL_CALLOUT_HEAD_CLASS}`)).toHaveLength(1);
+  });
+});
+
+describe('BubbleMessageStrategy requireAction controls', () => {
+  afterEach(() => {
+    document.querySelectorAll('body > *').forEach((element) => element.remove());
+  });
+
+  it('disables the bypassing Next/Finish and close controls while an action is required', () => {
+    const context = makeContext(
+      { id: 's1', title: 'Click', content: 'Click the button' },
+      { completion: { requireAction: true, action: { type: 'click' } } }
+    );
+    const strategy = new BubbleMessageStrategy<Ctx>();
+
+    strategy.render(context);
+
+    const bubble = bubbleOf(context.container)!;
+    const primary = bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-primary')!;
+    const close = bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-close')!;
+    const abort = bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-abort')!;
+    expect(primary.disabled).toBe(true);
+    expect(close.disabled).toBe(true);
+    expect(close.getAttribute('aria-label')).toBe('Close');
+    expect(abort.disabled).toBe(false);
+  });
+
+  it('keeps the Next/Finish and close controls enabled by default', () => {
+    const context = makeContext(
+      { id: 's1', title: 'Click', content: 'Click the button' },
+      { completion: { action: { type: 'click' } } }
+    );
+    const strategy = new BubbleMessageStrategy<Ctx>();
+
+    strategy.render(context);
+
+    const bubble = bubbleOf(context.container)!;
+    expect(bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-primary')!.disabled).toBe(false);
+    expect(bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-close')!.disabled).toBe(false);
   });
 });

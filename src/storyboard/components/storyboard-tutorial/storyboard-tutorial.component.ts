@@ -50,6 +50,7 @@ import { StoryboardTutorialService } from './storyboard-tutorial.service';
 import { BubbleMessageStrategy } from './storyboard-tutorial.message';
 import { FadeFocusStrategy } from './storyboard-tutorial.focus';
 import { resolveTutorialCompletion, StoryboardTutorialActionDetector } from './storyboard-tutorial.completion';
+import { safeClosest, safeQuerySelector, safeQuerySelectorAll } from './storyboard-tutorial.dom';
 import { storyboardTutorialLabelsKey, storyboardTutorialTheme, TUTORIAL_ACTIVE_CLASS } from './theme';
 import { TUTORIAL_WHITELIST_ATTRIBUTE } from './storyboard-tutorial.types';
 import type {
@@ -257,6 +258,17 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
    */
   private readonly originalTargetStyles = new Map<HTMLElement, string>();
 
+  /** Whitelisted targets of the active step, used to realign overlay holes on scroll. */
+  private activeTargets: HTMLElement[] = [];
+
+  /** Document currently observed for scroll-driven hole realignment. */
+  private scrollDocument: Document | null = null;
+
+  /** Recomputes interaction holes when the viewport scrolls. */
+  private readonly handleDocumentScroll = (): void => {
+    this.updateInteractionBlock();
+  };
+
   /**
    * @description Id of the last rendered step, used to detect start/step transitions.
    */
@@ -393,7 +405,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
     const target = event.target as HTMLElement | null;
     if (!target) return;
     if (this.hostRef.nativeElement.contains(target)) return;
-    if (target.closest(`[${TUTORIAL_WHITELIST_ATTRIBUTE}]`)) return;
+    if (safeClosest(target, `[${TUTORIAL_WHITELIST_ATTRIBUTE}]`)) return;
     event.preventDefault();
     event.stopPropagation();
   }
@@ -420,62 +432,72 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
       return;
     }
 
-    if (this.lastStepId === null && !this.lastFocusedElement) {
-      const active = root.ownerDocument.activeElement;
-      this.lastFocusedElement = active instanceof HTMLElement ? active : null;
-    }
+    try {
+      if (this.lastStepId === null && !this.lastFocusedElement) {
+        const active = root.ownerDocument.activeElement;
+        this.lastFocusedElement = active instanceof HTMLElement ? active : null;
+      }
 
-    if (!this.hostPlaceholder) {
-      this.hostPlaceholder = root.ownerDocument.createComment('storyboard tutorial host');
-      root.parentNode?.insertBefore(this.hostPlaceholder, root);
-      root.ownerDocument.body.appendChild(root);
-    }
+      if (!this.hostPlaceholder) {
+        this.hostPlaceholder = root.ownerDocument.createComment('storyboard tutorial host');
+        root.parentNode?.insertBefore(this.hostPlaceholder, root);
+        root.ownerDocument.body.appendChild(root);
+      }
 
-    const step = state!.steps[0];
-    root.classList.add(TUTORIAL_ACTIVE_CLASS);
+      const step = state!.steps[0];
+      root.classList.add(TUTORIAL_ACTIVE_CLASS);
 
-    this.clearStrategies();
-    const targets = this.resolveTargets(step.whitelist, root);
-    this.applyInteractionBlock(overlay, targets);
+      this.clearStrategies();
+      const targets = this.resolveTargets(step.whitelist, root);
+      this.applyInteractionBlock(overlay, targets);
+      this.trackScroll(root.ownerDocument);
 
-    const scenario = this.scenario();
-    const focus = step.focus ?? scenario?.focus ?? this.focusStrategy() ?? this.defaultFocus;
-    const message = step.message ?? scenario?.message ?? this.messageStrategy() ?? this.defaultMessage;
-    const completion = resolveTutorialCompletion(step, scenario);
+      const scenario = this.service.runningScenario ?? this.scenario();
+      const focus = step.focus ?? scenario?.focus ?? this.focusStrategy() ?? this.defaultFocus;
+      const message = step.message ?? scenario?.message ?? this.messageStrategy() ?? this.defaultMessage;
+      const completion = resolveTutorialCompletion(step, scenario);
 
-    const labels = this.resolveLabels(step);
-    const focusContext: TutorialFocusContext<C> = { step, state: state!, targets, overlay, root, labels };
-    focus.apply(focusContext);
-    this.appliedFocus = { strategy: focus, context: focusContext };
+      const labels = this.resolveLabels(step, scenario);
+      const anchor = this.resolveAnchor(step, targets);
+      const focusContext: TutorialFocusContext<C> = { step, state: state!, targets, anchor, overlay, root, labels };
+      this.appliedFocus = { strategy: focus, context: focusContext };
+      focus.apply(focusContext);
 
-    const anchor = this.resolveAnchor(step, targets);
-    const messageContext: TutorialMessageContext<C> = {
-      step,
-      state: state!,
-      targets,
-      anchor,
-      container: messageHost,
-      controls: this.service.controls,
-      labels,
-      completion,
-    };
-    message.render(messageContext);
-    this.appliedMessage = { strategy: message, context: messageContext };
-
-    if (completion?.action) {
-      this.actionDetector.arm({
+      const messageContext: TutorialMessageContext<C> = {
         step,
-        config: completion.action,
+        state: state!,
+        targets,
+        anchor,
+        container: messageHost,
         controls: this.service.controls,
-        root,
-        document: root.ownerDocument,
-      });
-    }
+        labels,
+        completion,
+      };
+      this.appliedMessage = { strategy: message, context: messageContext };
+      message.render(messageContext);
 
-    if (step.id !== this.lastStepId) {
-      if (this.lastStepId === null) this.started.emit(state!);
-      else this.stepped.emit(state!);
-      this.lastStepId = step.id;
+      if (completion?.action) {
+        this.actionDetector.arm({
+          step,
+          config: completion.action,
+          controls: this.service.controls,
+          root,
+          document: root.ownerDocument,
+        });
+      }
+
+      if (step.id !== this.lastStepId) {
+        if (this.lastStepId === null) this.started.emit(state!);
+        else this.stepped.emit(state!);
+        this.lastStepId = step.id;
+      }
+    } catch (error) {
+      try {
+        this.teardown();
+      } catch {
+        // Preserve the original render error after best-effort visual teardown.
+      }
+      throw error;
     }
   }
 
@@ -487,9 +509,12 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
    * fallback labels apply.
    * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
-  private resolveLabels(step: StoryboardTutorialStep<C>): StoryboardTutorialLabels {
+  private resolveLabels(
+    step: StoryboardTutorialStep<C>,
+    scenario?: StoryboardTutorialScenario<C>
+  ): StoryboardTutorialLabels {
     const merged: StoryboardTutorialLabels = {
-      ...(this.scenario()?.labels ?? {}),
+      ...(scenario?.labels ?? {}),
       ...(step.labels ?? {}),
     };
     const labelKeys = [
@@ -524,7 +549,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
     const document = root.ownerDocument;
     const targets: HTMLElement[] = [];
     whitelist.forEach((selector) => {
-      document.querySelectorAll(selector).forEach((element) => {
+      safeQuerySelectorAll(document, selector).forEach((element) => {
         if (element instanceof HTMLElement && !root.contains(element)) targets.push(element);
       });
     });
@@ -538,7 +563,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
   private resolveAnchor(step: StoryboardTutorialStep<C>, targets: HTMLElement[]): HTMLElement | null {
     const root = this.hostRef.nativeElement;
     if (step.target) {
-      const element = root.ownerDocument.querySelector(step.target);
+      const element = safeQuerySelector(root.ownerDocument, step.target);
       if (element instanceof HTMLElement) return element;
     }
     return targets[0] ?? null;
@@ -559,6 +584,15 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
       target.style.pointerEvents = 'auto';
     });
 
+    this.activeTargets = targets;
+    this.updateOverlayClipPath(overlay, targets);
+  }
+
+  /**
+   * @description Recomputes the overlay's evenodd holes from the given targets.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
+   */
+  private updateOverlayClipPath(overlay: HTMLElement, targets: HTMLElement[]): void {
     const rects = targets
       .map((target) => target.getBoundingClientRect())
       .filter((rect) => rect.width > 0 && rect.height > 0);
@@ -576,11 +610,43 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
   }
 
   /**
+   * @description Realigns overlay holes with the active targets after a scroll.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
+   */
+  private updateInteractionBlock(): void {
+    const overlay = this.overlayRef()?.nativeElement;
+    if (!overlay) return;
+    this.updateOverlayClipPath(overlay, this.activeTargets);
+  }
+
+  /**
+   * @description Starts observing document scrolls for hole realignment.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
+   */
+  private trackScroll(document: Document): void {
+    if (this.scrollDocument === document) return;
+    this.stopScrollTracking();
+    this.scrollDocument = document;
+    document.addEventListener('scroll', this.handleDocumentScroll, true);
+  }
+
+  /**
+   * @description Stops observing document scrolls.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
+   */
+  private stopScrollTracking(): void {
+    if (!this.scrollDocument) return;
+    this.scrollDocument.removeEventListener('scroll', this.handleDocumentScroll, true);
+    this.scrollDocument = null;
+  }
+
+  /**
    * @description Restores the whitelisted targets' original styles.
    * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private clearInteractionBlock(overlay: HTMLElement | undefined): void {
     if (overlay) overlay.style.clipPath = '';
+    this.activeTargets = [];
     this.originalTargetStyles.forEach((pointerEvents, target) => {
       target.removeAttribute(TUTORIAL_WHITELIST_ATTRIBUTE);
       target.style.pointerEvents = pointerEvents;
@@ -594,30 +660,54 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
    */
   private clearStrategies(): void {
     this.actionDetector.disarm();
-    if (this.appliedFocus) {
-      this.appliedFocus.strategy.clear(this.appliedFocus.context);
-      this.appliedFocus = undefined;
+    const appliedFocus = this.appliedFocus;
+    const appliedMessage = this.appliedMessage;
+    this.appliedFocus = undefined;
+    this.appliedMessage = undefined;
+    let firstError: unknown;
+    if (appliedFocus) {
+      try {
+        appliedFocus.strategy.clear(appliedFocus.context);
+      } catch (error) {
+        firstError = error;
+      }
     }
-    if (this.appliedMessage) {
-      this.appliedMessage.strategy.clear(this.appliedMessage.context);
-      this.appliedMessage = undefined;
+    if (appliedMessage) {
+      try {
+        appliedMessage.strategy.clear(appliedMessage.context);
+      } catch (error) {
+        firstError = firstError ?? error;
+      }
     }
+    if (firstError !== undefined) throw firstError;
   }
 
   /**
    * @description Removes all tutorial visuals from the page.
+   * @summary Best-effort teardown that always clears the blocking overlay, active
+   * class and host placement even if a custom strategy throws during cleanup.
    * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private teardown(): void {
-    this.clearStrategies();
-    this.clearInteractionBlock(this.overlayRef()?.nativeElement);
-    const root = this.hostRef.nativeElement;
-    root.classList.remove(TUTORIAL_ACTIVE_CLASS);
-    if (this.hostPlaceholder) {
-      if (this.hostPlaceholder.parentNode) this.hostPlaceholder.replaceWith(root);
-      else root.remove();
-      this.hostPlaceholder = null;
+    let strategyError: unknown;
+    this.stopScrollTracking();
+    try {
+      this.clearStrategies();
+    } catch (error) {
+      strategyError = error;
     }
+    try {
+      this.clearInteractionBlock(this.overlayRef()?.nativeElement);
+    } finally {
+      const root = this.hostRef.nativeElement;
+      root.classList.remove(TUTORIAL_ACTIVE_CLASS);
+      if (this.hostPlaceholder) {
+        if (this.hostPlaceholder.parentNode) this.hostPlaceholder.replaceWith(root);
+        else root.remove();
+        this.hostPlaceholder = null;
+      }
+    }
+    if (strategyError !== undefined) throw strategyError;
   }
 
   /** Restores the opener only while it remains attached to the document. */

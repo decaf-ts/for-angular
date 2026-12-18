@@ -110,6 +110,8 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext> 
     const actions = container.ownerDocument.createElement('div');
     actions.className = 'dcf-storyboard-tutorial__bubble-actions';
 
+    const requireAction = !!(context.completion?.requireAction && context.completion.action);
+
     const previous = this.createButton(container, labels.previous ?? DEFAULT_LABELS.previous!, () => {
       controls.previous();
     });
@@ -122,6 +124,7 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext> 
       });
       close.classList.add('dcf-storyboard-tutorial__bubble-close');
       close.setAttribute('aria-label', labels.close ?? DEFAULT_LABELS.close!);
+      close.disabled = requireAction;
       bubble.appendChild(close);
     }
 
@@ -134,6 +137,7 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext> 
       }
     );
     advance.classList.add('dcf-storyboard-tutorial__bubble-primary');
+    advance.disabled = requireAction;
     actions.appendChild(advance);
 
     const abort = this.createButton(container, labels.abort ?? DEFAULT_LABELS.abort!, () => {

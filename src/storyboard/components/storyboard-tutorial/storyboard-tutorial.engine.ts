@@ -114,6 +114,9 @@ export class StoryboardTutorialEngine<
   /** Id of the step the completion state currently belongs to. */
   private completionStepId: string | null = null;
 
+  /** Step id whose `requireAction` gate was explicitly authorized by an action. */
+  private actionAuthorizedStepId: string | null = null;
+
   /** Time, in milliseconds, at which the active step became active. */
   private completionStartedAt: number = 0;
 
@@ -141,6 +144,18 @@ export class StoryboardTutorialEngine<
   /** The current lifecycle status. */
   get status(): TutorialStatus {
     return this.current?.status ?? this.lastStatus;
+  }
+
+  /**
+   * @description The scenario backing the active run, or null when idle.
+   * @summary Lets the host resolve scenario-level focus, message, completion and
+   * label defaults for runs started outside the component's `[scenario]` input
+   * (for example a runtime-triggered serialized scenario).
+   * @returns the active scenario definition or null.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
+   */
+  get currentScenario(): StoryboardTutorialScenario<C> | null {
+    return this.scenario;
   }
 
   /**
@@ -180,6 +195,7 @@ export class StoryboardTutorialEngine<
   start(scenarioOrId: StoryboardTutorialScenario<C> | string, context?: C): StoryboardTutorialState<C> {
     const scenario = typeof scenarioOrId === 'string' ? this.registry.get(scenarioOrId) : this.register(scenarioOrId);
     if (!scenario) throw new NotFoundError(`Storyboard tutorial scenario "${String(scenarioOrId)}" is not registered`);
+    scenario.steps.forEach((step) => resolveTutorialCompletion(step, scenario));
 
     this.scenario = scenario;
     this.history = [];
@@ -213,6 +229,7 @@ export class StoryboardTutorialEngine<
     snapshot: Pick<StoryboardTutorialState<C>, 'context' | 'cursor' | 'completed'>
   ): StoryboardTutorialState<C> {
     this.register(scenario);
+    scenario.steps.forEach((step) => resolveTutorialCompletion(step, scenario));
     this.scenario = scenario;
     this.history = [];
     this.output = undefined;
@@ -246,6 +263,11 @@ export class StoryboardTutorialEngine<
     if (!state || state.status !== 'running') return state;
     const step = state.steps[0];
     if (!step) return this.end();
+
+    const config = this.resolveCompletion(step);
+    if (config?.requireAction && config.action && this.actionAuthorizedStepId !== step.id) {
+      return state;
+    }
 
     // Consume the active step before running it so a timeout or detected action
     // can never re-enter and double-advance while the step is still in flight.
@@ -290,6 +312,9 @@ export class StoryboardTutorialEngine<
     if (this.completionFired || step.id !== this.completionStepId) return false;
 
     const config = this.resolveCompletion(step);
+    const requiresAction = !!(config?.requireAction && config.action);
+    if (requiresAction && reason !== 'action') return false;
+
     const minTime = config?.minTime ?? 0;
     const elapsed = this.clock.now() - this.completionStartedAt;
     if (elapsed < minTime) {
@@ -304,6 +329,7 @@ export class StoryboardTutorialEngine<
 
     this.completionFired = true;
     this.clearCompletionTimer();
+    if (requiresAction) this.actionAuthorizedStepId = step.id;
     await this.next();
     return true;
   }
@@ -355,6 +381,7 @@ export class StoryboardTutorialEngine<
     const state = this.current;
     if (!state) return null;
     this.clearCompletionTimer();
+    this.actionAuthorizedStepId = null;
     this.current = null;
     this.output = undefined;
     this.history = [];
@@ -373,6 +400,7 @@ export class StoryboardTutorialEngine<
     const state = this.current;
     if (!state) return null;
     this.clearCompletionTimer();
+    this.actionAuthorizedStepId = null;
     this.current = null;
     this.output = undefined;
     this.history = [];
@@ -392,6 +420,7 @@ export class StoryboardTutorialEngine<
   private armCompletion(): void {
     this.clearCompletionTimer();
     this.completionFired = false;
+    this.actionAuthorizedStepId = null;
     const state = this.current;
     const step = this.active;
     if (!state || state.status !== 'running' || !step) {
@@ -401,6 +430,7 @@ export class StoryboardTutorialEngine<
     this.completionStepId = step.id;
     this.completionStartedAt = this.clock.now();
     const config = this.resolveCompletion(step);
+    if (config?.requireAction && config.action) return;
     const timeout = config?.timeout;
     if (timeout === undefined || timeout === null) return;
     const delay = Math.max(timeout, config?.minTime ?? 0);

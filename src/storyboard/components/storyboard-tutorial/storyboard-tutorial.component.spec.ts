@@ -8,11 +8,12 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { BadRequestError } from '@decaf-ts/db-decorators';
 import { NgxTranslateService } from '@decaf-ts/for-angular';
 import { DcfStoryboardTutorialComponent } from './storyboard-tutorial.component';
 import { StoryboardTutorialService } from './storyboard-tutorial.service';
 import { BubbleMessageStrategy } from './storyboard-tutorial.message';
-import { TUTORIAL_BUBBLE_CLASS, TUTORIAL_SPOTLIGHT_HINT_CLASS } from './theme';
+import { TUTORIAL_BUBBLE_CLASS, TUTORIAL_SPOTLIGHT_CLASS, TUTORIAL_SPOTLIGHT_HINT_CLASS } from './theme';
 import { FadeFocusStrategy, HighlightFocusStrategy, SpotlightFocusStrategy } from './storyboard-tutorial.focus';
 import {
   TUTORIAL_ACTIVE_CLASS,
@@ -23,6 +24,9 @@ import {
 } from './theme';
 import {
   StoryboardTutorialScenario,
+  StoryboardTutorialState,
+  TUTORIAL_BLUR_LAYER_ATTRIBUTE,
+  TUTORIAL_BLUR_PANEL_ATTRIBUTE,
   TUTORIAL_STORAGE_KEY,
   TUTORIAL_WHITELIST_ATTRIBUTE,
   TutorialFocusContext,
@@ -264,6 +268,69 @@ describe('DcfStoryboardTutorialComponent', () => {
       expect(component['overlayRef']()?.nativeElement.style.clipPath).toBe('');
     });
 
+    it('keeps a fade target outside every backdrop blur panel', async () => {
+      const target = makeTarget('fade-blur-visible');
+      await boot({ id: 'fade-blur', steps: [{ id: 's1', whitelist: ['#fade-blur-visible'] }] });
+
+      const layer = document.querySelector(`[${TUTORIAL_BLUR_LAYER_ATTRIBUTE}]`);
+      expect(layer).not.toBeNull();
+      const panels = Array.from(document.querySelectorAll<HTMLElement>(`[${TUTORIAL_BLUR_PANEL_ATTRIBUTE}]`));
+      expect(panels.length).toBeGreaterThan(0);
+      const targetRect = target.getBoundingClientRect();
+      panels.forEach((panel) => {
+        const left = parseFloat(panel.style.left);
+        const top = parseFloat(panel.style.top);
+        const box = {
+          left,
+          top,
+          right: left + parseFloat(panel.style.width),
+          bottom: top + parseFloat(panel.style.height),
+        };
+        const overlaps =
+          box.left < targetRect.right &&
+          box.right > targetRect.left &&
+          box.top < targetRect.bottom &&
+          box.bottom > targetRect.top;
+        expect(overlaps).toBe(false);
+        expect(panel.style.getPropertyValue('backdrop-filter')).toBe('blur(2px)');
+      });
+    });
+
+    it('realigns overlay clip-path holes after a document scroll', async () => {
+      const target = makeTarget('scroll-hole');
+      let current = {
+        left: 10,
+        top: 20,
+        right: 110,
+        bottom: 70,
+        width: 100,
+        height: 50,
+        x: 10,
+        y: 20,
+        toJSON: () => ({}),
+      } as DOMRect;
+      vi.spyOn(target, 'getBoundingClientRect').mockImplementation(() => current);
+      await boot({ id: 'scroll-hole', steps: [{ id: 's1', whitelist: ['#scroll-hole'] }] });
+      const overlay = component['overlayRef']()?.nativeElement as HTMLElement;
+      expect(overlay.style.clipPath).toContain('10px 20px');
+
+      current = {
+        left: 30,
+        top: 140,
+        right: 130,
+        bottom: 190,
+        width: 100,
+        height: 50,
+        x: 30,
+        y: 140,
+        toJSON: () => ({}),
+      } as DOMRect;
+      document.dispatchEvent(new Event('scroll'));
+
+      expect(overlay.style.clipPath).toContain('30px 140px');
+      expect(overlay.style.clipPath).not.toContain('10px 20px');
+    });
+
     it('clears the whitelist attribute and overlay clip-path on end', async () => {
       const target = makeTarget('clear-on-end');
       await boot({ id: 'clear-end', steps: [{ id: 's1', whitelist: ['#clear-on-end'] }] });
@@ -292,6 +359,100 @@ describe('DcfStoryboardTutorialComponent', () => {
 
       expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBeNull();
       expect(component['overlayRef']()?.nativeElement.style.clipPath).toBe('');
+    });
+  });
+
+  describe('malformed runtime selectors and render failures', () => {
+    async function flush(): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('renders a runtime step with malformed selectors safely without stranding the UI', async () => {
+      const target = makeTarget('runtime-safe-step1');
+      await boot({
+        id: 'runtime-safe-selectors',
+        steps: [
+          { id: 's1', whitelist: ['#runtime-safe-step1'], target: '#runtime-safe-step1' },
+          {
+            id: 's2',
+            whitelist: ['['],
+            target: '##',
+            completion: { action: { type: 'click', selector: '[' } },
+          },
+        ],
+      });
+
+      await expect(component.next()).resolves.toBeUndefined();
+      await flush();
+
+      expect(component.active()?.id).toBe('s2');
+      const host = fixture.nativeElement as HTMLElement;
+      const bubble = component['messageHostRef']()?.nativeElement.querySelector<HTMLElement>(
+        `.${TUTORIAL_BUBBLE_CLASS}`
+      );
+      expect(bubble).not.toBeNull();
+      expect(host.classList.contains(TUTORIAL_ACTIVE_CLASS)).toBe(true);
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toBe('');
+
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      try {
+        expect(() => outside.dispatchEvent(new MouseEvent('click', { bubbles: true }))).not.toThrow();
+        expect(() => dispatchKeydown(outside)).not.toThrow();
+      } finally {
+        outside.remove();
+      }
+
+      const abort = bubble!.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-abort')!;
+      abort.click();
+      await flush();
+      expect(component.isRunning()).toBe(false);
+      expect(host.classList.contains(TUTORIAL_ACTIVE_CLASS)).toBe(false);
+      expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBeNull();
+    });
+
+    it('tears down markup, active class and overlay when rendering throws', async () => {
+      const failingFocus: TutorialFocusStrategy<Ctx> = {
+        name: 'failing-focus',
+        apply: vi.fn(() => {
+          throw new BadRequestError('focus failed');
+        }),
+        clear: vi.fn(),
+      };
+      const target = makeTarget('render-throw-target');
+      fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('focusStrategy', failingFocus);
+      fixture.componentRef.setInput('scenario', {
+        id: 'render-throw',
+        steps: [{ id: 's1', whitelist: ['#render-throw-target'] }],
+      });
+      fixture.componentRef.setInput('autoStart', false);
+      fixture.componentRef.setInput('persist', false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const state: StoryboardTutorialState<Ctx> = {
+        scenarioId: 'render-throw',
+        context: {},
+        steps: [{ id: 's1', whitelist: ['#render-throw-target'] }],
+        cursor: 0,
+        completed: [],
+        status: 'running',
+      };
+      const host = fixture.nativeElement as HTMLElement;
+      const overlay = component['overlayRef']()?.nativeElement as HTMLElement;
+
+      expect(() => component['render'](state)).toThrow(BadRequestError);
+      expect(host.classList.contains(TUTORIAL_ACTIVE_CLASS)).toBe(false);
+      expect(overlay.style.clipPath).toBe('');
+      expect(
+        component['messageHostRef']()?.nativeElement.querySelector(`.${TUTORIAL_BUBBLE_CLASS}`)
+      ).toBeNull();
+      expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBeNull();
+      expect(failingFocus.clear).toHaveBeenCalled();
     });
   });
 
@@ -712,6 +873,36 @@ describe('DcfStoryboardTutorialComponent', () => {
       expect(component.active()?.id).toBe('s2');
     });
 
+    it('gates bubble controls, complete() and next() until the required action fires', async () => {
+      const target = makeTarget('require-action-target');
+      await boot({
+        id: 'require-action-component',
+        completion: {
+          requireAction: true,
+          timeout: 10000,
+          action: { type: 'click', selector: '#require-action-target' },
+        },
+        steps: [{ id: 's1' }, { id: 's2', completion: false }],
+      });
+
+      const bubble = component['messageHostRef']()!.nativeElement;
+      const primary = bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-primary')!;
+      const close = bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-close')!;
+      const abort = bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-abort')!;
+      expect(primary.disabled).toBe(true);
+      expect(close.disabled).toBe(true);
+      expect(abort.disabled).toBe(false);
+
+      expect(await component.complete('external')).toBe(false);
+      await component.next();
+      await flush();
+      expect(component.active()?.id).toBe('s1');
+
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await flush();
+      expect(component.active()?.id).toBe('s2');
+    });
+
     it('tears the action detection down on destroy', async () => {
       const target = makeTarget('destroy-action');
       const service = TestBed.inject(StoryboardTutorialService);
@@ -958,6 +1149,63 @@ describe('DcfStoryboardTutorialComponent', () => {
     const scenario: StoryboardTutorialScenario<Ctx> = { id: 'invalid-snapshot', steps: [{ id: 'first' }] };
     service.bind(scenario, { autoStart: true, persist: false });
     expect(service.active()?.id).toBe('first');
+  });
+
+  it('renders a service-triggered serialized run with scenario defaults when the scenario input is unset', async () => {
+    const target = makeTarget('triggered-target');
+    fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const service = TestBed.inject(StoryboardTutorialService);
+
+    service.trigger(
+      {
+        id: 'triggered-defaults',
+        focus: 'spotlight',
+        message: 'callout',
+        labels: { next: 'Advance', abort: 'Quit', progress: '{current} of {total}' },
+        completion: { requireAction: true, action: { type: 'click', selector: '#triggered-target' } },
+        steps: [
+          {
+            id: 't1',
+            title: 'Triggered title',
+            content: 'Triggered body',
+            target: '#triggered-target',
+            whitelist: ['#triggered-target'],
+          },
+          { id: 't2', title: 'Second', completion: false },
+        ],
+      },
+      { persist: false }
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.scenario()).toBeUndefined();
+    const overlay = component['overlayRef']()?.nativeElement as HTMLElement;
+    expect(overlay.classList.contains(TUTORIAL_SPOTLIGHT_CLASS)).toBe(true);
+    expect(document.querySelector(`.${TUTORIAL_SPOTLIGHT_HINT_CLASS}`)?.textContent).toBe('Click here');
+    const bubble = component['messageHostRef']()?.nativeElement.querySelector<HTMLElement>(
+      `.${TUTORIAL_BUBBLE_CLASS}`
+    )!;
+    expect(bubble.querySelector('.dcf-storyboard-tutorial__callout-head')).not.toBeNull();
+    expect(bubble.querySelector('.dcf-storyboard-tutorial__bubble-primary')?.textContent).toBe('Advance');
+    expect(bubble.querySelector('.dcf-storyboard-tutorial__bubble-abort')?.textContent).toBe('Quit');
+    expect(bubble.querySelector('.dcf-storyboard-tutorial__bubble-progress')?.textContent).toBe('1 of 2');
+    expect(bubble.querySelector<HTMLButtonElement>('.dcf-storyboard-tutorial__bubble-primary')!.disabled).toBe(true);
+
+    target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.active()?.id).toBe('t2');
+    service.abort();
+    fixture.detectChanges();
+    await fixture.whenStable();
   });
 
   it('keeps scenario binding compatible and exposes writable handler registries', () => {

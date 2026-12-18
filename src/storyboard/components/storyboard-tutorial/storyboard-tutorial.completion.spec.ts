@@ -93,6 +93,49 @@ describe('resolveTutorialCompletion', () => {
 
     expect(resolved).toEqual({ action: { type: 'click', selector: '#go' } });
   });
+
+  it('merges requireAction from the scenario and lets a step override it', () => {
+    const scenario = {
+      id: 'scenario',
+      steps: [],
+      completion: { requireAction: true, action: { type: 'click' as const } },
+    };
+    expect(resolveTutorialCompletion({ id: 's1' }, scenario)?.requireAction).toBe(true);
+    expect(resolveTutorialCompletion({ id: 's1', completion: { requireAction: false } }, scenario)?.requireAction).toBe(
+      false
+    );
+  });
+
+  it('accepts requireAction when the action comes from the top-level step alias', () => {
+    const resolved = resolveTutorialCompletion(
+      { id: 's1', action: { type: 'click', selector: '#go' } },
+      { id: 'scenario', steps: [], completion: { requireAction: true } }
+    );
+
+    expect(resolved?.requireAction).toBe(true);
+    expect(resolved?.action).toEqual({ type: 'click', selector: '#go' });
+  });
+
+  it('rejects requireAction without a resolved action', () => {
+    expect(() =>
+      resolveTutorialCompletion({ id: 's1', completion: { requireAction: true } }, { id: 'scenario', steps: [] })
+    ).toThrow(BadRequestError);
+    expect(() =>
+      resolveTutorialCompletion(
+        { id: 's1' },
+        { id: 'scenario', steps: [], completion: { requireAction: true, timeout: 1000 } }
+      )
+    ).toThrow(BadRequestError);
+  });
+
+  it('does not reject requireAction when a step disables completion', () => {
+    expect(
+      resolveTutorialCompletion(
+        { id: 's1', completion: false },
+        { id: 'scenario', steps: [], completion: { requireAction: true } }
+      )
+    ).toBeUndefined();
+  });
 });
 
 describe('resolveTutorialAction', () => {
@@ -263,6 +306,18 @@ describe('StoryboardTutorialActionDetector', () => {
 
     click(outside);
     expect(complete).toHaveBeenCalledWith('action');
+  });
+
+  it('ignores interactions without throwing when the selector is malformed', () => {
+    const target = makeElement('button', 'action-malformed-selector');
+    const { context, complete } = makeContext({ type: 'click', selector: '[' });
+    const detector = new StoryboardTutorialActionDetector<Ctx>();
+
+    detector.arm(context);
+    expect(() => click(target)).not.toThrow();
+
+    expect(complete).not.toHaveBeenCalled();
+    detector.disarm();
   });
 
   it('removes listeners on disarm so later interactions do not complete', () => {
