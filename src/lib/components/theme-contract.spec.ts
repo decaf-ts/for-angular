@@ -27,7 +27,6 @@ const PENDING: string[] = [
     'DcfNotFoundComponent',
     'DcfOffcanvasComponent',
     'DcfPageComponent',
-    'DcfPaginationComponent',
     'DcfSearchbarComponent',
     'DcfShellComponent',
     'DcfTabComponent',
