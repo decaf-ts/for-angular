@@ -36,7 +36,7 @@ The component is published from the `@decaf-ts/for-angular/storyboard` entry poi
   [persist]="true"             <!-- sessionStorage snapshot across hard reloads (default true) -->
   [focusStrategy]="myFocus"    <!-- component-level default, lowest priority -->
   [messageStrategy]="myMessage"
-  (started)="..." (stepped)="..." (finished)="..."  <!-- StoryboardTutorialState / TutorialStatus -->
+  (startedEvent)="..." (steppedEvent)="..." (finishedEvent)="..."  <!-- StoryboardTutorialState / TutorialStatus -->
 />
 ```
 

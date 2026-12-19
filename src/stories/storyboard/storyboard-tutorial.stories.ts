@@ -200,9 +200,9 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
         [persist]="persist()"
         [focusStrategy]="focusStrategy()"
         [messageStrategy]="messageStrategy()"
-        (started)="onStarted($event)"
-        (stepped)="onStepped($event)"
-        (finished)="onFinished($event)"
+        (startedEvent)="onStarted($event)"
+        (steppedEvent)="onStepped($event)"
+        (finishedEvent)="onFinished($event)"
       ></ngx-decaf-storyboard-tutorial>
     </section>
   `,

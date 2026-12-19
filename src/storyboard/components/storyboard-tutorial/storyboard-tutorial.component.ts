@@ -126,17 +126,17 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
   /**
    * @description Emits when a tutorial starts or resumes.
    */
-  readonly started = output<StoryboardTutorialState<C>>();
+  readonly startedEvent = output<StoryboardTutorialState<C>>();
 
   /**
    * @description Emits on every step transition.
    */
-  readonly stepped = output<StoryboardTutorialState<C>>();
+  readonly steppedEvent = output<StoryboardTutorialState<C>>();
 
   /**
    * @description Emits with the terminal status when the tutorial ends or is aborted.
    */
-  readonly finished = output<TutorialStatus>();
+  readonly finishedEvent = output<TutorialStatus>();
 
   /**
    * @description The overlay element that blocks interaction.
@@ -334,7 +334,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
     const scenario = this.scenario();
     if (!scenario) return;
     const state = this.service.start(scenario);
-    this.started.emit(state);
+    this.startedEvent.emit(state);
   }
 
   /**
@@ -427,7 +427,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
       this.lastStepId = null;
       if (wasRunning) {
         this.restoreFocus();
-        this.finished.emit(this.service.status());
+        this.finishedEvent.emit(this.service.status());
       }
       return;
     }
@@ -487,8 +487,8 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
       }
 
       if (step.id !== this.lastStepId) {
-        if (this.lastStepId === null) this.started.emit(state!);
-        else this.stepped.emit(state!);
+        if (this.lastStepId === null) this.startedEvent.emit(state!);
+        else this.steppedEvent.emit(state!);
         this.lastStepId = step.id;
       }
     } catch (error) {

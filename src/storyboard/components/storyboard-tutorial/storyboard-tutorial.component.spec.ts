@@ -588,7 +588,7 @@ describe('DcfStoryboardTutorialComponent', () => {
     it('emits finished(aborted) when the bubble Skip control is clicked', async () => {
       const finished = vi.fn();
       await boot({ id: 'bubble-skip', steps: [{ id: 's1' }, { id: 's2' }] });
-      component.finished.subscribe(finished);
+      component.finishedEvent.subscribe(finished);
       expect(skipButton().textContent).toBe('Skip');
 
       skipButton().click();
@@ -630,7 +630,7 @@ describe('DcfStoryboardTutorialComponent', () => {
       opener.focus();
       const finished = vi.fn();
       await boot({ id: 'bubble-focus', steps: [{ id: 's1' }, { id: 's2' }] });
-      component.finished.subscribe(finished);
+      component.finishedEvent.subscribe(finished);
 
       expect(bubble().tabIndex).toBe(-1);
       expect(document.activeElement).toBe(bubble());
@@ -727,7 +727,7 @@ describe('DcfStoryboardTutorialComponent', () => {
     it('aborts on Escape and emits aborted', async () => {
       const finished = vi.fn();
       await boot({ id: 'escape-abort', steps: [{ id: 's1' }, { id: 's2' }] });
-      component.finished.subscribe(finished);
+      component.finishedEvent.subscribe(finished);
       bubble().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
       await flush();
       expect(finished).toHaveBeenCalledWith('aborted');
@@ -1021,9 +1021,9 @@ describe('DcfStoryboardTutorialComponent', () => {
       };
 
       await boot(scenario);
-      component.started.subscribe(started);
-      component.stepped.subscribe(stepped);
-      component.finished.subscribe(finished);
+      component.startedEvent.subscribe(started);
+      component.steppedEvent.subscribe(stepped);
+      component.finishedEvent.subscribe(finished);
       expect(component.isRunning()).toBe(true);
 
       await component.next();
@@ -1043,7 +1043,7 @@ describe('DcfStoryboardTutorialComponent', () => {
     it('emits finished(aborted) on abort', async () => {
       const finished = vi.fn();
       await boot({ id: 'aborted', steps: [{ id: 's1' }, { id: 's2' }] });
-      component.finished.subscribe(finished);
+      component.finishedEvent.subscribe(finished);
 
       component.abort();
       fixture.detectChanges();
@@ -1063,7 +1063,7 @@ describe('DcfStoryboardTutorialComponent', () => {
 
       fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
       component = fixture.componentInstance;
-      component.started.subscribe(started);
+      component.startedEvent.subscribe(started);
       fixture.componentRef.setInput('scenario', scenario);
       fixture.componentRef.setInput('autoStart', true);
       fixture.componentRef.setInput('persist', false);
@@ -1098,7 +1098,7 @@ describe('DcfStoryboardTutorialComponent', () => {
       const resumedStarted = vi.fn();
       fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
       component = fixture.componentInstance;
-      component.started.subscribe(resumedStarted);
+      component.startedEvent.subscribe(resumedStarted);
       fixture.componentRef.setInput('scenario', scenario);
       fixture.componentRef.setInput('autoStart', true);
       fixture.componentRef.setInput('persist', false);
