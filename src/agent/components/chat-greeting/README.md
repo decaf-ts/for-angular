@@ -34,7 +34,7 @@ import { DcfChatGreetingComponent } from '@decaf-ts/for-angular/agent';
 | `refreshing` | `false` | Shared `IDecafComponent` refresh model. |
 | `enableDarkMode` | `true` | Follows the `NgxMediaService` palette when enabled. |
 
-`linkClick` emits the original browser click event. The component does not navigate or change
+`linkClickEvent` emits the original browser click event. The component does not navigate or change
 conversation state itself. The caller owns projected content and link behavior.
 
 ## Theme and accessibility

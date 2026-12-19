@@ -79,7 +79,7 @@ export class DcfChatGreetingComponent implements IDecafComponent {
   /** Whether the component follows the media service's dark palette. */
   readonly enableDarkMode = input(true);
   /** Emits the click event of the call-to-action link. */
-  readonly linkClick = output<MouseEvent>();
+  readonly linkClickEvent = output<MouseEvent>();
 
   /** Validated visual variant, falling back to the greeting presentation. */
   readonly resolvedVariant = computed<ChatGreetingVariant>(() =>
@@ -101,6 +101,6 @@ export class DcfChatGreetingComponent implements IDecafComponent {
 
   /** Forwards a link click to consumers while preserving the browser event. */
   handleLinkClick(event: Event): void {
-    this.linkClick.emit(event as MouseEvent);
+    this.linkClickEvent.emit(event as MouseEvent);
   }
 }

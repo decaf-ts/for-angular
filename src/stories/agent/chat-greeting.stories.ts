@@ -38,7 +38,7 @@ const meta: Meta<DcfChatGreetingComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      linkClick: fn(),
+      linkClickEvent: fn(),
     },
   }),
 };
@@ -53,7 +53,7 @@ export const Default: Story = {
         [variant]="variant" [title]="title" [message]="message" [icon]="icon" [iconSize]="iconSize"
         [linkHref]="linkHref" [linkLabel]="linkLabel" [animated]="animated" [className]="className"
         [uid]="uid" [locale]="locale" [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
-        (linkClick)="linkClick($event)">
+        (linkClickEvent)="linkClickEvent($event)">
         <span>The assistant can help with a question, document or suggested prompt.</span>
       </ngx-decaf-chat-greeting>
     `,

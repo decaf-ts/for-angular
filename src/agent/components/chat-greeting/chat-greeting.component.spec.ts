@@ -180,7 +180,7 @@ describe('DcfChatGreetingComponent', () => {
     expect(link.textContent).toContain('Open help');
 
     const clicks: MouseEvent[] = [];
-    fixture.componentInstance.linkClick.subscribe((event) => clicks.push(event));
+    fixture.componentInstance.linkClickEvent.subscribe((event) => clicks.push(event));
     link.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(clicks).toHaveLength(1);
@@ -222,7 +222,7 @@ describe('DcfChatGreetingComponent', () => {
       expect(isSignal(component[name])).toBe(true);
     }
     expect(isSignal(component.elementClass)).toBe(true);
-    expect(typeof component.linkClick.subscribe).toBe('function');
+    expect(typeof component.linkClickEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {
