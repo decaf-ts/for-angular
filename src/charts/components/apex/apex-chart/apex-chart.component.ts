@@ -100,9 +100,9 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   /** Canvas height; numbers are treated as pixels. */
   readonly height = input<number | string>(320);
   /** Emits the effective configuration after a create/update submission. */
-  readonly configChanged = output<ChartConfig>();
+  readonly configChangedEvent = output<ChartConfig>();
   /** Emits dataset loading or chart rendering failures. */
-  readonly chartError = output<unknown>();
+  readonly chartErrorEvent = output<unknown>();
 
   /** Chart family implemented by this component or its concrete wrapper. */
   protected get chartType(): ApexChartType {
@@ -324,7 +324,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     } catch (error: unknown) {
       if (token !== this.loadToken || this.chartDestroyed()) return;
       this.loadFailed.set(true);
-      this.chartError.emit(error);
+      this.chartErrorEvent.emit(error);
     } finally {
       if (token === this.loadToken && !this.chartDestroyed()) this.refreshing.set(false);
     }
@@ -343,7 +343,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   private applyConfig(data: unknown): void {
     const next = { ...this.resolvedConfig(), ...toPlainChartConfig(data as ChartConfigInput) };
     this.config.set(next);
-    this.configChanged.emit(next);
+    this.configChangedEvent.emit(next);
     this.submitEventEmit(next, this.componentName);
     this.changeDetectorRef.markForCheck();
     void this.renderChart();
@@ -376,7 +376,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
         await this.chart.render();
       });
     } catch (error: unknown) {
-      this.chartError.emit(error);
+      this.chartErrorEvent.emit(error);
     }
   }
 
