@@ -23,11 +23,11 @@ public API — only plain `CurvePoint` data.
   [lockEndpoints]="true"    <!-- first/last pinned to xRange bounds, not removable -->
   [height]="320"            <!-- chart height in px -->
   [className]="'...'"       <!-- IDecafComponent caller classes -->
-  (pointAdded)="..."        <!-- CurvePoint -->
-  (pointRemoved)="..."      <!-- CurvePoint -->
-  (pointMoved)="..."        <!-- { index, point, previous } -->
-  (curveChanged)="..."      <!-- sampled CurvePoint[] (121 samples, not control points) -->
-  (formulaChanged)="..."    <!-- regenerated or applied LaTeX string -->
+  (pointAddedEvent)="..."        <!-- CurvePoint -->
+  (pointRemovedEvent)="..."      <!-- CurvePoint -->
+  (pointMovedEvent)="..."        <!-- { index, point, previous } -->
+  (curveChangedEvent)="..."      <!-- sampled CurvePoint[] (121 samples, not control points) -->
+  (formulaChangedEvent)="..."    <!-- regenerated or applied LaTeX string -->
 />
 ```
 
@@ -48,7 +48,7 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
   while `chart` is `null`.
 - **Interpolation** (`curve-interpolation.ts`, pure math, unit-testable without
   ECharts): `monotonic` is Fritsch–Carlson monotone cubic Hermite — no overshoot
-  beyond control-point y bounds; `linear` is piecewise linear. `curveChanged`
+  beyond control-point y bounds; `linear` is piecewise linear. `curveChangedEvent`
   emits 121 samples across the full x range (not just control points). The
   generated formula is an evaluable LaTeX `cases` piecewise polynomial;
   `curveToLatex` → `await formulaToPoints` round-trips within tolerance.
@@ -82,7 +82,7 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
 - **Formula follows the interpolation** (BUG-23-11-2026-11, deliberate
   divergence from upstream): when `interpolation`, `xRange` or `yRange` changes,
   a formula the component generated from the points is regenerated and emitted
-  through `formulaChanged`, so the formula keeps describing the drawn curve. A
+  through `formulaChangedEvent`, so the formula keeps describing the drawn curve. A
   formula the caller supplied through the `formula` model or `applyFormula` is
   kept as it is; the curve is still re-rendered with the new interpolation over
   the sampled points. Upstream only re-renders and keeps a stale formula. The
@@ -110,7 +110,7 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
 - **The interpolation effect regenerates only a generated formula, and only when
   the LaTeX would change**: without the `formulaGenerated` guard a typed formula
   is overwritten, and without the value comparison the first change detection
-  emits `formulaChanged` a second time with the same formula.
+  emits `formulaChangedEvent` a second time with the same formula.
 - `echarts` is aliased to `tools/tests/echarts-mock.ts` by `vitest.config.ts`; the mock
   chart is returned by `vi.mocked(echarts.init)`.
 

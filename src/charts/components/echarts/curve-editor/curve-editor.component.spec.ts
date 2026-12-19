@@ -79,7 +79,7 @@ describe('DcfCurveEditorComponent', () => {
     ]);
     component['createChart'] = () => chartMock as unknown as ReturnType<DcfCurveEditorComponent['createChart']>;
     const curves: CurvePoint[][] = [];
-    component.curveChanged.subscribe((curve) => curves.push(curve));
+    component.curveChangedEvent.subscribe((curve) => curves.push(curve));
     fixture.detectChanges();
     expect(curves).toHaveLength(1);
 
@@ -106,7 +106,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('emits curveChanged with the 121-point sampled curve on setPoints, addPoint and movePoint', () => {
     const curves: CurvePoint[][] = [];
-    component.curveChanged.subscribe((curve) => curves.push(curve));
+    component.curveChangedEvent.subscribe((curve) => curves.push(curve));
 
     component.setPoints([
       { x: 0, y: 0 },
@@ -133,7 +133,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('adds a point and emits pointAdded', () => {
     const added: CurvePoint[] = [];
-    component.pointAdded.subscribe((point) => added.push(point));
+    component.pointAddedEvent.subscribe((point) => added.push(point));
 
     component.setPoints([
       { x: 0, y: 0 },
@@ -151,7 +151,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('removes a point and emits pointRemoved', () => {
     const removed: CurvePoint[] = [];
-    component.pointRemoved.subscribe((point) => removed.push(point));
+    component.pointRemovedEvent.subscribe((point) => removed.push(point));
 
     component.setPoints([
       { x: 0, y: 0 },
@@ -169,7 +169,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('moves a point, clamps it to the ranges and emits pointMoved', () => {
     const moved: CurveEditorPointEvent[] = [];
-    component.pointMoved.subscribe((event) => moved.push(event));
+    component.pointMovedEvent.subscribe((event) => moved.push(event));
 
     component.setPoints([
       { x: 0, y: 0 },
@@ -219,7 +219,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('emits formulaChanged with the regenerated piecewise formula when points change', () => {
     const formulas: string[] = [];
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
 
     component.points.set([
       { x: 0, y: 0 },
@@ -235,7 +235,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('regenerates a formula derived from the points when the interpolation changes and emits it (BUG-23-11-2026-11)', () => {
     const formulas: string[] = [];
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
     component.points.set([
       { x: 0, y: 0 },
       { x: 0.5, y: 0.6 },
@@ -274,8 +274,8 @@ describe('DcfCurveEditorComponent', () => {
     await fixture.whenStable();
     const formulas: string[] = [];
     const curves: CurvePoint[][] = [];
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
-    component.curveChanged.subscribe((curve) => curves.push(curve));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
+    component.curveChangedEvent.subscribe((curve) => curves.push(curve));
 
     component.formula.set('x^2');
     fixture.detectChanges();
@@ -299,7 +299,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('emits formulaChanged after applyFormula', async () => {
     const formulas: string[] = [];
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
 
     await component.applyFormula('x^2');
 
@@ -380,7 +380,7 @@ describe('DcfCurveEditorComponent', () => {
     );
 
     const formulas: string[] = [];
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
     component.setPoints([
       { x: 0, y: 0 },
       { x: 1, y: 1 },
@@ -422,7 +422,7 @@ describe('DcfCurveEditorComponent', () => {
     );
 
     const formulas: string[] = [];
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
     component.setPoints([
       { x: 0, y: 0 },
       { x: 1, y: 1 },
@@ -440,7 +440,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('handles empty and single-point lists', () => {
     const curves: CurvePoint[][] = [];
-    component.curveChanged.subscribe((curve) => curves.push(curve));
+    component.curveChangedEvent.subscribe((curve) => curves.push(curve));
 
     component.setPoints([]);
     expect(component.points()).toEqual([]);
@@ -455,8 +455,8 @@ describe('DcfCurveEditorComponent', () => {
   it('removes the last point down to an empty list', () => {
     const curves: CurvePoint[][] = [];
     const formulas: string[] = [];
-    component.curveChanged.subscribe((curve) => curves.push(curve));
-    component.formulaChanged.subscribe((formula) => formulas.push(formula));
+    component.curveChangedEvent.subscribe((curve) => curves.push(curve));
+    component.formulaChangedEvent.subscribe((formula) => formulas.push(formula));
 
     component.setPoints([{ x: 0.5, y: 0.5 }]);
     component.removePoint(0);
@@ -468,7 +468,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('ignores a move with an out-of-range index', () => {
     const moved: CurveEditorPointEvent[] = [];
-    component.pointMoved.subscribe((event) => moved.push(event));
+    component.pointMovedEvent.subscribe((event) => moved.push(event));
 
     component.setPoints([
       { x: 0, y: 0 },
@@ -504,7 +504,7 @@ describe('DcfCurveEditorComponent', () => {
 
   it('commits a drag through the chart coordinate conversion', () => {
     const moved: CurveEditorPointEvent[] = [];
-    component.pointMoved.subscribe((event) => moved.push(event));
+    component.pointMovedEvent.subscribe((event) => moved.push(event));
 
     component.setPoints([
       { x: 0, y: 0 },

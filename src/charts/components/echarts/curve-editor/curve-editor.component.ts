@@ -282,7 +282,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @type {OutputEmitterRef<CurvePoint>}
    * @memberOf DcfCurveEditorComponent
    */
-  readonly pointAdded = output<CurvePoint>();
+  readonly pointAddedEvent = output<CurvePoint>();
 
   /**
    * @description Emitted when a control point is removed.
@@ -291,7 +291,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @type {OutputEmitterRef<CurvePoint>}
    * @memberOf DcfCurveEditorComponent
    */
-  readonly pointRemoved = output<CurvePoint>();
+  readonly pointRemovedEvent = output<CurvePoint>();
 
   /**
    * @description Emitted when a control point is moved.
@@ -300,7 +300,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @type {OutputEmitterRef<CurveEditorPointEvent>}
    * @memberOf DcfCurveEditorComponent
    */
-  readonly pointMoved = output<CurveEditorPointEvent>();
+  readonly pointMovedEvent = output<CurveEditorPointEvent>();
 
   /**
    * @description Emitted with the sampled curve whenever it is re-rendered.
@@ -310,7 +310,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @type {OutputEmitterRef<CurvePoint[]>}
    * @memberOf DcfCurveEditorComponent
    */
-  readonly curveChanged = output<CurvePoint[]>();
+  readonly curveChangedEvent = output<CurvePoint[]>();
 
   /**
    * @description Emitted whenever the formula changes.
@@ -320,7 +320,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @type {OutputEmitterRef<string>}
    * @memberOf DcfCurveEditorComponent
    */
-  readonly formulaChanged = output<string>();
+  readonly formulaChangedEvent = output<string>();
 
   /** Handler registry required by model-route render hooks. */
   readonly handlers = model<Record<string, UIFunctionLike>>({});
@@ -524,7 +524,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
     const updated = sortCurvePoints([...current, point]);
     this.pointsSource = updated;
     this.points.set(updated);
-    this.pointAdded.emit(point);
+    this.pointAddedEvent.emit(point);
     this.renderCurve(updated);
     this.regenerateFormula(updated);
   }
@@ -546,7 +546,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
     const [removed] = current.splice(index, 1);
     this.pointsSource = current;
     this.points.set(current);
-    this.pointRemoved.emit(removed);
+    this.pointRemovedEvent.emit(removed);
     this.renderCurve(current);
     this.regenerateFormula(current);
   }
@@ -568,7 +568,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
     const updated = current.map((item, itemIndex) => (itemIndex === index ? point : { ...item }));
     this.pointsSource = updated;
     this.points.set(updated);
-    this.pointMoved.emit({ index, point, previous });
+    this.pointMovedEvent.emit({ index, point, previous });
     this.renderCurve(updated);
     this.regenerateFormula(updated);
   }
@@ -609,7 +609,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
       this.points.set(normalized);
       this.renderCurve(normalized);
       if (emit) {
-        this.formulaChanged.emit(latex);
+        this.formulaChangedEvent.emit(latex);
       }
     } finally {
       done();
@@ -684,7 +684,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
     this.formulaSource = latex;
     this.formulaGenerated = true;
     this.formula.set(latex);
-    this.formulaChanged.emit(latex);
+    this.formulaChangedEvent.emit(latex);
   }
 
   /**
@@ -904,7 +904,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
       { notMerge: true }
     );
     if (emit) {
-      this.curveChanged.emit(sampled);
+      this.curveChangedEvent.emit(sampled);
     }
   }
 
