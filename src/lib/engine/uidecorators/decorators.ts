@@ -2,12 +2,15 @@
  * @module lib/engine/uidecorators/decorators
  * @description Decorators that record route declarations and guard callbacks.
  * @summary Exposes `@uiroutes`, `@uipage`, and `@uiguard`, plus slot-specific guard decorators.
- * `@uiguard(config?, inheritKeys?, handler?)` accepts a bare handler function as `canActivate` or
- * an `IUiGuardSlots` object; each slot decorator delegates to `@uiguard` with its selected slot.
+ * `@uiguard(config?, inheritKeys?, handler?)` accepts a bare handler function or guard class as
+ * `canActivate` or an `IUiGuardSlots` object; each slot decorator delegates to `@uiguard` with its
+ * selected slot.
  */
+import type { Type } from '@angular/core';
 import type { CanActivateChildFn, CanActivateFn, CanDeactivateFn, CanMatchFn } from '@angular/router';
 import { Decoration, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
 import { getUIAttributeKey, UIFunctionLike } from '@decaf-ts/ui-decorators';
+import type { DcfGuard } from '../../guards/DcfGuard';
 import { RouteActivationHandlerKeys, RouteKeys } from './constants';
 import type { IUiGuardSlots, IUiPageConfig, IUiRoutesMetadata } from './interfaces';
 import type { UiGuardInheritance } from './types';
@@ -47,14 +50,14 @@ export function uipage<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
 
 /**
  * @description Records route access keys, inheritance policy, and optional Angular guard callbacks.
- * @summary The third argument accepts a bare function for `canActivate` or an `IUiGuardSlots`
- * object selecting one or more slots. Slot decorators delegate to this decorator. When `config`
- * is omitted, callback metadata is recorded without guard configuration, allowing the slot
- * decorators to stack with `@uiguard(config)` on the same field.
+ * @summary The third argument accepts a bare function or guard class for `canActivate` or an
+ * `IUiGuardSlots` object selecting one or more slots. Slot decorators delegate to this decorator.
+ * When `config` is omitted, callback metadata is recorded without guard configuration, allowing
+ * the slot decorators to stack with `@uiguard(config)` on the same field.
  * @template G - Shape of the application-specific access keys.
  * @param {G} [config] - Application access keys recorded on the route.
  * @param {UiGuardInheritance} [inheritKeys=true] - Inheritance mode for this route and descendants.
- * @param {UIFunctionLike | IUiGuardSlots} [handler={}] - Callback for `canActivate`, or callbacks keyed by Angular guard slot.
+ * @param {UIFunctionLike | Type<Pick<DcfGuard, 'canActivate'>> | IUiGuardSlots} [handler={}] - Callback or guard class for `canActivate`, or callbacks keyed by Angular guard slot.
  * @return {PropertyDecorator} A property decorator that records guard settings and callbacks.
  * @function uiguard
  * @category Property Decorators
@@ -62,7 +65,7 @@ export function uipage<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
 export function uiguard<G extends object = Record<string, unknown>>(
   config?: G,
   inheritKeys: UiGuardInheritance = true,
-  handler: UIFunctionLike | IUiGuardSlots = {}
+  handler: UIFunctionLike | Type<Pick<DcfGuard, 'canActivate'>> | IUiGuardSlots = {}
 ) {
   // A bare function fills `canActivate`; the object form selects other slots.
   const handlerFn: IUiGuardSlots = typeof handler === 'function' ? { canActivate: handler } : handler;
@@ -89,36 +92,36 @@ export function uiguard<G extends object = Record<string, unknown>>(
 /**
  * @description Selects the Angular `canActivate` slot for a route.
  * @summary Delegates to `uiguard` with the callback assigned to the `canActivate` slot.
- * @param {CanActivateFn} fn - Callback recorded for the route's activation check.
+ * @param {CanActivateFn | Type<Pick<DcfGuard, 'canActivate'>>} fn - Callback or guard class recorded for the route's activation check.
  * @return {PropertyDecorator} A property decorator that records the callback.
  * @function uicanactivate
  * @category Property Decorators
  */
-export function uicanactivate(fn: CanActivateFn) {
+export function uicanactivate(fn: CanActivateFn | Type<Pick<DcfGuard, 'canActivate'>>) {
   return uiguard(undefined, true, { canActivate: fn });
 }
 
 /**
  * @description Selects the Angular `canActivateChild` slot for a route.
  * @summary Delegates to `uiguard` with the callback assigned to the `canActivateChild` slot.
- * @param {CanActivateChildFn} fn - Callback recorded for child activation checks.
+ * @param {CanActivateChildFn | Type<Pick<DcfGuard, 'canActivateChild'>>} fn - Callback or guard class recorded for child activation checks.
  * @return {PropertyDecorator} A property decorator that records the callback.
  * @function uicanactivatechild
  * @category Property Decorators
  */
-export function uicanactivatechild(fn: CanActivateChildFn) {
+export function uicanactivatechild(fn: CanActivateChildFn | Type<Pick<DcfGuard, 'canActivateChild'>>) {
   return uiguard(undefined, true, { canActivateChild: fn });
 }
 
 /**
  * @description Selects the Angular `canMatch` slot for a route.
  * @summary Delegates to `uiguard` with the callback assigned to the `canMatch` slot.
- * @param {CanMatchFn} fn - Callback recorded for route matching.
+ * @param {CanMatchFn | Type<Pick<DcfGuard, 'canMatch'>>} fn - Callback or guard class recorded for route matching.
  * @return {PropertyDecorator} A property decorator that records the callback.
  * @function uicanmatch
  * @category Property Decorators
  */
-export function uicanmatch(fn: CanMatchFn) {
+export function uicanmatch(fn: CanMatchFn | Type<Pick<DcfGuard, 'canMatch'>>) {
   return uiguard(undefined, true, { canMatch: fn });
 }
 
@@ -126,11 +129,11 @@ export function uicanmatch(fn: CanMatchFn) {
  * @description Selects the Angular `canDeactivate` slot for a route component.
  * @summary Delegates to `uiguard` with the callback assigned to the `canDeactivate` slot.
  * @template T - Component type passed to the deactivation callback.
- * @param {CanDeactivateFn<T>} fn - Callback recorded for component deactivation.
+ * @param {CanDeactivateFn<T> | Type<Pick<DcfGuard, 'canDeactivate'>>} fn - Callback or guard class recorded for component deactivation.
  * @return {PropertyDecorator} A property decorator that records the callback.
  * @function uicandeactivate
  * @category Property Decorators
  */
-export function uicandeactivate<T>(fn: CanDeactivateFn<T>) {
-  return uiguard(undefined, true, { canDeactivate: fn as CanDeactivateFn<unknown> });
+export function uicandeactivate<T>(fn: CanDeactivateFn<T> | Type<Pick<DcfGuard, 'canDeactivate'>>) {
+  return uiguard(undefined, true, { canDeactivate: fn as CanDeactivateFn<unknown> | Type<Pick<DcfGuard, 'canDeactivate'>> });
 }

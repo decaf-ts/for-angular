@@ -9,9 +9,11 @@
  */
 import { Constructor, DecorationKeys, Metadata } from '@decaf-ts/decoration';
 import { UIKeys, type UIListModelMetadata, type UIModelMetadata } from '@decaf-ts/ui-decorators';
+import type { Type } from '@angular/core';
 import type { CanActivateChildFn, CanActivateFn, CanDeactivateFn, CanMatchFn } from '@angular/router';
+import type { DcfGuard } from '../../guards/DcfGuard';
 import { RouteActivationHandlerKeys, RouteKeys } from './constants';
-import type { IUiPageConfig, IUiPageEntry, IUiRoutesMetadata } from './interfaces';
+import type { IUiPageConfig, IUiPageEntry, IUiGuardSlots, IUiRoutesMetadata } from './interfaces';
 import type { UiGuardMetadata } from './types';
 
 /**
@@ -147,59 +149,62 @@ export function uiGuardOf(cls: Constructor<unknown>, prop: string): UiGuardMetad
 }
 
 /**
- * @description Reads the callback selected for Angular's `canActivate` slot.
+ * @description Reads the callback or guard class selected for Angular's `canActivate` slot.
  * @summary Looks up the callback using `RouteActivationHandlerKeys.canActivate`.
  * @param {Constructor<unknown>} cls - Class carrying route property metadata.
  * @param {string} prop - Decorated property name.
- * @return {CanActivateFn | undefined} The callback, when recorded.
+ * @return {IUiGuardSlots['canActivate']} The callback or guard class, when recorded.
  * @function uiCanActivateOf
  * @memberOf module:lib/engine/uidecorators/readers
  */
-export function uiCanActivateOf(cls: Constructor<unknown>, prop: string): CanActivateFn | undefined {
-  return uiRouteDecorationOf(cls, prop, RouteActivationHandlerKeys.canActivate) as unknown as CanActivateFn | undefined;
+export function uiCanActivateOf(cls: Constructor<unknown>, prop: string): IUiGuardSlots['canActivate'] {
+  return uiRouteDecorationOf(cls, prop, RouteActivationHandlerKeys.canActivate) as unknown as
+    IUiGuardSlots['canActivate'];
 }
 
 /**
- * @description Reads the callback selected for Angular's `canActivateChild` slot.
+ * @description Reads the callback or guard class selected for Angular's `canActivateChild` slot.
  * @summary Looks up the callback using `RouteActivationHandlerKeys.canActivateChild`.
  * @param {Constructor<unknown>} cls - Class carrying route property metadata.
  * @param {string} prop - Decorated property name.
- * @return {CanActivateChildFn | undefined} The callback, when recorded.
+ * @return {IUiGuardSlots['canActivateChild']} The callback or guard class, when recorded.
  * @function uiCanActivateChildOf
  * @memberOf module:lib/engine/uidecorators/readers
  */
-export function uiCanActivateChildOf(cls: Constructor<unknown>, prop: string): CanActivateChildFn | undefined {
+export function uiCanActivateChildOf(cls: Constructor<unknown>, prop: string): IUiGuardSlots['canActivateChild'] {
   return uiRouteDecorationOf(cls, prop, RouteActivationHandlerKeys.canActivateChild) as unknown as
-    CanActivateChildFn | undefined;
+    IUiGuardSlots['canActivateChild'];
 }
 
 /**
- * @description Reads the callback selected for Angular's `canMatch` slot.
+ * @description Reads the callback or guard class selected for Angular's `canMatch` slot.
  * @summary Looks up the callback using `RouteActivationHandlerKeys.canMatch`.
  * @param {Constructor<unknown>} cls - Class carrying route property metadata.
  * @param {string} prop - Decorated property name.
- * @return {CanMatchFn | undefined} The callback, when recorded.
+ * @return {IUiGuardSlots['canMatch']} The callback or guard class, when recorded.
  * @function uiCanMatchOf
  * @memberOf module:lib/engine/uidecorators/readers
  */
-export function uiCanMatchOf(cls: Constructor<unknown>, prop: string): CanMatchFn | undefined {
-  return uiRouteDecorationOf(cls, prop, RouteActivationHandlerKeys.canMatch) as unknown as CanMatchFn | undefined;
+export function uiCanMatchOf(cls: Constructor<unknown>, prop: string): IUiGuardSlots['canMatch'] {
+  return uiRouteDecorationOf(cls, prop, RouteActivationHandlerKeys.canMatch) as unknown as IUiGuardSlots['canMatch'];
 }
 
 /**
- * @description Reads the callback selected for Angular's `canDeactivate` slot.
+ * @description Reads the callback or guard class selected for Angular's `canDeactivate` slot.
  * @summary Looks up the callback using `RouteActivationHandlerKeys.canDeactivate`.
  * @template T - Component type accepted by the callback.
  * @param {Constructor<unknown>} cls - Class carrying route property metadata.
  * @param {string} prop - Decorated property name.
- * @return {CanDeactivateFn<T> | undefined} The callback, when recorded.
+ * @return {CanDeactivateFn<T> | Type<Pick<DcfGuard, 'canDeactivate'>> | undefined} The callback or guard class, when recorded.
  * @function uiCanDeactivateOf
  * @memberOf module:lib/engine/uidecorators/readers
  */
 export function uiCanDeactivateOf<T = unknown>(
   cls: Constructor<unknown>,
   prop: string
-): CanDeactivateFn<T> | undefined {
+): CanDeactivateFn<T> | Type<Pick<DcfGuard, 'canDeactivate'>> | undefined {
   return uiRouteDecorationOf(cls, prop, RouteActivationHandlerKeys.canDeactivate) as unknown as
-    CanDeactivateFn<T> | undefined;
+    | CanDeactivateFn<T>
+    | Type<Pick<DcfGuard, 'canDeactivate'>>
+    | undefined;
 }

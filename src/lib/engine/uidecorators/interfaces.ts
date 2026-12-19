@@ -5,8 +5,10 @@
  * resolved page entry shape consumed by the route readers. These interfaces are separate from the
  * aliases in `types.ts`.
  */
+import type { Type } from '@angular/core';
 import type { CanActivateChildFn, CanActivateFn, CanDeactivateFn, CanMatchFn } from '@angular/router';
 import type { Constructor } from '@decaf-ts/decoration';
+import type { DcfGuard } from '../../guards/DcfGuard';
 import type { IDcfUiRouteView } from '../interfaces';
 import type { ModelLoader, UiPageProps } from './types';
 
@@ -71,20 +73,21 @@ export interface IUiRoutesMetadata {
 
 /**
  * @description Angular guard callbacks accepted by the third `@uiguard` argument.
- * @summary Each optional property selects the matching router slot; a bare function passed to
- * `@uiguard` is shorthand for `canActivate`.
+ * @summary Each optional property selects the matching router slot; a bare function or guard class
+ * passed to `@uiguard` is shorthand for `canActivate`. A guard class needs only the matching slot
+ * method with a compatible signature.
  * @interface IUiGuardSlots
  * @memberOf module:lib/engine/uidecorators/interfaces
  */
 export interface IUiGuardSlots {
-  /** @description Callback recorded for Angular's `canActivate` slot. */
-  canActivate?: CanActivateFn;
-  /** @description Callback recorded for Angular's `canActivateChild` slot. */
-  canActivateChild?: CanActivateChildFn;
-  /** @description Callback recorded for Angular's `canMatch` slot. */
-  canMatch?: CanMatchFn;
-  /** @description Callback recorded for Angular's `canDeactivate` slot. */
-  canDeactivate?: CanDeactivateFn<unknown>;
+  /** @description Callback or guard class recorded for Angular's `canActivate` slot. */
+  canActivate?: CanActivateFn | Type<Pick<DcfGuard, 'canActivate'>>;
+  /** @description Callback or guard class recorded for Angular's `canActivateChild` slot. */
+  canActivateChild?: CanActivateChildFn | Type<Pick<DcfGuard, 'canActivateChild'>>;
+  /** @description Callback or guard class recorded for Angular's `canMatch` slot. */
+  canMatch?: CanMatchFn | Type<Pick<DcfGuard, 'canMatch'>>;
+  /** @description Callback or guard class recorded for Angular's `canDeactivate` slot. */
+  canDeactivate?: CanDeactivateFn<unknown> | Type<Pick<DcfGuard, 'canDeactivate'>>;
 }
 
 /**

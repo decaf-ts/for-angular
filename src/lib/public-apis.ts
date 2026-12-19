@@ -22,6 +22,7 @@ export * from './components';
 export * from './directives';
 export * from './engine';
 export * from './for-angular-common.module';
+export * from './guards';
 export * from './handlers';
 export * from './i18n';
 export * from './link';

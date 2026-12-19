@@ -28,9 +28,12 @@ a component page when it is an Angular component; `Object` or an unknown type us
 `blockOperations`, and app-specific keys. These keys stay at the top level of the declaring route
 for the app guard. The resolved `blockOperations` value is also copied to `route.data.blockOperations`
 for page input binding. Roles remain the app's responsibility; the library does not interpret them.
-The optional third argument accepts a bare function (recorded as `canActivate`) or an
-`IUiGuardSlots` object with one or more Angular guard callbacks. The interfaces are declared in
-`interfaces.ts`.
+The optional third argument accepts a bare function or guard class (recorded as `canActivate`) or an
+`IUiGuardSlots` object with one or more Angular guard callbacks or guard classes. A guard class
+needs the matching slot method (`canActivate`, `canActivateChild`, `canMatch` or `canDeactivate`)
+with a compatible signature; extending `DcfGuard` is optional but gives all four defaults. The
+guard class must be `@Injectable({ providedIn: 'root' })` or provided in an injector, otherwise
+`inject()` throws `NullInjectorError` at navigation. The interfaces are declared in `interfaces.ts`.
 
 The `inheritKeys` argument controls build-time inheritance:
 
@@ -84,6 +87,26 @@ experimental!: ExperimentalPage;
 `@uicandeactivate(fn)` writes `canDeactivate: [fn]`. Keep authorization policy in the app guard.
 For CRUD routes, `canActivateChild` runs once per navigation and sees the child; inherited
 `canActivate` runs once per activated level on direct URL entry.
+
+Every slot decorator (and `@uiguard`'s third argument) also accepts a guard class instead of a
+function:
+
+```ts
+@Injectable({ providedIn: 'root' })
+class AppGuard extends DcfGuard {
+  override canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    return hasAccess(route);
+  }
+}
+
+@uipage({ path: 'reports' })
+@uicanactivate(AppGuard)
+reports!: DcfPageComponent;
+```
+
+At route construction `toGuardFn(slot, guard)` (in `src/lib/engine/routes.ts`) detects a class by
+its prototype slot method (`typeof guard.prototype[slot] === 'function'`) and wraps it as
+`(...args) => inject(Guard).slot(...args)`; plain functions pass through unchanged.
 
 ### `blockOperations`
 

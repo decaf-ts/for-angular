@@ -5,12 +5,13 @@
  * list/CRUD view shorthands and forwarding route handlers to the default page.
  */
 
-import { reflectComponentType, type Type } from '@angular/core';
-import type { Data, ResolveFn } from '@angular/router';
+import { inject, reflectComponentType, type Type } from '@angular/core';
+import type { Data, GuardResult, MaybeAsync, ResolveFn } from '@angular/router';
 import { isOperationBlocked } from '@decaf-ts/core';
 import { InternalError } from '@decaf-ts/db-decorators';
 import { Constructor } from '@decaf-ts/decoration';
 import { Model } from '@decaf-ts/decorator-validation';
+import type { DcfGuard } from '../guards/DcfGuard';
 import { CrudOperationRoles } from '../shared/constants';
 import { getLogger } from '../shared/helpers';
 import type { IDcfRouteOptions } from '../shared/interfaces';
@@ -29,6 +30,7 @@ import {
   uiPagesOf,
   uiRoutesOf,
 } from './uidecorators';
+import type { IUiGuardSlots } from './uidecorators/interfaces';
 import type { ModelLoader } from './uidecorators/types';
 
 /**
@@ -59,7 +61,8 @@ const NEVER_INHERIT_KEYS = new Set([
  * @description Guard prop names reserved for route guards and inheritance configuration.
  * @summary A guard cannot assign these through `props`; guards come from slot decorators and
  * inheritance is selected through the second `@uiguard` argument; callbacks may be supplied as
- * the third argument, either as a bare `canActivate` function or an object of guard slots.
+ * the third argument, either as a bare `canActivate` function or guard class (a bare guard class
+ * selects `canActivate`) or an object of guard slots.
  * @memberOf module:lib/engine/routes
  */
 const RESERVED_GUARD_PROPS = ['canActivate', 'canActivateChild', 'canMatch', 'canDeactivate', 'inheritKeys'] as const;
@@ -207,11 +210,46 @@ function inheritRouteKeys(route: IDcfRouteOptions, from: IDcfRouteOptions | unde
   }
 }
 
+/** @description Functional form of one Angular guard slot (a class token is excluded). */
+type GuardSlotFn<K extends keyof IUiGuardSlots> = Extract<
+  NonNullable<IUiGuardSlots[K]>,
+  (...args: never[]) => unknown
+>;
+
+/**
+ * @description Converts a guard class into a functional guard, leaving plain functions unchanged.
+ * @summary A guard class is detected by a slot-named method on its prototype
+ * (`typeof guard.prototype[slot] === 'function'`, true for classes and false for arrow functions,
+ * async arrows and function declarations). The returned function resolves the class through
+ * Angular's `inject()` and calls its slot method. Plain guard functions pass through unchanged
+ * (same reference).
+ * @template K - Angular guard slot name.
+ * @param {K} slot - Guard slot to read from a guard class.
+ * @param {NonNullable<IUiGuardSlots[K]>} guard - Guard class or functional guard.
+ * @return {GuardSlotFn<K>} A functional guard ready for the Angular route slot.
+ * @function toGuardFn
+ * @memberOf module:lib/engine/routes
+ */
+function toGuardFn<K extends keyof IUiGuardSlots>(slot: K, guard: NonNullable<IUiGuardSlots[K]>): GuardSlotFn<K> {
+  if (
+    typeof guard === 'function' &&
+    typeof (guard as unknown as { prototype?: Record<string, unknown> }).prototype?.[slot] === 'function'
+  ) {
+    const ctor = guard as unknown as Type<Pick<DcfGuard, K>>;
+    return ((...args: unknown[]) => {
+      const instance = inject(ctor);
+      return (instance[slot] as (...params: unknown[]) => MaybeAsync<GuardResult>)(...args);
+    }) as GuardSlotFn<K>;
+  }
+  return guard as GuardSlotFn<K>;
+}
+
 /**
  * @description Reads the `@uipage` (and `@uiguard`) fields of a `@uiroutes()` class as route configs.
  * @summary Uses the `uidecorators` readers (decoration metadata, declaration order). A field
  * whose `design:type` is an Angular component becomes the route's page; `Object` (type-only
- * import) or no type falls back to `loadComponent` or the default lazy page.
+ * import) or no type falls back to `loadComponent` or the default lazy page. Guard callbacks
+ * recorded as classes are converted to functional guards through {@link toGuardFn}.
  * @param {Constructor<unknown>} source - Class decorated with `@uiroutes()`.
  * @return {ResolvedUiRouteConfig[]} One config per decorated field.
  * @throws {InternalError} When the class is not decorated with `@uiroutes()`.
@@ -231,10 +269,10 @@ function uiPageConfigs(source: Constructor<unknown>): ResolvedUiRouteConfig[] {
     const activateChild = uiCanActivateChildOf(source, prop);
     const match = uiCanMatchOf(source, prop);
     const deactivate = uiCanDeactivateOf(source, prop);
-    if (activate) resolved.canActivate = [activate];
-    if (activateChild) resolved.canActivateChild = [activateChild];
-    if (match) resolved.canMatch = [match];
-    if (deactivate) resolved.canDeactivate = [deactivate];
+    if (activate) resolved.canActivate = [toGuardFn('canActivate', activate)];
+    if (activateChild) resolved.canActivateChild = [toGuardFn('canActivateChild', activateChild)];
+    if (match) resolved.canMatch = [toGuardFn('canMatch', match)];
+    if (deactivate) resolved.canDeactivate = [toGuardFn('canDeactivate', deactivate)];
     if (isComponentType(type) && resolved.loadComponent === undefined && resolved.component === undefined) {
       resolved.pageType = type;
     }
