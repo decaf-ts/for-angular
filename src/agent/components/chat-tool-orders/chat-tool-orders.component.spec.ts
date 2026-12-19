@@ -144,7 +144,7 @@ describe('DcfChatToolOrdersComponent', () => {
   it('emits the selected order on row click', () => {
     const fixture = mount({ orders: ORDERS });
     const selected: AgentChatOrder[] = [];
-    fixture.componentInstance.orderSelect.subscribe((order) => selected.push(order));
+    fixture.componentInstance.orderSelectEvent.subscribe((order) => selected.push(order));
     rows(fixture)[1].click();
     expect(selected).toEqual([ORDERS[1]]);
   });
@@ -172,7 +172,7 @@ describe('DcfChatToolOrdersComponent', () => {
     const component = mount().componentInstance;
     for (const name of ['orders', 'title', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode'])
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    expect(typeof component.orderSelect.subscribe).toBe('function');
+    expect(typeof component.orderSelectEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

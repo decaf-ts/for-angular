@@ -55,7 +55,7 @@ export class DcfChatToolOrdersComponent implements IDecafComponent {
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
   /** Emits the order selected by the user. */
-  readonly orderSelect = output<AgentChatOrder>();
+  readonly orderSelectEvent = output<AgentChatOrder>();
 
   /** Whether the result contains any orders. */
   readonly hasOrders = computed(() => this.orders().length > 0);
@@ -78,6 +78,6 @@ export class DcfChatToolOrdersComponent implements IDecafComponent {
 
   /** Emits the selected order. */
   handleSelect(order: AgentChatOrder): void {
-    this.orderSelect.emit(order);
+    this.orderSelectEvent.emit(order);
   }
 }

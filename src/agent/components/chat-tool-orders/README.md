@@ -12,7 +12,7 @@ it to a standalone component's `imports`.
 <ngx-decaf-chat-tool-orders
   [orders]="orders()"
   [title]="'Recent orders'"
-  (orderSelect)="openOrder($event)"
+  (orderSelectEvent)="openOrder($event)"
 />
 ```
 
@@ -20,7 +20,7 @@ it to a standalone component's `imports`.
 | --- | --- | --- |
 | `orders` | input signal | Orders rendered in their supplied order. |
 | `title` | input signal | Optional title override; an empty value uses the translated default. |
-| `orderSelect` | output | Emits the selected `AgentChatOrder` without mutating it. |
+| `orderSelectEvent` | output | Emits the selected `AgentChatOrder` without mutating it. |
 | `className` | input signal | Classes appended to the root theme slot. |
 | `uid`, `locale`, `refreshing`, `enableDarkMode` | component contract signals | Shared Decaf component integration values. |
 | `elementClass` | computed signal | Root theme classes plus caller classes. |
@@ -43,7 +43,7 @@ it to a standalone component's `imports`.
 
 ## Do not regress
 
-- Keep the `orderSelect` output name and emit the original order object.
+- Keep the `orderSelectEvent` output name and emit the original order object.
 - Do not render caller image URLs without the shared media allowlist.
 - Keep order names as image alternatives and button accessible names.
 - Keep the root title as the accessible name of the section.

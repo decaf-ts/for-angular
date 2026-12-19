@@ -24,7 +24,7 @@ const meta: Meta<DcfChatToolOrdersComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      orderSelect: fn(),
+      orderSelectEvent: fn(),
     },
   }),
 };
