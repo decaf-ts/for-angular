@@ -212,7 +212,7 @@ describe('DcfChatSkillRowComponent', () => {
   it('emits the toggle output on trigger activation and expands on the caller side', () => {
     const fixture = mount({ toolOutput: 'Instructions' });
     const events: boolean[] = [];
-    fixture.componentInstance.toggle.subscribe((value) => events.push(value));
+    fixture.componentInstance.toggleEvent.subscribe((value) => events.push(value));
     const trigger = triggerOf(fixture);
 
     trigger.click();

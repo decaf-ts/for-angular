@@ -35,7 +35,7 @@ describe('chat-skill-row.stories — Storybook contract', () => {
     expect(typeof metaArgs.toolOutput).toBe('string');
     expect(metaArgs.error).toBeNull();
     expect(metaArgs.open).toBe(false);
-    expect(typeof metaArgs.toggle).toBe('function');
+    expect(typeof metaArgs.toggleEvent).toBe('function');
   });
 
   it('wires the per-story args', () => {

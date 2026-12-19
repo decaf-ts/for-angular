@@ -17,7 +17,7 @@ renderer the chat message uses for `skill` tool parts.
   [toolInput]="part.input"
   [toolOutput]="part.output"
   [error]="part.error ?? null"
-  (toggle)="handleToggle($event)"
+  (toggleEvent)="handleToggle($event)"
 />
 ```
 
@@ -29,7 +29,7 @@ renderer the chat message uses for `skill` tool parts.
 | `toolOutput` | `undefined` | Raw tool result (the injected instructions). |
 | `error` | `null` | Optional error text for a failed call. |
 | `open` | `false` | Controlled initial expanded state. |
-| `toggle` | output | Emits every expanded/collapsed transition. |
+| `toggleEvent` | output | Emits every expanded/collapsed transition. |
 | `className` | `''` | Caller classes joined to the root slot through `elementClass`. |
 | `uid` | generated | Unique component instance id (`IDecafComponent`). |
 | `locale` | `''` | Application locale (`IDecafComponent`). |
@@ -87,6 +87,6 @@ npm run test:fast -- --include='**/chat-skill-row.component.spec.ts'
 
 The spec proves the view model helpers, the rendered title/state/status icon, the disabled
 non-expandable trigger, the expanded region with its generated `contentId`, the `role="alert"`
-error summary, the `toggle` output, the initial `open` state, the running class, the
+error summary, the `toggleEvent` output, the initial `open` state, the running class, the
 `elementClass` join, the dark palette reaction, the `IDecafComponent` signal members and a named
 `expectSlotRendered` walk over the twelve theme slots and the four `state` accents.

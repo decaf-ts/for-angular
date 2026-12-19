@@ -43,7 +43,7 @@ const meta: Meta<DcfChatSkillRowComponent> = {
       toolOutput: INSTRUCTIONS,
       error: null,
       open: false,
-      toggle: fn(),
+      toggleEvent: fn(),
       className: '',
       uid: 'chat-skill-row-story',
       locale: '',

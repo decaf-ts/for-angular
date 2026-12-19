@@ -90,8 +90,7 @@ export class DcfChatSkillRowComponent implements IDecafComponent {
   readonly open = input<boolean>(false);
 
   /** Emits every expanded/collapsed transition. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly toggle = output<boolean>();
+  readonly toggleEvent = output<boolean>();
 
   /** Stable id linking the trigger to the disclosure region. */
   readonly contentId = `agent-chat-skill-row-${++skillRowSequence}`;
@@ -130,7 +129,7 @@ export class DcfChatSkillRowComponent implements IDecafComponent {
   /** Sets the expanded state and emits the change. */
   setExpanded(expanded: boolean): void {
     this.expanded.set(expanded);
-    this.toggle.emit(expanded);
+    this.toggleEvent.emit(expanded);
   }
 
   /** Toggles the expanded state from the header trigger. */
