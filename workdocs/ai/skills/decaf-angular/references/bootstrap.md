@@ -41,17 +41,8 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-| Provider | Notes |
-| --- | --- |
-| `provideDecafDynamicComponents(...extra)` | Boots the engine once and always merges the base renderer, page, toast, empty-state and loading components. Pass only app components rendered outside every route (none is fine). |
-| `provideDecafDbAdapter(Class, options, flavour?)` | Any `@decaf-ts/core` adapter; the library exports `RamAdapter` and `SessionRamAdapter`. `getDbAdapterEnvInjector()` returns the environment injector it captured (pass it to `getNgxModalComponent`). |
-| `provideDecafDarkMode(defaultScheme?)` | `WindowColorSchemes.light` / `.dark` forces the first scheme instead of following the OS. |
-| `provideDecafRoutes(source, options)` | `source` is a `@uiroutes()` class or a route array. Options: `reuseStrategy` (default `IonicRouteStrategy`, `false` omits it), `features` (extra router features), `menu` (same as `provideDecafMenu`), `pageComponent` (lazy default page). Adds `withComponentInputBinding()`. |
-| `provideDecafMenu({ handlers, footer })` | `handlers`: `build`, `filter`, `refresh`; `footer`: a component for the menu footer slot. See `decaf-angular-pages/references/menu-footer.md`. |
-| `provideDecafModelTransactionHandler(Class)` | Optional app-wide submit pipeline; the class extends `NgxTransactionHandler`. Details in `decaf-angular-consumer-migration` SKILL.md. |
-
-The demo passes `provideDecafDynamicComponents()` straight into `providers` (it returns component classes, which
-Angular then registers as class providers); prefer the `CPTKN` form above.
+Every provider, its options, the injection tokens, the factory form for handlers that need a service and the
+environment file: skill `decaf-angular-providers`.
 
 ## 3. Root component
 
@@ -94,5 +85,4 @@ tokens win. The demo also loads `node_modules/flatpickr/dist/flatpickr.min.css` 
 
 ## 6. Environment
 
-`DecafEnvConfig`: `app`, `env`, optional `api: { host, protocol }`, optional `level`. Keep real hosts and secrets
-out of the repository; generate the file from env files if the app needs per-environment values.
+`DecafEnvConfig` and `provideDecafEnvironment`: skill `decaf-angular-providers`, "Environment".

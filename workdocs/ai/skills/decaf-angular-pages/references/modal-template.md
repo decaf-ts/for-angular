@@ -65,7 +65,45 @@ export class <Name>Handler extends NgxEventHandler {
 }
 ```
 
-## 5. Controlled modal in an Ionic page template
+## 5. Confirm before an action (button or row action)
+
+The click handler receives `(component, event, prop, uid, model)`; for a list or table row action, `model` is the row
+record. Inside handler members `this` is the rendered component, so `this.injector` is its injector: pass it to the
+modal helper and get app services from it.
+
+```ts
+import { Router } from '@angular/router';
+import { ActionRoles, getLogger, getNgxToast, NgxEventHandler, presentModalConfirm } from '@decaf-ts/for-angular';
+import { <Name>Service } from '../services/<name>.service';
+import type { <Name>Model } from '../models/<Name>Model';
+
+export class <Name>ActionHandler extends NgxEventHandler {
+  declare router: Router;
+
+  override async handleClick(_c: unknown, _e: unknown, prop: string, _uid: string, row?: <Name>Model): Promise<void> {
+    if (prop !== 'archive' || !row) return; // branch on the properties this handler serves
+
+    const message = (await this.translate('<key>.archive.confirm', { '0': row.title })) as string;
+    const modal = await presentModalConfirm({ message, requireConfirmCode: true }, ActionRoles.confirm, this.injector);
+    const { role } = await modal.onDidDismiss();
+    if (role !== ActionRoles.confirm) return;
+
+    try {
+      await this.injector.get(<Name>Service).archive(row.id);
+      await getNgxToast().success((await this.translate('<key>.archive.done')) as string);
+      await this.router.navigateByUrl('/<name>', { replaceUrl: true, onSameUrlNavigation: 'reload' });
+    } catch (error: unknown) {
+      getLogger(this).error(`${(error as Error)?.message ?? error}`);
+      await getNgxToast().error((await this.translate('<key>.archive.error')) as string);
+    }
+  }
+}
+```
+
+- `handleClick` replaces the component's click: it owns the action.
+- Check the dismiss `role` before changing anything.
+
+## 6. Controlled modal in an Ionic page template
 
 ```html
 <ngx-decaf-modal

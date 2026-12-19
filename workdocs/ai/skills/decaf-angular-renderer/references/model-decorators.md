@@ -29,11 +29,11 @@ Every model carries `@model()` as the last class decorator written (keep the ord
 
 ## By shape
 
-### 1. Form (no `pk`, `src/app/forms/`)
+### 1. Form (no `@pk()`/`@id()`, `src/app/forms/`)
 
 Full copy-paste template (every field type, columns, wizard, submit handler, Ionic page owning the flow): [`form-template.md`](../../decaf-angular-pages/references/form-template.md).
 
-A form is a model without a repository (no `pk`): same `@model()` and decorators, lives in `src/app/forms/`.
+A form is a model without a repository (no `@pk()`/`@id()`): same `@model()` and decorators, lives in `src/app/forms/`.
 
 Simplified from `LoginForm.ts` (the real file uses literal labels).
 
@@ -56,7 +56,7 @@ export class LoginForm extends Model {
 
 No operation declared: resolves to CREATE. Route: `isCrud: false`.
 
-### 2. Entity with list + CRUD (has `pk`, `src/app/models/`)
+### 2. Entity with list + CRUD (has `@pk()`/`@id()`, `src/app/models/`)
 
 From `CategoryModel.ts`:
 

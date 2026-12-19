@@ -1,6 +1,6 @@
 # Form template
 
-A form is a model without a repository (no `pk`): same `@model()` and decorators as any model, file in `src/app/forms/<Name>Form.ts`. Replace `<Name>` (PascalCase), `<name>` (kebab-case) and `<key>` (i18n prefix). Decorator reference: [`model-decorators.md`](../../decaf-angular-renderer/references/model-decorators.md).
+A form is a model without a repository (no `@pk()`/`@id()`): same `@model()` and decorators as any model, file in `src/app/forms/<Name>Form.ts`. Replace `<Name>` (PascalCase), `<name>` (kebab-case) and `<key>` (i18n prefix). Decorator reference: [`model-decorators.md`](../../decaf-angular-renderer/references/model-decorators.md).
 
 **A form ALWAYS declares a submit handler.** Without one, the submit goes to the default transaction handler, which looks for a repository the form does not have.
 
@@ -338,7 +338,7 @@ The default page renders it; the submit handler owns the flow (section 2).
 
 ## Checklist
 
-- [ ] File in `src/app/forms/`, no `pk`, `@uihandlers({ [ComponentEventNames.Submit]: ... })` declared.
+- [ ] File in `src/app/forms/`, no `@pk()`/`@id()`, `@uihandlers({ [ComponentEventNames.Submit]: ... })` declared.
 - [ ] Every string an i18n key in `en.json` and `pt.json`.
 - [ ] Submit with empty required fields shows the errors and does not call the handler.
 - [ ] Valid submit runs the handler (toast / navigation / page result).

@@ -37,6 +37,9 @@ property name not guaranteed to equal it. Kanban handler tells board, searchbar,
 `computed` stays reactive if it reads signal, so handler can also expose state as signal read by predicate. Kanban handler instead calls `board.filter.set(...)` because `filter` is a `model()`.
 - Reset every static on first render of owning component: statics survive route re-entry, new
 component instances start empty.
+- A timer or subscription the handler starts must stop with the component: register the cleanup on the
+component's `DestroyRef` (`host.destroyRef.onDestroy(() => clearTimeout(timer))`), or a scheduled redirect fires
+after the user left the page.
 
 ## Proof
 

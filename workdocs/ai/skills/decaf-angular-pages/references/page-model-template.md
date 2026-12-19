@@ -219,7 +219,7 @@ Options: `page: { card: 'blank' }` removes the card frame; `page: { fullscreen: 
 
 ## 6. Page that lists and edits records
 
-When the page shows data that is created, edited or deleted, the page is a Decaf model with `pk` + a CRUD route (type C), not a page model: see [`model-decorators.md` → Entity](../../decaf-angular-renderer/references/model-decorators.md) and the CRUD recipe in [`route-declaration-variants.md`](./route-declaration-variants.md#writing-a-route-in-approutests).
+When the page shows data that is created, edited or deleted, the page is a Decaf model with `@pk()`/`@id()` + a CRUD route (type C), not a page model: see [`model-decorators.md` → Entity](../../decaf-angular-renderer/references/model-decorators.md) and the CRUD recipe in [`route-declaration-variants.md`](./route-declaration-variants.md#writing-a-route-in-approutests).
 
 ## Known limits
 

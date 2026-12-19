@@ -17,7 +17,7 @@ Read this FIRST when you must create a page. There are three ways to build a scr
 | Piece | Type A | Type B | Type C |
 | --- | --- | --- | --- |
 | Route | `AppRoutes.ts`, `model: () => import('./pages/<name>/<name>Page').then((m) => m.<Name>PageModel)` + `isCrud: false` | `src/app/AppRoutes.ts`, `loadComponent: () => import('./pages/<name>/<name>.page')` | `AppRoutes.ts`, `model: () => import(...)`; CRUD children are generated |
-| Screen definition | `src/app/pages/<name>/<name>Page.ts` (root + one child model per block, same file) | `src/app/pages/<name>/<name>.page.{ts,html,scss}` | `src/app/models/<Name>Model.ts` (persisted, has `pk`) or `src/app/forms/<Name>Form.ts` (no `pk`) |
+| Screen definition | `src/app/pages/<name>/<name>Page.ts` (root + one child model per block, same file) | `src/app/pages/<name>/<name>.page.{ts,html,scss}` | `src/app/models/<Name>Model.ts` (persisted, has `@pk()`/`@id()`) or `src/app/forms/<Name>Form.ts` (no `@pk()`/`@id()`) |
 | Behavior | Static handler `src/app/handlers/<Name>Handler.ts` | Methods on the page class | Handler classes bound with `@uihandlers` / `@uion*` |
 | Shell | `DcfPageComponent` (default page) wraps the render | You write it (`ion-content`, container, card) | `DcfPageComponent` |
 | Registration of tags | Route root model `static ngxProviders` | Library `Dcf*`: `imports` only. | Route root model `static ngxProviders` |
@@ -249,7 +249,7 @@ categories!: IDcfUiRouteConfig;
 loginForm!: IDcfUiRouteConfig;
 ```
 
-Model vs form: a MODEL has a repository and `pk`, lives in `src/app/models`; a FORM is a model without a repository (no `pk`), lives in `src/app/forms`, class named like the file. Route views, handlers and no-operation models: [`route-views-and-handlers.md`](./route-views-and-handlers.md).
+Model vs form: a MODEL has a repository and `@pk()`/`@id()`, lives in `src/app/models`; a FORM is a model without a repository (no `@pk()`/`@id()`), lives in `src/app/forms`, class named like the file. Route views, handlers and no-operation models: [`route-views-and-handlers.md`](./route-views-and-handlers.md).
 
 ---
 

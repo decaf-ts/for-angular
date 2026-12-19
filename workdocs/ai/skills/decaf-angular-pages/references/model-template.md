@@ -1,6 +1,6 @@
 # Model template (with repository)
 
-A model has a repository and a `pk`: its records are listed, created, read, updated and deleted. File `src/app/models/<Name>Model.ts`. Replace `<Name>`, `<name>`, `<key>`. A model WITHOUT repository is a form: [`form-template.md`](./form-template.md). Decorator reference: [`model-decorators.md`](../../decaf-angular-renderer/references/model-decorators.md).
+A model has a repository and a primary key (`@pk()` or `@id()`): its records are listed, created, read, updated and deleted. File `src/app/models/<Name>Model.ts`. Replace `<Name>`, `<name>`, `<key>`. A model WITHOUT repository is a form: [`form-template.md`](./form-template.md). Decorator reference: [`model-decorators.md`](../../decaf-angular-renderer/references/model-decorators.md).
 
 ## 1. Shared audit fields (once per app)
 
@@ -152,7 +152,47 @@ export class <Name>Model extends AppBaseModel {
   crud: { model: () => import('./models/<Other>Model').then((m) => m.<Other>Model) },
   menu: { label: 'menu.<key>' },
 },
+
+// Table with custom columns, a filter select and sorting
+{
+  path: '<name>',
+  model: () => import('./models/<Name>Model').then((m) => m.<Name>Model),
+  list: {
+    tag: 'ngx-decaf-table',
+    props: {
+      mapper: {
+        title: { sequence: 0 },
+        count: { sequence: 1, valueParserFn: async (_c: unknown, _p: string, value: unknown) => `${value ?? 0}` },
+      },
+      filterBy: 'status',
+      filterModel: async () => [
+        { value: 'active', text: '<key>.status.active' },
+        { value: 'archived', text: '<key>.status.archived' },
+      ],
+      filterLabel: '<key>.filter.all',
+      sortBy: 'updatedAt',
+      disablePaginationPages: true,
+    },
+  },
+  menu: { label: 'menu.<key>' },
+},
+
+// Table list, CRUD view rendered by an app component (listed in the model's ngxProviders)
+{
+  path: '<name>',
+  model: () => import('./models/<Name>Model').then((m) => m.<Name>Model),
+  crud: { tag: 'app-<name>-editor' },
+  list: { tag: 'ngx-decaf-table' },
+  menu: { label: 'menu.<key>' },
+},
 ```
+
+- A `mapper` replaces the columns derived from `@uitablecol`. Each entry: `sequence` (column order) and an optional
+  `valueParserFn(component, prop, value, record)` that formats the cell; bind it if it reads `this`.
+- `filterModel` is a model, a registered model name, or a function returning `{ value, text }` options; `filterBy` is
+  the property it filters.
+- A lazy `model` loader has no readable decoration when the route is declared, so the route defaults to CRUD (list plus
+  `:operation` children). That is right for an entity; a form or page model needs `isCrud: false`.
 
 ## 5. Submit handler that persists
 
@@ -182,6 +222,53 @@ export class <Name>SubmitHandler extends NgxEventHandler {
 // @uihandlers({ [ComponentEventNames.Submit]: <Name>SubmitHandler })
 ```
 
+### Around the save: spinner, normalization, own redirect
+
+The same handler class can also hold the transaction hooks. The transaction handler calls `before<Operation>`
+bound to the model directive as `(model, repository, modelId)`; return the model to save, or `false` to cancel.
+
+```ts
+import { getNgxSpinner, getNgxToast, NgxEventHandler, type CrudEvent, type DcfModelDirective } from '@decaf-ts/for-angular';
+import { ComponentEventNames, TransactionHooks } from '@decaf-ts/ui-decorators';
+
+export class <Name>SubmitHandler extends NgxEventHandler {
+  override async submit(this: DcfModelDirective<Model>, event: CrudEvent<Model>): Promise<void> {
+    const spinner = getNgxSpinner();
+    await spinner.show('<key>.saving');
+    try {
+      const result = await this.submit(event, undefined, false); // false: this handler navigates
+      if (result?.success) await this.router.navigateByUrl('/<name>', { replaceUrl: true });
+    } catch (error: unknown) {
+      await getNgxToast().error(await this.translate('<key>.saveError') as string);
+      throw error;
+    } finally {
+      if (spinner.isVisible()) await spinner.remove();
+    }
+  }
+
+  override async beforeCreate(model: <Name>Model): Promise<<Name>Model> {
+    model.title = model.title?.trim();
+    return model;
+  }
+
+  override async beforeUpdate(model: <Name>Model): Promise<<Name>Model | false> {
+    model.title = model.title?.trim();
+    return model;
+  }
+}
+
+// on the model class:
+// @uihandlers({
+//   [ComponentEventNames.Submit]: <Name>SubmitHandler,
+//   [TransactionHooks.BeforeCreate]: <Name>SubmitHandler,
+//   [TransactionHooks.BeforeUpdate]: <Name>SubmitHandler,
+// })
+```
+
+- Pass `redirect = false` to `this.submit` when the handler runs code after the save; with `true` the pipeline
+  redirects and shows its own feedback.
+- Show the spinner before the work and remove it in `finally`.
+
 ## 6. List handlers
 
 A root list receives the model's `@uihandlers`. A `render` hook runs once when the list is created:
@@ -199,7 +286,7 @@ export class <Name>ListHandler extends NgxEventHandler {
 
 ## Checklist
 
-- [ ] `pk` declared; file in `src/app/models/`.
+- [ ] `@pk()` or `@id()` declared; file in `src/app/models/`.
 - [ ] Audit fields hidden on CREATE and UPDATE; never `@createdBy` / `@updatedBy` on an adapter without user identification.
 - [ ] Every label is an i18n key in both catalogs.
 - [ ] List, create, read, update, delete work from the route.
