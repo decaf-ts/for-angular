@@ -192,7 +192,7 @@ describe('DcfCameraComponent', () => {
         });
         mount({ autostart: false });
         const failures: ICameraError[] = [];
-        component.failed.subscribe((value) => failures.push(value));
+        component.failedEvent.subscribe((value) => failures.push(value));
         await component.start();
         fixture.detectChanges();
         expect(component.state(), name).toBe('error');
@@ -207,7 +207,7 @@ describe('DcfCameraComponent', () => {
       setMediaDevices(undefined);
       mount({ autostart: false });
       const failures: ICameraError[] = [];
-      component.failed.subscribe((value) => failures.push(value));
+      component.failedEvent.subscribe((value) => failures.push(value));
       await component.start();
       expect(component.state()).toBe('error');
       expect(failures).toEqual([{ reason: 'not-supported', message: en.camera.errors['not-supported'] }]);
@@ -241,7 +241,7 @@ describe('DcfCameraComponent', () => {
       enumerateDevices.mockImplementation(async () => list);
       mount({ autostart: false });
       const found: MediaDeviceInfo[][] = [];
-      component.devicesFound.subscribe((value) => found.push(value));
+      component.devicesFoundEvent.subscribe((value) => found.push(value));
       await component.start();
       expect(component.devices().map((d) => d.deviceId)).toEqual(['cam-1', 'cam-2']);
       expect(found.map((l) => l.map((d) => d.deviceId))).toEqual([['cam-1', 'cam-2']]);

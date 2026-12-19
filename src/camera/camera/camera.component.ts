@@ -129,17 +129,17 @@ export class DcfCameraComponent implements IDecafComponent, AfterViewInit {
    * @description Emits when the stream cannot start.
    * @summary Carries the mapped reason and the translated message of `camera.errors.<reason>`.
    */
-  readonly failed = output<ICameraError>();
+  readonly failedEvent = output<ICameraError>();
   /**
    * @description Emits the `videoinput` devices once the stream is ready.
    * @summary The same list is exposed by {@link devices}.
    */
-  readonly devicesFound = output<MediaDeviceInfo[]>();
+  readonly devicesFoundEvent = output<MediaDeviceInfo[]>();
   /**
    * @description Emits when the preview shows its first frame.
    * @summary Fires on every transition to `ready`, including after {@link switchDevice}.
    */
-  readonly ready = output<void>();
+  readonly readyEvent = output<void>();
 
   private readonly stateSignal = signal<CameraState>('idle');
   private readonly devicesSignal = signal<MediaDeviceInfo[]>([]);
@@ -318,7 +318,7 @@ export class DcfCameraComponent implements IDecafComponent, AfterViewInit {
     this.stateSignal.set('ready');
     const capabilities = track?.getCapabilities?.() as (MediaTrackCapabilities & ITorchCapabilities) | undefined;
     this.hasTorchSignal.set(!!capabilities?.torch);
-    this.ready.emit();
+    this.readyEvent.emit();
     await this.listDevices(media, run);
   }
 
@@ -341,7 +341,7 @@ export class DcfCameraComponent implements IDecafComponent, AfterViewInit {
       const devices = (await media.enumerateDevices()).filter((device) => device.kind === 'videoinput');
       if (run !== this.generation) return;
       this.devicesSignal.set(devices);
-      this.devicesFound.emit(devices);
+      this.devicesFoundEvent.emit(devices);
     } catch {
       // Listing devices is optional: the stream keeps working without a device list.
     }
@@ -362,6 +362,6 @@ export class DcfCameraComponent implements IDecafComponent, AfterViewInit {
     this.stateSignal.set('error');
     const key = `camera.errors.${reason}`;
     const message = this.translate?.instant(key) ?? key;
-    this.failed.emit({ reason, message: typeof message === 'string' ? message : key });
+    this.failedEvent.emit({ reason, message: typeof message === 'string' ? message : key });
   }
 }

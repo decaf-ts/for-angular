@@ -35,9 +35,9 @@ const meta: Meta<DcfCameraComponent> = {
       label: '',
       className: 'max-w-md',
       enableDarkMode: true,
-      failed: fn(),
-      devicesFound: fn(),
-      ready: fn(),
+      failedEvent: fn(),
+      devicesFoundEvent: fn(),
+      readyEvent: fn(),
     },
   }),
 };
@@ -62,7 +62,7 @@ export const ManualStart: Story = {
     props: { ...args, photo: '' },
     template: `
       <div class="flex max-w-md flex-col gap-3">
-        <ngx-decaf-camera #camera [autostart]="false" [facing]="facing" (failed)="failed($event)" />
+        <ngx-decaf-camera #camera [autostart]="false" [facing]="facing" (failedEvent)="failedEvent($event)" />
         <div class="flex gap-2">
           <button type="button" class="dcf-touch-target rounded-lg bg-primary-600 px-4 text-sm text-white dark:bg-primary-500 dark:text-white" (click)="camera.start()">Start</button>
           <button type="button" class="dcf-touch-target rounded-lg border border-gray-300 px-4 text-sm text-gray-700 dark:border-gray-600 dark:text-gray-200" (click)="photo = camera.capture()" [disabled]="camera.state() !== 'ready'">Capture</button>
