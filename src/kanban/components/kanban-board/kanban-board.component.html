@@ -101,11 +101,11 @@
           [cardTemplate]="cardTemplate()"
           [headerTemplate]="columnHeaderTemplate()"
           [emptyTemplate]="emptyTemplate()"
-          (cardSelected)="handleCardSelected($event)"
-          (cardEditRequested)="handleCardEditRequested($event)"
-          (cardKeydown)="handleCardKeydown($event)"
-          (cardDropped)="handleCardDrop($event)"
-          (cardAction)="
+          (cardSelectedEvent)="handleCardSelected($event)"
+          (cardEditRequestedEvent)="handleCardEditRequested($event)"
+          (cardKeydownEvent)="handleCardKeydown($event)"
+          (cardDroppedEvent)="handleCardDrop($event)"
+          (cardActionEvent)="
             handleCardAction(
               $event.task,
               $event.column,

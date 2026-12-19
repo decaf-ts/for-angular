@@ -14,7 +14,7 @@ set false for a single-column board to use `up`/`down`). It
 implements `className`, `elementClass`, `uid`, `locale`, `refreshing` and
 `enableDarkMode` from `IDecafComponent`.
 
-`cardDropped`, `cardSelected`, `cardEditRequested`, `cardKeydown` and `cardAction`
+`cardDroppedEvent`, `cardSelectedEvent`, `cardEditRequestedEvent`, `cardKeydownEvent` and `cardActionEvent`
 forward card interactions to the board. The column does not update task data.
 
 ## Semantics and behavior

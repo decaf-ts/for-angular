@@ -94,11 +94,11 @@ export class DcfKanbanColumnComponent<T = unknown> implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly cardSelected = output<KanbanSelectionEvent<T>>();
-  readonly cardEditRequested = output<KanbanSelectionEvent<T>>();
-  readonly cardKeydown = output<KanbanCardKeyboardEvent<T>>();
-  readonly cardDropped = output<KanbanColumnDropEvent<T>>();
-  readonly cardAction = output<{
+  readonly cardSelectedEvent = output<KanbanSelectionEvent<T>>();
+  readonly cardEditRequestedEvent = output<KanbanSelectionEvent<T>>();
+  readonly cardKeydownEvent = output<KanbanCardKeyboardEvent<T>>();
+  readonly cardDroppedEvent = output<KanbanColumnDropEvent<T>>();
+  readonly cardActionEvent = output<{
     task: T;
     column: string;
     index: number;
@@ -139,7 +139,7 @@ export class DcfKanbanColumnComponent<T = unknown> implements IDecafComponent {
     return this.config().id(item);
   }
   handleDrop(event: CdkDragDrop<readonly T[]>): void {
-    this.cardDropped.emit({
+    this.cardDroppedEvent.emit({
       previousDropListId: event.previousContainer.id,
       dropListId: event.container.id,
       previousIndex: event.previousIndex,
@@ -148,13 +148,13 @@ export class DcfKanbanColumnComponent<T = unknown> implements IDecafComponent {
     });
   }
   handleCardSelected(task: T): void {
-    this.cardSelected.emit({ task, column: this.column().id });
+    this.cardSelectedEvent.emit({ task, column: this.column().id });
   }
   handleCardEditRequested(task: T): void {
-    this.cardEditRequested.emit({ task, column: this.column().id });
+    this.cardEditRequestedEvent.emit({ task, column: this.column().id });
   }
   handleCardKeydown(event: KanbanCardKeyboardEvent<T>): void {
-    this.cardKeydown.emit(event);
+    this.cardKeydownEvent.emit(event);
   }
   handleCardAction(event: {
     task: T;
@@ -162,6 +162,6 @@ export class DcfKanbanColumnComponent<T = unknown> implements IDecafComponent {
     index: number;
     action: 'up' | 'down' | 'previous' | 'next';
   }): void {
-    this.cardAction.emit(event);
+    this.cardActionEvent.emit(event);
   }
 }

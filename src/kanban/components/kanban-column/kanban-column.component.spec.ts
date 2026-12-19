@@ -113,10 +113,10 @@ describe('DcfKanbanColumnComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[x as keyof typeof c])).toBe(true);
-    expect(typeof c.cardDropped.subscribe).toBe('function');
-    expect(typeof c.cardSelected.subscribe).toBe('function');
-    expect(typeof c.cardEditRequested.subscribe).toBe('function');
-    expect(typeof c.cardKeydown.subscribe).toBe('function');
+    expect(typeof c.cardDroppedEvent.subscribe).toBe('function');
+    expect(typeof c.cardSelectedEvent.subscribe).toBe('function');
+    expect(typeof c.cardEditRequestedEvent.subscribe).toBe('function');
+    expect(typeof c.cardKeydownEvent.subscribe).toBe('function');
   });
   it('shows the count and the count over the wip limit and marks an over-limit column', () => {
     const f = render();
