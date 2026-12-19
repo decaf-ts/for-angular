@@ -192,8 +192,8 @@ describe('DcfChatSlashCommandsComponent', () => {
     const fixture = mount({ commands: COMMANDS });
     const selected: AgentChatSlashCommand[] = [];
     let closed = 0;
-    fixture.componentInstance.select.subscribe((command) => selected.push(command));
-    fixture.componentInstance.close.subscribe(() => closed++);
+    fixture.componentInstance.selectEvent.subscribe((command) => selected.push(command));
+    fixture.componentInstance.closeEvent.subscribe(() => closed++);
     press(fixture, 'ArrowDown');
     press(fixture, 'Enter');
     expect(selected).toEqual([COMMANDS[1]]);
@@ -203,7 +203,7 @@ describe('DcfChatSlashCommandsComponent', () => {
   it('does not select on Enter when nothing matches', () => {
     const fixture = mount({ commands: COMMANDS, query: 'zzz' });
     const selected: AgentChatSlashCommand[] = [];
-    fixture.componentInstance.select.subscribe((command) => selected.push(command));
+    fixture.componentInstance.selectEvent.subscribe((command) => selected.push(command));
     press(fixture, 'Enter');
     expect(selected).toEqual([]);
   });
@@ -218,7 +218,7 @@ describe('DcfChatSlashCommandsComponent', () => {
   it('closes on Escape', () => {
     const fixture = mount({ commands: COMMANDS });
     let closed = 0;
-    fixture.componentInstance.close.subscribe(() => closed++);
+    fixture.componentInstance.closeEvent.subscribe(() => closed++);
     const event = press(fixture, 'Escape');
     expect(event.defaultPrevented).toBe(true);
     expect(closed).toBe(1);
@@ -228,8 +228,8 @@ describe('DcfChatSlashCommandsComponent', () => {
     const fixture = mount({ commands: COMMANDS });
     const selected: AgentChatSlashCommand[] = [];
     let closed = 0;
-    fixture.componentInstance.select.subscribe((command) => selected.push(command));
-    fixture.componentInstance.close.subscribe(() => closed++);
+    fixture.componentInstance.selectEvent.subscribe((command) => selected.push(command));
+    fixture.componentInstance.closeEvent.subscribe(() => closed++);
     optionButton(optionsOf(fixture)[2]).click();
     expect(selected).toEqual([COMMANDS[2]]);
     expect(closed).toBe(1);
@@ -275,8 +275,8 @@ describe('DcfChatSlashCommandsComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[member as keyof typeof component])).toBe(true);
-    expect(typeof component.select.subscribe).toBe('function');
-    expect(typeof component.close.subscribe).toBe('function');
+    expect(typeof component.selectEvent.subscribe).toBe('function');
+    expect(typeof component.closeEvent.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
     expect(isSignal(component.locale)).toBe(true);
   });

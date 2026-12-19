@@ -1,6 +1,6 @@
 # `DcfChatSlashCommandsComponent`
 
-Filterable slash-command list used by the chat composer. It matches command names and aliases, supports arrow-key navigation, Home/End, Enter and Escape, and emits the selected command followed by `close`.
+Filterable slash-command list used by the chat composer. It matches command names and aliases, supports arrow-key navigation, Home/End, Enter and Escape, and emits the selected command followed by `closeEvent`.
 
 ## Import
 
@@ -21,8 +21,8 @@ import { DcfChatSlashCommandsComponent } from '@decaf-ts/for-angular/agent';
 | `locale` | `string` model | `''` | Shared locale state. |
 | `refreshing` | `boolean` model | `false` | Shared refreshing state. |
 | `enableDarkMode` | `boolean` | `true` | Follows the media service dark palette when enabled. |
-| `select` | `AgentChatSlashCommand` output | — | Emits the chosen command. |
-| `close` | `void` output | — | Requests that the composer close the popover. |
+| `selectEvent` | `AgentChatSlashCommand` output | — | Emits the chosen command. |
+| `closeEvent` | `void` output | — | Requests that the composer close the popover. |
 
 ## Keyboard and accessibility
 

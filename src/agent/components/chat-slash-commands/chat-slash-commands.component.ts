@@ -66,11 +66,9 @@ export class DcfChatSlashCommandsComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the selected command. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly select = output<AgentChatSlashCommand>();
+  readonly selectEvent = output<AgentChatSlashCommand>();
   /** Emits when the popover should close. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly close = output<void>();
+  readonly closeEvent = output<void>();
 
   readonly theme: IChatSlashCommandsTheme = chatSlashCommandsTheme;
   readonly elementClass = computed(() => `${chatSlashCommandsTheme.root} ${this.className()}`.trim());
@@ -132,7 +130,7 @@ export class DcfChatSlashCommandsComponent implements IDecafComponent {
         break;
       case 'Escape':
         event.preventDefault();
-        this.close.emit();
+        this.closeEvent.emit();
         break;
     }
   }
@@ -158,8 +156,8 @@ export class DcfChatSlashCommandsComponent implements IDecafComponent {
 
   /** Emits a command selection and closes the popover. */
   selectCommand(command: AgentChatSlashCommand): void {
-    this.select.emit(command);
-    this.close.emit();
+    this.selectEvent.emit(command);
+    this.closeEvent.emit();
   }
 
   private scrollActiveIntoView(index: number): void {

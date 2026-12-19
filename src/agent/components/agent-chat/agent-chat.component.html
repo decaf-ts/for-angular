@@ -163,8 +163,8 @@
         [commands]="slashCommands()"
         [query]="slashQuery() ?? ''"
         [open]="true"
-        (select)="onSlashCommand($event)"
-        (close)="closeSlashCommands()"
+        (selectEvent)="onSlashCommand($event)"
+        (closeEvent)="closeSlashCommands()"
       />
     }
 
