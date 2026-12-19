@@ -89,13 +89,13 @@ export class AtFileComposerComponent implements IDecafComponent, OnInit {
   /** Emits every draft change. */
   readonly valueChange = output<string>();
   /** Emits the trimmed prompt when the user sends. */
-  readonly send = output<string>();
+  readonly sendEvent = output<string>();
   /** Emits when the user stops the running response. */
-  readonly stop = output<void>();
+  readonly stopEvent = output<void>();
   /** Emits the active slash query (`/foo` -> `foo`) or `null`. */
-  readonly slashQuery = output<string | null>();
+  readonly slashQueryEvent = output<string | null>();
   /** Emits the relative path of a reference the user activated in the dock. */
-  readonly openPath = output<string>();
+  readonly openPathEvent = output<string>();
 
   private readonly service = inject(AtFileService);
   /** The wrapped chat composer that owns the textarea. */

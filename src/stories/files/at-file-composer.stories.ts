@@ -18,10 +18,10 @@ import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 const valueChange = fn();
-const send = fn();
-const stop = fn();
-const slashQuery = fn();
-const openPath = fn();
+const sendEvent = fn();
+const stopEvent = fn();
+const slashQueryEvent = fn();
+const openPathEvent = fn();
 
 const meta: Meta<AtFileComposerComponent> = {
   title: 'Libraries/Files/At File Composer',
@@ -34,10 +34,10 @@ const meta: Meta<AtFileComposerComponent> = {
       disabled: false,
       placeholder: null,
       valueChange,
-      send,
-      stop,
-      slashQuery,
-      openPath,
+      sendEvent,
+      stopEvent,
+      slashQueryEvent,
+      openPathEvent,
     },
   }),
 };

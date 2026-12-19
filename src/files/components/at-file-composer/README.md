@@ -28,10 +28,10 @@ import { AtFileComposerComponent } from '@decaf-ts/for-angular/files';
   [running]="running"      <!-- agent roundtrip in flight; default false -->
   [placeholder]="hint"     <!-- forwarded to the base composer; default null -->
   (valueChange)="draft = $event"   <!-- every draft change -->
-  (send)="send($event)"            <!-- trimmed prompt on send -->
-  (stop)="stop()"                  <!-- user stops the running response -->
-  (slashQuery)="onSlash($event)"   <!-- active slash query or null -->
-  (openPath)="open($event)"        <!-- relative path activated in the dock -->
+  (sendEvent)="send($event)"            <!-- trimmed prompt on send -->
+  (stopEvent)="stop()"                  <!-- user stops the running response -->
+  (slashQueryEvent)="onSlash($event)"   <!-- active slash query or null -->
+  (openPathEvent)="open($event)"        <!-- relative path activated in the dock -->
 />
 ```
 
@@ -63,7 +63,7 @@ the decaf dynamic registry comes from `@Dynamic()`.
 - Hook classes kept for existing selectors: `at-file-composer`, `at-file-composer__surface`,
   `at-file-composer__picker`, `at-file-composer__error`. New code selects children by tag.
 - The dock's remove/open events route to the base composer (`removeAtFileToken`) and to
-  `openPath`; the picker's keyboard navigation is forwarded by the composer.
+  `openPathEvent`; the picker's keyboard navigation is forwarded by the composer.
 
 ## Gotchas
 

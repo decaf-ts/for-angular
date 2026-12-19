@@ -7,7 +7,7 @@
     [indexed]="indexed()"
     [enabled]="enabled()"
     (remove)="onRemove($event)"
-    (open)="openPath.emit($event)"
+    (open)="openPathEvent.emit($event)"
   />
 
   <div [class]="theme.surface">
@@ -31,9 +31,9 @@
       [placeholder]="placeholder()"
       [atFileEnabled]="enabled()"
       (valueChange)="onValueChange($event)"
-      (sendEvent)="send.emit($event)"
-      (stopEvent)="stop.emit()"
-      (slashQueryEvent)="slashQuery.emit($event)"
+      (sendEvent)="sendEvent.emit($event)"
+      (stopEvent)="stopEvent.emit()"
+      (slashQueryEvent)="slashQueryEvent.emit($event)"
       (atQueryEvent)="onAtQuery($event)"
       (atNavigateEvent)="onNavigate($event)"
       (atPickEvent)="onPick()"

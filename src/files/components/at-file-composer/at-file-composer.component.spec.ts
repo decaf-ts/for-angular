@@ -147,7 +147,7 @@ describe('AtFileComposerComponent', () => {
   it('re-emits the inner composer slashQuery value and null', () => {
     const { fixture } = mount();
     const emitted: Array<string | null> = [];
-    fixture.componentInstance.slashQuery.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.slashQueryEvent.subscribe((value) => emitted.push(value));
 
     typeInto(fixture, '/sum');
     typeInto(fixture, '/sum x');
