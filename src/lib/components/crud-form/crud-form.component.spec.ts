@@ -194,6 +194,22 @@ describe('DcfCrudFormComponent', () => {
     }
   );
 
+  it.each([OperationKeys.READ, OperationKeys.DELETE])(
+    'does not wrap %s children in interactive list items',
+    async (operation) => {
+      fixture.componentRef.setInput('operation', operation);
+      fixture.componentRef.setInput('children', [{ tag: 'ngx-decaf-fieldset', props: { name: 'details' } }]);
+      fixture.detectChanges();
+      await component.initialize();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const layout = fixture.debugElement.query(By.css('ngx-decaf-layout'));
+      expect((layout.componentInstance as DcfLayoutComponent).wrapItems()).toBe(false);
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-list-item')).toHaveLength(0);
+    }
+  );
+
   it.each([OperationKeys.CREATE, OperationKeys.UPDATE])(
     'continues decorating children with the form group for %s',
     async (operation) => {

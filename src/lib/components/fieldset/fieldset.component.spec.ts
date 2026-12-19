@@ -1587,6 +1587,20 @@ describe('DcfFieldsetComponent (fieldset checks)', () => {
     expect(fixture.nativeElement.querySelector('[role="3"]')).toBeNull();
   });
 
+  it('card title heading keeps no horizontal margin in both branches', async () => {
+    for (const operation of [OperationKeys.CREATE, OperationKeys.READ]) {
+      await createFieldset({
+        operation,
+        parentForm: buildFormArray(1, ['name']),
+        ...(operation === OperationKeys.CREATE ? { multiple: false } : { _data: [{ name: 'Ann' }] }),
+      });
+      const heading = renderedHeading();
+      expect(heading).toBeTruthy();
+      expect(heading?.classList.contains('m-2')).toBe(false);
+      expect(heading?.classList.contains('mb-2')).toBe(true);
+    }
+  });
+
   it('C34: the card gets size small (p-3 body padding) with borders and stays blank (no padding) without, in both branches', async () => {
     for (const operation of [OperationKeys.CREATE, OperationKeys.READ]) {
       await createFieldset({
