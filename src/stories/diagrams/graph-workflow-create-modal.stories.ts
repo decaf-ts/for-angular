@@ -17,8 +17,8 @@ const meta: Meta<GraphWorkflowCreateModalComponent> = {
       open: true,
       name: 'Text Pipeline',
       defaultNamespace: 'private',
-      submitted: fn(),
-      cancelled: fn(),
+      submittedEvent: fn(),
+      cancelledEvent: fn(),
     },
   }),
 };

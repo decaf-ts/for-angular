@@ -49,9 +49,9 @@ export class GraphWorkflowCreateModalComponent {
   readonly defaultNamespace = input<string>(GRAPH_WORKFLOW_PRIVATE_NAMESPACE);
 
   /** Emitted with the collected values when the user confirms creation. */
-  readonly submitted = output<GraphWorkflowCreateResult>();
+  readonly submittedEvent = output<GraphWorkflowCreateResult>();
   /** Emitted when the user dismisses the modal without creating. */
-  readonly cancelled = output<void>();
+  readonly cancelledEvent = output<void>();
 
   /** The form model instance the renderer edits. */
   readonly model = computed(
@@ -75,7 +75,7 @@ export class GraphWorkflowCreateModalComponent {
     const isSubmit = role === 'confirm' || role === 'submit' || name === 'submit';
     if (!isSubmit) return;
     const data = (event?.data ?? {}) as Partial<GraphWorkflowFormModel>;
-    this.submitted.emit({
+    this.submittedEvent.emit({
       name: String(data.name ?? '').trim(),
       tags: data.tags,
       category: data.category,
@@ -85,6 +85,6 @@ export class GraphWorkflowCreateModalComponent {
   }
 
   onDismiss(): void {
-    this.cancelled.emit();
+    this.cancelledEvent.emit();
   }
 }

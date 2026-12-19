@@ -52,8 +52,8 @@
         [open]="createModalOpen()"
         [name]="workflowName()"
         [defaultNamespace]="privateNamespace"
-        (submitted)="onCreateSubmitted($event)"
-        (cancelled)="onCreateCancelled()"
+        (submittedEvent)="onCreateSubmitted($event)"
+        (cancelledEvent)="onCreateCancelled()"
       />
     }
   </div>

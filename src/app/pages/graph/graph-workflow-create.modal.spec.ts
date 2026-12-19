@@ -81,7 +81,7 @@ describe('GraphWorkflowCreateModalComponent — first save (SAA-68 D3)', () => {
   it('emits the collected values on a confirm submit', async () => {
     const fixture = await render({ name: 'Text Pipeline' });
     const emitted: GraphWorkflowCreateResult[] = [];
-    fixture.componentInstance.submitted.subscribe((result) => emitted.push(result));
+    fixture.componentInstance.submittedEvent.subscribe((result) => emitted.push(result));
 
     fixture.componentInstance.onSubmit({
       role: 'confirm',
@@ -107,7 +107,7 @@ describe('GraphWorkflowCreateModalComponent — first save (SAA-68 D3)', () => {
   it('ignores intermediate field-change events', async () => {
     const fixture = await render({ name: 'Text Pipeline' });
     const emitted: GraphWorkflowCreateResult[] = [];
-    fixture.componentInstance.submitted.subscribe((result) => emitted.push(result));
+    fixture.componentInstance.submittedEvent.subscribe((result) => emitted.push(result));
 
     fixture.componentInstance.onSubmit({
       role: 'change',
@@ -121,7 +121,7 @@ describe('GraphWorkflowCreateModalComponent — first save (SAA-68 D3)', () => {
   it('emits cancelled when the modal is dismissed', async () => {
     const fixture = await render({ name: 'Text Pipeline' });
     let cancelled = 0;
-    fixture.componentInstance.cancelled.subscribe(() => (cancelled += 1));
+    fixture.componentInstance.cancelledEvent.subscribe(() => (cancelled += 1));
 
     fixture.componentInstance.onDismiss();
 
