@@ -73,11 +73,11 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
   readonly elementClass = computed(() => `${chatArtifactDocumentTheme.root} ${this.className()}`.trim());
 
   /** Emits the document once it loads successfully. */
-  readonly loaded = output<AgentChatArtifactDocument>();
+  readonly loadedEvent = output<AgentChatArtifactDocument>();
   /** Emits the error message when loading fails. */
-  readonly failed = output<string>();
+  readonly failedEvent = output<string>();
   /** Emits the document id when a reload is requested. */
-  readonly reloadRequested = output<string>();
+  readonly reloadRequestedEvent = output<string>();
 
   /** Document loaded by this component. */
   readonly internalDocument = signal<AgentChatArtifactDocument | null>(null);
@@ -134,7 +134,7 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
     const loader = this.loader();
     if (!documentId || !loader) return;
     this.requestedId = documentId;
-    this.reloadRequested.emit(documentId);
+    this.reloadRequestedEvent.emit(documentId);
     await this.load(documentId, loader);
   }
 
@@ -145,12 +145,12 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
       const document = await loader(documentId);
       this.internalDocument.set(document);
       this.internalStatus.set('succeeded');
-      this.loaded.emit(document);
+      this.loadedEvent.emit(document);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error ?? '');
       this.internalStatus.set('failed');
       this.internalError.set(message || null);
-      this.failed.emit(message);
+      this.failedEvent.emit(message);
     }
   }
 

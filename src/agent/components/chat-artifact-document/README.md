@@ -8,8 +8,8 @@
 <ngx-decaf-chat-artifact-document
   documentId="report-17"
   [loader]="loadDocument"
-  (loaded)="onDocument($event)"
-  (failed)="onFailure($event)"
+  (loadedEvent)="onDocument($event)"
+  (failedEvent)="onFailure($event)"
 />
 ```
 
@@ -23,11 +23,11 @@
 | `loader` | `(id: string) => Promise<AgentChatArtifactDocument> \| null` | `null` | Async document source. |
 | `error` | `string \| null` | `null` | Explicit error message override. |
 | `toolName` | `string \| null` | `null` | Name of the producing tool. |
-| `loaded` | document output | — | Emits successful results. |
-| `failed` | string output | — | Emits the failure message. |
-| `reloadRequested` | id output | — | Emits the id when retry starts. |
+| `loadedEvent` | document output | — | Emits successful results. |
+| `failedEvent` | string output | — | Emits the failure message. |
+| `reloadRequestedEvent` | id output | — | Emits the id when retry starts. |
 
-The loader runs once per document id. The retry action starts another load and emits `reloadRequested`. Preloaded documents take precedence over loader state. Long text previews are limited to 240 characters.
+The loader runs once per document id. The retry action starts another load and emits `reloadRequestedEvent`. Preloaded documents take precedence over loader state. Long text previews are limited to 240 characters.
 
 ## Rendering and accessibility
 
@@ -37,4 +37,4 @@ The status badge and artifact kind use exclusive theme states. Labels and status
 
 ## Stories and tests
 
-Storybook includes `fetched`, `pendingToolCall`, `loading`, `resultPreview`, `failed`, `imageDocument` and dark mode. Vitest preserves the upstream test titles and covers the loading lifecycle, retry, preview truncation and safe image URL handling.
+Storybook includes `fetched`, `pendingToolCall`, `loading`, `resultPreview`, `failedEvent`, `imageDocument` and dark mode. Vitest preserves the upstream test titles and covers the loading lifecycle, retry, preview truncation and safe image URL handling.

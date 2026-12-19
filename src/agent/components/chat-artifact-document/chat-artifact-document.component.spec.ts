@@ -98,9 +98,9 @@ describe('DcfChatArtifactDocumentComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[key as keyof typeof c])).toBe(true);
-    expect(typeof c.loaded.subscribe).toBe('function');
-    expect(typeof c.failed.subscribe).toBe('function');
-    expect(typeof c.reloadRequested.subscribe).toBe('function');
+    expect(typeof c.loadedEvent.subscribe).toBe('function');
+    expect(typeof c.failedEvent.subscribe).toBe('function');
+    expect(typeof c.reloadRequestedEvent.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', async () => {
     const fixture = await mount({ className: 'caller-width' });
@@ -214,7 +214,7 @@ describe('DcfChatArtifactDocumentComponent', () => {
     );
     const fixture = await mount({ documentId: 'doc-1', loader });
     const loaded: AgentChatArtifactDocument[] = [];
-    fixture.componentInstance.loaded.subscribe((document) => loaded.push(document));
+    fixture.componentInstance.loadedEvent.subscribe((document) => loaded.push(document));
     resolveDocument(DOCUMENT);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -249,7 +249,7 @@ describe('DcfChatArtifactDocumentComponent', () => {
       .mockResolvedValueOnce(DOCUMENT);
     const fixture = await mount({ documentId: 'doc-1', loader });
     const failed: string[] = [];
-    fixture.componentInstance.failed.subscribe((message) => failed.push(message));
+    fixture.componentInstance.failedEvent.subscribe((message) => failed.push(message));
     rejectDocument(new Error('Not found'));
     await fixture.whenStable();
     fixture.detectChanges();
