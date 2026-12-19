@@ -39,7 +39,7 @@ const SETTINGS_MODEL = new DswWorkspaceSettingsModel({
  * @description Storybook stories for `DcfDswSettingsDrawerComponent` in the standard meta pattern.
  * @summary Covers the open drawer with a renderer-backed settings model, the `panel` and `drawer`
  * variants, the empty state, the closed state with its reopen trigger, the open/close/Escape
- * interactions (close button, scrim click and Escape emit `openChange`/`dismiss`), the projected
+ * interactions (close button, scrim click and Escape emit `openChange`/`dismissEvent`), the projected
  * content slot, custom fallback labels, every output wired with `fn()` and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */

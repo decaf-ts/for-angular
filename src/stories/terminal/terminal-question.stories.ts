@@ -10,7 +10,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @module stories/terminal/terminal-question
  * @description Storybook stories for `TerminalQuestionComponent` (`ngx-decaf-terminal-question`).
  * @summary Covers a single-select question with option descriptions (`Default`, driven by the
- * `fn()` spies for `answered` and `cancel`), a multi-select question (`MultiSelect`), a free-text
+ * `fn()` spies for `answeredEvent` and `cancelEvent`), a multi-select question (`MultiSelect`), a free-text
  * answer (`FreeText`), a secret answer (`Secret`), the disabled state and the closing `Dark mode`
  * story — it enters in dark and carries the in-canvas theme toggle.
  */

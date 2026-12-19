@@ -26,7 +26,7 @@ import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-
  * @description Stories for the game-style scripted storyboard tutorial component.
  * @summary Covers every placement value, each completion trigger (timeout, click, input, keys,
  * drag, minTime floor and combinations), auto vs manual start, persistence on/off, custom
- * focus/message strategies, custom labels, the started/stepped/finished outputs lifecycle, a
+ * focus/message strategies, custom labels, the startedEvent/steppedEvent/finishedEvent outputs lifecycle, a
  * dynamic step-rewriting walkthrough, the abort flow and the closing dark-mode entry.
  */
 
@@ -127,7 +127,7 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
  *
  * Renders a realistic multi-section settings/list/form mock with stable selectors,
  * hosts `DcfStoryboardTutorialComponent`, and exposes its inputs plus a programmatic
- * control bar and event log so `started`/`stepped`/`finished` are inspectable.
+ * control bar and event log so `startedEvent`/`steppedEvent`/`finishedEvent` are inspectable.
  *
  * The root `StoryboardTutorialService` is a singleton, so the harness resets it on
  * construction and teardown; otherwise a run from a previously viewed story would

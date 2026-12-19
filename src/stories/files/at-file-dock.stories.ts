@@ -8,7 +8,7 @@ import { getStoryMeta } from '../utils/story-meta';
 /**
  * @module stories/files/at-file-dock
  * @description Storybook stories for `AtFileDockComponent` (`ngx-decaf-at-file-dock`).
- * @summary Covers the reference dock with indexed `@path` draft tokens, the `remove` and `open`
+ * @summary Covers the reference dock with indexed `@path` draft tokens, the `removeEvent` and `openEvent`
  * outputs wired with `fn()` and driven by `play`, the disabled state (`enabled: false`), the
  * no-mention state that hides the dock, and the closing `Dark mode` story — it enters in dark and
  * carries the in-canvas theme toggle.

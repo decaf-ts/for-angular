@@ -12,7 +12,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @module stories/diagrams/graph-templates-gallery
  * @description Storybook stories for `GraphTemplatesGalleryComponent` (`ngx-decaf-graph-templates-gallery`).
  * @summary Covers the open dialog with the built-in template list, the closed state, a custom template
- * list, the `templateSelected`, `importRequested` and `dismissed` outputs wired with `fn()` and driven
+ * list, the `templateSelectedEvent`, `importRequestedEvent` and `dismissedEvent` outputs wired with `fn()` and driven
  * by `play`, and the closing `Dark mode` story — it enters in dark and carries the in-canvas theme
  * toggle.
  */

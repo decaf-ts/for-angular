@@ -5,7 +5,7 @@
  * question (`Question`), a multi-select question plus a secret free-text answer (`MultiAndSecret`),
  * the approval card with a shell command and arguments (`Approval`), two queued interactions with
  * the first one selected (`QueueSelection`), the empty rail state (`Empty`), the `Default` story
- * with its rail-selection `play` and the `fn()` spies for `select`, `answer` and `cancel`, and the
+ * with its rail-selection `play` and the `fn()` spies for `selectEvent`, `answerEvent` and `cancelEvent`, and the
  * closing `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';

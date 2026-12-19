@@ -69,7 +69,7 @@ class ScriptedAgentChatTransport implements AgentChatTransport {
 
   /**
    * Assigns a scripted run id, starts streaming the script, and resolves with
-   * the run descriptor immediately (mirroring the real `send` contract).
+   * the run descriptor immediately (mirroring the real transport contract).
    * Rejects up front when the script was configured with `throwOnSend`.
    */
   async send(request: AgentChatSendRequest, handlers: AgentChatTransportHandlers): Promise<AgentChatRunDescriptor> {

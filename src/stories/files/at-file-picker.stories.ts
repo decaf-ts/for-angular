@@ -10,7 +10,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @description Storybook stories for `AtFilePickerComponent` (`ngx-decaf-at-file-picker`).
  * @summary Covers the ranked workspace entry list (`files`), the active `query` filter, the
  * `loading` status, the `truncated` index note, the `disabled` selection guard, the empty state,
- * the `pick` output wired with `fn()` and driven by `play`, and the closing `Dark mode` story — it
+ * the `pickEvent` output wired with `fn()` and driven by `play`, and the closing `Dark mode` story — it
  * enters in dark and carries the in-canvas theme toggle.
  */
 const pickEvent = fn();

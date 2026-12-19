@@ -11,7 +11,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @summary Covers the default header, the `Statuses` gallery with every value of the status union
  * (idle, running, done, error), the hidden status and menu states, the i18n key resolution and
  * fallback title, both projection slots (leading and actions) in `ComposedContent`, long content,
- * the `menu` output wired with `fn()` and the closing `Dark mode` story — it enters in dark and
+ * the `menuEvent` output wired with `fn()` and the closing `Dark mode` story — it enters in dark and
  * carries the in-canvas theme toggle.
  */
 const meta: Meta<DcfDswSessionHeaderComponent> = {

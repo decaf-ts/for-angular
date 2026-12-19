@@ -12,8 +12,8 @@ import { getStoryMeta } from '../utils/story-meta';
  * formula-driven (points from LaTeX) flow, unlocked endpoints, custom x/y ranges,
  * the empty edge case and the dark palette. Every input (`points`, `formula`,
  * `interpolation`, `xRange`, `yRange`, `lockEndpoints`, `height`, `className`) and
- * every output (`pointAdded`, `pointRemoved`, `pointMoved`, `curveChanged`,
- * `formulaChanged`) is exercised through Meta args and Controls.
+ * every output (`pointAddedEvent`, `pointRemovedEvent`, `pointMovedEvent`, `curveChangedEvent`,
+ * `formulaChangedEvent`) is exercised through Meta args and Controls.
  */
 const meta: Meta<DcfCurveEditorComponent> = {
   title: 'Libraries/Charts/Curve Editor',

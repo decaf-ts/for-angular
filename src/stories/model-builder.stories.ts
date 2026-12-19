@@ -2,8 +2,8 @@
  * @module stories/model-builder
  * @description Direct component story for DcfModelBuilderComponent.
  * @summary Shows the model builder with live preview disabled and wires the parity-slice
- * public surface to Storybook Actions: `structuredOutputChange` and `modelBuild` expose their
- * payloads, `childErrors` collects nested-builder errors, and the `flavour` / `blacklist`
+ * public surface to Storybook Actions: `structuredOutputChangeEvent` and `modelBuildEvent` expose their
+ * payloads, `childErrorsEvent` collects nested-builder errors, and the `flavour` / `blacklist`
  * inputs demonstrate the section-hiding contract.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';

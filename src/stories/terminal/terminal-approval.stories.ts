@@ -9,7 +9,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @module stories/terminal/terminal-approval
  * @description Storybook stories for `TerminalApprovalComponent` (`ngx-decaf-terminal-approval`).
  * @summary Covers the approval card with a shell command and arguments (`Default`, driven by the
- * `fn()` spies for `decide` and `cancel`), the tool-only payload without arguments
+ * `fn()` spies for `decideEvent` and `cancelEvent`), the tool-only payload without arguments
  * (`NoArguments`), the disabled state, a large arguments block (`LongContent`) and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */

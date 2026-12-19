@@ -19,7 +19,7 @@ const INSTRUCTIONS = [
  * @description Storybook stories for `DcfChatSkillRowComponent` in the standard meta pattern.
  * @summary Covers the collapsed disclosure, the expanded instructions disclosure, the failed
  * state with its error summary, every tool status in the `Statuses` gallery, the output-less
- * non-expandable row, long content, the `toggle` output wired with `fn()` and the closing
+ * non-expandable row, long content, the `toggleEvent` output wired with `fn()` and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 const meta: Meta<DcfChatSkillRowComponent> = {
