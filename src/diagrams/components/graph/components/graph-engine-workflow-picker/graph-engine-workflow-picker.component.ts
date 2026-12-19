@@ -85,9 +85,9 @@ export class GraphEngineWorkflowPickerComponent {
   readonly failure = this.capabilities.failure;
 
   /** Emits a picked workflow with its resolved document. */
-  readonly workflowSelected = output<GraphEngineWorkflowSelection>();
+  readonly workflowSelectedEvent = output<GraphEngineWorkflowSelection>();
   /** Emits when the user dismisses the picker. */
-  readonly dismiss = output<void>();
+  readonly dismissEvent = output<void>();
 
   /**
    * Loads the manifest (once) and the selected engine's workflows; load
@@ -132,11 +132,11 @@ export class GraphEngineWorkflowPickerComponent {
     if (!engineId) return;
     const document = await this.capabilities.getWorkflow(engineId, workflow.workflowId);
     if (!document) return;
-    this.workflowSelected.emit({ engineId, summary: workflow, document });
+    this.workflowSelectedEvent.emit({ engineId, summary: workflow, document });
   }
 
   /** Emits the dismissal and lets the page close the modal. */
   onDismiss(): void {
-    this.dismiss.emit();
+    this.dismissEvent.emit();
   }
 }

@@ -190,7 +190,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
     store.setWorkflows([summary]);
 
     const selections: unknown[] = [];
-    fixture.componentInstance.workflowSelected.subscribe((value) => {
+    fixture.componentInstance.workflowSelectedEvent.subscribe((value) => {
       selections.push(value);
     });
 
@@ -212,7 +212,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
     store.setWorkflows([{ workflowId: 'wf-1', name: 'Workflow One' }]);
 
     let emitted = 0;
-    fixture.componentInstance.workflowSelected.subscribe(() => {
+    fixture.componentInstance.workflowSelectedEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -284,7 +284,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
     const { fixture } = await render();
 
     let emitted = 0;
-    fixture.componentInstance.dismiss.subscribe(() => {
+    fixture.componentInstance.dismissEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -352,7 +352,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
     store.setWorkflows([{ workflowId: 'wf-1', name: 'Workflow One' }]);
 
     let emitted = 0;
-    fixture.componentInstance.workflowSelected.subscribe(() => {
+    fixture.componentInstance.workflowSelectedEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -438,7 +438,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
     store.setWorkflows([{ workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false }]);
 
     let emitted = 0;
-    fixture.componentInstance.workflowSelected.subscribe(() => {
+    fixture.componentInstance.workflowSelectedEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -466,7 +466,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
     store.setWorkflows([summary]);
 
     const selections: unknown[] = [];
-    fixture.componentInstance.workflowSelected.subscribe((value) => {
+    fixture.componentInstance.workflowSelectedEvent.subscribe((value) => {
       selections.push(value);
     });
 
