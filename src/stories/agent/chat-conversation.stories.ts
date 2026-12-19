@@ -20,7 +20,7 @@ const meta: Meta<DcfChatConversationComponent> = {
       emptyMessage: null,
       showEmptyMessage: true,
       scrollThreshold: 48,
-      download: fn(),
+      downloadEvent: fn(),
     },
   }),
 };

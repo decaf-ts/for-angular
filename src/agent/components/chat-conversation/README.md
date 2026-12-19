@@ -22,7 +22,7 @@ state.
 
 Signal inputs: `messages`, `running`, `autoscroll`, `downloadFilename`, `downloadTitle`,
 `downloadText`, `downloadEnabled`, `emptyMessage`, `showEmptyMessage`, `scrollThreshold`.
-The `download` output emits the filename and the generated markdown.
+The `downloadEvent` output emits the filename and the generated markdown.
 `className`, `uid`, `locale`, `refreshing`, and `enableDarkMode` implement `IDecafComponent`.
 
 ## Behavior contracts

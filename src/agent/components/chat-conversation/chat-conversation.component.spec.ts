@@ -244,7 +244,7 @@ describe('DcfChatConversationComponent', () => {
     fixture.detectChanges();
 
     const downloads: AgentChatTranscriptDownload[] = [];
-    fixture.componentInstance.download.subscribe((event) => downloads.push(event));
+    fixture.componentInstance.downloadEvent.subscribe((event) => downloads.push(event));
 
     fixture.componentInstance.handleDownloadTranscript();
 
@@ -264,7 +264,7 @@ describe('DcfChatConversationComponent', () => {
     fixture.detectChanges();
 
     const downloads: AgentChatTranscriptDownload[] = [];
-    fixture.componentInstance.download.subscribe((event) => downloads.push(event));
+    fixture.componentInstance.downloadEvent.subscribe((event) => downloads.push(event));
 
     fixture.componentInstance.handleDownloadTranscript();
 
@@ -322,7 +322,7 @@ describe('DcfChatConversationComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    expect(typeof component.download.subscribe).toBe('function');
+    expect(typeof component.downloadEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

@@ -69,7 +69,7 @@ export class DcfChatConversationComponent implements IDecafComponent, AfterViewC
   readonly enableDarkMode = input(true);
 
   /** Emits the downloaded transcript payload. */
-  readonly download = output<AgentChatTranscriptDownload>();
+  readonly downloadEvent = output<AgentChatTranscriptDownload>();
 
   /** Scroll container element. */
   readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
@@ -124,7 +124,7 @@ export class DcfChatConversationComponent implements IDecafComponent, AfterViewC
       agentChatTranscriptMarkdown(this.messages(), {
         title: this.downloadTitle() ?? undefined,
       });
-    this.download.emit({ filename, markdown });
+    this.downloadEvent.emit({ filename, markdown });
     this.saveToFile(filename, markdown);
   }
 
