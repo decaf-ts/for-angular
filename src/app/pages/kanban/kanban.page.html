@@ -71,12 +71,12 @@
             [error]="error()"
             [filter]="filter()"
             [label]="'kanbanPage.boardTasks'"
-            (taskMoved)="onMoved($event)"
-            (taskReordered)="onReordered($event)"
-            (taskSelected)="onSelected($event)"
-            (selectionCleared)="onSelectionCleared()"
-            (taskMoveRejected)="onRejected()"
-            (retryRequested)="onSelectionCleared()"
+            (taskMovedEvent)="onMoved($event)"
+            (taskReorderedEvent)="onReordered($event)"
+            (taskSelectedEvent)="onSelected($event)"
+            (selectionClearedEvent)="onSelectionCleared()"
+            (taskMoveRejectedEvent)="onRejected()"
+            (retryRequestedEvent)="onSelectionCleared()"
           />
         </section>
       </ngx-decaf-card>

@@ -143,19 +143,19 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
   readonly events = model<Record<string, UIFunctionLike>>({});
 
   /** Emitted when a task is accepted into another column. */
-  readonly taskMoved = output<TaskMoveEvent<T>>();
+  readonly taskMovedEvent = output<TaskMoveEvent<T>>();
   /** Emitted when a task is accepted at a new position in its column. */
-  readonly taskReordered = output<TaskReorderEvent<T>>();
+  readonly taskReorderedEvent = output<TaskReorderEvent<T>>();
   /** Emitted when a task is selected. */
-  readonly taskSelected = output<KanbanSelectionEvent<T>>();
+  readonly taskSelectedEvent = output<KanbanSelectionEvent<T>>();
   /** Emitted when the host should open its task editor. */
-  readonly taskEditRequested = output<KanbanSelectionEvent<T>>();
+  readonly taskEditRequestedEvent = output<KanbanSelectionEvent<T>>();
   /** Emitted when keyboard selection is cleared. */
-  readonly selectionCleared = output<void>();
+  readonly selectionClearedEvent = output<void>();
   /** Emitted when a requested move is refused. */
-  readonly taskMoveRejected = output<TaskMoveRejectedEvent<T>>();
+  readonly taskMoveRejectedEvent = output<TaskMoveRejectedEvent<T>>();
   /** Emitted when the host activates retry. */
-  readonly retryRequested = output<void>();
+  readonly retryRequestedEvent = output<void>();
 
   private readonly keyboardSelectedId = signal<string | null>(null);
   private readonly cardDirective = contentChild<DcfKanbanCardDirective<T>>(DcfKanbanCardDirective);
@@ -226,12 +226,12 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
   handleCardSelected(event: KanbanSelectionEvent<T>): void {
     if (this.disabled()) return;
     this.keyboardSelectedId.set(null);
-    this.taskSelected.emit(event);
+    this.taskSelectedEvent.emit(event);
   }
 
   handleCardEditRequested(event: KanbanSelectionEvent<T>): void {
     if (this.disabled() || this.readOnly()) return;
-    this.taskEditRequested.emit(event);
+    this.taskEditRequestedEvent.emit(event);
   }
 
   handleCardAction(task: T, column: string, index: number, action: 'up' | 'down' | 'previous' | 'next'): void {
@@ -360,14 +360,14 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
         this.handleCardEditRequested({ task, column });
       } else {
         this.keyboardSelectedId.set(taskId);
-        this.taskSelected.emit({ task, column });
+        this.taskSelectedEvent.emit({ task, column });
       }
       return;
     }
     if (isEscape) {
       event.preventDefault();
       this.keyboardSelectedId.set(null);
-      this.selectionCleared.emit();
+      this.selectionClearedEvent.emit();
       return;
     }
     if (event.key === 'e' || event.key === 'E' || event.key === 'F2') {
@@ -499,9 +499,9 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
     resolved: { readonly previousIndex: number; readonly currentIndex: number }
   ): void {
     if (fromColumn === toColumn) {
-      this.taskReordered.emit({ task, column: fromColumn, ...resolved });
+      this.taskReorderedEvent.emit({ task, column: fromColumn, ...resolved });
     } else {
-      this.taskMoved.emit({ task, fromColumn, toColumn, ...resolved });
+      this.taskMovedEvent.emit({ task, fromColumn, toColumn, ...resolved });
     }
     this.announce('component.kanban.announcement_moved', task, toColumn, resolved.currentIndex + 1);
     this.focusTaskAfterRender(this.config().id(task));
@@ -537,7 +537,7 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
     wipLimit?: number
   ): void {
     const event: TaskMoveRejectedEvent<T> = { task, fromColumn, toColumn, previousIndex, currentIndex, reason };
-    this.taskMoveRejected.emit(wipLimit === undefined ? event : { ...event, wipLimit });
+    this.taskMoveRejectedEvent.emit(wipLimit === undefined ? event : { ...event, wipLimit });
     this.announce(
       `component.kanban.announcement_${reason.replace('-', '_')}`,
       task,

@@ -175,13 +175,13 @@ describe('DcfKanbanBoardComponent', () => {
     ])
       expect(isSignal(component[field as keyof typeof component])).toBe(true);
     for (const event of [
-      component.taskMoved,
-      component.taskReordered,
-      component.taskSelected,
-      component.taskEditRequested,
-      component.selectionCleared,
-      component.taskMoveRejected,
-      component.retryRequested,
+      component.taskMovedEvent,
+      component.taskReorderedEvent,
+      component.taskSelectedEvent,
+      component.taskEditRequestedEvent,
+      component.selectionClearedEvent,
+      component.taskMoveRejectedEvent,
+      component.retryRequestedEvent,
     ])
       expect(typeof event.subscribe).toBe('function');
   });
@@ -310,8 +310,8 @@ describe('DcfKanbanBoardComponent', () => {
       const f = render();
       const emitted: TaskMoveEvent<Task>[] = [];
       const reorders: unknown[] = [];
-      f.componentInstance.taskMoved.subscribe((e) => emitted.push(e));
-      f.componentInstance.taskReordered.subscribe((e) => reorders.push(e));
+      f.componentInstance.taskMovedEvent.subscribe((e) => emitted.push(e));
+      f.componentInstance.taskReorderedEvent.subscribe((e) => reorders.push(e));
       f.componentInstance.handleCardDrop({
         previousDropListId: 'board-todo-drop',
         dropListId: 'board-done-drop',
@@ -328,8 +328,8 @@ describe('DcfKanbanBoardComponent', () => {
       const f = render();
       const emitted: unknown[] = [];
       const moves: unknown[] = [];
-      f.componentInstance.taskReordered.subscribe((e) => emitted.push(e));
-      f.componentInstance.taskMoved.subscribe((e) => moves.push(e));
+      f.componentInstance.taskReorderedEvent.subscribe((e) => emitted.push(e));
+      f.componentInstance.taskMovedEvent.subscribe((e) => moves.push(e));
       f.componentInstance.handleCardDrop({
         previousDropListId: 'board-todo-drop',
         dropListId: 'board-todo-drop',
@@ -343,7 +343,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('resolves indices against the unfiltered lists while a filter hides cards', () => {
       const f = render({ filter: (task: Task) => task.id !== 'b' });
       const emitted: unknown[] = [];
-      f.componentInstance.taskReordered.subscribe((event) => emitted.push(event));
+      f.componentInstance.taskReorderedEvent.subscribe((event) => emitted.push(event));
       f.componentInstance.handleCardDrop({
         previousDropListId: 'board-todo-drop',
         dropListId: 'board-todo-drop',
@@ -373,9 +373,9 @@ describe('DcfKanbanBoardComponent', () => {
         const rejected: unknown[] = [];
         const moved: unknown[] = [];
         const reordered: unknown[] = [];
-        f.componentInstance.taskMoveRejected.subscribe((e) => rejected.push(e));
-        f.componentInstance.taskMoved.subscribe((e) => moved.push(e));
-        f.componentInstance.taskReordered.subscribe((e) => reordered.push(e));
+        f.componentInstance.taskMoveRejectedEvent.subscribe((e) => rejected.push(e));
+        f.componentInstance.taskMovedEvent.subscribe((e) => moved.push(e));
+        f.componentInstance.taskReorderedEvent.subscribe((e) => reordered.push(e));
         f.componentInstance.handleCardDrop({
           previousDropListId: `board-${from}-drop`,
           dropListId: reason === 'readonly' ? 'board-done-drop' : index === 3 ? 'foreign' : `board-${to}-drop`,
@@ -391,8 +391,8 @@ describe('DcfKanbanBoardComponent', () => {
           const disabled = render({ disabled: true });
           const disabledRejections: unknown[] = [];
           const disabledMoves: unknown[] = [];
-          disabled.componentInstance.taskMoveRejected.subscribe((event) => disabledRejections.push(event));
-          disabled.componentInstance.taskMoved.subscribe((event) => disabledMoves.push(event));
+          disabled.componentInstance.taskMoveRejectedEvent.subscribe((event) => disabledRejections.push(event));
+          disabled.componentInstance.taskMovedEvent.subscribe((event) => disabledMoves.push(event));
           disabled.componentInstance.handleCardDrop({
             previousDropListId: 'board-todo-drop',
             dropListId: 'board-done-drop',
@@ -409,9 +409,9 @@ describe('DcfKanbanBoardComponent', () => {
       const out: unknown[] = [];
       const moved: unknown[] = [];
       const reordered: unknown[] = [];
-      f.componentInstance.taskMoveRejected.subscribe((e) => out.push(e));
-      f.componentInstance.taskMoved.subscribe((e) => moved.push(e));
-      f.componentInstance.taskReordered.subscribe((e) => reordered.push(e));
+      f.componentInstance.taskMoveRejectedEvent.subscribe((e) => out.push(e));
+      f.componentInstance.taskMovedEvent.subscribe((e) => moved.push(e));
+      f.componentInstance.taskReorderedEvent.subscribe((e) => reordered.push(e));
       key(f, 'a', ' ');
       key(f, 'a', 'Escape');
       expect(out.some((e) => (e as { reason: string }).reason === 'cancelled')).toBe(true);
@@ -421,7 +421,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('emits no move output on any rejection', () => {
       const f = render({ readOnly: true });
       const moved: unknown[] = [];
-      f.componentInstance.taskMoved.subscribe((e) => moved.push(e));
+      f.componentInstance.taskMovedEvent.subscribe((e) => moved.push(e));
       f.componentInstance.handleCardDrop({
         previousDropListId: 'board-todo-drop',
         dropListId: 'board-done-drop',
@@ -477,8 +477,8 @@ describe('DcfKanbanBoardComponent', () => {
       const f = render();
       const selected: unknown[] = [];
       const edit: unknown[] = [];
-      f.componentInstance.taskSelected.subscribe((e) => selected.push(e));
-      f.componentInstance.taskEditRequested.subscribe((e) => edit.push(e));
+      f.componentInstance.taskSelectedEvent.subscribe((e) => selected.push(e));
+      f.componentInstance.taskEditRequestedEvent.subscribe((e) => edit.push(e));
       key(f, 'a', 'Enter');
       key(f, 'a', 'Enter');
       expect(selected).toHaveLength(1);
@@ -488,8 +488,8 @@ describe('DcfKanbanBoardComponent', () => {
       const f = render();
       const clear: unknown[] = [];
       const edit: unknown[] = [];
-      f.componentInstance.selectionCleared.subscribe((e) => clear.push(e));
-      f.componentInstance.taskEditRequested.subscribe((e) => edit.push(e));
+      f.componentInstance.selectionClearedEvent.subscribe((e) => clear.push(e));
+      f.componentInstance.taskEditRequestedEvent.subscribe((e) => edit.push(e));
       key(f, 'a', 'Escape');
       key(f, 'a', 'e');
       key(f, 'a', 'F2');
@@ -500,7 +500,7 @@ describe('DcfKanbanBoardComponent', () => {
       const f = render();
       const edit: unknown[] = [];
       f.componentRef.setInput('selectedId', 'a');
-      f.componentInstance.taskEditRequested.subscribe((event) => edit.push(event));
+      f.componentInstance.taskEditRequestedEvent.subscribe((event) => edit.push(event));
       key(f, 'a', 'E');
       key(f, 'a', 'F2');
       expect(edit).toEqual([
@@ -516,7 +516,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('drops with the full event payload and clamps the preview at the first and last position', () => {
       const f = render();
       const reordered: unknown[] = [];
-      f.componentInstance.taskReordered.subscribe((event) => reordered.push(event));
+      f.componentInstance.taskReorderedEvent.subscribe((event) => reordered.push(event));
       key(f, 'a', ' ');
       key(f, 'a', 'ArrowDown');
       key(f, 'a', 'Enter');
@@ -557,7 +557,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('shows the error alert and emits retryRequested from the retry button', () => {
       const f = render({ error: 'failed' });
       const out: unknown[] = [];
-      f.componentInstance.retryRequested.subscribe((e) => out.push(e));
+      f.componentInstance.retryRequestedEvent.subscribe((e) => out.push(e));
       (f.nativeElement.querySelector('button') as HTMLButtonElement).click();
       expect(f.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
       expect(out).toHaveLength(1);
@@ -571,7 +571,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('refuses an edit request while disabled', () => {
       const f = render({ disabled: true });
       const edits: unknown[] = [];
-      f.componentInstance.taskEditRequested.subscribe((event) => edits.push(event));
+      f.componentInstance.taskEditRequestedEvent.subscribe((event) => edits.push(event));
       const card = f.nativeElement.querySelector('[data-kanban-task-id="a"]') as HTMLElement;
       card.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
       expect(edits).toHaveLength(0);
@@ -579,7 +579,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('emits no selection and no edit request while disabled', () => {
       const f = render({ disabled: true });
       const selected: unknown[] = [];
-      f.componentInstance.taskSelected.subscribe((e) => selected.push(e));
+      f.componentInstance.taskSelectedEvent.subscribe((e) => selected.push(e));
       f.componentInstance.handleCardSelected({ task: items[0], column: 'todo' });
       expect(selected).toHaveLength(0);
     });
@@ -588,8 +588,8 @@ describe('DcfKanbanBoardComponent', () => {
       const h = f.nativeElement as HTMLElement;
       const selected: unknown[] = [];
       const edits: unknown[] = [];
-      f.componentInstance.taskSelected.subscribe((event) => selected.push(event));
-      f.componentInstance.taskEditRequested.subscribe((event) => edits.push(event));
+      f.componentInstance.taskSelectedEvent.subscribe((event) => selected.push(event));
+      f.componentInstance.taskEditRequestedEvent.subscribe((event) => edits.push(event));
       const card = h.querySelector('[data-kanban-task-id="a"]') as HTMLElement;
       card.click();
       card.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -641,7 +641,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('ReadOnly removes drag handles and rejects moves', () => {
       const fixture = render({ readOnly: true });
       const rejected: unknown[] = [];
-      fixture.componentInstance.taskMoveRejected.subscribe((event) => rejected.push(event));
+      fixture.componentInstance.taskMoveRejectedEvent.subscribe((event) => rejected.push(event));
 
       expect(fixture.nativeElement.querySelector('.dcf-kanban-card__handle')).toBeNull();
       fixture.componentInstance.handleCardDrop({
@@ -659,7 +659,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('Disabled exposes no interactive drag handles and no selection', () => {
       const fixture = render({ disabled: true });
       const selected: unknown[] = [];
-      fixture.componentInstance.taskSelected.subscribe((event) => selected.push(event));
+      fixture.componentInstance.taskSelectedEvent.subscribe((event) => selected.push(event));
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelector('[data-kanban-task-id][tabindex]')).toBeNull();
@@ -870,7 +870,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('restores focus to the moved card after a host commits the move', async () => {
       const f = render();
       let hostItems = [...items];
-      f.componentInstance.taskMoved.subscribe(({ task, toColumn, currentIndex }) => {
+      f.componentInstance.taskMovedEvent.subscribe(({ task, toColumn, currentIndex }) => {
         const remaining = hostItems.filter((entry) => entry.id !== task.id);
         const target = remaining.filter((entry) => entry.status === toColumn);
         target.splice(currentIndex, 0, { ...task, status: toColumn });
@@ -908,9 +908,9 @@ describe('DcfKanbanBoardComponent', () => {
       );
     const collect = (fixture: ComponentFixture<DcfKanbanBoardComponent<Task>>): unknown[] => {
       const events: unknown[] = [];
-      fixture.componentInstance.taskMoved.subscribe((event) => events.push(event));
-      fixture.componentInstance.taskReordered.subscribe((event) => events.push(event));
-      fixture.componentInstance.taskMoveRejected.subscribe((event) => events.push(event));
+      fixture.componentInstance.taskMovedEvent.subscribe((event) => events.push(event));
+      fixture.componentInstance.taskReorderedEvent.subscribe((event) => events.push(event));
+      fixture.componentInstance.taskMoveRejectedEvent.subscribe((event) => events.push(event));
       return events;
     };
     const configWithoutLimits: KanbanConfig<Task> = {
@@ -965,8 +965,8 @@ describe('DcfKanbanBoardComponent', () => {
       const f = render();
       const rejected: unknown[] = [];
       const moved: unknown[] = [];
-      f.componentInstance.taskMoveRejected.subscribe((event) => rejected.push(event));
-      f.componentInstance.taskMoved.subscribe((event) => moved.push(event));
+      f.componentInstance.taskMoveRejectedEvent.subscribe((event) => rejected.push(event));
+      f.componentInstance.taskMovedEvent.subscribe((event) => moved.push(event));
       buttonsOf(f, 'a')[1].click();
       f.detectChanges();
       expect(rejected).toHaveLength(1);
@@ -982,7 +982,7 @@ describe('DcfKanbanBoardComponent', () => {
     it('keeps move button keyboard events isolated from card shortcuts', () => {
       const f = render();
       const selected: unknown[] = [];
-      f.componentInstance.taskSelected.subscribe((event) => selected.push(event));
+      f.componentInstance.taskSelectedEvent.subscribe((event) => selected.push(event));
       buttonsOf(f, 'a')[0].dispatchEvent(
         new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
       );

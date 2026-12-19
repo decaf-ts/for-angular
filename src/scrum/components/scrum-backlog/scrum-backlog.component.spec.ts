@@ -269,10 +269,10 @@ describe('DcfScrumBacklogComponent', () => {
     component.taskEditRequested.subscribe((event) => edited.push(event));
     component.selectionCleared.subscribe(() => clears.push(1));
     component.retryRequested.subscribe(() => retries.push(1));
-    board.taskSelected.emit({ task: items[0], column: 'backlog' });
-    board.taskEditRequested.emit({ task: items[0], column: 'backlog' });
-    board.selectionCleared.emit();
-    board.retryRequested.emit();
+    board.taskSelectedEvent.emit({ task: items[0], column: 'backlog' });
+    board.taskEditRequestedEvent.emit({ task: items[0], column: 'backlog' });
+    board.selectionClearedEvent.emit();
+    board.retryRequestedEvent.emit();
     expect(selected).toHaveLength(1);
     expect(edited).toHaveLength(1);
     expect(clears).toEqual([1]);
@@ -354,8 +354,8 @@ describe('DcfScrumBacklogComponent', () => {
     fixture.componentInstance.taskSelected.subscribe((event) => selections.push(event));
     const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
       .componentInstance as DcfKanbanBoardComponent<Task>;
-    board.taskMoved.subscribe((event) => moves.push(event));
-    board.taskReordered.subscribe((event) => moves.push(event));
+    board.taskMovedEvent.subscribe((event) => moves.push(event));
+    board.taskReorderedEvent.subscribe((event) => moves.push(event));
     const select = assignmentSelects(fixture)[0];
     select.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
     select.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));

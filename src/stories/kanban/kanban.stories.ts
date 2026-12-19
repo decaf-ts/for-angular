@@ -66,13 +66,13 @@ const meta: Meta<DcfKanbanBoardComponent<Task>> = {
         uid: 'kanban-story-uid',
         refreshing: false,
         enableDarkMode: true,
-        taskMoved: fn(),
-        taskReordered: fn(),
-        taskSelected: fn(),
-        taskEditRequested: fn(),
-        selectionCleared: fn(),
-        taskMoveRejected: fn(),
-        retryRequested: fn(),
+        taskMovedEvent: fn(),
+        taskReorderedEvent: fn(),
+        taskSelectedEvent: fn(),
+        taskEditRequestedEvent: fn(),
+        selectionClearedEvent: fn(),
+        taskMoveRejectedEvent: fn(),
+        retryRequestedEvent: fn(),
       },
     }
   ),
@@ -102,16 +102,16 @@ function render(
       return remaining;
     });
   };
-  const taskMoved = (event: TaskMoveEvent<Task>): void => {
-    args?.taskMoved?.(event);
+  const taskMovedEvent = (event: TaskMoveEvent<Task>): void => {
+    args?.taskMovedEvent?.(event);
     commitTaskPosition(event.task, event.toColumn, event.currentIndex);
   };
-  const taskReordered = (event: TaskReorderEvent<Task>): void => {
-    args?.taskReordered?.(event);
+  const taskReorderedEvent = (event: TaskReorderEvent<Task>): void => {
+    args?.taskReorderedEvent?.(event);
     commitTaskPosition(event.task, event.column, event.currentIndex);
   };
-  const taskSelected = (event: { task: Task; column: string }): void => {
-    args?.taskSelected?.(event);
+  const taskSelectedEvent = (event: { task: Task; column: string }): void => {
+    args?.taskSelectedEvent?.(event);
     selectedId.set(event.task.id);
   };
   const templates =
@@ -131,11 +131,11 @@ function render(
       loading: mode === 'loading' || !!args?.loading,
       error: mode === 'error' ? 'The service is unavailable.' : (args?.error ?? null),
       filter: mode === 'filtered' ? (task: Task) => task.status === 'review' : (args?.filter ?? null),
-      taskMoved,
-      taskReordered,
-      taskSelected,
+      taskMovedEvent,
+      taskReorderedEvent,
+      taskSelectedEvent,
     },
-    template: `<ngx-decaf-kanban-board [items]="items()" [config]="config" [selectedId]="selectedId()" [readonly]="readonly" [disabled]="disabled" [loading]="loading" [error]="error" [filter]="filter" [label]="label" [emptyMessage]="emptyMessage" [loadingMessage]="loadingMessage" [errorMessage]="errorMessage" [retryLabel]="retryLabel" [keyboardHelp]="keyboardHelp" [showDragHandles]="showDragHandles" [instanceId]="instanceId" [className]="className" [uid]="uid" [locale]="locale" [refreshing]="refreshing" [enableDarkMode]="enableDarkMode" (taskMoved)="taskMoved($event)" (taskReordered)="taskReordered($event)" (taskSelected)="taskSelected($event)" (taskEditRequested)="taskEditRequested($event)" (selectionCleared)="selectionCleared()" (taskMoveRejected)="taskMoveRejected($event)" (retryRequested)="retryRequested()"><ng-template ngx-decaf-kanban-card let-task><strong>{{ task.title }}</strong></ng-template>${templates}</ngx-decaf-kanban-board>`,
+    template: `<ngx-decaf-kanban-board [items]="items()" [config]="config" [selectedId]="selectedId()" [readonly]="readonly" [disabled]="disabled" [loading]="loading" [error]="error" [filter]="filter" [label]="label" [emptyMessage]="emptyMessage" [loadingMessage]="loadingMessage" [errorMessage]="errorMessage" [retryLabel]="retryLabel" [keyboardHelp]="keyboardHelp" [showDragHandles]="showDragHandles" [instanceId]="instanceId" [className]="className" [uid]="uid" [locale]="locale" [refreshing]="refreshing" [enableDarkMode]="enableDarkMode" (taskMovedEvent)="taskMovedEvent($event)" (taskReorderedEvent)="taskReorderedEvent($event)" (taskSelectedEvent)="taskSelectedEvent($event)" (taskEditRequestedEvent)="taskEditRequestedEvent($event)" (selectionClearedEvent)="selectionClearedEvent()" (taskMoveRejectedEvent)="taskMoveRejectedEvent($event)" (retryRequestedEvent)="retryRequestedEvent()"><ng-template ngx-decaf-kanban-card let-task><strong>{{ task.title }}</strong></ng-template>${templates}</ngx-decaf-kanban-board>`,
   };
 }
 export const Default: Story = { render: (args) => render(args) };

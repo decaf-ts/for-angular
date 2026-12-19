@@ -251,8 +251,8 @@ describe('DcfScrumSprintBoardComponent', () => {
     fixture.componentInstance.retryRequested.subscribe(() => events.push('retry'));
     const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
       .componentInstance as DcfKanbanBoardComponent<Task>;
-    board.selectionCleared.emit();
-    board.retryRequested.emit();
+    board.selectionClearedEvent.emit();
+    board.retryRequestedEvent.emit();
     expect(events).toEqual(['clear', 'retry']);
   });
 

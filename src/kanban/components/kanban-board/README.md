@@ -26,15 +26,15 @@ const config: KanbanConfig<Task> = {
   [items]="tasks()"
   [config]="config"
   [selectedId]="selectedId()"
-  (taskMoved)="applyMove($event)"
-  (taskSelected)="selectedId.set($event.task.id)"
+  (taskMovedEvent)="applyMove($event)"
+  (taskSelectedEvent)="selectedId.set($event.task.id)"
 />
 ```
 
 ## Controlled state
 
-The host owns tasks, selection, filters and accepted changes. `taskMoved` and
-`taskReordered` report requested indices in the full, unfiltered lists. Apply the
+The host owns tasks, selection, filters and accepted changes. `taskMovedEvent` and
+`taskReorderedEvent` report requested indices in the full, unfiltered lists. Apply the
 event to host state when it is accepted; the board never mutates `items`.
 
 The required `config` contains stable task `id`, display `title`, status `status`
@@ -72,10 +72,10 @@ state or normal template inputs.
 
 ## Outputs
 
-`taskMoved` reports cross-column moves; `taskReordered` reports same-column
-reorders. `taskSelected`, `taskEditRequested` and `selectionCleared` report
-selection actions. `taskMoveRejected` carries a reason for refused moves, and
-`retryRequested` reports activation of the retry control.
+`taskMovedEvent` reports cross-column moves; `taskReorderedEvent` reports same-column
+reorders. `taskSelectedEvent`, `taskEditRequestedEvent` and `selectionClearedEvent` report
+selection actions. `taskMoveRejectedEvent` carries a reason for refused moves, and
+`retryRequestedEvent` reports activation of the retry control.
 
 Rejection reasons are `cancelled`, `disabled`, `invalid-index`, `readonly`,
 `unchanged`, `unknown-column` and `wip-limit`. A WIP rejection includes the

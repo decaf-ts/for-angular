@@ -44,7 +44,7 @@
             <ngx-decaf-button
               size="small"
               [className]="theme.retry"
-              (clickEvent)="retryRequested.emit()"
+              (clickEvent)="retryRequestedEvent.emit()"
               [label]="retryLabel() || ('component.kanban.retry' | translate)"
             />
           </div>

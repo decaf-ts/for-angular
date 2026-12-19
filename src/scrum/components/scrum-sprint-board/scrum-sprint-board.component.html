@@ -18,13 +18,13 @@
     [retryLabel]="resolvedRetryLabel() | translate"
     [showDragHandles]="showDragHandles()"
     [instanceId]="idPrefix()"
-    (taskMoved)="handleMoved($event)"
-    (taskReordered)="handleReordered($event)"
-    (taskSelected)="handleSelected($event)"
-    (taskEditRequested)="handleEditRequested($event)"
-    (selectionCleared)="selectionCleared.emit()"
-    (taskMoveRejected)="handleRejected($event)"
-    (retryRequested)="retryRequested.emit()"
+    (taskMovedEvent)="handleMoved($event)"
+    (taskReorderedEvent)="handleReordered($event)"
+    (taskSelectedEvent)="handleSelected($event)"
+    (taskEditRequestedEvent)="handleEditRequested($event)"
+    (selectionClearedEvent)="selectionCleared.emit()"
+    (taskMoveRejectedEvent)="handleRejected($event)"
+    (retryRequestedEvent)="retryRequested.emit()"
   >
     <ng-template
       ngx-decaf-kanban-card
