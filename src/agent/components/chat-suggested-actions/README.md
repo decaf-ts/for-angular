@@ -1,11 +1,11 @@
 # DcfChatSuggestedActionsComponent
 
-`DcfChatSuggestedActionsComponent` shows translated starter prompts while a conversation is empty. Each prompt uses the library button and emits its text through `select`.
+`DcfChatSuggestedActionsComponent` shows translated starter prompts while a conversation is empty. Each prompt uses the library button and emits its text through `selectEvent`.
 
 ## Usage
 
 ```html
-<ngx-decaf-chat-suggested-actions [suggestions]="prompts" (select)="send($event)" />
+<ngx-decaf-chat-suggested-actions [suggestions]="prompts" (selectEvent)="send($event)" />
 ```
 
 | Input/output | Default | Purpose |
@@ -14,7 +14,7 @@
 | `empty` | `true` | Hides the grid after conversation begins. |
 | `title` | `null` | Optional heading override. |
 | `disabled` | `false` | Disables selection and hides the component. |
-| `select` | — | Emits the selected prompt. |
+| `selectEvent` | — | Emits the selected prompt. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component defaults | Decaf component API. |
 
 The section and every button have accessible names; buttons have visible keyboard focus and touch sized targets. Theme classes are declared in `theme.ts`; SCSS only establishes host layout. Translation keys are `component.agent.suggestedActions.label` and `component.agent.suggestedActions.title`.

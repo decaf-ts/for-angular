@@ -97,14 +97,14 @@ describe('DcfChatSuggestedActionsComponent', () => {
   it('emits the selected prompt', () => {
     const fixture = mount({ suggestions });
     const selected: string[] = [];
-    fixture.componentInstance.select.subscribe((value) => selected.push(value));
+    fixture.componentInstance.selectEvent.subscribe((value) => selected.push(value));
     (fixture.nativeElement as HTMLElement).querySelectorAll('button')[1].click();
     expect(selected).toEqual([suggestions[1]]);
   });
   it('does not render or emit while disabled', () => {
     const fixture = mount({ suggestions, disabled: true });
     const selected: string[] = [];
-    fixture.componentInstance.select.subscribe((value) => selected.push(value));
+    fixture.componentInstance.selectEvent.subscribe((value) => selected.push(value));
     fixture.componentInstance.choose(suggestions[0]);
     expect((fixture.nativeElement as HTMLElement).querySelector('section')).toBeNull();
     expect(selected).toEqual([]);

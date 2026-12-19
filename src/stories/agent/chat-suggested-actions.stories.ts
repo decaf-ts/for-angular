@@ -20,7 +20,7 @@ const meta: Meta<DcfChatSuggestedActionsComponent> = {
       empty: true,
       title: null,
       disabled: false,
-      select: fn(),
+      selectEvent: fn(),
       className: '',
       locale: '',
       refreshing: false,

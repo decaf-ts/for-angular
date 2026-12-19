@@ -154,7 +154,7 @@
       <ngx-decaf-chat-suggested-actions
         [suggestions]="suggestions()"
         [disabled]="running()"
-        (select)="sendSuggestion($event)"
+        (selectEvent)="sendSuggestion($event)"
       />
     }
 
