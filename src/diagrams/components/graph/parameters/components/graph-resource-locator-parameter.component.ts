@@ -59,7 +59,7 @@ export class GraphResourceLocatorParameterComponent implements OnChanges, GraphP
   @Input() context: GraphParameterFormContext | undefined;
 
   @Output() valueChange = new EventEmitter<GraphJsonValue | undefined>();
-  @Output() errorChange = new EventEmitter<GraphParameterValueIssue[]>();
+  @Output() errorChangeEvent = new EventEmitter<GraphParameterValueIssue[]>();
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
