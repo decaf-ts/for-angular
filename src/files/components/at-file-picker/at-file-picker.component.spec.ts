@@ -103,7 +103,7 @@ describe('AtFilePickerComponent', () => {
   it('picks the active candidate and emits the entry', () => {
     const fixture = mount({ files: [entry('a.txt'), entry('b.txt')] });
     const picked: AtFileEntry[] = [];
-    fixture.componentInstance.pick.subscribe((value) => picked.push(value));
+    fixture.componentInstance.pickEvent.subscribe((value) => picked.push(value));
 
     fixture.componentInstance.move(1);
     fixture.componentInstance.pickActive();
@@ -114,7 +114,7 @@ describe('AtFilePickerComponent', () => {
   it('does not emit when disabled', () => {
     const fixture = mount({ files: [entry('a.txt')], disabled: true });
     const picked: AtFileEntry[] = [];
-    fixture.componentInstance.pick.subscribe((value) => picked.push(value));
+    fixture.componentInstance.pickEvent.subscribe((value) => picked.push(value));
 
     fixture.componentInstance.pickActive();
     (element(fixture).querySelector('.at-file-picker__row') as HTMLElement).click();
@@ -155,7 +155,7 @@ describe('AtFilePickerComponent', () => {
   it('selects a row on click and on Enter', () => {
     const fixture = mount({ files: [entry('a.txt'), entry('b.txt')] });
     const picked: AtFileEntry[] = [];
-    fixture.componentInstance.pick.subscribe((value) => picked.push(value));
+    fixture.componentInstance.pickEvent.subscribe((value) => picked.push(value));
 
     rows(fixture)[1].click();
     rows(fixture)[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

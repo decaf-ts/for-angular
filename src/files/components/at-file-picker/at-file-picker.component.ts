@@ -85,7 +85,7 @@ export class AtFilePickerComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the entry the user selected. */
-  readonly pick = output<AtFileEntry>();
+  readonly pickEvent = output<AtFileEntry>();
 
   /** Stable id prefix used by the listbox and its options. */
   readonly listId = `at-file-picker-${++pickerSequence}`;
@@ -144,7 +144,7 @@ export class AtFilePickerComponent implements IDecafComponent {
    */
   choose(candidate: AtFileCandidate): void {
     if (this.disabled()) return;
-    this.pick.emit(candidate.entry);
+    this.pickEvent.emit(candidate.entry);
   }
 
   /**

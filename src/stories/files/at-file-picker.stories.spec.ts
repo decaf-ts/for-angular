@@ -34,7 +34,7 @@ describe('at-file-picker.stories — Storybook contract', () => {
     expect(metaArgs.loading).toBe(false);
     expect(metaArgs.truncated).toBe(false);
     expect(metaArgs.disabled).toBe(false);
-    expect(typeof metaArgs.pick).toBe('function');
+    expect(typeof metaArgs.pickEvent).toBe('function');
   });
 
   it('wires the per-story args and interactions', () => {

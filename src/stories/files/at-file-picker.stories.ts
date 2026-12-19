@@ -13,7 +13,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * the `pick` output wired with `fn()` and driven by `play`, and the closing `Dark mode` story — it
  * enters in dark and carries the in-canvas theme toggle.
  */
-const pick = fn();
+const pickEvent = fn();
 
 const FILES: AtFileEntry[] = [
   { path: '/workspace/zeta.txt', relative: 'zeta.txt', kind: 'file' },
@@ -40,7 +40,7 @@ const meta: Meta<AtFilePickerComponent> = {
       loading: false,
       truncated: false,
       disabled: false,
-      pick,
+      pickEvent,
     },
   }),
 };
@@ -52,7 +52,7 @@ export const Default: Story = {
     const row = canvasElement.querySelector('.at-file-picker__row') as HTMLElement | null;
     expect(row).not.toBeNull();
     await userEvent.click(row as HTMLElement);
-    await waitFor(() => expect(pick).toHaveBeenCalledWith(FILES[1]));
+    await waitFor(() => expect(pickEvent).toHaveBeenCalledWith(FILES[1]));
   },
 };
 

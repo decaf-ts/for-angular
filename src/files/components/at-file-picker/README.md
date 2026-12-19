@@ -27,7 +27,7 @@ import { AtFilePickerComponent } from '@decaf-ts/for-angular/files';
   [loading]="loading"        <!-- shows the indexing status line; default false -->
   [truncated]="truncated"    <!-- shows the index-truncated note; default false -->
   [disabled]="disabled"      <!-- renders the list but blocks selection; default false -->
-  (pick)="onPicked($event)"  <!-- emits the selected AtFileEntry -->
+  (pickEvent)="onPicked($event)"  <!-- emits the selected AtFileEntry -->
 />
 ```
 
@@ -56,7 +56,7 @@ Contract members (`IDecafComponent`): `className` (caller classes joined to the 
   directory description, disambiguating duplicated basenames.
 - **Wrapped movement**: `move(delta)` wraps at both ends and is a no-op on an empty list.
 - **Active-row reset**: any change to `files` or `query` resets `activeIndex` to `0`.
-- **Selection**: `pickActive` and `choose` emit `pick` with the `AtFileEntry`; both are no-ops
+- **Selection**: `pickActive` and `choose` emit `pickEvent` with the `AtFileEntry`; both are no-ops
   while `disabled` is `true`.
 - **States**: `loading` renders the status line above the list; `truncated` renders the note
   below; an empty candidate list renders the empty line inside the listbox.

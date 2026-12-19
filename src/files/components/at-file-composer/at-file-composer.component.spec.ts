@@ -204,7 +204,7 @@ describe('AtFileComposerComponent', () => {
     typeInto(fixture, '@s');
     const picker = fixture.componentInstance.picker();
     const picked: string[] = [];
-    picker?.pick.subscribe((entry) => picked.push(entry.relative));
+    picker?.pickEvent.subscribe((entry) => picked.push(entry.relative));
 
     fixture.componentInstance.onNavigate(1);
     expect(picker?.activeIndex()).toBe(1);
