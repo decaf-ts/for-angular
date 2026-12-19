@@ -20,7 +20,7 @@ export class GraphSidebarMenuComponent extends NgxGraphDirective {
   readonly collapsed = input(true);
   readonly collapsedChange = output<boolean>();
   /** Emits the top action (`add`/`search`) a host should wire to the picker. */
-  readonly actionSelected = output<GraphSidebarActionId>();
+  readonly actionSelectedEvent = output<GraphSidebarActionId>();
 
   readonly activeItem = signal<string>('overview');
   readonly selectedTopAction = signal<GraphSidebarActionId | null>(null);
@@ -45,7 +45,7 @@ export class GraphSidebarMenuComponent extends NgxGraphDirective {
     }
 
     this.selectedTopAction.set(action);
-    this.actionSelected.emit(action);
+    this.actionSelectedEvent.emit(action);
   }
 
   toggleCollapsed(): void {
