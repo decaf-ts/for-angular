@@ -63,8 +63,8 @@ import {
  * @example
  * ```html
  * <ngx-decaf-calendar [year]="year()" [month]="month()"
- *   [selectedDate]="selectedDate()" (dateSelected)="selectedDate.set($event.date)"
- *   (monthNavigate)="year.set($event.year); month.set($event.month)" />
+ *   [selectedDate]="selectedDate()" (dateSelectedEvent)="selectedDate.set($event.date)"
+ *   (monthNavigateEvent)="year.set($event.year); month.set($event.month)" />
  * ```
  * @category Calendar
  */

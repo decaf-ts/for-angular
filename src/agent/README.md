@@ -194,8 +194,8 @@ vendored.
 - `ngx-decaf-chat-reference-text` renders user text with `@path`, `@folder/` and `/skill` chips
   (`parseReferenceTokens`, `hasReferenceTokens`); `ngx-decaf-chat-message` uses it for user text only.
 - `ngx-decaf-chat-skill-row` renders a `skill` tool call as a disclosure row (`resolveSkillRowView`).
-- `DcfChatComposerComponent` accepts an `@path` picker from the host: `atFileEnabled`, outputs `atQuery`,
-  `atNavigate`, `atPick`, `atDismiss`, and the methods `acceptAtFileReference`, `setDraft`,
+- `DcfChatComposerComponent` accepts an `@path` picker from the host: `atFileEnabled`, outputs `atQueryEvent`,
+  `atNavigateEvent`, `atPickEvent`, `atDismissEvent`, and the methods `acceptAtFileReference`, `setDraft`,
   `removeAtFileToken`, `insertAtCursor`, `clearAtQuery`.
 - `ngx-decaf-dsw-sidebar`, `-session-header`, `-settings-drawer` and `-composer-shell` are layout shells
   for the DSW harness; their stylesheets read `--dsw-alias-*` tokens supplied by the host application.

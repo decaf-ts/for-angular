@@ -20,8 +20,8 @@ import { terminalApprovalTheme } from './theme';
  * <ngx-decaf-terminal-approval
  *   [payload]="activeApproval()"
  *   [disabled]="busy() !== null"
- *   (decide)="decide($event)"
- *   (cancel)="cancelActive()"
+ *   (decideEvent)="decide($event)"
+ *   (cancelEvent)="cancelActive()"
  * />
  * ```
  */

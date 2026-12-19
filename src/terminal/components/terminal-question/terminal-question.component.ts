@@ -34,8 +34,8 @@ import { terminalQuestionTheme } from './theme';
  * <ngx-decaf-terminal-question
  *   [questions]="activeQuestions()"
  *   [disabled]="busy() !== null"
- *   (answered)="submitAnswer($event)"
- *   (cancel)="cancelActive()"
+ *   (answeredEvent)="submitAnswer($event)"
+ *   (cancelEvent)="cancelActive()"
  * />
  * ```
  */

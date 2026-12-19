@@ -2,7 +2,7 @@
 
 The `@decaf-ts/for-angular/calendar` entry exports `DcfCalendarComponent` as the `ngx-decaf-calendar` controlled month-grid component, the calendar date helpers and the calendar theme and types.
 
-The calendar is presentation only. The host supplies the year, month, selected date and events, then applies emitted `monthChange` and `dateSelected` values as needed. The component renders a fixed six week grid with accessible keyboard navigation and up to three event markers per date.
+The calendar is presentation only. The host supplies the year, month, selected date and events, then applies emitted `monthNavigateEvent` and `dateSelectedEvent` values as needed. The component renders a fixed six week grid with accessible keyboard navigation and up to three event markers per date.
 
 ## Import
 
@@ -17,20 +17,20 @@ import type { CalendarEvent, CalendarMonthChangeEvent, CalendarSelectionEvent } 
   [month]="month()"
   [selectedDate]="selectedDate()"
   [events]="events"
-  (dateSelected)="handleSelection($event)"
-  (monthChange)="handleMonthChange($event)"
+  (dateSelectedEvent)="handleSelection($event)"
+  (monthNavigateEvent)="handleMonthChange($event)"
 />
 ```
 
 ## Controlled view
 
-`year`, `month` and `selectedDate` remain owned by the consuming host. Previous, next, today and keyboard boundary requests emit `monthChange`; the calendar keeps displaying its current inputs until the host updates them. Selecting a cell emits `dateSelected` with the previous selected date.
+`year`, `month` and `selectedDate` remain owned by the consuming host. Previous, next, today and keyboard boundary requests emit `monthNavigateEvent`; the calendar keeps displaying its current inputs until the host updates them. Selecting a cell emits `dateSelectedEvent` with the previous selected date.
 
 ## Inputs and outputs
 
 The component accepts the upstream calendar inputs (`year`, `month`, `selectedDate`, `events`, `today`, `firstDayOfWeek`, labels and `instanceId`) plus `className`, `uid`, `locale`, `refreshing` and `enableDarkMode` from `IDecafComponent`. Empty accessible labels use the `component.calendar.*` translations in English and Portuguese. An empty locale follows the current application language; an explicit locale takes precedence.
 
-`dateSelected` emits `{ date, previousDate, year, month, day }`. `monthChange` emits `{ year, month, previousYear, previousMonth, direction }`, with direction `previous`, `next` or `today`.
+`dateSelectedEvent` emits `{ date, previousDate, year, month, day }`. `monthNavigateEvent` emits `{ year, month, previousYear, previousMonth, direction }`, with direction `previous`, `next` or `today`.
 
 ## Helpers
 

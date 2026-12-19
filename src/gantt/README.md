@@ -46,9 +46,9 @@ const config: GanttConfig<Task> = {
   [items]="tasks()"
   [config]="config"
   [(viewType)]="scale"
-  (taskDateChanged)="saveDates($event)"
-  (taskProgressChanged)="saveProgress($event)"
-  (taskSelected)="selectTask($event.taskId)" />
+  (taskDateChangedEvent)="saveDates($event)"
+  (taskProgressChangedEvent)="saveProgress($event)"
+  (taskSelectedEvent)="selectTask($event.taskId)" />
 ```
 
 The host applies accepted changes to its task collection. Until the host supplies updated
@@ -62,7 +62,7 @@ labels, locale, caller classes and `IDecafComponent` members. `readonly` aliases
 `viewType` is a two-way model. See [`gantt.component.ts`](gantt.component.ts) for the typed surface.
 
 Date and progress outputs include the previous and requested values, the trigger reason, and a
-machine-readable rejection reason. `modelIssuesChange` reports malformed task data; `retryRequested`
+machine-readable rejection reason. `modelIssuesChangeEvent` reports malformed task data; `retryRequestedEvent`
 reports activation of the error-state retry button. The three public methods are
 `applyDateChange`, `setProgress` and `requestTaskEdit`.
 

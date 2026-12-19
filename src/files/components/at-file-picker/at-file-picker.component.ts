@@ -45,7 +45,7 @@ let pickerSequence = 0;
  *   [query]="query"
  *   [loading]="loading"
  *   [truncated]="truncated"
- *   (pick)="onPicked($event)">
+ *   (pickEvent)="onPicked($event)">
  * </ngx-decaf-at-file-picker>
  * ```
  */

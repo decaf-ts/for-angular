@@ -28,8 +28,8 @@ import { atFileDockTheme } from './theme.js';
  *   [draft]="draft"
  *   [indexed]="indexed"
  *   [enabled]="enabled"
- *   (remove)="onRemove($event)"
- *   (open)="onOpen($event)">
+ *   (removeEvent)="onRemove($event)"
+ *   (openEvent)="onOpen($event)">
  * </ngx-decaf-at-file-dock>
  * ```
  */

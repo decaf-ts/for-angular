@@ -50,8 +50,8 @@ the formula; the component reports what the user did.
 - `points` and `formula` are two-way bindings. Writing `points` re-renders and
   regenerates the formula; writing `formula` samples it over `xRange` and
   replaces the points.
-- Every interaction emits a typed event (`pointAdded`, `pointRemoved`,
-  `pointMoved`, `curveChanged`, `formulaChanged`). Apply the event to your own
+- Every interaction emits a typed event (`pointAddedEvent`, `pointRemovedEvent`,
+  `pointMovedEvent`, `curveChangedEvent`, `formulaChangedEvent`). Apply the event to your own
   state and feed `points` back in.
 - Points are always sorted by ascending `x` before emission. Locked endpoints
   (`lockEndpoints`) keep the first/last `x` pinned to `xRange` and cannot be
@@ -79,11 +79,11 @@ import {
       [xRange]="[0, 10]"
       [yRange]="[0, 100]"
       [height]="360"
-      (pointAdded)="log('added', $event)"
-      (pointRemoved)="log('removed', $event)"
-      (pointMoved)="log('moved', $event)"
-      (curveChanged)="sampled.set($event)"
-      (formulaChanged)="log('formula', $event)"
+      (pointAddedEvent)="log('added', $event)"
+      (pointRemovedEvent)="log('removed', $event)"
+      (pointMovedEvent)="log('moved', $event)"
+      (curveChangedEvent)="sampled.set($event)"
+      (formulaChangedEvent)="log('formula', $event)"
     />
   `,
 })
@@ -118,11 +118,11 @@ export class CurveEditorDemoComponent {
 
 | Output | Payload | When |
 | --- | --- | --- |
-| `pointAdded` | `CurvePoint` | A point is added. |
-| `pointRemoved` | `CurvePoint` | A point is removed (never a locked endpoint). |
-| `pointMoved` | `{ index, point, previous }` | A point is dragged. |
-| `curveChanged` | `CurvePoint[]` | The sampled curve is re-rendered (121 samples). |
-| `formulaChanged` | `string` | The formula changes from either direction. |
+| `pointAddedEvent` | `CurvePoint` | A point is added. |
+| `pointRemovedEvent` | `CurvePoint` | A point is removed (never a locked endpoint). |
+| `pointMovedEvent` | `{ index, point, previous }` | A point is dragged. |
+| `curveChangedEvent` | `CurvePoint[]` | The sampled curve is re-rendered (121 samples). |
+| `formulaChangedEvent` | `string` | The formula changes from either direction. |
 
 ### Imperative API
 
@@ -159,7 +159,7 @@ The base component lives in `components/echarts/chart/` with its template, style
 the four wrappers live in their own folders and inherit them. The component contract, theme slots
 and tests are documented in [`components/echarts/chart/README.md`](components/echarts/chart/README.md).
 `config` is a model; Angular's `configChange` output is available alongside the
-preserved `configChanged` output. `chartError` emits data-loading or rendering
+preserved `configChangedEvent` output. `chartErrorEvent` emits data-loading or rendering
 failures. `READ` hides the form; `CREATE` and `UPDATE` render it.
 
 | Input | Type | Default | Purpose |
@@ -208,14 +208,14 @@ loaded when the chart first renders.
 
 | Binding | Type | Default | Contract |
 | --- | --- | --- | --- |
-| `config` | `ChartConfigInput` model | Family defaults | Plain config or decorated model; submitted form values are written back and emit `configChanged`. |
+| `config` | `ChartConfigInput` model | Family defaults | Plain config or decorated model; submitted form values are written back and emit `configChangedEvent`. |
 | `dataset` | `ChartDatasetBinding` | `undefined` | Query source to sub-query or already narrowed view. |
 | `datasetQuery` | `VirtualDatasetQuery` | `{}` | Query applied to a source only. |
 | `data` | `readonly unknown[]` | `undefined` | Direct rows; takes precedence over `dataset`. |
 | `colors` | `readonly string[]` | `undefined` | Series colors (any CSS color or `var(--token)`); unset uses the design tokens. |
 | `height` | `number \| string` | `320` | Root height; numbers use CSS pixels. |
-| `configChanged` | `ChartConfig` output | — | Emits the effective config after a create/update submission. |
-| `chartError` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
+| `configChangedEvent` | `ChartConfig` output | — | Emits the effective config after a create/update submission. |
+| `chartErrorEvent` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
 
 Pie, radar and radial have their own configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`,
 `ApexRadialChartConfig`) and form models, see `components/apex/apex-chart/README.md`. Wire

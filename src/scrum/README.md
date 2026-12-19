@@ -23,7 +23,7 @@ operations, assignment changes and sprint lifecycle policy. Components emit
 requests and never mutate supplied tasks. A sprint selector restores its
 displayed value after a request; the host updates `selectedSprintId` to commit.
 The backlog assignment control restores the task's current sprint after each
-request. Refused assignments emit one `sprintAssignmentRejected` with the
+request. Refused assignments emit one `sprintAssignmentRejectedEvent` with the
 reason: `disabled`, `readonly`, `loading`, `error`, `unchanged` or
 `unknown-sprint`.
 

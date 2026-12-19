@@ -53,7 +53,7 @@ import { CAMERA_CAPTURE_QUALITY, CAMERA_CAPTURE_TYPE, CAMERA_CAPTURE_WIDTH, came
  * through `failed`.
  * @example
  * ```html
- * <ngx-decaf-camera #camera facing="user" (failed)="handleError($event)" />
+ * <ngx-decaf-camera #camera facing="user" (failedEvent)="handleError($event)" />
  * <button type="button" (click)="photo = camera.capture()">Take photo</button>
  * ```
  * @class DcfCameraComponent

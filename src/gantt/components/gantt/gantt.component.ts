@@ -125,9 +125,9 @@ function ganttDayOrdinal(value: Date): number {
  *   [items]="tasks"
  *   [config]="ganttConfig"
  *   [(viewType)]="scale"
- *   (taskDateChanged)="reschedule($event)"
- *   (taskDateChangeRejected)="announce($event.reason)"
- *   (taskSelected)="select($event.task)">
+ *   (taskDateChangedEvent)="reschedule($event)"
+ *   (taskDateChangeRejectedEvent)="announce($event.reason)"
+ *   (taskSelectedEvent)="select($event.task)">
  *   <ng-template ngx-decaf-gantt-task-detail let-task>{{ task.title }}</ng-template>
  * </ngx-decaf-gantt>
  * ```

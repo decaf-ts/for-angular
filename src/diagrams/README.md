@@ -115,10 +115,10 @@ import { GraphRendererComponent } from '@decaf-ts/for-angular/diagrams';
       [outputs]="runOutputs()"
       [runResultState]="runState()"
       [validationIssues]="issues()"
-      (nodeDragEnded)="markDirty()"
-      (edgeDrawn)="markDirty()"
-      (elementsRemoved)="markDirty()"
-      (retryRunResult)="reloadRun()"
+      (nodeDragEndedEvent)="markDirty()"
+      (edgeDrawnEvent)="markDirty()"
+      (elementsRemovedEvent)="markDirty()"
+      (retryRunResultEvent)="reloadRun()"
     />
   `,
 })
@@ -143,7 +143,7 @@ export class WorkflowEditorComponent {
 | `runResultState` | Run lifecycle driving the split view. |
 | `validationIssues` | Structured issues from the last run. |
 
-Outputs: `nodeDragEnded`, `edgeDrawn`, `elementsRemoved` and `retryRunResult`.
+Outputs: `nodeDragEndedEvent`, `edgeDrawnEvent`, `elementsRemovedEvent` and `retryRunResultEvent`.
 All are notifications; the host decides whether to persist.
 
 ### Public API surface

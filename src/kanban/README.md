@@ -16,7 +16,7 @@ const config: KanbanConfig<Task> = {
 
 ```html
 <ngx-decaf-kanban-board [items]="tasks()" [config]="config"
-  (taskMoved)="saveMove($event)" (taskSelected)="select($event)">
+  (taskMovedEvent)="saveMove($event)" (taskSelectedEvent)="select($event)">
   <ng-template ngx-decaf-kanban-card let-task>
     <strong>{{ task.title }}</strong>
   </ng-template>
@@ -29,7 +29,7 @@ The host owns task data, column ordering, filtering, selection and persistence. 
 
 The board accepts `items`, required `config`, `selectedId`, `readonly`, `disabled`, `loading`, `error`, `filter`, `label`, `emptyMessage`, `loadingMessage`, `errorMessage`, `retryLabel`, `keyboardHelp`, `showDragHandles` and `instanceId`. Blank copy inputs use the translated catalog values.
 
-Outputs are `taskMoved`, `taskReordered`, `taskSelected`, `taskEditRequested`, `selectionCleared`, `taskMoveRejected` and `retryRequested`. Public payload types and the `kanbanConfigFromFields` helper are exported from this entry point. Internal move algorithms are not exported.
+Outputs are `taskMovedEvent`, `taskReorderedEvent`, `taskSelectedEvent`, `taskEditRequestedEvent`, `selectionClearedEvent`, `taskMoveRejectedEvent` and `retryRequestedEvent`. Public payload types and the `kanbanConfigFromFields` helper are exported from this entry point. Internal move algorithms are not exported.
 
 ## Templates
 

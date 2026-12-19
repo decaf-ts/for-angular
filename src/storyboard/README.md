@@ -56,8 +56,8 @@ export class OnboardingComponent {
 | `autoStart` | `boolean` (input) | Starts the scenario when nothing is running. |
 | `persist` | `boolean` (input) | Persists the run to `sessionStorage` for hard-reload survival. |
 | `focusStrategy` / `messageStrategy` | strategy instances (inputs) | Override the scenario defaults. |
-| `started` / `stepped` | outputs | Typed tutorial lifecycle events. |
-| `finished` | output | Emits the terminal `TutorialStatus` when the tutorial ends or is aborted. |
+| `startedEvent` / `steppedEvent` | outputs | Typed tutorial lifecycle events. |
+| `finishedEvent` | output | Emits the terminal `TutorialStatus` when the tutorial ends or is aborted. |
 
 Labels are declared on the scenario (`scenario.labels`), not as a component
 input. Selector: `<ngx-decaf-storyboard-tutorial>`.

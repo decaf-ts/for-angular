@@ -63,7 +63,7 @@ import { kanbanBoardTheme } from './theme';
  * @example
  * ```html
  * <ngx-decaf-kanban-board [items]="tasks()" [config]="config"
- *   (taskMoved)="handleTaskMoved($event)" />
+ *   (taskMovedEvent)="handleTaskMoved($event)" />
  * ```
  * @typeParam T - Host task type rendered by the board.
  * @class DcfKanbanBoardComponent

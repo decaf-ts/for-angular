@@ -8,7 +8,7 @@ import it where you use it (for example in an app component's `imports`) and nev
 ## Consumer API
 
 ```html
-<ngx-decaf-camera #camera facing="user" (failed)="handleCameraError($event)" />
+<ngx-decaf-camera #camera facing="user" (failedEvent)="handleCameraError($event)" />
 <button type="button" (click)="photo = camera.capture()" [disabled]="camera.state() !== 'ready'">Take photo</button>
 ```
 
@@ -23,9 +23,9 @@ import it where you use it (for example in an app component's `imports`) and nev
 
 | Output | Payload |
 | --- | --- |
-| `failed` | `ICameraError` `{ reason, message }`; `message` is `camera.errors.<reason>` in the active language |
-| `devicesFound` | `MediaDeviceInfo[]` of kind `videoinput`, once the stream is ready |
-| `ready` | `void`, each time the preview shows its first frame |
+| `failedEvent` | `ICameraError` `{ reason, message }`; `message` is `camera.errors.<reason>` in the active language |
+| `devicesFoundEvent` | `MediaDeviceInfo[]` of kind `videoinput`, once the stream is ready |
+| `readyEvent` | `void`, each time the preview shows its first frame |
 
 | Member | Meaning |
 | --- | --- |

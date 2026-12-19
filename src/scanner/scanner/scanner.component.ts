@@ -58,7 +58,7 @@ type ModalOverlayElement = HTMLElement & { present?: () => Promise<void> };
  * torch, shows camera failures in a modal and offers a manual-entry modal. Every result goes through `scanned`.
  * @example
  * ```html
- * <ngx-decaf-scanner [formats]="['ean_13', 'qr_code']" (scanned)="handleCode($event)" />
+ * <ngx-decaf-scanner [formats]="['ean_13', 'qr_code']" (scannedEvent)="handleCode($event)" />
  * ```
  * @class DcfScannerComponent
  * @memberOf module:scanner/scanner/scanner.component

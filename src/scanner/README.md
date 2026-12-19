@@ -21,7 +21,7 @@ evaluated: never list it in a route, model or `app.config.ts` `providers` list.
 ## Consumer API
 
 ```html
-<ngx-decaf-scanner [formats]="['ean_13', 'qr_code']" (scanned)="handleCode($event)" (failed)="handleError($event)" />
+<ngx-decaf-scanner [formats]="['ean_13', 'qr_code']" (scannedEvent)="handleCode($event)" (failedEvent)="handleError($event)" />
 ```
 
 | Input | Default | Meaning |
@@ -31,15 +31,15 @@ evaluated: never list it in a route, model or `app.config.ts` `providers` list.
 | `showCropMask` | `true` | Decorative scan-area overlay; decoding still reads the whole frame |
 | `allowManualInput` | `true` | Toolbar button (`scanner.manual.open`) opening the manual-entry modal |
 | `manualMaxLength` | `256` | Extra characters are not accepted |
-| `showClose` | `false` | Close button emitting `closed` |
+| `showClose` | `false` | Close button emitting `closedEvent` |
 | `fullscreen` | `false` | `false`: fills the container width; `true`: `fixed inset-0` above the page |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode`, `handlers`, `events` | | `IDecafComponent` contract |
 
 | Output | Payload |
 | --- | --- |
-| `scanned` | `ScanResult` `{ text, format, source }`; `format: null` and `source: 'manual'` for a typed code |
-| `failed` | `IScannerError` `{ reason, message }`, `reason` in `permission-denied`, `no-camera`, `unknown` |
-| `closed` | `void` |
+| `scannedEvent` | `ScanResult` `{ text, format, source }`; `format: null` and `source: 'manual'` for a typed code |
+| `failedEvent` | `IScannerError` `{ reason, message }`, `reason` in `permission-denied`, `no-camera`, `unknown` |
+| `closedEvent` | `void` |
 
 `ScannerFormat`: `qr_code`, `data_matrix`, `code_128`, `code_39`, `ean_13`, `ean_8`, `upc_a`, `upc_e`.
 Exported helpers: `normalizeFormats`, `toZxingFormats`, `fromZxingFormat`, `isWithinPause`, `limitManualInput`,
@@ -55,7 +55,7 @@ Exported helpers: `normalizeFormats`, `toZxingFormats`, `fromZxingFormat`, `isWi
   disabled with one camera or none. The torch button is disabled until `torchCompatible` is true and swaps
   `ti-bolt` / `ti-bolt-off`.
 - Refused permission → `permission-denied`, `camerasNotFound` → `no-camera`, `scanError` or a read that throws →
-  `unknown`: the preview is removed, `failed` is emitted and the error modal opens with `scanner.errors.<reason>`.
+  `unknown`: the preview is removed, `failedEvent` is emitted and the error modal opens with `scanner.errors.<reason>`.
   "Try again" (not offered for `no-camera`) mounts `zxing-scanner` again, so the browser asks for permission again.
   Closing the modal keeps the error state; the toolbar (manual entry) stays usable.
 - Manual entry: Confirm or Enter emits the trimmed text and clears; blank input disables Confirm; Cancel or the

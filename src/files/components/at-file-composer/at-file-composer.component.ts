@@ -45,9 +45,9 @@ import { atFileComposerTheme } from './theme.js';
  *   [running]="running"
  *   [placeholder]="'Ask about this workspace'"
  *   (valueChange)="draft = $event"
- *   (send)="send($event)"
- *   (stop)="stop()"
- *   (openPath)="open($event)">
+ *   (sendEvent)="send($event)"
+ *   (stopEvent)="stop()"
+ *   (openPathEvent)="open($event)">
  * </ngx-decaf-at-file-composer>
  * ```
  */
