@@ -66,7 +66,7 @@ export class GraphCollectionParameterComponent implements OnChanges, GraphParame
   @Input() context: GraphParameterFormContext | undefined;
 
   @Output() valueChange = new EventEmitter<GraphJsonValue | undefined>();
-  @Output() errorChange = new EventEmitter<GraphParameterValueIssue[]>();
+  @Output() errorChangeEvent = new EventEmitter<GraphParameterValueIssue[]>();
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private itemIssues = new Map<number, GraphParameterValueIssue[]>();
@@ -182,7 +182,7 @@ export class GraphCollectionParameterComponent implements OnChanges, GraphParame
       .map(([, list]) => list)
       .flat();
     this.changeDetectorRef.markForCheck();
-    this.errorChange.emit(merged);
+    this.errorChangeEvent.emit(merged);
   }
 
   private static primitiveItemParameter(): GraphParameterDefinition[] {
