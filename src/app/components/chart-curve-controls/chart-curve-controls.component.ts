@@ -26,7 +26,7 @@ import { DcfSelectComponent } from '../../../lib/components/form-elements/select
         [options]="interpolationOptions"
         [translatable]="true"
         [value]="interpolation()"
-        (valueChange)="interpolationChanged.emit($event)"
+        (valueChange)="interpolationChangedEvent.emit($event)"
       />
       <ngx-decaf-input
         [class]="appChartCurveControlsTheme.formula"
@@ -34,7 +34,7 @@ import { DcfSelectComponent } from '../../../lib/components/form-elements/select
         placeholder="chartsPage.formula_placeholder"
         for="charts-model-formula"
         [value]="formula()"
-        (inputEvent)="formulaInput.emit($event)"
+        (inputEvent)="formulaInputEvent.emit($event)"
       />
       <ngx-decaf-badge
         [class]="appChartCurveControlsTheme.pointsCount"
@@ -57,8 +57,8 @@ export class AppChartCurveControlsComponent extends DcfBaseDirective {
   readonly interpolation = model<CurveInterpolation>('monotonic');
   readonly formula = model('');
   readonly pointsCount = model('5 control points');
-  readonly interpolationChanged = output<{ value?: unknown }>();
-  readonly formulaInput = output<{ value?: unknown }>();
+  readonly interpolationChangedEvent = output<{ value?: unknown }>();
+  readonly formulaInputEvent = output<{ value?: unknown }>();
   protected readonly appChartCurveControlsTheme = appChartCurveControlsTheme;
   protected readonly interpolationOptions = INTERPOLATION_OPTIONS;
 }
