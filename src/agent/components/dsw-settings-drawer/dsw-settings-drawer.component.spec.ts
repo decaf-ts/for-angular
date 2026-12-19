@@ -174,7 +174,7 @@ describe('DcfDswSettingsDrawerComponent', () => {
     const openChanges: boolean[] = [];
     const dismissals: void[] = [];
     fixture.componentInstance.openChange.subscribe((value) => openChanges.push(value));
-    fixture.componentInstance.dismiss.subscribe((value) => dismissals.push(value));
+    fixture.componentInstance.dismissEvent.subscribe((value) => dismissals.push(value));
 
     query<HTMLButtonElement>(fixture, '.dcf-dsw-settings-drawer__close')?.click();
 
@@ -187,7 +187,7 @@ describe('DcfDswSettingsDrawerComponent', () => {
     const openChanges: boolean[] = [];
     const dismissals: void[] = [];
     fixture.componentInstance.openChange.subscribe((value) => openChanges.push(value));
-    fixture.componentInstance.dismiss.subscribe((value) => dismissals.push(value));
+    fixture.componentInstance.dismissEvent.subscribe((value) => dismissals.push(value));
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();

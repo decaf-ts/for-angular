@@ -63,7 +63,7 @@ export class DcfDswSettingsDrawerComponent implements IDecafComponent {
   readonly closeLabelFallback = input<string>('Close settings');
 
   readonly openChange = output<boolean>();
-  readonly dismiss = output<void>();
+  readonly dismissEvent = output<void>();
 
   readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
 
@@ -84,7 +84,7 @@ export class DcfDswSettingsDrawerComponent implements IDecafComponent {
 
   closeDrawer(): void {
     this.openChange.emit(false);
-    this.dismiss.emit();
+    this.dismissEvent.emit();
   }
 
   onDocumentKeydown(event: KeyboardEvent): void {

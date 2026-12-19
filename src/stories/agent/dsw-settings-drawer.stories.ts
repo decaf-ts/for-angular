@@ -68,7 +68,7 @@ const meta: Meta<DcfDswSettingsDrawerComponent> = {
       refreshing: false,
       enableDarkMode: true,
       openChange: fn(),
-      dismiss: fn(),
+      dismissEvent: fn(),
     },
   }),
 };
@@ -108,7 +108,7 @@ function controlledRender(args: Story['args'], content = '') {
           [(refreshing)]="refreshing"
           [enableDarkMode]="enableDarkMode"
           (openChange)="onOpenChange($event)"
-          (dismiss)="dismiss()"
+          (dismissEvent)="dismissEvent()"
         >${content}</ngx-decaf-dsw-settings-drawer>
       </div>
     `,

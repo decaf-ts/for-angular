@@ -15,7 +15,7 @@ variant adds a clickable scrim; the `panel` variant renders the dialog in place 
   [models]="[SettingsModel, 'AgentLimitsModel']"
   variant="panel"
   (openChange)="settingsOpen = $event"
-  (dismiss)="onDismiss()"
+  (dismissEvent)="onDismiss()"
 >
   <p>Extra settings content</p>
 </ngx-decaf-dsw-settings-drawer>
@@ -38,9 +38,9 @@ variant adds a clickable scrim; the `panel` variant renders the dialog in place 
 | `closeLabelKey` | `agent.dsw.settings.close` | i18n key of the close button name. |
 | `closeLabelFallback` | `'Close settings'` | Fallback close label. |
 | `openChange` | — | Emits `false` when the drawer closes. |
-| `dismiss` | — | Emits when the drawer is dismissed (close button, Escape or scrim). |
+| `dismissEvent` | — | Emits when the drawer is dismissed (close button, Escape or scrim). |
 
-Methods: `closeDrawer()` emits `openChange(false)` plus `dismiss`; `onDocumentKeydown(event)` owns
+Methods: `closeDrawer()` emits `openChange(false)` plus `dismissEvent`; `onDocumentKeydown(event)` owns
 the Escape handling. Computed members: `renderables` (models normalized for the renderer) and
 `hasModels`.
 

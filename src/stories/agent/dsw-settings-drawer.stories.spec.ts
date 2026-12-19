@@ -41,7 +41,7 @@ describe('dsw-settings-drawer.stories — Storybook contract', () => {
     expect(metaArgs.closeLabelKey).toBe('agent.dsw.settings.close');
     expect(metaArgs.closeLabelFallback).toBe('Close settings');
     expect(typeof metaArgs.openChange).toBe('function');
-    expect(typeof metaArgs.dismiss).toBe('function');
+    expect(typeof metaArgs.dismissEvent).toBe('function');
   });
 
   it('wires the per-story args', () => {
