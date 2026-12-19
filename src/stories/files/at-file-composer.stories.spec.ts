@@ -32,7 +32,7 @@ describe('at-file-composer.stories — Storybook contract', () => {
     expect(metaArgs.running).toBe(false);
     expect(metaArgs.disabled).toBe(false);
     expect(metaArgs.placeholder).toBeNull();
-    for (const spy of ['valueChange', 'send', 'stop', 'slashQuery', 'openPath'])
+    for (const spy of ['valueChange', 'sendEvent', 'stopEvent', 'slashQueryEvent', 'openPathEvent'])
       expect(typeof metaArgs[spy]).toBe('function');
   });
 

@@ -75,12 +75,12 @@
         [torch]="torch()"
         [previewFitMode]="'cover'"
         [attr.aria-label]="'scanner.preview' | translate"
-        (permissionResponseEvent)="handlePermissionResponse($event)"
-        (camerasFoundEvent)="handleCamerasFound($event)"
-        (camerasNotFoundEvent)="handleCamerasNotFound()"
-        (scanCompleteEvent)="handleScanComplete($event)"
-        (scanErrorEvent)="handleScanError()"
-        (torchCompatibleEvent)="handleTorchCompatible($event)"
+        (permissionResponse)="handlePermissionResponse($event)"
+        (camerasFound)="handleCamerasFound($event)"
+        (camerasNotFound)="handleCamerasNotFound()"
+        (scanComplete)="handleScanComplete($event)"
+        (scanError)="handleScanError()"
+        (torchCompatible)="handleTorchCompatible($event)"
       />
       @if (showCropMask()) {
         <div

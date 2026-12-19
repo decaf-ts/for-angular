@@ -55,31 +55,31 @@ interface IScrumView<T> {
 
 /** @description Backlog outputs the handler subscribes to. */
 interface IScrumBacklog<T> extends IScrumView<T> {
-  backlogReordered: IOutput<BacklogReorderEvent<T>>;
-  backlogReorderRejected: IOutput<BacklogReorderRejectedEvent<T>>;
-  sprintAssignmentRequested: IOutput<SprintAssignmentRequestedEvent<T>>;
-  sprintAssignmentRejected: IOutput<SprintAssignmentRejectedEvent<T>>;
-  taskSelected: IOutput<{ task: T }>;
-  taskEditRequested: IOutput<{ task: T }>;
-  selectionCleared: IOutput<void>;
-  retryRequested: IOutput<void>;
+  backlogReorderedEvent: IOutput<BacklogReorderEvent<T>>;
+  backlogReorderRejectedEvent: IOutput<BacklogReorderRejectedEvent<T>>;
+  sprintAssignmentRequestedEvent: IOutput<SprintAssignmentRequestedEvent<T>>;
+  sprintAssignmentRejectedEvent: IOutput<SprintAssignmentRejectedEvent<T>>;
+  taskSelectedEvent: IOutput<{ task: T }>;
+  taskEditRequestedEvent: IOutput<{ task: T }>;
+  selectionClearedEvent: IOutput<void>;
+  retryRequestedEvent: IOutput<void>;
 }
 
 /** @description Board outputs the handler subscribes to. */
 interface IScrumBoard<T> extends IScrumView<T> {
-  taskMoved: IOutput<SprintBoardMoveEvent<T>>;
-  taskReordered: IOutput<SprintBoardReorderEvent<T>>;
-  taskSelected: IOutput<{ task: T }>;
-  taskEditRequested: IOutput<{ task: T }>;
-  selectionCleared: IOutput<void>;
-  taskMoveRejected: IOutput<SprintBoardMoveRejectedEvent<T>>;
-  retryRequested: IOutput<void>;
+  taskMovedEvent: IOutput<SprintBoardMoveEvent<T>>;
+  taskReorderedEvent: IOutput<SprintBoardReorderEvent<T>>;
+  taskSelectedEvent: IOutput<{ task: T }>;
+  taskEditRequestedEvent: IOutput<{ task: T }>;
+  selectionClearedEvent: IOutput<void>;
+  taskMoveRejectedEvent: IOutput<SprintBoardMoveRejectedEvent<T>>;
+  retryRequestedEvent: IOutput<void>;
   sprintId: IWritable<string>;
 }
 
 /** @description Sprint selector members the handler uses. */
 interface IScrumSelector {
-  sprintSelected: IOutput<SprintSelectionEvent>;
+  sprintSelectedEvent: IOutput<SprintSelectionEvent>;
   selectedSprintId: IWritable<string | null>;
   sprints: IWritable<readonly ScrumSprint[]>;
   disabled: IWritable<boolean>;
@@ -226,19 +226,19 @@ export class ScrumHandler extends NgxEventHandler {
         IScrumResetButton
     >;
     if (
-      target.backlogReordered &&
-      target.backlogReorderRejected &&
-      target.sprintAssignmentRequested &&
-      target.sprintAssignmentRejected &&
-      target.taskSelected &&
-      target.taskEditRequested &&
-      target.selectionCleared &&
-      target.retryRequested &&
+      target.backlogReorderedEvent &&
+      target.backlogReorderRejectedEvent &&
+      target.sprintAssignmentRequestedEvent &&
+      target.sprintAssignmentRejectedEvent &&
+      target.taskSelectedEvent &&
+      target.taskEditRequestedEvent &&
+      target.selectionClearedEvent &&
+      target.retryRequestedEvent &&
       target.items
     ) {
       ScrumHandler.backlog = target as IScrumBacklog<IDemoTask>;
       ScrumHandler.tasks = [...(target.items() ?? [])];
-      ScrumHandler.wire(target, target.backlogReordered, (event: BacklogReorderEvent<IDemoTask>) => {
+      ScrumHandler.wire(target, target.backlogReorderedEvent, (event: BacklogReorderEvent<IDemoTask>) => {
         ScrumHandler.tasks = reorderWithin(
           ScrumHandler.tasks,
           event.task.id,
@@ -248,12 +248,12 @@ export class ScrumHandler extends NgxEventHandler {
         ScrumHandler.sync();
         ScrumHandler.report(`backlogReordered: ${event.task.id} @ ${event.currentIndex}`);
       });
-      ScrumHandler.wire(target, target.backlogReorderRejected, (event: BacklogReorderRejectedEvent<IDemoTask>) =>
+      ScrumHandler.wire(target, target.backlogReorderRejectedEvent, (event: BacklogReorderRejectedEvent<IDemoTask>) =>
         ScrumHandler.report(`backlogReorderRejected: ${event.task.id} ${event.reason}`)
       );
       ScrumHandler.wire(
         target,
-        target.sprintAssignmentRequested,
+        target.sprintAssignmentRequestedEvent,
         (event: SprintAssignmentRequestedEvent<IDemoTask>) => {
           ScrumHandler.tasks = ScrumHandler.tasks.map((task) =>
             task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task
@@ -262,13 +262,13 @@ export class ScrumHandler extends NgxEventHandler {
           ScrumHandler.report(`sprintAssignmentRequested: ${event.task.id} -> ${event.sprintId}`);
         }
       );
-      ScrumHandler.wire(target, target.sprintAssignmentRejected, (event: SprintAssignmentRejectedEvent<IDemoTask>) =>
+      ScrumHandler.wire(target, target.sprintAssignmentRejectedEvent, (event: SprintAssignmentRejectedEvent<IDemoTask>) =>
         ScrumHandler.report(`sprintAssignmentRejected: ${event.task.id} ${event.reason}`)
       );
       ScrumHandler.wireTaskEvents(target as IScrumBacklog<IDemoTask>);
-    } else if (target.taskMoved && target.taskReordered && target.taskMoveRejected && target.sprintId && target.items) {
+    } else if (target.taskMovedEvent && target.taskReorderedEvent && target.taskMoveRejectedEvent && target.sprintId && target.items) {
       ScrumHandler.board = target as IScrumBoard<IDemoTask>;
-      ScrumHandler.wire(target, target.taskMoved, (event: SprintBoardMoveEvent<IDemoTask>) => {
+      ScrumHandler.wire(target, target.taskMovedEvent, (event: SprintBoardMoveEvent<IDemoTask>) => {
         ScrumHandler.tasks = moveWithin(
           ScrumHandler.tasks,
           event.task.id,
@@ -279,7 +279,7 @@ export class ScrumHandler extends NgxEventHandler {
         ScrumHandler.sync();
         ScrumHandler.report(`taskMoved: ${event.task.id} -> ${event.toColumn} @ ${event.currentIndex}`);
       });
-      ScrumHandler.wire(target, target.taskReordered, (event: SprintBoardReorderEvent<IDemoTask>) => {
+      ScrumHandler.wire(target, target.taskReorderedEvent, (event: SprintBoardReorderEvent<IDemoTask>) => {
         ScrumHandler.tasks = reorderWithin(
           ScrumHandler.tasks,
           event.task.id,
@@ -289,13 +289,13 @@ export class ScrumHandler extends NgxEventHandler {
         ScrumHandler.sync();
         ScrumHandler.report(`taskReordered: ${event.task.id} @ ${event.currentIndex}`);
       });
-      ScrumHandler.wire(target, target.taskMoveRejected, (event: SprintBoardMoveRejectedEvent<IDemoTask>) =>
+      ScrumHandler.wire(target, target.taskMoveRejectedEvent, (event: SprintBoardMoveRejectedEvent<IDemoTask>) =>
         ScrumHandler.report(`taskMoveRejected: ${event.task.id} ${event.reason}`)
       );
       ScrumHandler.wireTaskEvents(target as unknown as IScrumBacklog<IDemoTask>);
-    } else if (target.sprintSelected && target.selectedSprintId) {
+    } else if (target.sprintSelectedEvent && target.selectedSprintId) {
       ScrumHandler.selector = target as IScrumSelector;
-      ScrumHandler.wire(target, target.sprintSelected, (event: SprintSelectionEvent) => {
+      ScrumHandler.wire(target, target.sprintSelectedEvent, (event: SprintSelectionEvent) => {
         // The board cannot be hidden on a model route; keep the last sprint when cleared.
         ScrumHandler.selectedSprintId = event.sprintId ?? ScrumHandler.selectedSprintId;
         ScrumHandler.sync();
@@ -342,20 +342,20 @@ export class ScrumHandler extends NgxEventHandler {
    */
   private static wireTaskEvents(view: IScrumBacklog<IDemoTask>): void {
     const component = view as object;
-    ScrumHandler.wire(component, view.taskSelected, (event: { task: IDemoTask }) => {
+    ScrumHandler.wire(component, view.taskSelectedEvent, (event: { task: IDemoTask }) => {
       ScrumHandler.selectedId = event.task.id;
       ScrumHandler.sync();
       ScrumHandler.report(`taskSelected: ${event.task.id}`);
     });
-    ScrumHandler.wire(component, view.taskEditRequested, (event: { task: IDemoTask }) =>
+    ScrumHandler.wire(component, view.taskEditRequestedEvent, (event: { task: IDemoTask }) =>
       ScrumHandler.report(`taskEditRequested: ${event.task.id}`)
     );
-    ScrumHandler.wire(component, view.selectionCleared, () => {
+    ScrumHandler.wire(component, view.selectionClearedEvent, () => {
       ScrumHandler.selectedId = null;
       ScrumHandler.sync();
       ScrumHandler.report('selectionCleared');
     });
-    ScrumHandler.wire(component, view.retryRequested, () => {
+    ScrumHandler.wire(component, view.retryRequestedEvent, () => {
       const checkbox = ScrumHandler.checkboxes.error;
       checkbox?.checked.set(false);
       ScrumHandler.sync();

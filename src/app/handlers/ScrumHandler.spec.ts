@@ -45,27 +45,27 @@ function fakeCheckbox(name: string) {
 
 function setup() {
   const backlog = fakeView({
-    backlogReordered: new Subject<{ task: IDemoTask; currentIndex: number }>(),
-    backlogReorderRejected: new Subject<{ task: IDemoTask; reason: string }>(),
-    sprintAssignmentRequested: new Subject<{ task: IDemoTask; sprintId: string }>(),
-    sprintAssignmentRejected: new Subject<{ task: IDemoTask; reason: string }>(),
-    taskSelected: new Subject<{ task: IDemoTask }>(),
-    taskEditRequested: new Subject<{ task: IDemoTask }>(),
-    selectionCleared: new Subject<void>(),
-    retryRequested: new Subject<void>(),
+    backlogReorderedEvent: new Subject<{ task: IDemoTask; currentIndex: number }>(),
+    backlogReorderRejectedEvent: new Subject<{ task: IDemoTask; reason: string }>(),
+    sprintAssignmentRequestedEvent: new Subject<{ task: IDemoTask; sprintId: string }>(),
+    sprintAssignmentRejectedEvent: new Subject<{ task: IDemoTask; reason: string }>(),
+    taskSelectedEvent: new Subject<{ task: IDemoTask }>(),
+    taskEditRequestedEvent: new Subject<{ task: IDemoTask }>(),
+    selectionClearedEvent: new Subject<void>(),
+    retryRequestedEvent: new Subject<void>(),
   });
   const board = fakeView({
-    taskMoved: new Subject<{ task: IDemoTask; sprintId: string; toColumn: string; currentIndex: number }>(),
-    taskReordered: new Subject<{ task: IDemoTask; sprintId: string; column: string; currentIndex: number }>(),
-    taskMoveRejected: new Subject<{ task: IDemoTask; reason: string }>(),
-    taskSelected: new Subject<{ task: IDemoTask }>(),
-    taskEditRequested: new Subject<{ task: IDemoTask }>(),
-    selectionCleared: new Subject<void>(),
-    retryRequested: new Subject<void>(),
+    taskMovedEvent: new Subject<{ task: IDemoTask; sprintId: string; toColumn: string; currentIndex: number }>(),
+    taskReorderedEvent: new Subject<{ task: IDemoTask; sprintId: string; column: string; currentIndex: number }>(),
+    taskMoveRejectedEvent: new Subject<{ task: IDemoTask; reason: string }>(),
+    taskSelectedEvent: new Subject<{ task: IDemoTask }>(),
+    taskEditRequestedEvent: new Subject<{ task: IDemoTask }>(),
+    selectionClearedEvent: new Subject<void>(),
+    retryRequestedEvent: new Subject<void>(),
     sprintId: signal('sprint-1'),
   });
   const selector = {
-    sprintSelected: new Subject<{ sprintId: string | null }>(),
+    sprintSelectedEvent: new Subject<{ sprintId: string | null }>(),
     selectedSprintId: signal<string | null>('sprint-1'),
     sprints: signal<readonly unknown[]>([]),
     disabled: signal(false),
@@ -105,18 +105,18 @@ describe('ScrumHandler', () => {
   it('commits a backlog reorder and a sprint assignment into the stored rows', async () => {
     const { backlog } = setup();
     await Promise.resolve();
-    backlog.sprintAssignmentRequested.next({ task: TASKS[0], sprintId: 'sprint-1' });
+    backlog.sprintAssignmentRequestedEvent.next({ task: TASKS[0], sprintId: 'sprint-1' });
     expect(backlog.items().find((task) => task.id === 'task-1')?.sprintId).toBe('sprint-1');
-    backlog.backlogReordered.next({ task: { ...TASKS[0], sprintId: 'sprint-1' }, currentIndex: 0 });
+    backlog.backlogReorderedEvent.next({ task: { ...TASKS[0], sprintId: 'sprint-1' }, currentIndex: 0 });
     expect(backlog.items().filter((task) => task.sprintId === 'sprint-1').length).toBeGreaterThan(0);
   });
 
   it('commits a board move changing the column and reports the rejected move', async () => {
     const { board, badge } = setup();
     await Promise.resolve();
-    board.taskMoved.next({ task: TASKS[0], sprintId: 'sprint-1', toColumn: 'doing', currentIndex: 0 });
+    board.taskMovedEvent.next({ task: TASKS[0], sprintId: 'sprint-1', toColumn: 'doing', currentIndex: 0 });
     expect(board.items().find((task) => task.id === 'task-1')?.status).toBe('doing');
-    board.taskMoveRejected.next({ task: TASKS[2], reason: 'wip-limit' });
+    board.taskMoveRejectedEvent.next({ task: TASKS[2], reason: 'wip-limit' });
     expect(badge.content()).toBe('taskMoveRejected: task-3 wip-limit');
   });
 
@@ -133,7 +133,7 @@ describe('ScrumHandler', () => {
     expect(board.error()).toBe('error');
     expect(selector.disabled()).toBe(true);
     expect(badge.content()).toBe('error: true');
-    backlog.retryRequested.next();
+    backlog.retryRequestedEvent.next();
     expect(backlog.error()).toBeNull();
     expect(checkboxes.error.checked()).toBe(false);
     void handler;
@@ -142,10 +142,10 @@ describe('ScrumHandler', () => {
   it('keeps the last sprint on the board when the selector clears the selection', async () => {
     const { selector, board, badge } = setup();
     await Promise.resolve();
-    selector.sprintSelected.next({ sprintId: 'sprint-2' });
+    selector.sprintSelectedEvent.next({ sprintId: 'sprint-2' });
     expect(selector.selectedSprintId()).toBe('sprint-2');
     expect(board.sprintId()).toBe('sprint-2');
-    selector.sprintSelected.next({ sprintId: null });
+    selector.sprintSelectedEvent.next({ sprintId: null });
     expect(selector.selectedSprintId()).toBe('sprint-2');
     expect(badge.content()).toBe('sprintSelected: none');
   });
@@ -155,7 +155,7 @@ describe('ScrumHandler', () => {
     await Promise.resolve();
     checkboxes.error.click();
     search.searchEvent.next('grace');
-    selector.sprintSelected.next({ sprintId: 'sprint-3' });
+    selector.sprintSelectedEvent.next({ sprintId: 'sprint-3' });
     await handler.handleClick(undefined, undefined, 'reset');
     expect(backlog.items().map((task) => task.id)).toEqual(['task-1', 'task-2', 'task-3']);
     expect(backlog.filter()).toBeNull();

@@ -25,9 +25,9 @@ function fakeSelect() {
 
 function fakeChart() {
   return {
-    taskSelected: new Subject<{ taskId: string }>(),
-    taskDateChanged: new Subject<{ taskId: string; current: { startDate?: string; endDate?: string } }>(),
-    taskProgressChanged: new Subject<{ taskId: string; current: number }>(),
+    taskSelectedEvent: new Subject<{ taskId: string }>(),
+    taskDateChangedEvent: new Subject<{ taskId: string; current: { startDate?: string; endDate?: string } }>(),
+    taskProgressChangedEvent: new Subject<{ taskId: string; current: number }>(),
     items: signal<readonly IDemoTask[]>(TASKS),
     selectedId: signal<string | null>('adapter'),
     viewType: signal<string>('week'),
@@ -50,7 +50,7 @@ describe('GanttHandler', () => {
   it('selects the task, stores its id and reports the event', async () => {
     const { chart, badge } = setup();
     await Promise.resolve();
-    chart.taskSelected.next({ taskId: 'mapping' });
+    chart.taskSelectedEvent.next({ taskId: 'mapping' });
     expect(chart.selectedId()).toBe('mapping');
     expect(badge.content()).toBe('Selected mapping');
   });
@@ -58,7 +58,7 @@ describe('GanttHandler', () => {
   it('commits date changes into the stored rows and the chart items', async () => {
     const { chart, badge } = setup();
     await Promise.resolve();
-    chart.taskDateChanged.next({ taskId: 'adapter', current: { startDate: '2026-10-10', endDate: '2026-10-24' } });
+    chart.taskDateChangedEvent.next({ taskId: 'adapter', current: { startDate: '2026-10-10', endDate: '2026-10-24' } });
     const moved = chart.items().find((task) => task.id === 'adapter');
     expect(moved?.start).toBe('2026-10-10');
     expect(moved?.end).toBe('2026-10-24');
@@ -69,7 +69,7 @@ describe('GanttHandler', () => {
   it('commits progress changes and reports the rounded percentage', async () => {
     const { chart, badge } = setup();
     await Promise.resolve();
-    chart.taskProgressChanged.next({ taskId: 'review', current: 0.5 });
+    chart.taskProgressChangedEvent.next({ taskId: 'review', current: 0.5 });
     expect(chart.items().find((task) => task.id === 'review')?.progress).toBe(0.5);
     expect(badge.content()).toBe('Progress review → 50%');
   });

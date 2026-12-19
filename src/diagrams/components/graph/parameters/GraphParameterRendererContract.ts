@@ -33,7 +33,7 @@ export interface GraphParameterFormContext {
 /**
  * Inputs every schema-driven parameter renderer component implements: the
  * parameter definition, its current value, disabled state, form context,
- * and the `valueChange`/`errorChange` emitters the form builder listens to.
+ * and the `valueChange`/`errorChangeEvent` emitters the form builder listens to.
  */
 export interface GraphParameterRendererContract {
   parameter: GraphParameterDefinition;
@@ -41,5 +41,5 @@ export interface GraphParameterRendererContract {
   disabled?: boolean;
   context?: GraphParameterFormContext;
   valueChange: EventEmitter<GraphJsonValueOrUndefined>;
-  errorChange: EventEmitter<GraphParameterValueIssue[]>;
+  errorChangeEvent: EventEmitter<GraphParameterValueIssue[]>;
 }

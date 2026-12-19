@@ -28,7 +28,7 @@ interface IOutput<E> {
 
 /** @description Board members the handler writes. */
 interface IKanbanBoard {
-  taskMoved: unknown;
+  taskMovedEvent: unknown;
   items: IWritable<readonly IKanbanTitled[]>;
   filter: IWritable<((task: IKanbanTitled) => boolean) | null>;
   readOnly: IWritable<boolean>;
@@ -137,7 +137,7 @@ export class KanbanHandler extends NgxEventHandler {
    */
   override async render(component: unknown): Promise<void> {
     const target = component as Partial<IKanbanBoard & IKanbanSearchbar & IKanbanChoice & IKanbanBadge>;
-    if (target.taskMoved && target.items) {
+    if (target.taskMovedEvent && target.items) {
       KanbanHandler.board = target as IKanbanBoard;
       KanbanHandler.initialItems = [...(target.items?.() ?? [])];
       KanbanHandler.sync();

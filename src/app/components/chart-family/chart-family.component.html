@@ -6,7 +6,7 @@
       [data]="data()"
       [config]="config()"
       [height]="chartHeight()"
-      (chartError)="handleChartError($event)"
+      (chartErrorEvent)="handleChartError($event)"
     />
   }
   @case ('pie') {
@@ -16,7 +16,7 @@
       [data]="data()"
       [config]="config()"
       [height]="chartHeight()"
-      (chartError)="handleChartError($event)"
+      (chartErrorEvent)="handleChartError($event)"
     />
   }
   @case ('scatter') {
@@ -26,7 +26,7 @@
       [data]="data()"
       [config]="config()"
       [height]="chartHeight()"
-      (chartError)="handleChartError($event)"
+      (chartErrorEvent)="handleChartError($event)"
     />
   }
   @default {
@@ -36,7 +36,7 @@
       [data]="data()"
       [config]="config()"
       [height]="chartHeight()"
-      (chartError)="handleChartError($event)"
+      (chartErrorEvent)="handleChartError($event)"
     />
   }
 }

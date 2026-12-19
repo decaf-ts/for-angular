@@ -298,8 +298,8 @@ describe('GraphOptionsParameterComponent (dynamic options)', () => {
   // rejection handler, so a failing catalogue-backed `loadOptions` escapes
   // as an unhandled promise rejection (jest/zone abort the test with the
   // raw error) and the control stays stuck in its loading fallback with no
-  // `errorChange` emission. Reported as a functional finding on SAA-596;
-  // when fixed, assert the error mapping here (e.g. `errorChange` carries a
+  // `errorChangeEvent` emission. Reported as a functional finding on SAA-596;
+  // when fixed, assert the error mapping here (e.g. `errorChangeEvent` carries a
   // `GraphParameterValueIssue` for the failed load).
 
   it('renders static manifest options immediately and wires the selected value', () => {

@@ -30,7 +30,7 @@ function fakeHost(): Record<string, unknown> {
       month: number;
       day: number;
     }>(),
-    monthNavigate: new Subject<{
+    monthNavigateEvent: new Subject<{
       year: number;
       month: number;
       direction: string;
@@ -127,7 +127,7 @@ describe('CalendarHandler', () => {
     expect(badgeContent(status)).toBe('Selected 2026-11-25');
 
     (
-      host['monthNavigate'] as Subject<{
+      host['monthNavigateEvent'] as Subject<{
         year: number;
         month: number;
         direction: string;

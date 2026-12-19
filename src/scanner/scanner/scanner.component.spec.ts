@@ -85,7 +85,7 @@ describe('DcfScannerComponent', () => {
   }
 
   function grant(): void {
-    emit(() => zxing().permissionResponseEvent.emit(true));
+    emit(() => zxing().permissionResponse.emit(true));
   }
 
   /** Mounts the body of the inline `ion-modal` (jsdom never reaches the Ionic presentation step). */
@@ -138,18 +138,18 @@ describe('DcfScannerComponent', () => {
       vi.setSystemTime(10_000);
       mount();
       grant();
-      emit(() => zxing().scanCompleteEvent.emit(read('ABC', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('ABC', BarcodeFormat.QR_CODE)));
       vi.setSystemTime(11_500);
-      emit(() => zxing().scanCompleteEvent.emit(read('ABC', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('ABC', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([{ text: 'ABC', format: 'qr_code', source: 'camera' }]);
       fixture.destroy();
 
       vi.setSystemTime(20_000);
       mount();
       grant();
-      emit(() => zxing().scanCompleteEvent.emit(read('ABC', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('ABC', BarcodeFormat.QR_CODE)));
       vi.setSystemTime(22_500);
-      emit(() => zxing().scanCompleteEvent.emit(read('ABC', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('ABC', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([
         { text: 'ABC', format: 'qr_code', source: 'camera' },
         { text: 'ABC', format: 'qr_code', source: 'camera' },
@@ -159,8 +159,8 @@ describe('DcfScannerComponent', () => {
     it('[C16] default formats accept data_matrix, code_128 and qr_code only; listed formats are accepted; invalid strings are ignored', () => {
       mount({ pauseAfterScan: 0 });
       grant();
-      for (const format of SCANNER_FORMATS) emit(() => zxing().scanCompleteEvent.emit(read(format, ZXING[format])));
-      emit(() => zxing().scanCompleteEvent.emit(read('pdf', BarcodeFormat.PDF_417)));
+      for (const format of SCANNER_FORMATS) emit(() => zxing().scanComplete.emit(read(format, ZXING[format])));
+      emit(() => zxing().scanComplete.emit(read('pdf', BarcodeFormat.PDF_417)));
       expect(scanned.map((r) => r.format)).toEqual(['qr_code', 'data_matrix', 'code_128']);
       fixture.destroy();
 
@@ -168,14 +168,14 @@ describe('DcfScannerComponent', () => {
       grant();
       expect(component.acceptedFormats()).toEqual(['ean_13']);
       expect(zxing().formats).toEqual([BarcodeFormat.EAN_13]);
-      emit(() => zxing().scanCompleteEvent.emit(read('4006381333931', BarcodeFormat.EAN_13)));
-      emit(() => zxing().scanCompleteEvent.emit(read('QR', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('4006381333931', BarcodeFormat.EAN_13)));
+      emit(() => zxing().scanComplete.emit(read('QR', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([{ text: '4006381333931', format: 'ean_13', source: 'camera' }]);
       fixture.destroy();
 
       mount({ pauseAfterScan: 0, formats: [...SCANNER_FORMATS] });
       grant();
-      for (const format of SCANNER_FORMATS) emit(() => zxing().scanCompleteEvent.emit(read(format, ZXING[format])));
+      for (const format of SCANNER_FORMATS) emit(() => zxing().scanComplete.emit(read(format, ZXING[format])));
       expect(scanned.map((r) => r.format)).toEqual([...SCANNER_FORMATS]);
     });
 
@@ -183,8 +183,8 @@ describe('DcfScannerComponent', () => {
       mount();
       grant();
       expect(() => {
-        emit(() => zxing().scanCompleteEvent.emit(read('', BarcodeFormat.QR_CODE)));
-        emit(() => zxing().scanCompleteEvent.emit(undefined));
+        emit(() => zxing().scanComplete.emit(read('', BarcodeFormat.QR_CODE)));
+        emit(() => zxing().scanComplete.emit(undefined));
       }).not.toThrow();
       expect(scanned).toEqual([]);
       expect(failures).toEqual([]);
@@ -220,8 +220,8 @@ describe('DcfScannerComponent', () => {
       }) as typeof setInterval);
       mount();
       grant();
-      emit(() => zxing().scanCompleteEvent.emit(read('ABC', BarcodeFormat.QR_CODE)));
-      emit(() => zxing().scanCompleteEvent.emit(read('ABC', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('ABC', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('ABC', BarcodeFormat.QR_CODE)));
       openManual();
       button('manual-cancel')!.click();
       fixture.detectChanges();
@@ -240,7 +240,7 @@ describe('DcfScannerComponent', () => {
       expect(mask.getAttribute('aria-hidden')).toBe('true');
       expect(mask.classList.contains('pointer-events-none')).toBe(true);
       expect(mask.contains(host().querySelector('zxing-scanner'))).toBe(false);
-      emit(() => zxing().scanCompleteEvent.emit(read('EDGE', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('EDGE', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([{ text: 'EDGE', format: 'qr_code', source: 'camera' }]);
       fixture.destroy();
 
@@ -251,7 +251,7 @@ describe('DcfScannerComponent', () => {
     it('[C20] camerasFound selects the first device; the switch button cycles and wraps, disabled with 0 or 1 device', () => {
       mount();
       expect(button('switch-camera')!.disabled).toBe(true);
-      emit(() => zxing().camerasFoundEvent.emit([device('a'), device('b'), device('c')]));
+      emit(() => zxing().camerasFound.emit([device('a'), device('b'), device('c')]));
       expect(component.selectedDevice()?.deviceId).toBe('a');
       expect(zxing().device?.deviceId).toBe('a');
       expect(button('switch-camera')!.disabled).toBe(false);
@@ -265,7 +265,7 @@ describe('DcfScannerComponent', () => {
       fixture.destroy();
 
       mount();
-      emit(() => zxing().camerasFoundEvent.emit([device('only')]));
+      emit(() => zxing().camerasFound.emit([device('only')]));
       expect(button('switch-camera')!.disabled).toBe(true);
     });
 
@@ -275,9 +275,9 @@ describe('DcfScannerComponent', () => {
       const icon = (): string =>
         fixture.debugElement.query(By.css('[data-action="torch"] ngx-decaf-icon')).componentInstance.name();
       expect(button('torch')!.disabled).toBe(true);
-      emit(() => zxing().torchCompatibleEvent.emit(false));
+      emit(() => zxing().torchCompatible.emit(false));
       expect(button('torch')!.disabled).toBe(true);
-      emit(() => zxing().torchCompatibleEvent.emit(true));
+      emit(() => zxing().torchCompatible.emit(true));
       expect(button('torch')!.disabled).toBe(false);
       expect(icon()).toBe('ti-bolt');
       button('torch')!.click();
@@ -317,9 +317,9 @@ describe('DcfScannerComponent', () => {
 
   describe('S3 - error modal', () => {
     const triggers: Array<[ScannerErrorReason, () => void]> = [
-      ['permission-denied', () => zxing().permissionResponseEvent.emit(false)],
-      ['no-camera', () => zxing().camerasNotFoundEvent.emit(new Event('no camera'))],
-      ['unknown', () => zxing().scanErrorEvent.emit(new Error('decoder crashed'))],
+      ['permission-denied', () => zxing().permissionResponse.emit(false)],
+      ['no-camera', () => zxing().camerasNotFound.emit(new Event('no camera'))],
+      ['unknown', () => zxing().scanError.emit(new Error('decoder crashed'))],
     ];
 
     it('[C24] refused permission, camerasNotFound or a scan error opens the modal with the reason message, emits failed and hides the preview', () => {
@@ -337,13 +337,13 @@ describe('DcfScannerComponent', () => {
 
       TestBed.inject(TranslateService).use('pt');
       mount();
-      emit(() => zxing().permissionResponseEvent.emit(false));
+      emit(() => zxing().permissionResponse.emit(false));
       expect(failures).toEqual([{ reason: 'permission-denied', message: pt.scanner.errors['permission-denied'] }]);
     });
 
     it('[C25] Try again closes the modal and starts the scanner again', () => {
       mount();
-      emit(() => zxing().permissionResponseEvent.emit(false));
+      emit(() => zxing().permissionResponse.emit(false));
       mountModal('error');
       const first = zxing();
       button('retry')!.click();
@@ -354,27 +354,27 @@ describe('DcfScannerComponent', () => {
       expect(zxing()).not.toBe(first);
       expect(host().querySelector('[role="status"]')).toBeTruthy();
       grant();
-      emit(() => zxing().scanCompleteEvent.emit(read('AGAIN', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('AGAIN', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([{ text: 'AGAIN', format: 'qr_code', source: 'camera' }]);
     });
 
     it('[C26] the no-camera reason offers no Try again', () => {
       mount();
-      emit(() => zxing().camerasNotFoundEvent.emit(new Event('none')));
+      emit(() => zxing().camerasNotFound.emit(new Event('none')));
       mountModal('error');
       expect(button('error-close')).toBeTruthy();
       expect(button('retry')).toBeNull();
       fixture.destroy();
 
       mount();
-      emit(() => zxing().permissionResponseEvent.emit(false));
+      emit(() => zxing().permissionResponse.emit(false));
       mountModal('error');
       expect(button('retry')).toBeTruthy();
     });
 
     it('[C27] closing the error modal keeps the error state with the toolbar usable', () => {
       mount();
-      emit(() => zxing().permissionResponseEvent.emit(false));
+      emit(() => zxing().permissionResponse.emit(false));
       mountModal('error');
       button('error-close')!.click();
       fixture.detectChanges();
@@ -388,7 +388,7 @@ describe('DcfScannerComponent', () => {
       fixture.destroy();
 
       mount();
-      emit(() => zxing().scanErrorEvent.emit(new Error('x')));
+      emit(() => zxing().scanError.emit(new Error('x')));
       mountModal('error');
       dismissModal('error');
       expect(component.errorModalOpen()).toBe(false);
@@ -467,11 +467,11 @@ describe('DcfScannerComponent', () => {
       mount({ pauseAfterScan: 0 });
       grant();
       openManual();
-      emit(() => zxing().scanCompleteEvent.emit(read('HIDDEN', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('HIDDEN', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([]);
       button('manual-cancel')!.click();
       fixture.detectChanges();
-      emit(() => zxing().scanCompleteEvent.emit(read('SHOWN', BarcodeFormat.QR_CODE)));
+      emit(() => zxing().scanComplete.emit(read('SHOWN', BarcodeFormat.QR_CODE)));
       expect(scanned).toEqual([{ text: 'SHOWN', format: 'qr_code', source: 'camera' }]);
     });
 
@@ -504,7 +504,7 @@ describe('DcfScannerComponent', () => {
       expect(document.activeElement).toBe(opener);
 
       opener.focus();
-      emit(() => zxing().permissionResponseEvent.emit(false));
+      emit(() => zxing().permissionResponse.emit(false));
       mountModal('error');
       expect(document.activeElement).toBe(button('error-close'));
       button('error-close')!.click();

@@ -64,7 +64,7 @@ function chartTemplate(selector: string, args: Story['args']): { props: Story['a
     template: `<${selector}
       [operation]="operation" [config]="config" [data]="data" [dataset]="dataset"
       [datasetQuery]="datasetQuery" [height]="height" [className]="className"
-      (configChanged)="configChanged($event)" (chartError)="chartError($event)"
+      (configChangedEvent)="configChangedEvent($event)" (chartErrorEvent)="chartErrorEvent($event)"
       (listenEvent)="listenEvent($event)" (submitEvent)="submitEvent($event)" />`,
   };
 }

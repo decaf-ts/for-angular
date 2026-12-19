@@ -14,7 +14,7 @@ import { GRAPH_MODEL_BUILDER_COMPONENT } from './graph-feature-components';
 
 /** Shape of the output emitter exposed by a registered model-builder component. */
 interface ModelBuilderInstance {
-  structuredOutputChange?: {
+  structuredOutputChangeEvent?: {
     subscribe?: (next: (value: Record<string, unknown>) => void) => { unsubscribe(): void };
   };
 }
@@ -74,10 +74,10 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
     };
   }
 
-  /** Subscribes to the registered component's `structuredOutputChange` output. */
+  /** Subscribes to the registered component's `structuredOutputChangeEvent` output. */
   onComponentActivate(instance: unknown): void {
     this.subscription?.unsubscribe();
-    const emitter = (instance as ModelBuilderInstance | null)?.structuredOutputChange;
+    const emitter = (instance as ModelBuilderInstance | null)?.structuredOutputChangeEvent;
     if (emitter && typeof emitter.subscribe === 'function') {
       this.subscription = emitter.subscribe((value) => this.structuredOutputChangeEvent.emit(value));
     }

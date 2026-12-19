@@ -345,14 +345,14 @@ describe('DcfGanttComponent', () => {
       expect(isSignal(component[name as keyof typeof component]), `${name} is a signal`).toBe(true);
     }
     for (const name of [
-      'taskSelected',
-      'taskEditRequested',
-      'taskDateChanged',
-      'taskDateChangeRejected',
-      'taskProgressChanged',
-      'taskProgressChangeRejected',
-      'modelIssuesChange',
-      'retryRequested',
+      'taskSelectedEvent',
+      'taskEditRequestedEvent',
+      'taskDateChangedEvent',
+      'taskDateChangeRejectedEvent',
+      'taskProgressChangedEvent',
+      'taskProgressChangeRejectedEvent',
+      'modelIssuesChangeEvent',
+      'retryRequestedEvent',
     ]) {
       const output = component[name as keyof typeof component] as { subscribe?: unknown };
       expect(typeof output.subscribe, `${name} supports output subscriptions`).toBe('function');

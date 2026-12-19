@@ -412,7 +412,7 @@ describe('DcfChatComposerComponent', () => {
     ]) {
       expect(isSignal(component[member as keyof typeof component])).toBe(true);
     }
-    for (const member of ['send', 'stop', 'valueChange', 'slashQuery'] as const)
+    for (const member of ['sendEvent', 'stopEvent', 'valueChange', 'slashQueryEvent'] as const)
       expect(typeof component[member].subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
     expect(isSignal(component.locale)).toBe(true);

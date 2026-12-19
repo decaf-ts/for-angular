@@ -142,7 +142,7 @@ export class GraphParameterFieldComponent implements OnChanges, OnDestroy {
       this.changeDetectorRef.markForCheck();
       this.valueChange.emit(next);
     });
-    instance.errorChange?.subscribe?.((next: GraphParameterValueIssue[]) => {
+    instance.errorChangeEvent?.subscribe?.((next: GraphParameterValueIssue[]) => {
       this._errors.length = 0;
       this._errors.push(...next);
       this.changeDetectorRef.markForCheck();

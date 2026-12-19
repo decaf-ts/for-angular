@@ -31,9 +31,9 @@ interface Tutorial {
   scenario: Writable<StoryboardTutorialScenario | undefined>;
   status: () => TutorialStatus;
   active: () => { title: string } | undefined;
-  started: Output<StoryboardTutorialState>;
-  stepped: Output<StoryboardTutorialState>;
-  finished: Output<TutorialStatus>;
+  startedEvent: Output<StoryboardTutorialState>;
+  steppedEvent: Output<StoryboardTutorialState>;
+  finishedEvent: Output<TutorialStatus>;
   service: {
     clearPersisted(): void;
     bind(scenario: StoryboardTutorialScenario, options: { persist: boolean; autoStart: boolean }): unknown;
@@ -166,7 +166,7 @@ export class StoryboardHandler extends NgxEventHandler {
 
   override async render(component: unknown): Promise<void> {
     const target = component as Partial<Tutorial & Button & DemoView>;
-    if (target.started && target.stepped && target.finished && target.service) {
+    if (target.startedEvent && target.steppedEvent && target.finishedEvent && target.service) {
       const tutorial = target as Tutorial;
       StoryboardHandler.tutorial = tutorial;
       if (!wired.has(tutorial)) {
@@ -175,17 +175,17 @@ export class StoryboardHandler extends NgxEventHandler {
         const scenario = StoryboardHandler.localizedScenario();
         tutorial.scenario.set(scenario);
         tutorial.service.bind(scenario, { persist: false, autoStart: false });
-        tutorial.started.subscribe((state) => {
+        tutorial.startedEvent.subscribe((state) => {
           StoryboardHandler.demo?.lastEvent.set(t('storyboardPage.event_started', { id: state.scenarioId }));
           StoryboardHandler.sync();
         });
-        tutorial.stepped.subscribe((state) => {
+        tutorial.steppedEvent.subscribe((state) => {
           StoryboardHandler.demo?.lastEvent.set(
             t('storyboardPage.event_stepped', { step: state.steps[0]?.title ?? String(state.cursor) })
           );
           StoryboardHandler.sync();
         });
-        tutorial.finished.subscribe((status) => {
+        tutorial.finishedEvent.subscribe((status) => {
           StoryboardHandler.demo?.lastEvent.set(
             t('storyboardPage.event_finished', { status: t(`storyboardPage.status_${status}`) })
           );

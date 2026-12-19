@@ -159,7 +159,7 @@
             [data]="chartData()"
             [config]="chartConfig()"
             [height]="360"
-            (chartError)="handleChartError($event)"
+            (chartErrorEvent)="handleChartError($event)"
           />
           } @case ('pie') {
           <ngx-decaf-pie-chart
@@ -168,7 +168,7 @@
             [data]="chartData()"
             [config]="chartConfig()"
             [height]="360"
-            (chartError)="handleChartError($event)"
+            (chartErrorEvent)="handleChartError($event)"
           />
           } @case ('scatter') {
           <ngx-decaf-scatter-chart
@@ -177,7 +177,7 @@
             [data]="chartData()"
             [config]="chartConfig()"
             [height]="360"
-            (chartError)="handleChartError($event)"
+            (chartErrorEvent)="handleChartError($event)"
           />
           } @case ('line') {
           <ngx-decaf-line-chart
@@ -186,7 +186,7 @@
             [data]="chartData()"
             [config]="chartConfig()"
             [height]="360"
-            (chartError)="handleChartError($event)"
+            (chartErrorEvent)="handleChartError($event)"
           />
           } }
         </section>
@@ -214,7 +214,7 @@
             [data]="chartData()"
             [config]="apexConfig()"
             [height]="360"
-            (chartError)="handleApexChartError($event)"
+            (chartErrorEvent)="handleApexChartError($event)"
           />
         </section>
 

@@ -50,7 +50,7 @@ interface ICalendarBadge {
 /** @description Calendar host members the handler drives. */
 interface ICalendar {
   dateSelectedEvent: IOutput<CalendarSelectionEvent>;
-  monthNavigate: IOutput<CalendarMonthChangeEvent>;
+  monthNavigateEvent: IOutput<CalendarMonthChangeEvent>;
   calendarEvents: IWritable<readonly CalendarEvent[]>;
   selectedDate: IWritable<string | null>;
   year: IWritable<number>;
@@ -146,7 +146,7 @@ export class CalendarHandler extends NgxEventHandler {
       }
     }
 
-    if (target.monthNavigate && target.dateSelectedEvent && target.calendarEvents) {
+    if (target.monthNavigateEvent && target.dateSelectedEvent && target.calendarEvents) {
       if (CalendarHandler.wired.has(component as object)) return;
       CalendarHandler.calendar = target as ICalendar;
       // First render (or route re-entry): apply the demo defaults — today selected and the seeded
@@ -160,7 +160,7 @@ export class CalendarHandler extends NgxEventHandler {
         CalendarHandler.syncCount();
         CalendarHandler.setStatus(`Selected ${event.date}`);
       });
-      CalendarHandler.wire(component as object, target.monthNavigate, (event) => {
+      CalendarHandler.wire(component as object, target.monthNavigateEvent, (event) => {
         CalendarHandler.calendar?.year.set(event.year);
         CalendarHandler.calendar?.month.set(event.month);
         CalendarHandler.setStatus(`Month ${event.year}-${String(event.month).padStart(2, '0')} (${event.direction})`);

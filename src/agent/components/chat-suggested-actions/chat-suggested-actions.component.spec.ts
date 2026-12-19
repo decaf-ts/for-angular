@@ -124,7 +124,7 @@ describe('DcfChatSuggestedActionsComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name])).toBe(true);
-    expect(typeof (component['select'] as { subscribe?: unknown }).subscribe).toBe('function');
+    expect(typeof (component['selectEvent'] as { subscribe?: unknown }).subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const component = mount({ className: 'custom-root' }).componentInstance;

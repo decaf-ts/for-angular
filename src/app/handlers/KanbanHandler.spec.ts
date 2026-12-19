@@ -6,7 +6,7 @@ const TASKS = [{ title: 'Write brief' }, { title: 'Check contrast' }];
 
 function fakeBoard() {
   return {
-    taskMoved: new Subject(),
+    taskMovedEvent: new Subject(),
     items: signal<readonly { title: string }[]>(TASKS),
     filter: signal<((task: { title: string }) => boolean) | null>(null),
     readOnly: signal(false),

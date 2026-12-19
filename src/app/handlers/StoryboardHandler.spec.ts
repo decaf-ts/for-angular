@@ -46,9 +46,9 @@ function fakeButton(name: string) {
 function fakeTutorial() {
   let status: TutorialStatus = 'idle';
   let active: { title: string } | undefined;
-  const started = output<StoryboardTutorialState>();
-  const stepped = output<StoryboardTutorialState>();
-  const finished = output<TutorialStatus>();
+  const startedEvent = output<StoryboardTutorialState>();
+  const steppedEvent = output<StoryboardTutorialState>();
+  const finishedEvent = output<TutorialStatus>();
   const service = { clearPersisted: vi.fn(), bind: vi.fn() };
   const scenario = signal(undefined);
   const tutorial = {
@@ -61,17 +61,17 @@ function fakeTutorial() {
     end: vi.fn(),
     status: () => status,
     active: () => active,
-    started,
-    stepped,
-    finished,
+    startedEvent,
+    steppedEvent,
+    finishedEvent,
     service,
     scenario,
   };
   return {
     tutorial,
-    started,
-    stepped,
-    finished,
+    startedEvent,
+    steppedEvent,
+    finishedEvent,
     service,
     scenario,
     setStatus: (next: TutorialStatus) => {
@@ -99,7 +99,7 @@ describe('StoryboardHandler', () => {
   it('subscribes once to all tutorial outputs and mirrors lifecycle state', async () => {
     const handler = new StoryboardHandler();
     const demo = fakeDemo();
-    const { tutorial, started, stepped, finished, service, scenario, setStatus, setActive } = fakeTutorial();
+    const { tutorial, startedEvent, steppedEvent, finishedEvent, service, scenario, setStatus, setActive } = fakeTutorial();
     await render(handler, demo);
     await render(handler, tutorial);
 
@@ -111,20 +111,20 @@ describe('StoryboardHandler', () => {
     const state = { scenarioId: 'tour', cursor: 1, steps: [{ title: 'Welcome' }] } as StoryboardTutorialState;
     setStatus('running');
     setActive({ title: 'Welcome' });
-    started.next(state);
+    startedEvent.next(state);
     expect(demo.lastEvent()).toBe('storyboardPage.event_started');
     expect(demo.statusKey()).toBe('storyboardPage.status_running');
     expect(demo.activeStep()).toEqual({ title: 'Welcome' });
 
-    stepped.next({ ...state, steps: [{ title: 'Name' }] } as StoryboardTutorialState);
+    steppedEvent.next({ ...state, steps: [{ title: 'Name' }] } as StoryboardTutorialState);
     expect(demo.lastEvent()).toBe('storyboardPage.event_stepped');
-    finished.next('completed');
+    finishedEvent.next('completed');
     expect(demo.lastEvent()).toBe('storyboardPage.event_finished');
 
     await render(handler, tutorial);
-    expect(started.observers).toHaveLength(1);
-    expect(stepped.observers).toHaveLength(1);
-    expect(finished.observers).toHaveLength(1);
+    expect(startedEvent.observers).toHaveLength(1);
+    expect(steppedEvent.observers).toHaveLength(1);
+    expect(finishedEvent.observers).toHaveLength(1);
   });
 
   it('soft spotlight blur excludes highlighted targets and preserves overlay holes', () => {

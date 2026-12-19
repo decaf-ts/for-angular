@@ -291,7 +291,7 @@ describe('DcfChatStructuredObjectComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name])).toBe(true);
-    for (const name of ['committed', 'historySelected'])
+    for (const name of ['committedEvent', 'historySelectedEvent'])
       expect(typeof (component[name] as { subscribe?: unknown }).subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {

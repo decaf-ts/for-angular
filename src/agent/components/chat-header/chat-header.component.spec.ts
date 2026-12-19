@@ -309,7 +309,7 @@ describe('DcfChatHeaderComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    for (const name of ['historyToggle', 'knowledgeBaseOpen', 'telemetryToggle'] as const)
+    for (const name of ['historyToggleEvent', 'knowledgeBaseOpenEvent', 'telemetryToggleEvent'] as const)
       expect(typeof component[name].subscribe).toBe('function');
   });
 

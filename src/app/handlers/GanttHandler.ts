@@ -38,9 +38,9 @@ interface IGanttSelect {
 
 /** @description Chart members the handler writes and subscribes to. */
 interface IGanttChart {
-  taskSelected: IOutput<GanttTaskSelectionEvent<IGanttDemoTask>>;
-  taskDateChanged: IOutput<GanttTaskDateChangeEvent<IGanttDemoTask>>;
-  taskProgressChanged: IOutput<GanttTaskProgressChangeEvent<IGanttDemoTask>>;
+  taskSelectedEvent: IOutput<GanttTaskSelectionEvent<IGanttDemoTask>>;
+  taskDateChangedEvent: IOutput<GanttTaskDateChangeEvent<IGanttDemoTask>>;
+  taskProgressChangedEvent: IOutput<GanttTaskProgressChangeEvent<IGanttDemoTask>>;
   items: IWritable<readonly IGanttDemoTask[]>;
   selectedId: IWritable<string | null>;
   viewType: IWritable<GanttViewScale>;
@@ -143,17 +143,17 @@ export class GanttHandler extends NgxEventHandler {
       GanttHandler.wire(target, target.changeEvent, (detail: { value?: unknown }) => {
         if (typeof detail.value === 'string') GanttHandler.applyViewScale(detail.value as GanttViewScale);
       });
-    } else if (target.taskSelected && target.taskDateChanged && target.taskProgressChanged && target.items) {
+    } else if (target.taskSelectedEvent && target.taskDateChangedEvent && target.taskProgressChangedEvent && target.items) {
       GanttHandler.chart = target as IGanttChart;
       GanttHandler.tasks = [...(target.items() ?? [])];
-      GanttHandler.wire(target, target.taskSelected, (event: GanttTaskSelectionEvent<IGanttDemoTask>) => {
+      GanttHandler.wire(target, target.taskSelectedEvent, (event: GanttTaskSelectionEvent<IGanttDemoTask>) => {
         GanttHandler.chart?.selectedId.set(event.taskId);
         GanttHandler.report(`Selected ${event.taskId}`);
       });
-      GanttHandler.wire(target, target.taskDateChanged, (event: GanttTaskDateChangeEvent<IGanttDemoTask>) =>
+      GanttHandler.wire(target, target.taskDateChangedEvent, (event: GanttTaskDateChangeEvent<IGanttDemoTask>) =>
         GanttHandler.commitDates(event)
       );
-      GanttHandler.wire(target, target.taskProgressChanged, (event: GanttTaskProgressChangeEvent<IGanttDemoTask>) =>
+      GanttHandler.wire(target, target.taskProgressChangedEvent, (event: GanttTaskProgressChangeEvent<IGanttDemoTask>) =>
         GanttHandler.commitProgress(event)
       );
     } else if (typeof target.content === 'function' && 'set' in target.content) {

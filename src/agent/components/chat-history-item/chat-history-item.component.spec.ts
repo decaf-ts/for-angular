@@ -117,7 +117,7 @@ function iconNames(fixture: ComponentFixture<DcfChatHistoryItemComponent>): stri
 
 function watch<T>(
   fixture: ComponentFixture<DcfChatHistoryItemComponent>,
-  output: 'open' | 'delete' | 'confirmChange'
+  output: 'openEvent' | 'deleteEvent' | 'confirmChangeEvent'
 ): T[] {
   const seen: T[] = [];
   const emitter = fixture.componentInstance[output] as unknown as {
@@ -231,7 +231,7 @@ describe('DcfChatHistoryItemComponent', () => {
   describe('outputs', () => {
     it('emits open with the entry when the row is clicked', () => {
       const fixture = mount();
-      const opened = watch<AgentChatHistoryEntry>(fixture, 'open');
+      const opened = watch<AgentChatHistoryEntry>(fixture, 'openEvent');
 
       mainOf(fixture).click();
 
@@ -240,8 +240,8 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('requires inline confirmation before emitting delete', () => {
       const fixture = mount();
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
-      const confirmChange = watch<boolean>(fixture, 'confirmChange');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
+      const confirmChange = watch<boolean>(fixture, 'confirmChangeEvent');
 
       deleteOf(fixture).click();
       fixture.detectChanges();
@@ -258,8 +258,8 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('confirms the delete from the inline dialog', () => {
       const fixture = mount();
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
-      const confirmChange = watch<boolean>(fixture, 'confirmChange');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
+      const confirmChange = watch<boolean>(fixture, 'confirmChangeEvent');
 
       deleteOf(fixture).click();
       fixture.detectChanges();
@@ -273,8 +273,8 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('confirms the delete on a second delete click', () => {
       const fixture = mount();
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
-      const confirmChange = watch<boolean>(fixture, 'confirmChange');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
+      const confirmChange = watch<boolean>(fixture, 'confirmChangeEvent');
 
       deleteOf(fixture).click();
       fixture.detectChanges();
@@ -290,8 +290,8 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('cancels the pending delete', () => {
       const fixture = mount();
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
-      const confirmChange = watch<boolean>(fixture, 'confirmChange');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
+      const confirmChange = watch<boolean>(fixture, 'confirmChangeEvent');
 
       deleteOf(fixture).click();
       fixture.detectChanges();
@@ -305,8 +305,8 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('cancels instead of opening when the row is clicked while confirming', () => {
       const fixture = mount();
-      const opened = watch<AgentChatHistoryEntry>(fixture, 'open');
-      const confirmChange = watch<boolean>(fixture, 'confirmChange');
+      const opened = watch<AgentChatHistoryEntry>(fixture, 'openEvent');
+      const confirmChange = watch<boolean>(fixture, 'confirmChangeEvent');
 
       deleteOf(fixture).click();
       fixture.detectChanges();
@@ -320,8 +320,8 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('deletes immediately when confirmDelete is false', () => {
       const fixture = mount({ confirmDelete: false });
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
-      const confirmChange = watch<boolean>(fixture, 'confirmChange');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
+      const confirmChange = watch<boolean>(fixture, 'confirmChangeEvent');
 
       deleteOf(fixture).click();
       fixture.detectChanges();
@@ -342,7 +342,7 @@ describe('DcfChatHistoryItemComponent', () => {
 
     it('ignores delete and confirm calls while deleting', () => {
       const fixture = mount({ deleting: true });
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
 
       fixture.componentInstance.handleDelete();
       fixture.componentInstance.handleConfirm();
@@ -368,7 +368,7 @@ describe('DcfChatHistoryItemComponent', () => {
     ]) {
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
     }
-    for (const name of ['open', 'delete', 'confirmChange'] as const)
+    for (const name of ['openEvent', 'deleteEvent', 'confirmChangeEvent'] as const)
       expect(typeof component[name].subscribe).toBe('function');
   });
 

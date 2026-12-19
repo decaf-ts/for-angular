@@ -256,7 +256,7 @@ describe('DcfChatCodeBlockComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name])).toBe(true);
-    expect(typeof (component['copy'] as { subscribe?: unknown }).subscribe).toBe('function');
+    expect(typeof (component['copyEvent'] as { subscribe?: unknown }).subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const component = mount({ className: 'custom-root' }).componentInstance;

@@ -32,11 +32,11 @@ interface IChartControls {
   stack: IWritable<boolean>;
   legend: IWritable<boolean>;
   tooltip: IWritable<boolean>;
-  smoothChanged: IOutput<{ value?: unknown }>;
-  areaChanged: IOutput<{ value?: unknown }>;
-  stackChanged: IOutput<{ value?: unknown }>;
-  legendChanged: IOutput<{ value?: unknown }>;
-  tooltipChanged: IOutput<{ value?: unknown }>;
+  smoothChangedEvent: IOutput<{ value?: unknown }>;
+  areaChangedEvent: IOutput<{ value?: unknown }>;
+  stackChangedEvent: IOutput<{ value?: unknown }>;
+  legendChangedEvent: IOutput<{ value?: unknown }>;
+  tooltipChangedEvent: IOutput<{ value?: unknown }>;
 }
 
 interface IEditableTable {
@@ -50,7 +50,7 @@ interface IFamilyChart {
   family: IWritable<ChartType>;
   data: IWritable<readonly ChartRow[]>;
   config: IWritable<ChartConfig>;
-  chartError: IOutput<unknown>;
+  chartErrorEvent: IOutput<unknown>;
 }
 
 interface IApexChart {
@@ -58,15 +58,15 @@ interface IApexChart {
   operation: IWritable<string>;
   data: IWritable<readonly ChartRow[] | undefined>;
   config: IWritable<Record<string, unknown> | undefined>;
-  chartError: IOutput<unknown>;
+  chartErrorEvent: IOutput<unknown>;
 }
 
 interface ICurveEditor {
   interpolation: IWritable<CurveInterpolation>;
   points: IWritable<CurvePoint[]>;
   formula: IWritable<string>;
-  curveChanged: IOutput<CurvePoint[]>;
-  formulaChanged: IOutput<string>;
+  curveChangedEvent: IOutput<CurvePoint[]>;
+  formulaChangedEvent: IOutput<string>;
   generateFormula(): string;
 }
 
@@ -74,8 +74,8 @@ interface ICurveControls {
   interpolation: IWritable<CurveInterpolation>;
   formula: IWritable<string>;
   pointsCount: IWritable<string>;
-  interpolationChanged: IOutput<{ value?: unknown }>;
-  formulaInput: IOutput<{ value?: unknown }>;
+  interpolationChangedEvent: IOutput<{ value?: unknown }>;
+  formulaInputEvent: IOutput<{ value?: unknown }>;
 }
 
 interface IBadge {
@@ -152,14 +152,14 @@ export class ChartsHandler extends NgxEventHandler {
         table.rowRemovedEvent.subscribe(() => ChartsHandler.syncRows());
       });
       ChartsHandler.syncRows();
-    } else if (target['family'] && target['chartError'] && target['data']) {
+    } else if (target['family'] && target['chartErrorEvent'] && target['data']) {
       const chart = target as unknown as IFamilyChart;
       ChartsHandler.familyChart = chart;
       chart.family.set(ChartsHandler.family);
       ChartsHandler.syncRows();
       ChartsHandler.syncEchartsConfig();
-      ChartsHandler.wire(chart, () => chart.chartError.subscribe((error) => ChartsHandler.setError('echarts', error)));
-    } else if (target['chartError'] && target['data'] && target['config']) {
+      ChartsHandler.wire(chart, () => chart.chartErrorEvent.subscribe((error) => ChartsHandler.setError('echarts', error)));
+    } else if (target['chartErrorEvent'] && target['data'] && target['config']) {
       const chart = target as unknown as IApexChart;
       chart.kind = ChartsHandler.apexKind(chart.config());
       if (!ChartsHandler.apexCharts.includes(chart)) ChartsHandler.apexCharts.push(chart);
@@ -167,13 +167,13 @@ export class ChartsHandler extends NgxEventHandler {
       chart.operation.set('read');
       ChartsHandler.syncRows();
       ChartsHandler.syncApexConfig(chart);
-      ChartsHandler.wire(chart, () => chart.chartError.subscribe((error) => ChartsHandler.setError(chart.kind, error)));
-    } else if (target['curveChanged'] && target['formulaChanged'] && target['interpolation']) {
+      ChartsHandler.wire(chart, () => chart.chartErrorEvent.subscribe((error) => ChartsHandler.setError(chart.kind, error)));
+    } else if (target['curveChangedEvent'] && target['formulaChangedEvent'] && target['interpolation']) {
       const curve = target as unknown as ICurveEditor;
       ChartsHandler.curve = curve;
       ChartsHandler.wire(curve, () => {
-        curve.curveChanged.subscribe(() => ChartsHandler.syncPointsCount());
-        curve.formulaChanged.subscribe((formula) => {
+        curve.curveChangedEvent.subscribe(() => ChartsHandler.syncPointsCount());
+        curve.formulaChangedEvent.subscribe((formula) => {
           ChartsHandler.formula = formula;
           ChartsHandler.curveControls?.formula.set(formula);
         });
@@ -184,15 +184,15 @@ export class ChartsHandler extends NgxEventHandler {
       curve.formula.set(ChartsHandler.formula);
       ChartsHandler.curveControls?.formula.set(ChartsHandler.formula);
       ChartsHandler.syncPointsCount();
-    } else if (target['interpolationChanged'] && target['formulaInput'] && target['pointsCount']) {
+    } else if (target['interpolationChangedEvent'] && target['formulaInputEvent'] && target['pointsCount']) {
       const controls = target as unknown as ICurveControls;
       ChartsHandler.curveControls = controls;
       controls.interpolation.set(ChartsHandler.interpolation);
       controls.formula.set(ChartsHandler.curve?.formula() || ChartsHandler.formula || controls.formula());
       ChartsHandler.syncPointsCount();
       ChartsHandler.wire(controls, () => {
-        controls.interpolationChanged.subscribe(({ value }) => ChartsHandler.handleInterpolation(value));
-        controls.formulaInput.subscribe(({ value }) => {
+        controls.interpolationChangedEvent.subscribe(({ value }) => ChartsHandler.handleInterpolation(value));
+        controls.formulaInputEvent.subscribe(({ value }) => {
           ChartsHandler.formula = String(value ?? '');
           ChartsHandler.curve?.formula.set(ChartsHandler.formula);
         });
@@ -207,7 +207,7 @@ export class ChartsHandler extends NgxEventHandler {
           select.changeEvent.subscribe(({ value }) => ChartsHandler.handleFamily(value))
         );
       }
-    } else if (target['smoothChanged'] && target['areaChanged'] && target['stackChanged']) {
+    } else if (target['smoothChangedEvent'] && target['areaChangedEvent'] && target['stackChangedEvent']) {
       const controls = target as unknown as IChartControls;
       ChartsHandler.controls = controls;
       controls.family.set(ChartsHandler.family);
@@ -217,11 +217,11 @@ export class ChartsHandler extends NgxEventHandler {
       controls.legend.set(ChartsHandler.legend);
       controls.tooltip.set(ChartsHandler.tooltip);
       ChartsHandler.wire(controls, () => {
-        controls.smoothChanged.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.smooth, value));
-        controls.areaChanged.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.area, value));
-        controls.stackChanged.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.stack, value));
-        controls.legendChanged.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.legend, value));
-        controls.tooltipChanged.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.tooltip, value));
+        controls.smoothChangedEvent.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.smooth, value));
+        controls.areaChangedEvent.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.area, value));
+        controls.stackChangedEvent.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.stack, value));
+        controls.legendChangedEvent.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.legend, value));
+        controls.tooltipChangedEvent.subscribe(({ value }) => ChartsHandler.handleCheckbox(LABELS.tooltip, value));
       });
     } else if (target['content'] && target['className']) {
       const badge = target as unknown as IBadge;

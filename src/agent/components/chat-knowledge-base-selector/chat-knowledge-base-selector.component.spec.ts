@@ -224,7 +224,7 @@ function queueRows(fixture: ComponentFixture<DcfChatKnowledgeBaseSelectorCompone
 
 function watch<T>(
   fixture: ComponentFixture<DcfChatKnowledgeBaseSelectorComponent>,
-  output: 'selectionChange' | 'countChange' | 'openChange' | 'entriesChange' | 'upload' | 'remove'
+  output: 'selectionChangeEvent' | 'countChangeEvent' | 'openChange' | 'entriesChange' | 'uploadEvent' | 'removeEvent'
 ): T[] {
   const seen: T[] = [];
   const emitter = fixture.componentInstance[output] as unknown as {
@@ -384,8 +384,8 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
   describe('selection', () => {
     it('toggles a single entry and emits selection and count', () => {
       const fixture = mount({ entries: ENTRIES });
-      const selectionChange = watch<string[]>(fixture, 'selectionChange');
-      const countChange = watch<number>(fixture, 'countChange');
+      const selectionChange = watch<string[]>(fixture, 'selectionChangeEvent');
+      const countChange = watch<number>(fixture, 'countChangeEvent');
 
       checkboxOf(rowOf(fixture, 'Employee handbook')).click();
       tick(fixture);
@@ -407,7 +407,7 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
 
     it('selects and clears every entry from the select-all control', () => {
       const fixture = mount({ entries: ENTRIES });
-      const selectionChange = watch<string[]>(fixture, 'selectionChange');
+      const selectionChange = watch<string[]>(fixture, 'selectionChangeEvent');
 
       selectAllOf(fixture).click();
       tick(fixture);
@@ -435,8 +435,8 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
 
     it('clears the selection from the clear action', () => {
       const fixture = mount({ entries: ENTRIES, selectedIds: ['kb-1', 'kb-3'] });
-      const selectionChange = watch<string[]>(fixture, 'selectionChange');
-      const countChange = watch<number>(fixture, 'countChange');
+      const selectionChange = watch<string[]>(fixture, 'selectionChangeEvent');
+      const countChange = watch<number>(fixture, 'countChangeEvent');
 
       (button(fixture, '.chat-knowledge-base__clear') as HTMLButtonElement).click();
       tick(fixture);
@@ -515,9 +515,9 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
   describe('delete', () => {
     it('removes an entry, drops it from the selection, and emits changes', async () => {
       const fixture = mount({ entries: ENTRIES, selectedIds: ['kb-1'] });
-      const removed = watch<AgentChatKnowledgeBaseEntry>(fixture, 'remove');
+      const removed = watch<AgentChatKnowledgeBaseEntry>(fixture, 'removeEvent');
       const entriesChange = watch<AgentChatKnowledgeBaseEntry[]>(fixture, 'entriesChange');
-      const selectionChange = watch<string[]>(fixture, 'selectionChange');
+      const selectionChange = watch<string[]>(fixture, 'selectionChangeEvent');
 
       (button(fixture, '[aria-label="Delete file: Employee handbook"]') as HTMLButtonElement).click();
       await settle(fixture);
@@ -570,7 +570,7 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
       const fixture = mount({ entries: ENTRIES, deleteEnabled: false }, [
         { provide: AGENT_CHAT_KNOWLEDGE_BASE_SOURCE, useValue: source },
       ]);
-      const removed = watch<AgentChatKnowledgeBaseEntry>(fixture, 'remove');
+      const removed = watch<AgentChatKnowledgeBaseEntry>(fixture, 'removeEvent');
 
       await fixture.componentInstance.requestDelete(ENTRIES[0]);
       tick(fixture);
@@ -616,7 +616,7 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
         ),
       });
       const fixture = mount({ entries: ENTRIES }, [{ provide: AGENT_CHAT_KNOWLEDGE_BASE_SOURCE, useValue: source }]);
-      const uploads = watch<AgentChatKnowledgeUpload>(fixture, 'upload');
+      const uploads = watch<AgentChatKnowledgeUpload>(fixture, 'uploadEvent');
       const input = fileInputOf(fixture);
       vi.spyOn(input, 'click').mockImplementation(() => undefined);
 
@@ -648,7 +648,7 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
         upload: vi.fn(() => pending.promise),
       });
       const fixture = mount({ entries: ENTRIES }, [{ provide: AGENT_CHAT_KNOWLEDGE_BASE_SOURCE, useValue: source }]);
-      const uploads = watch<AgentChatKnowledgeUpload>(fixture, 'upload');
+      const uploads = watch<AgentChatKnowledgeUpload>(fixture, 'uploadEvent');
       const input = fileInputOf(fixture);
 
       (button(fixture, '[aria-label="Upload file: Price list 2026"]') as HTMLButtonElement).click();
@@ -774,12 +774,12 @@ describe('DcfChatKnowledgeBaseSelectorComponent', () => {
       expect(isSignal(component[member as keyof typeof component])).toBe(true);
     }
     for (const member of [
-      'selectionChange',
-      'countChange',
+      'selectionChangeEvent',
+      'countChangeEvent',
       'openChange',
       'entriesChange',
-      'upload',
-      'remove',
+      'uploadEvent',
+      'removeEvent',
     ] as const) {
       expect(typeof component[member].subscribe).toBe('function');
     }

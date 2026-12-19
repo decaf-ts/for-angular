@@ -321,7 +321,7 @@ describe('DcfChatMessageActionsComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name])).toBe(true);
-    for (const name of ['copy', 'voteChange', 'edit', 'deleteMessage'])
+    for (const name of ['copyEvent', 'voteChange', 'editEvent', 'deleteMessageEvent'])
       expect(typeof (component[name] as { subscribe?: unknown }).subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {

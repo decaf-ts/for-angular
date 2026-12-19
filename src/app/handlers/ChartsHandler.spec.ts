@@ -60,40 +60,40 @@ function setup() {
   const family = signal<ChartType>('line');
   const data = signal<readonly ChartRow[]>([]);
   const chartConfig = signal<ChartConfig>({ xField: 'category', yField: 'value', smooth: true, area: false });
-  const familyChart = { family, data, config: chartConfig, chartError: chartErrors };
+  const familyChart = { family, data, config: chartConfig, chartErrorEvent: chartErrors };
   const apexErrors = new Subject<unknown>();
   const apexOperation = signal<string>('create');
   const apexData = signal<readonly ChartRow[] | undefined>(undefined);
   const apexConfig = signal<Record<string, unknown> | undefined>({ stack: false, horizontal: false });
-  const apexChart = { operation: apexOperation, data: apexData, config: apexConfig, chartError: apexErrors };
+  const apexChart = { operation: apexOperation, data: apexData, config: apexConfig, chartErrorEvent: apexErrors };
   const apexFamilyCharts = {
     line: {
       operation: signal('create'),
       data: signal<readonly ChartRow[] | undefined>(undefined),
       config: signal<Record<string, unknown> | undefined>({ xField: 'category', smooth: false, area: true }),
-      chartError: new Subject<unknown>(),
+      chartErrorEvent: new Subject<unknown>(),
     },
     pie: {
       operation: signal('create'),
       data: signal<readonly ChartRow[] | undefined>(undefined),
       config: signal<Record<string, unknown> | undefined>({ nameField: 'category', donut: true }),
-      chartError: new Subject<unknown>(),
+      chartErrorEvent: new Subject<unknown>(),
     },
     radar: {
       operation: signal('create'),
       data: signal<readonly ChartRow[] | undefined>(undefined),
       config: signal<Record<string, unknown> | undefined>({ xField: 'category', filled: true }),
-      chartError: new Subject<unknown>(),
+      chartErrorEvent: new Subject<unknown>(),
     },
     radial: {
       operation: signal('create'),
       data: signal<readonly ChartRow[] | undefined>(undefined),
       config: signal<Record<string, unknown> | undefined>({ nameField: 'category', semi: false }),
-      chartError: new Subject<unknown>(),
+      chartErrorEvent: new Subject<unknown>(),
     },
   };
-  const formulaChanged = new Subject<string>();
-  const curveChanged = new Subject<CurvePoint[]>();
+  const formulaChangedEvent = new Subject<string>();
+  const curveChangedEvent = new Subject<CurvePoint[]>();
   const points = signal<CurvePoint[]>([
     { x: 0, y: 0 },
     { x: 0.25, y: 0.15 },
@@ -107,8 +107,8 @@ function setup() {
     points,
     formula,
     interpolation,
-    curveChanged,
-    formulaChanged,
+    curveChangedEvent,
+    formulaChangedEvent,
     generateFormula: vi.fn(() => 'generated curve formula'),
   };
   const echartsErrorBadge = {
@@ -135,18 +135,18 @@ function setup() {
     stack: signal(false),
     legend: signal(true),
     tooltip: signal(true),
-    smoothChanged: new Subject<{ value?: unknown }>(),
-    areaChanged: new Subject<{ value?: unknown }>(),
-    stackChanged: new Subject<{ value?: unknown }>(),
-    legendChanged: new Subject<{ value?: unknown }>(),
-    tooltipChanged: new Subject<{ value?: unknown }>(),
+    smoothChangedEvent: new Subject<{ value?: unknown }>(),
+    areaChangedEvent: new Subject<{ value?: unknown }>(),
+    stackChangedEvent: new Subject<{ value?: unknown }>(),
+    legendChangedEvent: new Subject<{ value?: unknown }>(),
+    tooltipChangedEvent: new Subject<{ value?: unknown }>(),
   };
   const curveControls = {
     interpolation: signal<CurveInterpolation>('monotonic'),
     formula: signal(''),
     pointsCount: signal(''),
-    interpolationChanged: new Subject<{ value?: unknown }>(),
-    formulaInput: new Subject<{ value?: unknown }>(),
+    interpolationChangedEvent: new Subject<{ value?: unknown }>(),
+    formulaInputEvent: new Subject<{ value?: unknown }>(),
   };
   const handler = new ChartsHandler();
   const render = (component: unknown) => handler.render.call(component, component);
@@ -223,10 +223,10 @@ describe('ChartsHandler', () => {
 
   it('applies every option output to ECharts and Apex configurations', () => {
     const { controls, chartConfig, apexConfig, apexOperation, apexFamilyCharts } = setup();
-    controls.smoothChanged.next({ value: 'false' });
-    controls.areaChanged.next({ value: 'false' });
-    controls.legendChanged.next({ value: 'false' });
-    controls.tooltipChanged.next({ value: 'false' });
+    controls.smoothChangedEvent.next({ value: 'false' });
+    controls.areaChangedEvent.next({ value: 'false' });
+    controls.legendChangedEvent.next({ value: 'false' });
+    controls.tooltipChangedEvent.next({ value: 'false' });
     expect(chartConfig()).toMatchObject({ smooth: false, area: false, legend: false, tooltip: false });
     expect(apexConfig()).toMatchObject({ stack: false, legend: false, tooltip: false });
     expect(apexOperation()).toBe('read');
@@ -234,7 +234,7 @@ describe('ChartsHandler', () => {
     expect(apexFamilyCharts.pie.config()).toMatchObject({ donut: true, legend: false, tooltip: false });
     expect(apexFamilyCharts.radar.config()).toMatchObject({ filled: true, legend: false, tooltip: false });
     expect(apexFamilyCharts.radial.config()).toMatchObject({ semi: false, legend: false, tooltip: false });
-    controls.stackChanged.next({ value: 'true' });
+    controls.stackChangedEvent.next({ value: 'true' });
     expect(apexConfig()?.['stack']).toBe(true);
   });
 
@@ -248,20 +248,20 @@ describe('ChartsHandler', () => {
   it('updates interpolation, formula input, and point count from curve outputs', () => {
     const { curveControls, curve } = setup();
     expect(curveControls.formula()).toBe('generated curve formula');
-    curveControls.interpolationChanged.next({ value: 'linear' });
+    curveControls.interpolationChangedEvent.next({ value: 'linear' });
     expect(curve.interpolation()).toBe('linear');
-    curve.formulaChanged.next('x^2');
+    curve.formulaChangedEvent.next('x^2');
     expect(curveControls.formula()).toBe('x^2');
     curve.points.set([
       { x: 0, y: 0 },
       { x: 1, y: 1 },
     ]);
     curveChangedNext(
-      curve.curveChanged,
+      curve.curveChangedEvent,
       Array.from({ length: 121 }, (_, index) => ({ x: index / 120, y: index / 120 }))
     );
     expect(curveControls.pointsCount()).toContain('2');
-    curveControls.formulaInput.next({ value: 'x^3' });
+    curveControls.formulaInputEvent.next({ value: 'x^3' });
     expect(curve.formula()).toBe('x^3');
   });
 
@@ -270,7 +270,7 @@ describe('ChartsHandler', () => {
       setup();
     chartErrors.next(new Error('ECharts failed'));
     apexErrors.next(new Error('Apex failed'));
-    for (const chart of Object.values(apexFamilyCharts)) chart.chartError.next(new Error('Apex family failed'));
+    for (const chart of Object.values(apexFamilyCharts)) chart.chartErrorEvent.next(new Error('Apex family failed'));
     expect(echartsErrorBadge.content()).toBe('chartsPage.chart_error');
     expect(apexErrorBadge.content()).toBe('chartsPage.chart_error');
     for (const badge of Object.values(apexFamilyErrorBadges)) expect(badge.content()).toBe('chartsPage.chart_error');

@@ -172,7 +172,7 @@ function deleteButtonOf(item: HTMLElement): HTMLButtonElement {
 
 function watch<T>(
   fixture: ComponentFixture<DcfChatHistoryComponent>,
-  output: 'selectChat' | 'delete' | 'newChat' | 'loadMore' | 'openChange'
+  output: 'selectChatEvent' | 'deleteEvent' | 'newChatEvent' | 'loadMoreEvent' | 'openChange'
 ): T[] {
   const seen: T[] = [];
   const emitter = fixture.componentInstance[output] as unknown as {
@@ -301,7 +301,7 @@ describe('DcfChatHistoryComponent', () => {
 
     it('renders the empty state with a new-chat action', () => {
       const fixture = mount({ entries: [] });
-      const newChat = watch<void>(fixture, 'newChat');
+      const newChat = watch<void>(fixture, 'newChatEvent');
 
       const emptyState = element(fixture).querySelector('ngx-decaf-empty-state') as HTMLElement;
       expect(emptyState.textContent).toContain('No chats found');
@@ -313,7 +313,7 @@ describe('DcfChatHistoryComponent', () => {
 
     it('pages entries locally with pageSize and emits loadMore per page', () => {
       const fixture = mount({ entries: ENTRIES, pageSize: 2 });
-      const loadMore = watch<void>(fixture, 'loadMore');
+      const loadMore = watch<void>(fixture, 'loadMoreEvent');
 
       expect(items(fixture)).toHaveLength(2);
       const button = loadMoreButton(fixture) as HTMLButtonElement;
@@ -334,7 +334,7 @@ describe('DcfChatHistoryComponent', () => {
   describe('outputs and interactions', () => {
     it('emits selectChat without closing the panel', () => {
       const fixture = mount({ entries: ENTRIES });
-      const selected = watch<AgentChatHistoryEntry>(fixture, 'selectChat');
+      const selected = watch<AgentChatHistoryEntry>(fixture, 'selectChatEvent');
       const openChange = watch<boolean>(fixture, 'openChange');
 
       mainButtonOf(items(fixture)[0]).click();
@@ -345,7 +345,7 @@ describe('DcfChatHistoryComponent', () => {
 
     it('emits newChat from the header without closing the panel', () => {
       const fixture = mount({ entries: ENTRIES });
-      const newChat = watch<void>(fixture, 'newChat');
+      const newChat = watch<void>(fixture, 'newChatEvent');
       const openChange = watch<boolean>(fixture, 'openChange');
 
       (element(fixture).querySelector('.dcf-chat-history__new') as HTMLButtonElement).click();
@@ -356,7 +356,7 @@ describe('DcfChatHistoryComponent', () => {
 
     it('closes the drawer after selecting a conversation', () => {
       const fixture = mount({ entries: ENTRIES, variant: 'drawer', open: true });
-      const selected = watch<AgentChatHistoryEntry>(fixture, 'selectChat');
+      const selected = watch<AgentChatHistoryEntry>(fixture, 'selectChatEvent');
       const openChange = watch<boolean>(fixture, 'openChange');
 
       mainButtonOf(items(fixture)[1]).click();
@@ -367,7 +367,7 @@ describe('DcfChatHistoryComponent', () => {
 
     it('closes the drawer on new chat, close button, and backdrop', () => {
       const fixture = mount({ entries: ENTRIES, variant: 'drawer', open: true });
-      const newChat = watch<void>(fixture, 'newChat');
+      const newChat = watch<void>(fixture, 'newChatEvent');
       const openChange = watch<boolean>(fixture, 'openChange');
 
       (element(fixture).querySelector('.dcf-chat-history__new') as HTMLButtonElement).click();
@@ -389,7 +389,7 @@ describe('DcfChatHistoryComponent', () => {
 
     it('removes a deleted entry and emits delete', () => {
       const fixture = mount({ entries: ENTRIES });
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
 
       const item = items(fixture)[2];
       deleteButtonOf(item).click();
@@ -462,7 +462,7 @@ describe('DcfChatHistoryComponent', () => {
     it('requests and appends the next source page via load more', () => {
       const source = sourceStub([ENTRIES.slice(0, 3), ENTRIES.slice(3)]);
       const fixture = mount({ pageSize: 3 }, [{ provide: AGENT_CHAT_HISTORY_SOURCE, useValue: source }]);
-      const loadMore = watch<void>(fixture, 'loadMore');
+      const loadMore = watch<void>(fixture, 'loadMoreEvent');
 
       expect(items(fixture)).toHaveLength(3);
       (loadMoreButton(fixture) as HTMLButtonElement).click();
@@ -477,7 +477,7 @@ describe('DcfChatHistoryComponent', () => {
     it('deletes through the injected source', () => {
       const source = sourceStub([ENTRIES.slice(0, 2)]);
       const fixture = mount({}, [{ provide: AGENT_CHAT_HISTORY_SOURCE, useValue: source }]);
-      const deleted = watch<AgentChatHistoryEntry>(fixture, 'delete');
+      const deleted = watch<AgentChatHistoryEntry>(fixture, 'deleteEvent');
 
       deleteButtonOf(items(fixture)[0]).click();
       tick(fixture);
@@ -528,7 +528,7 @@ describe('DcfChatHistoryComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    for (const name of ['selectChat', 'delete', 'newChat', 'loadMore', 'openChange'] as const)
+    for (const name of ['selectChatEvent', 'deleteEvent', 'newChatEvent', 'loadMoreEvent', 'openChange'] as const)
       expect(typeof component[name].subscribe).toBe('function');
   });
 

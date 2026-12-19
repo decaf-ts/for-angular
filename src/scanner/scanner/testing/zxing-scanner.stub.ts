@@ -21,12 +21,12 @@ export class ZXingScannerComponent {
   @Input() device: MediaDeviceInfo | undefined;
   @Input() torch = false;
   @Input() previewFitMode = '';
-  @Output() permissionResponseEvent = new EventEmitter<boolean>();
-  @Output() camerasFoundEvent = new EventEmitter<MediaDeviceInfo[]>();
-  @Output() camerasNotFoundEvent = new EventEmitter<unknown>();
-  @Output() scanCompleteEvent = new EventEmitter<unknown>();
-  @Output() scanErrorEvent = new EventEmitter<Error>();
-  @Output() torchCompatibleEvent = new EventEmitter<boolean | undefined>();
+  @Output() permissionResponse = new EventEmitter<boolean>();
+  @Output() camerasFound = new EventEmitter<MediaDeviceInfo[]>();
+  @Output() camerasNotFound = new EventEmitter<unknown>();
+  @Output() scanComplete = new EventEmitter<unknown>();
+  @Output() scanError = new EventEmitter<Error>();
+  @Output() torchCompatible = new EventEmitter<boolean | undefined>();
   /** Number of `scanStop()` calls. */
   scanStopCalls = 0;
 

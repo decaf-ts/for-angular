@@ -132,36 +132,36 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
     if (typeof callback === 'function') (callback as (payload?: unknown) => void)(event);
   };
   const handleSprintSelected = (event: { sprintId: string | null }): void => {
-    emit('sprintSelected', event);
+    emit('sprintSelectedEvent', event);
     selectedSprintId.set(event.sprintId);
   };
   const handleAssignment = (event: SprintAssignmentRequestedEvent<DemoTask>): void => {
-    emit('sprintAssignmentRequested', event);
+    emit('sprintAssignmentRequestedEvent', event);
     currentItems.update((list) =>
       list.map((task) => (task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task))
     );
   };
   const handleBacklogReordered = (event: BacklogReorderEvent<DemoTask>): void => {
-    emit('backlogReordered', event);
+    emit('backlogReorderedEvent', event);
     currentItems.update((list) => reorder(list, event));
   };
   const handleMoved = (event: SprintBoardMoveEvent<DemoTask>): void => {
-    emit('taskMoved', event);
+    emit('taskMovedEvent', event);
     currentItems.update((list) =>
       list.map((task) => (task.id === event.task.id ? { ...task, status: event.toColumn } : task))
     );
   };
   const handleReordered = (event: BacklogReorderEvent<DemoTask>): void => {
-    emit('taskReordered', event);
+    emit('taskReorderedEvent', event);
     currentItems.update((list) => reorder(list, event));
   };
   const handleSelected = (event: { task: DemoTask }): void => {
-    emit('taskSelected', event);
+    emit('taskSelectedEvent', event);
     selectedId.set(event.task.id);
   };
-  const handleEdit = (event: unknown): void => emit('taskEditRequested', event);
+  const handleEdit = (event: unknown): void => emit('taskEditRequestedEvent', event);
   const handleSelectionCleared = (): void => {
-    emit('selectionCleared');
+    emit('selectionClearedEvent');
     selectedId.set(null);
   };
   const template = `
@@ -181,10 +181,10 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
           [assignmentPlaceholder]="assignmentPlaceholder" [showDragHandles]="showDragHandles"
           [instanceId]="instanceId + '-backlog'" [className]="className" [uid]="uid" [locale]="locale"
           [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
-          (backlogReorderedEvent)="handleBacklogReordered($event)" (backlogReorderRejectedEvent)="emit('backlogReorderRejected', $event)"
-          (sprintAssignmentRequestedEvent)="handleAssignment($event)" (sprintAssignmentRejectedEvent)="emit('sprintAssignmentRejected', $event)"
+          (backlogReorderedEvent)="handleBacklogReordered($event)" (backlogReorderRejectedEvent)="emit('backlogReorderRejectedEvent', $event)"
+          (sprintAssignmentRequestedEvent)="handleAssignment($event)" (sprintAssignmentRejectedEvent)="emit('sprintAssignmentRejectedEvent', $event)"
           (taskSelectedEvent)="handleSelected($event)" (taskEditRequestedEvent)="handleEdit($event)"
-          (selectionClearedEvent)="handleSelectionCleared()" (retryRequestedEvent)="emit('retryRequested')" />
+          (selectionClearedEvent)="handleSelectionCleared()" (retryRequestedEvent)="emit('retryRequestedEvent')" />
       }
       @if (view !== 'backlog' && view !== 'selector' && selectedSprintId(); as sprintId) {
         <ngx-decaf-scrum-sprint-board
@@ -195,7 +195,7 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
           [className]="className" [uid]="uid" [locale]="locale" [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
           (taskMovedEvent)="handleMoved($event)" (taskReorderedEvent)="handleReordered($event)" (taskSelectedEvent)="handleSelected($event)"
           (taskEditRequestedEvent)="handleEdit($event)" (selectionClearedEvent)="handleSelectionCleared()"
-          (taskMoveRejectedEvent)="emit('taskMoveRejected', $event)" (retryRequestedEvent)="emit('retryRequested')" />
+          (taskMoveRejectedEvent)="emit('taskMoveRejectedEvent', $event)" (retryRequestedEvent)="emit('retryRequestedEvent')" />
       }
     </div>
   `;
