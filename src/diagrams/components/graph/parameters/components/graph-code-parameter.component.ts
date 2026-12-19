@@ -49,7 +49,7 @@ export class GraphCodeParameterComponent implements OnChanges, GraphParameterRen
   @Input() context: GraphParameterFormContext | undefined;
 
   @Output() valueChange = new EventEmitter<GraphJsonValue | undefined>();
-  @Output() errorChange = new EventEmitter<GraphParameterValueIssue[]>();
+  @Output() errorChangeEvent = new EventEmitter<GraphParameterValueIssue[]>();
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
