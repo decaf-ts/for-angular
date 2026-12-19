@@ -54,7 +54,7 @@
                 [subtitle]="sessionSubtitle"
                 [status]="status()"
                 [showMenu]="true"
-                (menu)="handleToggleMenu()"
+                (menuEvent)="handleToggleMenu()"
               />
               @if (statusMenuOpen()) {
                 <div data-testid="dsw-status-menu" class="flex flex-wrap items-center gap-2">

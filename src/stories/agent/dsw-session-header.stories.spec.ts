@@ -42,7 +42,7 @@ describe('dsw-session-header.stories — Storybook contract', () => {
     expect(metaArgs.showMenu).toBe(true);
     expect(metaArgs.menuLabelKey).toBe('agent.dsw.session.menu');
     expect(metaArgs.menuLabelFallback).toBe('Session actions');
-    expect(typeof metaArgs.menu).toBe('function');
+    expect(typeof metaArgs.menuEvent).toBe('function');
   });
 
   it('wires the per-story args', () => {

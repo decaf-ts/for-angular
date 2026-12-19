@@ -174,7 +174,7 @@ describe('DcfDswSessionHeaderComponent', () => {
 
     const shown = mount({ showMenu: true });
     const emitted: void[] = [];
-    shown.componentInstance.menu.subscribe((value) => emitted.push(value));
+    shown.componentInstance.menuEvent.subscribe((value) => emitted.push(value));
     const button = query<HTMLButtonElement>(shown, '.dcf-dsw-session-header__menu');
     expect(button).not.toBeNull();
     expect(button?.getAttribute('aria-label')).toBe('Ações da sessão');

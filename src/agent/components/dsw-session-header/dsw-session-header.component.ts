@@ -62,7 +62,7 @@ export class DcfDswSessionHeaderComponent implements IDecafComponent {
   readonly menuLabelKey = input<string>('agent.dsw.session.menu');
   readonly menuLabelFallback = input<string>('Session actions');
 
-  readonly menu = output<void>();
+  readonly menuEvent = output<void>();
 
   readonly statusLabelKey = computed(() => `agent.dsw.session.status.${this.status()}`);
   readonly statusLabelFallback = computed(() => {

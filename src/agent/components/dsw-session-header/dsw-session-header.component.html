@@ -41,7 +41,7 @@
             menuLabelKey() | translateFallback: menuLabelFallback()
           "
           [attr.title]="menuLabelKey() | translateFallback: menuLabelFallback()"
-          (click)="menu.emit()"
+          (click)="menuEvent.emit()"
         >
           <span aria-hidden="true">⋯</span>
         </button>

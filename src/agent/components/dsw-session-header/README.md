@@ -14,7 +14,7 @@ menu button, and exposes two projection regions (leading and actions) for host c
   [subtitle]="'3 messages'"
   status="running"
   [showMenu]="true"
-  (menu)="openSessionMenu()"
+  (menuEvent)="openSessionMenu()"
 >
   <span dswSessionHeaderLeading>Session icon</span>
   <span dswSessionHeaderActions>Share</span>
@@ -37,7 +37,7 @@ menu button, and exposes two projection regions (leading and actions) for host c
 | `showMenu` | `false` | Shows the menu button. |
 | `menuLabelKey` | `agent.dsw.session.menu` | i18n key of the menu accessible name. |
 | `menuLabelFallback` | `'Session actions'` | Fallback menu label. |
-| `menu` | — | Emits when the menu button is clicked. |
+| `menuEvent` | — | Emits when the menu button is clicked. |
 
 Computed members: `statusLabelKey` (`agent.dsw.session.status.<status>`) and
 `statusLabelFallback` (`Idle` / `Running` / `Done` / `Error`).
@@ -53,7 +53,7 @@ Projection markers: `dswSessionHeaderLeading`, `dswSessionHeaderActions`.
   `--running`, `--done` or `--error` modifier for those states; `idle` carries no modifier class.
 - The chip label resolves through `statusLabelKey` with `statusLabelFallback` as the fallback.
 - The menu button renders while `showMenu` is true, exposes the translated accessible name through
-  `aria-label` and `title`, and emits `menu` on click.
+  `aria-label` and `title`, and emits `menuEvent` on click.
 - `enableDarkMode` toggles the shared dark palette class through `NgxMediaService`; `false` ignores
   the media signal.
 

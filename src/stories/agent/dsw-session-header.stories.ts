@@ -38,7 +38,7 @@ const meta: Meta<DcfDswSessionHeaderComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      menu: fn(),
+      menuEvent: fn(),
     },
   }),
 };
@@ -92,7 +92,7 @@ export const ComposedContent: Story = {
           subtitle="Workspace: acme/release-1.4"
           status="running"
           [showMenu]="true"
-          (menu)="onMenu()"
+          (menuEvent)="onMenu()"
         >
           <span dswSessionHeaderLeading class="text-sm text-gray-500">←</span>
           <button type="button" dswSessionHeaderActions class="rounded border border-gray-300 px-2 py-1 text-xs">Share</button>
@@ -126,7 +126,7 @@ export const DarkMode: Story = {
     ...darkModeTemplate(
       `
       <div class="max-w-2xl space-y-3">
-        <ngx-decaf-dsw-session-header title="Running session" subtitle="The agent is executing tools" status="running" [showMenu]="true" (menu)="emit()" />
+        <ngx-decaf-dsw-session-header title="Running session" subtitle="The agent is executing tools" status="running" [showMenu]="true" (menuEvent)="emit()" />
         <ngx-decaf-dsw-session-header title="Done session" subtitle="Run completed" status="done" />
         <ngx-decaf-dsw-session-header title="Error session" subtitle="Run failed" status="error" />
       </div>
