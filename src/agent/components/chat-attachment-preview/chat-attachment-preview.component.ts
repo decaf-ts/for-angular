@@ -67,7 +67,7 @@ export class DcfChatAttachmentPreviewComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the id of the attachment the user removed. */
-  readonly remove = output<string>();
+  readonly removeEvent = output<string>();
 
   readonly theme: IChatAttachmentPreviewTheme = chatAttachmentPreviewTheme;
   readonly elementClass = computed(() => `${chatAttachmentPreviewTheme.root} ${this.className()}`.trim());
@@ -132,7 +132,7 @@ export class DcfChatAttachmentPreviewComponent implements IDecafComponent {
 
   /** Emits the remove event for the given attachment id. */
   removeAttachment(id: string): void {
-    this.remove.emit(id);
+    this.removeEvent.emit(id);
   }
 
   private previewUrl(attachment: AgentChatStagedAttachment): string | null {

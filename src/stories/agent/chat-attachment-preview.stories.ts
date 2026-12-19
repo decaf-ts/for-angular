@@ -42,7 +42,7 @@ const meta: Meta<DcfChatAttachmentPreviewComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      remove: fn(),
+      removeEvent: fn(),
     },
   }),
 };
@@ -52,16 +52,16 @@ type Story = StoryObj<DcfChatAttachmentPreviewComponent>;
 
 function controlledRender(args: Story['args']) {
   const attachments = signal(args?.attachments ?? ALL_ATTACHMENTS);
-  const remove = (id: string) => {
-    (args?.remove as unknown as ((value: string) => void) | undefined)?.(id);
+  const removeEvent = (id: string) => {
+    (args?.removeEvent as unknown as ((value: string) => void) | undefined)?.(id);
     attachments.update((current) => current.filter((item) => item.id !== id));
   };
   return {
-    props: { ...args, currentAttachments: attachments, removeAttachment: remove },
+    props: { ...args, currentAttachments: attachments, removeAttachment: removeEvent },
     template: `<ngx-decaf-chat-attachment-preview
       [attachments]="currentAttachments()" [maxTextPreview]="maxTextPreview" [ariaLabel]="ariaLabel" [className]="className"
       [uid]="uid" [locale]="locale" [(refreshing)]="refreshing" [enableDarkMode]="enableDarkMode"
-      (remove)="removeAttachment($event)" />`,
+      (removeEvent)="removeAttachment($event)" />`,
   };
 }
 

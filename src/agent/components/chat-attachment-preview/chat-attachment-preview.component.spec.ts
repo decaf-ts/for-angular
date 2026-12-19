@@ -330,7 +330,7 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   it('emits the removed attachment id', () => {
     const fixture = mount({ attachments: [attachment({ id: 'remove-me', name: 'remove.txt' })] });
     const removed: string[] = [];
-    fixture.componentInstance.remove.subscribe((id) => removed.push(id));
+    fixture.componentInstance.removeEvent.subscribe((id) => removed.push(id));
     const button = removeButton(fixture);
     expect(button.getAttribute('aria-label')).toBe('Remove attachment');
     button.click();
@@ -360,7 +360,7 @@ describe('DcfChatAttachmentPreviewComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[member as keyof typeof component])).toBe(true);
-    expect(typeof component.remove.subscribe).toBe('function');
+    expect(typeof component.removeEvent.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
     expect(isSignal(component.locale)).toBe(true);
   });

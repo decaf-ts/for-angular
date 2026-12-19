@@ -20,7 +20,7 @@ import { DcfChatAttachmentPreviewComponent } from '@decaf-ts/for-angular/agent';
 | `locale` | `string` model | `''` | Shared locale state. |
 | `refreshing` | `boolean` model | `false` | Shared refreshing state. |
 | `enableDarkMode` | `boolean` | `true` | Follows the media service dark palette when enabled. |
-| `remove` | `string` output | — | Emits the id of the removed attachment. |
+| `removeEvent` | `string` output | — | Emits the id of the removed attachment. |
 
 ## Rendering and lifecycle
 
