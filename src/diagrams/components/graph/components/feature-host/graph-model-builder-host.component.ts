@@ -57,7 +57,7 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
 
   @Input() structuredOutputMode = false;
   @Input() definition: Record<string, unknown> | null = null;
-  @Output() structuredOutputChange = new EventEmitter<Record<string, unknown>>();
+  @Output() structuredOutputChangeEvent = new EventEmitter<Record<string, unknown>>();
 
   private subscription?: { unsubscribe(): void };
 
@@ -79,7 +79,7 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
     this.subscription?.unsubscribe();
     const emitter = (instance as ModelBuilderInstance | null)?.structuredOutputChange;
     if (emitter && typeof emitter.subscribe === 'function') {
-      this.subscription = emitter.subscribe((value) => this.structuredOutputChange.emit(value));
+      this.subscription = emitter.subscribe((value) => this.structuredOutputChangeEvent.emit(value));
     }
   }
 
@@ -90,13 +90,13 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
     try {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        this.structuredOutputChange.emit(parsed as Record<string, unknown>);
+        this.structuredOutputChangeEvent.emit(parsed as Record<string, unknown>);
         return;
       }
     } catch {
       // Fall through to the model-only definition shape.
     }
-    this.structuredOutputChange.emit({ model: raw });
+    this.structuredOutputChangeEvent.emit({ model: raw });
   }
 
   ngOnDestroy(): void {

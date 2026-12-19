@@ -32,7 +32,7 @@ const meta: Meta<DcfModelBuilderComponent> = {
           [preview]="preview"
           [flavour]="flavour"
           [blacklist]="blacklist"
-          (structuredOutputChange)="structuredOutputChange($event)"
+          (structuredOutputChangeEvent)="structuredOutputChangeEvent($event)"
           (modelBuild)="modelBuild($event)"
           (childErrors)="childErrors($event)"
         />`,

@@ -67,7 +67,7 @@
           class="graph-port-field__model-builder"
           [structuredOutputMode]="true"
           [definition]="definitionValue()"
-          (structuredOutputChange)="onDefinitionChange($event)"
+          (structuredOutputChangeEvent)="onDefinitionChange($event)"
         />
       } @else if (showValueCodeEditor()) {
         <app-code-editor
