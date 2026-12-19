@@ -53,7 +53,7 @@ export class GraphObjectParameterComponent implements OnChanges, GraphParameterR
   @Input() context: GraphParameterFormContext | undefined;
 
   @Output() valueChange = new EventEmitter<GraphJsonValue | undefined>();
-  @Output() errorChange = new EventEmitter<GraphParameterValueIssue[]>();
+  @Output() errorChangeEvent = new EventEmitter<GraphParameterValueIssue[]>();
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly propertyIssues = new Map<string, GraphParameterValueIssue[]>();
@@ -105,7 +105,7 @@ export class GraphObjectParameterComponent implements OnChanges, GraphParameterR
     }
     const merged = [...this.propertyIssues.values()].flat();
     this.changeDetectorRef.markForCheck();
-    this.errorChange.emit(merged);
+    this.errorChangeEvent.emit(merged);
   }
 
   private joinPropertyPath(propertyId: string, path?: string): string {
