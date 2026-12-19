@@ -47,11 +47,11 @@ describe('dsw-composer-shell.stories — Storybook contract', () => {
     expect(metaArgs.permissionsActive).toBe(false);
     expect(metaArgs.permissionsLabelKey).toBe('agent.dsw.composer.permissions');
     expect(metaArgs.permissionsLabelFallback).toBe('Permissions');
-    expect(typeof metaArgs.send).toBe('function');
-    expect(typeof metaArgs.stop).toBe('function');
+    expect(typeof metaArgs.sendEvent).toBe('function');
+    expect(typeof metaArgs.stopEvent).toBe('function');
     expect(typeof metaArgs.valueChange).toBe('function');
-    expect(typeof metaArgs.slashQuery).toBe('function');
-    expect(typeof metaArgs.permissionsOpen).toBe('function');
+    expect(typeof metaArgs.slashQueryEvent).toBe('function');
+    expect(typeof metaArgs.permissionsOpenEvent).toBe('function');
   });
 
   it('wires the per-story args', () => {

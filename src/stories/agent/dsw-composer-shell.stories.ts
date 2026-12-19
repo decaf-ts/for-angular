@@ -43,11 +43,11 @@ const meta: Meta<DcfDswComposerShellComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      send: fn(),
-      stop: fn(),
+      sendEvent: fn(),
+      stopEvent: fn(),
       valueChange: fn(),
-      slashQuery: fn(),
-      permissionsOpen: fn(),
+      slashQueryEvent: fn(),
+      permissionsOpenEvent: fn(),
     },
   }),
 };
@@ -102,11 +102,11 @@ export const ComposedContent: Story = {
           [permissionsActive]="permissionsActive"
           [permissionsLabelKey]="permissionsLabelKey"
           [permissionsLabelFallback]="permissionsLabelFallback"
-          (send)="send($event)"
-          (stop)="stop()"
+          (sendEvent)="sendEvent($event)"
+          (stopEvent)="stopEvent()"
           (valueChange)="valueChange($event)"
-          (slashQuery)="slashQuery($event)"
-          (permissionsOpen)="permissionsOpen()"
+          (slashQueryEvent)="slashQueryEvent($event)"
+          (permissionsOpenEvent)="permissionsOpenEvent()"
         >
           <span dswComposerDock class="text-xs text-gray-500">Session dock · workspace acme/release-1.4</span>
           <span dswComposerAccessory class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">Model · GPT-5</span>
@@ -150,7 +150,7 @@ export const DarkMode: Story = {
           [showPermissions]="true"
           [permissionsActive]="true"
           [permissionsLabelKey]="'agent.dsw.composer.permissions'"
-          (permissionsOpen)="emit()"
+          (permissionsOpenEvent)="emit()"
         >
           <span dswComposerDock class="text-xs text-gray-400">Session dock · acme/release-1.4</span>
           <span dswComposerAccessory class="rounded bg-gray-800 px-2 py-1 text-xs text-gray-300">Model · GPT-5</span>

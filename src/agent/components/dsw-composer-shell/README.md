@@ -14,9 +14,9 @@ projection slots (accessory, dock, tools, footer) plus an optional notice and a 
   [running]="running"
   [showPermissions]="true"
   [permissionsActive]="permissionsOpen"
-  (send)="submit($event)"
-  (stop)="cancel()"
-  (permissionsOpen)="togglePermissions()"
+  (sendEvent)="submit($event)"
+  (stopEvent)="cancel()"
+  (permissionsOpenEvent)="togglePermissions()"
 >
   <button dswComposerTools type="button">Attach</button>
   <span dswComposerFooter>Token budget</span>
@@ -45,11 +45,11 @@ marker directives register; without it projected elements are not detected as sl
 | `permissionsActive` | `false` | Reflected twice: `aria-pressed` and the `--active` modifier. |
 | `permissionsLabelKey` | `agent.dsw.composer.permissions` | i18n key of the permissions label. |
 | `permissionsLabelFallback` | `Permissions` | Fallback label when the key is missing. |
-| `send` | — | Emits the composer's send payload. |
-| `stop` | — | Emits when the composer is stopped. |
+| `sendEvent` | — | Emits the composer's send payload. |
+| `stopEvent` | — | Emits when the composer is stopped. |
 | `valueChange` | — | Emits the composer draft on every change. |
-| `slashQuery` | — | Emits the active slash-command query, or `null`. |
-| `permissionsOpen` | — | Emits when the permissions trigger is clicked. |
+| `slashQueryEvent` | — | Emits the active slash-command query, or `null`. |
+| `permissionsOpenEvent` | — | Emits when the permissions trigger is clicked. |
 
 Computed members: `elementClass` (root slot plus `className`), `accessory`, `dock`, `tools`,
 `footer` (resolved slot hosts), `hasAccessory`, `hasDock`, `hasTools`, `hasFooter`, `hasNotice`,
@@ -63,7 +63,7 @@ Projection markers: `dswComposerAccessory`, `dswComposerDock`, `dswComposerTools
 - Exactly one `ngx-decaf-chat-composer` renders, inside the card region, between the dock and the
   footer.
 - `value`, `running`, `disabled`, `placeholder`, `minRows` and `maxRows` forward to the composer;
-  `send`, `stop`, `valueChange` and `slashQuery` forward back out unchanged.
+  `sendEvent`, `stopEvent`, `valueChange` and `slashQueryEvent` forward back out unchanged.
 - The accessory, dock, tools and footer regions render only when an element carrying the matching
   marker attribute is projected; the shell resolves the projected hosts before `<ng-content>`
   renders.

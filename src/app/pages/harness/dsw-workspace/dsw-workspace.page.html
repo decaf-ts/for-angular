@@ -79,9 +79,9 @@
                 [permissionsActive]="permissionsActive()"
                 [permissionsLabelKey]="'harnessDemo.dsw.permissions'"
                 (valueChange)="handleDraftChange($event)"
-                (send)="handleSend($event)"
-                (stop)="handleStop()"
-                (permissionsOpen)="handlePermissionsOpen()"
+                (sendEvent)="handleSend($event)"
+                (stopEvent)="handleStop()"
+                (permissionsOpenEvent)="handlePermissionsOpen()"
               >
                 <span
                   dswComposerDock

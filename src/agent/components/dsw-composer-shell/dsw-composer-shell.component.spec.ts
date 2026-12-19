@@ -134,10 +134,10 @@ describe('DcfDswComposerShellComponent', () => {
     const stops: void[] = [];
     const valueChanges: string[] = [];
     const slashQueries: (string | null)[] = [];
-    fixture.componentInstance.send.subscribe((value) => sends.push(value));
-    fixture.componentInstance.stop.subscribe((value) => stops.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sends.push(value));
+    fixture.componentInstance.stopEvent.subscribe((value) => stops.push(value));
     fixture.componentInstance.valueChange.subscribe((value) => valueChanges.push(value));
-    fixture.componentInstance.slashQuery.subscribe((value) => slashQueries.push(value));
+    fixture.componentInstance.slashQueryEvent.subscribe((value) => slashQueries.push(value));
 
     composer.sendEvent.emit('hello');
     composer.stopEvent.emit();
@@ -197,7 +197,7 @@ describe('DcfDswComposerShellComponent', () => {
 
     const active = mount({ showPermissions: true, permissionsActive: true });
     const emitted: void[] = [];
-    active.componentInstance.permissionsOpen.subscribe((value) => emitted.push(value));
+    active.componentInstance.permissionsOpenEvent.subscribe((value) => emitted.push(value));
     const activeButton = query<HTMLButtonElement>(active, '.dcf-dsw-composer-shell__permissions');
     expect(activeButton?.getAttribute('aria-pressed')).toBe('true');
     expect(element(active).querySelector('.dcf-dsw-composer-shell__permissions--active')).not.toBeNull();

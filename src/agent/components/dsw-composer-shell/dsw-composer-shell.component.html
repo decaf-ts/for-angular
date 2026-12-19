@@ -32,10 +32,10 @@
         [placeholder]="placeholder()"
         [minRows]="minRows()"
         [maxRows]="maxRows()"
-        (sendEvent)="send.emit($event)"
-        (stopEvent)="stop.emit()"
+        (sendEvent)="sendEvent.emit($event)"
+        (stopEvent)="stopEvent.emit()"
         (valueChange)="valueChange.emit($event)"
-        (slashQueryEvent)="slashQuery.emit($event)"
+        (slashQueryEvent)="slashQueryEvent.emit($event)"
       />
     </div>
 
@@ -49,7 +49,7 @@
               permissionsActive()
             "
             [attr.aria-pressed]="permissionsActive()"
-            (click)="permissionsOpen.emit()"
+            (click)="permissionsOpenEvent.emit()"
           >
             {{
               permissionsLabelKey()

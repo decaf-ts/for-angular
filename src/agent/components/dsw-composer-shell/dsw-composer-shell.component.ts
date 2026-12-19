@@ -68,11 +68,11 @@ export class DcfDswComposerShellComponent implements IDecafComponent {
   readonly permissionsLabelKey = input<string>('agent.dsw.composer.permissions');
   readonly permissionsLabelFallback = input<string>('Permissions');
 
-  readonly send = output<string>();
-  readonly stop = output<void>();
+  readonly sendEvent = output<string>();
+  readonly stopEvent = output<void>();
   readonly valueChange = output<string>();
-  readonly slashQuery = output<string | null>();
-  readonly permissionsOpen = output<void>();
+  readonly slashQueryEvent = output<string | null>();
+  readonly permissionsOpenEvent = output<void>();
 
   /** Marker-directive hosts projected into this shell, resolved before `<ng-content>` renders. */
   private readonly slotElements = contentChildren(DswComposerSlotDirective, { read: ElementRef<HTMLElement> });
