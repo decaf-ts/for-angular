@@ -83,7 +83,7 @@ describe('DcfChatReasoningComponent', () => {
   it('expands and collapses on trigger clicks, emitting toggle', () => {
     const fixture = mount({ content: 'because', title: 'Why' });
     const toggles: boolean[] = [];
-    fixture.componentInstance.toggle.subscribe((open) => toggles.push(open));
+    fixture.componentInstance.toggleEvent.subscribe((open) => toggles.push(open));
 
     const trigger = element(fixture).querySelector('button.dcf-chat-reasoning__trigger') as HTMLButtonElement;
 
@@ -191,7 +191,7 @@ describe('DcfChatReasoningComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[name as keyof typeof c])).toBe(true);
-    expect(typeof c.toggle.subscribe).toBe('function');
+    expect(typeof c.toggleEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

@@ -12,7 +12,7 @@ Import `DcfChatReasoningComponent` from `@decaf-ts/for-angular/agent`.
 | `title`, `content`, `meta` | input signals | Optional heading, reasoning text and metadata. |
 | `open` | input signal | Initial and externally synchronized disclosure state. |
 | `streaming`, `inline` | input signals | Streaming announcement and inline layout state. |
-| `toggle` | output | Emits the new expanded state once per activation. |
+| `toggleEvent` | output | Emits the new expanded state once per activation. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | component contract signals | Shared Decaf component values. |
 
 Projected content may use `[chatReasoningContent]` and appears inside the expanded region.

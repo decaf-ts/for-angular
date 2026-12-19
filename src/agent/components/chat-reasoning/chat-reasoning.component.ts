@@ -53,8 +53,7 @@ export class DcfChatReasoningComponent implements IDecafComponent {
   readonly meta = input<string | null>(null);
 
   /** Emits every expanded/collapsed transition. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly toggle = output<boolean>();
+  readonly toggleEvent = output<boolean>();
   readonly className = input('');
   readonly uid = input('');
   readonly locale = model('');
@@ -80,7 +79,7 @@ export class DcfChatReasoningComponent implements IDecafComponent {
   /** Sets the expanded state and emits the change. */
   setOpen(open: boolean): void {
     this.isOpen.set(open);
-    this.toggle.emit(open);
+    this.toggleEvent.emit(open);
   }
 
   /** Toggles the expanded state from the header trigger. */

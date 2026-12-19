@@ -17,7 +17,7 @@ const meta: Meta<DcfChatReasoningComponent> = {
       streaming: false,
       inline: false,
       meta: null,
-      toggle: fn(),
+      toggleEvent: fn(),
       className: '',
       uid: 'reasoning-story',
       locale: '',
