@@ -203,7 +203,7 @@ describe('DcfChatStructuredObjectComponent', () => {
       streaming: true,
     });
     const committed: AgentChatStructuredObjectEntry[] = [];
-    fixture.componentInstance.committed.subscribe((entry) => committed.push(entry));
+    fixture.componentInstance.committedEvent.subscribe((entry) => committed.push(entry));
 
     fixture.componentRef.setInput('value', { total: 99 });
     fixture.componentRef.setInput('streaming', false);
@@ -230,7 +230,7 @@ describe('DcfChatStructuredObjectComponent', () => {
     ];
     const fixture = mount({ value: { total: 3 }, history });
     const selected: AgentChatStructuredObjectEntry[] = [];
-    fixture.componentInstance.historySelected.subscribe((entry) => selected.push(entry));
+    fixture.componentInstance.historySelectedEvent.subscribe((entry) => selected.push(entry));
 
     expect(element(fixture).querySelectorAll('.dcf-chat-structured-object__history-item').length).toBe(2);
 

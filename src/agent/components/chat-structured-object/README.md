@@ -14,8 +14,8 @@ finishes it records a committed entry. The module lives in the `agent` secondary
   [value]="response"
   [streaming]="isStreaming"
   [history]="previousRuns"
-  (committed)="saveSnapshot($event)"
-  (historySelected)="restoreRun($event)"
+  (committedEvent)="saveSnapshot($event)"
+  (historySelectedEvent)="restoreRun($event)"
 />
 ```
 
@@ -30,7 +30,7 @@ finishes it records a committed entry. The module lives in the `agent` secondary
 | `showHistory` | `true` | Shows available committed values. |
 | `emptyVariant` | `true` | Chooses the explanatory or compact empty state. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | — | `IDecafComponent` members; `className` is joined to the root slot. |
-| `committed`, `historySelected` | — | Emit a completed snapshot or the selected history entry. |
+| `committedEvent`, `historySelectedEvent` | — | Emit a completed snapshot or the selected history entry. |
 
 Exports beside the component: `flattenAgentChatStructuredObject` and
 `summarizeAgentChatStructuredValue` (flattening and summary helpers).
@@ -47,7 +47,7 @@ Exports beside the component: `flattenAgentChatStructuredObject` and
 - The field list is a labelled `role="list"`; rows expose `data-depth` and `data-kind`; the waiting
   line is a polite live region.
 - History entries are library buttons with accessible names that include run and summary; select an
-  entry to emit `historySelected`.
+  entry to emit `historySelectedEvent`.
 - The explanatory empty variant is a `role="note"` block; the compact variant is a plain line.
 - The dark palette class is synchronized from `NgxMediaService` and can be disabled per instance.
 - Every user-visible string is a `component.agent.structuredObject.*` translation key (present in

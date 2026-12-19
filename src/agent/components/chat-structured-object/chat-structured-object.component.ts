@@ -198,9 +198,9 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
   );
 
   /** Emits a structured object when streaming completes. */
-  readonly committed = output<AgentChatStructuredObjectEntry>();
+  readonly committedEvent = output<AgentChatStructuredObjectEntry>();
   /** Emits the history entry selected by the user. */
-  readonly historySelected = output<AgentChatStructuredObjectEntry>();
+  readonly historySelectedEvent = output<AgentChatStructuredObjectEntry>();
 
   /** Entries committed during this component's lifetime. */
   readonly committedEntries = signal<AgentChatStructuredObjectEntry[]>([]);
@@ -246,7 +246,7 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
           committedAt: new Date().toISOString(),
         };
         this.committedEntries.update((entries) => [entry, ...entries]);
-        this.committed.emit(entry);
+        this.committedEvent.emit(entry);
       }
       this.wasStreaming = streaming;
     });
@@ -269,6 +269,6 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
 
   /** Emits the selected history entry. */
   selectHistory(entry: AgentChatStructuredObjectEntry): void {
-    this.historySelected.emit(entry);
+    this.historySelectedEvent.emit(entry);
   }
 }
