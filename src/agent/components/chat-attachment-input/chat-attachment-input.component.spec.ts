@@ -159,7 +159,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('emits accepted image and text files', () => {
     const fixture = mount();
     const emitted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => emitted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => emitted.push(files));
     const image = makeFile('photo.png', 'image/png');
     const text = makeFile('notes.txt', 'text/plain');
 
@@ -174,9 +174,9 @@ describe('DcfChatAttachmentInputComponent', () => {
     const accepted: File[][] = [];
     const rejected: AgentChatAttachmentRejection[][] = [];
     const errors: string[] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
-    fixture.componentInstance.rejected.subscribe((items) => rejected.push(items));
-    fixture.componentInstance.error.subscribe((key) => errors.push(key));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.rejectedEvent.subscribe((items) => rejected.push(items));
+    fixture.componentInstance.errorEvent.subscribe((key) => errors.push(key));
     const image = makeFile('photo.png', 'image/png');
     const pdf = makeFile('report.pdf', 'application/pdf', 42);
 
@@ -199,7 +199,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('rejects files above maxSize', () => {
     const fixture = mount({ maxSize: 10 });
     const rejected: AgentChatAttachmentRejection[][] = [];
-    fixture.componentInstance.rejected.subscribe((items) => rejected.push(items));
+    fixture.componentInstance.rejectedEvent.subscribe((items) => rejected.push(items));
 
     fixture.componentInstance.processFiles([makeFile('big.txt', 'text/plain', 11)]);
 
@@ -209,7 +209,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('honours explicit MIME and extension patterns', () => {
     const fixture = mount({ accept: ['application/json', '.csv'] });
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
 
     fixture.componentInstance.processFiles([
       makeFile('data.json', 'application/json'),
@@ -223,7 +223,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('keeps only the first file when multiple is false', () => {
     const fixture = mount({ multiple: false });
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
 
     fixture.componentInstance.processFiles([makeFile('a.txt', 'text/plain'), makeFile('b.txt', 'text/plain')]);
 
@@ -233,7 +233,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('shows the full-screen overlay while dragging and hides it on drop', () => {
     const fixture = mount();
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
 
     window.dispatchEvent(dragEvent('dragenter', [makeFile('a.txt', 'text/plain')]));
     fixture.detectChanges();
@@ -301,7 +301,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('accepts any MIME type for a */* wildcard', () => {
     const fixture = mount({ accept: ['*/*'] });
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
 
     fixture.componentInstance.processFiles([makeFile('report.pdf', 'application/pdf')]);
 
@@ -311,7 +311,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('accepts pasted files inside the host', () => {
     const fixture = mount();
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
     const file = makeFile('pasted.png', 'image/png');
 
     triggerOf(fixture).dispatchEvent(pasteEvent(triggerOf(fixture), [file]));
@@ -322,7 +322,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('ignores pasted files outside the host unless globalPaste is set', () => {
     const fixture = mount();
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
     const file = makeFile('pasted.png', 'image/png');
     const outside = document.createElement('div');
 
@@ -338,7 +338,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('ignores a paste with no files', () => {
     const fixture = mount();
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
 
     triggerOf(fixture).dispatchEvent(pasteEvent(triggerOf(fixture), []));
 
@@ -348,7 +348,7 @@ describe('DcfChatAttachmentInputComponent', () => {
   it('ignores intake while disabled', () => {
     const fixture = mount({ disabled: true });
     const accepted: File[][] = [];
-    fixture.componentInstance.filesSelected.subscribe((files) => accepted.push(files));
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
 
     fixture.componentInstance.processFiles([makeFile('a.txt', 'text/plain')]);
     window.dispatchEvent(dragEvent('drop', [makeFile('a.txt', 'text/plain')]));
@@ -387,9 +387,9 @@ describe('DcfChatAttachmentInputComponent', () => {
     ]) {
       expect(isSignal(component[member as keyof typeof component])).toBe(true);
     }
-    expect(typeof component.filesSelected.subscribe).toBe('function');
-    expect(typeof component.rejected.subscribe).toBe('function');
-    expect(typeof component.error.subscribe).toBe('function');
+    expect(typeof component.filesSelectedEvent.subscribe).toBe('function');
+    expect(typeof component.rejectedEvent.subscribe).toBe('function');
+    expect(typeof component.errorEvent.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
     expect(isSignal(component.locale)).toBe(true);
   });

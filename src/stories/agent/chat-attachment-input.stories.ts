@@ -20,9 +20,9 @@ const meta: Meta<DcfChatAttachmentInputComponent> = {
       locale: 'en',
       enableDarkMode: true,
       className: '',
-      filesSelected: fn(),
-      rejected: fn(),
-      error: fn(),
+      filesSelectedEvent: fn(),
+      rejectedEvent: fn(),
+      errorEvent: fn(),
     },
   }),
 };
@@ -35,8 +35,8 @@ function render(args: Story['args']) {
     props: args,
     template: `<ngx-decaf-chat-attachment-input [accept]="accept" [multiple]="multiple" [disabled]="disabled"
       [globalPaste]="globalPaste" [maxSize]="maxSize" [ariaLabel]="ariaLabel" [uid]="uid" [locale]="locale" [(refreshing)]="refreshing"
-      [enableDarkMode]="enableDarkMode" [className]="className" (filesSelected)="filesSelected($event)"
-      (rejected)="rejected($event)" (error)="error($event)" />`,
+      [enableDarkMode]="enableDarkMode" [className]="className" (filesSelectedEvent)="filesSelectedEvent($event)"
+      (rejectedEvent)="rejectedEvent($event)" (errorEvent)="errorEvent($event)" />`,
   };
 }
 

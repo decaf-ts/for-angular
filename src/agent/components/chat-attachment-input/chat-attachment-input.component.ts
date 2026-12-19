@@ -53,10 +53,9 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
   readonly disabled = input<boolean>(false);
   readonly globalPaste = input<boolean>(false);
   readonly maxSize = input<number | null>(null);
-  readonly filesSelected = output<File[]>();
-  readonly rejected = output<AgentChatAttachmentRejection[]>();
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Kept for API compatibility.
-  readonly error = output<string>();
+  readonly filesSelectedEvent = output<File[]>();
+  readonly rejectedEvent = output<AgentChatAttachmentRejection[]>();
+  readonly errorEvent = output<string>();
   readonly dragging = signal(false);
   readonly rejectedCount = signal(0);
   readonly elementClass = computed(() => `${chatAttachmentInputTheme.root} ${this.className()}`.trim());
@@ -143,10 +142,10 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
       else accepted.push(file);
     }
     this.rejectedCount.set(rejected.length);
-    if (accepted.length) this.filesSelected.emit(accepted);
+    if (accepted.length) this.filesSelectedEvent.emit(accepted);
     if (rejected.length) {
-      this.rejected.emit(rejected);
-      this.error.emit(this.errorKey);
+      this.rejectedEvent.emit(rejected);
+      this.errorEvent.emit(this.errorKey);
     }
   }
 

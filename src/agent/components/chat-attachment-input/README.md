@@ -15,8 +15,8 @@ import { DcfChatAttachmentInputComponent } from "@decaf-ts/for-angular/agent";
   [accept]="['image/*', 'text/*']"
   [multiple]="true"
   [maxSize]="5_000_000"
-  (filesSelected)="attach($event)"
-  (rejected)="handleRejections($event)"
+  (filesSelectedEvent)="attach($event)"
+  (rejectedEvent)="handleRejections($event)"
 />
 ```
 
@@ -38,9 +38,9 @@ The file picker is rendered through the library `DcfFileInputComponent`; its nat
 
 | Output | Type | Purpose |
 | --- | --- | --- |
-| `filesSelected` | `File[]` | Files that passed MIME and size validation. |
-| `rejected` | `AgentChatAttachmentRejection[]` | Rejected file details and reason (`mime` or `size`). |
-| `error` | `string` | Translation key for the rejection message. |
+| `filesSelectedEvent` | `File[]` | Files that passed MIME and size validation. |
+| `rejectedEvent` | `AgentChatAttachmentRejection[]` | Rejected file details and reason (`mime` or `size`). |
+| `errorEvent` | `string` | Translation key for the rejection message. |
 
 ## Behavior
 
