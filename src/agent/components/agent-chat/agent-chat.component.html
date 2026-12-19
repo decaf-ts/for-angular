@@ -215,7 +215,7 @@
       [open]="knowledgeOpen()"
       [entries]="effectiveKnowledgeEntries()"
       [selectedIds]="selectedKnowledgeIds()"
-      (selectionChange)="onKnowledgeSelection($event)"
+      (selectionChangeEvent)="onKnowledgeSelection($event)"
       (entriesChange)="onKnowledgeEntries($event)"
       (openChange)="closeKnowledgeBase($event)"
     />

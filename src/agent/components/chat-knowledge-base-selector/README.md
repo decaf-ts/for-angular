@@ -18,7 +18,7 @@ import { DcfChatKnowledgeBaseSelectorComponent } from "@decaf-ts/for-angular/age
   [open]="knowledgeOpen"
   [entries]="documents"
   [selectedIds]="selectedIds"
-  (selectionChange)="selectedIds = $event"
+  (selectionChangeEvent)="selectedIds = $event"
   (openChange)="knowledgeOpen = $event"
 />
 ```
@@ -44,12 +44,12 @@ When `entries` and `sources` are both `null`, the component loads from
 
 | Output | Type | Purpose |
 | --- | --- | --- |
-| `selectionChange` | `string[]` | Current selected ids. |
-| `countChange` | `number` | Selected item count. |
+| `selectionChangeEvent` | `string[]` | Current selected ids. |
+| `countChangeEvent` | `number` | Selected item count. |
 | `openChange` | `boolean` | Requested dialog open state. |
 | `entriesChange` | `AgentChatKnowledgeBaseEntry[]` | Entries after upload or deletion. |
-| `upload` | `AgentChatKnowledgeUpload` | Upload queue row updates. |
-| `remove` | `AgentChatKnowledgeBaseEntry` | Entry requested for deletion. |
+| `uploadEvent` | `AgentChatKnowledgeUpload` | Upload queue row updates. |
+| `removeEvent` | `AgentChatKnowledgeBaseEntry` | Entry requested for deletion. |
 
 ## Behavior contracts
 

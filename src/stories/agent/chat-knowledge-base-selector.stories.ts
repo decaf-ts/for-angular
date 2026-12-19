@@ -61,12 +61,12 @@ const meta: Meta<DcfChatKnowledgeBaseSelectorComponent> = {
       refreshing: false,
       enableDarkMode: true,
       className: '',
-      selectionChange: fn(),
-      countChange: fn(),
+      selectionChangeEvent: fn(),
+      countChangeEvent: fn(),
       openChange: fn(),
       entriesChange: fn(),
-      upload: fn(),
-      remove: fn(),
+      uploadEvent: fn(),
+      removeEvent: fn(),
     },
   }),
 };
@@ -76,18 +76,18 @@ type Story = StoryObj<DcfChatKnowledgeBaseSelectorComponent>;
 
 function render(args: Story['args']) {
   const selectedIds = signal(args?.selectedIds ?? []);
-  const selectionChange = (ids: string[]) => {
-    (args?.selectionChange as unknown as ((value: string[]) => void) | undefined)?.(ids);
+  const selectionChangeEvent = (ids: string[]) => {
+    (args?.selectionChangeEvent as unknown as ((value: string[]) => void) | undefined)?.(ids);
     selectedIds.set(ids);
   };
   return {
-    props: { ...args, selectedIds, selectionChange },
+    props: { ...args, selectedIds, selectionChangeEvent },
     template: `<ngx-decaf-chat-knowledge-base-selector [open]="open" [entries]="entries" [sources]="sources"
       [selectedIds]="selectedIds()" [loading]="loading" [uploadEnabled]="uploadEnabled" [deleteEnabled]="deleteEnabled"
       [skeletonRows]="skeletonRows" [title]="title" [uid]="uid" [locale]="locale" [(refreshing)]="refreshing"
-      [enableDarkMode]="enableDarkMode" [className]="className" (selectionChange)="selectionChange($event)"
-      (countChange)="countChange($event)" (openChange)="openChange($event)" (entriesChange)="entriesChange($event)"
-      (upload)="upload($event)" (remove)="remove($event)" />`,
+      [enableDarkMode]="enableDarkMode" [className]="className" (selectionChangeEvent)="selectionChangeEvent($event)"
+      (countChangeEvent)="countChangeEvent($event)" (openChange)="openChange($event)" (entriesChange)="entriesChange($event)"
+      (uploadEvent)="uploadEvent($event)" (removeEvent)="removeEvent($event)" />`,
   };
 }
 

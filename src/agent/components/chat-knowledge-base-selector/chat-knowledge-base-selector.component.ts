@@ -90,17 +90,17 @@ export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, O
   readonly title = input<string | null>(null);
 
   /** Emits the selected entry ids. */
-  readonly selectionChange = output<string[]>();
+  readonly selectionChangeEvent = output<string[]>();
   /** Emits the number of selected entries. */
-  readonly countChange = output<number>();
+  readonly countChangeEvent = output<number>();
   /** Emits panel open/close transitions. */
   readonly openChange = output<boolean>();
   /** Emits the entry list after uploads or deletions. */
   readonly entriesChange = output<AgentChatKnowledgeBaseEntry[]>();
   /** Emits each upload queue row as it changes. */
-  readonly upload = output<AgentChatKnowledgeUpload>();
+  readonly uploadEvent = output<AgentChatKnowledgeUpload>();
   /** Emits the entry requested for deletion. */
-  readonly remove = output<AgentChatKnowledgeBaseEntry>();
+  readonly removeEvent = output<AgentChatKnowledgeBaseEntry>();
 
   /** Entries rendered by the selector. */
   readonly items = linkedSignal<AgentChatKnowledgeBaseEntry[]>(() => {
@@ -265,7 +265,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, O
       this.queued.set(row.id, { file: files[index], entryId });
     });
     this.uploads.update((uploads) => [...uploads, ...rows]);
-    rows.forEach((row) => this.upload.emit(row));
+    rows.forEach((row) => this.uploadEvent.emit(row));
     void this.processQueue();
     return rows;
   }
@@ -280,7 +280,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, O
   async requestDelete(entry: AgentChatKnowledgeBaseEntry): Promise<void> {
     if (!this.deleteEnabled() || this.isDeleting(entry.id)) return;
     this.deletingIds.update((ids) => [...ids, entry.id]);
-    this.remove.emit(entry);
+    this.removeEvent.emit(entry);
     try {
       const result = this.source?.remove?.(entry.id);
       if (result) {
@@ -342,8 +342,8 @@ export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, O
   }
 
   private emitSelection(): void {
-    this.selectionChange.emit(this.selected());
-    this.countChange.emit(this.selectedCount());
+    this.selectionChangeEvent.emit(this.selected());
+    this.countChangeEvent.emit(this.selectedCount());
   }
 
   private async processQueue(): Promise<void> {
@@ -416,7 +416,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements IDecafComponent, O
         return updated;
       })
     );
-    if (updated) this.upload.emit(updated);
+    if (updated) this.uploadEvent.emit(updated);
   }
 }
 
