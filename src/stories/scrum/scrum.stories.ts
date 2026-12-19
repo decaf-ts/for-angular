@@ -90,7 +90,7 @@ const meta: Meta<DcfScrumBacklogComponent<DemoTask>> = {
         refreshing: false,
         enableDarkMode: true,
         selectedSprintId: 'sprint-1',
-        sprintSelected: fn(),
+        sprintSelectedEvent: fn(),
         backlogReorderedEvent: fn(),
         backlogReorderRejectedEvent: fn(),
         sprintAssignmentRequestedEvent: fn(),
@@ -170,7 +170,7 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
         <ngx-decaf-sprint-selector
           [sprints]="sprints" [selectedSprintId]="selectedSprintId()"
           [label]="''" [disabled]="disabled" [loading]="loading" [instanceId]="instanceId + '-selector'"
-          (sprintSelected)="handleSprintSelected($event)" />
+          (sprintSelectedEvent)="handleSprintSelected($event)" />
       }
       @if (view !== 'sprint' && view !== 'selector') {
         <ngx-decaf-scrum-backlog

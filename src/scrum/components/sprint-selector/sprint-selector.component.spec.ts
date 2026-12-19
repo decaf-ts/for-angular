@@ -127,8 +127,8 @@ describe('DcfSprintSelectorComponent', () => {
       'enableDarkMode',
     ];
     for (const name of inputs) expect(isSignal(component[name]), `${String(name)} is a signal`).toBe(true);
-    expect(component.sprintSelected).toEqual(expect.objectContaining({ subscribe: expect.any(Function) }));
-    const output: OutputRef<SprintSelectionEvent> = component.sprintSelected;
+    expect(component.sprintSelectedEvent).toEqual(expect.objectContaining({ subscribe: expect.any(Function) }));
+    const output: OutputRef<SprintSelectionEvent> = component.sprintSelectedEvent;
     expect(output.subscribe).toEqual(expect.any(Function));
   });
 
@@ -143,7 +143,7 @@ describe('DcfSprintSelectorComponent', () => {
   it('emits sprintSelected with the chosen sprint id and with null for the placeholder', () => {
     const fixture = render();
     const received: SprintSelectionEvent[] = [];
-    fixture.componentInstance.sprintSelected.subscribe((event) => received.push(event));
+    fixture.componentInstance.sprintSelectedEvent.subscribe((event) => received.push(event));
     chooseOption(fixture, 1);
     expect(received).toEqual([{ sprintId: 'sprint-2' }]);
     fixture.componentInstance.handleSelection('');

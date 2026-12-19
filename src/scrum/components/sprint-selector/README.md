@@ -22,7 +22,7 @@ toggles the dark palette on this component host when enabled.
 
 ## Output
 
-`sprintSelected` emits `{ sprintId }`. The placeholder emits `null`. The host
+`sprintSelectedEvent` emits `{ sprintId }`. The placeholder emits `null`. The host
 owns the committed choice through `selectedSprintId`. The select uses
 `controlled` mode and continues to display the host value after each request
 until the host updates it.

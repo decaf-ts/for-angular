@@ -308,7 +308,7 @@ async function mountSelector(
       return harness.emitted.at(-1) as SprintSelectionEvent;
     },
   };
-  selector.sprintSelected.subscribe((event) => harness.emitted.push(event));
+  selector.sprintSelectedEvent.subscribe((event) => harness.emitted.push(event));
   fixture.componentRef.setInput('instanceId', 'selector-verify');
   fixture.componentRef.setInput('sprints', SPRINTS);
   for (const [name, value] of Object.entries(patch)) {

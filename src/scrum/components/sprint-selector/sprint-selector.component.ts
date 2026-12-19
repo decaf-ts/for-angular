@@ -62,7 +62,7 @@ export class DcfSprintSelectorComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
   readonly selectValue = signal('');
 
-  readonly sprintSelected = output<SprintSelectionEvent>();
+  readonly sprintSelectedEvent = output<SprintSelectionEvent>();
   /** Handler registry written by the rendering engine; a component outside `DcfBaseDirective` needs it for `render` hooks to fire. */
   readonly handlers = model<Record<string, UIFunctionLike>>({});
   /** Event registry written by the rendering engine (see {@link handlers}). */
@@ -93,6 +93,6 @@ export class DcfSprintSelectorComponent implements IDecafComponent {
   handleSelection(value: unknown): void {
     const sprintId = typeof value === 'string' && value.length ? value : null;
     this.selectValue.set(this.selectedSprintId() ?? '');
-    this.sprintSelected.emit({ sprintId });
+    this.sprintSelectedEvent.emit({ sprintId });
   }
 }
