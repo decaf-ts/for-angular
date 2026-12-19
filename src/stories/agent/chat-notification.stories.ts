@@ -30,7 +30,7 @@ const meta: Meta<DcfChatNotificationComponent> = {
   title: 'Libraries/Agent/Chat Notification',
   component: DcfChatNotificationComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
-    args: { notifications: STACK, autoDismissMs: 0, dismissible: true, dismissed: fn(), action: fn() },
+    args: { notifications: STACK, autoDismissMs: 0, dismissible: true, dismissedEvent: fn(), actionEvent: fn() },
     argTypes: {
       notifications: { control: 'object' },
       autoDismissMs: { control: 'number' },

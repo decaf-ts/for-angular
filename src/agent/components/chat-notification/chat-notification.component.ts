@@ -59,8 +59,8 @@ export class DcfChatNotificationComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly dismissed = output<string>();
-  readonly action = output<string>();
+  readonly dismissedEvent = output<string>();
+  readonly actionEvent = output<string>();
   readonly dismissedIds = signal<ReadonlySet<string>>(new Set());
   readonly visible = computed(() =>
     this.notifications().filter((notification) => !this.dismissedIds().has(notification.id))
@@ -113,10 +113,10 @@ export class DcfChatNotificationComponent implements IDecafComponent {
       clearTimeout(timer);
       this.timers.delete(id);
     }
-    this.dismissed.emit(id);
+    this.dismissedEvent.emit(id);
   }
   handleAction(id: string): void {
-    this.action.emit(id);
+    this.actionEvent.emit(id);
   }
   trackNotification(_: number, notification: AgentChatNotification): string {
     return notification.id;

@@ -111,7 +111,7 @@ describe('DcfChatNotificationComponent', () => {
   it('emits the action id when the action button is clicked', () => {
     const fixture = mount({ notifications: NOTIFICATIONS });
     const actions: string[] = [];
-    fixture.componentInstance.action.subscribe((id) => actions.push(id));
+    fixture.componentInstance.actionEvent.subscribe((id) => actions.push(id));
 
     (element(fixture).querySelector('.dcf-chat-notification__action') as HTMLButtonElement).click();
 
@@ -121,7 +121,7 @@ describe('DcfChatNotificationComponent', () => {
   it('dismisses on close and emits the id', () => {
     const fixture = mount({ notifications: NOTIFICATIONS });
     const dismissed: string[] = [];
-    fixture.componentInstance.dismissed.subscribe((id) => dismissed.push(id));
+    fixture.componentInstance.dismissedEvent.subscribe((id) => dismissed.push(id));
 
     (element(fixture).querySelector('.dcf-chat-notification__close') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -142,7 +142,7 @@ describe('DcfChatNotificationComponent', () => {
       ],
     });
     const dismissed: string[] = [];
-    fixture.componentInstance.dismissed.subscribe((id) => dismissed.push(id));
+    fixture.componentInstance.dismissedEvent.subscribe((id) => dismissed.push(id));
 
     vi.advanceTimersByTime(499);
     fixture.detectChanges();
@@ -160,7 +160,7 @@ describe('DcfChatNotificationComponent', () => {
       notifications: [{ id: 'fallback', message: 'Using default' }],
     });
     const dismissed: string[] = [];
-    fixture.componentInstance.dismissed.subscribe((id) => dismissed.push(id));
+    fixture.componentInstance.dismissedEvent.subscribe((id) => dismissed.push(id));
 
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
@@ -174,7 +174,7 @@ describe('DcfChatNotificationComponent', () => {
       notifications: [{ id: 'sticky', message: 'Stay' }],
     });
     const dismissed: string[] = [];
-    fixture.componentInstance.dismissed.subscribe((id) => dismissed.push(id));
+    fixture.componentInstance.dismissedEvent.subscribe((id) => dismissed.push(id));
 
     vi.advanceTimersByTime(10000);
     fixture.detectChanges();
@@ -199,7 +199,7 @@ describe('DcfChatNotificationComponent', () => {
     fixture.componentRef.setInput('notifications', []);
     fixture.detectChanges();
     const dismissed: string[] = [];
-    fixture.componentInstance.dismissed.subscribe((id) => dismissed.push(id));
+    fixture.componentInstance.dismissedEvent.subscribe((id) => dismissed.push(id));
 
     vi.advanceTimersByTime(1000);
 
@@ -219,8 +219,8 @@ describe('DcfChatNotificationComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    expect(typeof component.dismissed.subscribe).toBe('function');
-    expect(typeof component.action.subscribe).toBe('function');
+    expect(typeof component.dismissedEvent.subscribe).toBe('function');
+    expect(typeof component.actionEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

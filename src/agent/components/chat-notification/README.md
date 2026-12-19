@@ -8,8 +8,8 @@
 <ngx-decaf-chat-notification
   [notifications]="notifications()"
   [autoDismissMs]="6000"
-  (dismissed)="removeNotification($event)"
-  (action)="handleNotificationAction($event)"
+  (dismissedEvent)="removeNotification($event)"
+  (actionEvent)="handleNotificationAction($event)"
 />
 ```
 
@@ -32,8 +32,8 @@ The host owns the notification records. The component filters dismissed ids for 
 
 | Output | Payload |
 | --- | --- |
-| `dismissed` | Notification id dismissed manually or by its timer. |
-| `action` | Notification id whose action label was activated. |
+| `dismissedEvent` | Notification id dismissed manually or by its timer. |
+| `actionEvent` | Notification id whose action label was activated. |
 
 ## Behavior
 
@@ -49,7 +49,7 @@ The Tailwind classes are centralized in `theme.ts`; only host layout remains in 
 
 - Preserve per-notification delay precedence over `autoDismissMs`.
 - Clear timers for removed, dismissed, and destroyed notifications.
-- Do not emit `dismissed` more than once for an id.
+- Do not emit `dismissedEvent` more than once for an id.
 - Keep the library controls and translated close name; do not reintroduce native buttons.
 
 ## Tests
