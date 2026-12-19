@@ -1257,14 +1257,15 @@ Resolved 2026-12-18.
 
 - Renamed the 205 in-scope outputs listed in this ticket across 87 components (`agent`, `app`, `barcode`, `calendar`, `camera`, `charts`, `diagrams`, `files`, `gantt`, `kanban`, `lib`, `scanner`, `scrum`, `storyboard`, `terminal`) to the `Event` suffix, updating declarations, emitters, specs, stories, component READMEs and entry-point docs.
 - Also renamed `modelBuild -> modelBuildEvent` and `childErrors -> childErrorsEvent` in `src/lib/components/builders/model/model-builder.component.ts`; both were added after the ticket survey and are covered by the same naming standard.
-- Removed the 16 in-scope `@angular-eslint/no-output-native` suppressions that the rename made unnecessary (the 17th, in `src/harness-ui/workflow/harness-block-inspector.component.ts`, is out of scope).
-- Updated string-indexed spec lookups, duck-typed app handler interfaces/guards (`CalendarHandler`, `ChartsHandler`, `GanttHandler`, `KanbanHandler`, `ScrumHandler`, `StoryboardHandler`), chart wrapper template bindings, graph parameter contracts and story templates.
-- Commits: one `DECAF-26 refactor(<component>)` commit per component (`0552c506`..`2d147680`), followed by `f16972b9` (missed consumers) and `cd0f2365` (READMEs/JSDoc).
+- Removed the 16 in-scope `@angular-eslint/no-output-native` suppressions that the rename made unnecessary.
+- Updated string-indexed spec lookups, duck-typed app handler interfaces/guards (`CalendarHandler`, `ChartsHandler`, `GanttHandler`, `KanbanHandler`, `ScrumHandler`, `StoryboardHandler`), chart wrapper template bindings, graph parameter contracts, stories and JSDoc examples.
+- Follow-up `307f9650`: updated `harness-ui/board/harness-board-page` bindings and the Kanban board test stub to the renamed outputs, fixing the `src/app/pages/harness/board/board.page.spec.ts` failure caused by the rename.
+- Commits: one `DECAF-26 refactor(<component>)` commit per component, plus `f16972b9` (missed consumers), `cd0f2365` (READMEs/JSDoc), `8d25e1b5` (terminal-surface + ticket move) and `307f9650` (harness-ui consumers).
 
-### Decisions and out-of-scope notes
+### Decisions and remaining notes
 
-- `DECISION FLAGGED FOR REVIEW`: `src/scanner/scanner/testing/zxing-scanner.stub.ts` outputs were kept at their upstream names (`permissionResponse`, `camerasFound`, `camerasNotFound`, `scanComplete`, `scanError`, `torchCompatible`) and `scanner.component.html` keeps those upstream bindings. The stub is a test double that mirrors `@zxing/ngx-scanner`'s public outputs, not a Decaf component API; renaming it would break the real library binding. The ticket's listing of the stub is treated as a false positive.
-- Out of scope per the task page and left unchanged (follow-up needed): `src/harness-ui/board/harness-board-page/harness-board-page.component.html` still binds the Kanban board outputs by their old names; `src/harness-ui/testing/harness-ui-testing.ts` still declares the old stub output names; `src/gen-ui/**` outputs remain unsuffixed.
+- `DECISION FLAGGED FOR REVIEW`: `src/scanner/scanner/testing/zxing-scanner.stub.ts` outputs were kept at their upstream names (`permissionResponse`, `camerasFound`, `camerasNotFound`, `scanComplete`, `scanError`, `torchCompatible`) and `scanner.component.html` keeps those upstream bindings. The stub mirrors `@zxing/ngx-scanner`'s public outputs, not a Decaf component API; renaming it would break the real library binding.
+- `src/gen-ui/**` and `src/slots/**` were left untouched per task scope; `src/harness-ui` consumers were updated only where the rename broke app tests (`307f9650`).
 
 ### Verification
 
@@ -1274,24 +1275,24 @@ Linting "for-angular"...
 All files pass linting.
 ```
 
-Type-check (`npx --no-install tsc -p tsconfig.lib.json --noEmit --sourceMap` and `tsconfig.spec.json --noEmit`) reports only pre-existing environment errors caused by the missing local `node_modules` (worktree has no install; `npm ci` is blocked by auto mode in this session):
-
 ```text
-src/lib/shared/SessionRamAdapter.ts(15,37): error TS2307: Cannot find module '@decaf-ts/core/types/index.mjs' or its corresponding type declarations.
-src/lib/shared/theme-testing.ts(35,3): error TS2304: Cannot find name 'expect'.
-src/agent/models/agent-chat-models.spec.ts(3,8): error TS2882: Cannot find module or type declarations for side-effect import of '@decaf-ts/overrides/ui-decorators'.
-src/charts/components/echarts/chart-config.models.spec.ts(2,8): error TS2882: Cannot find module or type declarations for side-effect import of '@decaf-ts/overrides/ui-decorators'.
+$ npm run test:app
+ Test Files  75 passed (75)
+      Tests  441 passed (441)
 ```
 
-`npm run test:fast -- --include=...` (all touched specs) and `npm run build:lib` could not run past environment resolution because the worktree has no `node_modules` (the required `npm ci` was denied by auto mode):
-
 ```text
-TS2882: Cannot find module or type declarations for side-effect import of '@decaf-ts/overrides/ui-decorators'.
-Could not resolve "node_modules/ng-diagram/styles.css"
-Could not resolve "node_modules/gridstack/dist/gridstack.min.css"
-Could not resolve "node_modules/flatpickr/dist/flatpickr.min.css"
-...
-Source sprite not found at: .../node_modules/@tabler/icons-sprite/dist/tabler-sprite.svg
+$ npm run build:lib
+Built Angular Package
+- from: .../src
+- to:   .../dist/lib
 ```
 
-No rename-caused type, lint or template errors remain; run `npm ci`, the scoped tests and `npm run build:lib` once a worktree install is permitted.
+Scoped `npm run test:fast -- --include=...` (134 spec files of every renamed component and affected consumer):
+
+```text
+ Test Files  6 failed | 128 passed (134)
+      Tests  76 failed | 2012 passed (2088)
+```
+
+The six failing files are `src/files/components/at-file-{composer,dock,picker}` and `src/terminal/components/terminal-{approval,question,surface}`; all fail with `TypeError: Cannot read properties of undefined (reading 'ɵcmp')` because `AgentTranslateFallbackPipe` is undefined when those specs share a multi-spec bundle. Reproduced identically at base `abbf3e52` in a temporary worktree (`6 failed | 59 passed`, `76 failed | 1189 passed` with the six plus `src/agent/**/*.spec.ts`); the same six pass in isolation. Pre-existing baseline failure, not caused by this rename and not fixed per the task instruction.
