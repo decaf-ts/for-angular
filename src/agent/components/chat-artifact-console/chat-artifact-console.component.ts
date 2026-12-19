@@ -51,8 +51,8 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
   readonly maxHeight = input(MAX_CONSOLE_HEIGHT);
   readonly resizable = input(true);
   readonly showClear = input(true);
-  readonly heightChange = output<number>();
-  readonly cleared = output<void>();
+  readonly heightChangeEvent = output<number>();
+  readonly clearedEvent = output<void>();
   readonly internalHeight = signal<number | null>(null);
 
   readonly className = input('');
@@ -121,7 +121,7 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
     }
   }
   clear(): void {
-    this.cleared.emit();
+    this.clearedEvent.emit();
   }
   levelOf(row: AgentChatConsoleRow): AgentChatConsoleLevel {
     return row.level ?? 'log';
@@ -137,6 +137,6 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
     const clamped = Math.min(this.upperBound(), Math.max(this.lowerBound(), Math.round(next)));
     if (clamped === this.height()) return;
     this.internalHeight.set(clamped);
-    this.heightChange.emit(clamped);
+    this.heightChangeEvent.emit(clamped);
   }
 }

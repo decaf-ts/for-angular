@@ -94,8 +94,8 @@ describe('DcfChatArtifactConsoleComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[key as keyof typeof c])).toBe(true);
-    expect(typeof c.heightChange.subscribe).toBe('function');
-    expect(typeof c.cleared.subscribe).toBe('function');
+    expect(typeof c.heightChangeEvent.subscribe).toBe('function');
+    expect(typeof c.clearedEvent.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', async () => {
     const fixture = await mount({ className: 'caller-width' });
@@ -229,7 +229,7 @@ describe('DcfChatArtifactConsoleComponent', () => {
   it('resizes by dragging the handle and emits the new height', async () => {
     const fixture = await mount({ initialHeight: 200, minHeight: 120, maxHeight: 400 });
     const emitted: number[] = [];
-    fixture.componentInstance.heightChange.subscribe((height) => emitted.push(height));
+    fixture.componentInstance.heightChangeEvent.subscribe((height) => emitted.push(height));
     fixture.componentInstance.startResize(pointer(300));
     fixture.componentInstance.onResize(pointer(250));
     fixture.componentInstance.endResize();
@@ -255,7 +255,7 @@ describe('DcfChatArtifactConsoleComponent', () => {
     const fixture = await mount({ initialHeight: 200, minHeight: 120, maxHeight: 400 });
     const handle = element(fixture).querySelector('.dcf-agent-artifact-console__handle') as HTMLElement;
     const emitted: number[] = [];
-    fixture.componentInstance.heightChange.subscribe((height) => emitted.push(height));
+    fixture.componentInstance.heightChangeEvent.subscribe((height) => emitted.push(height));
     expect(handle.getAttribute('role')).toBe('separator');
     expect(handle.getAttribute('aria-orientation')).toBe('horizontal');
     expect(handle.getAttribute('aria-valuemin')).toBe('120');
@@ -270,7 +270,7 @@ describe('DcfChatArtifactConsoleComponent', () => {
   it('emits cleared when the clear button is clicked', async () => {
     const fixture = await mount({ rows: ROWS });
     let cleared = 0;
-    fixture.componentInstance.cleared.subscribe(() => cleared++);
+    fixture.componentInstance.clearedEvent.subscribe(() => cleared++);
     (element(fixture).querySelector('ngx-decaf-button button') as HTMLButtonElement).click();
     expect(cleared).toBe(1);
   });
