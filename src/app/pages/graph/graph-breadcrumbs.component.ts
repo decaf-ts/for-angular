@@ -41,7 +41,7 @@ export class GraphBreadcrumbsComponent {
   readonly renamable = input<boolean>(true);
 
   /** Emitted with the trimmed new name when the user commits a rename. */
-  readonly rename = output<string>();
+  readonly renameEvent = output<string>();
 
   /** In-place rename state and draft, bound through the template. */
   editing = false;
@@ -63,7 +63,7 @@ export class GraphBreadcrumbsComponent {
     const nextName = this.draftName.trim();
     this.editing = false;
     if (!nextName || nextName === this.workflowName()) return;
-    this.rename.emit(nextName);
+    this.renameEvent.emit(nextName);
   }
 
   cancelRename(): void {
