@@ -27,9 +27,9 @@ const meta: Meta<DcfChatHistoryItemComponent> = {
       active: false,
       confirmDelete: true,
       deleting: false,
-      open: fn(),
-      delete: fn(),
-      confirmChange: fn(),
+      openEvent: fn(),
+      deleteEvent: fn(),
+      confirmChangeEvent: fn(),
     },
   }),
 };

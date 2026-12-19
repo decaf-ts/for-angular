@@ -44,7 +44,7 @@
     } @else {
       @for (entry of visibleEntries(); track entry.id) {
         <li [ngClass]="theme.entry">
-          <ngx-decaf-chat-history-item [entry]="entry" [active]="entry.id === activeId()" (open)="handleOpen($event)" (delete)="handleDelete($event)" />
+          <ngx-decaf-chat-history-item [entry]="entry" [active]="entry.id === activeId()" (openEvent)="handleOpen($event)" (deleteEvent)="handleDelete($event)" />
         </li>
       }
       @if (canLoadMore()) {

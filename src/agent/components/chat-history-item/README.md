@@ -8,8 +8,8 @@
 <ngx-decaf-chat-history-item
   [entry]="conversation"
   [active]="conversation.id === activeId"
-  (open)="openConversation($event)"
-  (delete)="deleteConversation($event)"
+  (openEvent)="openConversation($event)"
+  (deleteEvent)="deleteConversation($event)"
 />
 ```
 
@@ -33,9 +33,9 @@ Import `DcfChatHistoryItemComponent` from `@decaf-ts/for-angular/agent` and incl
 
 | Output | Payload |
 | --- | --- |
-| `open` | The selected `AgentChatHistoryEntry`. |
-| `delete` | The entry after immediate deletion or confirmation. |
-| `confirmChange` | `true` when the inline dialog opens and `false` when it closes. |
+| `openEvent` | The selected `AgentChatHistoryEntry`. |
+| `deleteEvent` | The entry after immediate deletion or confirmation. |
+| `confirmChangeEvent` | `true` when the inline dialog opens and `false` when it closes. |
 
 The title uses the trimmed title, then preview. Duplicate previews are hidden. Updated timestamps use the Angular short date format. Message counts are singularized through i18n, and visibility labels cover private, shared, and public entries.
 
@@ -51,7 +51,7 @@ Every catalog string is under `component.agent.history_item` in both English and
 
 ## Do not regress
 
-- Keep delete confirmation state local and report every transition through `confirmChange`.
+- Keep delete confirmation state local and report every transition through `confirmChangeEvent`.
 - Opening a row while confirming cancels confirmation instead of opening the conversation.
 - A deleting row ignores confirm and delete requests.
 - Keep the library controls; native control elements and hand-made loading indicators are prohibited.

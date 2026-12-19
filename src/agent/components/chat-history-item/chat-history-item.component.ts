@@ -59,9 +59,9 @@ export class DcfChatHistoryItemComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly open = output<AgentChatHistoryEntry>();
-  readonly delete = output<AgentChatHistoryEntry>();
-  readonly confirmChange = output<boolean>();
+  readonly openEvent = output<AgentChatHistoryEntry>();
+  readonly deleteEvent = output<AgentChatHistoryEntry>();
+  readonly confirmChangeEvent = output<boolean>();
   readonly confirming = signal(false);
   readonly elementClass = computed(() => `${chatHistoryItemTheme.root} ${this.className()}`.trim());
   readonly title = computed(() => this.entry().title?.trim() || this.entry().preview?.trim() || '');
@@ -83,13 +83,13 @@ export class DcfChatHistoryItemComponent implements IDecafComponent {
       this.setConfirming(false);
       return;
     }
-    this.open.emit(this.entry());
+    this.openEvent.emit(this.entry());
   }
   handleDelete(): void {
     if (this.deleting()) return;
     if (!this.confirmDelete() || this.confirming()) {
       if (this.confirming()) this.setConfirming(false);
-      this.delete.emit(this.entry());
+      this.deleteEvent.emit(this.entry());
       return;
     }
     this.setConfirming(true);
@@ -97,7 +97,7 @@ export class DcfChatHistoryItemComponent implements IDecafComponent {
   handleConfirm(): void {
     if (this.deleting()) return;
     this.setConfirming(false);
-    this.delete.emit(this.entry());
+    this.deleteEvent.emit(this.entry());
   }
   handleCancel(): void {
     this.setConfirming(false);
@@ -105,6 +105,6 @@ export class DcfChatHistoryItemComponent implements IDecafComponent {
   private setConfirming(value: boolean): void {
     if (this.confirming() === value) return;
     this.confirming.set(value);
-    this.confirmChange.emit(value);
+    this.confirmChangeEvent.emit(value);
   }
 }
