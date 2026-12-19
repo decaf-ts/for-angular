@@ -1,6 +1,6 @@
 ---
 name: decaf-angular-route-access
-description: Project rules for route and element access control - `@uiguard` application keys with default, named, all-key, or reset inheritance; per-slot `@uicanactivate`, `@uicanactivatechild`, `@uicanmatch`, and `@uicandeactivate`; the app-owned guard reading `route.routeConfig`; the `*visibleWhen` structural directive and named access rules via `provideDecafAccessRules`. Use when the user says "proteger rota", "guard", "roles na rota", "blockOperations", "esconder botão por permissão", "visibleWhen", "regra de acesso", "allowed-for", or when adding route access declarations, writing an app guard, or gating template elements by permission. Do NOT use for plain route/page wiring without access concerns (use decaf-angular-pages), for the directive's own internals or other library components (use decaf-angular-component), or for menu generation (app-owned, out of scope).
+description: Project rules for route and element access control - `@uiguard` application keys with default, named, all-key, or reset inheritance; per-slot `@uicanactivate`, `@uicanactivatechild`, `@uicanmatch`, and `@uicandeactivate`; the app-owned guard reading `route.routeConfig`, as a function or as a class (optional `DcfGuard` base class, passed straight to the slot decorator); the `*visibleWhen` structural directive and named access rules via `provideDecafAccessRules`. Use when the user says "proteger rota", "guard", "roles na rota", "blockOperations", "esconder botão por permissão", "visibleWhen", "regra de acesso", "allowed-for", "DcfGuard", "guard em classe", or when adding route access declarations, writing an app guard, or gating template elements by permission. Do NOT use for plain route/page wiring without access concerns (use decaf-angular-pages), for the directive's own internals or other library components (use decaf-angular-component), or for menu generation (app-owned, out of scope).
 ---
 
 # decaf-angular-route-access
@@ -11,8 +11,39 @@ description: Project rules for route and element access control - `@uiguard` app
 
 ## Core principle
 
-**The library owns no access logic.** It only carries keys and calls rules. The guard, the menu
-filtering and every rule live in the app. Never add a library guard, policy token or role enum.
+**The library owns no access logic.** It only carries keys and calls rules. The guard's decisions,
+the menu filtering and every rule live in the app. Never add a policy token, role enum or auth
+service to the library. The one guard artifact it ships is `DcfGuard`: an OPTIONAL base class with
+the four Angular guard signatures, all returning `true`, which nothing in the library requires.
+
+## Guard as a class — `DcfGuard` (optional)
+
+Each slot decorator accepts a function OR a class that has the slot's method (`Type<Pick<DcfGuard, '<slot>'>>`).
+The route transformer turns a class into `(...args) => inject(Class).<slot>(...args)`, so the app writes no
+wrapper functions and never uses Angular's deprecated class-token form.
+
+```ts
+@Injectable({ providedIn: 'root' })                 // required: the class is resolved with inject()
+export class AppGuard extends DcfGuard {             // extending is optional; any class with the method works
+  private readonly auth = inject(AuthService);
+  override async canActivateChild(route: ActivatedRouteSnapshot): Promise<GuardResult> {
+    const { roles } = (route.routeConfig ?? {}) as Route & { roles?: string[] };
+    return (await this.auth.isAllowed({ roles })) || inject(Router).parseUrl('/notice?reason=forbidden');
+  }
+}
+
+@uiguard({ roles: ['admin'] })
+@uicanactivatechild(AppGuard)        // calls AppGuard.canActivateChild
+reports!: IDcfUiRouteConfig;
+```
+
+- The decorator picks the method by the SLOT: `@uicanactivate(AppGuard)` calls `canActivate`, never
+  `canActivateChild`. A method with another name (`plaOnly`) cannot be selected by a class: keep a
+  `CanActivateFn` for it, or give it its own class whose `canActivate` does that check.
+- A bare class as the third `@uiguard` argument selects `canActivate`, like a bare function.
+- Functions keep working unchanged; mixing both forms in one app is fine.
+- No per-navigation state on the instance (`providedIn: 'root'` is a singleton shared by concurrent
+  navigations): pass values through locals.
 
 ## Route side — `@uiguard` and guard-slot decorators
 
@@ -76,9 +107,17 @@ Route decorator interfaces live in `src/lib/engine/uidecorators/interfaces.ts`.
 
 Menu generation from route metadata is built into the library (`buildMenuFromRoutes`, the menu
 component's default builder, honors the route `menu` key). Access filtering is app-owned: declare
-`provideDecafMenu({ handlers: { auth } })`; the handler receives each `DecafRoute` and hides items
-whose keys it rejects. Demo reference: `appMenuAuth` in `src/app/pages/access/access.ts` (reads the
-route's `requires`).
+`provideDecafMenu({ handlers: { filter, refresh?, build? } })`. `filter(route)` receives each route
+(`IDcfRouteOptions`, keys written by `@uiguard`) and hides the items it rejects; `refresh(refresh)`
+subscribes to session changes and returns its unsubscribe function; `build(routes)` replaces the item
+list. Demo reference: `appMenuFilter` in `src/app/pages/access/access.ts` (reads the route's `requires`).
+
+**One policy.** The guard, the menu `filter` and the `default` access rule call the same app method,
+so a hidden menu item, a denied URL and a hidden button never disagree. A denied guard returns a
+`UrlTree` (`router.parseUrl(...)`), never navigates and returns `false`. Menu handlers and rules run
+outside an injection context: when they need a service, provide `DECAF_MENU_CONFIG` / `ACCESS_RULES`
+with `useFactory` + `deps` so they close over it. Full example and the
+patterns to avoid: [references/examples.md §20a](references/examples.md#20a-one-policy-for-the-guard-the-menu-and-visiblewhen).
 | Import `DcfVisibleWhenDirective` from its file, not a barrel, inside `src/lib/**` | L-058 / L-102 cycles |
 
 ## Rules — `provideDecafAccessRules`

@@ -327,6 +327,63 @@ export const appGuard: CanActivateFn & CanActivateChildFn = (route) => {
 ```
 Side-effect free: it may run once per level.
 
+### 20a. One policy for the guard, the menu and `*visibleWhen`
+
+The guard, the menu filter and the access rules call the same service method, so a hidden menu item, a denied URL and
+a hidden button never disagree. A denied navigation returns a `UrlTree`; the target page shows the message.
+
+```ts
+// src/app/guards/app.guard.ts
+type AppRouteLike = Route & { roles?: string[]; blockOperations?: string[] };
+
+export const appGuard: CanActivateFn & CanActivateChildFn = async (route) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const { roles, blockOperations } = (route.routeConfig ?? {}) as AppRouteLike;
+  const operation = route.paramMap.get('operation');
+  if (!(await auth.isLoggedIn())) return router.parseUrl('/login');
+  if (operation && blockOperations?.includes(operation)) return router.parseUrl('/notice?reason=unavailable');
+  return (await auth.isAllowed({ roles }, operation)) ? true : router.parseUrl('/notice?reason=forbidden');
+};
+
+// src/app/app.config.ts (providers)
+{
+  provide: DECAF_MENU_CONFIG,
+  useFactory: (auth: AuthService): IDecafMenuConfig => ({
+    handlers: {
+      filter: (route) => auth.isAllowed({ roles: (route as AppRouteLike).roles }),
+      refresh: (refresh: () => void) => {
+        const sub = auth.sessionChange$.subscribe(() => refresh());
+        return () => sub.unsubscribe();
+      },
+    },
+  }),
+  deps: [AuthService],
+},
+{
+  provide: ACCESS_RULES,
+  useFactory: (auth: AuthService): AccessRules => ({
+    default: ({ route, operation }) => auth.isAllowed({ roles: (route as AppRouteLike | undefined)?.roles }, operation),
+  }),
+  deps: [AuthService],
+},
+```
+
+Menu handlers and access rules run later, outside an injection context, so `inject()` inside them throws. When
+they need a service, provide `DECAF_MENU_CONFIG` / `ACCESS_RULES` with `useFactory` + `deps` as above; the handlers
+close over the service. Never reach for a global injector (`getDbAdapterEnvInjector()`, `NgxRenderingEngine.environment`).
+Handlers that need no service use the shortcuts `provideDecafMenu({ handlers })` and `provideDecafAccessRules(rules)`;
+a route or component level still uses `provideDecafAccessRules`, which merges over the app-level rules.
+
+Do not:
+
+- Keep per-navigation state on a root guard class (`this.operation = ...`): concurrent navigations overwrite it.
+- Default a missing `blockOperations` to `[DELETE]` in the guard. No key means everything is allowed; declare the
+  block on the route or the model (`@BlockOperations`).
+- Navigate, log out or show a toast inside the guard and then return `false`: return a `UrlTree` instead.
+- Call `canActivate` from `canActivateChild` on the same route: the check runs twice per navigation.
+- Put a guard named `canActivateChild` in the `@uicanactivate` slot: name each function after the slot it fills.
+
 ## 21. `*visibleWhen`
 
 ```ts
