@@ -15,7 +15,7 @@ const meta: Meta<DcfBarcodeComponent> = {
       label: 'component.barcode.label',
       className: '',
       enableDarkMode: true,
-      renderError: fn(),
+      renderErrorEvent: fn(),
     },
   }),
 };

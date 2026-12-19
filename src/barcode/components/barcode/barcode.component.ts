@@ -105,7 +105,7 @@ export class DcfBarcodeComponent implements IDecafComponent {
    * @summary The component keeps rendering failures in its empty-state UI and emits the
    * associated error message for host handling.
    */
-  readonly renderError = output<string>();
+  readonly renderErrorEvent = output<string>();
   /** Handler registry written by the rendering engine; a component outside `DcfBaseDirective` needs it for `render` hooks to fire. */
   readonly handlers = model<Record<string, UIFunctionLike>>({});
   /** Event registry written by the rendering engine (see {@link handlers}). */
@@ -173,7 +173,7 @@ export class DcfBarcodeComponent implements IDecafComponent {
           container.replaceChildren();
           const message = error instanceof Error ? error.message : String(error);
           this.errorMessage.set(message);
-          this.renderError.emit(message);
+          this.renderErrorEvent.emit(message);
         })
         .finally(done);
     });

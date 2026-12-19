@@ -11,7 +11,7 @@ The framework-agnostic rendering helpers remain available for other hosts.
   [type]="BarcodeTypes.datamatrix"
   [options]="{ scale: 4 }"
   label="component.barcode.label"
-  (renderError)="handleRenderError($event)"
+  (renderErrorEvent)="handleRenderError($event)"
 />
 ```
 
@@ -23,7 +23,7 @@ The framework-agnostic rendering helpers remain available for other hosts.
 - `label` is a translation key for the rendered image's accessible name. It defaults to
   `component.barcode.label`.
 - `className`, `uid`, `locale`, `refreshing` and `enableDarkMode` implement `IDecafComponent`.
-- `renderError` emits the error message string for failed renders.
+- `renderErrorEvent` emits the error message string for failed renders.
 - `value`, `type` and `options` are writable `model()` signals (backward compatible with the
   template bindings above), so an event handler holding the instance can drive them on model
   routes. `handlers` and `events` are the engine-written handler registries; a component outside
@@ -39,7 +39,7 @@ Import `DcfBarcodeComponent`, `BarcodeTypes` and `BarcodeType` from
 - `options` is optional. When omitted, the renderer applies `DEFAULT_BARCODE_OPTIONS`.
 - GS1 application identifiers and check digits remain the consumer's responsibility.
 - Changing `value`, `type` or `options` replaces the rendered SVG in the same container.
-- `renderError` is for consumer handling; the component's visible error remains translated.
+- `renderErrorEvent` is for consumer handling; the component's visible error remains translated.
 
 ## Security and behavior contracts
 

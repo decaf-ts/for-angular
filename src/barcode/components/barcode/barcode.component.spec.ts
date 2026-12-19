@@ -68,7 +68,7 @@ describe('DcfBarcodeComponent', () => {
 
   it('fails closed and emits on a payload over 4096 characters', async () => {
     const errors: string[] = [];
-    component.renderError.subscribe((message) => errors.push(message));
+    component.renderErrorEvent.subscribe((message) => errors.push(message));
     await setInputs({ value: 'x'.repeat(4097) });
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('svg')).toBeNull();
@@ -110,7 +110,7 @@ describe('DcfBarcodeComponent', () => {
 
   it('drops the result of superseded inputs', async () => {
     const errors: string[] = [];
-    component.renderError.subscribe((message) => errors.push(message));
+    component.renderErrorEvent.subscribe((message) => errors.push(message));
     fixture.componentRef.setInput('value', 'x'.repeat(4097));
     fixture.detectChanges();
     await setInputs({ value: 'CODE' });
