@@ -65,7 +65,7 @@ A gotcha found while USING a component (a binding that misfires, an input that i
 
 ## theme.ts contract
 
-The component exposes the public input `readonly theme = input<Partial<I<X>Theme>>()` and the effective map `protected readonly resolvedTheme = computed<I<X>Theme>(() => mergeTheme<I<X>Theme>(<x>Theme, this.theme()))`; template and class code read `resolvedTheme().<slot>`, never `theme()` directly. `mergeTheme` (`src/lib/shared/helpers.ts`) merges one level: an override map key replaces only its sub-keys, siblings keep the defaults. The exported const keeps the `<x>Theme` name. Never `mathInputTheme`-style properties (smell S4 in `decaf-code-smells`).
+The component exposes the public input `readonly theme = input<Partial<I<X>Theme>>()` and the effective map `protected readonly resolvedTheme = computed<I<X>Theme>(() => mergeTheme<I<X>Theme>(<x>Theme, this.theme()))`; template and class code read `resolvedTheme().<slot>`, never `theme()` directly. `mergeTheme` (`src/lib/shared/helpers.ts`) merges one level: an override map key replaces only its sub-keys, siblings keep the defaults. The exported const keeps the `<x>Theme` name. Never `mathInputTheme`-style properties (smell S4 in `decaf-code-smells`). `theme` is mandatory for every library component (`theme-contract.spec.ts` checks every exported component); `IDecafComponent.theme` is optional only so consumer components may skip it.
 
 ```
 <name>/

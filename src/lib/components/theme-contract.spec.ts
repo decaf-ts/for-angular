@@ -3,7 +3,7 @@
  * @description Contract spec enforcing the public `theme` input across every exported component.
  * @summary S0 of the theme-input-signal spec: every component class exported from
  * `src/lib/public-apis.ts` exposes a signal input named `theme`, `DcfBaseDirective` declares the
- * abstract `theme`/`resolvedTheme` contract, and `IDecafComponent` requires `theme`.
+ * abstract `theme`/`resolvedTheme` contract, and `IDecafComponent` keeps `theme` optional.
  */
 import { reflectComponentType, type Type } from '@angular/core';
 import { DcfBaseDirective } from '../directives/base/base.directive';
@@ -44,8 +44,7 @@ function exportedComponentClasses(): IComponentClass[] {
 // @ts-expect-error - concrete subclasses must declare theme and resolvedTheme
 class MissingThemeContractSubclass extends DcfBaseDirective {}
 
-// C3: IDecafComponent.theme is required.
-// @ts-expect-error - IDecafComponent requires theme
+// C3: IDecafComponent.theme is optional for consumers; library components are held by the input check below.
 class MissingThemeComponent implements IDecafComponent {}
 
 describe('theme contract', () => {

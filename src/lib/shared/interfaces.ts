@@ -218,13 +218,14 @@ export interface IDecafComponent {
 
   /**
    * @description Consumer theme override input.
-   * @summary Required `theme` member: main-entry library components declare it as the public
-   * signal input `readonly theme = input<Partial<I<X>Theme>>()`; the effective map is merged
-   * through `mergeTheme` into the protected `resolvedTheme` computed. Secondary entry points
-   * (out of scope of the theme-input-signal spec) still expose their class-map `theme` property,
-   * which the `object` arm keeps assignable; a missing member is a compile error.
+   * @summary Optional for consumers, mandatory inside the library. A consumer component may omit it.
+   * Every library component declares it as the public signal input
+   * `readonly theme = input<Partial<I<X>Theme>>()`, merged through `mergeTheme` into the protected
+   * `resolvedTheme` computed; `theme-contract.spec.ts` fails for an exported component without it,
+   * and `DcfBaseDirective` keeps `theme` abstract. Secondary entry points still expose their
+   * class-map `theme` property, which the `object` arm keeps assignable.
    */
-  readonly theme: InputSignal<object | undefined> | object;
+  readonly theme?: InputSignal<object | undefined> | object;
 
   /**
    * @description Stable identifier for the component instance.
