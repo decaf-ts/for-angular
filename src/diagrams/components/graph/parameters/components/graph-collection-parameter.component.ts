@@ -44,7 +44,7 @@ import type {
                 [disabled]="disabled"
                 [context]="itemContext(index)"
                 (valueChange)="onItemValueChange(index, subParam, $event)"
-                (errorChange)="onItemErrors(index, subParam, $event)"
+                (errorChangeEvent)="onItemErrors(index, subParam, $event)"
               ></app-graph-parameter-field>
             </div>
           }

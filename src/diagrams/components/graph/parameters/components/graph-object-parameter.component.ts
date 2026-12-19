@@ -40,7 +40,7 @@ import type {
           [disabled]="disabled"
           [context]="propertyContext(property)"
           (valueChange)="onPropertyValueChange(property, $event)"
-          (errorChange)="onPropertyErrors(property, $event)"
+          (errorChangeEvent)="onPropertyErrors(property, $event)"
         ></app-graph-parameter-field>
       </div>
     }

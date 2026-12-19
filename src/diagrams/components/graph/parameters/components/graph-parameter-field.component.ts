@@ -67,7 +67,7 @@ export class GraphParameterFieldComponent implements OnChanges, OnDestroy {
   @Input() context: GraphParameterFormContext | undefined;
 
   @Output() valueChange = new EventEmitter<GraphJsonValue | undefined>();
-  @Output() errorChange = new EventEmitter<GraphParameterValueIssue[]>();
+  @Output() errorChangeEvent = new EventEmitter<GraphParameterValueIssue[]>();
 
   private readonly anchor = viewChild('anchor', { read: ViewContainerRef });
 
@@ -146,7 +146,7 @@ export class GraphParameterFieldComponent implements OnChanges, OnDestroy {
       this._errors.length = 0;
       this._errors.push(...next);
       this.changeDetectorRef.markForCheck();
-      this.errorChange.emit(next);
+      this.errorChangeEvent.emit(next);
     });
   }
 
