@@ -7,8 +7,10 @@
  * roadmap and its inventory, and that rows 81 (`HarnessWorkflowCanvas`, its own spec) and 82
  * (`HarnessBoardPage`) stay outside this spec. `--contract` validates that `HarnessBlockPalette`
  * satisfies the repository component contract, that its consumers import it from the folder path
- * and select the stable testids, and that its story keeps a dark-mode entry; it is expected to
- * fail before the implementation and to pass at the reviewed HEAD. No screenshot is produced or
+ * and select the stable testids, that the sibling workflow-canvas spec's implementer report (resolved
+ * from `specs/features/<spec>/` first and `specs/.history/<spec>/` second) names the moved palette
+ * folder path, and that its story keeps a dark-mode entry; it is expected to fail before the
+ * implementation and to pass at the reviewed HEAD. No screenshot is produced or
  * inspected (`POLICY.md`, 2026-12-16); a story with its closing dark-mode entry is the visual
  * contract.
  */
@@ -29,8 +31,7 @@ const CANVAS_FLAT = `${WORKFLOW}/harness-workflow-canvas.component.ts`;
 const CANVAS_MOVED = `${WORKFLOW}/harness-workflow-canvas/harness-workflow-canvas.component.ts`;
 const CANVAS_STORY = 'src/stories/harness-ui/harness-workflow-canvas.stories.ts';
 const CANVAS_PAGE_SPEC = 'src/app/pages/harness/workflow-canvas/workflow-canvas.page.spec.ts';
-const CANVAS_PROMPT =
-  'workdocs/ai/specs/features/entry-component-contract-port-harness-workflow-canvas/IMPLEMENTER-PROMPT.md';
+const CANVAS_SPEC = 'entry-component-contract-port-harness-workflow-canvas';
 const ENTRY_README = 'src/harness-ui/README.md';
 const STORY = 'src/stories/harness-ui/harness-block-palette.stories.ts';
 const STORY_SPEC = 'src/stories/harness-ui/harness-block-palette.stories.spec.ts';
@@ -78,6 +79,22 @@ const errors = [];
 const fail = (message) => errors.push(message);
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
+/**
+ * Resolve a sibling spec artifact from either root it can live in: its active
+ * `workdocs/ai/specs/features/<spec>/` folder, or the `workdocs/ai/specs/.history/<spec>/` archive
+ * it moves to when its roadmap rows close. A gate written while the sibling was still active keeps
+ * asserting the same file instead of reporting it missing (`POLICY.md`, "Archived gates").
+ *
+ * @param {string} spec - Sibling spec folder name.
+ * @param {string} file - File inside that folder.
+ * @returns {string|null} Repository-relative path, or `null` when neither root holds it.
+ */
+const specArtifact = (spec, file) =>
+  [
+    `workdocs/ai/specs/features/${spec}/${file}`,
+    `workdocs/ai/specs/.history/${spec}/${file}`,
+  ].find((candidate) => exists(candidate)) ?? null;
+const CANVAS_REPORT = specArtifact(CANVAS_SPEC, 'REPORT.md');
 
 function parseRoadmapRow(index) {
   for (const line of read(`${PARENT}/roadmap.md`).split('\n')) {
@@ -264,10 +281,12 @@ function checkContract() {
 
   checkCanvasImport();
 
-  if (!exists(CANVAS_PROMPT)) {
-    fail(`contract: ${CANVAS_PROMPT} is missing`);
-  } else if (!read(CANVAS_PROMPT).includes('harness-block-palette/harness-block-palette.component')) {
-    fail('contract: the canvas implementer prompt does not name the moved palette folder path');
+  if (!CANVAS_REPORT) {
+    fail(
+      `contract: the canvas spec REPORT.md is missing from both specs/features and specs/.history/${CANVAS_SPEC}`
+    );
+  } else if (!read(CANVAS_REPORT).includes('harness-block-palette/harness-block-palette.component')) {
+    fail('contract: the canvas implementer report does not name the moved palette folder path');
   }
 
   const themePath = `${FOLDER}/theme.ts`;
