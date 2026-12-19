@@ -12,7 +12,7 @@ Import the component from `@decaf-ts/for-angular/agent` and render `<ngx-decaf-c
 | `currentVersion` | `number` | `1` | One-based requested version. |
 | `totalVersions` | `number` | `1` | Fallback total when no version entries are supplied. |
 | `versions` | `AgentChatArtifactVersionEntry[]` | `[]` | Ordered version entries with optional labels. |
-| `versionChange` | `output<number>` | — | Requests another one-based version index. |
+| `versionChangeEvent` | `output<number>` | — | Requests another one-based version index. |
 | `className` | `string` | `''` | Additional root classes. |
 | `uid`, `locale`, `refreshing`, `enableDarkMode` | shared signals | generated / empty / false / true | `IDecafComponent` members. |
 

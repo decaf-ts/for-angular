@@ -99,7 +99,7 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[key as keyof typeof c])).toBe(true);
-    expect(typeof c.versionChange.subscribe).toBe('function');
+    expect(typeof c.versionChangeEvent.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const fixture = mount({ className: 'caller-width' });
@@ -175,7 +175,7 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
   it('emits the older and newer versions', () => {
     const fixture = mount({ currentVersion: 2, totalVersions: 3 });
     const changes: number[] = [];
-    fixture.componentInstance.versionChange.subscribe((version) => changes.push(version));
+    fixture.componentInstance.versionChangeEvent.subscribe((version) => changes.push(version));
     buttons(fixture)[0].click();
     buttons(fixture)[1].click();
     expect(changes).toEqual([1, 3]);
@@ -183,7 +183,7 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
   it('does not emit when navigation is disabled', () => {
     const fixture = mount({ currentVersion: 1, totalVersions: 1 });
     const changes: number[] = [];
-    fixture.componentInstance.versionChange.subscribe((version) => changes.push(version));
+    fixture.componentInstance.versionChangeEvent.subscribe((version) => changes.push(version));
     buttons(fixture)[0].click();
     buttons(fixture)[1].click();
     expect(changes).toEqual([]);

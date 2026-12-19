@@ -41,7 +41,7 @@ export class DcfChatArtifactVersionFooterComponent implements IDecafComponent {
   readonly currentVersion = input<number>(1);
   readonly totalVersions = input<number>(1);
   readonly versions = input<AgentChatArtifactVersionEntry[]>([]);
-  readonly versionChange = output<number>();
+  readonly versionChangeEvent = output<number>();
   readonly className = input('');
   readonly uid = input(`dcf-chat-artifact-version-footer-${generateRandomValue()}`);
   readonly locale = model('');
@@ -64,11 +64,11 @@ export class DcfChatArtifactVersionFooterComponent implements IDecafComponent {
 
   /** Requests the previous version when it is available. */
   goOlder(): void {
-    if (this.canGoOlder()) this.versionChange.emit(this.current() - 1);
+    if (this.canGoOlder()) this.versionChangeEvent.emit(this.current() - 1);
   }
 
   /** Requests the next version when it is available. */
   goNewer(): void {
-    if (this.canGoNewer()) this.versionChange.emit(this.current() + 1);
+    if (this.canGoNewer()) this.versionChangeEvent.emit(this.current() + 1);
   }
 }

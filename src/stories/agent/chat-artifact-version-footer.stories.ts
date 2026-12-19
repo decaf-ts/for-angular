@@ -16,7 +16,7 @@ const meta: Meta<DcfChatArtifactVersionFooterComponent> = {
       totalVersions: { control: { type: 'number', min: 1 } },
       versions: { control: 'object' },
     },
-    args: { currentVersion: 2, totalVersions: 4, versions: [], versionChange: fn() },
+    args: { currentVersion: 2, totalVersions: 4, versions: [], versionChangeEvent: fn() },
   }),
 };
 export default meta;
