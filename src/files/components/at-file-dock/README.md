@@ -25,8 +25,8 @@ import { AtFileDockComponent } from '@decaf-ts/for-angular/files';
   [draft]="draft"          <!-- current draft text; default '' -->
   [indexed]="indexed"      <!-- workspace-relative paths present in the index; default [] -->
   [enabled]="enabled"      <!-- feature gate; false renders nothing; default true -->
-  (remove)="onRemove($event)" <!-- { start, end } span of a removed token -->
-  (open)="onOpen($event)"     <!-- relative path of an activated reference -->
+  (removeEvent)="onRemove($event)" <!-- { start, end } span of a removed token -->
+  (openEvent)="onOpen($event)"     <!-- relative path of an activated reference -->
 />
 ```
 
@@ -52,9 +52,9 @@ Contract members (`IDecafComponent`): `className` (caller classes joined to the 
   slash) exists in `indexed` are listed; `@missing.txt` never renders.
 - **Enabled gate**: `enabled: false` computes no mentions and renders nothing.
 - **Empty state**: no indexed mentions renders no dock element at all.
-- **Removal span**: `remove` emits `{ start, end }` read against the draft text the host supplied;
+- **Removal span**: `removeEvent` emits `{ start, end }` read against the draft text the host supplied;
   the host owns the draft edit.
-- **Activation**: `open` emits the relative path; the host decides what opening means.
+- **Activation**: `openEvent` emits the relative path; the host decides what opening means.
 
 ## Gotchas
 

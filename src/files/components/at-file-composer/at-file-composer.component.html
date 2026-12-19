@@ -6,8 +6,8 @@
     [draft]="draft()"
     [indexed]="indexed()"
     [enabled]="enabled()"
-    (remove)="onRemove($event)"
-    (open)="openPathEvent.emit($event)"
+    (removeEvent)="onRemove($event)"
+    (openEvent)="openPathEvent.emit($event)"
   />
 
   <div [class]="theme.surface">

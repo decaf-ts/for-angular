@@ -11,7 +11,7 @@
           type="button"
           [class]="theme.path"
           [attr.title]="mention.relative"
-          (click)="open.emit(mention.relative)"
+          (click)="openEvent.emit(mention.relative)"
         >
           {{ mention.relative }}
         </button>

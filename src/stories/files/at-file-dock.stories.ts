@@ -13,8 +13,8 @@ import { getStoryMeta } from '../utils/story-meta';
  * no-mention state that hides the dock, and the closing `Dark mode` story — it enters in dark and
  * carries the in-canvas theme toggle.
  */
-const remove = fn();
-const open = fn();
+const removeEvent = fn();
+const openEvent = fn();
 
 const DRAFT = 'Review @src/index.ts and @src/files/utils.ts before updating @missing.txt.';
 const INDEXED = ['src/index.ts', 'src/files/utils.ts'];
@@ -32,8 +32,8 @@ const meta: Meta<AtFileDockComponent> = {
       draft: DRAFT,
       indexed: INDEXED,
       enabled: true,
-      remove,
-      open,
+      removeEvent,
+      openEvent,
     },
   }),
 };
@@ -48,8 +48,8 @@ export const Default: Story = {
     expect(trigger).not.toBeNull();
     await userEvent.click(path as HTMLButtonElement);
     await userEvent.click(trigger as HTMLButtonElement);
-    await waitFor(() => expect(open).toHaveBeenCalledWith('src/index.ts'));
-    await waitFor(() => expect(remove).toHaveBeenCalled());
+    await waitFor(() => expect(openEvent).toHaveBeenCalledWith('src/index.ts'));
+    await waitFor(() => expect(removeEvent).toHaveBeenCalled());
   },
 };
 

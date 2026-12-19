@@ -21,8 +21,8 @@ describe('at-file-dock.stories — Storybook contract', () => {
     expect(metaArgs.draft).toContain('@src/index.ts');
     expect(metaArgs.indexed).toEqual(['src/index.ts', 'src/files/utils.ts']);
     expect(metaArgs.enabled).toBe(true);
-    expect(typeof metaArgs.remove).toBe('function');
-    expect(typeof metaArgs.open).toBe('function');
+    expect(typeof metaArgs.removeEvent).toBe('function');
+    expect(typeof metaArgs.openEvent).toBe('function');
   });
 
   it('wires the per-story args and interactions', () => {

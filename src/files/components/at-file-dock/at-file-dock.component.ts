@@ -65,9 +65,9 @@ export class AtFileDockComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the span of a reference the user removed. */
-  readonly remove = output<{ start: number; end: number }>();
+  readonly removeEvent = output<{ start: number; end: number }>();
   /** Emits the relative path of a reference the user activated. */
-  readonly open = output<string>();
+  readonly openEvent = output<string>();
 
   /** Referenced tokens that exist in the index, in draft order. */
   readonly mentions = computed<readonly AtFileDraftMention[]>(() => {
@@ -93,6 +93,6 @@ export class AtFileDockComponent implements IDecafComponent {
    * @returns {void}
    */
   removeMention(mention: AtFileDraftMention): void {
-    this.remove.emit({ start: mention.start, end: mention.end });
+    this.removeEvent.emit({ start: mention.start, end: mention.end });
   }
 }

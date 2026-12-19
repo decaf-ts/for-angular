@@ -91,7 +91,7 @@ describe('AtFileDockComponent', () => {
     const draft = 'see @a.txt and @dir/';
     const fixture = mount({ draft, indexed: ['a.txt', 'dir'] });
     const removals: Array<{ start: number; end: number }> = [];
-    fixture.componentInstance.remove.subscribe((range) => removals.push(range));
+    fixture.componentInstance.removeEvent.subscribe((range) => removals.push(range));
 
     const buttons = Array.from(element(fixture).querySelectorAll('.at-file-dock__remove')) as HTMLButtonElement[];
     expect(buttons).toHaveLength(2);
@@ -107,7 +107,7 @@ describe('AtFileDockComponent', () => {
   it('emits the relative path when the user opens a reference', () => {
     const fixture = mount({ draft: '@src/index.ts', indexed: ['src/index.ts'] });
     const opened: string[] = [];
-    fixture.componentInstance.open.subscribe((path) => opened.push(path));
+    fixture.componentInstance.openEvent.subscribe((path) => opened.push(path));
 
     (element(fixture).querySelector('.at-file-dock__path') as HTMLButtonElement).click();
 
