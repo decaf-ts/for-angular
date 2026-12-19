@@ -114,16 +114,16 @@ describe('DcfKanbanCardComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[x as keyof typeof c])).toBe(true);
-    expect(typeof c.cardSelected.subscribe).toBe('function');
-    expect(typeof c.cardEditRequested.subscribe).toBe('function');
-    expect(typeof c.cardKeydown.subscribe).toBe('function');
+    expect(typeof c.cardSelectedEvent.subscribe).toBe('function');
+    expect(typeof c.cardEditRequestedEvent.subscribe).toBe('function');
+    expect(typeof c.cardKeydownEvent.subscribe).toBe('function');
   });
   it('emits cardSelected on click and cardEditRequested on double click unless disabled or readonly', () => {
     const f = render();
     const selected: unknown[] = [],
       edit: unknown[] = [];
-    f.componentInstance.cardSelected.subscribe((e) => selected.push(e));
-    f.componentInstance.cardEditRequested.subscribe((e) => edit.push(e));
+    f.componentInstance.cardSelectedEvent.subscribe((e) => selected.push(e));
+    f.componentInstance.cardEditRequestedEvent.subscribe((e) => edit.push(e));
     const card = f.nativeElement.querySelector('[role="group"]') as HTMLElement;
     card.click();
     card.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -132,8 +132,8 @@ describe('DcfKanbanCardComponent', () => {
     const disabled = render({ disabled: true });
     const disabledSelected: unknown[] = [],
       disabledEdit: unknown[] = [];
-    disabled.componentInstance.cardSelected.subscribe((e) => disabledSelected.push(e));
-    disabled.componentInstance.cardEditRequested.subscribe((e) => disabledEdit.push(e));
+    disabled.componentInstance.cardSelectedEvent.subscribe((e) => disabledSelected.push(e));
+    disabled.componentInstance.cardEditRequestedEvent.subscribe((e) => disabledEdit.push(e));
     const disabledCard = disabled.nativeElement.querySelector('[role="group"]') as HTMLElement;
     disabledCard.click();
     disabledCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -142,8 +142,8 @@ describe('DcfKanbanCardComponent', () => {
     const readOnly = render({ readOnly: true });
     const readOnlySelected: unknown[] = [],
       readOnlyEdit: unknown[] = [];
-    readOnly.componentInstance.cardSelected.subscribe((e) => readOnlySelected.push(e));
-    readOnly.componentInstance.cardEditRequested.subscribe((e) => readOnlyEdit.push(e));
+    readOnly.componentInstance.cardSelectedEvent.subscribe((e) => readOnlySelected.push(e));
+    readOnly.componentInstance.cardEditRequestedEvent.subscribe((e) => readOnlyEdit.push(e));
     const readOnlyCard = readOnly.nativeElement.querySelector('[role="group"]') as HTMLElement;
     readOnlyCard.click();
     readOnlyCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -298,9 +298,9 @@ describe('DcfKanbanCardComponent', () => {
       const selected: unknown[] = [];
       const edits: unknown[] = [];
       const actions: unknown[] = [];
-      f.componentInstance.cardSelected.subscribe((event) => selected.push(event));
-      f.componentInstance.cardEditRequested.subscribe((event) => edits.push(event));
-      f.componentInstance.cardAction.subscribe((event) => actions.push(event));
+      f.componentInstance.cardSelectedEvent.subscribe((event) => selected.push(event));
+      f.componentInstance.cardEditRequestedEvent.subscribe((event) => edits.push(event));
+      f.componentInstance.cardActionEvent.subscribe((event) => actions.push(event));
       const [previous, next] = buttons(f);
       previous.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
       previous.click();

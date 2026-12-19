@@ -84,10 +84,10 @@
           [columnMoves]="columnMoves()"
           [template]="cardTemplate()"
           [helpId]="helpId()"
-          (cardSelected)="handleCardSelected(task)"
-          (cardEditRequested)="handleCardEditRequested(task)"
-          (cardKeydown)="handleCardKeydown($event)"
-          (cardAction)="handleCardAction($event)"
+          (cardSelectedEvent)="handleCardSelected(task)"
+          (cardEditRequestedEvent)="handleCardEditRequested(task)"
+          (cardKeydownEvent)="handleCardKeydown($event)"
+          (cardActionEvent)="handleCardAction($event)"
         ></ngx-decaf-kanban-card>
       </li>
     }

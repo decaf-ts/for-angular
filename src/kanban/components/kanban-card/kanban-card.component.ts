@@ -79,10 +79,10 @@ export class DcfKanbanCardComponent<T> implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly cardSelected = output<KanbanSelectionEvent<T>>();
-  readonly cardEditRequested = output<KanbanSelectionEvent<T>>();
-  readonly cardKeydown = output<KanbanCardKeyboardEvent<T>>();
-  readonly cardAction = output<{
+  readonly cardSelectedEvent = output<KanbanSelectionEvent<T>>();
+  readonly cardEditRequestedEvent = output<KanbanSelectionEvent<T>>();
+  readonly cardKeydownEvent = output<KanbanCardKeyboardEvent<T>>();
+  readonly cardActionEvent = output<{
     task: T;
     column: string;
     index: number;
@@ -135,24 +135,24 @@ export class DcfKanbanCardComponent<T> implements IDecafComponent {
     });
   }
   handleClick(): void {
-    if (!this.disabled()) this.cardSelected.emit({ task: this.task(), column: this.column().id });
+    if (!this.disabled()) this.cardSelectedEvent.emit({ task: this.task(), column: this.column().id });
   }
   handleDoubleClick(): void {
     if (!this.disabled() && !this.readOnly())
-      this.cardEditRequested.emit({ task: this.task(), column: this.column().id });
+      this.cardEditRequestedEvent.emit({ task: this.task(), column: this.column().id });
   }
   /** Up and down are inert at the ends of the column; previous and next are resolved by the board. */
   isMoveDisabled(action: KanbanMoveAction): boolean {
     return (action === 'up' && this.index() === 0) || (action === 'down' && this.index() === this.count() - 1);
   }
   handleMoveAction(action: KanbanMoveAction): void {
-    this.cardAction.emit({ task: this.task(), column: this.column().id, index: this.index(), action });
+    this.cardActionEvent.emit({ task: this.task(), column: this.column().id, index: this.index(), action });
   }
   handleMoveControlEvent(event: Event): void {
     event.stopPropagation();
   }
   handleKeydown(event: KeyboardEvent): void {
     if (event.target !== event.currentTarget) return;
-    this.cardKeydown.emit({ event, task: this.task(), column: this.column().id, index: this.index() });
+    this.cardKeydownEvent.emit({ event, task: this.task(), column: this.column().id, index: this.index() });
   }
 }

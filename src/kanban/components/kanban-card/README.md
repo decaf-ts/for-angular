@@ -15,8 +15,8 @@ projected template and the keyboard-help id. The shared component signals are
 `next` for a multi-column board, or `up` and `down` when false for a single
 column.
 
-The card emits `cardSelected` on activation, `cardEditRequested` on double-click,
-`cardKeydown` for board keyboard behavior and `cardAction` when a move direction
+The card emits `cardSelectedEvent` on activation, `cardEditRequestedEvent` on double-click,
+`cardKeydownEvent` for board keyboard behavior and `cardActionEvent` when a move direction
 is chosen from its move buttons. It does not mutate the task or update its position.
 
 ## Accessible interaction
