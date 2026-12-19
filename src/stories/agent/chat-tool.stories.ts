@@ -25,7 +25,7 @@ const meta: Meta<DcfChatToolComponent> = {
       toolOutput: output,
       error: null,
       open: false,
-      toggle: fn(),
+      toggleEvent: fn(),
       className: '',
       uid: 'tool-story',
       locale: '',

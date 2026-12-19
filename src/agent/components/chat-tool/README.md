@@ -13,7 +13,7 @@ Import `DcfChatToolComponent` from `@decaf-ts/for-angular/agent`.
 | `state` | input signal | `input-streaming`, `input-available`, `output-available`, `output-error` or `output-denied`. |
 | `toolInput`, `toolOutput`, `error` | input signals | Optional serialized payloads and visible error text. |
 | `open` | input signal | Initial and externally synchronized disclosure state. |
-| `toggle` | output | Emits the new expanded state once per activation. |
+| `toggleEvent` | output | Emits the new expanded state once per activation. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | component contract signals | Shared Decaf component values. |
 
 ## Rendering and accessibility
@@ -27,7 +27,7 @@ Import `DcfChatToolComponent` from `@decaf-ts/for-angular/agent`.
 
 ## Do not regress
 
-- Keep every upstream state name and the controlled `open`/`toggle` behavior.
+- Keep every upstream state name and the controlled `open`/`toggleEvent` behavior.
 - Keep an error visible even while the details disclosure is closed.
 - Omit empty panes and the disclosure action when no details exist.
 - Keep all defaults under `component.agent.chat_tool` in both catalogs.

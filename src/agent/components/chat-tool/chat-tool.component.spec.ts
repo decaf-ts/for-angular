@@ -206,7 +206,7 @@ describe('DcfChatToolComponent', () => {
   it('emits toggle exactly once per trigger click with the new value', () => {
     const fixture = mount({ toolOutput: { count: 1 } });
     const toggles: boolean[] = [];
-    fixture.componentInstance.toggle.subscribe((value) => toggles.push(value));
+    fixture.componentInstance.toggleEvent.subscribe((value) => toggles.push(value));
     const button = trigger(fixture);
 
     button.click();
@@ -249,7 +249,7 @@ describe('DcfChatToolComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[name as keyof typeof c])).toBe(true);
-    expect(typeof c.toggle.subscribe).toBe('function');
+    expect(typeof c.toggleEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {
