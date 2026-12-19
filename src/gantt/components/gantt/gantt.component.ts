@@ -386,42 +386,42 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    * @description Emits when a task is selected.
    * @summary Carries the selected task and its timeline selection details to the host.
    */
-  readonly taskSelected = output<GanttTaskSelectionEvent<T>>();
+  readonly taskSelectedEvent = output<GanttTaskSelectionEvent<T>>();
   /**
    * @description Emits when editing is requested for a task.
    * @summary Carries the task selection details so the host can open or handle an edit flow.
    */
-  readonly taskEditRequested = output<GanttTaskSelectionEvent<T>>();
+  readonly taskEditRequestedEvent = output<GanttTaskSelectionEvent<T>>();
   /**
    * @description Emits a requested task date change.
    * @summary Reports the proposed date update to the host, which owns persistence.
    */
-  readonly taskDateChanged = output<GanttTaskDateChangeEvent<T>>();
+  readonly taskDateChangedEvent = output<GanttTaskDateChangeEvent<T>>();
   /**
    * @description Emits when a requested task date change is rejected.
    * @summary Carries the rejected change and its validation reason to the host.
    */
-  readonly taskDateChangeRejected = output<GanttTaskDateChangeRejectedEvent<T>>();
+  readonly taskDateChangeRejectedEvent = output<GanttTaskDateChangeRejectedEvent<T>>();
   /**
    * @description Emits a requested task progress change.
    * @summary Reports the proposed progress update to the host, which owns persistence.
    */
-  readonly taskProgressChanged = output<GanttTaskProgressChangeEvent<T>>();
+  readonly taskProgressChangedEvent = output<GanttTaskProgressChangeEvent<T>>();
   /**
    * @description Emits when a requested task progress change is rejected.
    * @summary Carries the rejected change and its validation reason to the host.
    */
-  readonly taskProgressChangeRejected = output<GanttTaskProgressChangeRejectedEvent<T>>();
+  readonly taskProgressChangeRejectedEvent = output<GanttTaskProgressChangeRejectedEvent<T>>();
   /**
    * @description Emits issues found while mapping the host task model.
    * @summary Reports validation findings associated with the current model mapping.
    */
-  readonly modelIssuesChange = output<readonly GanttModelIssue[]>();
+  readonly modelIssuesChangeEvent = output<readonly GanttModelIssue[]>();
   /**
    * @description Emits when the user activates the retry action.
    * @summary Lets the host reload or otherwise retry the failed timeline operation.
    */
-  readonly retryRequested = output<void>();
+  readonly retryRequestedEvent = output<void>();
   /** Handler registry written by the rendering engine; a component outside `DcfBaseDirective` needs it for `render` hooks to fire. */
   readonly handlers = model<Record<string, UIFunctionLike>>({});
   /** Event registry written by the rendering engine (see {@link handlers}). */
@@ -564,7 +564,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     });
 
     effect(() => {
-      this.modelIssuesChange.emit(this.issues());
+      this.modelIssuesChangeEvent.emit(this.issues());
     });
 
     effect(() => {
@@ -680,7 +680,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     if (!origin) return;
     const mapped = this.mapping().byId.get(origin.taskId);
     if (!mapped) {
-      this.taskDateChangeRejected.emit({
+      this.taskDateChangeRejectedEvent.emit({
         task: null,
         taskId: origin.taskId,
         previous: state?.previous ?? null,
@@ -727,7 +727,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
 
     const mapped = this.mapping().byId.get(taskId);
     if (!mapped) {
-      this.taskDateChangeRejected.emit({
+      this.taskDateChangeRejectedEvent.emit({
         task: null,
         taskId,
         previous: null,
@@ -832,7 +832,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   }
 
   protected retry(): void {
-    this.retryRequested.emit();
+    this.retryRequestedEvent.emit();
     this.announce(this.text('announcement_retry'));
   }
 
@@ -985,7 +985,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   ): boolean {
     const mapped = this.mapping().byId.get(taskId);
     if (!mapped) {
-      this.taskDateChangeRejected.emit({
+      this.taskDateChangeRejectedEvent.emit({
         task: null,
         taskId,
         previous: null,
@@ -1001,7 +1001,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   setProgress(taskId: string, progress: number): boolean {
     const mapped = this.mapping().byId.get(taskId);
     if (!mapped) {
-      this.taskProgressChangeRejected.emit({
+      this.taskProgressChangeRejectedEvent.emit({
         task: null,
         taskId,
         previous: null,
@@ -1069,7 +1069,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       return false;
     }
 
-    this.taskDateChanged.emit({
+    this.taskDateChangedEvent.emit({
       task: mapped.task,
       taskId: mapped.taskId,
       previous,
@@ -1113,7 +1113,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       return false;
     }
 
-    this.taskProgressChanged.emit({
+    this.taskProgressChangedEvent.emit({
       task: mapped.task,
       taskId: mapped.taskId,
       previous,
@@ -1139,7 +1139,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     announce = true
   ): void {
     this.lastDateRejection.set({ taskId: mapped.taskId, reason });
-    this.taskDateChangeRejected.emit({
+    this.taskDateChangeRejectedEvent.emit({
       task: mapped.task,
       taskId: mapped.taskId,
       previous,
@@ -1165,7 +1165,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     announce = true
   ): void {
     this.lastProgressRejection.set({ taskId: mapped.taskId, reason });
-    this.taskProgressChangeRejected.emit({
+    this.taskProgressChangeRejectedEvent.emit({
       task: mapped.task,
       taskId: mapped.taskId,
       previous: mapped.progress,
@@ -1278,12 +1278,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   }
 
   private emitSelection(mapped: GanttMappedTask<T>): void {
-    this.taskSelected.emit({ task: mapped.task, taskId: mapped.taskId });
+    this.taskSelectedEvent.emit({ task: mapped.task, taskId: mapped.taskId });
     this.announce(this.text('announcement_selected', { title: mapped.title }));
   }
 
   private requestEdit(mapped: GanttMappedTask<T>): void {
-    this.taskEditRequested.emit({
+    this.taskEditRequestedEvent.emit({
       task: mapped.task,
       taskId: mapped.taskId,
     });

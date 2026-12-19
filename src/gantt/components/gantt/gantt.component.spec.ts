@@ -63,7 +63,7 @@ const GROUPED_CONFIG: GanttConfig<Task> = {
   group: (task) => task.group,
 };
 
-const TEMPLATE = `<ngx-decaf-gantt [items]="items()" [config]="config" (taskDateChanged)="acceptDate($event)">
+const TEMPLATE = `<ngx-decaf-gantt [items]="items()" [config]="config" (taskDateChangedEvent)="acceptDate($event)">
   <ng-template ngx-decaf-gantt-task-detail let-task><p>{{ task.title }} detail</p></ng-template>
 </ngx-decaf-gantt>`;
 
@@ -472,7 +472,7 @@ describe('DcfGanttComponent', () => {
       fixture.componentRef.setInput('error', 'Failed to load');
       fixture.detectChanges();
       const emitted = vi.fn();
-      fixture.componentInstance.retryRequested.subscribe(emitted);
+      fixture.componentInstance.retryRequestedEvent.subscribe(emitted);
       fixture.nativeElement.querySelector('.dcf-gantt-retry').click();
       expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Failed to load');
       expect(emitted).toHaveBeenCalledTimes(1);
@@ -512,7 +512,7 @@ describe('DcfGanttComponent', () => {
     it('applyDateChange emits taskDateChanged with reason control and the requested mode', () => {
       const fixture = render();
       const emitted = vi.fn();
-      fixture.componentInstance.taskDateChanged.subscribe(emitted);
+      fixture.componentInstance.taskDateChangedEvent.subscribe(emitted);
       expect(fixture.componentInstance.applyDateChange('a', '2024-03-02', '2024-03-04', 'resize')).toBe(true);
       expect(emitted).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -529,7 +529,7 @@ describe('DcfGanttComponent', () => {
       const fixture = render();
       const bar = appendBar(fixture);
       const emitted = vi.fn();
-      fixture.componentInstance.taskDateChanged.subscribe(emitted);
+      fixture.componentInstance.taskDateChangedEvent.subscribe(emitted);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }));
       expect(emitted).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -550,7 +550,7 @@ describe('DcfGanttComponent', () => {
       };
       const item = component.mapping().byId.get('a')!.item as { start: Date; end: Date; origin: unknown };
       const emit = vi.fn();
-      fixture.componentInstance.taskDateChanged.subscribe(emit);
+      fixture.componentInstance.taskDateChangedEvent.subscribe(emit);
       component.handleDragStarted({ item });
       component.handleDragEnded({ item: { ...item, start: new Date(2024, 2, 2), end: new Date(2024, 2, 4) } });
       expect(emit).toHaveBeenLastCalledWith(
@@ -578,7 +578,7 @@ describe('DcfGanttComponent', () => {
     it('rejects with readonly and with disabled, including a non-editable task', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentRef.setInput('readonly', true);
       fixture.componentInstance.applyDateChange('a', '2024-03-02', '2024-03-04');
       fixture.componentRef.setInput('readonly', false);
@@ -592,7 +592,7 @@ describe('DcfGanttComponent', () => {
     it('rejects a milestone resize with milestone', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentInstance.applyDateChange('m', '2024-03-10', '2024-03-11', 'resize');
       expect(rejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'milestone' }));
     });
@@ -600,7 +600,7 @@ describe('DcfGanttComponent', () => {
     it('rejects a missing date and an end before the start with invalid-date', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentInstance.applyDateChange('a', null, '2024-03-04');
       fixture.componentInstance.applyDateChange('a', '2024-03-05', '2024-03-04');
       expect(rejected.mock.calls.map(([event]) => event.reason)).toEqual(['invalid-date', 'invalid-date']);
@@ -609,7 +609,7 @@ describe('DcfGanttComponent', () => {
     it('rejects the same range with unchanged', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentInstance.applyDateChange('a', '2024-03-01', '2024-03-03');
       expect(rejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'unchanged' }));
     });
@@ -617,7 +617,7 @@ describe('DcfGanttComponent', () => {
     it('rejects a range that breaks a dependency with dependency-violation', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentInstance.applyDateChange('b', '2024-02-20', '2024-02-22');
       expect(rejected).toHaveBeenCalledWith(
         expect.objectContaining({ reason: 'dependency-violation', dependencyId: 'a' })
@@ -627,7 +627,7 @@ describe('DcfGanttComponent', () => {
     it('rejects a predecessor move that breaks its successor with dependency-violation', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentInstance.applyDateChange('a', '2024-03-04', '2024-03-06');
       expect(rejected).toHaveBeenCalledWith(
         expect.objectContaining({ reason: 'dependency-violation', dependencyId: 'b' })
@@ -637,7 +637,7 @@ describe('DcfGanttComponent', () => {
     it('rejects an unknown id with unknown-task and a null task', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskDateChangeRejectedEvent.subscribe(rejected);
       fixture.componentInstance.applyDateChange('missing', '2024-03-02', '2024-03-04');
       expect(rejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'unknown-task', task: null }));
     });
@@ -645,7 +645,7 @@ describe('DcfGanttComponent', () => {
     it('emits no taskDateChanged on any rejection', () => {
       const fixture = render();
       const changed = vi.fn();
-      fixture.componentInstance.taskDateChanged.subscribe(changed);
+      fixture.componentInstance.taskDateChangedEvent.subscribe(changed);
       fixture.componentInstance.applyDateChange('missing', '2024-03-02', '2024-03-04');
       fixture.componentInstance.applyDateChange('a', '2024-03-01', '2024-03-03');
       expect(changed).not.toHaveBeenCalled();
@@ -656,7 +656,7 @@ describe('DcfGanttComponent', () => {
     it('setProgress emits taskProgressChanged with reason control', () => {
       const fixture = render();
       const emitted = vi.fn();
-      fixture.componentInstance.taskProgressChanged.subscribe(emitted);
+      fixture.componentInstance.taskProgressChangedEvent.subscribe(emitted);
       fixture.componentInstance.setProgress('a', 0.6);
       expect(emitted).toHaveBeenCalledWith(
         expect.objectContaining({ taskId: 'a', previous: 0.4, current: 0.6, reason: 'control' })
@@ -667,7 +667,7 @@ describe('DcfGanttComponent', () => {
       const fixture = render();
       const bar = appendBar(fixture);
       const emitted = vi.fn();
-      fixture.componentInstance.taskProgressChanged.subscribe(emitted);
+      fixture.componentInstance.taskProgressChangedEvent.subscribe(emitted);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true }));
       expect(emitted).toHaveBeenCalledWith(expect.objectContaining({ current: 0.5, reason: 'keyboard' }));
       fixture.componentRef.setInput('items', [{ ...TASKS[0], progress: 0.95 }]);
@@ -683,7 +683,7 @@ describe('DcfGanttComponent', () => {
     it('rejects with disabled, readonly, invalid-progress, unknown-task and unchanged', () => {
       const fixture = render();
       const rejected = vi.fn();
-      fixture.componentInstance.taskProgressChangeRejected.subscribe(rejected);
+      fixture.componentInstance.taskProgressChangeRejectedEvent.subscribe(rejected);
       fixture.componentRef.setInput('disabled', true);
       fixture.componentInstance.setProgress('a', 0.5);
       fixture.componentRef.setInput('disabled', false);
@@ -708,7 +708,7 @@ describe('DcfGanttComponent', () => {
       const fixture = render();
       const bar = appendBar(fixture);
       const selected = vi.fn();
-      fixture.componentInstance.taskSelected.subscribe(selected);
+      fixture.componentInstance.taskSelectedEvent.subscribe(selected);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
       expect(selected).toHaveBeenCalledTimes(2);
@@ -719,7 +719,7 @@ describe('DcfGanttComponent', () => {
       const component = fixture.debugElement.children[0].componentInstance as DcfGanttComponent<Task>;
       const bar = appendBar(fixture, 'a');
       const edits = vi.fn();
-      component.taskEditRequested.subscribe(edits);
+      component.taskEditRequestedEvent.subscribe(edits);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).not.toBeNull();
@@ -867,7 +867,7 @@ describe('DcfGanttComponent', () => {
         dateChangeEvent: { emit: (event: unknown) => void };
       };
       const changed = vi.fn();
-      component.taskDateChanged.subscribe(changed);
+      component.taskDateChangedEvent.subscribe(changed);
       dateField.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
       expect(changed).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -884,7 +884,7 @@ describe('DcfGanttComponent', () => {
       const fixture = renderDetailHost();
       const component = fixture.debugElement.children[0].componentInstance as DcfGanttComponent<Task>;
       const changed = vi.fn();
-      component.taskDateChanged.subscribe(changed);
+      component.taskDateChangedEvent.subscribe(changed);
       component.requestTaskEdit('a');
       fixture.detectChanges();
       await waitForDatePickers(fixture);
@@ -942,7 +942,7 @@ describe('DcfGanttComponent', () => {
       await waitForDatePickers(pointerFixture);
       const pointerDate = pointerFixture.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement;
       const pointerChanged = vi.fn();
-      pointerFixture.componentInstance.taskDateChanged.subscribe(pointerChanged);
+      pointerFixture.componentInstance.taskDateChangedEvent.subscribe(pointerChanged);
       const pointerDay = pointerDate.querySelector('[aria-label="March 2, 2024"]') as HTMLElement;
       pointerDay.click();
       expect(pointerChanged).toHaveBeenCalledWith(
@@ -958,7 +958,7 @@ describe('DcfGanttComponent', () => {
       await waitForDatePickers(keyboardFixture);
       const keyboardField = keyboardFixture.nativeElement.querySelectorAll('ngx-decaf-date-picker')[1] as HTMLElement;
       const keyboardChanged = vi.fn();
-      keyboardFixture.componentInstance.taskDateChanged.subscribe(keyboardChanged);
+      keyboardFixture.componentInstance.taskDateChangedEvent.subscribe(keyboardChanged);
       const keyboardDay = keyboardField.querySelector('[aria-label="March 4, 2024"]') as HTMLElement;
       keyboardDay.focus();
       keyboardDay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
@@ -977,7 +977,7 @@ describe('DcfGanttComponent', () => {
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector('ngx-decaf-input input') as HTMLInputElement;
       const changed = vi.fn();
-      component.taskProgressChanged.subscribe(changed);
+      component.taskProgressChangedEvent.subscribe(changed);
       input.value = '60';
       input.dispatchEvent(new Event('change', { bubbles: true }));
       expect(changed).toHaveBeenCalledWith(
@@ -1005,7 +1005,7 @@ describe('DcfGanttComponent', () => {
         dateChangeEvent: { emit: (event: unknown) => void };
       };
       const rejected = vi.fn();
-      component.taskDateChangeRejected.subscribe(rejected);
+      component.taskDateChangeRejectedEvent.subscribe(rejected);
       dateField.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
       fixture.detectChanges();
       const field = fixture.nativeElement.querySelector('ngx-decaf-date-picker input') as HTMLInputElement;
@@ -1113,7 +1113,7 @@ describe('DcfGanttComponent', () => {
     it('emits modelIssuesChange and renders one warning per issue', () => {
       const fixture = render({ items: [{ id: 'bad', title: 'Bad', start: 'bad', end: '2024-01-01', progress: 2 }] });
       const emitted = vi.fn();
-      fixture.componentInstance.modelIssuesChange.subscribe(emitted);
+      fixture.componentInstance.modelIssuesChangeEvent.subscribe(emitted);
       fixture.componentRef.setInput('items', [
         { id: 'bad-again', title: 'Bad again', start: 'bad', end: '2024-01-01', progress: 2 },
       ]);
@@ -1824,9 +1824,9 @@ describe('DcfGanttComponent', () => {
       const selected = vi.fn();
       const dates = vi.fn();
       const progress = vi.fn();
-      fixture.componentInstance.taskSelected.subscribe(selected);
-      fixture.componentInstance.taskDateChanged.subscribe(dates);
-      fixture.componentInstance.taskProgressChanged.subscribe(progress);
+      fixture.componentInstance.taskSelectedEvent.subscribe(selected);
+      fixture.componentInstance.taskDateChangedEvent.subscribe(dates);
+      fixture.componentInstance.taskProgressChangedEvent.subscribe(progress);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }));
       bar.dispatchEvent(

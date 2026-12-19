@@ -183,14 +183,14 @@ function mount(
     fixture.componentRef.setInput(name, value);
   }
 
-  gantt.taskSelected.subscribe((event) => harness.selected.push(event));
-  gantt.taskEditRequested.subscribe((event) => harness.edits.push(event));
-  gantt.taskDateChanged.subscribe((event) => harness.dateChanged.push(event));
-  gantt.taskDateChangeRejected.subscribe((event) => harness.dateRejected.push(event));
-  gantt.taskProgressChanged.subscribe((event) => harness.progressChanged.push(event));
-  gantt.taskProgressChangeRejected.subscribe((event) => harness.progressRejected.push(event));
-  gantt.modelIssuesChange.subscribe((event) => harness.issues.push([...event]));
-  gantt.retryRequested.subscribe(() => (harness.retries += 1));
+  gantt.taskSelectedEvent.subscribe((event) => harness.selected.push(event));
+  gantt.taskEditRequestedEvent.subscribe((event) => harness.edits.push(event));
+  gantt.taskDateChangedEvent.subscribe((event) => harness.dateChanged.push(event));
+  gantt.taskDateChangeRejectedEvent.subscribe((event) => harness.dateRejected.push(event));
+  gantt.taskProgressChangedEvent.subscribe((event) => harness.progressChanged.push(event));
+  gantt.taskProgressChangeRejectedEvent.subscribe((event) => harness.progressRejected.push(event));
+  gantt.modelIssuesChangeEvent.subscribe((event) => harness.issues.push([...event]));
+  gantt.retryRequestedEvent.subscribe(() => (harness.retries += 1));
 
   fixture.detectChanges();
   return harness;

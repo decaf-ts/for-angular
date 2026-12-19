@@ -49,9 +49,9 @@
             [selectable]="true"
             [showTodayLine]="true"
             [label]="'ganttPage.chartTasks' | translate"
-            (taskSelected)="onSelected($event)"
-            (taskDateChanged)="onDateChanged($event)"
-            (taskProgressChanged)="onProgressChanged($event)"
+            (taskSelectedEvent)="onSelected($event)"
+            (taskDateChangedEvent)="onDateChanged($event)"
+            (taskProgressChangedEvent)="onProgressChanged($event)"
           >
             <ng-template
               ngx-decaf-gantt-bar

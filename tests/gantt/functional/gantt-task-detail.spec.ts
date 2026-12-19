@@ -50,8 +50,8 @@ function tasks(): Task[] {
       [items]="items"
       [config]="config"
       [showToolbar]="false"
-      (taskSelected)="selected.push($event)"
-      (taskEditRequested)="edits.push($event)"
+      (taskSelectedEvent)="selected.push($event)"
+      (taskEditRequestedEvent)="edits.push($event)"
     >
       <ng-template ngx-decaf-gantt-task-detail let-task let-title="title">
         <span class="projected-detail">{{ task.id }}:{{ title }}</span>

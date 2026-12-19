@@ -48,14 +48,14 @@ const meta: Meta<DcfGanttComponent<VerificationTask>> = {
       loading: false,
       error: null,
       label: 'Verification timeline',
-      taskSelected: fn(),
-      taskEditRequested: fn(),
-      taskDateChanged: fn(),
-      taskDateChangeRejected: fn(),
-      taskProgressChanged: fn(),
-      taskProgressChangeRejected: fn(),
-      modelIssuesChange: fn(),
-      retryRequested: fn(),
+      taskSelectedEvent: fn(),
+      taskEditRequestedEvent: fn(),
+      taskDateChangedEvent: fn(),
+      taskDateChangeRejectedEvent: fn(),
+      taskProgressChangedEvent: fn(),
+      taskProgressChangeRejectedEvent: fn(),
+      modelIssuesChangeEvent: fn(),
+      retryRequestedEvent: fn(),
       viewTypeChange: fn(),
     } as Meta<DcfGanttComponent<VerificationTask>>['args'],
     argTypes: {
@@ -68,10 +68,10 @@ const meta: Meta<DcfGanttComponent<VerificationTask>> = {
     template: `<ngx-decaf-gantt [items]="items" [config]="config" [selectedId]="selectedId"
       [readonly]="readonlyState" [disabled]="disabled" [loading]="loading" [error]="error"
       [label]="label" [viewType]="viewType" (viewTypeChange)="viewTypeChange($event)"
-      (taskSelected)="taskSelected($event)" (taskEditRequested)="taskEditRequested($event)"
-      (taskDateChanged)="taskDateChanged($event)" (taskDateChangeRejected)="taskDateChangeRejected($event)"
-      (taskProgressChanged)="taskProgressChanged($event)" (taskProgressChangeRejected)="taskProgressChangeRejected($event)"
-      (modelIssuesChange)="modelIssuesChange($event)" (retryRequested)="retryRequested()" />`,
+      (taskSelectedEvent)="taskSelectedEvent($event)" (taskEditRequestedEvent)="taskEditRequestedEvent($event)"
+      (taskDateChangedEvent)="taskDateChangedEvent($event)" (taskDateChangeRejectedEvent)="taskDateChangeRejectedEvent($event)"
+      (taskProgressChangedEvent)="taskProgressChangedEvent($event)" (taskProgressChangeRejectedEvent)="taskProgressChangeRejectedEvent($event)"
+      (modelIssuesChangeEvent)="modelIssuesChangeEvent($event)" (retryRequestedEvent)="retryRequestedEvent()" />`,
   }),
 };
 export default meta;

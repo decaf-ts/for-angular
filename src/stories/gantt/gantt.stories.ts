@@ -158,14 +158,14 @@ const meta: Meta<DcfGanttComponent<DemoTask>> = {
       refreshing: false,
       enableDarkMode: true,
       viewTypeLabels: {},
-      taskSelected: fn(),
-      taskEditRequested: fn(),
-      taskDateChanged: fn(),
-      taskDateChangeRejected: fn(),
-      taskProgressChanged: fn(),
-      taskProgressChangeRejected: fn(),
-      modelIssuesChange: fn(),
-      retryRequested: fn(),
+      taskSelectedEvent: fn(),
+      taskEditRequestedEvent: fn(),
+      taskDateChangedEvent: fn(),
+      taskDateChangeRejectedEvent: fn(),
+      taskProgressChangedEvent: fn(),
+      taskProgressChangeRejectedEvent: fn(),
+      modelIssuesChangeEvent: fn(),
+      retryRequestedEvent: fn(),
       viewTypeChange: fn(),
     } as Meta<DcfGanttComponent<DemoTask>>['args'],
     argTypes: {
@@ -182,12 +182,12 @@ function controlledRender(args: Story['args'], templateContent = '') {
   const items = signal((args?.items ?? TASKS).map((task) => ({ ...task })));
   const selectedId = signal(args?.selectedId ?? null);
   const viewType = signal<GanttViewScale>((args?.viewType as GanttViewScale) ?? 'week');
-  const taskSelected = (event: GanttTaskSelectionEvent<DemoTask>): void => {
-    args?.taskSelected?.(event);
+  const taskSelectedEvent = (event: GanttTaskSelectionEvent<DemoTask>): void => {
+    args?.taskSelectedEvent?.(event);
     selectedId.set(event.taskId);
   };
-  const taskDateChanged = (event: GanttTaskDateChangeEvent<DemoTask>): void => {
-    args?.taskDateChanged?.(event);
+  const taskDateChangedEvent = (event: GanttTaskDateChangeEvent<DemoTask>): void => {
+    args?.taskDateChangedEvent?.(event);
     items.update((rows) =>
       rows.map((task) =>
         task.id === event.taskId
@@ -196,8 +196,8 @@ function controlledRender(args: Story['args'], templateContent = '') {
       )
     );
   };
-  const taskProgressChanged = (event: GanttTaskProgressChangeEvent<DemoTask>): void => {
-    args?.taskProgressChanged?.(event);
+  const taskProgressChangedEvent = (event: GanttTaskProgressChangeEvent<DemoTask>): void => {
+    args?.taskProgressChangedEvent?.(event);
     items.update((rows) =>
       rows.map((task) => (task.id === event.taskId ? { ...task, progress: event.current } : task))
     );
@@ -207,7 +207,7 @@ function controlledRender(args: Story['args'], templateContent = '') {
     viewType.set(scale);
   };
   return {
-    props: { ...args, items, selectedId, viewType, viewTypeChange, taskSelected, taskDateChanged, taskProgressChanged },
+    props: { ...args, items, selectedId, viewType, viewTypeChange, taskSelectedEvent, taskDateChangedEvent, taskProgressChangedEvent },
     template: `<ngx-decaf-gantt
       [items]="items()" [config]="config" [selectedId]="selectedId()"
       [readonly]="readonlyState" [disabled]="disabled" [loading]="loading" [error]="error"
@@ -219,10 +219,10 @@ function controlledRender(args: Story['args'], templateContent = '') {
       [toolbarLabel]="toolbarLabel" [keyboardHelp]="keyboardHelp" [instanceId]="instanceId"
       [viewTypeLabels]="viewTypeLabels" [className]="className" [uid]="uid" [locale]="locale"
       [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
-      (taskSelected)="taskSelected($event)" (taskEditRequested)="taskEditRequested($event)"
-      (taskDateChanged)="taskDateChanged($event)" (taskDateChangeRejected)="taskDateChangeRejected($event)"
-      (taskProgressChanged)="taskProgressChanged($event)" (taskProgressChangeRejected)="taskProgressChangeRejected($event)"
-      (modelIssuesChange)="modelIssuesChange($event)" (retryRequested)="retryRequested()">
+      (taskSelectedEvent)="taskSelectedEvent($event)" (taskEditRequestedEvent)="taskEditRequestedEvent($event)"
+      (taskDateChangedEvent)="taskDateChangedEvent($event)" (taskDateChangeRejectedEvent)="taskDateChangeRejectedEvent($event)"
+      (taskProgressChangedEvent)="taskProgressChangedEvent($event)" (taskProgressChangeRejectedEvent)="taskProgressChangeRejectedEvent($event)"
+      (modelIssuesChangeEvent)="modelIssuesChangeEvent($event)" (retryRequestedEvent)="retryRequestedEvent()">
       ${templateContent}
     </ngx-decaf-gantt>`,
   };

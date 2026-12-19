@@ -19,7 +19,7 @@ const config: GanttConfig<Task> = {
 
 ```html
 <ngx-decaf-gantt [items]="tasks()" [config]="config"
-  [(viewType)]="scale" (taskDateChanged)="commitDates($event)" />
+  [(viewType)]="scale" (taskDateChangedEvent)="commitDates($event)" />
 ```
 
 Persist an accepted output and update the `items` input. The component never mutates a task or
@@ -70,9 +70,9 @@ vendor toggle stays the only click handler on a group row and the count badge is
 
 ## Outputs and methods
 
-The eight upstream outputs are `taskSelected`, `taskEditRequested`, `taskDateChanged`,
-`taskDateChangeRejected`, `taskProgressChanged`, `taskProgressChangeRejected`, `modelIssuesChange`
-and `retryRequested`. Date events include prior and current ranges, reason (`control`, `drag` or
+The eight upstream outputs are `taskSelectedEvent`, `taskEditRequestedEvent`, `taskDateChangedEvent`,
+`taskDateChangeRejectedEvent`, `taskProgressChangedEvent`, `taskProgressChangeRejectedEvent`, `modelIssuesChangeEvent`
+and `retryRequestedEvent`. Date events include prior and current ranges, reason (`control`, `drag` or
 `keyboard`) and mode (`move` or `resize`). Progress events include prior/current values and reason.
 
 `applyDateChange`, `setProgress` and `requestTaskEdit` provide the same controlled operations to
