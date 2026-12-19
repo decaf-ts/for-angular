@@ -113,7 +113,7 @@ describe('DcfChatArtifactComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[key as keyof typeof c])).toBe(true);
-    expect(typeof c.close.subscribe).toBe('function');
+    expect(typeof c.closeEvent.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const fixture = mount({ className: 'caller-width' });
@@ -267,7 +267,7 @@ describe('DcfChatArtifactComponent', () => {
   it('emits close when the close button is clicked', () => {
     const fixture = mount({ title: 'Closable' });
     let closed = 0;
-    fixture.componentInstance.close.subscribe(() => {
+    fixture.componentInstance.closeEvent.subscribe(() => {
       closed += 1;
     });
     (host(fixture).querySelector('ngx-decaf-button button') as HTMLButtonElement).click();

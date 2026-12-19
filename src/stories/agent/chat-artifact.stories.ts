@@ -27,12 +27,12 @@ const meta: Meta<DcfChatArtifactComponent> = {
       content: null,
       imageAlt: null,
       closable: true,
-      close: fn(),
+      closeEvent: fn(),
     },
   }),
   render: (args) => ({
     props: args,
-    template: `<ngx-decaf-chat-artifact [title]="title" [kind]="kind" [visibility]="visibility" [streaming]="streaming" [content]="content" [imageAlt]="imageAlt" [closable]="closable" (close)="close($event)"><ngx-decaf-button artifact-actions [unstyled]="true" label="component.agent.artifact.actions.share" /><p>{{ content || 'Projected artifact body' }}</p></ngx-decaf-chat-artifact>`,
+    template: `<ngx-decaf-chat-artifact [title]="title" [kind]="kind" [visibility]="visibility" [streaming]="streaming" [content]="content" [imageAlt]="imageAlt" [closable]="closable" (closeEvent)="closeEvent($event)"><ngx-decaf-button artifact-actions [unstyled]="true" label="component.agent.artifact.actions.share" /><p>{{ content || 'Projected artifact body' }}</p></ngx-decaf-chat-artifact>`,
   }),
 };
 export default meta;

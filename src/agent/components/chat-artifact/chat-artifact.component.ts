@@ -47,8 +47,7 @@ export class DcfChatArtifactComponent implements IDecafComponent {
   readonly content = input<string | null>(null);
   readonly imageAlt = input<string | null>(null);
   readonly closable = input(true);
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly close = output<void>();
+  readonly closeEvent = output<void>();
   readonly className = input('');
   readonly uid = input(`dcf-chat-artifact-${generateRandomValue()}`);
   readonly locale = model('');
@@ -80,6 +79,6 @@ export class DcfChatArtifactComponent implements IDecafComponent {
 
   /** Emits the host's close request. */
   handleCloseArtifact(): void {
-    this.close.emit();
+    this.closeEvent.emit();
   }
 }
