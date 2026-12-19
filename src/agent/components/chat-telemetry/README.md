@@ -12,7 +12,7 @@ Import `DcfChatTelemetryComponent` from `@decaf-ts/for-angular/agent`.
 | `roundtrips` | input signal | Telemetry rows to display. |
 | `open` | input signal | Initial and externally synchronized expanded state. |
 | `title` | input signal | Optional visible and accessible heading override. |
-| `toggle` | output | Emits the expanded state after each trigger activation. |
+| `toggleEvent` | output | Emits the expanded state after each trigger activation. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | component contract signals | Shared Decaf component values. |
 
 ## Rendering and accessibility

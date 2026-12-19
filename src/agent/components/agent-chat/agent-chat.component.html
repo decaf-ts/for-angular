@@ -133,7 +133,7 @@
         [ngClass]="theme.telemetry"
         [roundtrips]="roundtrips()"
         [open]="telemetryOpen()"
-        (toggle)="telemetryOpen.set($event)"
+        (toggleEvent)="telemetryOpen.set($event)"
       />
 
       @if (structuredObject()) {

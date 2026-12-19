@@ -57,8 +57,7 @@ export class DcfChatTelemetryComponent implements IDecafComponent {
   readonly title = input<string | null>(null);
 
   /** Emits every expanded/collapsed transition. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly toggle = output<boolean>();
+  readonly toggleEvent = output<boolean>();
   readonly className = input('');
   readonly uid = input('');
   readonly locale = model('');
@@ -84,7 +83,7 @@ export class DcfChatTelemetryComponent implements IDecafComponent {
   /** Sets the expanded state and emits the change. */
   setExpanded(expanded: boolean): void {
     this.expanded.set(expanded);
-    this.toggle.emit(expanded);
+    this.toggleEvent.emit(expanded);
   }
 
   /** Toggles the expanded state from the header trigger. */

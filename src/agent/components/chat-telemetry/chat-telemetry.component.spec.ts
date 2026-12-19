@@ -148,7 +148,7 @@ describe('DcfChatTelemetryComponent', () => {
   it('expands and collapses on trigger clicks, emitting toggle once per click', () => {
     const fixture = mount({ roundtrips: ROUNDTRIPS });
     const toggles: boolean[] = [];
-    fixture.componentInstance.toggle.subscribe((value) => toggles.push(value));
+    fixture.componentInstance.toggleEvent.subscribe((value) => toggles.push(value));
 
     trigger(fixture).click();
     fixture.detectChanges();
@@ -287,7 +287,7 @@ describe('DcfChatTelemetryComponent', () => {
     const c = mount().componentInstance;
     for (const name of ['roundtrips', 'open', 'title', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode'])
       expect(isSignal(c[name as keyof typeof c])).toBe(true);
-    expect(typeof c.toggle.subscribe).toBe('function');
+    expect(typeof c.toggleEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

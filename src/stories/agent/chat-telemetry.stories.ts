@@ -47,7 +47,7 @@ const meta: Meta<DcfChatTelemetryComponent> = {
       roundtrips: rows,
       open: false,
       title: null,
-      toggle: fn(),
+      toggleEvent: fn(),
       className: '',
       uid: 'telemetry-story',
       locale: '',
