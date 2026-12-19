@@ -35,5 +35,15 @@ nor an `ActivatedRoute` stub.
 
 ## Resolution
 
-Add `provideRouter([])` (or a route stub) to the spec TestBed providers. Tracked as owner ticket
-so baseline carve-outs stay owned per workspace governance.
+**Cause confirmed:** `ProvidersPage` imports `DcfCardComponent`/`DcfCardTitleComponent`; the card
+parts extend `DcfBaseDirective`, which injects `NgxRouterService`
+(`src/lib/directives/base/base.directive.ts:457`), and `NgxRouterService` injects `ActivatedRoute`
+(`src/lib/services/router/router.service.ts:67`). The spec's TestBed provided no router.
+
+**Fix:** added `import { provideRouter } from '@angular/router'` and `providers: [provideRouter([])]`
+to `src/app/pages/harness/providers/providers.page.spec.ts`, matching the existing pattern in
+`card.component.spec.ts`.
+
+**Evidence:** `npm run test:app -- --include='app/pages/harness/providers/providers.page.spec.ts'`
+— 75 files / 441 tests passed; junit suite `providers.page.spec.ts` (4 tests, 0 failures).
+`rtk proxy npm run lint` — All files pass linting.

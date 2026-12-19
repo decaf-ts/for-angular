@@ -8,6 +8,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { TranslationObject } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
 import { HarnessProviderManagerComponent } from '../../../../harness-ui/providers/harness-provider-manager/harness-provider-manager.component';
@@ -63,6 +64,7 @@ describe('ProvidersPage — Page contract', () => {
         ProvidersPage,
         TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: CatalogLoader } }),
       ],
+      providers: [provideRouter([])],
     }).compileComponents();
     await firstValueFrom(TestBed.inject(TranslateService).use('en'));
   });
