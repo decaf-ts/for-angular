@@ -32,10 +32,10 @@
         [placeholder]="placeholder()"
         [minRows]="minRows()"
         [maxRows]="maxRows()"
-        (send)="send.emit($event)"
-        (stop)="stop.emit()"
+        (sendEvent)="send.emit($event)"
+        (stopEvent)="stop.emit()"
         (valueChange)="valueChange.emit($event)"
-        (slashQuery)="slashQuery.emit($event)"
+        (slashQueryEvent)="slashQuery.emit($event)"
       />
     </div>
 

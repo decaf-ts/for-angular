@@ -56,20 +56,20 @@ export class DcfChatComposerComponent implements IDecafComponent {
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
 
-  readonly send = output<string>();
-  readonly stop = output<void>();
+  readonly sendEvent = output<string>();
+  readonly stopEvent = output<void>();
   readonly valueChange = output<string>();
-  readonly slashQuery = output<string | null>();
+  readonly slashQueryEvent = output<string | null>();
   /** Whether the host has an `@path` picker wired to this composer. */
   readonly atFileEnabled = input(false);
   /** Emits the active `@path` query (without the leading `@`) or `null`. */
-  readonly atQuery = output<string | null>();
+  readonly atQueryEvent = output<string | null>();
   /** Emits `1`/`-1` when the host should move the `@path` picker selection. */
-  readonly atNavigate = output<number>();
+  readonly atNavigateEvent = output<number>();
   /** Emits when the host should accept the active `@path` candidate. */
-  readonly atPick = output<void>();
+  readonly atPickEvent = output<void>();
   /** Emits when the host should dismiss the `@path` picker. */
-  readonly atDismiss = output<void>();
+  readonly atDismissEvent = output<void>();
 
   readonly theme: IChatComposerTheme = chatComposerTheme;
   readonly elementClass = computed(() => `${chatComposerTheme.root} ${this.className()}`.trim());
@@ -109,23 +109,23 @@ export class DcfChatComposerComponent implements IDecafComponent {
     if (this.atFileEnabled() && this.atToken && !event.isComposing) {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
-        this.atNavigate.emit(1);
+        this.atNavigateEvent.emit(1);
         return;
       }
       if (event.key === 'ArrowUp') {
         event.preventDefault();
-        this.atNavigate.emit(-1);
+        this.atNavigateEvent.emit(-1);
         return;
       }
       if (event.key === 'Escape') {
         event.preventDefault();
         this.clearAtQuery();
-        this.atDismiss.emit();
+        this.atDismissEvent.emit();
         return;
       }
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
-        this.atPick.emit();
+        this.atPickEvent.emit();
         return;
       }
     }
@@ -137,11 +137,11 @@ export class DcfChatComposerComponent implements IDecafComponent {
   submit(): void {
     if (this.disabled()) return;
     if (this.running()) {
-      if (this.canStop()) this.stop.emit();
+      if (this.canStop()) this.stopEvent.emit();
       return;
     }
     if (!this.canSend()) return;
-    this.send.emit(this.draft().trim());
+    this.sendEvent.emit(this.draft().trim());
     if (!this.clearOnSend()) return;
     this.draft.set('');
     this.valueChange.emit('');
@@ -218,7 +218,7 @@ export class DcfChatComposerComponent implements IDecafComponent {
   /** Clear the active `@` token span and emit `null` so the host hides the picker. */
   clearAtQuery(): void {
     this.atToken = null;
-    this.atQuery.emit(null);
+    this.atQueryEvent.emit(null);
   }
 
   focus(): void {
@@ -247,11 +247,11 @@ export class DcfChatComposerComponent implements IDecafComponent {
     }
     const query = activeAtPathQuery(text, caret);
     this.atToken = query ? { start: query.start, end: query.end } : null;
-    this.atQuery.emit(query ? query.query : null);
+    this.atQueryEvent.emit(query ? query.query : null);
   }
 
   private emitSlashQuery(text: string): void {
-    this.slashQuery.emit(text.startsWith('/') && !/\s/.test(text) ? text.slice(1) : null);
+    this.slashQueryEvent.emit(text.startsWith('/') && !/\s/.test(text) ? text.slice(1) : null);
   }
 
   private scheduleFocus(): void {

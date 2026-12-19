@@ -177,9 +177,9 @@
       [value]="draft()"
       [running]="running()"
       (valueChange)="onDraftInput($event)"
-      (send)="send($event)"
-      (stop)="cancel()"
-      (slashQuery)="onSlashQuery($event)"
+      (sendEvent)="send($event)"
+      (stopEvent)="cancel()"
+      (slashQueryEvent)="onSlashQuery($event)"
     >
       <ngx-decaf-chat-attachment-input
         chatComposerStart

@@ -139,10 +139,10 @@ describe('DcfDswComposerShellComponent', () => {
     fixture.componentInstance.valueChange.subscribe((value) => valueChanges.push(value));
     fixture.componentInstance.slashQuery.subscribe((value) => slashQueries.push(value));
 
-    composer.send.emit('hello');
-    composer.stop.emit();
+    composer.sendEvent.emit('hello');
+    composer.stopEvent.emit();
     composer.valueChange.emit('next draft');
-    composer.slashQuery.emit('help');
+    composer.slashQueryEvent.emit('help');
 
     expect(sends).toEqual(['hello']);
     expect(stops).toHaveLength(1);

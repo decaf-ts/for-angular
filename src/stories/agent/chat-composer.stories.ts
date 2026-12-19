@@ -41,10 +41,10 @@ const meta: Meta<DcfChatComposerComponent> = {
         refreshing: false,
         enableDarkMode: true,
         className: '',
-        send: fn(),
-        stop: fn(),
+        sendEvent: fn(),
+        stopEvent: fn(),
         valueChange: fn(),
-        slashQuery: fn(),
+        slashQueryEvent: fn(),
       },
     }
   ),
@@ -65,8 +65,8 @@ function controlledRender(args: Story['args']) {
       [disabledWhileRunning]="disabledWhileRunning" [clearOnSend]="clearOnSend" [refocusOnSend]="refocusOnSend"
       [placeholder]="placeholder" [minRows]="minRows" [maxRows]="maxRows" [ariaLabel]="ariaLabel"
       [uid]="uid" [locale]="locale" [(refreshing)]="refreshing" [enableDarkMode]="enableDarkMode"
-      [className]="className" (valueChange)="onValueChange($event)" (send)="send($event)"
-      (stop)="stop()" (slashQuery)="slashQuery($event)" />`,
+      [className]="className" (valueChange)="onValueChange($event)" (sendEvent)="sendEvent($event)"
+      (stopEvent)="stopEvent()" (slashQueryEvent)="slashQueryEvent($event)" />`,
   };
 }
 

@@ -156,7 +156,7 @@ describe('DcfChatComposerComponent', () => {
     const fixture = mount();
     const sent: string[] = [];
     const changes: string[] = [];
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
     fixture.componentInstance.valueChange.subscribe((value) => changes.push(value));
 
     typeInto(fixture, '  Summarise the orders  ');
@@ -174,7 +174,7 @@ describe('DcfChatComposerComponent', () => {
   it('ignores Enter while an IME composition is active', () => {
     const fixture = mount({ value: 'composing' });
     const sent: string[] = [];
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
 
     const event = keydown(fixture, { key: 'Enter', isComposing: true });
 
@@ -185,7 +185,7 @@ describe('DcfChatComposerComponent', () => {
   it('does not send Shift+Enter (newline)', () => {
     const fixture = mount();
     const sent: string[] = [];
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
 
     typeInto(fixture, 'first line');
     const event = keydown(fixture, { key: 'Enter', shiftKey: true });
@@ -197,13 +197,13 @@ describe('DcfChatComposerComponent', () => {
   it('does not send blank drafts or while running', () => {
     const blank = mount();
     const blankSent: string[] = [];
-    blank.componentInstance.send.subscribe((value) => blankSent.push(value));
+    blank.componentInstance.sendEvent.subscribe((value) => blankSent.push(value));
     keydown(blank, { key: 'Enter' });
     expect(blankSent).toEqual([]);
 
     const running = mount({ value: 'pending', running: true });
     const runningSent: string[] = [];
-    running.componentInstance.send.subscribe((value) => runningSent.push(value));
+    running.componentInstance.sendEvent.subscribe((value) => runningSent.push(value));
     keydown(running, { key: 'Enter' });
     expect(runningSent).toEqual([]);
   });
@@ -212,8 +212,8 @@ describe('DcfChatComposerComponent', () => {
     const fixture = mount({ value: 'In flight', running: true });
     let stops = 0;
     const sent: string[] = [];
-    fixture.componentInstance.stop.subscribe(() => (stops += 1));
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.stopEvent.subscribe(() => (stops += 1));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
 
     expect(actionButton(fixture, 'send')).toBeNull();
     const stop = actionButton(fixture, 'stop');
@@ -232,7 +232,7 @@ describe('DcfChatComposerComponent', () => {
   it('sends from the icon-only button and exposes its accessible name', () => {
     const fixture = mount({ value: 'click send' });
     const sent: string[] = [];
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
     const send = actionButton(fixture, 'send');
 
     expect(send?.getAttribute('aria-label')).toBe('Send');
@@ -247,7 +247,7 @@ describe('DcfChatComposerComponent', () => {
   it('stops from Enter while running', () => {
     const fixture = mount({ value: 'pending', running: true });
     let stops = 0;
-    fixture.componentInstance.stop.subscribe(() => (stops += 1));
+    fixture.componentInstance.stopEvent.subscribe(() => (stops += 1));
 
     const event = keydown(fixture, { key: 'Enter' });
 
@@ -282,7 +282,7 @@ describe('DcfChatComposerComponent', () => {
   it('disables the textarea and actions when disabled', () => {
     const fixture = mount({ value: 'Draft', disabled: true });
     let stops = 0;
-    fixture.componentInstance.stop.subscribe(() => (stops += 1));
+    fixture.componentInstance.stopEvent.subscribe(() => (stops += 1));
 
     expect(textareaOf(fixture).disabled).toBe(true);
     expect(actionButton(fixture, 'send')?.disabled).toBe(true);
@@ -293,7 +293,7 @@ describe('DcfChatComposerComponent', () => {
   it('retains the draft when clearOnSend is false', async () => {
     const fixture = mount({ clearOnSend: false, refocusOnSend: false });
     const sent: string[] = [];
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
 
     typeInto(fixture, 'keep me');
     fixture.componentInstance.submit();
@@ -307,7 +307,7 @@ describe('DcfChatComposerComponent', () => {
   it('emits slash queries for a leading slash without spaces', () => {
     const fixture = mount();
     const queries: (string | null)[] = [];
-    fixture.componentInstance.slashQuery.subscribe((value) => queries.push(value));
+    fixture.componentInstance.slashQueryEvent.subscribe((value) => queries.push(value));
 
     typeInto(fixture, '/sum');
     typeInto(fixture, '/summarise this');
@@ -382,7 +382,7 @@ describe('DcfChatComposerComponent', () => {
   it('prevents native form submission and sends the draft', () => {
     const fixture = mount({ value: 'form submit' });
     const sent: string[] = [];
-    fixture.componentInstance.send.subscribe((value) => sent.push(value));
+    fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
 
     const event = new Event('submit', { bubbles: true, cancelable: true });
     element(fixture).querySelector('form')!.dispatchEvent(event);
@@ -514,7 +514,7 @@ describe('DcfChatComposerComponent', () => {
     it('does not emit @ queries unless the host enables the picker', () => {
       const fixture = mount();
       const queries: (string | null)[] = [];
-      fixture.componentInstance.atQuery.subscribe((value) => queries.push(value));
+      fixture.componentInstance.atQueryEvent.subscribe((value) => queries.push(value));
 
       typeInto(fixture, '@src');
 
@@ -524,7 +524,7 @@ describe('DcfChatComposerComponent', () => {
     it('emits the active @ query and clears it when the token ends', () => {
       const fixture = mount({ atFileEnabled: true });
       const queries: (string | null)[] = [];
-      fixture.componentInstance.atQuery.subscribe((value) => queries.push(value));
+      fixture.componentInstance.atQueryEvent.subscribe((value) => queries.push(value));
 
       typeInto(fixture, '@sr');
       typeInto(fixture, '@sr ');
@@ -539,10 +539,10 @@ describe('DcfChatComposerComponent', () => {
       const picks: number[] = [];
       const dismissals: number[] = [];
       const sent: string[] = [];
-      fixture.componentInstance.atNavigate.subscribe((value) => moves.push(value));
-      fixture.componentInstance.atPick.subscribe(() => picks.push(1));
-      fixture.componentInstance.atDismiss.subscribe(() => dismissals.push(1));
-      fixture.componentInstance.send.subscribe((value) => sent.push(value));
+      fixture.componentInstance.atNavigateEvent.subscribe((value) => moves.push(value));
+      fixture.componentInstance.atPickEvent.subscribe(() => picks.push(1));
+      fixture.componentInstance.atDismissEvent.subscribe(() => dismissals.push(1));
+      fixture.componentInstance.sendEvent.subscribe((value) => sent.push(value));
 
       typeInto(fixture, 'look @sr');
 
@@ -603,7 +603,7 @@ describe('DcfChatComposerComponent', () => {
     it('does not open a query for a protected pasted token', () => {
       const fixture = mount({ atFileEnabled: true });
       const queries: (string | null)[] = [];
-      fixture.componentInstance.atQuery.subscribe((value) => queries.push(value));
+      fixture.componentInstance.atQueryEvent.subscribe((value) => queries.push(value));
 
       typeInto(fixture, 'look @\u2060src');
 

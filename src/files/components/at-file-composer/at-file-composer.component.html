@@ -31,13 +31,13 @@
       [placeholder]="placeholder()"
       [atFileEnabled]="enabled()"
       (valueChange)="onValueChange($event)"
-      (send)="send.emit($event)"
-      (stop)="stop.emit()"
-      (slashQuery)="slashQuery.emit($event)"
-      (atQuery)="onAtQuery($event)"
-      (atNavigate)="onNavigate($event)"
-      (atPick)="onPick()"
-      (atDismiss)="onDismiss()"
+      (sendEvent)="send.emit($event)"
+      (stopEvent)="stop.emit()"
+      (slashQueryEvent)="slashQuery.emit($event)"
+      (atQueryEvent)="onAtQuery($event)"
+      (atNavigateEvent)="onNavigate($event)"
+      (atPickEvent)="onPick()"
+      (atDismissEvent)="onDismiss()"
     />
   </div>
 

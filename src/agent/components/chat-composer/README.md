@@ -15,9 +15,9 @@ import { DcfChatComposerComponent } from "@decaf-ts/for-angular/agent";
   [value]="draft"
   [running]="isRunning"
   (valueChange)="draft = $event"
-  (send)="sendPrompt($event)"
-  (stop)="stopResponse()"
-  (slashQuery)="showCommands($event)"
+  (sendEvent)="sendPrompt($event)"
+  (stopEvent)="stopResponse()"
+  (slashQueryEvent)="showCommands($event)"
 />
 ```
 
@@ -45,9 +45,9 @@ The composer owns the rounded card and bottom action row. Project an attachment 
 | Output | Type | Purpose |
 | --- | --- | --- |
 | `valueChange` | `string` | Draft changes, including a clear after send. |
-| `send` | `string` | Trimmed prompt ready for submission. |
-| `stop` | `void` | User requested the active response to stop. |
-| `slashQuery` | `string \| null` | Current leading slash query, or `null` outside a query. |
+| `sendEvent` | `string` | Trimmed prompt ready for submission. |
+| `stopEvent` | `void` | User requested the active response to stop. |
+| `slashQueryEvent` | `string \| null` | Current leading slash query, or `null` outside a query. |
 
 ## Behavior
 
