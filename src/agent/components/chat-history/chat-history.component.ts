@@ -83,13 +83,13 @@ export class DcfChatHistoryComponent implements IDecafComponent, OnInit {
   readonly enableDarkMode = input(true);
 
   /** Emits the conversation selected by the user. */
-  readonly selectChat = output<AgentChatHistoryEntry>();
+  readonly selectChatEvent = output<AgentChatHistoryEntry>();
   /** Emits the conversation deleted by the user. */
-  readonly delete = output<AgentChatHistoryEntry>();
+  readonly deleteEvent = output<AgentChatHistoryEntry>();
   /** Emits when a new conversation is requested. */
-  readonly newChat = output<void>();
+  readonly newChatEvent = output<void>();
   /** Emits when the user requests more entries. */
-  readonly loadMore = output<void>();
+  readonly loadMoreEvent = output<void>();
   /** Emits drawer open/close transitions. */
   readonly openChange = output<boolean>();
 
@@ -166,14 +166,14 @@ export class DcfChatHistoryComponent implements IDecafComponent, OnInit {
 
   /** Selects a conversation and closes the drawer variant. */
   handleOpen(entry: AgentChatHistoryEntry): void {
-    this.selectChat.emit(entry);
+    this.selectChatEvent.emit(entry);
     if (this.isDrawer()) this.handleClose();
   }
 
   /** Removes an entry locally and delegates deletion to the source. */
   handleDelete(entry: AgentChatHistoryEntry): void {
     this.stored.update((entries) => entries.filter((candidate) => candidate.id !== entry.id));
-    this.delete.emit(entry);
+    this.deleteEvent.emit(entry);
     if (this.usesSource() && this.source?.delete) {
       const result = this.source.delete(entry.id);
       if (result instanceof Promise) {
@@ -188,13 +188,13 @@ export class DcfChatHistoryComponent implements IDecafComponent, OnInit {
 
   /** Requests a new conversation and closes the drawer variant. */
   handleNewChat(): void {
-    this.newChat.emit();
+    this.newChatEvent.emit();
     if (this.isDrawer()) this.handleClose();
   }
 
   /** Advances paging locally or loads the next source page. */
   handleLoadMore(): void {
-    this.loadMore.emit();
+    this.loadMoreEvent.emit();
     if (this.hasMore()) {
       this.page.update((page) => page + 1);
       return;

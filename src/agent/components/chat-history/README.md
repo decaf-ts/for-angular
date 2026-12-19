@@ -16,9 +16,9 @@ directly, an `entries$` observable, a fallback `routes$` observable, or the inje
 <ngx-decaf-chat-history
   [entries]="entries()"
   [activeId]="activeId()"
-  (selectChat)="openConversation($event)"
-  (delete)="deleteConversation($event)"
-  (newChat)="startConversation()"
+  (selectChatEvent)="openConversation($event)"
+  (deleteEvent)="deleteConversation($event)"
+  (newChatEvent)="startConversation()"
 />
 ```
 
@@ -42,10 +42,10 @@ directly, an `entries$` observable, a fallback `routes$` observable, or the inje
 
 | Output | Payload |
 | --- | --- |
-| `selectChat` | Selected history entry. |
-| `delete` | Deleted entry after local removal. |
-| `newChat` | New conversation request. |
-| `loadMore` | Request for another page. |
+| `selectChatEvent` | Selected history entry. |
+| `deleteEvent` | Deleted entry after local removal. |
+| `newChatEvent` | New conversation request. |
+| `loadMoreEvent` | Request for another page. |
 | `openChange` | Requested drawer state. |
 
 ## Behavior contracts
@@ -54,9 +54,9 @@ directly, an `entries$` observable, a fallback `routes$` observable, or the inje
   the injected `AGENT_CHAT_HISTORY_SOURCE`. Streams emit a full list; the source pages through
   `list({ page, pageSize })`.
 - Local paging grows the visible slice with `pageSize`; source paging appends the next page and
-  tracks `sourceHasMore` separately. `handleLoadMore` always emits `loadMore` first.
-- Deleting removes the entry immediately, emits `delete` once, then delegates to the injected
-  source when `usesSource()` is true (no `entries` and no stream) and the source exposes `delete`.
+  tracks `sourceHasMore` separately. `handleLoadMore` always emits `loadMoreEvent` first.
+- Deleting removes the entry immediately, emits `deleteEvent` once, then delegates to the injected
+  source when `usesSource()` is true (no `entries` and no stream) and the source exposes `deleteEvent`.
   An observable delete failure is swallowed, leaving loading flags clean.
 - The drawer does not mutate its `open` input: selecting a conversation, requesting a new chat, the
   close button and the backdrop all emit `openChange(false)` for the host to apply. A closed drawer
@@ -72,7 +72,7 @@ directly, an `entries$` observable, a fallback `routes$` observable, or the inje
 - Unknown `variant` values fall back to the `panel` container classes in `elementClass`.
 - The drawer's open/closed classes are applied by the template, not by the theme constant: the
   component picks `theme.drawerOpen` or `theme.drawerClosed` from `open()`.
-- The `more`/`loadMore` rows render only when `canLoadMore()` is true (local page left or the source
+- The `more`/`loadMoreEvent` rows render only when `canLoadMore()` is true (local page left or the source
   reported more); a full local page with no source hides the button.
 - Do not replace library buttons, spinner or empty state with native or hand-made controls, and do
   not add utility classes to the template — classes live in `theme.ts`.

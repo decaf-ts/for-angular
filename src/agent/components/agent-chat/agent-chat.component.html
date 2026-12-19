@@ -44,9 +44,9 @@
           variant="panel"
           [entries]="historyEntries()"
           [activeId]="activeHistoryId()"
-          (selectChat)="onSelectHistory($event)"
-          (delete)="onDeleteHistory($event)"
-          (newChat)="onNewChat()"
+          (selectChatEvent)="onSelectHistory($event)"
+          (deleteEvent)="onDeleteHistory($event)"
+          (newChatEvent)="onNewChat()"
         />
       </aside>
     }
