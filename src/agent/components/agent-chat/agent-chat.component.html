@@ -114,9 +114,9 @@
                 [vote]="message.vote ?? null"
                 [messageActions]="messageActions()"
                 (voteChange)="onVoteChange($event)"
-                (edit)="startEdit($event)"
-                (deleteMessage)="onDeleteMessage($event)"
-                (messageAction)="onMessageAction($event)"
+                (editEvent)="startEdit($event)"
+                (deleteMessageEvent)="onDeleteMessage($event)"
+                (messageActionEvent)="onMessageAction($event)"
               />
             }
           </div>

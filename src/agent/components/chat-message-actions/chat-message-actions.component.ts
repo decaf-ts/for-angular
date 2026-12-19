@@ -82,16 +82,15 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the copied text. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly copy = output<string>();
+  readonly copyEvent = output<string>();
   /** Emits vote changes for the message. */
   readonly voteChange = output<AgentChatMessageVoteChange>();
   /** Emits the id of the message to edit. */
-  readonly edit = output<string>();
+  readonly editEvent = output<string>();
   /** Emits the id of the message to delete. */
-  readonly deleteMessage = output<string>();
+  readonly deleteMessageEvent = output<string>();
   /** Emits the contributed action the user selected. */
-  readonly messageAction = output<AgentChatMessageActionEvent>();
+  readonly messageActionEvent = output<AgentChatMessageActionEvent>();
 
   /** Whether the copy confirmation is currently shown. */
   readonly copied = signal(false);
@@ -150,7 +149,7 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
       }
     }
     this.copied.set(true);
-    this.copy.emit(text);
+    this.copyEvent.emit(text);
     if (this.copiedTimer) clearTimeout(this.copiedTimer);
     this.copiedTimer = setTimeout(() => this.copied.set(false), 2000);
   }
@@ -166,13 +165,13 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   /** Requests inline editing of the message. */
   editMessage(): void {
     if (this.running()) return;
-    this.edit.emit(this.messageId());
+    this.editEvent.emit(this.messageId());
   }
 
   /** Requests deletion of the message. */
   removeMessage(): void {
     if (this.running()) return;
-    this.deleteMessage.emit(this.messageId());
+    this.deleteMessageEvent.emit(this.messageId());
   }
 
   /** Toggles the contributed-action overflow menu. */
@@ -190,7 +189,7 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   /** Emits the selected contributed action for this message. */
   runMessageAction(action: AgentChatMessageAction): void {
     this.closeMenu();
-    this.messageAction.emit({
+    this.messageActionEvent.emit({
       messageId: this.messageId(),
       actionId: action.id,
       action,

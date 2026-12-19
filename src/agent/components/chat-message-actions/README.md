@@ -10,8 +10,8 @@
   [role]="message.role"
   [copyText]="message.content"
   (voteChange)="saveVote($event)"
-  (edit)="editMessage($event)"
-  (deleteMessage)="deleteMessage($event)"
+  (editEvent)="editMessage($event)"
+  (deleteMessageEvent)="deleteMessage($event)"
 />
 ```
 
@@ -26,7 +26,7 @@
 | `vote` | `null` | Initial `up` or `down` vote. |
 | `canCopy`, `canVote`, `canEdit`, `canDelete` | `null` | Optional capability overrides. |
 | `persistent` | `false` | Keeps the action bar visible. |
-| `copy`, `voteChange`, `edit`, `deleteMessage` | — | Emit copied text, vote changes, or message ids. |
+| `copyEvent`, `voteChange`, `editEvent`, `deleteMessageEvent` | — | Emit copied text, vote changes, or message ids. |
 
 The component uses `role="toolbar"`; each button has a translated accessible name mirrored as a `title` tooltip, and pressed state where applicable. Keyboard focus and target size come from the theme classes in `theme.ts`. Clipboard failures still emit the copy event. A temporary copied state resets after two seconds, and its timer is cleared on destroy.
 

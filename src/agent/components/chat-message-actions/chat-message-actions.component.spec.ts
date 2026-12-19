@@ -182,7 +182,7 @@ describe('DcfChatMessageActionsComponent', () => {
       messageId: 'm-1',
     });
     const copied: string[] = [];
-    fixture.componentInstance.copy.subscribe((value) => copied.push(value));
+    fixture.componentInstance.copyEvent.subscribe((value) => copied.push(value));
 
     actionButton(fixture, 'copy')!.click();
     await flush();
@@ -201,7 +201,7 @@ describe('DcfChatMessageActionsComponent', () => {
     });
     const fixture = mount({ role: 'assistant', copyText: 'fallback' });
     const copied: string[] = [];
-    fixture.componentInstance.copy.subscribe((value) => copied.push(value));
+    fixture.componentInstance.copyEvent.subscribe((value) => copied.push(value));
 
     actionButton(fixture, 'copy')!.click();
     await flush();
@@ -213,7 +213,7 @@ describe('DcfChatMessageActionsComponent', () => {
     clipboardWrite.mockRejectedValue(new Error('denied'));
     const fixture = mount({ role: 'assistant', copyText: 'guarded' });
     const copied: string[] = [];
-    fixture.componentInstance.copy.subscribe((value) => copied.push(value));
+    fixture.componentInstance.copyEvent.subscribe((value) => copied.push(value));
 
     actionButton(fixture, 'copy')!.click();
     await flush();
@@ -257,8 +257,8 @@ describe('DcfChatMessageActionsComponent', () => {
     const fixture = mount({ role: 'user', messageId: 'm-7' });
     const edits: string[] = [];
     const deletes: string[] = [];
-    fixture.componentInstance.edit.subscribe((id) => edits.push(id));
-    fixture.componentInstance.deleteMessage.subscribe((id) => deletes.push(id));
+    fixture.componentInstance.editEvent.subscribe((id) => edits.push(id));
+    fixture.componentInstance.deleteMessageEvent.subscribe((id) => deletes.push(id));
 
     actionButton(fixture, 'edit')!.click();
     actionButton(fixture, 'delete')!.click();
@@ -275,10 +275,10 @@ describe('DcfChatMessageActionsComponent', () => {
       running: true,
     });
     const emissions: unknown[] = [];
-    fixture.componentInstance.copy.subscribe(() => emissions.push('copy'));
+    fixture.componentInstance.copyEvent.subscribe(() => emissions.push('copy'));
     fixture.componentInstance.voteChange.subscribe(() => emissions.push('vote'));
-    fixture.componentInstance.edit.subscribe(() => emissions.push('edit'));
-    fixture.componentInstance.deleteMessage.subscribe(() => emissions.push('delete'));
+    fixture.componentInstance.editEvent.subscribe(() => emissions.push('edit'));
+    fixture.componentInstance.deleteMessageEvent.subscribe(() => emissions.push('delete'));
 
     const buttons = Array.from(element(fixture).querySelectorAll('button')) as HTMLButtonElement[];
     expect(buttons.length).toBeGreaterThan(0);
@@ -424,7 +424,7 @@ describe('DcfChatMessageActionsComponent', () => {
         messageActions: [retract],
       });
       const events: AgentChatMessageActionEvent[] = [];
-      fixture.componentInstance.messageAction.subscribe((event) => events.push(event));
+      fixture.componentInstance.messageActionEvent.subscribe((event) => events.push(event));
 
       moreButton(fixture)!.click();
       fixture.detectChanges();
@@ -481,7 +481,7 @@ describe('DcfChatMessageActionsComponent', () => {
         messageActions: [retract],
       });
       const events: AgentChatMessageActionEvent[] = [];
-      fixture.componentInstance.messageAction.subscribe((event) => events.push(event));
+      fixture.componentInstance.messageActionEvent.subscribe((event) => events.push(event));
 
       expect(actionButton(fixture, 'copy')!.disabled).toBe(true);
       const trigger = moreButton(fixture);
