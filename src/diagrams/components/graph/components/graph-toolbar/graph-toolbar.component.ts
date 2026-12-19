@@ -65,27 +65,27 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   readonly invalid = input<boolean>(false);
   /** Structured graph validation issues backing {@link invalid} (D5/G3-16). */
   readonly validationIssues = input<GraphValidationIssue[]>([]);
-  readonly runWorkflow = output<void>();
+  readonly runWorkflowEvent = output<void>();
   /**
    * Requests cancellation of the in-flight run (G3-34): the page owns the run
    * client and the run id, so the toolbar only forwards the intent.
    */
-  readonly cancelWorkflow = output<void>();
-  readonly saveWorkflow = output<void>();
+  readonly cancelWorkflowEvent = output<void>();
+  readonly saveWorkflowEvent = output<void>();
   /**
    * R2-3(9) (round-2): requests the editor return to the edit (unfaded)
    * mode after a run. The page owns the execution/inspection stores, so the
    * toolbar only forwards the intent.
    */
-  readonly editWorkflow = output<void>();
+  readonly editWorkflowEvent = output<void>();
   /**
    * Whether a run has happened (R2-3(9)/(10)): the toolbar shows the return
    * to edit mode affordance only when the canvas carries run state.
    */
   readonly hasRun = input<boolean>(false);
-  readonly restoreSnapshot = output<GraphToolbarRestoreSnapshot>();
+  readonly restoreSnapshotEvent = output<GraphToolbarRestoreSnapshot>();
   /** Emits when the user asks to auto-arrange the workflow layout. */
-  readonly arrangeWorkflow = output<void>();
+  readonly arrangeWorkflowEvent = output<void>();
 
   readonly autoSaveEnabled = this.autoSave.enabled;
   readonly isSaving = this.saveService.saving;
@@ -194,7 +194,7 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.history.setActiveWorkflow(this.workflowId());
     this.shortcuts.configure(this.workflowId(), (snapshot) => {
-      this.restoreSnapshot.emit(snapshot);
+      this.restoreSnapshotEvent.emit(snapshot);
     });
     this.shortcuts.attach();
     void this.capabilities.load().catch(() => undefined);
@@ -207,14 +207,14 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   onUndo(): void {
     const entry = this.history.undo(this.workflowId());
     if (entry) {
-      this.restoreSnapshot.emit(entry.snapshot);
+      this.restoreSnapshotEvent.emit(entry.snapshot);
     }
   }
 
   onRedo(): void {
     const entry = this.history.redo(this.workflowId());
     if (entry) {
-      this.restoreSnapshot.emit(entry.snapshot);
+      this.restoreSnapshotEvent.emit(entry.snapshot);
     }
   }
 
@@ -225,7 +225,7 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    */
   onArrange(): void {
     if (this.isRunning()) return;
-    this.arrangeWorkflow.emit();
+    this.arrangeWorkflowEvent.emit();
   }
 
   /** Zooms the canvas in one explicit step (P4-10/UI7). */
@@ -263,7 +263,7 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     // as it does on Run — an invalid graph is never submittable.
     if (this.saveDisabled()) return;
     this.saveMenuOpen.set(false);
-    this.saveWorkflow.emit();
+    this.saveWorkflowEvent.emit();
   }
 
   /** Toggles the compact Save status menu (save now + auto-save). */
@@ -275,7 +275,7 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   async onSaveFromMenu(): Promise<void> {
     if (this.saveDisabled()) return;
     this.saveMenuOpen.set(false);
-    this.saveWorkflow.emit();
+    this.saveWorkflowEvent.emit();
   }
 
   /**
@@ -295,13 +295,13 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    * owns the execution/inspection stores and clears the run state there.
    */
   onEdit(): void {
-    this.editWorkflow.emit();
+    this.editWorkflowEvent.emit();
   }
 
   onRun(): void {
     // D5/G3-17: an invalid graph is never submittable from the toolbar.
     if (this.runDisabled()) return;
-    this.runWorkflow.emit();
+    this.runWorkflowEvent.emit();
   }
 
   /**
@@ -328,6 +328,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    */
   onCancel(): void {
     if (!this.isRunning()) return;
-    this.cancelWorkflow.emit();
+    this.cancelWorkflowEvent.emit();
   }
 }

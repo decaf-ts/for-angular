@@ -38,12 +38,12 @@
         [invalid]="graphInvalid()"
         [validationIssues]="graphValidityIssues()"
         [hasRun]="hasRun()"
-        (runWorkflow)="runWorkflow()"
-        (cancelWorkflow)="onCancelWorkflow()"
-        (saveWorkflow)="onSaveWorkflow()"
-        (editWorkflow)="onEditWorkflow()"
-        (arrangeWorkflow)="onArrangeWorkflow()"
-        (restoreSnapshot)="onRestoreSnapshot($event)"
+        (runWorkflowEvent)="runWorkflow()"
+        (cancelWorkflowEvent)="onCancelWorkflow()"
+        (saveWorkflowEvent)="onSaveWorkflow()"
+        (editWorkflowEvent)="onEditWorkflow()"
+        (arrangeWorkflowEvent)="onArrangeWorkflow()"
+        (restoreSnapshotEvent)="onRestoreSnapshot($event)"
       />
     </app-graph-renderer>
 

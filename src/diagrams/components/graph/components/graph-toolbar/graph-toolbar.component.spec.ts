@@ -79,7 +79,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
       issues: [{ code: 'c', path: 'p', message: 'm' }],
     });
     let emitted = 0;
-    fixture.componentInstance.runWorkflow.subscribe(() => {
+    fixture.componentInstance.runWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -101,7 +101,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
   it('emits runWorkflow when Run is clicked on a valid, available graph', () => {
     const fixture = render({ canRun: true, invalid: false });
     let emitted = 0;
-    fixture.componentInstance.runWorkflow.subscribe(() => {
+    fixture.componentInstance.runWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -121,7 +121,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
   it('emits cancelWorkflow once when Cancel is clicked on a running workflow', () => {
     const fixture = render({ canRun: false, isRunning: true });
     let emitted = 0;
-    fixture.componentInstance.cancelWorkflow.subscribe(() => {
+    fixture.componentInstance.cancelWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -183,7 +183,7 @@ describe('GraphToolbarComponent — per-workflow runnable gate (SAA-1359 D5)', (
       invalid: false,
     });
     let emitted = 0;
-    fixture.componentInstance.runWorkflow.subscribe(() => {
+    fixture.componentInstance.runWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -233,7 +233,7 @@ describe('GraphToolbarComponent — Save gate (R2-3(8))', () => {
       issues: [{ code: 'c', path: 'p', message: 'm' }],
     });
     let emitted = 0;
-    fixture.componentInstance.saveWorkflow.subscribe(() => {
+    fixture.componentInstance.saveWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -248,7 +248,7 @@ describe('GraphToolbarComponent — Save gate (R2-3(8))', () => {
   it('emits saveWorkflow once when Save is clicked on a valid graph', () => {
     const fixture = render({ invalid: false });
     let emitted = 0;
-    fixture.componentInstance.saveWorkflow.subscribe(() => {
+    fixture.componentInstance.saveWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -293,7 +293,7 @@ describe('GraphToolbarComponent — return to edit after run (R2-3(9))', () => {
   it('emits editWorkflow once when Edit is clicked', () => {
     const fixture = render({ hasRun: true, isRunning: false });
     let emitted = 0;
-    fixture.componentInstance.editWorkflow.subscribe(() => {
+    fixture.componentInstance.editWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -437,7 +437,7 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
     fixture.detectChanges();
 
     let emitted = 0;
-    fixture.componentInstance.runWorkflow.subscribe(() => {
+    fixture.componentInstance.runWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
@@ -468,7 +468,7 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
     fixture.detectChanges();
 
     let emitted = 0;
-    fixture.componentInstance.saveWorkflow.subscribe(() => {
+    fixture.componentInstance.saveWorkflowEvent.subscribe(() => {
       emitted += 1;
     });
 
