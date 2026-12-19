@@ -97,9 +97,9 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
   /** Canvas height; numbers are treated as pixels. */
   readonly height = input<number | string>(320);
   /** Emits the effective configuration after a create/update submission. */
-  readonly configChanged = output<ChartConfig>();
+  readonly configChangedEvent = output<ChartConfig>();
   /** Emits dataset loading or chart rendering failures. */
-  readonly chartError = output<unknown>();
+  readonly chartErrorEvent = output<unknown>();
 
   /** Chart family implemented by this component or its concrete wrapper. */
   protected get chartType(): ChartType {
@@ -322,7 +322,7 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
     } catch (error: unknown) {
       if (token !== this.loadToken || this.chartDestroyed()) return;
       this.loadFailed.set(true);
-      this.chartError.emit(error);
+      this.chartErrorEvent.emit(error);
     } finally {
       if (token === this.loadToken && !this.chartDestroyed()) this.refreshing.set(false);
     }
@@ -341,7 +341,7 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
   private applyConfig(data: unknown): void {
     const next = { ...this.resolvedConfig(), ...toPlainChartConfig(data as ChartConfigInput) };
     this.config.set(next);
-    this.configChanged.emit(next);
+    this.configChangedEvent.emit(next);
     this.submitEventEmit(next, this.componentName);
     this.changeDetectorRef.markForCheck();
     this.renderChart();
@@ -358,7 +358,7 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
         instance.setOption(this.paletteOption(buildChartOption(this.chartType, this.config(), this.chartRows())), true);
         instance.resize();
       } catch (error: unknown) {
-        this.chartError.emit(error);
+        this.chartErrorEvent.emit(error);
       }
     });
   }

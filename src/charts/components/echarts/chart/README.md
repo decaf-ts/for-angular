@@ -22,7 +22,7 @@ readonly data = [{ month: 'Jan', revenue: 18 }, { month: 'Feb', revenue: 25 }];
   operation="READ"
   [config]="config"
   [data]="data"
-  (chartError)="handleChartError($event)"
+  (chartErrorEvent)="handleChartError($event)"
 />
 ```
 
@@ -53,8 +53,8 @@ model above it. The nested renderer keeps its own field labels and standard form
 | `datasetQuery`  | `VirtualDatasetQuery`     | `{}`            | Additional query used only with a source.                                                   |
 | `data`          | `readonly unknown[]`      | `undefined`     | Direct rows; takes precedence over `dataset`.                                               |
 | `height`        | `number \| string`        | `320`           | Root height; numbers use CSS pixels.                                                        |
-| `configChanged` | `ChartConfig`             | —               | Emits the merged config after form submission.                                              |
-| `chartError`    | `unknown`                 | —               | Emits dataset load or ECharts rendering failures.                                           |
+| `configChangedEvent` | `ChartConfig`             | —               | Emits the merged config after form submission.                                              |
+| `chartErrorEvent`    | `unknown`                 | —               | Emits dataset load or ECharts rendering failures.                                           |
 
 The `config` model also provides Angular's `configChange` output. Inherited `submitEvent` carries
 the normal form submission, and other nested-renderer events pass through `listenEvent`.
@@ -82,7 +82,7 @@ The table has no focusable cells. Empty data renders the translated empty messag
 The live status region is present from the first render. It announces loading while a request is
 pending and announces an empty result only after a successful load returns no rows. The visible
 empty result uses `ngx-decaf-empty-state`; the announcement remains visually hidden. When a load
-fails, `chartError` emits the failure and both the status region and visible empty state announce
+fails, `chartErrorEvent` emits the failure and both the status region and visible empty state announce
 the translated load-error message.
 
 For large results the accessible table includes the first 200 rows and its caption states the
@@ -132,7 +132,7 @@ caption and empty text. The class strings are owned here; the wrappers do not re
 
 ## Do not regress
 
-- Keep `config` as a model and preserve both `configChanged` and `configChange` emissions.
+- Keep `config` as a model and preserve both `configChangedEvent` and `configChange` emissions.
 - Keep direct data precedence, source sub-querying, narrowed-view execution and stale-load discard.
 - Keep the hidden table tied to the current chart title, mapped fields and rows.
 - Keep the table out of the tab order and cap its rendered body at 200 rows.

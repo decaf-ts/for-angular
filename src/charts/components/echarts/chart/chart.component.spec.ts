@@ -276,7 +276,7 @@ describe('DcfChartComponent', () => {
   it('applies a submitted configuration and emits the change', async () => {
     const changes: unknown[] = [];
     const submits: unknown[] = [];
-    component.configChanged.subscribe((config) => changes.push(config));
+    component.configChangedEvent.subscribe((config) => changes.push(config));
     component.submitEvent.subscribe((event) => submits.push(event));
 
     await component.handleEvent({
@@ -314,8 +314,8 @@ describe('DcfChartComponent', () => {
     expect(isSignal(component.datasetQuery)).toBe(true);
     expect(isSignal(component.data)).toBe(true);
     expect(isSignal(component.height)).toBe(true);
-    expect(component.configChanged).toEqual(expect.objectContaining({ emit: expect.any(Function) }));
-    expect(component.chartError).toEqual(expect.objectContaining({ emit: expect.any(Function) }));
+    expect(component.configChangedEvent).toEqual(expect.objectContaining({ emit: expect.any(Function) }));
+    expect(component.chartErrorEvent).toEqual(expect.objectContaining({ emit: expect.any(Function) }));
   });
 
   it('extends DcfFormDirective and joins the theme root classes with the caller className', () => {
@@ -378,7 +378,7 @@ describe('DcfChartComponent', () => {
     it('emits chartError when a load fails', async () => {
       const failure = new Error('dataset unavailable');
       const errors: unknown[] = [];
-      component.chartError.subscribe((error) => errors.push(error));
+      component.chartErrorEvent.subscribe((error) => errors.push(error));
       fixture.componentRef.setInput('data', undefined);
       fixture.componentRef.setInput('dataset', { execute: () => Promise.reject(failure) });
       fixture.detectChanges();
@@ -436,7 +436,7 @@ describe('DcfChartComponent', () => {
       const failure = new Error('dataset unavailable');
       const errors: unknown[] = [];
       const pendingFixture = TestBed.createComponent(DcfLineChartComponent);
-      pendingFixture.componentInstance.chartError.subscribe((error) => errors.push(error));
+      pendingFixture.componentInstance.chartErrorEvent.subscribe((error) => errors.push(error));
       pendingFixture.componentRef.setInput('data', undefined);
       pendingFixture.componentRef.setInput('dataset', { execute: () => Promise.reject(failure) });
       pendingFixture.detectChanges();
@@ -480,7 +480,7 @@ describe('DcfChartComponent', () => {
   describe('editing', () => {
     it('writes the applied configuration back to the config model', async () => {
       const updates: unknown[] = [];
-      component.configChanged.subscribe((config) => updates.push(config));
+      component.configChangedEvent.subscribe((config) => updates.push(config));
       await component.handleEvent({ name: ComponentEventNames.Submit, data: { title: 'Updated' } });
       expect(component.config()).toMatchObject({ title: 'Updated' });
       expect(updates).toHaveLength(1);
