@@ -21,8 +21,8 @@ import { DcfChatSuggestionDialogComponent } from '@decaf-ts/for-angular/agent';
 | `locale` | `string` model | `''` | Shared locale state. |
 | `refreshing` | `boolean` model | `false` | Shared refreshing state. |
 | `enableDarkMode` | `boolean` | `true` | Follows the media service dark palette when enabled. |
-| `apply` | `string` output | — | Emits the suggestion when it is non-empty and applied. |
-| `ignore` | `void` output | — | Emits when dismissed or ignored. |
+| `applyEvent` | `string` output | — | Emits the suggestion when it is non-empty and applied. |
+| `ignoreEvent` | `void` output | — | Emits when dismissed or ignored. |
 
 ## Behavior and accessibility
 
@@ -30,7 +30,7 @@ The dialog focuses itself when opened, labels the dialog with its title and desc
 
 ## Translation keys
 
-The English and Portuguese catalogs define `component.agent.suggestion_dialog.title`, `description`, `close`, `ignore` and `apply`.
+The English and Portuguese catalogs define `component.agent.suggestion_dialog.title`, `description`, `close`, `ignoreEvent` and `applyEvent`.
 
 ## Theme
 

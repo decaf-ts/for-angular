@@ -20,8 +20,8 @@ const meta: Meta<DcfChatSuggestionDialogComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      apply: fn(),
-      ignore: fn(),
+      applyEvent: fn(),
+      ignoreEvent: fn(),
     },
   }),
 };
@@ -32,22 +32,22 @@ type Story = StoryObj<DcfChatSuggestionDialogComponent>;
 function controlledRender(args: Story['args']) {
   const open = signal(args?.open ?? true);
   const close = () => open.set(false);
-  const apply = (suggestion: string) => {
-    (args?.apply as unknown as ((value: string) => void) | undefined)?.(suggestion);
+  const applyEvent = (suggestion: string) => {
+    (args?.applyEvent as unknown as ((value: string) => void) | undefined)?.(suggestion);
     close();
   };
-  const ignore = () => {
-    (args?.ignore as unknown as (() => void) | undefined)?.();
+  const ignoreEvent = () => {
+    (args?.ignoreEvent as unknown as (() => void) | undefined)?.();
     close();
   };
   return {
-    props: { ...args, isOpen: open, openDialog: () => open.set(true), onApply: apply, onIgnore: ignore },
+    props: { ...args, isOpen: open, openDialog: () => open.set(true), onApply: applyEvent, onIgnore: ignoreEvent },
     template: `<div class="min-h-80 p-4">
       <ngx-decaf-button type="button" (clickEvent)="openDialog()">Open suggestion</ngx-decaf-button>
       <ngx-decaf-chat-suggestion-dialog
         [open]="isOpen()" [suggestion]="suggestion" [title]="title" [description]="description"
         [className]="className" [uid]="uid" [locale]="locale" [(refreshing)]="refreshing"
-        [enableDarkMode]="enableDarkMode" (apply)="onApply($event)" (ignore)="onIgnore()" />
+        [enableDarkMode]="enableDarkMode" (applyEvent)="onApply($event)" (ignoreEvent)="onIgnore()" />
     </div>`,
   };
 }

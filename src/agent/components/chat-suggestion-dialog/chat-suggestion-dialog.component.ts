@@ -66,9 +66,9 @@ export class DcfChatSuggestionDialogComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the applied suggestion. */
-  readonly apply = output<string>();
+  readonly applyEvent = output<string>();
   /** Emits when the suggestion is ignored or dismissed. */
-  readonly ignore = output<void>();
+  readonly ignoreEvent = output<void>();
 
   readonly theme: IChatSuggestionDialogTheme = chatSuggestionDialogTheme;
   readonly elementClass = computed(() => `${chatSuggestionDialogTheme.root} ${this.className()}`.trim());
@@ -91,12 +91,12 @@ export class DcfChatSuggestionDialogComponent implements IDecafComponent {
 
   /** Applies the suggestion when it is open and non-empty. */
   applySuggestion(): void {
-    if (this.open() && this.canApply()) this.apply.emit(this.suggestion());
+    if (this.open() && this.canApply()) this.applyEvent.emit(this.suggestion());
   }
 
   /** Ignores the suggestion when the dialog is open. */
   ignoreSuggestion(): void {
-    if (this.open()) this.ignore.emit();
+    if (this.open()) this.ignoreEvent.emit();
   }
 
   /** Ignores the suggestion when the backdrop itself is clicked. */

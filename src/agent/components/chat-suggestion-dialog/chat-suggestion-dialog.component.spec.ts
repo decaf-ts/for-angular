@@ -146,7 +146,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('emits the suggestion when applied', () => {
     const fixture = mount({ open: true, suggestion: 'A better title' });
     const applied: string[] = [];
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     buttonOf(fixture, 'apply').click();
     expect(applied).toEqual(['A better title']);
   });
@@ -154,7 +154,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('disables apply when the suggestion is blank', () => {
     const fixture = mount({ open: true, suggestion: '   ' });
     const applied: string[] = [];
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     expect(buttonOf(fixture, 'apply').disabled).toBe(true);
     fixture.componentInstance.applySuggestion();
     expect(applied).toEqual([]);
@@ -163,7 +163,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('emits ignore from the button, close button, and backdrop', () => {
     const fixture = mount({ open: true, suggestion: 'Suggestion' });
     let ignored = 0;
-    fixture.componentInstance.ignore.subscribe(() => ignored++);
+    fixture.componentInstance.ignoreEvent.subscribe(() => ignored++);
     buttonOf(fixture, 'ignore').click();
     buttonOf(fixture, 'close').click();
     element(fixture)
@@ -175,7 +175,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('does not ignore when the dialog panel itself is clicked', () => {
     const fixture = mount({ open: true, suggestion: 'Suggestion' });
     let ignored = 0;
-    fixture.componentInstance.ignore.subscribe(() => ignored++);
+    fixture.componentInstance.ignoreEvent.subscribe(() => ignored++);
     panelOf(fixture).click();
     expect(ignored).toBe(0);
   });
@@ -183,7 +183,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('ignores on Escape', () => {
     const fixture = mount({ open: true, suggestion: 'Suggestion' });
     let ignored = 0;
-    fixture.componentInstance.ignore.subscribe(() => ignored++);
+    fixture.componentInstance.ignoreEvent.subscribe(() => ignored++);
     const event = keydown(document, { key: 'Escape' });
     expect(event.defaultPrevented).toBe(true);
     expect(ignored).toBe(1);
@@ -192,7 +192,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('applies on Enter when the dialog is focused', () => {
     const fixture = mount({ open: true, suggestion: 'Apply me' });
     const applied: string[] = [];
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     keydown(panelOf(fixture), { key: 'Enter' });
     expect(applied).toEqual(['Apply me']);
   });
@@ -200,7 +200,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('applies on Ctrl/Cmd+Enter from anywhere', () => {
     const fixture = mount({ open: true, suggestion: 'Apply me' });
     const applied: string[] = [];
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     keydown(buttonOf(fixture, 'apply'), { key: 'Enter', ctrlKey: true });
     keydown(buttonOf(fixture, 'ignore'), { key: 'Enter', metaKey: true });
     expect(applied).toEqual(['Apply me', 'Apply me']);
@@ -210,8 +210,8 @@ describe('DcfChatSuggestionDialogComponent', () => {
     const fixture = mount({ open: false, suggestion: 'Apply me' });
     let ignored = 0;
     const applied: string[] = [];
-    fixture.componentInstance.ignore.subscribe(() => ignored++);
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.ignoreEvent.subscribe(() => ignored++);
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     fixture.componentInstance.ignoreSuggestion();
     fixture.componentInstance.applySuggestion();
     expect(ignored).toBe(0);
@@ -221,7 +221,7 @@ describe('DcfChatSuggestionDialogComponent', () => {
   it('ignores a plain Enter outside the dialog', () => {
     const fixture = mount({ open: true, suggestion: 'Apply me' });
     const applied: string[] = [];
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     const event = keydown(buttonOf(fixture, 'ignore'), { key: 'Enter' });
     expect(event.defaultPrevented).toBe(false);
     expect(applied).toEqual([]);
@@ -231,8 +231,8 @@ describe('DcfChatSuggestionDialogComponent', () => {
     const fixture = mount({ open: false, suggestion: 'Apply me' });
     let ignored = 0;
     const applied: string[] = [];
-    fixture.componentInstance.ignore.subscribe(() => ignored++);
-    fixture.componentInstance.apply.subscribe((value) => applied.push(value));
+    fixture.componentInstance.ignoreEvent.subscribe(() => ignored++);
+    fixture.componentInstance.applyEvent.subscribe((value) => applied.push(value));
     keydown(document, { key: 'Escape' });
     keydown(document, { key: 'Enter', ctrlKey: true });
     expect(ignored).toBe(0);
@@ -253,8 +253,8 @@ describe('DcfChatSuggestionDialogComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[member as keyof typeof component])).toBe(true);
-    expect(typeof component.apply.subscribe).toBe('function');
-    expect(typeof component.ignore.subscribe).toBe('function');
+    expect(typeof component.applyEvent.subscribe).toBe('function');
+    expect(typeof component.ignoreEvent.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
     expect(isSignal(component.locale)).toBe(true);
   });
