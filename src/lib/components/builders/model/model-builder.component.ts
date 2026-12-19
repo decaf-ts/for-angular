@@ -306,7 +306,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @description Records the build errors reported by a nested child builder.
    * @summary Empty errors reset the inner list; otherwise one joined line names the child
    * model and its errors, feeding `canBuild` and the button error list.
-   * @param {InnerModelErrors} errorsObject - The child builder's `childErrors` payload.
+   * @param {InnerModelErrors} errorsObject - The child builder's `childErrorsEvent` payload.
    * @return {void}
    */
   setInnerBuildErrors(errorsObject: InnerModelErrors): void {
@@ -318,7 +318,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
 
   /**
    * @description Stores the constructor a nested builder produced for a model property.
-   * @summary The nested builder's `modelBuild` payload updates the property's `uiChild` with
+   * @summary The nested builder's `modelBuildEvent` payload updates the property's `uiChild` with
    * the child model class and its registered name.
    * @param {number} propIndex - Index of the model property receiving the child.
    * @param {Model} childModel - The child model instance the nested builder built.

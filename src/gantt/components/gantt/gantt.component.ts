@@ -112,7 +112,7 @@ function ganttDayOrdinal(value: Date): number {
  * rejections ({@link GanttTaskDateChangeRejectedEvent},
  * {@link GanttTaskProgressChangeRejectedEvent}) with machine-readable reasons;
  * dependency violations detected during drags are reported the same way. Model
- * problems found while mapping are emitted through `modelIssuesChange`.
+ * problems found while mapping are emitted through `modelIssuesChangeEvent`.
  *
  * Rendering can be customized through the `[ngx-decaf-gantt-bar]`,
  * `[ngx-decaf-gantt-task-detail]` and `[ngx-decaf-gantt-empty]` template directives; the
@@ -140,11 +140,11 @@ function ganttDayOrdinal(value: Date): number {
  *   Host->>Gantt: items / config inputs
  *   Gantt->>Gantt: validateGanttModel + buildGanttMapping
  *   Gantt->>Ngx: mapped tasks + view scale
- *   Gantt->>Host: modelIssuesChange (if any)
+ *   Gantt->>Host: modelIssuesChangeEvent (if any)
  *   Host->>Ngx: drags/resizes bar
  *   Ngx->>Gantt: drag event
  *   alt change accepted
- *     Gantt->>Host: taskDateChanged / taskProgressChanged
+ *     Gantt->>Host: taskDateChangedEvent / taskProgressChangedEvent
  *   else change refused
  *     Gantt->>Host: ...Rejected (reason)
  *   end

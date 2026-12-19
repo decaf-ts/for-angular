@@ -114,11 +114,11 @@ interface CurveEditorColors {
  *     +[number, number] yRange
  *     +boolean lockEndpoints
  *     +number height
- *     +pointAdded(point)
- *     +pointRemoved(point)
- *     +pointMoved(event)
- *     +curveChanged(sampled)
- *     +formulaChanged(latex)
+ *     +pointAddedEvent(point)
+ *     +pointRemovedEvent(point)
+ *     +pointMovedEvent(event)
+ *     +curveChangedEvent(sampled)
+ *     +formulaChangedEvent(latex)
  *     +resize()
  *     +setPoints(points, options)
  *     +addPoint(x, y)
@@ -863,7 +863,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * applies the axes and sampled series before converting handle coordinates,
    * then adds one draggable circle graphic per control point. This ensures
    * ECharts has a current plot rectangle on first render and after resize. It
-   * then emits `curveChanged` with the sampled series unless it only repositions
+   * then emits `curveChangedEvent` with the sampled series unless it only repositions
    * handles. No-op before chart init.
    * @param {Array.<CurvePoint>} points - Control points to render.
    * @param {boolean} [emit=true] - Whether to emit the sampled curve.

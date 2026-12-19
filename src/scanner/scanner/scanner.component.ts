@@ -55,7 +55,7 @@ type ModalOverlayElement = HTMLElement & { present?: () => Promise<void> };
  * @summary Wraps `zxing-scanner` from `@zxing/ngx-scanner`, which owns the camera stream and decodes frames. The
  * component filters reads by {@link DcfScannerComponent.formats}, ignores reads for
  * {@link DcfScannerComponent.pauseAfterScan} ms after each emission, lets the user switch camera and toggle the
- * torch, shows camera failures in a modal and offers a manual-entry modal. Every result goes through `scanned`.
+ * torch, shows camera failures in a modal and offers a manual-entry modal. Every result goes through `scannedEvent`.
  * @example
  * ```html
  * <ngx-decaf-scanner [formats]="['ean_13', 'qr_code']" (scannedEvent)="handleCode($event)" />
@@ -100,7 +100,7 @@ export class DcfScannerComponent implements IDecafComponent {
    */
   readonly manualMaxLength = input(SCANNER_MANUAL_MAX_LENGTH);
   /**
-   * @description Shows a close button that emits `closed`.
+   * @description Shows a close button that emits `closedEvent`.
    * @summary Hidden by default because the component is usually embedded.
    */
   readonly showClose = input(false);
@@ -336,7 +336,7 @@ export class DcfScannerComponent implements IDecafComponent {
   }
 
   /**
-   * @description Emits `closed`.
+   * @description Emits `closedEvent`.
    * @return {void}
    */
   handleClose(): void {

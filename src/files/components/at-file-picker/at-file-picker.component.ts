@@ -127,7 +127,7 @@ export class AtFilePickerComponent implements IDecafComponent {
 
   /**
    * @description Choose the active candidate
-   * @summary Emits `pick` for the row at {@link activeIndex}; no-op when the
+   * @summary Emits `pickEvent` for the row at {@link activeIndex}; no-op when the
    * list is empty.
    * @returns {void}
    */
@@ -138,7 +138,7 @@ export class AtFilePickerComponent implements IDecafComponent {
 
   /**
    * @description Choose a candidate row
-   * @summary Emits `pick` with the row entry unless the picker is disabled.
+   * @summary Emits `pickEvent` with the row entry unless the picker is disabled.
    * @param {AtFileCandidate} candidate - the row to select.
    * @returns {void}
    */

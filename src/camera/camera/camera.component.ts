@@ -50,7 +50,7 @@ import { CAMERA_CAPTURE_QUALITY, CAMERA_CAPTURE_TYPE, CAMERA_CAPTURE_WIDTH, came
  * {@link DcfCameraComponent.start}, exposes {@link DcfCameraComponent.state}, the `videoinput`
  * {@link DcfCameraComponent.devices} and the torch state, and stops every track on
  * {@link DcfCameraComponent.stop} and on destroy. Failures map to a {@link CameraErrorReason} and are emitted
- * through `failed`.
+ * through `failedEvent`.
  * @example
  * ```html
  * <ngx-decaf-camera #camera facing="user" (failedEvent)="handleError($event)" />

@@ -12,8 +12,8 @@
  * - Ported from `for-angular/src/lib/components/storyboard-tutorial/` (2026-10-19).
  * - Class renamed `StoryboardTutorialComponent` → `DcfStoryboardTutorialComponent` per the
  *   repository `Dcf` component-prefix rule; selector and file names unchanged.
- * - Decorator API migrated to signals (`input()`, `output()`, `viewChild()`); output names
- *   `started`/`stepped`/`finished` kept verbatim for API fidelity.
+ * - Decorator API migrated to signals (`input()`, `output()`, `viewChild()`); the lifecycle
+ *   outputs carry the repository `Event` suffix (`startedEvent`/`steppedEvent`/`finishedEvent`).
  * - Label defaults are resolved from the `component.storyboard_tutorial.*` i18n namespace through
  *   `NgxTranslateService` (upstream hardcoded English strings in `DEFAULT_LABELS`, which remain
  *   as last-resort fallbacks in the message strategy).

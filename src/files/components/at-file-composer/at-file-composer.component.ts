@@ -32,7 +32,7 @@ import { atFileComposerTheme } from './theme.js';
  * draft, lists referenced paths in a dock, and protects `@` tokens in pasted
  * text. The picker is presentational and this component forwards keyboard
  * navigation and selection into the underlying chat composer. It re-emits the
- * base composer's value, send, and stop events, and exposes `openPath` for the
+ * base composer's `valueChange`, `sendEvent`, and `stopEvent` events, and exposes `openPathEvent` for the
  * host to react to a docked reference. Every visual class comes from
  * {@link atFileComposerTheme} and the host palette follows {@link NgxMediaService}.
  * @class AtFileComposerComponent

@@ -17,7 +17,7 @@ import { atFileDockTheme } from './theme.js';
  * @summary Standalone presentational dock that lists the `@path` tokens in the
  * draft whose relative path exists in the current index, so only real
  * workspace references are shown. Removing a mention emits the token span and
- * the host edits the draft; activating a path emits `open` for the host to
+ * the host edits the draft; activating a path emits `openEvent` for the host to
  * handle. Every visual class comes from {@link atFileDockTheme} and the host
  * palette follows {@link NgxMediaService}.
  * @class AtFileDockComponent

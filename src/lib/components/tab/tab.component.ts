@@ -36,7 +36,7 @@ import { mergeTheme } from '../../shared/helpers';
 /**
  * @description Accessible item-driven tab widget.
  * @summary Renders linked tab and panel elements, supports projected panel templates, and follows
- * the WAI-ARIA tabs keyboard interaction pattern. Clicks select an enabled tab and emit `tabChange`;
+ * the WAI-ARIA tabs keyboard interaction pattern. Clicks select an enabled tab and emit `tabChangeEvent`;
  * when supplied, `handler(index, item)` runs afterward.
  * @class DcfTabComponent
  * @example
@@ -93,7 +93,7 @@ export class DcfTabComponent implements IDecafComponent {
 
   /**
    * @description Optional callback invoked when a tab is clicked.
-   * @summary Receives the clicked tab's index and item after selection and `tabChange` emission.
+   * @summary Receives the clicked tab's index and item after selection and `tabChangeEvent` emission.
    */
   readonly handler = input<UIFunctionLike>();
 
@@ -201,7 +201,7 @@ export class DcfTabComponent implements IDecafComponent {
 
   /**
    * @description Handles a tab click.
-   * @summary selects the enabled tab unless it is already selected, then emits `tabChange` once.
+   * @summary selects the enabled tab unless it is already selected, then emits `tabChangeEvent` once.
    * Calls the optional handler with the clicked index and item;
    * @param {number} index - Position of the clicked tab in `items`.
    * @return {void} Does not return a value.
