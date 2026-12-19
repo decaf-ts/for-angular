@@ -4,9 +4,9 @@
  * @description Proves the presentational gallery contract:
  *
  * - it renders one entry per supplied template while `open`;
- * - selecting a template emits `templateSelected` with that template;
- * - the footer Import JSON action emits `importRequested`;
- * - Escape, backdrop click and the close button each emit `dismissed`;
+ * - selecting a template emits `templateSelectedEvent` with that template;
+ * - the footer Import JSON action emits `importRequestedEvent`;
+ * - Escape, backdrop click and the close button each emit `dismissedEvent`;
  * - it renders nothing when `open` is false.
  */
 import { vi } from 'vitest';

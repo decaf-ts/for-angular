@@ -13,7 +13,7 @@
  *   hidden for an undeclared feature, an explicit `NOT_SUPPORTED`, and an
  *   `EXTENSION_POINT`, and when no manifest is loaded — no dead control;
  * - when supported the control is enabled, carries the locale-fallback label
- *   `Version history`, and clicking it emits `versionHistoryRequested` once.
+ *   `Version history`, and clicking it emits `versionHistoryRequestedEvent` once.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 

@@ -5,7 +5,7 @@
  * validity projection (DECAF-50 §4.22/D5, §4.24 P0 #5): when `invalid` (or
  * `canRun` false) the Run control is disabled and titled with the structured
  * issue count, the "Invalid (n)" badge renders, and `onRun()` never emits
- * `runWorkflow`; a valid, available graph keeps Run enabled.
+ * `runWorkflowEvent`; a valid, available graph keeps Run enabled.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 

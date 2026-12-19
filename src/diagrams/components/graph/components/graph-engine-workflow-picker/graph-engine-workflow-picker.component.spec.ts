@@ -7,7 +7,7 @@
  * - an engine without workflow-listing shows the unsupported message and no list;
  * - a `loading` status shows the spinner; a supported engine with no workflows
  *   shows the empty state; a populated list renders one row per workflow;
- * - Run resolves the document through the service and emits `workflowSelected` with
+ * - Run resolves the document through the service and emits `workflowSelectedEvent` with
  *   the resolved document, while a failed lookup emits nothing;
  * - the engine selector renders only when more than one engine is available and an
  *   engine change re-selects and re-lists.

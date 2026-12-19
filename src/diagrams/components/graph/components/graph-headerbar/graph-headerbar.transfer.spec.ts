@@ -4,11 +4,11 @@
  * @description Proves the headerbar wiring around the transfer service:
  *
  * - Export is disabled while the store holds no document, and emits
- *   `documentExported` with the canonical JSON + filename once a document is seeded;
+ *   `documentExportedEvent` with the canonical JSON + filename once a document is seeded;
  * - the file-import path routes through
- *   `GraphWorkflowTransferService.importJsonOrN8n` and emits `documentImported`;
+ *   `GraphWorkflowTransferService.importJsonOrN8n` and emits `documentImportedEvent`;
  * - "Start from template" opens the gallery and selecting a template replaces the
- *   store document and emits `documentImported`;
+ *   store document and emits `documentImportedEvent`;
  * - a failed import surfaces a `role="alert"` message instead of a silent failure.
  */
 import { vi } from 'vitest';
