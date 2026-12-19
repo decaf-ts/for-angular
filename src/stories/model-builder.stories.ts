@@ -20,9 +20,9 @@ const meta: Meta<DcfModelBuilderComponent> = {
       preview: false,
       flavour: '',
       blacklist: [],
-      structuredOutputChange: fn(),
-      modelBuild: fn(),
-      childErrors: fn(),
+      structuredOutputChangeEvent: fn(),
+      modelBuildEvent: fn(),
+      childErrorsEvent: fn(),
     },
     render: (args) => ({
       props: args,
@@ -33,8 +33,8 @@ const meta: Meta<DcfModelBuilderComponent> = {
           [flavour]="flavour"
           [blacklist]="blacklist"
           (structuredOutputChangeEvent)="structuredOutputChangeEvent($event)"
-          (modelBuild)="modelBuild($event)"
-          (childErrors)="childErrors($event)"
+          (modelBuildEvent)="modelBuildEvent($event)"
+          (childErrorsEvent)="childErrorsEvent($event)"
         />`,
     }),
     argTypes: {

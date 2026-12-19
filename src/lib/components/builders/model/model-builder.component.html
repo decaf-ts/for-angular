@@ -480,8 +480,8 @@
                             "
                             [flavour]="'ram'"
                             [preview]="false"
-                            (modelBuild)="updatedChild(i, $event)"
-                            (childErrors)="setInnerBuildErrors($event)"
+                            (modelBuildEvent)="updatedChild(i, $event)"
+                            (childErrorsEvent)="setInnerBuildErrors($event)"
                           />
                         </div>
                       } @else {

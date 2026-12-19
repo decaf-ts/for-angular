@@ -157,7 +157,7 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     const builder = builderWithExampleProperties();
     builder.modelConfig.update((config) => ({ ...config, name: '  ParityModel  ' }));
     const emitted: Record<string, unknown>[] = [];
-    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+    builder.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
 
     builder.buildModel();
 
@@ -167,7 +167,7 @@ describe('DcfModelBuilderComponent — property reordering', () => {
   it('does not emit when the model name is empty', () => {
     const builder = TestBed.createComponent(DcfModelBuilderComponent).componentInstance;
     const emitted: Record<string, unknown>[] = [];
-    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+    builder.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
 
     builder.buildModel();
 
@@ -246,7 +246,7 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     const builder = builderWithExampleProperties();
     builder.properties.update((props) => props.map((prop) => ({ ...prop, primaryKey: false })));
     const emitted: Record<string, unknown>[] = [];
-    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+    builder.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
 
     builder.buildModel();
 
@@ -289,7 +289,7 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     const builder = builderWithExampleProperties();
     builder.handleDefaultValue(3, 'not-a-number');
     const emitted: Record<string, unknown>[] = [];
-    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+    builder.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
 
     builder.buildModel();
 

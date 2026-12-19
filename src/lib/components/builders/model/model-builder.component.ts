@@ -208,20 +208,20 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @description Emits the structured model identifier after a successful build.
    * @summary The payload contains the trimmed model name as `{ model }`.
    */
-  readonly structuredOutputChange = output<Record<string, unknown>>();
+  readonly structuredOutputChangeEvent = output<Record<string, unknown>>();
 
   /**
    * @description Emits the built model instance (or class) after every successful build.
    * @summary The parent builder listens to it when this instance is a nested child builder.
    */
-  readonly modelBuild = output<Model | Constructor<Model>>();
+  readonly modelBuildEvent = output<Model | Constructor<Model>>();
 
   /**
    * @description Emits this builder's validation errors to a parent builder.
    * @summary Emitted while `getErrors` recomputes on a child builder; the parent joins the
    * errors into its own build gate through {@link DcfModelBuilderComponent.setInnerBuildErrors}.
    */
-  readonly childErrors = output<InnerModelErrors>();
+  readonly childErrorsEvent = output<InnerModelErrors>();
 
   /**
    * @description Whether this instance is a nested child builder.
@@ -433,7 +433,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
     if (!this.properties().some((p) => p.primaryKey))
       errors.push(this.translateService.instant('component.model_builder.errors.missing_primary_key'));
     // a child builder reports its own gate to the parent while the errors recompute
-    if (this.isChildBuilder) this.childErrors.emit({ errors, modelName: this.modelConfig().name });
+    if (this.isChildBuilder) this.childErrorsEvent.emit({ errors, modelName: this.modelConfig().name });
     const inner = this.innerModelErrors();
     if (inner?.length) return [...errors, ...inner].join(', ');
     return errors.join(', ');
@@ -1277,13 +1277,13 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name
       );
       this.builtModel.set(instance);
-      this.modelBuild.emit(instance);
+      this.modelBuildEvent.emit(instance);
       this.buildInfo.set({
         name,
         count: appliedProps.length,
         props: appliedProps.join(', '),
       });
-      this.structuredOutputChange.emit({ model: name });
+      this.structuredOutputChangeEvent.emit({ model: name });
     } catch (e: unknown) {
       this.buildError.set(e instanceof Error ? e.message : String(e));
       this.builtModel.set(null);

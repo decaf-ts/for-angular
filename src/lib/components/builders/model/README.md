@@ -34,7 +34,7 @@ Actions: `buildModel()`, `reset()`,
 `removeProperty(i)`, `moveProperty(i, ±1)`, `toggleExpanded(i)`,
 `handlePrimaryKeyChange(i, value)` (single-pk toggle).
 
-The `structuredOutputChange` output emits exactly once at the end of each successful
+The `structuredOutputChangeEvent` output emits exactly once at the end of each successful
 `buildModel()` call with `{ model: '<trimmed model name>' }`. It does not emit when a
 build fails.
 
@@ -109,11 +109,11 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   value and wires `uiChild` (tag, isArray, serialize, extra props via the embedded
   `ngx-decaf-add-properties` with `readonlyProperties="['name','multiple']"`, and a nested
   `ngx-decaf-model-builder` with `flavour="ram"` and no preview). The nested builder's
-  `modelBuild` event lands through `updatedChild`; its `childErrors` arrive at
+  `modelBuildEvent` event lands through `updatedChild`; its `childErrorsEvent` arrive at
   `setInnerBuildErrors` and join `canBuild` plus the button error list. A builder nested
   inside another one (`isChildBuilder` DOM walk, after the first render) hides its build
   button, shows the "built automatically" line and rebuilds on every configuration change
-  through a 500 ms debounce; `modelBuild` emits the built model on every successful build.
+  through a 500 ms debounce; `modelBuildEvent` emits the built model on every successful build.
 
 ## Gotchas (do not regress)
 
@@ -143,7 +143,7 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
 
 ## Testing
 
-The component spec covers property reordering, the `structuredOutputChange` success and
+The component spec covers property reordering, the `structuredOutputChangeEvent` success and
 empty-name contracts, the primary-key semantics (P1–P3), per-property default values
 (D1–D3), the decorator toggles and metadata cleanup (T1–T5), the model-settings parity
 (M1–M4), the input model loading (L1–L3) and the child models (C1–C3), plus the a11y
