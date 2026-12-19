@@ -84,3 +84,43 @@ historical `--contract` gate run. No code change made while authoring this ticke
 The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same
 change that completes it; in a team-mode session the orchestrator's closing commit does it, after
 the reviewer approves.
+
+## Resolution
+
+Resolved 2026-12-18 (commit `285cc7fa`) with the ticket's option 2: the assertion now points at a
+committed artifact of the same sibling spec.
+
+- `workdocs/ai/specs/.history/entry-component-contract-port-harness-block-palette/check-harness-block-palette-contract.mjs`
+  resolves the sibling `entry-component-contract-port-harness-workflow-canvas` `REPORT.md` from
+  `workdocs/ai/specs/features/<spec>/` first and `workdocs/ai/specs/.history/<spec>/` second
+  (`POLICY.md`, "Archived gates") and asserts the report names the moved palette folder path
+  (`harness-block-palette/harness-block-palette.component`), as it does at `REPORT.md:258`.
+- The git-ignored `IMPLEMENTER-PROMPT.md` reference is removed; `POLICY.md` already records that a
+  sibling artifact absent under both roots is filed as a ticket (this one).
+- The two other instances named in the ticket (`check-harness-workspaces-page-contract.mjs` and
+  `check-genui-fence-node-contract.mjs`) were already fixed by `TICKET-16-12-2026-05` and keep
+  resolving their siblings through the same helper.
+- Option 1 (delete the assertion and add a no-prompt-assertion rule to `POLICY.md`) was not
+  applied: `POLICY.md` is outside this task's write scope, and the suggestion left the choice to
+  the owner.
+
+### Verification
+
+```text
+$ node workdocs/ai/specs/.history/entry-component-contract-port-harness-block-palette/check-harness-block-palette-contract.mjs --contract
+(before)
+ERROR roadmap row 80 status is 'done 7069deb2', expected 'in spec entry-component-contract-port-harness-block-palette'
+ERROR inventory row 80 status is 'done 7069deb2', expected 'in spec entry-component-contract-port-harness-block-palette'
+ERROR contract: workdocs/ai/specs/features/entry-component-contract-port-harness-workflow-canvas/IMPLEMENTER-PROMPT.md is missing
+
+check-harness-block-palette-contract: 3 error(s)
+
+(after)
+ERROR roadmap row 80 status is 'done 7069deb2', expected 'in spec entry-component-contract-port-harness-block-palette'
+ERROR inventory row 80 status is 'done 7069deb2', expected 'in spec entry-component-contract-port-harness-block-palette'
+
+check-harness-block-palette-contract: 2 error(s)
+```
+
+The remaining two errors are the stale roadmap/inventory status assertions every archived gate
+reports after its rows close; the contract error is gone.
