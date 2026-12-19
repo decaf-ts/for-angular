@@ -220,7 +220,7 @@ describe('DcfChatCodeBlockComponent', () => {
     vi.useFakeTimers();
     const fixture = mount({ code: TYPESCRIPT, language: 'ts' });
     const emitted: string[] = [];
-    fixture.componentInstance.copy.subscribe((code) => emitted.push(code));
+    fixture.componentInstance.copyEvent.subscribe((code) => emitted.push(code));
 
     const button = element(fixture).querySelector('button.dcf-chat-code-block__copy') as HTMLButtonElement;
     button.click();

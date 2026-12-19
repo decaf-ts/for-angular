@@ -310,8 +310,7 @@ export class DcfChatCodeBlockComponent implements IDecafComponent {
   readonly elementClass = computed(() => `${chatCodeBlockTheme.root} ${this.className()}`);
 
   /** Emits the copied source code. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly copy = output<string>();
+  readonly copyEvent = output<string>();
   /** Whether the copy confirmation is currently shown. */
   readonly copied = signal(false);
 
@@ -342,7 +341,7 @@ export class DcfChatCodeBlockComponent implements IDecafComponent {
       }
     }
     this.copied.set(true);
-    this.copy.emit(text);
+    this.copyEvent.emit(text);
     if (this.copiedTimer) clearTimeout(this.copiedTimer);
     this.copiedTimer = setTimeout(() => this.copied.set(false), 2000);
   }

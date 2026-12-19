@@ -13,7 +13,7 @@ original source through its copy action.
   language="typescript"
   filename="example.ts"
   [code]="source"
-  (copy)="recordCopy($event)"
+  (copyEvent)="recordCopy($event)"
 />
 ```
 
@@ -25,7 +25,7 @@ original source through its copy action.
 | `copyable` | `true` | Shows the library copy button. |
 | `highlight` | `true` | Enables tokenization; false renders one plain token. |
 | `showHeader` | `true` | Hides the title and copy action together. |
-| `copy` | — | Emits the source code even if the clipboard is unavailable. |
+| `copyEvent` | — | Emits the source code even if the clipboard is unavailable. |
 
 `className` augments the figure's theme root classes. `uid`, `locale`, `refreshing` and
 `enableDarkMode` are included for consistency with other Decaf components.
@@ -49,7 +49,7 @@ original source through its copy action.
 - The tokenizer (`tokenizeAgentChatCode`) is a display helper rather than a parser: it recognizes
   common TypeScript, Python and shell keywords, comments, strings, numbers, literals and
   punctuation, and leaves unsupported syntax in plain tokens. It never parses or executes source.
-- Clipboard rejection is tolerated; consumers still receive the original `copy` output.
+- Clipboard rejection is tolerated; consumers still receive the original `copyEvent` output.
 - Copy state is local to the component and never alters the source document.
 - Token classes are documented Tailwind palette utilities (gray / success / warning / primary /
   secondary-light / neutral). Do not reintroduce hex, `rgb()`/`hsl()`, `color-mix()` or
