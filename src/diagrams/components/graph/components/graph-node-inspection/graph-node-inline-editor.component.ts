@@ -145,9 +145,9 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   @Input() parameterDefs: GraphParameterDefinition[] = [];
 
   /** Canonical node patch emitted when the user saves the inline form. */
-  readonly saved = output<GraphNodeEditResult>();
+  readonly savedEvent = output<GraphNodeEditResult>();
   /** Emitted when the user cancels the inline edit. */
-  readonly cancelled = output<void>();
+  readonly cancelledEvent = output<void>();
 
   private readonly i18n = inject(GraphTranslateService);
 
@@ -347,10 +347,10 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
       outputBindings,
       parameters,
     };
-    this.saved.emit(result);
+    this.savedEvent.emit(result);
   }
 
   cancel(): void {
-    this.cancelled.emit();
+    this.cancelledEvent.emit();
   }
 }
