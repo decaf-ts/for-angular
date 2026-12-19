@@ -16,9 +16,9 @@ import { getStoryMeta } from '../utils/story-meta';
  * by `play`, and the closing `Dark mode` story — it enters in dark and carries the in-canvas theme
  * toggle.
  */
-const templateSelected = fn();
-const importRequested = fn();
-const dismissed = fn();
+const templateSelectedEvent = fn();
+const importRequestedEvent = fn();
+const dismissedEvent = fn();
 
 const meta: Meta<GraphTemplatesGalleryComponent> = {
   title: 'Libraries/Diagrams/Graph Templates Gallery',
@@ -31,9 +31,9 @@ const meta: Meta<GraphTemplatesGalleryComponent> = {
     args: {
       open: true,
       templates: GRAPH_WORKFLOW_TEMPLATES,
-      templateSelected,
-      importRequested,
-      dismissed,
+      templateSelectedEvent,
+      importRequestedEvent,
+      dismissedEvent,
     },
   }),
 };
@@ -45,7 +45,7 @@ export const Default: Story = {
     const action = canvasElement.querySelector('.dcf-templates-card-action') as HTMLButtonElement | null;
     expect(action).not.toBeNull();
     await userEvent.click(action as HTMLButtonElement);
-    await waitFor(() => expect(templateSelected).toHaveBeenCalledWith(GRAPH_WORKFLOW_TEMPLATES[0]));
+    await waitFor(() => expect(templateSelectedEvent).toHaveBeenCalledWith(GRAPH_WORKFLOW_TEMPLATES[0]));
   },
 };
 
@@ -65,7 +65,7 @@ export const ImportRequested: Story = {
     const trigger = canvasElement.querySelector('.dcf-templates-import') as HTMLButtonElement | null;
     expect(trigger).not.toBeNull();
     await userEvent.click(trigger as HTMLButtonElement);
-    await waitFor(() => expect(importRequested).toHaveBeenCalled());
+    await waitFor(() => expect(importRequestedEvent).toHaveBeenCalled());
   },
 };
 
@@ -75,7 +75,7 @@ export const Dismissed: Story = {
     const close = canvasElement.querySelector('.dcf-templates-close') as HTMLButtonElement | null;
     expect(close).not.toBeNull();
     await userEvent.click(close as HTMLButtonElement);
-    await waitFor(() => expect(dismissed).toHaveBeenCalled());
+    await waitFor(() => expect(dismissedEvent).toHaveBeenCalled());
   },
 };
 

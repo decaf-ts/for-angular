@@ -29,9 +29,9 @@ describe('graph-templates-gallery.stories — Storybook contract', () => {
     const metaArgs: any = stories.args ?? {};
     expect(metaArgs.open).toBe(true);
     expect(metaArgs.templates).toBe(GRAPH_WORKFLOW_TEMPLATES);
-    expect(typeof metaArgs.templateSelected).toBe('function');
-    expect(typeof metaArgs.importRequested).toBe('function');
-    expect(typeof metaArgs.dismissed).toBe('function');
+    expect(typeof metaArgs.templateSelectedEvent).toBe('function');
+    expect(typeof metaArgs.importRequestedEvent).toBe('function');
+    expect(typeof metaArgs.dismissedEvent).toBe('function');
   });
 
   it('wires the per-story args and interactions', () => {

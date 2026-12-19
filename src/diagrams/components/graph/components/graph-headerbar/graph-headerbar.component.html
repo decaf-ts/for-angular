@@ -309,7 +309,7 @@
 
 <ngx-decaf-graph-templates-gallery
   [open]="templatesOpen()"
-  (templateSelected)="onTemplateSelected($event)"
-  (importRequested)="openImportDialog()"
-  (dismissed)="dismissTemplates()"
+  (templateSelectedEvent)="onTemplateSelected($event)"
+  (importRequestedEvent)="openImportDialog()"
+  (dismissedEvent)="dismissTemplates()"
 />

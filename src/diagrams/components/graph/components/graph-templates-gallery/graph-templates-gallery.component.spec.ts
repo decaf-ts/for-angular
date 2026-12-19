@@ -70,7 +70,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('emits templateSelected with the chosen template on "Use template"', () => {
     const fixture = render(true);
     const emitted: GraphWorkflowTemplate[] = [];
-    fixture.componentInstance.templateSelected.subscribe((template) => emitted.push(template));
+    fixture.componentInstance.templateSelectedEvent.subscribe((template) => emitted.push(template));
 
     queryAll<HTMLButtonElement>(fixture, '.dcf-templates-card-action')[1].click();
 
@@ -80,7 +80,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('emits importRequested when the Import JSON action is clicked', () => {
     const fixture = render(true);
     const emitted = vi.fn();
-    fixture.componentInstance.importRequested.subscribe(emitted);
+    fixture.componentInstance.importRequestedEvent.subscribe(emitted);
 
     query<HTMLButtonElement>(fixture, '.dcf-templates-import')!.click();
 
@@ -90,7 +90,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('emits dismissed on Escape', () => {
     const fixture = render(true);
     const emitted = vi.fn();
-    fixture.componentInstance.dismissed.subscribe(emitted);
+    fixture.componentInstance.dismissedEvent.subscribe(emitted);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
@@ -100,7 +100,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('does not dismiss on Escape while closed', () => {
     const fixture = render(false);
     const emitted = vi.fn();
-    fixture.componentInstance.dismissed.subscribe(emitted);
+    fixture.componentInstance.dismissedEvent.subscribe(emitted);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
@@ -110,7 +110,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('emits dismissed when the backdrop is clicked', () => {
     const fixture = render(true);
     const emitted = vi.fn();
-    fixture.componentInstance.dismissed.subscribe(emitted);
+    fixture.componentInstance.dismissedEvent.subscribe(emitted);
 
     // F6 moved the dismiss handler onto the real `<button>` backdrop; the
     // overlay wrapper is no longer clickable. Clicking the wrapper must not
@@ -125,7 +125,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('does not dismiss when the dialog body is clicked', () => {
     const fixture = render(true);
     const emitted = vi.fn();
-    fixture.componentInstance.dismissed.subscribe(emitted);
+    fixture.componentInstance.dismissedEvent.subscribe(emitted);
 
     query<HTMLElement>(fixture, '.dcf-templates-dialog')!.click();
 
@@ -135,7 +135,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
   it('emits dismissed when the close button is clicked', () => {
     const fixture = render(true);
     const emitted = vi.fn();
-    fixture.componentInstance.dismissed.subscribe(emitted);
+    fixture.componentInstance.dismissedEvent.subscribe(emitted);
 
     query<HTMLButtonElement>(fixture, '.dcf-templates-close')!.click();
 

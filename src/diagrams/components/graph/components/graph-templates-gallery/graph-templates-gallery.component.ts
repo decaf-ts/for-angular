@@ -32,11 +32,11 @@ export class GraphTemplatesGalleryComponent {
   readonly templates = input<readonly GraphWorkflowTemplate[]>(GRAPH_WORKFLOW_TEMPLATES);
 
   /** Emits the template the user chose. */
-  readonly templateSelected = output<GraphWorkflowTemplate>();
+  readonly templateSelectedEvent = output<GraphWorkflowTemplate>();
   /** Emits when the user asks to import a JSON file instead. */
-  readonly importRequested = output<void>();
+  readonly importRequestedEvent = output<void>();
   /** Emits when the dialog is dismissed (close button, backdrop, Escape). */
-  readonly dismissed = output<void>();
+  readonly dismissedEvent = output<void>();
 
   /** Locale-resolved dialog title. */
   readonly title = computed(() => this.i18n.key('graph.editor.templates.title', 'Start from a template'));
@@ -57,17 +57,17 @@ export class GraphTemplatesGalleryComponent {
    * @param template - The template the user selected.
    */
   selectTemplate(template: GraphWorkflowTemplate): void {
-    this.templateSelected.emit(template);
+    this.templateSelectedEvent.emit(template);
   }
 
   /** Emits a request to import a JSON file instead of using a template. */
   requestImport(): void {
-    this.importRequested.emit();
+    this.importRequestedEvent.emit();
   }
 
   /** Emits a dismissal of the dialog. */
   dismiss(): void {
-    this.dismissed.emit();
+    this.dismissedEvent.emit();
   }
 
   /** Dismisses the dialog on Escape when it is open. */
