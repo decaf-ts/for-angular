@@ -135,11 +135,11 @@ export class DcfCalendarComponent implements IDecafComponent {
   /** Whether the component follows the media service's dark palette. */
   readonly enableDarkMode = input(true);
   /** Emitted when a date cell is activated. */
-  readonly dateSelected = output<CalendarSelectionEvent>();
+  readonly dateSelectedEvent = output<CalendarSelectionEvent>();
   /** Emitted after the range end is chosen. */
-  readonly rangeSelected = output<CalendarRangeSelectionEvent>();
+  readonly rangeSelectedEvent = output<CalendarRangeSelectionEvent>();
   /** Emitted when the user requests a different month; the view updates when the host writes back. */
-  readonly monthNavigate = output<CalendarMonthChangeEvent>();
+  readonly monthNavigateEvent = output<CalendarMonthChangeEvent>();
 
   /** Root theme classes joined with caller classes. */
   readonly elementClass = computed(() => `${calendarTheme.root} ${this.className()}`);
@@ -263,7 +263,7 @@ export class DcfCalendarComponent implements IDecafComponent {
     }
     const completed = { start: range.start, end: key };
     this.selectedRange.set(completed);
-    this.rangeSelected.emit(completed);
+    this.rangeSelectedEvent.emit(completed);
   }
   /** Handles arrow and week-edge keyboard navigation. */
   handleDayKeydown(event: KeyboardEvent, day: CalendarDay): void {
@@ -316,7 +316,7 @@ export class DcfCalendarComponent implements IDecafComponent {
   private emitDateSelected(key: string): void {
     const date = parseDateKey(key);
     if (!date) return;
-    this.dateSelected.emit({
+    this.dateSelectedEvent.emit({
       date: key,
       previousDate: normalizeDateKey(this.selectedDate()),
       year: date.getFullYear(),
@@ -338,7 +338,7 @@ export class DcfCalendarComponent implements IDecafComponent {
   private emitMonthChange(year: number, month: number, direction: CalendarMonthDirection): void {
     const view = this.view();
     const target = normalizeYearMonth(year, month);
-    this.monthNavigate.emit({
+    this.monthNavigateEvent.emit({
       year: target.year,
       month: target.month,
       previousYear: view.year,

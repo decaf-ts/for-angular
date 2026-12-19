@@ -147,7 +147,7 @@ describe('DcfCalendarComponent', () => {
   it('emits the selection with the previous date and marks the selected day', () => {
     const fixture = render({ selectedDate: '2024-03-01' });
     const emitted: CalendarSelectionEvent[] = [];
-    fixture.componentInstance.dateSelected.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.dateSelectedEvent.subscribe((event) => emitted.push(event));
 
     expect(dayButton(fixture, '2024-03-01').getAttribute('aria-selected')).toBe('true');
 
@@ -175,7 +175,7 @@ describe('DcfCalendarComponent', () => {
   it('starts, completes, restarts and then begins a new range', () => {
     const fixture = render({ selectionMode: 'range' });
     const completed: CalendarRangeSelectionEvent[] = [];
-    fixture.componentInstance.rangeSelected.subscribe((range) => completed.push(range));
+    fixture.componentInstance.rangeSelectedEvent.subscribe((range) => completed.push(range));
 
     dayButton(fixture, '2024-03-12').click();
     expect(fixture.componentInstance.selectedRange()).toEqual({ start: '2024-03-12', end: null });
@@ -229,7 +229,7 @@ describe('DcfCalendarComponent', () => {
       isDateDisabled: (date) => date === '2024-03-14',
     });
     const emitted: CalendarSelectionEvent[] = [];
-    fixture.componentInstance.dateSelected.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.dateSelectedEvent.subscribe((event) => emitted.push(event));
 
     expect(dayButton(fixture, '2024-03-09').disabled).toBe(true);
     expect(dayButton(fixture, '2024-03-14').getAttribute('aria-disabled')).toBe('true');
@@ -242,7 +242,7 @@ describe('DcfCalendarComponent', () => {
   it('activates a range exactly once with Enter and Space', () => {
     const fixture = render({ selectionMode: 'range' });
     const completed: CalendarRangeSelectionEvent[] = [];
-    fixture.componentInstance.rangeSelected.subscribe((range) => completed.push(range));
+    fixture.componentInstance.rangeSelectedEvent.subscribe((range) => completed.push(range));
     const start = dayButton(fixture, '2024-03-12');
     const end = dayButton(fixture, '2024-03-15');
 
@@ -257,7 +257,7 @@ describe('DcfCalendarComponent', () => {
   it('emits normalized month changes without changing the controlled view', () => {
     const fixture = render({ year: 2024, month: 1 });
     const emitted: CalendarMonthChangeEvent[] = [];
-    fixture.componentInstance.monthNavigate.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.monthNavigateEvent.subscribe((event) => emitted.push(event));
     const host: HTMLElement = fixture.nativeElement;
 
     (host.querySelector('[data-calendar-nav="previous"]') as HTMLButtonElement).click();
@@ -287,8 +287,8 @@ describe('DcfCalendarComponent', () => {
     const fixture = render({ year: 2024, month: 1, today: '2024-03-15' });
     const monthEvents: CalendarMonthChangeEvent[] = [];
     const selectionEvents: CalendarSelectionEvent[] = [];
-    fixture.componentInstance.monthNavigate.subscribe((event) => monthEvents.push(event));
-    fixture.componentInstance.dateSelected.subscribe((event) => selectionEvents.push(event));
+    fixture.componentInstance.monthNavigateEvent.subscribe((event) => monthEvents.push(event));
+    fixture.componentInstance.dateSelectedEvent.subscribe((event) => selectionEvents.push(event));
 
     (fixture.nativeElement.querySelector('[data-calendar-nav="today"]') as HTMLButtonElement).click();
 
@@ -377,7 +377,7 @@ describe('DcfCalendarComponent', () => {
   it('requests the adjacent month when keyboard navigation crosses a boundary', () => {
     const fixture = render({ selectedDate: '2024-03-31' });
     const emitted: CalendarMonthChangeEvent[] = [];
-    fixture.componentInstance.monthNavigate.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.monthNavigateEvent.subscribe((event) => emitted.push(event));
 
     press(fixture, 'ArrowRight', dayButton(fixture, '2024-03-31'));
     expect(emitted.at(-1)).toEqual({
@@ -443,9 +443,9 @@ describe('DcfCalendarComponent', () => {
       'enableDarkMode',
     ] as const;
     for (const member of signalMembers) expect(isSignal(component[member])).toBe(true);
-    const dateSelected: OutputRef<CalendarSelectionEvent> = component.dateSelected;
-    const rangeSelected: OutputRef<CalendarRangeSelectionEvent> = component.rangeSelected;
-    const monthChange: OutputRef<CalendarMonthChangeEvent> = component.monthNavigate;
+    const dateSelected: OutputRef<CalendarSelectionEvent> = component.dateSelectedEvent;
+    const rangeSelected: OutputRef<CalendarRangeSelectionEvent> = component.rangeSelectedEvent;
+    const monthChange: OutputRef<CalendarMonthChangeEvent> = component.monthNavigateEvent;
     const emittedDates: CalendarSelectionEvent[] = [];
     const emittedMonths: CalendarMonthChangeEvent[] = [];
     dateSelected.subscribe((event) => emittedDates.push(event));
@@ -520,7 +520,7 @@ describe('DcfCalendarComponent', () => {
     it('emits monthChange with direction previous, next and today', () => {
       const fixture = render({ year: 2024, month: 3, today: '2024-07-12' });
       const emitted: CalendarMonthChangeEvent[] = [];
-      fixture.componentInstance.monthNavigate.subscribe((event) => emitted.push(event));
+      fixture.componentInstance.monthNavigateEvent.subscribe((event) => emitted.push(event));
       fixture.nativeElement.querySelector('[data-calendar-nav="previous"]').click();
       fixture.nativeElement.querySelector('[data-calendar-nav="next"]').click();
       fixture.nativeElement.querySelector('[data-calendar-nav="today"]').click();

@@ -56,9 +56,9 @@
                 [previousMonthLabel]="'component.calendar.previous_month' | translate"
                 [nextMonthLabel]="'component.calendar.next_month' | translate"
                 [todayLabel]="'component.calendar.today' | translate"
-                (dateSelected)="handleDateSelected($event)"
-                (rangeSelected)="handleRangeSelected($event)"
-                (monthNavigate)="handleMonthChange($event)"
+                (dateSelectedEvent)="handleDateSelected($event)"
+                (rangeSelectedEvent)="handleRangeSelected($event)"
+                (monthNavigateEvent)="handleMonthChange($event)"
               />
             </section>
 

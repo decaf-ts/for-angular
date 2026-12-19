@@ -17,8 +17,8 @@ readonly events: CalendarEvent[] = [];
   [month]="month()"
   [selectedDate]="selectedDate()"
   [calendarEvents]="events"
-  (dateSelected)="selectedDate.set($event.date)"
-  (monthNavigate)="year.set($event.year); month.set($event.month)"
+  (dateSelectedEvent)="selectedDate.set($event.date)"
+  (monthNavigateEvent)="year.set($event.year); month.set($event.month)"
 />
 ```
 
@@ -28,7 +28,7 @@ Range selection is opt-in. Host owns the range and writes changes back through `
 <ngx-decaf-calendar
   selectionMode="range"
   [(selectedRange)]="selectedRange"
-  (rangeSelected)="saveRange($event)"
+  (rangeSelectedEvent)="saveRange($event)"
 />
 ```
 
@@ -36,7 +36,7 @@ The first activation sets the start. A second activation on or after the start c
 
 ## Controlled state
 
-The host owns `year`, `month`, `selectedDate`, `selectedRange`, and `calendarEvents`, and decides whether to apply emitted changes. The component does not change its rendered month after navigation. `monthNavigate` reports the normalized target, the prior rendered month and the direction (`previous`, `next` or `today`). `dateSelected` reports every activated date and the previous single selection. In range mode, the host updates `selectedRange`; `rangeSelected` emits only when a range end is selected.
+The host owns `year`, `month`, `selectedDate`, `selectedRange`, and `calendarEvents`, and decides whether to apply emitted changes. The component does not change its rendered month after navigation. `monthNavigateEvent` reports the normalized target, the prior rendered month and the direction (`previous`, `next` or `today`). `dateSelectedEvent` reports every activated date and the previous single selection. In range mode, the host updates `selectedRange`; `rangeSelectedEvent` emits only when a range end is selected.
 
 ## Inputs
 
@@ -68,9 +68,9 @@ The host owns `year`, `month`, `selectedDate`, `selectedRange`, and `calendarEve
 
 | Output          | Payload                                                             |
 | --------------- | ------------------------------------------------------------------- |
-| `dateSelected`  | `{ date, previousDate, year, month, day }` for each activated date. |
-| `rangeSelected` | `{ start, end }` when the user completes a range.                   |
-| `monthNavigate` | `{ year, month, previousYear, previousMonth, direction }`           |
+| `dateSelectedEvent`  | `{ date, previousDate, year, month, day }` for each activated date. |
+| `rangeSelectedEvent` | `{ start, end }` when the user completes a range.                   |
+| `monthNavigateEvent` | `{ year, month, previousYear, previousMonth, direction }`           |
 
 ## Grid and event behavior
 
@@ -89,7 +89,7 @@ The public date helpers in `calendar.utils.ts` preserve local date semantics and
 ## Do not regress
 
 - Keep month navigation controlled by the host.
-- Keep default single-date mode and its existing `selectedDate` / `dateSelected` contract.
+- Keep default single-date mode and its existing `selectedDate` / `dateSelectedEvent` contract.
 - Keep range state while navigating between months.
 - Keep the 42 cell grid and roving keyboard tab stop.
 - Keep invalid date events out of the rendered grid.
