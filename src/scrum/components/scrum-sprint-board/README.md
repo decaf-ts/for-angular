@@ -20,9 +20,9 @@ reacts to `NgxMediaService` when dark mode is enabled.
 
 ## Outputs and projection
 
-`taskMoved`, `taskReordered`, `taskSelected`, `taskEditRequested` and
-`taskMoveRejected` retain their Kanban payload and add the current `sprintId`.
-`selectionCleared` and `retryRequested` are forwarded unchanged. The board only
+`taskMovedEvent`, `taskReorderedEvent`, `taskSelectedEvent`, `taskEditRequestedEvent` and
+`taskMoveRejectedEvent` retain their Kanban payload and add the current `sprintId`.
+`selectionClearedEvent` and `retryRequestedEvent` are forwarded unchanged. The board only
 receives tasks whose normalized sprint id matches `sprintId`.
 
 An optional `<ng-template ngx-decaf-kanban-card>` receives task, column, index,

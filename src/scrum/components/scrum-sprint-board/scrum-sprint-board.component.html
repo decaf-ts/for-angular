@@ -22,9 +22,9 @@
     (taskReorderedEvent)="handleReordered($event)"
     (taskSelectedEvent)="handleSelected($event)"
     (taskEditRequestedEvent)="handleEditRequested($event)"
-    (selectionClearedEvent)="selectionCleared.emit()"
+    (selectionClearedEvent)="selectionClearedEvent.emit()"
     (taskMoveRejectedEvent)="handleRejected($event)"
-    (retryRequestedEvent)="retryRequested.emit()"
+    (retryRequestedEvent)="retryRequestedEvent.emit()"
   >
     <ng-template
       ngx-decaf-kanban-card

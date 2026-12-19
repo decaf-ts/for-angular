@@ -144,18 +144,18 @@ describe('DcfScrumSprintBoardComponent', () => {
     ];
     for (const name of members) expect(isSignal(component[name]), `${String(name)} is a signal`).toBe(true);
     for (const output of [
-      component.taskMoved,
-      component.taskReordered,
-      component.taskSelected,
-      component.taskEditRequested,
-      component.selectionCleared,
-      component.taskMoveRejected,
-      component.retryRequested,
+      component.taskMovedEvent,
+      component.taskReorderedEvent,
+      component.taskSelectedEvent,
+      component.taskEditRequestedEvent,
+      component.selectionClearedEvent,
+      component.taskMoveRejectedEvent,
+      component.retryRequestedEvent,
     ]) {
       expect(output.subscribe).toEqual(expect.any(Function));
     }
     const emitted: SprintBoardMoveEvent<Task>[] = [];
-    const moveOutput: OutputRef<SprintBoardMoveEvent<Task>> = component.taskMoved;
+    const moveOutput: OutputRef<SprintBoardMoveEvent<Task>> = component.taskMovedEvent;
     moveOutput.subscribe((event) => emitted.push(event));
     component.handleMoved({ task: items[0], fromColumn: 'todo', toColumn: 'doing', previousIndex: 0, currentIndex: 1 });
     expect(emitted[0].sprintId).toBe('sprint-1');
@@ -220,11 +220,11 @@ describe('DcfScrumSprintBoardComponent', () => {
     const selected: SprintBoardSelectionEvent<Task>[] = [];
     const edited: SprintBoardSelectionEvent<Task>[] = [];
     const rejected: Array<{ sprintId: string; reason: string }> = [];
-    component.taskMoved.subscribe((event) => moved.push(event));
-    component.taskReordered.subscribe((event) => reordered.push(event));
-    component.taskSelected.subscribe((event) => selected.push(event));
-    component.taskEditRequested.subscribe((event) => edited.push(event));
-    component.taskMoveRejected.subscribe((event) => rejected.push(event));
+    component.taskMovedEvent.subscribe((event) => moved.push(event));
+    component.taskReorderedEvent.subscribe((event) => reordered.push(event));
+    component.taskSelectedEvent.subscribe((event) => selected.push(event));
+    component.taskEditRequestedEvent.subscribe((event) => edited.push(event));
+    component.taskMoveRejectedEvent.subscribe((event) => rejected.push(event));
     component.handleMoved({ task: items[0], fromColumn: 'todo', toColumn: 'doing', previousIndex: 0, currentIndex: 1 });
     component.handleReordered({ task: items[0], column: 'todo', previousIndex: 0, currentIndex: 1 });
     component.handleSelected({ task: items[0], column: 'todo' });
@@ -247,8 +247,8 @@ describe('DcfScrumSprintBoardComponent', () => {
   it('re-emits selectionCleared and retryRequested', () => {
     const fixture = render();
     const events: string[] = [];
-    fixture.componentInstance.selectionCleared.subscribe(() => events.push('clear'));
-    fixture.componentInstance.retryRequested.subscribe(() => events.push('retry'));
+    fixture.componentInstance.selectionClearedEvent.subscribe(() => events.push('clear'));
+    fixture.componentInstance.retryRequestedEvent.subscribe(() => events.push('retry'));
     const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
       .componentInstance as DcfKanbanBoardComponent<Task>;
     board.selectionClearedEvent.emit();

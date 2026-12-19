@@ -95,12 +95,12 @@ const meta: Meta<DcfScrumBacklogComponent<DemoTask>> = {
         backlogReorderRejectedEvent: fn(),
         sprintAssignmentRequestedEvent: fn(),
         sprintAssignmentRejectedEvent: fn(),
-        taskMoved: fn(),
-        taskReordered: fn(),
+        taskMovedEvent: fn(),
+        taskReorderedEvent: fn(),
         taskSelectedEvent: fn(),
         taskEditRequestedEvent: fn(),
         selectionClearedEvent: fn(),
-        taskMoveRejected: fn(),
+        taskMoveRejectedEvent: fn(),
         retryRequestedEvent: fn(),
       } as unknown as Meta<DcfScrumBacklogComponent<DemoTask>>['args'],
       argTypes: {
@@ -193,9 +193,9 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
           [label]="label" [emptyMessage]="emptyMessage" [loadingMessage]="loadingMessage" [errorMessage]="errorMessage"
           [retryLabel]="retryLabel" [showDragHandles]="showDragHandles" [instanceId]="instanceId + '-board'"
           [className]="className" [uid]="uid" [locale]="locale" [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
-          (taskMoved)="handleMoved($event)" (taskReordered)="handleReordered($event)" (taskSelected)="handleSelected($event)"
-          (taskEditRequested)="handleEdit($event)" (selectionCleared)="handleSelectionCleared()"
-          (taskMoveRejected)="emit('taskMoveRejected', $event)" (retryRequested)="emit('retryRequested')" />
+          (taskMovedEvent)="handleMoved($event)" (taskReorderedEvent)="handleReordered($event)" (taskSelectedEvent)="handleSelected($event)"
+          (taskEditRequestedEvent)="handleEdit($event)" (selectionClearedEvent)="handleSelectionCleared()"
+          (taskMoveRejectedEvent)="emit('taskMoveRejected', $event)" (retryRequestedEvent)="emit('retryRequested')" />
       }
     </div>
   `;

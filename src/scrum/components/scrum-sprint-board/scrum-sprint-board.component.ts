@@ -171,37 +171,37 @@ export class DcfScrumSprintBoardComponent<T = unknown> implements IDecafComponen
    * @description Emits a task move between sprint-board columns.
    * @summary The payload includes the current sprint id so the host can persist the move.
    */
-  readonly taskMoved = output<SprintBoardMoveEvent<T>>();
+  readonly taskMovedEvent = output<SprintBoardMoveEvent<T>>();
   /**
    * @description Emits a task reorder within a sprint-board column.
    * @summary The payload includes the current sprint id so the host can persist the new order.
    */
-  readonly taskReordered = output<SprintBoardReorderEvent<T>>();
+  readonly taskReorderedEvent = output<SprintBoardReorderEvent<T>>();
   /**
    * @description Emits when a sprint task is selected.
    * @summary The payload includes the current sprint id and selected task details.
    */
-  readonly taskSelected = output<SprintBoardSelectionEvent<T>>();
+  readonly taskSelectedEvent = output<SprintBoardSelectionEvent<T>>();
   /**
    * @description Emits when editing is requested for a sprint task.
    * @summary The payload includes the current sprint id and selected task details.
    */
-  readonly taskEditRequested = output<SprintBoardSelectionEvent<T>>();
+  readonly taskEditRequestedEvent = output<SprintBoardSelectionEvent<T>>();
   /**
    * @description Emits when the composed board clears its current selection.
    * @summary Forwards the inner board's selection-clear event to the host.
    */
-  readonly selectionCleared = output<void>();
+  readonly selectionClearedEvent = output<void>();
   /**
    * @description Emits a task move rejected by validation.
    * @summary The payload includes the rejection reason and current sprint id.
    */
-  readonly taskMoveRejected = output<SprintBoardMoveRejectedEvent<T>>();
+  readonly taskMoveRejectedEvent = output<SprintBoardMoveRejectedEvent<T>>();
   /**
    * @description Emits when the composed board requests a retry.
    * @summary Forwards the inner board's retry event to the host.
    */
-  readonly retryRequested = output<void>();
+  readonly retryRequestedEvent = output<void>();
   /** Handler registry written by the rendering engine; a component outside `DcfBaseDirective` needs it for `render` hooks to fire. */
   readonly handlers = model<Record<string, UIFunctionLike>>({});
   /** Event registry written by the rendering engine (see {@link handlers}). */
@@ -234,26 +234,26 @@ export class DcfScrumSprintBoardComponent<T = unknown> implements IDecafComponen
 
   /** Adds the active sprint id to a Kanban move event. */
   handleMoved(event: TaskMoveEvent<T>): void {
-    this.taskMoved.emit({ ...event, sprintId: this.sprintId() });
+    this.taskMovedEvent.emit({ ...event, sprintId: this.sprintId() });
   }
 
   /** Adds the active sprint id to a Kanban reorder event. */
   handleReordered(event: TaskReorderEvent<T>): void {
-    this.taskReordered.emit({ ...event, sprintId: this.sprintId() });
+    this.taskReorderedEvent.emit({ ...event, sprintId: this.sprintId() });
   }
 
   /** Adds the active sprint id to a Kanban selection event. */
   handleSelected(event: KanbanSelectionEvent<T>): void {
-    this.taskSelected.emit({ ...event, sprintId: this.sprintId() });
+    this.taskSelectedEvent.emit({ ...event, sprintId: this.sprintId() });
   }
 
   /** Adds the active sprint id to a Kanban edit request. */
   handleEditRequested(event: KanbanSelectionEvent<T>): void {
-    this.taskEditRequested.emit({ ...event, sprintId: this.sprintId() });
+    this.taskEditRequestedEvent.emit({ ...event, sprintId: this.sprintId() });
   }
 
   /** Adds the active sprint id to a Kanban rejected move event. */
   handleRejected(event: TaskMoveRejectedEvent<T>): void {
-    this.taskMoveRejected.emit({ ...event, sprintId: this.sprintId() });
+    this.taskMoveRejectedEvent.emit({ ...event, sprintId: this.sprintId() });
   }
 }

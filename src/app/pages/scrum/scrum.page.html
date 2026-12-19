@@ -125,13 +125,13 @@
             [error]="error()"
             [filter]="filter()"
             [label]="'scrumPage.sprintBoardTasks'"
-            (taskMoved)="onMoved($event)"
-            (taskReordered)="onReordered($event)"
-            (taskSelected)="onSelected($event)"
-            (taskEditRequested)="onEditRequested($event)"
-            (selectionCleared)="onSelectionCleared()"
-            (taskMoveRejected)="onBoardRejected($event)"
-            (retryRequested)="onRetry()"
+            (taskMovedEvent)="onMoved($event)"
+            (taskReorderedEvent)="onReordered($event)"
+            (taskSelectedEvent)="onSelected($event)"
+            (taskEditRequestedEvent)="onEditRequested($event)"
+            (selectionClearedEvent)="onSelectionCleared()"
+            (taskMoveRejectedEvent)="onBoardRejected($event)"
+            (retryRequestedEvent)="onRetry()"
           />
         </section>
         } @else {

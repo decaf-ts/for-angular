@@ -253,12 +253,12 @@ async function mountSprintBoard(
     },
   };
 
-  board.taskMoved.subscribe((event) => harness.moved.push(event));
-  board.taskReordered.subscribe((event) => harness.reordered.push(event));
-  board.taskSelected.subscribe((event) => harness.selected.push(event));
-  board.taskEditRequested.subscribe((event) => harness.edits.push(event));
-  board.taskMoveRejected.subscribe((event) => harness.rejected.push(event));
-  board.retryRequested.subscribe(() => (harness.retries += 1));
+  board.taskMovedEvent.subscribe((event) => harness.moved.push(event));
+  board.taskReorderedEvent.subscribe((event) => harness.reordered.push(event));
+  board.taskSelectedEvent.subscribe((event) => harness.selected.push(event));
+  board.taskEditRequestedEvent.subscribe((event) => harness.edits.push(event));
+  board.taskMoveRejectedEvent.subscribe((event) => harness.rejected.push(event));
+  board.retryRequestedEvent.subscribe(() => (harness.retries += 1));
 
   fixture.componentRef.setInput('instanceId', 'sprint-verify');
   fixture.componentRef.setInput('config', config());
