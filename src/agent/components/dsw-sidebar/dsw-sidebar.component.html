@@ -46,7 +46,7 @@
     [attr.aria-label]="
       newSessionLabelKey() | translateFallback: newSessionLabelFallback()
     "
-    (click)="newSession.emit()"
+    (click)="newSessionEvent.emit()"
   >
     <span
       class="dcf-dsw-sidebar__new-session-glyph"
@@ -89,7 +89,7 @@
                 | translateFallback: pluginStateFallback(plugin.state))
             "
             [attr.title]="plugin.detail || plugin.label"
-            (click)="pluginOpen.emit(plugin)"
+            (click)="pluginOpenEvent.emit(plugin)"
           >
             <span
               class="dcf-dsw-sidebar__plugin-dot"

@@ -35,9 +35,9 @@
               [collapsed]="sidebarCollapsed()"
               [titleKey]="'harnessDemo.dsw.title'"
               [plugins]="plugins"
-              (collapseChange)="handleSidebarCollapse($event)"
-              (pluginOpen)="handlePluginOpen($event)"
-              (newSession)="handleNewSession()"
+              (collapseChangeEvent)="handleSidebarCollapse($event)"
+              (pluginOpenEvent)="handlePluginOpen($event)"
+              (newSessionEvent)="handleNewSession()"
             >
               <span dswSidebarBrand aria-hidden="true">◆</span>
               <div dswSidebarSessions class="space-y-1 p-1 text-sm">

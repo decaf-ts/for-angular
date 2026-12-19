@@ -130,7 +130,7 @@ describe('DcfDswSidebarComponent', () => {
   it('emits the inverted collapse value when the toggle is clicked', () => {
     const fixture = mount({ collapsed: false });
     const emitted: boolean[] = [];
-    fixture.componentInstance.collapseChange.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.collapseChangeEvent.subscribe((value) => emitted.push(value));
 
     query<HTMLButtonElement>(fixture, '.dcf-dsw-sidebar__toggle')?.click();
 
@@ -140,7 +140,7 @@ describe('DcfDswSidebarComponent', () => {
   it('emits false when expanding an already collapsed sidebar', () => {
     const fixture = mount({ collapsed: true });
     const emitted: boolean[] = [];
-    fixture.componentInstance.collapseChange.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.collapseChangeEvent.subscribe((value) => emitted.push(value));
 
     query<HTMLButtonElement>(fixture, '.dcf-dsw-sidebar__toggle')?.click();
 
@@ -156,7 +156,7 @@ describe('DcfDswSidebarComponent', () => {
   it('emits newSession and does not emit when disabled', () => {
     const enabled = mount({ newSessionDisabled: false });
     const enabledEmits: void[] = [];
-    enabled.componentInstance.newSession.subscribe((value) => enabledEmits.push(value));
+    enabled.componentInstance.newSessionEvent.subscribe((value) => enabledEmits.push(value));
     query<HTMLButtonElement>(enabled, '.dcf-dsw-sidebar__new-session')?.click();
     expect(enabledEmits).toHaveLength(1);
 
@@ -169,7 +169,7 @@ describe('DcfDswSidebarComponent', () => {
 
     const disabled = mount({ newSessionDisabled: true });
     const disabledEmits: void[] = [];
-    disabled.componentInstance.newSession.subscribe((value) => disabledEmits.push(value));
+    disabled.componentInstance.newSessionEvent.subscribe((value) => disabledEmits.push(value));
     const button = query<HTMLButtonElement>(disabled, '.dcf-dsw-sidebar__new-session');
     expect(button?.disabled).toBe(true);
     button?.click();
@@ -199,7 +199,7 @@ describe('DcfDswSidebarComponent', () => {
   it('emits the clicked plugin through pluginOpen', () => {
     const fixture = mount({ plugins: PLUGINS });
     const emitted: DswSidebarPluginStatus[] = [];
-    fixture.componentInstance.pluginOpen.subscribe((plugin) => emitted.push(plugin));
+    fixture.componentInstance.pluginOpenEvent.subscribe((plugin) => emitted.push(plugin));
 
     const buttons = element(fixture).querySelectorAll('.dcf-dsw-sidebar__plugin-button');
     (buttons[1] as HTMLButtonElement).click();

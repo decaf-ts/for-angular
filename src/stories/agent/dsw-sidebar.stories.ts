@@ -67,9 +67,9 @@ const meta: Meta<DcfDswSidebarComponent> = {
       locale: '',
       refreshing: false,
       enableDarkMode: true,
-      newSession: fn(),
-      pluginOpen: fn(),
-      collapseChange: fn(),
+      newSessionEvent: fn(),
+      pluginOpenEvent: fn(),
+      collapseChangeEvent: fn(),
     },
   }),
 };
@@ -160,9 +160,9 @@ export const ComposedContent: Story = {
           [collapseLabelFallback]="collapseLabelFallback"
           [expandLabelKey]="expandLabelKey"
           [expandLabelFallback]="expandLabelFallback"
-          (newSession)="newSession()"
-          (pluginOpen)="pluginOpen($event)"
-          (collapseChange)="collapseChange($event)"
+          (newSessionEvent)="newSessionEvent()"
+          (pluginOpenEvent)="pluginOpenEvent($event)"
+          (collapseChangeEvent)="collapseChangeEvent($event)"
         >
           <span dswSidebarBrand class="text-base">◆</span>
           <div dswSidebarSessions class="space-y-1 p-1 text-sm">

@@ -87,9 +87,9 @@ export class DcfDswSidebarComponent implements IDecafComponent {
   readonly expandLabelKey = input<string>('agent.dsw.sidebar.expand');
   readonly expandLabelFallback = input<string>('Expand sidebar');
 
-  readonly newSession = output<void>();
-  readonly pluginOpen = output<DswSidebarPluginStatus>();
-  readonly collapseChange = output<boolean>();
+  readonly newSessionEvent = output<void>();
+  readonly pluginOpenEvent = output<DswSidebarPluginStatus>();
+  readonly collapseChangeEvent = output<boolean>();
 
   readonly sidebarId = `dsw-sidebar-${++sidebarSequence}`;
   readonly sessionsId = `${this.sidebarId}-sessions`;
@@ -101,7 +101,7 @@ export class DcfDswSidebarComponent implements IDecafComponent {
 
   toggleCollapsed(): void {
     if (!this.collapsible()) return;
-    this.collapseChange.emit(!this.collapsed());
+    this.collapseChangeEvent.emit(!this.collapsed());
   }
 
   pluginStateKey(state: DswSidebarPluginState): string {

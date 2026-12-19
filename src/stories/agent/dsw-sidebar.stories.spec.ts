@@ -51,9 +51,9 @@ describe('dsw-sidebar.stories — Storybook contract', () => {
     expect(metaArgs.pluginsLabelKey).toBe('agent.dsw.sidebar.plugins');
     expect(metaArgs.collapseLabelKey).toBe('agent.dsw.sidebar.collapse');
     expect(metaArgs.expandLabelKey).toBe('agent.dsw.sidebar.expand');
-    expect(typeof metaArgs.newSession).toBe('function');
-    expect(typeof metaArgs.pluginOpen).toBe('function');
-    expect(typeof metaArgs.collapseChange).toBe('function');
+    expect(typeof metaArgs.newSessionEvent).toBe('function');
+    expect(typeof metaArgs.pluginOpenEvent).toBe('function');
+    expect(typeof metaArgs.collapseChangeEvent).toBe('function');
   });
 
   it('wires the per-story args', () => {
