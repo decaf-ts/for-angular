@@ -430,11 +430,11 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         );
   });
 
-  readonly nodeDragEnded = output<void>();
-  readonly edgeDrawn = output<void>();
-  readonly elementsRemoved = output<void>();
+  readonly nodeDragEndedEvent = output<void>();
+  readonly edgeDrawnEvent = output<void>();
+  readonly elementsRemovedEvent = output<void>();
   /** Requests a run-result re-fetch from the page (split-view retry, G3-33). */
-  readonly retryRunResult = output<void>();
+  readonly retryRunResultEvent = output<void>();
 
   readonly portGuardMiddleware: Middleware = {
     name: 'port-guard',
@@ -1220,7 +1220,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         })),
       });
     }
-    this.nodeDragEnded.emit();
+    this.nodeDragEndedEvent.emit();
   }
 
   onEdgeDrawn(event: EdgeDrawnEvent): void {
@@ -1237,7 +1237,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         ],
       });
     }
-    this.edgeDrawn.emit();
+    this.edgeDrawnEvent.emit();
   }
 
   /**
@@ -1278,7 +1278,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     if (edgeIds.length) this.applyCanvasMutation({ type: 'edges-removed', edgeIds });
     if (nodeIds.length) this.applyCanvasMutation({ type: 'nodes-removed', nodeIds });
     this.repairLoopChains(beforeOrders);
-    this.elementsRemoved.emit();
+    this.elementsRemovedEvent.emit();
   }
 
   /**
@@ -1455,7 +1455,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       type: 'boundary.moves',
       moves: [{ nodeId: `input-${port.id}`, position }],
     });
-    this.nodeDragEnded.emit();
+    this.nodeDragEndedEvent.emit();
   }
 
   /**

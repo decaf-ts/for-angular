@@ -24,10 +24,10 @@
       [runFailed]="runStatus() === 'workflow.failed'"
       [runError]="runError()"
       [validationIssues]="runValidationIssues()"
-      (nodeDragEnded)="onNodeDragEnded()"
-      (edgeDrawn)="onEdgeDrawn()"
-      (elementsRemoved)="onElementsRemoved()"
-      (retryRunResult)="retryRunResult()"
+      (nodeDragEndedEvent)="onNodeDragEnded()"
+      (edgeDrawnEvent)="onEdgeDrawn()"
+      (elementsRemovedEvent)="onElementsRemoved()"
+      (retryRunResultEvent)="retryRunResult()"
     >
       <app-graph-toolbar
         graphFloatingControls

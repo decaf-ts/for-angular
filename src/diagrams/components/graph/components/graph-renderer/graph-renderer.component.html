@@ -441,7 +441,7 @@
         [validationIssues]="validationIssues()"
         [workflowInputForm]="workflowInputForm()"
         [workflowInputFields]="workflowInputFields()"
-        (retryEvent)="retryRunResult.emit()"
+        (retryEvent)="retryRunResultEvent.emit()"
       />
     } @else {
       <div
@@ -787,7 +787,7 @@
                 <button
                   type="button"
                   class="graph-renderer__retry"
-                  (click)="retryRunResult.emit()"
+                  (click)="retryRunResultEvent.emit()"
                 >
                   Retry result fetch
                 </button>
