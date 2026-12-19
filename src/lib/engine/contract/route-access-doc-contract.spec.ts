@@ -80,7 +80,7 @@ describe('route access documentation contract', () => {
 
   it('C21: route decorator README matches emitted contract', () => {
     expect(readme).toContain('`@uiguard(config?, inheritKeys?, handler?)`');
-    expect(readme).toContain('a bare function (recorded as `canActivate`)');
+    expect(readme).toContain('a bare function or guard class (recorded as `canActivate`)');
     expect(readme).toContain('each slot decorator delegates to `@uiguard(undefined, true, { slot: fn })`');
     for (const decorator of [
       '@uicanactivate(fn)',

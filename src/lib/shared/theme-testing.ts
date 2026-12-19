@@ -8,6 +8,7 @@
  * restores the exact default class tokens.
  */
 import type { ComponentRef } from '@angular/core';
+import { expect } from 'vitest';
 import type { ComponentFixture } from '@angular/core/testing';
 
 /**
