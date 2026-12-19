@@ -62,8 +62,8 @@ describe('DcfScannerComponent', () => {
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     scanned = [];
     failures = [];
-    component.scanned.subscribe((value) => scanned.push(value));
-    component.failed.subscribe((value) => failures.push(value));
+    component.scannedEvent.subscribe((value) => scanned.push(value));
+    component.failedEvent.subscribe((value) => failures.push(value));
     fixture.detectChanges();
   }
 
@@ -297,7 +297,7 @@ describe('DcfScannerComponent', () => {
       fixture.destroy();
       mount({ showClose: true });
       let closed = 0;
-      component.closed.subscribe(() => closed++);
+      component.closedEvent.subscribe(() => closed++);
       button('close')!.click();
       expect(closed).toBe(1);
     });

@@ -143,17 +143,17 @@ export class DcfScannerComponent implements IDecafComponent {
    * @description Emits each accepted code.
    * @summary Camera reads carry their format; manual entries carry `format: null`.
    */
-  readonly scanned = output<ScanResult>();
+  readonly scannedEvent = output<ScanResult>();
   /**
    * @description Emits when the scanner cannot read codes.
    * @summary Carries the reason and the translated message shown in the error modal.
    */
-  readonly failed = output<IScannerError>();
+  readonly failedEvent = output<IScannerError>();
   /**
    * @description Emits when the user uses the close button.
    * @summary Only rendered while {@link showClose} is true.
    */
-  readonly closed = output<void>();
+  readonly closedEvent = output<void>();
 
   readonly theme: IScannerTheme = scannerTheme;
   /** Formats the scanner accepts after normalization. */
@@ -253,7 +253,7 @@ export class DcfScannerComponent implements IDecafComponent {
     const now = Date.now();
     if (isWithinPause(this.lastEmittedAt, now, this.pauseAfterScan())) return;
     this.lastEmittedAt = now;
-    this.scanned.emit({ text, format, source: 'camera' });
+    this.scannedEvent.emit({ text, format, source: 'camera' });
   }
 
   /**
@@ -340,7 +340,7 @@ export class DcfScannerComponent implements IDecafComponent {
    * @return {void}
    */
   handleClose(): void {
-    this.closed.emit();
+    this.closedEvent.emit();
   }
 
   /**
@@ -412,7 +412,7 @@ export class DcfScannerComponent implements IDecafComponent {
     event?.preventDefault();
     const text = normalizeManualInput(this.manualValue());
     if (!text) return;
-    this.scanned.emit({ text, format: null, source: 'manual' });
+    this.scannedEvent.emit({ text, format: null, source: 'manual' });
     this.closeManual();
   }
 
@@ -454,7 +454,7 @@ export class DcfScannerComponent implements IDecafComponent {
     this.torch.set(false);
     const key = `scanner.errors.${reason}`;
     const translated = this.translate?.instant(key);
-    this.failed.emit({ reason, message: typeof translated === 'string' ? translated : key });
+    this.failedEvent.emit({ reason, message: typeof translated === 'string' ? translated : key });
     if (!this.errorModalOpen()) {
       this.restoreFocusTo = this.activeElement() ?? this.manualOpener()?.nativeElement ?? null;
       this.errorModalOpen.set(true);

@@ -33,9 +33,9 @@ const meta: Meta<DcfScannerComponent> = {
       fullscreen: false,
       className: 'max-w-md',
       enableDarkMode: true,
-      scanned: fn(),
-      failed: fn(),
-      closed: fn(),
+      scannedEvent: fn(),
+      failedEvent: fn(),
+      closedEvent: fn(),
     },
   }),
 };
