@@ -23,13 +23,13 @@ import { DcfCheckboxComponent } from '../../../lib/components/form-elements/chec
         [class]="appChartControlsTheme.checkbox"
         label="chartsPage.smooth_label"
         [checked]="smooth()"
-        (changeEvent)="smoothChanged.emit($event)"
+        (changeEvent)="smoothChangedEvent.emit($event)"
       />
       <ngx-decaf-checkbox
         [class]="appChartControlsTheme.checkbox"
         label="chartsPage.area_label"
         [checked]="area()"
-        (changeEvent)="areaChanged.emit($event)"
+        (changeEvent)="areaChangedEvent.emit($event)"
       />
     }
     @if (family() === 'bar') {
@@ -37,20 +37,20 @@ import { DcfCheckboxComponent } from '../../../lib/components/form-elements/chec
         class="pb-3"
         label="chartsPage.stack_label"
         [checked]="stack()"
-        (changeEvent)="stackChanged.emit($event)"
+        (changeEvent)="stackChangedEvent.emit($event)"
       />
     }
     <ngx-decaf-checkbox
       [class]="appChartControlsTheme.checkbox"
       label="chartsPage.legend_label"
       [checked]="legend()"
-      (changeEvent)="legendChanged.emit($event)"
+      (changeEvent)="legendChangedEvent.emit($event)"
     />
     <ngx-decaf-checkbox
       [class]="appChartControlsTheme.checkbox"
       label="chartsPage.tooltip_label"
       [checked]="tooltip()"
-      (changeEvent)="tooltipChanged.emit($event)"
+      (changeEvent)="tooltipChangedEvent.emit($event)"
     />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,11 +69,11 @@ export class AppChartControlsComponent extends DcfBaseDirective {
   readonly stack = model(false);
   readonly legend = model(true);
   readonly tooltip = model(true);
-  readonly smoothChanged = output<{ value?: unknown }>();
-  readonly areaChanged = output<{ value?: unknown }>();
-  readonly stackChanged = output<{ value?: unknown }>();
-  readonly legendChanged = output<{ value?: unknown }>();
-  readonly tooltipChanged = output<{ value?: unknown }>();
+  readonly smoothChangedEvent = output<{ value?: unknown }>();
+  readonly areaChangedEvent = output<{ value?: unknown }>();
+  readonly stackChangedEvent = output<{ value?: unknown }>();
+  readonly legendChangedEvent = output<{ value?: unknown }>();
+  readonly tooltipChangedEvent = output<{ value?: unknown }>();
 
   protected readonly appChartControlsTheme = appChartControlsTheme;
 }
