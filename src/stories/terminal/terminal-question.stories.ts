@@ -14,8 +14,8 @@ import { getStoryMeta } from '../utils/story-meta';
  * answer (`FreeText`), a secret answer (`Secret`), the disabled state and the closing `Dark mode`
  * story — it enters in dark and carries the in-canvas theme toggle.
  */
-const answered = fn();
-const cancel = fn();
+const answeredEvent = fn();
+const cancelEvent = fn();
 
 const QUESTIONS: TerminalQuestionItem[] = [
   {
@@ -39,8 +39,8 @@ const meta: Meta<TerminalQuestionComponent> = {
     args: {
       questions: QUESTIONS,
       disabled: false,
-      answered,
-      cancel,
+      answeredEvent,
+      cancelEvent,
     },
   }),
 };
@@ -52,7 +52,7 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getAllByRole('radio')[0]);
     await userEvent.click(canvas.getByRole('button', { name: 'Submit answer' }));
-    await waitFor(() => expect(answered).toHaveBeenCalledWith({ answers: [{ selected: ['Staging'] }] }));
+    await waitFor(() => expect(answeredEvent).toHaveBeenCalledWith({ answers: [{ selected: ['Staging'] }] }));
   },
 };
 

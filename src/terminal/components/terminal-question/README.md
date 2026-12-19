@@ -26,8 +26,8 @@ import { TerminalQuestionComponent } from '@decaf-ts/for-angular/terminal';
 <ngx-decaf-terminal-question
   [questions]="activeQuestions()"  <!-- TerminalQuestionItem[]; default [] -->
   [disabled]="busy() !== null"     <!-- blocks every control; default false -->
-  (answered)="submitAnswer($event)" <!-- { answers: TerminalQuestionAnswer[] } -->
-  (cancel)="cancelActive()"         <!-- dismiss without answering -->
+  (answeredEvent)="submitAnswer($event)" <!-- { answers: TerminalQuestionAnswer[] } -->
+  (cancelEvent)="cancelActive()"         <!-- dismiss without answering -->
 />
 ```
 
@@ -45,7 +45,7 @@ public `invalid` signal reports whether the last submit attempt found an unanswe
 - **Validation**: submitting with any question that has neither a selection nor custom text sets
   `invalid`, renders the `role="alert"` error and emits nothing; the error clears on the next
   selection or custom input.
-- **Submit**: a valid submit prevents the browser default and emits one `answered` result whose
+- **Submit**: a valid submit prevents the browser default and emits one `answeredEvent` result whose
   answers follow the question order; the custom text is trimmed before emission.
 - **Reset**: changing `questions` resets selections, custom texts and `invalid`.
 - **Disabled guard**: `disabled: true` blocks toggles, custom input, submit and cancel, and

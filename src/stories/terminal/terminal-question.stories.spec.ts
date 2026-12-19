@@ -22,8 +22,8 @@ describe('terminal-question.stories — Storybook contract', () => {
     const metaArgs: any = stories.args ?? {};
     expect(metaArgs.questions[0].options).toHaveLength(2);
     expect(metaArgs.disabled).toBe(false);
-    expect(typeof metaArgs.answered).toBe('function');
-    expect(typeof metaArgs.cancel).toBe('function');
+    expect(typeof metaArgs.answeredEvent).toBe('function');
+    expect(typeof metaArgs.cancelEvent).toBe('function');
   });
 
   it('wires the per-story args and interactions', () => {

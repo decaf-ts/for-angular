@@ -75,11 +75,10 @@ export class TerminalQuestionComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the collected answers when the form is submitted. */
-  readonly answered = output<TerminalQuestionResult>();
+  readonly answeredEvent = output<TerminalQuestionResult>();
 
   /** Emits when the user dismisses the form. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly cancel = output<void>();
+  readonly cancelEvent = output<void>();
 
   private readonly selections = signal<string[][]>([]);
   private readonly customs = signal<string[]>([]);
@@ -226,7 +225,7 @@ export class TerminalQuestionComponent implements IDecafComponent {
       answers.push(custom ? { selected: [...selected], custom } : { selected: [...selected] });
     }
     this.invalid.set(false);
-    this.answered.emit({ answers });
+    this.answeredEvent.emit({ answers });
   }
 
   /**
@@ -235,6 +234,6 @@ export class TerminalQuestionComponent implements IDecafComponent {
    */
   onCancel(): void {
     if (this.disabled()) return;
-    this.cancel.emit();
+    this.cancelEvent.emit();
   }
 }

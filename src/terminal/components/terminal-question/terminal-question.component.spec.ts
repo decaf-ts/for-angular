@@ -155,7 +155,7 @@ describe('TerminalQuestionComponent', () => {
   it('sets invalid and emits nothing when a question is unanswered', () => {
     const fixture = mount({ questions: QUESTIONS });
     const results: TerminalQuestionResult[] = [];
-    fixture.componentInstance.answered.subscribe((result) => results.push(result));
+    fixture.componentInstance.answeredEvent.subscribe((result) => results.push(result));
 
     submit(fixture);
 
@@ -173,7 +173,7 @@ describe('TerminalQuestionComponent', () => {
     ];
     const fixture = mount({ questions });
     const results: TerminalQuestionResult[] = [];
-    fixture.componentInstance.answered.subscribe((result) => results.push(result));
+    fixture.componentInstance.answeredEvent.subscribe((result) => results.push(result));
 
     optionInputs(fixture, 0)[1].click();
     const input = answerInput(fixture, 1);
@@ -207,8 +207,8 @@ describe('TerminalQuestionComponent', () => {
     const fixture = mount({ questions: QUESTIONS, disabled: true });
     const results: TerminalQuestionResult[] = [];
     let cancellations = 0;
-    fixture.componentInstance.answered.subscribe((result) => results.push(result));
-    fixture.componentInstance.cancel.subscribe(() => (cancellations += 1));
+    fixture.componentInstance.answeredEvent.subscribe((result) => results.push(result));
+    fixture.componentInstance.cancelEvent.subscribe(() => (cancellations += 1));
 
     optionInputs(fixture, 0)[0].dispatchEvent(new Event('change'));
     expect(fixture.componentInstance.selectionAt(0)).toEqual([]);
