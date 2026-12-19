@@ -441,7 +441,7 @@
         [validationIssues]="validationIssues()"
         [workflowInputForm]="workflowInputForm()"
         [workflowInputFields]="workflowInputFields()"
-        (retry)="retryRunResult.emit()"
+        (retryEvent)="retryRunResult.emit()"
       />
     } @else {
       <div

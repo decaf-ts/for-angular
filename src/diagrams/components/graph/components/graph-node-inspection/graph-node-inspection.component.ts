@@ -164,7 +164,7 @@ export class GraphNodeInspectionComponent {
   readonly workflowInputFields = input<WorkflowInputFieldDefinition[]>([]);
 
   /** Re-fetch the run result when a pane renders the failed state (G3-33). */
-  readonly retry = output<void>();
+  readonly retryEvent = output<void>();
 
   /** Payload of the currently-open node, or `null` when no payload landed. */
   protected readonly payload = this.store.openPayload;
@@ -412,7 +412,7 @@ export class GraphNodeInspectionComponent {
 
   /** Requests a run-result re-fetch from the page (G3-33 retry affordance). */
   protected requestRetry(): void {
-    this.retry.emit();
+    this.retryEvent.emit();
   }
 
   protected readonly canTestStep = this.capabilities.canTestStep;
