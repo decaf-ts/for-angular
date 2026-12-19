@@ -193,7 +193,7 @@ describe('DcfChatMessageEditorComponent', () => {
   it('emits the edited payload on save', async () => {
     const fixture = mount({ message: MESSAGE });
     const saves: AgentChatMessageEdit[] = [];
-    fixture.componentInstance.save.subscribe((edit) => saves.push(edit));
+    fixture.componentInstance.saveEvent.subscribe((edit) => saves.push(edit));
 
     typeInto(fixture, '  revised question  ');
     submit(fixture);
@@ -206,7 +206,7 @@ describe('DcfChatMessageEditorComponent', () => {
   it('restores the original text and emits cancel', () => {
     const fixture = mount({ message: MESSAGE });
     const cancels: string[] = [];
-    fixture.componentInstance.cancel.subscribe((id) => cancels.push(id));
+    fixture.componentInstance.cancelEvent.subscribe((id) => cancels.push(id));
 
     typeInto(fixture, 'changed');
     cancelButtonOf(fixture).click();
@@ -219,7 +219,7 @@ describe('DcfChatMessageEditorComponent', () => {
   it('cancels on Escape', () => {
     const fixture = mount({ message: MESSAGE });
     const cancels: string[] = [];
-    fixture.componentInstance.cancel.subscribe((id) => cancels.push(id));
+    fixture.componentInstance.cancelEvent.subscribe((id) => cancels.push(id));
 
     typeInto(fixture, 'changed');
     textareaOf(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -232,7 +232,7 @@ describe('DcfChatMessageEditorComponent', () => {
   it('saves on Ctrl+Enter and Cmd+Enter', async () => {
     const fixture = mount({ message: MESSAGE });
     const saves: AgentChatMessageEdit[] = [];
-    fixture.componentInstance.save.subscribe((edit) => saves.push(edit));
+    fixture.componentInstance.saveEvent.subscribe((edit) => saves.push(edit));
 
     typeInto(fixture, 'ctrl save');
     textareaOf(fixture).dispatchEvent(
@@ -269,7 +269,7 @@ describe('DcfChatMessageEditorComponent', () => {
 
     const fixture = mount({ message: MESSAGE });
     const saves: AgentChatMessageEdit[] = [];
-    fixture.componentInstance.save.subscribe((edit) => saves.push(edit));
+    fixture.componentInstance.saveEvent.subscribe((edit) => saves.push(edit));
 
     typeInto(fixture, 'cannot save');
     submit(fixture);
@@ -336,7 +336,7 @@ describe('DcfChatMessageEditorComponent', () => {
     const target = users[0];
     const fixture = mount({ message: target });
     const saves: AgentChatMessageEdit[] = [];
-    fixture.componentInstance.save.subscribe((edit) => saves.push(edit));
+    fixture.componentInstance.saveEvent.subscribe((edit) => saves.push(edit));
 
     typeInto(fixture, 'revised question');
     submit(fixture);
@@ -382,8 +382,8 @@ describe('DcfChatMessageEditorComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[name as keyof typeof c])).toBe(true);
-    expect(typeof c.save.subscribe).toBe('function');
-    expect(typeof c.cancel.subscribe).toBe('function');
+    expect(typeof c.saveEvent.subscribe).toBe('function');
+    expect(typeof c.cancelEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

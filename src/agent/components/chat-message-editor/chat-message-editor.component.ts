@@ -55,10 +55,9 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
   readonly autoFocus = input<boolean>(true);
 
   /** Emits the saved edit payload. */
-  readonly save = output<AgentChatMessageEdit>();
+  readonly saveEvent = output<AgentChatMessageEdit>();
   /** Emits the id of the message whose edit was cancelled. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly cancel = output<string>();
+  readonly cancelEvent = output<string>();
   readonly className = input('');
   readonly uid = input('');
   readonly locale = model('');
@@ -133,7 +132,7 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
         await this.service.editMessage(messageId, text);
       }
       this.dirty.set(false);
-      this.save.emit({ messageId, text });
+      this.saveEvent.emit({ messageId, text });
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : String(err));
     } finally {
@@ -147,6 +146,6 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
     this.draft.set(this.original());
     this.dirty.set(false);
     this.error.set(null);
-    this.cancel.emit(this.targetId());
+    this.cancelEvent.emit(this.targetId());
   }
 }

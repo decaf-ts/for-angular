@@ -90,8 +90,8 @@
                 [messageId]="message.id"
                 [initialText]="message.content"
                 [running]="running()"
-                (save)="saveEdit($event)"
-                (cancel)="cancelEdit()"
+                (saveEvent)="saveEdit($event)"
+                (cancelEvent)="cancelEdit()"
               />
             } @else {
               <div [ngClass]="theme.messageContent">

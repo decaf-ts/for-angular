@@ -12,8 +12,8 @@ Import `DcfChatMessageEditorComponent` from `@decaf-ts/for-angular/agent`.
 | --- | --- | --- |
 | `message`, `messageId`, `initialText` | input signals | Message identity and source text for the draft. |
 | `running`, `autoFocus` | input signals | Prevent saves while running and focus the editor when requested. |
-| `save` | output | Emits `{messageId, text}` after a successful save. |
-| `cancel` | output | Emits the target message id after restoring the original text. |
+| `saveEvent` | output | Emits `{messageId, text}` after a successful save. |
+| `cancelEvent` | output | Emits the target message id after restoring the original text. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | component contract signals | Shared Decaf component values. |
 
 ## Rendering and accessibility
