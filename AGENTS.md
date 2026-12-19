@@ -100,6 +100,8 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 | `decaf-angular-storybook`          | Write or update stories under `src/stories/**`, and whenever a component's inputs/outputs/variants change.                                                                                                 |
 | `decaf-angular-testing`            | Write or update any `*.spec.ts` and run the end-of-task validation chain before closing a task.                                                                                                            |
 | `decaf-angular-route-access`       | Guard routes with `@uiguard` (keys read by the app guard from `routeConfig`), gate elements with `*visibleWhen` and declare named rules with `provideDecafAccessRules`.                                    |
+| `decaf-angular-providers`         | Configure the library at bootstrap: every `provide*` in `app.config.ts`, injection tokens, factory providers for handlers that need a service, the environment file. |
+| `decaf-angular-overrides`         | Change a library default without editing it: `theme` input, function inputs, handlers, extending `NgxTransactionHandler` / `DcfGuard` / `DcfPageComponent`. |
 | `decaf-angular-consumer-migration` | Migrate a consumer application from the legacy upstream library API to the new local API (wiring/symlink, old→new API map, base-page recipe, strictTemplates cleanup, dev-server runtime errors).          |
 | `decaf-angular`           | Teach a consumer application to use the library: bootstrap providers, styles order, model routes, forms, lists, dialogs, component choice map, registration, theming, i18n, known gaps and browser checks. |
 
