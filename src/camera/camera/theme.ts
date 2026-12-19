@@ -29,7 +29,7 @@ export type CameraState = 'idle' | 'starting' | 'ready' | 'error';
 export type CameraErrorReason = 'permission-denied' | 'no-camera' | 'in-use' | 'not-supported' | 'unknown';
 
 /**
- * @description Payload of the camera `failed` output.
+ * @description Payload of the camera `failedEvent` output.
  * @summary Carries the mapped reason and the translated message of `camera.errors.<reason>`.
  * @interface ICameraError
  * @property {CameraErrorReason} reason - Mapped failure reason.

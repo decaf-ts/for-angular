@@ -350,7 +350,7 @@ const ISSUE_ORDER: Record<GanttModelIssueCode, number> = {
  * Detects empty or duplicate ids, unreadable or inverted dates, out-of-range
  * progress, invalid dependency types, unknown parents/dependencies, parent and
  * dependency cycles, and dependency date violations. Emitted (in stable order)
- * through the component's `modelIssuesChange` output so hosts can surface them
+ * through the component's `modelIssuesChangeEvent` output so hosts can surface them
  * without the timeline lying about broken data.
  *
  * @param tasks - Host task list to validate.

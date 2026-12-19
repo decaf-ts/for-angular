@@ -11,7 +11,7 @@
 export type ScannerFormat = 'qr_code' | 'data_matrix' | 'code_128' | 'code_39' | 'ean_13' | 'ean_8' | 'upc_a' | 'upc_e';
 
 /**
- * @description Result emitted by the scanner `scanned` output.
+ * @description Result emitted by the scanner `scannedEvent` output.
  * @summary `format` is `null` for a manual entry; `source` tells a camera read from a typed code. The name has no
  * `I` prefix because it is the public result type fixed by the camera-scanner plan.
  * @interface ScanResult
@@ -34,7 +34,7 @@ export interface ScanResult {
 export type ScannerErrorReason = 'permission-denied' | 'no-camera' | 'unknown';
 
 /**
- * @description Payload of the scanner `failed` output.
+ * @description Payload of the scanner `failedEvent` output.
  * @interface IScannerError
  * @property {ScannerErrorReason} reason - Failure reason.
  * @property {string} message - Message of `scanner.errors.<reason>` in the active language.
