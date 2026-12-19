@@ -83,8 +83,8 @@
             [payload]="activeApproval()"
             [reason]="current.reason ?? null"
             [disabled]="disabled()"
-            (decide)="onApprovalDecide($event)"
-            (cancel)="onCancel()"
+            (decideEvent)="onApprovalDecide($event)"
+            (cancelEvent)="onCancel()"
           />
         }
       } @else {

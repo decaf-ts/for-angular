@@ -132,7 +132,7 @@ describe('TerminalApprovalComponent', () => {
   it('emits the allow decision exactly once', () => {
     const fixture = mount({ payload: PAYLOAD });
     const decisions: TerminalApprovalDecision[] = [];
-    fixture.componentInstance.decide.subscribe((decision) => decisions.push(decision));
+    fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
 
     button(fixture, 'Allow once').click();
 
@@ -142,7 +142,7 @@ describe('TerminalApprovalComponent', () => {
   it('emits the reject decision exactly once', () => {
     const fixture = mount({ payload: PAYLOAD });
     const decisions: TerminalApprovalDecision[] = [];
-    fixture.componentInstance.decide.subscribe((decision) => decisions.push(decision));
+    fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
 
     button(fixture, 'Reject').click();
 
@@ -152,7 +152,7 @@ describe('TerminalApprovalComponent', () => {
   it('emits cancel once from the button and once from Escape', () => {
     const fixture = mount({ payload: PAYLOAD });
     let cancellations = 0;
-    fixture.componentInstance.cancel.subscribe(() => (cancellations += 1));
+    fixture.componentInstance.cancelEvent.subscribe(() => (cancellations += 1));
 
     button(fixture, 'Cancel').click();
     expect(cancellations).toBe(1);
@@ -165,8 +165,8 @@ describe('TerminalApprovalComponent', () => {
     const fixture = mount({ payload: PAYLOAD, disabled: true });
     const decisions: TerminalApprovalDecision[] = [];
     let cancellations = 0;
-    fixture.componentInstance.decide.subscribe((decision) => decisions.push(decision));
-    fixture.componentInstance.cancel.subscribe(() => (cancellations += 1));
+    fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
+    fixture.componentInstance.cancelEvent.subscribe(() => (cancellations += 1));
 
     for (const label of ['Reject', 'Allow once', 'Cancel']) {
       button(fixture, label).dispatchEvent(new MouseEvent('click', { bubbles: true }));

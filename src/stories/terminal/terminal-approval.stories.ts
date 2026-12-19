@@ -13,8 +13,8 @@ import { getStoryMeta } from '../utils/story-meta';
  * (`NoArguments`), the disabled state, a large arguments block (`LongContent`) and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
-const decide = fn();
-const cancel = fn();
+const decideEvent = fn();
+const cancelEvent = fn();
 
 const PAYLOAD = {
   toolName: 'shell.exec',
@@ -52,8 +52,8 @@ const meta: Meta<TerminalApprovalComponent> = {
       payload: PAYLOAD,
       reason: null,
       disabled: false,
-      decide,
-      cancel,
+      decideEvent,
+      cancelEvent,
     },
   }),
 };
@@ -64,9 +64,9 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Allow once' }));
-    await waitFor(() => expect(decide).toHaveBeenCalledWith({ approved: true }));
+    await waitFor(() => expect(decideEvent).toHaveBeenCalledWith({ approved: true }));
     await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(cancel).toHaveBeenCalled());
+    await waitFor(() => expect(cancelEvent).toHaveBeenCalled());
   },
 };
 

@@ -26,8 +26,8 @@ import { TerminalApprovalComponent } from '@decaf-ts/for-angular/terminal';
   [payload]="activeApproval()"  <!-- tool call awaiting approval; default null -->
   [reason]="reason()"           <!-- host reason overriding the payload reason; default null -->
   [disabled]="busy() !== null"  <!-- blocks every decision and the cancel; default false -->
-  (decide)="decide($event)"     <!-- { approved: true | false } -->
-  (cancel)="cancelActive()"     <!-- dismiss without a decision -->
+  (decideEvent)="decide($event)"     <!-- { approved: true | false } -->
+  (cancelEvent)="cancelActive()"     <!-- dismiss without a decision -->
 />
 ```
 
@@ -43,7 +43,7 @@ Contract members (`IDecafComponent`): `className` (caller classes joined to the 
   exists; without arguments the stacked arguments row disappears entirely.
 - **Decision**: "Allow once" emits `{ approved: true }` and "Reject" emits
   `{ approved: false }`, each exactly once per click.
-- **Cancel**: the "Cancel" button and the Escape key emit `cancel` once.
+- **Cancel**: the "Cancel" button and the Escape key emit `cancelEvent` once.
 - **Disabled guard**: `disabled: true` blocks all three emissions, disables all three buttons and
   is not bypassed by Escape.
 - **Reason precedence**: the `reason` input wins over the payload `reason`; when both are absent

@@ -22,8 +22,8 @@ describe('terminal-approval.stories — Storybook contract', () => {
     expect(metaArgs.payload.toolName).toBe('shell.exec');
     expect(metaArgs.reason).toBeNull();
     expect(metaArgs.disabled).toBe(false);
-    expect(typeof metaArgs.decide).toBe('function');
-    expect(typeof metaArgs.cancel).toBe('function');
+    expect(typeof metaArgs.decideEvent).toBe('function');
+    expect(typeof metaArgs.cancelEvent).toBe('function');
   });
 
   it('wires the per-story args and interactions', () => {

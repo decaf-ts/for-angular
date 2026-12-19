@@ -64,11 +64,10 @@ export class TerminalApprovalComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   /** Emits the approval decision. */
-  readonly decide = output<TerminalApprovalDecision>();
+  readonly decideEvent = output<TerminalApprovalDecision>();
 
   /** Emits when the user dismisses the card. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly cancel = output<void>();
+  readonly cancelEvent = output<void>();
 
   /** Tool name, or an empty string when no payload is set. */
   readonly toolName = computed(() => this.payload()?.toolName || '');
@@ -125,7 +124,7 @@ export class TerminalApprovalComponent implements IDecafComponent {
    */
   onApprove(): void {
     if (this.disabled()) return;
-    this.decide.emit({ approved: true });
+    this.decideEvent.emit({ approved: true });
   }
 
   /**
@@ -134,7 +133,7 @@ export class TerminalApprovalComponent implements IDecafComponent {
    */
   onReject(): void {
     if (this.disabled()) return;
-    this.decide.emit({ approved: false });
+    this.decideEvent.emit({ approved: false });
   }
 
   /**
@@ -143,6 +142,6 @@ export class TerminalApprovalComponent implements IDecafComponent {
    */
   onCancel(): void {
     if (this.disabled()) return;
-    this.cancel.emit();
+    this.cancelEvent.emit();
   }
 }
