@@ -386,7 +386,7 @@ describe('DcfChatModelSelectorComponent', () => {
       }
       expect(typeof component.modelChange.subscribe).toBe('function');
       expect(typeof component.effortChange.subscribe).toBe('function');
-      expect(typeof component.openChange.subscribe).toBe('function');
+      expect(typeof component.openChangeEvent.subscribe).toBe('function');
       open(fixture);
       expectSlot(element(fixture), chatModelSelectorTheme.root);
       expectSlot(element(fixture), chatModelSelectorTheme.trigger);

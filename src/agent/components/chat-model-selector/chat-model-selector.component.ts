@@ -72,7 +72,7 @@ export class DcfChatModelSelectorComponent implements IDecafComponent {
   /** Emits the selected effort id, or `undefined` for provider default. */
   readonly effortChange = output<string | undefined>();
   /** Emits every open/closed transition. */
-  readonly openChange = output<boolean>();
+  readonly openChangeEvent = output<boolean>();
 
   readonly theme: IChatModelSelectorTheme = chatModelSelectorTheme;
   readonly elementClass = computed(() => `${chatModelSelectorTheme.root} ${this.className()}`.trim());
@@ -137,7 +137,7 @@ export class DcfChatModelSelectorComponent implements IDecafComponent {
     this.pane.set('root');
     this.search.set('');
     this.isOpen.set(true);
-    this.openChange.emit(true);
+    this.openChangeEvent.emit(true);
     setTimeout(() => this.focusFirstRow(), 0);
   }
 
@@ -147,7 +147,7 @@ export class DcfChatModelSelectorComponent implements IDecafComponent {
     this.isOpen.set(false);
     this.pane.set('root');
     this.search.set('');
-    this.openChange.emit(false);
+    this.openChangeEvent.emit(false);
     if (returnFocus) queueMicrotask(() => this.triggerElement()?.focus());
   }
 

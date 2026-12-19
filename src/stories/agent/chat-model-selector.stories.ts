@@ -58,7 +58,7 @@ const meta: Meta<DcfChatModelSelectorComponent> = {
       refreshing: false,
       enableDarkMode: true,
       modelChange: fn(),
-      openChange: fn(),
+      openChangeEvent: fn(),
     },
   }),
 };
@@ -77,7 +77,7 @@ function controlledRender(args: Story['args']) {
     template: `<ngx-decaf-chat-model-selector
       [models]="models" [model]="selectedModel()" [disabled]="disabled" [ariaLabel]="ariaLabel"
       [className]="className" [uid]="uid" [locale]="locale" [(refreshing)]="refreshing"
-      [enableDarkMode]="enableDarkMode" (modelChange)="selectModel($event)" (openChange)="openChange($event)" />`,
+      [enableDarkMode]="enableDarkMode" (modelChange)="selectModel($event)" (openChangeEvent)="openChangeEvent($event)" />`,
   };
 }
 

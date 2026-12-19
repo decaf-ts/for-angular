@@ -28,7 +28,7 @@ import { DcfChatModelSelectorComponent } from '@decaf-ts/for-angular/agent';
 | `enableDarkMode` | `boolean` | `true` | Follows the media service dark palette when enabled. |
 | `modelChange` | `AgentChatModel` output | — | Emits the chosen model. |
 | `effortChange` | `string \| undefined` output | — | Emits the effort id, or undefined for provider default. |
-| `openChange` | `boolean` output | — | Emits each open or closed transition. |
+| `openChangeEvent` | `boolean` output | — | Emits each open or closed transition. |
 
 Models may include `reasoning: { efforts: [{ id, name }], defaultEffort? }`. When no default effort exists, the effort pane offers Provider default first. Search matches model name, id, and description, and hides groups without matches.
 
