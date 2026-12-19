@@ -79,7 +79,7 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
     const document = documentOfTemplate('manual-log');
     const fixture = render(document);
     const exported: { filename: string; json: string }[] = [];
-    fixture.componentInstance.documentExported.subscribe((event) => exported.push(event));
+    fixture.componentInstance.documentExportedEvent.subscribe((event) => exported.push(event));
 
     openActions(fixture);
     const exportButton = buttonsNamed(fixture, /export json/i)[0];
@@ -102,7 +102,7 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
     const imported = documentOfTemplate('blank');
     const serialised = graphWorkflowDocumentSerializer(imported);
     const emitted: GraphWorkflowDocument[] = [];
-    fixture.componentInstance.documentImported.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.documentImportedEvent.subscribe((event) => emitted.push(event));
 
     const file = { name: 'blank.json', text: () => Promise.resolve(serialised) };
     const event = { target: { files: [file], value: 'blank.json' } } as unknown as Event;
@@ -123,8 +123,8 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
     const applySpy = vi.spyOn(transfer, 'applyTemplate');
     const requested = vi.fn();
     const emitted: GraphWorkflowDocument[] = [];
-    fixture.componentInstance.templatesRequested.subscribe(requested);
-    fixture.componentInstance.documentImported.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.templatesRequestedEvent.subscribe(requested);
+    fixture.componentInstance.documentImportedEvent.subscribe((event) => emitted.push(event));
 
     openActions(fixture);
     buttonsNamed(fixture, /start from template/i)[0].click();
@@ -154,7 +154,7 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
       throw new ValidationError('That file is not a workflow.');
     });
     const emitted: GraphWorkflowDocument[] = [];
-    fixture.componentInstance.documentImported.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.documentImportedEvent.subscribe((event) => emitted.push(event));
 
     const file = { name: 'bad.json', text: () => Promise.resolve('not a workflow') };
     const event = { target: { files: [file], value: 'bad.json' } } as unknown as Event;

@@ -153,7 +153,7 @@ describe('GraphHeaderbarComponent — version-history capability gate (SAA-2878 
   it('emits versionHistoryRequested once when the gated control is clicked', () => {
     const fixture = render([{ feature: 'versioning', verdict: 'SUPPORTED' }]);
     let emitted = 0;
-    fixture.componentInstance.versionHistoryRequested.subscribe(() => {
+    fixture.componentInstance.versionHistoryRequestedEvent.subscribe(() => {
       emitted += 1;
     });
 
