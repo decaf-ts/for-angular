@@ -215,7 +215,7 @@ export class GraphPortFieldComponent implements OnInit {
   readonly isTemplateMode = computed(() => this._valueMode() === 'template');
 
   @Output() fieldChange = new EventEmitter<GraphPortFieldChange>();
-  @Output() fieldModeChange = new EventEmitter<GraphPortFieldModeChange>();
+  @Output() fieldModeChangeEvent = new EventEmitter<GraphPortFieldModeChange>();
 
   private readonly i18n = inject(GraphTranslateService);
 
@@ -258,7 +258,7 @@ export class GraphPortFieldComponent implements OnInit {
     this._valueMode.set(mode);
     this._useAsPort.set(mode === 'port');
     this._preview.set(null);
-    this.fieldModeChange.emit({
+    this.fieldModeChangeEvent.emit({
       property: this.field.port.property,
       mode,
       language: this.valueLanguage(),
@@ -306,7 +306,7 @@ export class GraphPortFieldComponent implements OnInit {
     this._useAsPort.set(checked);
     if (checked) {
       this._valueMode.set('port');
-      this.fieldModeChange.emit({
+      this.fieldModeChangeEvent.emit({
         property: this.field.port.property,
         mode: 'port',
         language: this.valueLanguage(),
@@ -314,7 +314,7 @@ export class GraphPortFieldComponent implements OnInit {
     } else if (this._valueMode() === 'port') {
       const fallback = this._previousValueMode();
       this._valueMode.set(fallback);
-      this.fieldModeChange.emit({
+      this.fieldModeChangeEvent.emit({
         property: this.field.port.property,
         mode: fallback,
         language: this.valueLanguage(),

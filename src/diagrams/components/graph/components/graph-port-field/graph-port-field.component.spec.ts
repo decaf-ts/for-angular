@@ -224,7 +224,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     it('toggles expression <-> previous mode and switches to the code editor', () => {
       const fixture = render(userControlledConfig());
       const modes: GraphPortFieldModeChange[] = [];
-      fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
+      fixture.componentInstance.fieldModeChangeEvent.subscribe((change) => modes.push(change));
 
       expect(fixture.componentInstance.valueMode()).toBe('literal');
       expect(fixture.componentInstance.showValueCodeEditor()).toBe(false);
@@ -296,7 +296,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
       const fixture = render(userControlledConfig({ value: 'hello' }));
       const modes: GraphPortFieldModeChange[] = [];
       const changes: Array<{ useAsPort: boolean }> = [];
-      fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
+      fixture.componentInstance.fieldModeChangeEvent.subscribe((change) => modes.push(change));
       fixture.componentInstance.fieldChange.subscribe((change) => changes.push(change));
 
       expect(fixture.componentInstance.canConvertToPort()).toBe(true);
@@ -312,7 +312,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     it('routes a ball click through the port value mode', () => {
       const fixture = render(userControlledConfig({ value: '' }));
       const modes: GraphPortFieldModeChange[] = [];
-      fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
+      fixture.componentInstance.fieldModeChangeEvent.subscribe((change) => modes.push(change));
 
       const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
       expect(ball.disabled).toBe(false);
