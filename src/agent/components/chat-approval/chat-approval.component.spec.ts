@@ -105,7 +105,7 @@ describe('DcfChatApprovalComponent', () => {
   it('approves with the payload as resumeData by default', () => {
     const f = mount({ runId: 'run-approval-7', payload: PAYLOAD });
     const events: AgentChatApprovalResume[] = [];
-    f.componentInstance.approve.subscribe((value) => events.push(value));
+    f.componentInstance.approveEvent.subscribe((value) => events.push(value));
     buttons(f)[0].click();
     expect(events).toEqual([{ type: 'resume', runId: 'run-approval-7', resumeData: PAYLOAD }]);
   });
@@ -113,14 +113,14 @@ describe('DcfChatApprovalComponent', () => {
     const override = { approvedAmount: '€99.00' };
     const f = mount({ runId: 'run-approval-7', payload: PAYLOAD, resumeData: override });
     const events: AgentChatApprovalResume[] = [];
-    f.componentInstance.approve.subscribe((value) => events.push(value));
+    f.componentInstance.approveEvent.subscribe((value) => events.push(value));
     buttons(f)[0].click();
     expect(events[0].resumeData).toBe(override);
   });
   it('rejects with the reason only when one is provided', () => {
     const f = mount({ runId: 'run-approval-7' });
     const events: AgentChatApprovalDenial[] = [];
-    f.componentInstance.reject.subscribe((value) => events.push(value));
+    f.componentInstance.rejectEvent.subscribe((value) => events.push(value));
     buttons(f)[1].click();
     expect(events[0]).toEqual({ type: 'deny', runId: 'run-approval-7' });
     expect('reason' in events[0]).toBe(false);
@@ -133,8 +133,8 @@ describe('DcfChatApprovalComponent', () => {
     const f = mount({ runId: 'run-approval-7', payload: PAYLOAD });
     const approvals: AgentChatApprovalResume[] = [];
     const rejections: AgentChatApprovalDenial[] = [];
-    f.componentInstance.approve.subscribe((value) => approvals.push(value));
-    f.componentInstance.reject.subscribe((value) => rejections.push(value));
+    f.componentInstance.approveEvent.subscribe((value) => approvals.push(value));
+    f.componentInstance.rejectEvent.subscribe((value) => rejections.push(value));
     for (const status of ['approved', 'rejected'] as AgentChatApprovalStatus[]) {
       f.componentRef.setInput('status', status);
       f.detectChanges();
@@ -149,8 +149,8 @@ describe('DcfChatApprovalComponent', () => {
     const f = mount({ runId: 'run-approval-7', disabled: true });
     const approvals: AgentChatApprovalResume[] = [];
     const rejections: AgentChatApprovalDenial[] = [];
-    f.componentInstance.approve.subscribe((value) => approvals.push(value));
-    f.componentInstance.reject.subscribe((value) => rejections.push(value));
+    f.componentInstance.approveEvent.subscribe((value) => approvals.push(value));
+    f.componentInstance.rejectEvent.subscribe((value) => rejections.push(value));
     expect(buttons(f).every((button) => button.disabled)).toBe(true);
     buttons(f)[0].click();
     buttons(f)[1].click();
@@ -198,8 +198,8 @@ describe('DcfChatApprovalComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(c[name as keyof typeof c])).toBe(true);
-    expect(typeof c.approve.subscribe).toBe('function');
-    expect(typeof c.reject.subscribe).toBe('function');
+    expect(typeof c.approveEvent.subscribe).toBe('function');
+    expect(typeof c.rejectEvent.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const c = mount({ className: 'caller-class' }).componentInstance;

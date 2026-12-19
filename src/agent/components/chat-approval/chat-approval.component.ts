@@ -77,12 +77,12 @@ export class DcfChatApprovalComponent implements IDecafComponent {
   }
   handleApprove(): void {
     if (!this.canDecide()) return;
-    this.approve.emit({ type: 'resume', runId: this.runId(), resumeData: this.resolvedResumeData() });
+    this.approveEvent.emit({ type: 'resume', runId: this.runId(), resumeData: this.resolvedResumeData() });
   }
   handleReject(): void {
     if (!this.canDecide()) return;
     const reason = this.rejectReason();
-    this.reject.emit({ type: 'deny', runId: this.runId(), ...(reason ? { reason } : {}) });
+    this.rejectEvent.emit({ type: 'deny', runId: this.runId(), ...(reason ? { reason } : {}) });
   }
   stringify(value: unknown): string {
     try {
@@ -91,6 +91,6 @@ export class DcfChatApprovalComponent implements IDecafComponent {
       return String(value);
     }
   }
-  readonly approve = output<AgentChatApprovalResume>();
-  readonly reject = output<AgentChatApprovalDenial>();
+  readonly approveEvent = output<AgentChatApprovalResume>();
+  readonly rejectEvent = output<AgentChatApprovalDenial>();
 }

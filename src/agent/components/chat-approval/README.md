@@ -17,8 +17,8 @@ Import `DcfChatApprovalComponent` from `@decaf-ts/for-angular/agent`.
 | `rejectReason` | input signal | Optional denial reason. |
 | `status` | input signal | `pending`, `approved` or `rejected`. |
 | `disabled` | input signal | Disables both actions without changing status. |
-| `approve` | output | Emits `{type: 'resume', runId, resumeData}` while pending and enabled. |
-| `reject` | output | Emits `{type: 'deny', runId}` and includes `reason` only when non-empty. |
+| `approveEvent` | output | Emits `{type: 'resume', runId, resumeData}` while pending and enabled. |
+| `rejectEvent` | output | Emits `{type: 'deny', runId}` and includes `reason` only when non-empty. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | component contract signals | Shared Decaf values. |
 
 ## Rendering contract
