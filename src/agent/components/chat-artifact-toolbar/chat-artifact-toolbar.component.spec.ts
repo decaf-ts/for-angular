@@ -82,7 +82,7 @@ describe('DcfChatArtifactToolbarComponent', () => {
     const c = mount().componentInstance;
     for (const key of ['tools', 'selected', 'disabled', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode'])
       expect(isSignal(c[key as keyof typeof c])).toBe(true);
-    expect(typeof c.toolSelected.subscribe).toBe('function');
+    expect(typeof c.toolSelectedEvent.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const fixture = mount({ className: 'caller-width' });
@@ -167,7 +167,7 @@ describe('DcfChatArtifactToolbarComponent', () => {
   it('selects a tool and emits its kind', () => {
     const fixture = mount();
     const emitted: AgentChatArtifactKind[] = [];
-    fixture.componentInstance.toolSelected.subscribe((kind) => emitted.push(kind));
+    fixture.componentInstance.toolSelectedEvent.subscribe((kind) => emitted.push(kind));
     nativeButtons(fixture)[1].click();
     fixture.detectChanges();
     expect(emitted).toEqual(['code']);
@@ -177,7 +177,7 @@ describe('DcfChatArtifactToolbarComponent', () => {
   it('does not select when disabled', () => {
     const fixture = mount({ disabled: true });
     const emitted: AgentChatArtifactKind[] = [];
-    fixture.componentInstance.toolSelected.subscribe((kind) => emitted.push(kind));
+    fixture.componentInstance.toolSelectedEvent.subscribe((kind) => emitted.push(kind));
     nativeButtons(fixture)[0].click();
     fixture.detectChanges();
     expect(emitted).toEqual([]);

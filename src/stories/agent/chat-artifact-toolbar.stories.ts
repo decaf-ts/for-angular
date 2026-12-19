@@ -15,7 +15,7 @@ const meta: Meta<DcfChatArtifactToolbarComponent> = {
       selected: { control: 'select', options: ['text', 'code', 'image', 'sheet', null] },
       disabled: { control: 'boolean' },
     },
-    args: { tools: DEFAULT_AGENT_CHAT_ARTIFACT_TOOLS, selected: 'text', disabled: false, toolSelected: fn() },
+    args: { tools: DEFAULT_AGENT_CHAT_ARTIFACT_TOOLS, selected: 'text', disabled: false, toolSelectedEvent: fn() },
   }),
 };
 export default meta;

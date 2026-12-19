@@ -11,7 +11,7 @@ Import `DcfChatArtifactToolbarComponent` from `@decaf-ts/for-angular/agent`.
 | `tools` | `AgentChatArtifactTool[]` | text, code, image, sheet | Available tool kinds, optional icon/label and disabled state. |
 | `selected` | `AgentChatArtifactKind \| null` | `null` | Controlled active kind; null uses internal selection. |
 | `disabled` | `boolean` | `false` | Disables all tools. |
-| `toolSelected` | `output<AgentChatArtifactKind>` | — | Emits the selected kind. |
+| `toolSelectedEvent` | `output<AgentChatArtifactKind>` | — | Emits the selected kind. |
 | `className` | `string` | `''` | Caller classes joined to the root theme. |
 | `uid`, `locale`, `refreshing`, `enableDarkMode` | shared signals | generated / empty / false / true | `IDecafComponent` contract members. |
 

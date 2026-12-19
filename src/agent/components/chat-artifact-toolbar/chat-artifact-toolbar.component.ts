@@ -42,7 +42,7 @@ export class DcfChatArtifactToolbarComponent implements IDecafComponent {
   readonly tools = input<AgentChatArtifactTool[]>(DEFAULT_AGENT_CHAT_ARTIFACT_TOOLS);
   readonly selected = input<AgentChatArtifactKind | null>(null);
   readonly disabled = input(false);
-  readonly toolSelected = output<AgentChatArtifactKind>();
+  readonly toolSelectedEvent = output<AgentChatArtifactKind>();
   readonly className = input('');
   readonly uid = input(`dcf-chat-artifact-toolbar-${generateRandomValue()}`);
   readonly locale = model('');
@@ -76,7 +76,7 @@ export class DcfChatArtifactToolbarComponent implements IDecafComponent {
   select(tool: AgentChatArtifactTool): void {
     if (this.disabled() || tool.disabled) return;
     this.internalSelected.set(tool.kind);
-    this.toolSelected.emit(tool.kind);
+    this.toolSelectedEvent.emit(tool.kind);
   }
   /** Stable track key for artifact kinds. */
   trackTool(_: number, tool: AgentChatArtifactTool): string {
