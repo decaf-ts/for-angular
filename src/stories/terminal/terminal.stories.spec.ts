@@ -25,9 +25,9 @@ describe('terminal.stories — Storybook contract', () => {
     expect(metaArgs.title).toBe('');
     expect(metaArgs.disabled).toBe(false);
     expect(metaArgs.activeId).toBeNull();
-    expect(typeof metaArgs.select).toBe('function');
-    expect(typeof metaArgs.answer).toBe('function');
-    expect(typeof metaArgs.cancel).toBe('function');
+    expect(typeof metaArgs.selectEvent).toBe('function');
+    expect(typeof metaArgs.answerEvent).toBe('function');
+    expect(typeof metaArgs.cancelEvent).toBe('function');
   });
 
   it('wires the per-story args and interactions', () => {

@@ -307,7 +307,7 @@ describe('TerminalSurfaceComponent', () => {
   it('emits the selected interaction id when a rail item is clicked', () => {
     const fixture = mount({ interactions: [question(), approval()] });
     const selections: string[] = [];
-    fixture.componentInstance.select.subscribe((id) => selections.push(id));
+    fixture.componentInstance.selectEvent.subscribe((id) => selections.push(id));
 
     railItems(fixture)[1].click();
 
@@ -317,7 +317,7 @@ describe('TerminalSurfaceComponent', () => {
   it('emits the collected answers of the active question', () => {
     const fixture = mount({ interactions: [question()] });
     const answers: TerminalAnswerSubmission[] = [];
-    fixture.componentInstance.answer.subscribe((submission) => answers.push(submission));
+    fixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
 
     const option = root(fixture).querySelector('input[type="radio"]') as HTMLInputElement;
     option.dispatchEvent(new Event('change'));
@@ -329,7 +329,7 @@ describe('TerminalSurfaceComponent', () => {
   it('emits the decision of the active approval', () => {
     const fixture = mount({ interactions: [approval()] });
     const answers: TerminalAnswerSubmission[] = [];
-    fixture.componentInstance.answer.subscribe((submission) => answers.push(submission));
+    fixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
 
     button(fixture, 'Allow once').click();
 
@@ -339,7 +339,7 @@ describe('TerminalSurfaceComponent', () => {
   it('emits a cancellation for the active interaction', () => {
     const fixture = mount({ interactions: [approval()] });
     const cancellations: TerminalCancelRequest[] = [];
-    fixture.componentInstance.cancel.subscribe((request) => cancellations.push(request));
+    fixture.componentInstance.cancelEvent.subscribe((request) => cancellations.push(request));
 
     button(fixture, 'Cancel').click();
 
@@ -350,8 +350,8 @@ describe('TerminalSurfaceComponent', () => {
     const approvalFixture = mount({ interactions: [approval()], disabled: true });
     const answers: TerminalAnswerSubmission[] = [];
     const cancellations: TerminalCancelRequest[] = [];
-    approvalFixture.componentInstance.answer.subscribe((submission) => answers.push(submission));
-    approvalFixture.componentInstance.cancel.subscribe((request) => cancellations.push(request));
+    approvalFixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
+    approvalFixture.componentInstance.cancelEvent.subscribe((request) => cancellations.push(request));
 
     button(approvalFixture, 'Allow once').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     button(approvalFixture, 'Cancel').dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -360,7 +360,7 @@ describe('TerminalSurfaceComponent', () => {
     expect(cancellations).toEqual([]);
 
     const questionFixture = mount({ interactions: [question()], disabled: true });
-    questionFixture.componentInstance.answer.subscribe((submission) => answers.push(submission));
+    questionFixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
 
     const option = root(questionFixture).querySelector('input[type="radio"]') as HTMLInputElement;
     option.dispatchEvent(new Event('change'));

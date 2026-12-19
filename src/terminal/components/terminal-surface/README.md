@@ -27,9 +27,9 @@ import { TerminalSurfaceComponent } from '@decaf-ts/for-angular/terminal';
   [activeId]="activeId()"           <!-- requested id; default null -->
   [title]="selectedTitle()"         <!-- heading; default '' -->
   [disabled]="busy() !== null"      <!-- blocks every action; default false -->
-  (select)="select($event)"         <!-- selected interaction id -->
-  (answer)="answer($event)"         <!-- { id, answer } for questions and approvals -->
-  (cancel)="cancel($event)"         <!-- { id } -->
+  (selectEvent)="select($event)"         <!-- selected interaction id -->
+  (answerEvent)="answer($event)"         <!-- { id, answer } for questions and approvals -->
+  (cancelEvent)="cancel($event)"         <!-- { id } -->
 />
 ```
 
@@ -48,12 +48,12 @@ re-implements them.
   first pending row, otherwise `null` (the dashed select prompt).
 - **Rail labels**: approvals show the tool name; questions show the first question header, then its
   question text; both fall back to the interaction id.
-- **Selection**: clicking a rail item emits `select` with its id; it never answers on its own.
-- **Question answer**: the delegated question form emits `answered`, which the surface forwards as
-  `answer` = `{ id, answer: { answers } }` for the active row.
-- **Approval decision**: the delegated card emits `decide`, forwarded as `answer` =
+- **Selection**: clicking a rail item emits `selectEvent` with its id; it never answers on its own.
+- **Question answer**: the delegated question form emits `answeredEvent`, which the surface forwards as
+  `answerEvent` = `{ id, answer: { answers } }` for the active row.
+- **Approval decision**: the delegated card emits `decideEvent`, forwarded as `answerEvent` =
   `{ id, answer: { approved } }`.
-- **Cancel**: the delegated cancel (or its Escape key) emits `cancel` = `{ id }`.
+- **Cancel**: the delegated cancel (or its Escape key) emits `cancelEvent` = `{ id }`.
 - **Disabled guard**: `disabled: true` blocks the answer, the decision and the cancel; the surface
   returns before emitting, and the child controls are disabled too.
 
@@ -97,5 +97,5 @@ npm run test:fast -- --include='**/terminal-surface.component.spec.ts'
 ```
 
 The spec proves every theme slot through the rendered DOM (`expectSlotRendered`), the DECAF-895
-regressions, the pending filter, the active resolution, the label fallbacks, the `select`/`answer`/
-`cancel` emissions, the disabled guard, the `IDecafComponent` surface and the dark on/off reaction.
+regressions, the pending filter, the active resolution, the label fallbacks, the `selectEvent`/`answerEvent`/
+`cancelEvent` emissions, the disabled guard, the `IDecafComponent` surface and the dark on/off reaction.

@@ -15,9 +15,9 @@ import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-
 import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
-const select = fn();
-const answer = fn();
-const cancel = fn();
+const selectEvent = fn();
+const answerEvent = fn();
+const cancelEvent = fn();
 
 function interaction(
   overrides: Partial<TerminalInteractionSnapshot> & Pick<TerminalInteractionSnapshot, 'kind' | 'payload'>
@@ -94,9 +94,9 @@ const meta: Meta<TerminalSurfaceComponent> = {
       title: '',
       disabled: false,
       activeId: null,
-      select,
-      answer,
-      cancel,
+      selectEvent,
+      answerEvent,
+      cancelEvent,
     },
   }),
 };
@@ -109,7 +109,7 @@ export const Default: Story = {
     const item = canvasElement.querySelector('[data-terminal-surface-item]') as HTMLButtonElement | null;
     expect(item).not.toBeNull();
     await userEvent.click(item as HTMLButtonElement);
-    await waitFor(() => expect(select).toHaveBeenCalledWith('i-1'));
+    await waitFor(() => expect(selectEvent).toHaveBeenCalledWith('i-1'));
   },
 };
 

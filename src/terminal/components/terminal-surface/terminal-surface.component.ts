@@ -35,9 +35,9 @@ import { terminalSurfaceTheme } from './theme';
  *   [interactions]="interactions()"
  *   [activeId]="activeId()"
  *   [title]="selectedTitle()"
- *   (select)="select($event)"
- *   (answer)="answer($event)"
- *   (cancel)="cancel($event)"
+ *   (selectEvent)="select($event)"
+ *   (answerEvent)="answer($event)"
+ *   (cancelEvent)="cancel($event)"
  * />
  * ```
  */
@@ -68,15 +68,13 @@ export class TerminalSurfaceComponent implements IDecafComponent {
   readonly disabled = input<boolean>(false);
 
   /** Emits the id of an interaction the user selected. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly select = output<string>();
+  readonly selectEvent = output<string>();
 
   /** Emits the user's answer or approval decision. */
-  readonly answer = output<TerminalAnswerSubmission>();
+  readonly answerEvent = output<TerminalAnswerSubmission>();
 
   /** Emits a cancellation request for the active interaction. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
-  readonly cancel = output<TerminalCancelRequest>();
+  readonly cancelEvent = output<TerminalCancelRequest>();
 
   /** Caller-provided classes joined to the root slot. */
   readonly className = input('');
@@ -166,7 +164,7 @@ export class TerminalSurfaceComponent implements IDecafComponent {
    * @returns {void}
    */
   onSelect(id: string): void {
-    this.select.emit(id);
+    this.selectEvent.emit(id);
   }
 
   /**
@@ -177,7 +175,7 @@ export class TerminalSurfaceComponent implements IDecafComponent {
   onQuestionSubmit(result: TerminalQuestionResult): void {
     const active = this.active();
     if (!active || this.disabled()) return;
-    this.answer.emit({ id: active.id, answer: result });
+    this.answerEvent.emit({ id: active.id, answer: result });
   }
 
   /**
@@ -188,7 +186,7 @@ export class TerminalSurfaceComponent implements IDecafComponent {
   onApprovalDecide(decision: TerminalApprovalDecision): void {
     const active = this.active();
     if (!active || this.disabled()) return;
-    this.answer.emit({ id: active.id, answer: decision });
+    this.answerEvent.emit({ id: active.id, answer: decision });
   }
 
   /**
@@ -198,6 +196,6 @@ export class TerminalSurfaceComponent implements IDecafComponent {
   onCancel(): void {
     const active = this.active();
     if (!active || this.disabled()) return;
-    this.cancel.emit({ id: active.id });
+    this.cancelEvent.emit({ id: active.id });
   }
 }
