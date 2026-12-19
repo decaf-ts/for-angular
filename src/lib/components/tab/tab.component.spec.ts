@@ -155,7 +155,7 @@ describe('DcfTabComponent', () => {
 
   it('tab activation', () => {
     const changes: Array<{ index: number; item: ITabItem }> = [];
-    component.tabChange.subscribe((event) => changes.push(event));
+    component.tabChangeEvent.subscribe((event) => changes.push(event));
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
     tabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     fixture.detectChanges();
@@ -174,7 +174,7 @@ describe('DcfTabComponent', () => {
 
   it('activates a tab from a DOM click and updates its rendered selection', () => {
     const changes: Array<{ index: number; item: ITabItem }> = [];
-    component.tabChange.subscribe((event) => changes.push(event));
+    component.tabChangeEvent.subscribe((event) => changes.push(event));
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
 
     tabs[2].focus();
@@ -201,7 +201,7 @@ describe('DcfTabComponent', () => {
       const handler = vi.fn((index: number, item: ITabItem): void => {
         calls.push(['handler', index, item]);
       });
-      component.tabChange.subscribe((event) => calls.push(['tabChange', event.index, event.item]));
+      component.tabChangeEvent.subscribe((event) => calls.push(['tabChange', event.index, event.item]));
       fixture.componentRef.setInput('handler', handler);
       fixture.detectChanges();
 
@@ -219,7 +219,7 @@ describe('DcfTabComponent', () => {
 
     it('without a handler selects and emits tabChange exactly once', () => {
       const changes: Array<{ index: number; item: ITabItem }> = [];
-      component.tabChange.subscribe((event) => changes.push(event));
+      component.tabChangeEvent.subscribe((event) => changes.push(event));
 
       tabsOf()[2].click();
       fixture.detectChanges();
@@ -231,7 +231,7 @@ describe('DcfTabComponent', () => {
     it('neither selects, emits nor calls the handler for a disabled tab', () => {
       const handler = vi.fn();
       const changes: unknown[] = [];
-      component.tabChange.subscribe((event) => changes.push(event));
+      component.tabChangeEvent.subscribe((event) => changes.push(event));
       fixture.componentRef.setInput('handler', handler);
       fixture.detectChanges();
 
@@ -247,7 +247,7 @@ describe('DcfTabComponent', () => {
     it('neither emits nor calls the handler for the already selected tab', () => {
       const handler = vi.fn();
       const changes: unknown[] = [];
-      component.tabChange.subscribe((event) => changes.push(event));
+      component.tabChangeEvent.subscribe((event) => changes.push(event));
       fixture.componentRef.setInput('handler', handler);
       fixture.detectChanges();
 
@@ -276,7 +276,7 @@ describe('DcfTabComponent', () => {
 
     it('keyboard activation without a handler selects the focused tab and emits once', () => {
       const changes: Array<{ index: number; item: ITabItem }> = [];
-      component.tabChange.subscribe((event) => changes.push(event));
+      component.tabChangeEvent.subscribe((event) => changes.push(event));
       const tabs = tabsOf();
 
       tabs[2].focus();

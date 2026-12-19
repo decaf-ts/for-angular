@@ -101,7 +101,7 @@ export class DcfTabComponent implements IDecafComponent {
    * @description Emits when an enabled tab becomes selected.
    * @summary Carries the activated index and its original item exactly once per selection change.
    */
-  readonly tabChange = output<{ index: number; item: ITabItem }>();
+  readonly tabChangeEvent = output<{ index: number; item: ITabItem }>();
 
   protected readonly panelTemplate = contentChild<TemplateRef<ITabPanelContext>>(TemplateRef);
   /**
@@ -211,7 +211,7 @@ export class DcfTabComponent implements IDecafComponent {
     if (!item || item.disabled || index === this.selectedIndex()) return;
     this.focusedIndex.set(index);
     this.activeIndex.set(index);
-    this.tabChange.emit({ index, item });
+    this.tabChangeEvent.emit({ index, item });
 
     if (this.handler()) {
       const handler = this.handler() as UIFunctionLike;

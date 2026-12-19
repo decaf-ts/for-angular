@@ -28,7 +28,7 @@ const meta: Meta<DcfTabComponent> = {
       mode: 'default',
       className: '',
       uid: 'story-tab',
-      tabChange: fn(),
+      tabChangeEvent: fn(),
       activeIndexChange: fn(),
     },
     argTypes: {
@@ -85,7 +85,7 @@ export const ComposedPanels: Story = {
   name: 'Composed panels',
   render: () => ({
     template: `
-      <ngx-decaf-tab [items]="items" [(activeIndex)]="activeIndex" (tabChange)="tabChange($event)">
+      <ngx-decaf-tab [items]="items" [(activeIndex)]="activeIndex" (tabChangeEvent)="tabChangeEvent($event)">
         <ng-template dcfTabPanel let-item let-index="index">
           <h3 class="font-semibold">{{ item.title }}</h3>
           <p class="text-sm text-gray-500 dark:text-gray-400">Panel {{ index + 1 }} content.</p>
@@ -95,7 +95,7 @@ export const ComposedPanels: Story = {
     props: {
       items: [{ title: 'Summary' }, { title: 'Activity' }],
       activeIndex: 0,
-      tabChange: fn(),
+      tabChangeEvent: fn(),
     },
   }),
 };

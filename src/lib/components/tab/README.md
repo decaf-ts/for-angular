@@ -10,8 +10,8 @@ keys, matching the upstream switcher behavior; no locale prefix is added.
 - `activeIndex`: two-way model for the selected tab index.
 - `position`: `top` or `left`.
 - `mode`: `default`, `toggle` or `button`.
-- `handler`: optional callback receiving `(index, item)` after click selection and `tabChange` emission.
-- `tabChange`: emits `{ index, item }` once when a different enabled tab is activated.
+- `handler`: optional callback receiving `(index, item)` after click selection and `tabChangeEvent` emission.
+- `tabChangeEvent`: emits `{ index, item }` once when a different enabled tab is activated.
 - `className` and `uid`: shared Decaf component inputs; `uid` defaults to a generated numeric value.
 
 Use `<ng-template dcfTabPanel let-item let-index="index">` to render panel-specific content. Without
