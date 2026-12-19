@@ -12,9 +12,9 @@
     [knowledgeOpen]="knowledgeOpen()"
     [telemetryOpen]="telemetryOpen()"
     [selectedKnowledgeCount]="selectedKnowledgeCount()"
-    (historyToggle)="toggleHistory()"
-    (knowledgeBaseOpen)="openKnowledgeBase()"
-    (telemetryToggle)="toggleTelemetry()"
+    (historyToggleEvent)="toggleHistory()"
+    (knowledgeBaseOpenEvent)="openKnowledgeBase()"
+    (telemetryToggleEvent)="toggleTelemetry()"
   />
 
   @if (error()) {

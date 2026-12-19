@@ -263,7 +263,7 @@ describe('DcfChatHeaderComponent', () => {
   it('emits historyToggle when the history action is clicked', () => {
     const fixture = mount();
     const emitted: void[] = [];
-    fixture.componentInstance.historyToggle.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.historyToggleEvent.subscribe((value) => emitted.push(value));
 
     action(fixture, 'Chat history').click();
 
@@ -273,7 +273,7 @@ describe('DcfChatHeaderComponent', () => {
   it('emits knowledgeBaseOpen when the knowledge action is clicked', () => {
     const fixture = mount();
     const emitted: void[] = [];
-    fixture.componentInstance.knowledgeBaseOpen.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.knowledgeBaseOpenEvent.subscribe((value) => emitted.push(value));
 
     action(fixture, 'Knowledge base').click();
 
@@ -283,7 +283,7 @@ describe('DcfChatHeaderComponent', () => {
   it('emits telemetryToggle when the telemetry action is clicked', () => {
     const fixture = mount();
     const emitted: void[] = [];
-    fixture.componentInstance.telemetryToggle.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.telemetryToggleEvent.subscribe((value) => emitted.push(value));
 
     action(fixture, 'Telemetry').click();
 

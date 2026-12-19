@@ -52,9 +52,9 @@ export class DcfChatHeaderComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly historyToggle = output<void>();
-  readonly knowledgeBaseOpen = output<void>();
-  readonly telemetryToggle = output<void>();
+  readonly historyToggleEvent = output<void>();
+  readonly knowledgeBaseOpenEvent = output<void>();
+  readonly telemetryToggleEvent = output<void>();
   readonly elementClass = computed(() => `${chatHeaderTheme.root} ${this.className()}`.trim());
   constructor() {
     effect(() => {
@@ -64,12 +64,12 @@ export class DcfChatHeaderComponent implements IDecafComponent {
     });
   }
   handleHistoryToggle(): void {
-    this.historyToggle.emit();
+    this.historyToggleEvent.emit();
   }
   handleKnowledgeBaseOpen(): void {
-    this.knowledgeBaseOpen.emit();
+    this.knowledgeBaseOpenEvent.emit();
   }
   handleTelemetryToggle(): void {
-    this.telemetryToggle.emit();
+    this.telemetryToggleEvent.emit();
   }
 }

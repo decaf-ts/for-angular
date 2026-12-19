@@ -9,7 +9,7 @@
   [titleKey]="titleKey()"
   [namespaces]="namespaces()"
   [historyOpen]="historyOpen()"
-  (historyToggle)="toggleHistory()"
+  (historyToggleEvent)="toggleHistory()"
 />
 ```
 
@@ -34,9 +34,9 @@ Import `DcfChatHeaderComponent` from `@decaf-ts/for-angular/agent` and add it to
 
 | Output | Contract |
 | --- | --- |
-| `historyToggle` | Requests a history visibility change. |
-| `knowledgeBaseOpen` | Requests opening or closing the knowledge selector. |
-| `telemetryToggle` | Requests a telemetry visibility change. |
+| `historyToggleEvent` | Requests a history visibility change. |
+| `knowledgeBaseOpenEvent` | Requests opening or closing the knowledge selector. |
+| `telemetryToggleEvent` | Requests a telemetry visibility change. |
 
 ## Accessibility
 

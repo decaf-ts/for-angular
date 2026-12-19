@@ -23,9 +23,9 @@ const meta: Meta<DcfChatHeaderComponent> = {
       knowledgeOpen: false,
       telemetryOpen: false,
       selectedKnowledgeCount: 0,
-      historyToggle: fn(),
-      knowledgeBaseOpen: fn(),
-      telemetryToggle: fn(),
+      historyToggleEvent: fn(),
+      knowledgeBaseOpenEvent: fn(),
+      telemetryToggleEvent: fn(),
     },
   }),
 };
