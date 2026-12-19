@@ -2,7 +2,7 @@
 
 `AppChartFamilyComponent` hosts one ECharts family wrapper at a time. Its `family`, `data`,
 `config`, and `chartHeight` signals are writable models for a route handler. Switching `family`
-destroys the previous family tag and creates the selected tag; `chartError` forwards the active
+destroys the previous family tag and creates the selected tag; `chartErrorEvent` forwards the active
 chart's error output. The chart stays in `READ` mode.
 
 The app component exists for the charts model route, where a renderer handler cannot replace a field's

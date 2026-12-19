@@ -55,13 +55,13 @@ export class AppChartFamilyComponent extends DcfBaseDirective {
   readonly chartHeight = model<number>(360);
 
   /** Rendering failures from the active chart. */
-  readonly chartError = output<unknown>();
+  readonly chartErrorEvent = output<unknown>();
 
   /** READ operation keeps the chart configuration form hidden. */
   protected readonly readOperation = OperationKeys.READ;
 
   /** Forwards rendering failures from the active concrete chart. */
   protected handleChartError(error: unknown): void {
-    this.chartError.emit(error);
+    this.chartErrorEvent.emit(error);
   }
 }
