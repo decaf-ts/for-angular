@@ -193,17 +193,17 @@ describe('DcfScrumBacklogComponent', () => {
     ];
     for (const name of members) expect(isSignal(component[name]), `${String(name)} is a signal`).toBe(true);
     for (const output of [
-      component.backlogReordered,
-      component.backlogReorderRejected,
-      component.sprintAssignmentRequested,
-      component.sprintAssignmentRejected,
-      component.taskSelected,
-      component.taskEditRequested,
-      component.selectionCleared,
-      component.retryRequested,
+      component.backlogReorderedEvent,
+      component.backlogReorderRejectedEvent,
+      component.sprintAssignmentRequestedEvent,
+      component.sprintAssignmentRejectedEvent,
+      component.taskSelectedEvent,
+      component.taskEditRequestedEvent,
+      component.selectionClearedEvent,
+      component.retryRequestedEvent,
     ])
       expect(output.subscribe).toEqual(expect.any(Function));
-    const output: OutputRef<BacklogReorderEvent<Task>> = component.backlogReordered;
+    const output: OutputRef<BacklogReorderEvent<Task>> = component.backlogReorderedEvent;
     expect(output.subscribe).toEqual(expect.any(Function));
   });
 
@@ -239,8 +239,8 @@ describe('DcfScrumBacklogComponent', () => {
     const component = fixture.componentInstance;
     const reordered: BacklogReorderEvent<Task>[] = [];
     const rejected: BacklogReorderRejectedEvent<Task>[] = [];
-    component.backlogReordered.subscribe((event) => reordered.push(event));
-    component.backlogReorderRejected.subscribe((event) => rejected.push(event));
+    component.backlogReorderedEvent.subscribe((event) => reordered.push(event));
+    component.backlogReorderRejectedEvent.subscribe((event) => rejected.push(event));
     component.handleReordered({ task: items[0], column: 'backlog', previousIndex: 0, currentIndex: 2 });
     component.handleRejected({
       task: items[0],
@@ -265,10 +265,10 @@ describe('DcfScrumBacklogComponent', () => {
     const edited: unknown[] = [];
     const clears: number[] = [];
     const retries: number[] = [];
-    component.taskSelected.subscribe((event) => selected.push(event));
-    component.taskEditRequested.subscribe((event) => edited.push(event));
-    component.selectionCleared.subscribe(() => clears.push(1));
-    component.retryRequested.subscribe(() => retries.push(1));
+    component.taskSelectedEvent.subscribe((event) => selected.push(event));
+    component.taskEditRequestedEvent.subscribe((event) => edited.push(event));
+    component.selectionClearedEvent.subscribe(() => clears.push(1));
+    component.retryRequestedEvent.subscribe(() => retries.push(1));
     board.taskSelectedEvent.emit({ task: items[0], column: 'backlog' });
     board.taskEditRequestedEvent.emit({ task: items[0], column: 'backlog' });
     board.selectionClearedEvent.emit();
@@ -282,7 +282,7 @@ describe('DcfScrumBacklogComponent', () => {
   it('assignment > emits sprintAssignmentRequested with the task, the sprint and the previous sprint', () => {
     const fixture = render();
     const received: SprintAssignmentRequestedEvent<Task>[] = [];
-    fixture.componentInstance.sprintAssignmentRequested.subscribe((event) => received.push(event));
+    fixture.componentInstance.sprintAssignmentRequestedEvent.subscribe((event) => received.push(event));
     chooseOption(fixture, assignmentSelects(fixture)[0], 1);
     expect(received).toEqual([{ task: items[0], sprintId: 'sprint-2', previousSprintId: null }]);
   });
@@ -299,7 +299,7 @@ describe('DcfScrumBacklogComponent', () => {
     const fixture = render();
     const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance as DcfSelectComponent;
     const received: SprintAssignmentRejectedEvent<Task>[] = [];
-    fixture.componentInstance.sprintAssignmentRejected.subscribe((event) => received.push(event));
+    fixture.componentInstance.sprintAssignmentRejectedEvent.subscribe((event) => received.push(event));
     fixture.componentRef.setInput('disabled', true);
     fixture.componentInstance.handleAssignment(items[0], 'sprint-1', select);
     fixture.componentRef.setInput('disabled', false);
@@ -318,7 +318,7 @@ describe('DcfScrumBacklogComponent', () => {
     const fixture = render();
     const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance as DcfSelectComponent;
     const received: SprintAssignmentRejectedEvent<Task>[] = [];
-    fixture.componentInstance.sprintAssignmentRejected.subscribe((event) => received.push(event));
+    fixture.componentInstance.sprintAssignmentRejectedEvent.subscribe((event) => received.push(event));
     fixture.componentInstance.handleAssignment(items[0], '', select);
     fixture.componentInstance.handleAssignment({ ...items[0], sprintId: 'sprint-1' }, 'sprint-1', select);
     fixture.componentInstance.handleAssignment(items[0], 'not-listed', select);
@@ -330,8 +330,8 @@ describe('DcfScrumBacklogComponent', () => {
     const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance as DcfSelectComponent;
     const requested: SprintAssignmentRequestedEvent<Task>[] = [];
     const rejected: SprintAssignmentRejectedEvent<Task>[] = [];
-    fixture.componentInstance.sprintAssignmentRequested.subscribe((event) => requested.push(event));
-    fixture.componentInstance.sprintAssignmentRejected.subscribe((event) => rejected.push(event));
+    fixture.componentInstance.sprintAssignmentRequestedEvent.subscribe((event) => requested.push(event));
+    fixture.componentInstance.sprintAssignmentRejectedEvent.subscribe((event) => rejected.push(event));
     fixture.componentInstance.handleAssignment(items[0], 'sprint-1', select);
     fixture.componentInstance.handleAssignment(items[0], '', select);
     expect(requested).toHaveLength(0);
@@ -351,7 +351,7 @@ describe('DcfScrumBacklogComponent', () => {
     const fixture = render();
     const selections: unknown[] = [];
     const moves: unknown[] = [];
-    fixture.componentInstance.taskSelected.subscribe((event) => selections.push(event));
+    fixture.componentInstance.taskSelectedEvent.subscribe((event) => selections.push(event));
     const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
       .componentInstance as DcfKanbanBoardComponent<Task>;
     board.taskMovedEvent.subscribe((event) => moves.push(event));
@@ -485,7 +485,7 @@ describe('DcfScrumBacklogComponent', () => {
   it('accessibility contract > operates the assignment control by keyboard without triggering the card shortcuts', () => {
     const fixture = render();
     const selected: unknown[] = [];
-    fixture.componentInstance.taskSelected.subscribe((event) => selected.push(event));
+    fixture.componentInstance.taskSelectedEvent.subscribe((event) => selected.push(event));
     const control = assignmentSelects(fixture)[0];
     control.focus();
     const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });

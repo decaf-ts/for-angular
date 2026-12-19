@@ -191,13 +191,13 @@ async function mountBacklog(
     },
   };
 
-  backlog.backlogReordered.subscribe((event) => harness.reordered.push(event));
-  backlog.backlogReorderRejected.subscribe((event) => harness.reorderRejected.push(event));
-  backlog.sprintAssignmentRequested.subscribe((event) => harness.requested.push(event));
-  backlog.sprintAssignmentRejected.subscribe((event) => harness.rejected.push(event));
-  backlog.taskSelected.subscribe((event) => harness.selected.push(event));
-  backlog.taskEditRequested.subscribe((event) => harness.edits.push(event));
-  backlog.retryRequested.subscribe(() => (harness.retries += 1));
+  backlog.backlogReorderedEvent.subscribe((event) => harness.reordered.push(event));
+  backlog.backlogReorderRejectedEvent.subscribe((event) => harness.reorderRejected.push(event));
+  backlog.sprintAssignmentRequestedEvent.subscribe((event) => harness.requested.push(event));
+  backlog.sprintAssignmentRejectedEvent.subscribe((event) => harness.rejected.push(event));
+  backlog.taskSelectedEvent.subscribe((event) => harness.selected.push(event));
+  backlog.taskEditRequestedEvent.subscribe((event) => harness.edits.push(event));
+  backlog.retryRequestedEvent.subscribe(() => (harness.retries += 1));
 
   fixture.componentRef.setInput('instanceId', 'backlog-verify');
   fixture.componentRef.setInput('config', config());

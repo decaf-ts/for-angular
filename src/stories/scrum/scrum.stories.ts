@@ -91,17 +91,17 @@ const meta: Meta<DcfScrumBacklogComponent<DemoTask>> = {
         enableDarkMode: true,
         selectedSprintId: 'sprint-1',
         sprintSelected: fn(),
-        backlogReordered: fn(),
-        backlogReorderRejected: fn(),
-        sprintAssignmentRequested: fn(),
-        sprintAssignmentRejected: fn(),
+        backlogReorderedEvent: fn(),
+        backlogReorderRejectedEvent: fn(),
+        sprintAssignmentRequestedEvent: fn(),
+        sprintAssignmentRejectedEvent: fn(),
         taskMoved: fn(),
         taskReordered: fn(),
-        taskSelected: fn(),
-        taskEditRequested: fn(),
-        selectionCleared: fn(),
+        taskSelectedEvent: fn(),
+        taskEditRequestedEvent: fn(),
+        selectionClearedEvent: fn(),
         taskMoveRejected: fn(),
-        retryRequested: fn(),
+        retryRequestedEvent: fn(),
       } as unknown as Meta<DcfScrumBacklogComponent<DemoTask>>['args'],
       argTypes: {
         config: { control: false, table: { disable: true } },
@@ -181,10 +181,10 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
           [assignmentPlaceholder]="assignmentPlaceholder" [showDragHandles]="showDragHandles"
           [instanceId]="instanceId + '-backlog'" [className]="className" [uid]="uid" [locale]="locale"
           [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
-          (backlogReordered)="handleBacklogReordered($event)" (backlogReorderRejected)="emit('backlogReorderRejected', $event)"
-          (sprintAssignmentRequested)="handleAssignment($event)" (sprintAssignmentRejected)="emit('sprintAssignmentRejected', $event)"
-          (taskSelected)="handleSelected($event)" (taskEditRequested)="handleEdit($event)"
-          (selectionCleared)="handleSelectionCleared()" (retryRequested)="emit('retryRequested')" />
+          (backlogReorderedEvent)="handleBacklogReordered($event)" (backlogReorderRejectedEvent)="emit('backlogReorderRejected', $event)"
+          (sprintAssignmentRequestedEvent)="handleAssignment($event)" (sprintAssignmentRejectedEvent)="emit('sprintAssignmentRejected', $event)"
+          (taskSelectedEvent)="handleSelected($event)" (taskEditRequestedEvent)="handleEdit($event)"
+          (selectionClearedEvent)="handleSelectionCleared()" (retryRequestedEvent)="emit('retryRequested')" />
       }
       @if (view !== 'backlog' && view !== 'selector' && selectedSprintId(); as sprintId) {
         <ngx-decaf-scrum-sprint-board

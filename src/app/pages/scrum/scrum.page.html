@@ -93,14 +93,14 @@
             [filter]="filter()"
             [label]="'scrumPage.backlogTasks'"
             [columnTitle]="'scrumPage.backlog'"
-            (backlogReordered)="onBacklogReordered($event)"
-            (backlogReorderRejected)="onBacklogRejected($event)"
-            (sprintAssignmentRequested)="onAssignmentRequested($event)"
-            (sprintAssignmentRejected)="onAssignmentRejected($event)"
-            (taskSelected)="onSelected($event)"
-            (taskEditRequested)="onEditRequested($event)"
-            (selectionCleared)="onSelectionCleared()"
-            (retryRequested)="onRetry()"
+            (backlogReorderedEvent)="onBacklogReordered($event)"
+            (backlogReorderRejectedEvent)="onBacklogRejected($event)"
+            (sprintAssignmentRequestedEvent)="onAssignmentRequested($event)"
+            (sprintAssignmentRejectedEvent)="onAssignmentRejected($event)"
+            (taskSelectedEvent)="onSelected($event)"
+            (taskEditRequestedEvent)="onEditRequested($event)"
+            (selectionClearedEvent)="onSelectionCleared()"
+            (retryRequestedEvent)="onRetry()"
           />
         </section>
 

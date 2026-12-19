@@ -17,10 +17,10 @@
     [instanceId]="idPrefix()"
     (taskReorderedEvent)="handleReordered($event)"
     (taskMoveRejectedEvent)="handleRejected($event)"
-    (taskSelectedEvent)="taskSelected.emit($event)"
-    (taskEditRequestedEvent)="taskEditRequested.emit($event)"
-    (selectionClearedEvent)="selectionCleared.emit()"
-    (retryRequestedEvent)="retryRequested.emit()"
+    (taskSelectedEvent)="taskSelectedEvent.emit($event)"
+    (taskEditRequestedEvent)="taskEditRequestedEvent.emit($event)"
+    (selectionClearedEvent)="selectionClearedEvent.emit()"
+    (retryRequestedEvent)="retryRequestedEvent.emit()"
   >
     <ng-template
       ngx-decaf-kanban-card

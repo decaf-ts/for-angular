@@ -203,42 +203,42 @@ export class DcfScrumBacklogComponent<T = unknown> implements IDecafComponent {
    * @description Emits an accepted backlog reorder.
    * @summary Carries the reordered tasks and indices to the host, which owns persistence.
    */
-  readonly backlogReordered = output<BacklogReorderEvent<T>>();
+  readonly backlogReorderedEvent = output<BacklogReorderEvent<T>>();
   /**
    * @description Emits a backlog reorder rejected by validation.
    * @summary Carries the attempted reorder and its rejection reason to the host.
    */
-  readonly backlogReorderRejected = output<BacklogReorderRejectedEvent<T>>();
+  readonly backlogReorderRejectedEvent = output<BacklogReorderRejectedEvent<T>>();
   /**
    * @description Emits a request to assign a task to a sprint.
    * @summary Lets the host validate and persist the requested assignment.
    */
-  readonly sprintAssignmentRequested = output<SprintAssignmentRequestedEvent<T>>();
+  readonly sprintAssignmentRequestedEvent = output<SprintAssignmentRequestedEvent<T>>();
   /**
    * @description Emits a sprint assignment rejected by validation.
    * @summary Carries the attempted assignment and its rejection reason to the host.
    */
-  readonly sprintAssignmentRejected = output<SprintAssignmentRejectedEvent<T>>();
+  readonly sprintAssignmentRejectedEvent = output<SprintAssignmentRejectedEvent<T>>();
   /**
    * @description Emits when a backlog task is selected.
    * @summary Carries the task selection details to the host.
    */
-  readonly taskSelected = output<KanbanSelectionEvent<T>>();
+  readonly taskSelectedEvent = output<KanbanSelectionEvent<T>>();
   /**
    * @description Emits when editing is requested for a backlog task.
    * @summary Carries the selected task details so the host can handle its edit flow.
    */
-  readonly taskEditRequested = output<KanbanSelectionEvent<T>>();
+  readonly taskEditRequestedEvent = output<KanbanSelectionEvent<T>>();
   /**
    * @description Emits when the current task selection should be cleared.
    * @summary The host can use this event to clear selection state outside the component.
    */
-  readonly selectionCleared = output<void>();
+  readonly selectionClearedEvent = output<void>();
   /**
    * @description Emits when the user activates the retry action.
    * @summary Lets the host reload or otherwise retry the failed backlog operation.
    */
-  readonly retryRequested = output<void>();
+  readonly retryRequestedEvent = output<void>();
   /** Handler registry written by the rendering engine; a component outside `DcfBaseDirective` needs it for `render` hooks to fire. */
   readonly handlers = model<Record<string, UIFunctionLike>>({});
   /** Event registry written by the rendering engine (see {@link handlers}). */
@@ -308,7 +308,7 @@ export class DcfScrumBacklogComponent<T = unknown> implements IDecafComponent {
 
   /** Re-emits a Kanban reorder using the backlog event contract. */
   handleReordered(event: TaskReorderEvent<T>): void {
-    this.backlogReordered.emit({
+    this.backlogReorderedEvent.emit({
       task: event.task,
       previousIndex: event.previousIndex,
       currentIndex: event.currentIndex,
@@ -317,7 +317,7 @@ export class DcfScrumBacklogComponent<T = unknown> implements IDecafComponent {
 
   /** Re-emits a Kanban move rejection using the backlog event contract. */
   handleRejected(event: TaskMoveRejectedEvent<T>): void {
-    this.backlogReorderRejected.emit({
+    this.backlogReorderRejectedEvent.emit({
       task: event.task,
       previousIndex: event.previousIndex,
       currentIndex: event.currentIndex,
@@ -332,10 +332,10 @@ export class DcfScrumBacklogComponent<T = unknown> implements IDecafComponent {
     select.setValue(previousSprintId ?? '');
     const reason = this.assignmentRejectionReason(requested, previousSprintId);
     if (reason) {
-      this.sprintAssignmentRejected.emit({ task, sprintId: requested, previousSprintId, reason });
+      this.sprintAssignmentRejectedEvent.emit({ task, sprintId: requested, previousSprintId, reason });
       return;
     }
-    this.sprintAssignmentRequested.emit({ task, sprintId: requested, previousSprintId });
+    this.sprintAssignmentRequestedEvent.emit({ task, sprintId: requested, previousSprintId });
   }
 
   /** Restores a card assignment control immediately when its model value changes. */

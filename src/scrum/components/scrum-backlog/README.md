@@ -20,7 +20,7 @@ reacts to `NgxMediaService` when enabled.
 
 ## Outputs and projection
 
-`backlogReordered` and `backlogReorderRejected` map Kanban ordering events.
+`backlogReorderedEvent` and `backlogReorderRejectedEvent` map Kanban ordering events.
 Selection, edit, clear and retry outputs are forwarded. Assignment requests
 contain the task, requested sprint and previous sprint id. Refusals report
 `disabled`, `readonly`, `loading`, `error`, `unchanged`, or `unknown-sprint`.
