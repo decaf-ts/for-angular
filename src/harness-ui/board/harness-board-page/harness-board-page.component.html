@@ -68,10 +68,10 @@
           [emptyMessage]="'harness.board.empty' | translate"
           [loadingMessage]="'harness.board.loading' | translate"
           [label]="'harness.board.title' | translate"
-          (taskSelected)="selectedId.set($event.task.id)"
-          (selectionCleared)="selectedId.set(null)"
-          (taskMoved)="onMoved($event)"
-          (taskMoveRejected)="onMoveRejected($event)"
+          (taskSelectedEvent)="selectedId.set($event.task.id)"
+          (selectionClearedEvent)="selectedId.set(null)"
+          (taskMovedEvent)="onMoved($event)"
+          (taskMoveRejectedEvent)="onMoveRejected($event)"
         >
           <ng-template ngx-decaf-kanban-card let-task>
             <div

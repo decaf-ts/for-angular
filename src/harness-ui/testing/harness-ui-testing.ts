@@ -319,7 +319,7 @@ export class StubTerminalSurfaceComponent {
  * drag-drop surface is irrelevant to the page shell under test.
  * @description Stub of the kanban board child used by the harness board spec.
  * @summary Renders the columns' tasks as buttons, keeps the loading/empty
- * states, and re-emits `taskSelected` so the page shell's selection wiring is
+ * states, and re-emits `taskSelectedEvent` so the page shell's selection wiring is
  * exercised without the CDK drag-drop surface.
  * @class StubKanbanBoardComponent
  */
@@ -355,16 +355,16 @@ export class StubKanbanBoardComponent {
   @Input() emptyMessage = '';
   @Input() loadingMessage = '';
   @Input() label = '';
-  @Output() taskSelected = new EventEmitter<{ task: TaskView }>();
-  @Output() selectionCleared = new EventEmitter<void>();
-  @Output() taskMoved = new EventEmitter<unknown>();
-  @Output() taskMoveRejected = new EventEmitter<unknown>();
+  @Output() taskSelectedEvent = new EventEmitter<{ task: TaskView }>();
+  @Output() selectionClearedEvent = new EventEmitter<void>();
+  @Output() taskMovedEvent = new EventEmitter<unknown>();
+  @Output() taskMoveRejectedEvent = new EventEmitter<unknown>();
 
   titleOf(item: TaskView): string {
     return this.config?.title?.(item) ?? item.title;
   }
 
   select(item: TaskView): void {
-    this.taskSelected.emit({ task: item });
+    this.taskSelectedEvent.emit({ task: item });
   }
 }
