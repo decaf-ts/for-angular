@@ -18,14 +18,14 @@ Import `DcfAgentChatComponent` from `@decaf-ts/for-angular/agent`. Provide an ag
   [workflowId]="workflowId"
   [models]="models"
   [knowledgeSources]="knowledgeSources"
-  (download)="saveTranscript($event)"
-  (messageAction)="runAction($event)"
+  (downloadEvent)="saveTranscript($event)"
+  (messageActionEvent)="runAction($event)"
 />
 ```
 
 ## API
 
-Signal inputs are `workflow`, `workflowId`, `sessionId`, `headerTitleKey`, `headerTitleFallback`, `knowledgeSources`, `suggestions`, `slashCommands`, `models`, `defaultModelId`, `visibility`, `showHistory`, and `showKnowledgeBase`. `defaultModelId` selects the matching catalogue entry initially. Model entries can include `reasoning.efforts` and `reasoning.defaultEffort`; model and effort selections are sent with the next run. `download` emits transcript markdown and `historySelected` emits the selected history entry. `className`, `uid`, `locale`, `refreshing`, and `enableDarkMode` implement `IDecafComponent`.
+Signal inputs are `workflow`, `workflowId`, `sessionId`, `headerTitleKey`, `headerTitleFallback`, `knowledgeSources`, `suggestions`, `slashCommands`, `models`, `defaultModelId`, `visibility`, `showHistory`, and `showKnowledgeBase`. `defaultModelId` selects the matching catalogue entry initially. Model entries can include `reasoning.efforts` and `reasoning.defaultEffort`; model and effort selections are sent with the next run. `downloadEvent` emits transcript markdown and `historySelectedEvent` emits the selected history entry. `className`, `uid`, `locale`, `refreshing`, and `enableDarkMode` implement `IDecafComponent`.
 
 `theme.ts` defines all visual slots and message-role variants. Component SCSS only sizes the host. The
 spec (43 tests) keeps the upstream behavioral proofs and walks every theme slot, the `elementClass`
@@ -58,9 +58,9 @@ Content marked `agentChatTrailing` is projected inside `ngx-decaf-chat-conversat
 | `showHistory` | `true` | Whether the history rail is shown. |
 | `showKnowledgeBase` | `true` | Whether the knowledge-base selector is available. |
 | `messageActions` | `[]` | Contributed per-message actions in each message's overflow menu. |
-| `download` | — | Emits the transcript download payload (markdown) from the conversation toolbar. |
-| `historySelected` | — | Emits the selected history entry. |
-| `messageAction` | — | Emits a contributed message action the user selected. |
+| `downloadEvent` | — | Emits the transcript download payload (markdown) from the conversation toolbar. |
+| `historySelectedEvent` | — | Emits the selected history entry. |
+| `messageActionEvent` | — | Emits a contributed message action the user selected. |
 
 Computed: `elementClass` (theme root plus `className`).
 

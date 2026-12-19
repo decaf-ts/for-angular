@@ -843,7 +843,7 @@ describe('DcfAgentChatComponent', () => {
     expect(fixture.componentInstance.messages().length).toBeGreaterThan(0);
 
     const selected: AgentChatHistoryEntry[] = [];
-    fixture.componentInstance.historySelected.subscribe((entry) => selected.push(entry));
+    fixture.componentInstance.historySelectedEvent.subscribe((entry) => selected.push(entry));
     item.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
@@ -957,7 +957,7 @@ describe('DcfAgentChatComponent', () => {
     expect(element().querySelector(".dcf-agent-chat__message--user [data-action='more']")).not.toBeNull();
 
     const emitted: AgentChatMessageActionEvent[] = [];
-    fixture.componentInstance.messageAction.subscribe((event) => emitted.push(event));
+    fixture.componentInstance.messageActionEvent.subscribe((event) => emitted.push(event));
     userBar!.runMessageAction(actions[0]);
     await fixture.detectChanges();
 
@@ -1066,8 +1066,8 @@ describe('DcfAgentChatComponent', () => {
       'enableDarkMode',
     ])
       expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    expect(typeof component.download.subscribe).toBe('function');
-    expect(typeof component.historySelected.subscribe).toBe('function');
+    expect(typeof component.downloadEvent.subscribe).toBe('function');
+    expect(typeof component.historySelectedEvent.subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {

@@ -226,8 +226,8 @@ function agentAnswerScript(options: {
         [slashCommands]="slashCommands"
         [models]="models"
         [defaultModelId]="defaultModelId"
-        (download)="download($event)"
-        (historySelected)="historySelected($event)"
+        (downloadEvent)="downloadEvent($event)"
+        (historySelectedEvent)="historySelectedEvent($event)"
       />
     </div>
   `,
@@ -253,9 +253,9 @@ class AgentChatHostComponent implements AfterViewInit {
   /** Default model id selected by the chat. */
   @Input() defaultModelId = 'gpt-5';
   /** Storybook action for transcript downloads. */
-  @Input() download = fn();
+  @Input() downloadEvent = fn();
   /** Storybook action for selected history entries. */
-  @Input() historySelected = fn();
+  @Input() historySelectedEvent = fn();
   /** Assistant reply text produced by the scripted run. */
   @Input() reply = 'The quarterly revenue grew 12% driven by the EMEA segment.';
   /** Action names attached to the assistant reply. */
@@ -350,8 +350,8 @@ const meta: Meta<AgentChatHostComponent> = {
         { id: 'community-small', name: 'Community Small', description: 'No provider metadata' },
       ],
       defaultModelId: 'gpt-5',
-      download: fn(),
-      historySelected: fn(),
+      downloadEvent: fn(),
+      historySelectedEvent: fn(),
     },
     argTypes: {
       structured: { control: false, table: { disable: true } },

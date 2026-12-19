@@ -158,11 +158,11 @@ export class DcfAgentChatComponent implements IDecafComponent, OnInit {
   /** Contributed per-message actions rendered in each message's overflow menu. */
   readonly messageActions = input<AgentChatMessageAction[]>([]);
   /** Emits the transcript download payload produced by the conversation toolbar. */
-  readonly download = output<AgentChatTranscriptDownload>();
+  readonly downloadEvent = output<AgentChatTranscriptDownload>();
   /** Emits the selected chat-history entry. */
-  readonly historySelected = output<AgentChatHistoryEntry>();
+  readonly historySelectedEvent = output<AgentChatHistoryEntry>();
   /** Emits a contributed message action the user selected. */
-  readonly messageAction = output<AgentChatMessageActionEvent>();
+  readonly messageActionEvent = output<AgentChatMessageActionEvent>();
 
   /** Conversation state service owned by this component instance. */
   readonly service = inject(AgentChatService);
@@ -390,7 +390,7 @@ export class DcfAgentChatComponent implements IDecafComponent, OnInit {
     this.activeHistoryId.set(entry.id);
     this.editingMessageId.set(null);
     this.service.reset();
-    this.historySelected.emit(entry);
+    this.historySelectedEvent.emit(entry);
   }
 
   /** Starts a fresh conversation. */
@@ -471,12 +471,12 @@ export class DcfAgentChatComponent implements IDecafComponent, OnInit {
 
   /** Forwards a contributed message action to the host. */
   onMessageAction(event: AgentChatMessageActionEvent): void {
-    this.messageAction.emit(event);
+    this.messageActionEvent.emit(event);
   }
 
   /** Forwards the transcript download payload to consumers. */
   onDownload(payload: AgentChatTranscriptDownload): void {
-    this.download.emit(payload);
+    this.downloadEvent.emit(payload);
   }
 
   /** `@for` track-by for transcript messages. */
