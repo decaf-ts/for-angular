@@ -367,9 +367,9 @@ export const builderDashboardTheme = {
   actions: 'dcf-builder-dashboard-actions mt-4 flex justify-end gap-2',
   closeButton: 'dcf-builder-dashboard-close',
   editButton:
-    'dcf-builder-dashboard-edit-button group fixed z-50 flex cursor-pointer items-center gap-0 overflow-hidden rounded-full border border-gray-200 bg-white/90 py-2 pr-3 pl-3 text-theme-sm font-medium text-gray-700 shadow-theme-sm opacity-50 transition-all duration-200 ease-out hover:gap-2 hover:pr-4 hover:opacity-100 focus-visible:gap-2 focus-visible:pr-4 focus-visible:opacity-100 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-200',
+    'dcf-builder-dashboard-edit-button group fixed z-50 flex cursor-pointer items-center gap-0 overflow-hidden rounded-full border border-gray-200 bg-white/90 min-h-(--dcf-control-height) pr-3 pl-3 text-theme-sm font-medium text-gray-700 shadow-theme-sm opacity-50 transition-all duration-200 ease-out hover:gap-2 hover:pr-4 hover:opacity-100 focus-visible:gap-2 focus-visible:pr-4 focus-visible:opacity-100 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-200',
   editButtonLabel:
-    'dcf-builder-dashboard-edit-button-label max-w-0 opacity-0 transition-all duration-200 ease-out group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:opacity-100',
+    'dcf-builder-dashboard-edit-button-label max-w-0 whitespace-nowrap opacity-0 transition-all duration-200 ease-out group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:opacity-100',
   editButtonPositions: {
     'top-left': 'dcf-builder-dashboard-edit-button-top-left top-4 left-4',
     'top-center': 'dcf-builder-dashboard-edit-button-top-center top-4 left-1/2 -translate-x-1/2',

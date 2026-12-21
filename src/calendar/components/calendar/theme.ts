@@ -212,16 +212,16 @@ export const calendarTheme = {
   header: 'dcf-calendar__header flex flex-wrap items-center gap-2',
   title:
     'dcf-calendar__title my-0 flex-1 text-center text-[1.05rem] font-bold text-gray-900 dark:text-white max-[640px]:text-base',
-  nav: 'dcf-calendar__nav dcf-touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800',
+  nav: 'dcf-calendar__nav inline-flex size-(--dcf-control-height) shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800',
   today:
-    'dcf-calendar__today dcf-touch-target inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800',
+    'dcf-calendar__today inline-flex min-h-(--dcf-control-height) items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-800',
   icon: 'dcf-calendar__icon block h-5 w-5',
   grid: 'dcf-calendar__grid flex min-w-0 flex-col gap-0.5',
   row: 'dcf-calendar__row grid grid-cols-7 gap-0.5',
   weekdays: 'dcf-calendar__weekdays',
   weekday:
     'dcf-calendar__weekday px-1 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 max-[640px]:text-[0.65rem]',
-  day: 'dcf-calendar__day dcf-touch-target relative flex min-h-11 min-w-0 flex-col items-center justify-start gap-0.5 rounded-lg px-0.5 py-1 text-sm hover:border-gray-200 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 dark:hover:border-gray-700 dark:hover:bg-gray-800 forced-colors:outline-[Highlight] motion-reduce:transition-none max-[640px]:min-h-10',
+  day: 'dcf-calendar__day relative flex min-h-(--dcf-control-height) min-w-0 flex-col items-center justify-start gap-0.5 rounded-lg px-0.5 py-1 text-sm hover:border-gray-200 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 dark:hover:border-gray-700 dark:hover:bg-gray-800 forced-colors:outline-[Highlight] motion-reduce:transition-none',
   dayDefault: 'dcf-calendar__day--default border border-transparent bg-transparent text-gray-900 dark:text-white',
   dayOutside: 'dcf-calendar__day--outside border border-transparent bg-transparent text-gray-400 dark:text-gray-500',
   dayToday:

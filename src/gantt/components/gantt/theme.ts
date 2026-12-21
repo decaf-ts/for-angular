@@ -451,11 +451,11 @@ export const ganttTheme = {
   toolbar:
     'dcf-gantt-toolbar flex flex-wrap items-center justify-between gap-2 max-[640px]:flex-col max-[640px]:items-start',
   toolbarEdit:
-    'dcf-gantt-toolbar-edit min-h-8 min-w-8 rounded border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 forced-colors:border-[ButtonText]',
+    'dcf-gantt-toolbar-edit rounded border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 forced-colors:border-[ButtonText]',
   title: 'dcf-gantt-title text-[0.95rem] font-semibold',
   views:
     'dcf-gantt-views inline-flex flex-wrap gap-0.5 rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-gray-100)] p-0.5',
-  view: 'dcf-gantt-view min-h-8 min-w-8 cursor-pointer rounded-[calc(var(--dcf-border-radius,6px)-2px)] border-0 px-3 text-[0.8rem] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 forced-colors:outline-[Highlight]',
+  view: 'dcf-gantt-view min-h-(--dcf-control-height) min-w-(--dcf-control-height) cursor-pointer rounded-[calc(var(--dcf-border-radius,6px)-2px)] border-0 px-3 text-[0.8rem] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 forced-colors:outline-[Highlight]',
   viewActive:
     'dcf-gantt-view-active [background:var(--gantt-color-primary)] [color:var(--gantt-color-text-inverse)] hover:not-disabled:[background:var(--gantt-color-primary)] hover:not-disabled:[color:var(--gantt-color-text-inverse)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
   viewInactive:
@@ -466,7 +466,7 @@ export const ganttTheme = {
   spinner: 'dcf-gantt-spinner motion-reduce:animate-none',
   error: 'dcf-gantt-state-error [border-color:var(--gantt-color-danger)] [color:var(--gantt-color-danger)]',
   retry:
-    'dcf-gantt-retry min-h-8 min-w-8 cursor-pointer rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] px-3 [color:inherit] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] hover:bg-[var(--gantt-color-gray-100)] forced-colors:border-[ButtonText]',
+    'dcf-gantt-retry cursor-pointer rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] px-3 [color:inherit] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] hover:bg-[var(--gantt-color-gray-100)] forced-colors:border-[ButtonText]',
   empty: 'dcf-gantt-state-empty text-gray-600 dark:text-gray-300',
   canvas:
     'dcf-gantt-canvas relative h-[32rem] min-h-[20rem] min-w-0 overflow-hidden rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] max-[640px]:h-96 forced-colors:border-[CanvasText]',

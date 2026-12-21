@@ -49,7 +49,7 @@ export const kanbanBoardTheme = {
   error:
     'dcf-kanban-state-error text-center min-h-24 dcf-flex dcf-flex-middle dcf-flex-center gap-3 rounded-lg border border-error-700 bg-white p-4 text-sm font-medium text-error-800 dark:border-error-400 dark:bg-gray-900 dark:text-error-300 forced-colors:border-[Mark] forced-colors:bg-[Mark] forced-colors:text-[MarkText]',
   retry:
-    'dcf-kanban-retry dcf-touch-target inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-current px-3 font-semibold focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-600 focus-visible:outline-offset-2 dark:focus-visible:outline-primary-300 forced-colors:focus-visible:outline-[Highlight] motion-reduce:transition-none',
+    'dcf-kanban-retry inline-flex min-h-(--dcf-control-height) min-w-(--dcf-control-height) items-center justify-center rounded-md border border-current px-3 font-semibold focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary-600 focus-visible:outline-offset-2 dark:focus-visible:outline-primary-300 forced-colors:focus-visible:outline-[Highlight] motion-reduce:transition-none',
   spinner: 'dcf-kanban__spinner shrink-0',
   help: 'dcf-kanban__help sr-only',
   live: 'dcf-kanban__live sr-only',

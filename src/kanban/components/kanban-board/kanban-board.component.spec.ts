@@ -614,8 +614,9 @@ describe('DcfKanbanBoardComponent', () => {
       const retry = error.querySelector('ngx-decaf-button button') as HTMLButtonElement;
       expect(retry).toBeTruthy();
       expect(retry.textContent).toContain('Tentar de novo');
-      expect(retry.classList.contains('min-h-11')).toBe(true);
-      expect(retry.classList.contains('min-w-11')).toBe(true);
+      expect(retry.classList.contains('min-h-(--dcf-control-height)')).toBe(true);
+      expect(retry.classList.contains('min-w-(--dcf-control-height)')).toBe(true);
+      expect(retry.classList.contains('dcf-touch-target')).toBe(false);
       const board = render();
       expect(board.nativeElement.querySelector('ngx-decaf-icon')).toBeTruthy();
       const moveButtons = board.nativeElement.querySelectorAll('[data-kanban-task-id="a"] ngx-decaf-button button');

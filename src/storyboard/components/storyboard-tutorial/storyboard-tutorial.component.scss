@@ -107,13 +107,14 @@
 }
 
 .dcf-storyboard-tutorial__bubble-button {
-  padding: 0.3rem 0.7rem;
+  min-height: calc(var(--dcf-control-height) - 0.5rem);
+  padding: 0 0.7rem;
   border: 1px solid var(--color-gray-300);
   border-radius: 0.5rem;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   cursor: pointer;
 
   &:disabled {

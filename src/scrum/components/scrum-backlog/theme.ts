@@ -15,5 +15,5 @@ export const scrumBacklogTheme = {
   card: 'dcf-scrum-backlog__card flex min-w-0 flex-col gap-2',
   title: 'dcf-scrum-backlog__title break-words font-semibold leading-snug text-gray-900 dark:text-white',
   assignment: 'dcf-scrum-backlog__assignment min-w-0',
-  control: 'dcf-scrum-backlog__control min-h-11 w-full',
+  control: 'dcf-scrum-backlog__control w-full',
 } as const satisfies IScrumBacklogTheme;

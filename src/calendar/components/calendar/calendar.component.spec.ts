@@ -778,7 +778,8 @@ describe('DcfCalendarComponent', () => {
       expect(calendarTheme.day).toContain('focus-visible:outline-offset-2');
       expect(calendarTheme.day).toContain('forced-colors:');
       expect(calendarTheme.day).toContain('motion-reduce:');
-      expect(calendarTheme.day).toContain('max-[640px]:min-h-10');
+      expect(calendarTheme.day).toContain('min-h-(--dcf-control-height)');
+      expect(calendarTheme.day).not.toContain('dcf-touch-target');
       expect(calendarTheme.weekday).toContain('max-[640px]:text-[0.65rem]');
       expect(calendarTheme.title).toContain('max-[640px]:text-base');
     });

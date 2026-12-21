@@ -11,5 +11,5 @@ export interface ISprintSelectorTheme {
 export const sprintSelectorTheme = {
   root: 'dcf-sprint-selector flex min-w-0 flex-wrap items-center gap-2',
   status: 'dcf-sprint-selector__status text-sm text-gray-700 dark:text-gray-300',
-  control: 'dcf-sprint-selector__control min-h-11 min-w-48',
+  control: 'dcf-sprint-selector__control min-w-48',
 } as const satisfies ISprintSelectorTheme;

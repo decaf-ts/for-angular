@@ -515,9 +515,11 @@ describe('DcfScannerComponent', () => {
         const control = button(action)!;
         expect(control.getAttribute('aria-label'), action).toBeTruthy();
         expect(control.textContent?.trim(), action).toBe('');
-        expect(control.classList.contains('dcf-touch-target'), action).toBe(true);
+        expect(control.classList.contains('min-h-(--dcf-control-height)') || control.classList.contains('size-(--dcf-control-height)'), action).toBe(true);
+        expect(control.classList.contains('dcf-touch-target'), action).toBe(false);
       }
-      expect(opener.classList.contains('dcf-touch-target')).toBe(true);
+      expect(opener.classList.contains('dcf-touch-target')).toBe(false);
+      expect(opener.classList.contains('min-h-(--dcf-control-height)') || opener.classList.contains('size-(--dcf-control-height)')).toBe(true);
     });
 
     it('[C39] the scanner theme sets a dark: class for every colour it sets', () => {

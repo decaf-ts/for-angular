@@ -142,9 +142,9 @@ export const scannerTheme = {
   toolbar:
     'dcf-scanner-toolbar flex items-center gap-2 bg-gray-900 px-2 py-1 text-white dark:bg-gray-950 dark:text-gray-100',
   iconButton:
-    'dcf-touch-target inline-flex items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-100 dark:hover:bg-white/10 dark:focus-visible:outline-gray-100',
+    'inline-flex size-(--dcf-control-height) items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-100 dark:hover:bg-white/10 dark:focus-visible:outline-gray-100',
   textButton:
-    'dcf-touch-target ms-auto inline-flex items-center gap-2 rounded-full px-3 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:text-gray-100 dark:hover:bg-white/10 dark:focus-visible:outline-gray-100',
+    'ms-auto inline-flex min-h-(--dcf-control-height) items-center gap-2 rounded-full px-3 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:text-gray-100 dark:hover:bg-white/10 dark:focus-visible:outline-gray-100',
   frame: 'dcf-scanner-frame relative aspect-[4/3] w-full flex-1 overflow-hidden',
   preview: 'dcf-scanner-preview block h-full w-full',
   mask: 'dcf-scanner-mask pointer-events-none absolute inset-0 flex items-center justify-center',
@@ -159,10 +159,10 @@ export const scannerTheme = {
   dialogText: 'text-sm text-gray-600 dark:text-gray-300',
   dialogActions: 'flex flex-wrap justify-end gap-2',
   primaryButton:
-    'dcf-touch-target rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-500 dark:text-white dark:hover:bg-primary-400 dark:focus-visible:outline-primary-400',
+    'min-h-(--dcf-control-height) rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-500 dark:text-white dark:hover:bg-primary-400 dark:focus-visible:outline-primary-400',
   secondaryButton:
-    'dcf-touch-target rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:focus-visible:outline-primary-400',
+    'min-h-(--dcf-control-height) rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:focus-visible:outline-primary-400',
   inputLabel: 'text-sm font-medium text-gray-700 dark:text-gray-200',
   input:
-    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500 dark:focus:border-primary-400 dark:focus:ring-primary-400/30',
+    'w-full rounded-lg border border-gray-300 bg-white px-3 h-(--dcf-control-height) text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500 dark:focus:border-primary-400 dark:focus:ring-primary-400/30',
 } as const satisfies IScannerTheme;

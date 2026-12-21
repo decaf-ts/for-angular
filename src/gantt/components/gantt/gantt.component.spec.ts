@@ -757,8 +757,9 @@ describe('DcfGanttComponent', () => {
       ) as HTMLButtonElement;
       expect(control).not.toBeNull();
       expect(control.getAttribute('aria-label')).toBe('Edit Alpha');
-      expect(control.classList.contains('min-h-8')).toBe(true);
-      expect(control.classList.contains('min-w-8')).toBe(true);
+      expect(control.classList.contains('min-h-8')).toBe(false);
+      expect(control.classList.contains('min-w-8')).toBe(false);
+      expect(control.classList.contains('h-(--dcf-control-height)')).toBe(true);
       control.click();
       fixture.detectChanges();
       const detailDialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
