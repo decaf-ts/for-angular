@@ -288,13 +288,13 @@ describe('DcfModalConfirmComponent (modal checks)', () => {
     const codeInputTokens = modalConfirmTheme.codeInput.split(/\s+/).filter(Boolean);
     for (const token of codeInputTokens) {
       expect(input.classList.contains(token)).toBe(true);
-      expect(token).not.toMatch(/(?:^|:)outline-(?:none|hidden)!?$/);
-      if (token.startsWith('focus-visible:outline-')) expect(token.endsWith('!')).toBe(true);
+      expect(token).not.toMatch(/(?:^|:)outline-/);
     }
-    expect(input.className).toContain('focus-visible:outline-2!');
-    expect(input.className).toContain('focus-visible:outline-solid!');
-    expect(input.className).toContain('focus-visible:outline-[var(--dcf-color-primary)]!');
-    expect(input.className).toContain('focus-visible:outline-offset-2!');
+    expect(codeInputTokens.some((token) => token.includes('outline-'))).toBe(false);
+    const inputTokens = input.className.split(/\s+/).filter(Boolean);
+    for (const token of ['focus:outline-hidden', 'focus:ring-3', 'focus:border-primary-500']) {
+      expect(inputTokens, token).toContain(token);
+    }
     modalRef.setInput('requireConfirmCode', false);
     fixture.detectChanges();
     await fixture.whenStable();

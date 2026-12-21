@@ -1,5 +1,7 @@
 import { isSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EditorView } from '@codemirror/view';
 import { forEachDiagnostic } from '@codemirror/lint';
@@ -455,6 +457,38 @@ describe('DcfCodeEditorComponent', () => {
     await firstValueFrom(translate.use('pt'));
 
     expect(content.getAttribute('aria-label')).toBe('Editor de código');
+  });
+
+  it('uses one focus indicator on the host wrapper and on the fallback textarea', () => {
+    const hostTokens = codeEditorTheme.host.split(/\s+/).filter(Boolean);
+    for (const token of [
+      'focus-within:border-primary-500',
+      'focus-within:ring-3',
+      'focus-within:ring-primary-500/20',
+      'dark:focus-within:border-primary-300',
+    ]) {
+      expect(hostTokens, token).toContain(token);
+    }
+    const fallbackTokens = codeEditorTheme.fallback.split(/\s+/).filter(Boolean);
+    for (const token of [
+      'focus:outline-hidden',
+      'focus:ring-3',
+      'focus:border-primary-500',
+      'focus:ring-primary-500/20',
+      'dark:focus:border-primary-300',
+    ]) {
+      expect(fallbackTokens, token).toContain(token);
+    }
+    expect(fallbackTokens.filter((token) => token.startsWith('focus-visible:outline-'))).toEqual([]);
+    expect(fallbackTokens.filter((token) => /outline-/.test(token))).toEqual(['focus:outline-hidden']);
+  });
+
+  it('draws no CodeMirror focus outline in the stylesheet', () => {
+    const scss = readFileSync(
+      join(process.cwd(), 'src/code-editor/components/code-editor/code-editor.component.scss'),
+      'utf8'
+    );
+    expect(scss).not.toMatch(/\.cm-focused/);
   });
 
   it('renders every theme slot', async () => {

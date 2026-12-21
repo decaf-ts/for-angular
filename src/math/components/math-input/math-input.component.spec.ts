@@ -3,6 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgxMediaService, WindowColorSchemes } from '@decaf-ts/for-angular';
+import type { IInputFieldTheme } from '@decaf-ts/for-angular';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { vi } from 'vitest';
 import { DcfMathInputComponent } from './math-input.component';
 import { mathInputTheme } from './theme';
@@ -96,6 +99,67 @@ describe('DcfMathInputComponent', () => {
     fixture.componentRef.setInput('placeholder', 'Plain hint');
     fixture.detectChanges();
     expect(field.placeholder).toBe('Plain hint');
+  });
+
+  it('sizes the field with token min-height floors and no fixed control height for every size', () => {
+    const floors: Record<'small' | 'default' | 'large', string> = {
+      small: 'min-h-[calc(var(--dcf-control-height)-0.5rem)]',
+      default: 'min-h-(--dcf-control-height)',
+      large: 'min-h-[calc(var(--dcf-control-height)+0.75rem)]',
+    };
+    for (const [size, floor] of Object.entries(floors)) {
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const field = fixture.nativeElement.querySelector('math-field') as HTMLElement;
+      const tokens = component.elementClass.split(/\s+/).filter(Boolean);
+      expect(tokens, size).toContain(floor);
+      expect(field.classList.contains(floor), `${size} renders ${floor}`).toBe(true);
+      for (const token of tokens) {
+        expect(token, `${size}: fixed height token`).not.toMatch(
+          /^h-(?:\(--dcf-control-height\)|\[calc\(var\(--dcf-control-height\))/
+        );
+      }
+    }
+  });
+
+  it('keeps the single inherited text-field focus contract on the field', () => {
+    const tokens = component.elementClass.split(/\s+/).filter(Boolean);
+    for (const token of [
+      'focus:outline-hidden',
+      'focus:ring-3',
+      'focus:ring-primary-500/20',
+      'focus:border-primary-500',
+      'dark:focus:border-primary-300',
+    ]) {
+      expect(tokens, token).toContain(token);
+    }
+  });
+
+  it('exposes the size slot through the theme input: override renders, siblings keep defaults, undefined restores defaults', () => {
+    const override = 'min-h-[calc(var(--dcf-control-height)+2rem)]';
+    fixture.componentRef.setInput('size', 'default');
+    fixture.componentRef.setInput('theme', { size: { small: override } } as unknown as Partial<IInputFieldTheme>);
+    fixture.detectChanges();
+    expect(component.elementClass.split(/\s+/).filter(Boolean)).toContain('min-h-(--dcf-control-height)');
+
+    fixture.componentRef.setInput('size', 'small');
+    fixture.detectChanges();
+    const field = fixture.nativeElement.querySelector('math-field') as HTMLElement;
+    expect(component.elementClass.split(/\s+/).filter(Boolean)).toContain(override);
+    expect(field.classList.contains(override)).toBe(true);
+
+    fixture.componentRef.setInput('theme', undefined);
+    fixture.detectChanges();
+    const restored = component.elementClass.split(/\s+/).filter(Boolean);
+    expect(restored).toContain('min-h-[calc(var(--dcf-control-height)-0.5rem)]');
+    expect(restored).not.toContain(override);
+  });
+
+  it('keeps no second focus indicator in the math stylesheet', () => {
+    const scss = readFileSync(join(process.cwd(), 'src/math/components/math-input/math-input.component.scss'), 'utf8');
+    expect(scss).not.toMatch(/:focus-within/);
+    expect(scss).not.toMatch(/outline\s*:/);
+    expect(scss).not.toMatch(/box-shadow\s*:/);
   });
 
   it('joins the theme field classes with the caller className in elementClass', () => {
