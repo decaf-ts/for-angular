@@ -6,6 +6,16 @@
   font-size: var(--text-sm);
 }
 
+/* CodeMirror's base theme draws a 1px dotted outline on `.cm-focused`; the
+   host focus-within border and ring are the single visible focus indicator.
+   A transparent outline stays visible in forced-colors mode, matching the
+   `focus:outline-hidden` pattern, and the negative offset keeps it inside the
+   host's overflow-hidden box. */
+.dcf-code-editor-host .cm-editor.cm-focused {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
 .dcf-code-editor-host--formula .cm-editor {
   min-height: calc(var(--dcf-control-height) - 0.5rem);
 }

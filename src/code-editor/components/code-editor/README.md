@@ -96,7 +96,9 @@ editor's minimum height is `calc(var(--dcf-control-height) - 0.5rem)` (28px / 36
 between `codeEditorTheme.hostFormula` and the stylesheet; the code-mode 160px defaults stay.
 Focus uses the shared text-field pattern with one indicator: the host wrapper draws
 `focus-within:border-primary-500`, `focus-within:ring-3`, `focus-within:ring-primary-500/20` and
-`dark:focus-within:border-primary-300` instead of an inner CodeMirror outline, and the fallback
+`dark:focus-within:border-primary-300` instead of an inner CodeMirror outline (the stylesheet
+replaces CodeMirror's base dotted outline on `.cm-editor.cm-focused` with a transparent outline
+kept visible in forced-colors mode), and the fallback
 textarea draws `focus:outline-hidden`, `focus:ring-3`, `focus:border-primary-500`,
 `focus:ring-primary-500/20` and `dark:focus:border-primary-300`.
 
