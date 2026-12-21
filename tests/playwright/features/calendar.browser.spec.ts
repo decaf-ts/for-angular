@@ -40,82 +40,79 @@ test.describe('Calendar feature page', () => {
     await openRoute(page, '/features/calendar', GRID);
   });
 
-  // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('renders a fixed six-week grid with headers, today and event markers', async ({ page }) => {
+  test('renders a fixed six-week grid with headers, today and event markers', async ({ page }) => {
     await expect(page.locator(`${GRID} [role="columnheader"]`)).toHaveCount(7);
     await expect(page.locator(DAY)).toHaveCount(42);
     await expect(page.locator(`${GRID} .dcf-calendar__week`)).toHaveCount(6);
     await expect(page.locator(`${GRID} .dcf-calendar__title`)).not.toBeEmpty();
 
     await expect(page.locator(`${GRID} [aria-current="date"]`)).toHaveCount(1);
-    await expect(page.locator(`${GRID} .dcf-calendar__day--selected`)).toHaveCount(1);
-    await expect(page.locator(SELECTED_DATE)).toHaveAttribute(
-      'datetime',
-      (await page.locator(`${GRID} .dcf-calendar__day--selected`).getAttribute('data-calendar-date')) as string
-    );
+    const todayKey = (await page
+      .locator(`${GRID} [aria-current="date"]`)
+      .getAttribute('data-calendar-date')) as string;
+    await expect(page.locator(SELECTED_DATE)).toHaveText(todayKey);
     await expect(page.locator(`${GRID} .dcf-calendar__marker`).first()).toBeVisible();
 
     // Exactly one day participates in the tab order.
     await expect(page.locator(`${GRID} [role="gridcell"][tabindex="0"]`)).toHaveCount(1);
   });
 
-  // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('next/previous emit monthChange and the host re-renders the heading', async ({ page }) => {
+  test('next/previous emit monthChange and the host re-renders the heading', async ({ page }) => {
     const title = page.locator(`${GRID} .dcf-calendar__title`);
     const initial = (await title.innerText()).trim();
 
     await page.locator(`${GRID} [data-calendar-nav="next"]`).click();
-    await expect(page.locator(LAST_EVENT)).toContainText('monthChange:');
-    await expect(page.locator(LAST_EVENT)).toContainText('(next)');
+    await expect(page.locator(LAST_EVENT)).toContainText(/Month \d{4}-\d{2} \(next\)/);
     await expect(title).not.toHaveText(initial);
 
     await page.locator(`${GRID} [data-calendar-nav="previous"]`).click();
-    await expect(page.locator(LAST_EVENT)).toContainText('(previous)');
+    await expect(page.locator(LAST_EVENT)).toContainText(/Month \d{4}-\d{2} \(previous\)/);
     await expect(title).toHaveText(initial);
 
     await page.locator(`${GRID} [data-calendar-nav="next"]`).click();
     await page.getByRole('button', { name: 'Reset calendar' }).click();
     await expect(title).toHaveText(initial);
-    await expect(page.locator(LAST_EVENT)).toContainText('No calendar event yet');
+    await expect(page.locator(LAST_EVENT)).toContainText('Calendar demo reset.');
   });
 
-  // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('selecting a day emits dateSelected and updates the selected-date panel', async ({ page }) => {
-    const target = page.locator(IN_MONTH_DAY).nth(14);
+  test('selecting a day emits dateSelected and updates the selected-date panel', async ({ page }) => {
+    const target = page.locator(`${IN_MONTH_DAY}:not(.dcf-calendar__day--disabled)`).nth(5);
     const key = (await target.getAttribute('data-calendar-date')) as string;
 
     await target.click();
 
-    await expect(page.locator(LAST_EVENT)).toContainText(`dateSelected: ${key}`);
-    await expect(page.locator(SELECTED_DATE)).toHaveAttribute('datetime', key);
+    await expect(page.locator(LAST_EVENT)).toContainText(`Selected ${key}`);
+    await expect(page.locator(SELECTED_DATE)).toHaveText(key);
     await expect(page.locator(`${GRID} [data-calendar-date="${key}"]`)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator(`${GRID} .dcf-calendar__day--selected`)).toHaveCount(1);
+    await expect(page.locator(`${GRID} [role="gridcell"][aria-selected="true"]`)).toHaveCount(1);
   });
 
-  // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('adds a marker/event to the selected date and removes it again', async ({ page }) => {
-    const selected = page.locator(`${GRID} .dcf-calendar__day--selected`);
-    const selectedKey = (await selected.getAttribute('data-calendar-date')) as string;
-    const list = page.locator('[data-testid="calendar-event-list"]');
+  test('adds a marker/event to the selected date and clears it again', async ({ page }) => {
+    const today = page.locator(`${GRID} [aria-current="date"]`);
+    const selectedKey = (await today.getAttribute('data-calendar-date')) as string;
+    const selected = page.locator(`${GRID} [data-calendar-date="${selectedKey}"]`);
+    const count = page.locator('.dcf-calendar-model__count');
 
-    await expect(list).toContainText('Design review');
+    await selected.click();
+    await expect(page.locator(LAST_EVENT)).toContainText(`Selected ${selectedKey}`);
+    await expect(count).toHaveText('1 event on this date');
     await expect(selected.locator('.dcf-calendar__marker')).toHaveCount(1);
 
-    await page.locator('[data-testid="calendar-event-title"]').fill('Coverage event');
-    await page.locator('[data-testid="calendar-event-color"]').selectOption('#16a34a');
-    await page.locator('[data-testid="calendar-add-event"]').click();
+    await page.getByLabel('Event title').fill('Coverage event');
+    await page.locator('ngx-decaf-select [role="combobox"]').click();
+    await page.getByRole('option', { name: 'Green' }).click();
+    await page.getByRole('button', { name: 'Add event' }).click();
 
-    await expect(page.locator(LAST_EVENT)).toContainText('eventAdded: Coverage event');
-    await expect(list).toContainText('Coverage event');
-    await expect(page.locator('[data-testid="calendar-event-title"]')).toHaveValue('');
+    await expect(page.locator(LAST_EVENT)).toContainText('Added "Coverage event"');
+    await expect(page.getByLabel('Event title')).toHaveValue('');
+    await expect(count).toHaveText('2 events on this date');
     await expect(page.locator(`${GRID} [data-calendar-date="${selectedKey}"] .dcf-calendar__marker`)).toHaveCount(2);
 
-    await page.getByRole('button', { name: 'Remove Coverage event' }).click();
+    await page.getByRole('button', { name: 'Clear day events' }).click();
 
-    await expect(page.locator(LAST_EVENT)).toContainText('eventRemoved: Coverage event');
-    await expect(list).not.toContainText('Coverage event');
-    await expect(list).toContainText('Design review');
-    await expect(page.locator(`${GRID} [data-calendar-date="${selectedKey}"] .dcf-calendar__marker`)).toHaveCount(1);
+    await expect(page.locator(LAST_EVENT)).toContainText(`Cleared events on ${selectedKey}`);
+    await expect(count).toHaveText('0 events on this date');
+    await expect(page.locator(`${GRID} [data-calendar-date="${selectedKey}"] .dcf-calendar__marker`)).toHaveCount(0);
   });
 
   test('roving tabindex moves focus across days with the keyboard', async ({ page }) => {
