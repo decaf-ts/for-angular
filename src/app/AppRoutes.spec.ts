@@ -149,55 +149,57 @@ describe('AppRoutes — login variants', () => {
     }
   });
 
-  it('wires the cron-selector page and medication-schedule route under models', async () => {
-    const cron = nestedByPath('cron-selector')!;
-    const cronComponent = (await cron.loadComponent?.()) as { name?: string };
-    expect(cronComponent.name?.replace(/^_+/, '')).toBe('CronSelectorPage');
-    expect(cron.menu).toEqual({ label: 'menu.features.cronSelector', icon: 'ti-clock-cog' });
-
+  it('wires the cron-selector and medication-schedule model routes under features', async () => {
     const features = routes.find((route) => route.menu?.label === 'menu.features.label')!;
-    expect(features.children?.some((child) => child.path === 'medication-schedule')).toBe(false);
+    expect(features.children?.map((child) => child.path)).toEqual([
+      'scrum',
+      'kanban',
+      'math',
+      'storyboard',
+      'barcode-model',
+      'gantt',
+      'chat',
+      'calendar',
+      'charts',
+      'code-editor',
+      'graph',
+      'diagrams',
+      'graph/create',
+      'graph/read/:workflowId',
+      'graph/update/:workflowId',
+      'workflows',
+      'workflows/:workflowId/runs',
+      'workflows/:workflowId',
+      'cron-selector',
+      'medication-schedule',
+      'steps-form',
+      'user-request',
+      'feature-flags',
+      'form-elements',
+    ]);
 
-    const models = routes.find((route) => route.menu?.label === 'menu.features.models')!;
-    const medication = models.children?.find((route) => route.path === 'medication-schedule')!;
+    const cron = nestedByPath('cron-selector')!;
+    expect(cron.data).not.toHaveProperty('modelName');
+    expect(await resolveModelName(cron)).toBe(CronSelectorPageModel.name);
+    expect(cron.menu).toEqual({ label: 'menu.features.cronSelector', icon: 'ti-clock-cog' });
+    expect(cron.data?.['route']).toBe('/features/cron-selector');
+    // Lazy model: a resolver loads `CronSelectorPageModel` (and the components it lists) at
+    // navigation; the route itself declares no component list.
+    expect(cron.providers).toBeUndefined();
+    expect(typeof cron.resolve?.['modelName']).toBe('function');
+    expect(cron.data?.['title']).toBeUndefined();
+
+    const medication = nestedByPath('medication-schedule')!;
     expect(medication.data).not.toHaveProperty('modelName');
     expect(await resolveModelName(medication)).toBe(MedicationScheduleModel.name);
     expect(medication.menu).toEqual({ label: 'menu.features.medicationSchedule', icon: 'ti-pill' });
-    expect(medication.data?.['route']).toBe('/models/medication-schedule');
+    expect(medication.data?.['route']).toBe('/features/medication-schedule');
     // Lazy model: a resolver loads `MedicationScheduleModel` (and the components it lists) at
     // navigation; the route itself declares no component list.
     expect(medication.providers).toBeUndefined();
     expect(typeof medication.resolve?.['modelName']).toBe('function');
     expect(medication.children?.map((child) => child.path)).toEqual(['', ':operation', ':operation/:modelId']);
     for (const child of medication.children ?? []) expect(child.menu).toBeUndefined();
-
-    expect(models.children?.map((child) => child.path)).toEqual([
-      'kanban',
-      'scrum-model',
-      'math-model',
-      'barcode-model',
-      'gantt-model',
-      'code-editor-model',
-      'charts-model',
-      'storyboard',
-      'medication-schedule',
-      'cron-selector-model',
-      'feature-flags-model',
-      'steps-form-model',
-      'user-request-model',
-    ]);
-
-    const cronModel = models.children?.find((child) => child.path === 'cron-selector-model');
-    expect(cronModel?.path).toBe('cron-selector-model');
-    expect(cronModel?.data).not.toHaveProperty('modelName');
-    expect(await resolveModelName(cronModel!)).toBe(CronSelectorPageModel.name);
-    expect(cronModel?.menu).toEqual({ label: 'menu.features.cronSelector', icon: 'ti-clock-cog' });
-    expect(cronModel?.data?.['route']).toBe('/models/cron-selector-model');
-    // Lazy model: a resolver loads `CronSelectorPageModel` (and the components it lists) at
-    // navigation; the route itself declares no component list.
-    expect(cronModel?.providers).toBeUndefined();
-    expect(typeof cronModel?.resolve?.['modelName']).toBe('function');
-    expect(cronModel?.data?.['title']).toBeUndefined();
 
     const modelMetadata = Model as unknown as {
       uiElementOf: (model: object, property: string) => { tag?: string; props?: Record<string, unknown> } | undefined;
@@ -212,24 +214,17 @@ describe('AppRoutes — login variants', () => {
     });
   });
 
-  it('wires the feature-flags page under features and feature-flags-model under models', async () => {
+  it('wires the feature-flags model route under features', async () => {
     const featureFlags = nestedByPath('feature-flags')!;
-    const featureFlagsComponent = (await featureFlags.loadComponent?.()) as { name?: string };
-    expect(featureFlagsComponent.name?.replace(/^_+/, '')).toBe('FeatureFlagsPage');
+    expect(featureFlags.data).not.toHaveProperty('modelName');
+    expect(await resolveModelName(featureFlags)).toBe(FeatureFlagsPageModel.name);
     expect(featureFlags.menu).toEqual({ label: 'menu.features.featureFlags', icon: 'ti-flag' });
-
-    const models = routes.find((route) => route.menu?.label === 'menu.features.models')!;
-    const featureFlagsModel = models.children?.find((route) => route.path === 'feature-flags-model')!;
-    expect(featureFlagsModel).toBeTruthy();
-    expect(featureFlagsModel.data).not.toHaveProperty('modelName');
-    expect(await resolveModelName(featureFlagsModel)).toBe(FeatureFlagsPageModel.name);
-    expect(featureFlagsModel.menu).toEqual({ label: 'menu.features.featureFlags', icon: 'ti-flag' });
-    expect(featureFlagsModel.data?.['route']).toBe('/models/feature-flags-model');
+    expect(featureFlags.data?.['route']).toBe('/features/feature-flags');
     // Lazy model: a resolver loads `FeatureFlagsPageModel` (and the components it lists) at
     // navigation; the route itself declares no component list.
-    expect(featureFlagsModel.providers).toBeUndefined();
-    expect(typeof featureFlagsModel.resolve?.['modelName']).toBe('function');
-    expect(featureFlagsModel.data?.['title']).toBeUndefined();
+    expect(featureFlags.providers).toBeUndefined();
+    expect(typeof featureFlags.resolve?.['modelName']).toBe('function');
+    expect(featureFlags.data?.['title']).toBeUndefined();
 
     const modelMetadata = Model as unknown as {
       uiElementOf: (model: object, property: string) => { tag?: string; props?: Record<string, unknown> } | undefined;
@@ -240,19 +235,15 @@ describe('AppRoutes — login variants', () => {
     });
   });
 
-  it('wires the steps-form and user-request pages under features and their model routes under models', async () => {
+  it('wires the steps-form and user-request model routes under features', async () => {
     const stepsForm = nestedByPath('steps-form')!;
-    expect(((await stepsForm.loadComponent?.()) as { name?: string }).name?.replace(/^_+/, '')).toBe('StepsFormPage');
-    const userRequest = nestedByPath('user-request')!;
-    expect(((await userRequest.loadComponent?.()) as { name?: string }).name?.replace(/^_+/, '')).toBe(
-      'UserRequestPage'
-    );
+    expect(await resolveModelName(stepsForm)).toBe(SteppedForm.name);
+    expect(stepsForm.menu).toEqual({ label: 'menu.features.stepsForm', icon: 'ti-list-numbers' });
+    expect(stepsForm.data?.['title']).toBe('stepped-form.title');
 
-    const models = routes.find((route) => route.menu?.label === 'menu.features.models')!;
-    const stepsModel = models.children?.find((route) => route.path === 'steps-form-model')!;
-    expect(await resolveModelName(stepsModel)).toBe(SteppedForm.name);
-    const userRequestModel = models.children?.find((route) => route.path === 'user-request-model')!;
-    expect(await resolveModelName(userRequestModel)).toBe(UserRequestPageModel.name);
+    const userRequest = nestedByPath('user-request')!;
+    expect(await resolveModelName(userRequest)).toBe(UserRequestPageModel.name);
+    expect(userRequest.menu).toEqual({ label: 'menu.features.userRequest', icon: 'ti-user-question' });
   });
 
   it('wires the storyboard model page with the feature menu entry', async () => {

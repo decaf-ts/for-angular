@@ -102,6 +102,14 @@ export class AppRoutes {
         title: 'menu.features.math',
         menu: { label: 'menu.features.math', icon: 'ti-math' },
       },
+      {
+        path: 'storyboard',
+        model: () => import('./models/StoryboardPageModel').then((m) => m.StoryboardPageModel),
+        isCrud: false,
+        title: 'menu.features.storyboard',
+        menu: { label: 'menu.features.storyboard', icon: 'ti-help-circle' },
+        page: { card: 'blank' },
+      },
 
       {
         path: 'barcode-model',
@@ -132,10 +140,18 @@ export class AppRoutes {
 
       {
         path: 'charts',
-        loadComponent: () => import('./pages/charts/charts.page').then((m) => m.ChartsPage),
+        model: () => import('./models/ChartsPageModel').then((m) => m.ChartsPageModel),
+        isCrud: false,
+        title: 'menu.features.charts',
         menu: { label: 'menu.features.charts', icon: 'ti-chart-bar' },
       },
-
+      {
+        path: 'code-editor',
+        model: () => import('./models/CodeEditorPageModel').then((m) => m.CodeEditorPageModel),
+        isCrud: false,
+        title: 'menu.features.codeEditor',
+        menu: { label: 'menu.features.codeEditor', icon: 'ti-code' },
+      },
       {
         path: 'graph',
         loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
@@ -178,24 +194,38 @@ export class AppRoutes {
       },
       {
         path: 'cron-selector',
-        loadComponent: () => import('./pages/cron-selector/cron-selector.page').then((m) => m.CronSelectorPage),
+        model: () => import('./models/CronSelectorPageModel').then((m) => m.CronSelectorPageModel),
+        isCrud: false,
         menu: { label: 'menu.features.cronSelector', icon: 'ti-clock-cog' },
       },
+
       {
-        path: 'feature-flags',
-        loadComponent: () => import('./pages/feature-flags/feature-flags.page').then((m) => m.FeatureFlagsPage),
-        menu: { label: 'menu.features.featureFlags', icon: 'ti-flag' },
+        path: 'medication-schedule',
+        model: () => import('./models/MedicationScheduleModel').then((m) => m.MedicationScheduleModel),
+        locale: 'medication_schedule',
+        menu: { label: 'menu.features.medicationSchedule', icon: 'ti-pill' },
       },
+
       {
         path: 'steps-form',
-        loadComponent: () => import('./pages/steps-form/steps-form.page').then((m) => m.StepsFormPage),
+        model: () => import('./forms/SteppedForm').then((m) => m.SteppedForm),
+        isCrud: false,
+        title: 'stepped-form.title',
         menu: { label: 'menu.features.stepsForm', icon: 'ti-list-numbers' },
       },
       {
         path: 'user-request',
-        loadComponent: () => import('./pages/user-request/user-request.page').then((m) => m.UserRequestPage),
+        model: () => import('./models/UserRequestPageModel').then((m) => m.UserRequestPageModel),
+        isCrud: false,
         menu: { label: 'menu.features.userRequest', icon: 'ti-user-question' },
       },
+      {
+        path: 'feature-flags',
+        model: () => import('./models/FeatureFlagsPageModel').then((m) => m.FeatureFlagsPageModel),
+        isCrud: false,
+        menu: { label: 'menu.features.featureFlags', icon: 'ti-flag' },
+      },
+
       {
         path: 'form-elements',
         loadComponent: () => import('./pages/form-elements/form-elements.page').then((m) => m.FormElementsPage),
@@ -204,66 +234,6 @@ export class AppRoutes {
     ],
   })
   features!: IDcfUiRouteConfig;
-
-  @uipage<DcfPageComponent>({
-    menu: { label: 'menu.features.models', icon: 'components' },
-    children: [
-      {
-        path: 'code-editor-model',
-        model: () => import('./models/CodeEditorPageModel').then((m) => m.CodeEditorPageModel),
-        isCrud: false,
-        title: 'menu.features.codeEditor',
-        menu: { label: 'menu.features.codeEditor', icon: 'ti-code' },
-      },
-      {
-        path: 'charts-model',
-        model: () => import('./models/ChartsPageModel').then((m) => m.ChartsPageModel),
-        isCrud: false,
-        title: 'menu.features.charts',
-        menu: { label: 'menu.features.charts', icon: 'ti-chart-bar' },
-      },
-      {
-        path: 'storyboard',
-        model: () => import('./models/StoryboardPageModel').then((m) => m.StoryboardPageModel),
-        isCrud: false,
-        title: 'menu.features.storyboard',
-        menu: { label: 'menu.features.storyboard', icon: 'ti-help-circle' },
-        page: { card: 'blank' },
-      },
-      {
-        path: 'medication-schedule',
-        model: () => import('./models/MedicationScheduleModel').then((m) => m.MedicationScheduleModel),
-        locale: 'medication_schedule',
-        menu: { label: 'menu.features.medicationSchedule', icon: 'ti-pill' },
-      },
-      {
-        path: 'cron-selector-model',
-        model: () => import('./models/CronSelectorPageModel').then((m) => m.CronSelectorPageModel),
-        isCrud: false,
-        menu: { label: 'menu.features.cronSelector', icon: 'ti-clock-cog' },
-      },
-      {
-        path: 'feature-flags-model',
-        model: () => import('./models/FeatureFlagsPageModel').then((m) => m.FeatureFlagsPageModel),
-        isCrud: false,
-        menu: { label: 'menu.features.featureFlags', icon: 'ti-flag' },
-      },
-      {
-        path: 'steps-form-model',
-        model: () => import('./forms/SteppedForm').then((m) => m.SteppedForm),
-        isCrud: false,
-        title: 'stepped-form.title',
-        menu: { label: 'menu.features.stepsForm', icon: 'ti-list-numbers' },
-      },
-      {
-        path: 'user-request-model',
-        model: () => import('./models/UserRequestPageModel').then((m) => m.UserRequestPageModel),
-        isCrud: false,
-        menu: { label: 'menu.features.userRequest', icon: 'ti-user-question' },
-      },
-    ],
-  })
-  models!: IDcfUiRouteConfig;
 
   @uipage<DcfPageComponent>({
     path: 'builders',

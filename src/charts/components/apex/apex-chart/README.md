@@ -47,8 +47,9 @@ Same bindings as the ECharts components:
 | `ngx-decaf-apex-radial-chart` | `ApexRadialChartConfig` (`nameField`, `valueField` 0-100, `semi`) | `radialBar`; `semi` draws half gauges |
 
 The Apex-only families live in `apex-config.ts` (interfaces, defaults, `Apex*ChartConfigModel` form models,
-`normalizeApexConfig`, `buildApexConfigModel`). The ECharts `ChartType`/`CHART_TYPES` are NOT extended, because the
-charts page builds its family select from them. The create/update form of every family is its decorated model.
+`normalizeApexConfig`, `buildApexConfigModel`). The ECharts `ChartType`/`CHART_TYPES` are NOT extended: the
+charts demo (`src/app/models/ChartsPageModel.ts`) selects its ECharts family separately. The create/update form of
+every family is its decorated model.
 
 ## Behavior contracts
 
@@ -113,8 +114,7 @@ slots, models, registries and the slice labels of a `data` write),
 `radar/apex-radar-chart.component.spec.ts` (the radar wrapper contract: the `radar` type,
 inherited slots, models, registries and the spoke labels of a `data` write) and
 `radial/apex-radial-chart.component.spec.ts` (the radial wrapper contract: the `radialBar` type,
-inherited slots, models, registries and the ring labels of a `data` write). Page coverage lives in
-`src/app/pages/charts/charts.page.spec.ts`. Use `*.spec.ts` globs: a bare folder glob also matches
+inherited slots, models, registries and the ring labels of a `data` write). Use `*.spec.ts` globs: a bare folder glob also matches
 this README and the custom builder rejects the `.md` file. Run:
 
 ```bash

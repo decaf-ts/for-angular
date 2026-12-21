@@ -50,7 +50,7 @@ add-row action button (`ngx-decaf-button`) below the table. Registered via `@Dyn
 - **Accessibility**: every cell `<label class="sr-only">` pairs with `[for]="cellId(col, i)"`
   (`{uid}-{key}-{rowIndex}`); remove buttons carry translated `aria-label` with `{index}`.
 - **Styling**: every class lives in `editableTableTheme` (`theme.ts`), matching the Tailwind
-  light/dark borders, paddings, and `w-32` cell inputs of `charts.page.html`.
+  light/dark borders, paddings, and `w-32` cell inputs of the charts demo editable table.
 
 ## Gotchas (do not regress)
 
