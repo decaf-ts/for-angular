@@ -59,7 +59,10 @@ const SCRUM_CONFIG: ScrumConfig<IDemoTask> = {
 
 /**
  * Controls section of the scrum route: reset, search, the state checkboxes and the badge.
- * The checkbox labels are translation keys; `translatable` stays on its default. The badge's
+ * The checkbox fields are declared `boolean` because the checkbox writes a boolean value into its
+ * form control; a `string` declaration fails model type validation on every toggle. The searchbar
+ * `placeholder` stays unbound: a bound placeholder is rendered verbatim and this model route has
+ * no template pipe, so the component resolves its translated fallback instead. The badge's
  * `className` input lands on the inner badge wrapper, not on the `ngx-decaf-col` that is the
  * flex item, so the row-end alignment is applied by the controls section's `className` variant
  * targeting that column.
@@ -81,7 +84,6 @@ export class ScrumControlsModel extends Model {
   resetButton!: string;
 
   @uielement('ngx-decaf-searchbar', {
-    placeholder: 'scrumPage.filterTasks',
     debounce: 200,
   })
   @uionrender(() => ScrumHandler)
@@ -94,7 +96,7 @@ export class ScrumControlsModel extends Model {
   })
   @uionrender(() => ScrumHandler)
   @uilayoutprop('auto')
-  readOnly!: string;
+  readOnly!: boolean;
 
   @uielement('ngx-decaf-checkbox', {
     name: 'scrum-loading',
@@ -102,7 +104,7 @@ export class ScrumControlsModel extends Model {
   })
   @uionrender(() => ScrumHandler)
   @uilayoutprop('auto')
-  loading!: string;
+  loading!: boolean;
 
   @uielement('ngx-decaf-checkbox', {
     name: 'scrum-error',
@@ -110,7 +112,7 @@ export class ScrumControlsModel extends Model {
   })
   @uionrender(() => ScrumHandler)
   @uilayoutprop('auto')
-  error!: string;
+  error!: boolean;
 
   @uielement('ngx-decaf-badge', {
     color: 'light',

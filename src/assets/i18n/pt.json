@@ -282,6 +282,7 @@
     "maxlength": "O comprimento máximo para este campo é {0}.",
     "equal": "Este campo deve ser igual a {0}",
     "default": "Este valor parece ser inválido.",
+    "type": "Este valor tem um tipo inválido.",
     "unique": "O campo {0} deve ser único",
     "password": "A palavra-passe deve ter pelo menos 8 caracteres e conter um número, letras maiúsculas e minúsculas, e um carácter especial (@$!%*?&_-.,)",
     "email": "Este campo deve conter um endereço de e-mail válido.",
