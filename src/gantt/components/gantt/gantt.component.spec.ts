@@ -1529,13 +1529,16 @@ describe('DcfGanttComponent', () => {
     });
   });
 
-  it('composites the 30% primary progress fill over the track and keeps bar text at 4.5:1 in both palettes', () => {
+  it('uses the 30% light fill and the 80% dark primary/contrast-white fill and keeps bar text at 4.5:1 in both palettes', () => {
     const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
     const theme = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
     const palette = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
-    expect(stylesheet).toContain('.dcf-gantt .gantt-bar-content-progress {\n  /* Primary fill');
+    expect(stylesheet).toContain('.dcf-gantt .gantt-bar-content-progress {\n  /* Light palette: primary fill');
     expect(stylesheet).toMatch(
       /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 30%,\s*transparent\s*\) !important/
+    );
+    expect(stylesheet).toMatch(
+      /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-content-progress[\s\S]*?background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 80%,\s*var\(--dcf-color-contrast-white\)\s*\) !important/
     );
     expect(stylesheet).not.toMatch(/color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%/);
     expect(theme).toMatch(
@@ -1573,18 +1576,21 @@ describe('DcfGanttComponent', () => {
     };
     // Tailwind v4 gray approximations used by the contrast gate: light background gray-50, dark
     // background gray-900, light main/muted text gray-900/gray-700, dark main/muted white/gray-100.
-    for (const [surface, main, muted] of [
-      ['#f9fafb', '#101828', '#374151'],
-      ['#101828', '#ffffff', '#f3f4f6'],
-    ]) {
+    for (const [surface, main, muted, fillOf] of [
+      ['#f9fafb', '#101828', '#374151', (track: string) => mix(primary, track, 0.30)],
+      ['#101828', '#ffffff', '#f3f4f6', () => mix(primary, '#ffffff', 0.80)],
+    ] as Array<[string, string, string, (track: string) => string]>) {
       const track = mix(primary, surface, 0.16);
-      const fill = mix(primary, track, 0.30);
+      const fill = fillOf(track);
       expect(contrast(track, fill)).toBeGreaterThan(1);
       expect(contrast(main, track)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(main, fill)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(muted, track)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(muted, fill)).toBeGreaterThanOrEqual(4.5);
     }
+    const darkFill = mix(primary, '#ffffff', 0.80);
+    expect(contrast(darkFill, '#101828')).toBeGreaterThanOrEqual(3);
+    expect(contrast(darkFill, mix(primary, '#101828', 0.16))).toBeGreaterThanOrEqual(3);
     expect(contrast(mix(primary, '#ffffff', 0.6), '#ffffff')).toBeGreaterThanOrEqual(3);
   });
 

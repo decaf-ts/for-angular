@@ -166,13 +166,21 @@
 }
 
 .dcf-gantt .gantt-bar-content-progress {
-  /* Primary fill at 30% opacity over the track: progress stays visible while the dark/muted text
-     inside the bar clears 4.5:1 in both palettes. The vendor writes the fill inline, so !important.
-     The 1px edge ring (primary mixed with the main ink) marks the progress boundary where the
-     translucent fill alone is too close to the track, especially in the dark palette. */
+  /* Light palette: primary fill at 30% opacity over the track so the dark/muted bar text inside it
+     clears 4.5:1. The vendor writes the fill inline, so !important. The 1px edge ring (primary
+     mixed with the main ink) marks the progress boundary where the translucent fill alone is too
+     close to the track. */
   background: color-mix(in srgb, var(--gantt-color-primary) 30%, transparent) !important;
   border-radius: 6px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gantt-color-primary) 60%, var(--gantt-color-text-main));
+}
+
+/* Dark palette: opaque primary/contrast-white fill, visible against the dark track without a ring.
+   80% primary is the lightest mix whose muted bar text clears 4.5:1 (70% was 3.58:1). */
+.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress,
+.dark .dcf-gantt .gantt-bar-content-progress {
+  background: color-mix(in srgb, var(--gantt-color-primary) 80%, var(--dcf-color-contrast-white)) !important;
+  box-shadow: none;
 }
 
 @keyframes dcf-gantt-spin {

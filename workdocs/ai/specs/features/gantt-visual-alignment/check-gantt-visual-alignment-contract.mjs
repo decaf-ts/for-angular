@@ -178,8 +178,8 @@ function checkContract() {
     fail('contract: the bar track is not the 16% primary tint over the background');
   if (!/\.dcf-gantt \.gantt-bar-content-progress\s*\{[^}]*background:\s*color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+30%,\s*transparent\)\s*!important/s.test(scss))
     fail('contract: the progress fill is not the 30% primary over transparent');
-  if (/\.dcf-palette-dark[^{]*\.gantt-bar-content-progress[^{]*\{[^}]*color-mix\(/s.test(scss))
-    fail('contract: the dark progress fill overrides the 30% primary fill');
+  if (!/\.dcf-palette-dark[^{]*\.gantt-bar-content-progress[^{]*\{[^}]*background:\s*color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+80%,\s*var\(--dcf-color-contrast-white\)\)\s*!important/s.test(scss))
+    fail('contract: the dark progress fill is not the 80% primary / contrast-white mix');
 
   // 3. Today marker, now line and dot.
   if (!/\.dcf-gantt\s+\.today-rect\s*\{[^}]*height:\s*3px/s.test(scss))
@@ -245,16 +245,16 @@ function checkContract() {
     const trackLight = mix(primary, LIGHT_SURFACE, 0.16);
     const trackDark = mix(primary, DARK_SURFACE, 0.16);
     const fillLight = mix(primary, trackLight, 0.30);
-    const fillDark = mix(primary, trackDark, 0.30);
+    const fillDark = mix(primary, white, 0.80);
     const diamond = mix(warning, black, 0.75);
     const floor = (name, fg, bg, min) => {
       const value = contrast(fg, bg);
       if (value < min) fail(`contract: contrast ${name} = ${value.toFixed(2)}:1, floor ${min}:1`);
     };
     floor('progress track/fill light', trackLight, fillLight, 1.1);
-    floor('progress track/fill dark', trackDark, fillDark, 1.1);
     floor('progress boundary light', mix(primary, DARK_SURFACE, 0.6), fillLight, CONTRAST.graphical);
-    floor('progress boundary dark', mix(primary, white, 0.6), fillDark, CONTRAST.graphical);
+    floor('progress fill dark vs surface', fillDark, DARK_SURFACE, CONTRAST.graphical);
+    floor('progress fill dark vs track', fillDark, trackDark, CONTRAST.graphical);
     floor('bar title on track light', DARK_SURFACE, trackLight, CONTRAST.text);
     floor('bar title on fill light', DARK_SURFACE, fillLight, CONTRAST.text);
     floor('bar title on track dark', white, trackDark, CONTRAST.text);
