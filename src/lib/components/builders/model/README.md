@@ -140,6 +140,10 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   buildable and properties exist; it reads the standard label otherwise.
 - **State lives in signals, not inputs** — there is no two-way binding contract; hosts that
   need the built model read `builtModel()`.
+- **Per-property action names are row-specific**: the move up, move down and remove icons
+  carry translated `aria-label`s built from the action and the row's property name (or the
+  `(unnamed)` fallback), matching the reorder handle, so repeated rows never share a bare
+  action name (C23).
 
 ## Testing
 
@@ -147,7 +151,7 @@ The component spec covers property reordering, the `structuredOutputChangeEvent`
 empty-name contracts, the primary-key semantics (P1–P3), per-property default values
 (D1–D3), the decorator toggles and metadata cleanup (T1–T5), the model-settings parity
 (M1–M4), the input model loading (L1–L3) and the child models (C1–C3), plus the a11y
-reorder contract (C20–C21) and the i18n key contract:
+contracts (C20–C23) and the i18n key contract:
 
 ```bash
 npm run test:fast -- --include='lib/components/builders/model/model-builder.component.spec.ts'

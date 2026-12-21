@@ -290,6 +290,12 @@
                         [fill]="'clear'"
                         [size]="'small'"
                         [disabled]="i === 0"
+                        [ariaLabel]="
+                          ('component.model_builder.move_up' | translate) +
+                          ' ' +
+                          (prop.name ||
+                            ('component.model_builder.unnamed' | translate))
+                        "
                         (clickEvent)="moveProperty(i, -1)"
                       >
                         <ngx-decaf-icon
@@ -302,6 +308,12 @@
                         [fill]="'clear'"
                         [size]="'small'"
                         [disabled]="i === properties().length - 1"
+                        [ariaLabel]="
+                          ('component.model_builder.move_down' | translate) +
+                          ' ' +
+                          (prop.name ||
+                            ('component.model_builder.unnamed' | translate))
+                        "
                         (clickEvent)="moveProperty(i, 1)"
                       >
                         <ngx-decaf-icon
@@ -314,6 +326,13 @@
                         [fill]="'clear'"
                         [size]="'small'"
                         [color]="'danger'"
+                        [ariaLabel]="
+                          ('component.model_builder.remove_property'
+                            | translate) +
+                          ' ' +
+                          (prop.name ||
+                            ('component.model_builder.unnamed' | translate))
+                        "
                         (clickEvent)="removeProperty(i)"
                       >
                         <ngx-decaf-icon
