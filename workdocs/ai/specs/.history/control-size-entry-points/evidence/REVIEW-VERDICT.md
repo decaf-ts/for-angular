@@ -188,3 +188,111 @@ Reviewer changed no code or docs. Delivery symbols whose docs were reviewed and 
 `GRAPH_DESIGN_TOKEN_VALUES`, and the 12 updated component/entry READMEs.
 
 STATUS: CHANGES REQUESTED
+
+## Round 2 — incremental review of fix round 1
+
+- **Head under review:** `d42d87cae98fe989234e22265d956712ecd65db4` (single commit `d42d87ca` over
+  `569025b4`; incremental diff reviewed with `git diff 569025b4..HEAD`).
+- **Evidence written:** `evidence/review-head-r2-live.json`, `evidence/review-head-r2-live.log`,
+  `evidence/review-head-r2-run-unit.log`, `evidence/review-head-r2-run-graph.log`,
+  `evidence/review-head-r2-run-full.log`, `evidence/review-head-r2-storybook-build.log`,
+  `evidence/review-head-r2-pr-analysis.json`.
+
+### Gates rerun at `d42d87ca`
+
+| Gate | Command | Output |
+| --- | --- | --- |
+| tsc spec | `./node_modules/.bin/tsc -p tsconfig.spec.json --noEmit` | exit 0 |
+| tsc lib | `./node_modules/.bin/tsc -p tsconfig.lib.json --noEmit --sourceMap` | exit 0 |
+| lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
+| css | `npm run check:lib-css` | `All committed generated CSS matches its sources.`, exit 0 |
+| run unit | `npm run test:fast -- --include='theme/entry-tokens.spec.ts' ...` | `Test Files 59 passed (59)`, `Tests 1098 passed (1098)`, exit 0 |
+| run graph | `npm run test:fast -- --include='diagrams/components/graph/**/*.spec.ts'` | `Test Files 90 passed (90)`, `Tests 1337 passed (1337)`, exit 0 |
+| run full | `npm run test:fast` | `Test Files 608 passed (608)`, `Tests 8702 passed | 1 skipped | 1 todo (8704)`, exit 0 |
+| run storybook | `npm run storybook:build` | `Storybook build completed successfully`, exit 0 |
+| run screenshots | `git ls-files ... '*.png'` | `no tracked screenshots` |
+
+### Fix verification (live, Playwright chromium against the fresh Storybook build on 127.0.0.1:6100)
+
+- **F1 (Apex bar/line x-axis labels) — FIXED.** `src/charts/components/apex/apex-options.ts:209-213`
+  and `:287` now merge `style: { fontSize: apexFont(palette, 'xs') }` into bar (vertical and
+  horizontal formatter branch) and line `xaxis.labels`. Live: `review-head-r2-live.json` F1 — bar
+  @1280 x categories `12px` (`--text-xs` desktop), bar @390 `{"fs":"14px","txt":"Jan"} …` (was
+  `12px`); line @390 `14px`; y-axis unchanged (`12px` @1280 / `14px` @390). Guards added in
+  `apex-options.spec.ts:373-386`, `apex-chart.component.spec.ts:168` and
+  `entry-tokens.spec.ts:212-233`. Note: the root `--dcf-font-size` override applied after the chart
+  rendered left the already-drawn SVG at its palette-time size in my post-render probe; the palette
+  resolves the host tokens at render time (`DcfApexChartComponent.palette()`), which the unit specs
+  cover. Not a defect.
+- **F2 (graph Ionic field heights) — FIXED.** `min-height: var(--gx-control-height)` added to
+  `.condition-editor__select`/`__input` (`graph-condition-editor.component.scss:72-95`),
+  `.graph-port-field__input, .graph-port-field__textarea` (`:172`), node edit modal field/param
+  inputs (`:79-120`), switch modal `__case-label` (`:113`), workflow picker `&__engine ion-select`,
+  node inline editor param input, and `min-height: var(--dcf-control-height)` on the demo-app
+  `.graph-breadcrumbs__rename-input` (`src/app/pages/graph/graph-breadcrumbs.component.scss:29`).
+  Live @1280 (`review-head-r2-live.json` F2): condition editor ion-input `36px` minH `36px`, two
+  ion-selects `36px`; port field input `36px`; switch modal 5 ion-inputs `36px` + 4 ion-selects
+  `36px`; workflow picker multi-engine ion-select `36px`; inline editor ion-input `36px`;
+  breadcrumbs rename input `36px`. @390 all `44px`. Scoped `--dcf-control-height: 3rem` on the
+  condition-editor ancestor → ion-input and ion-selects `48px`. Textareas report min-height 36/44
+  and grow with content (port-field 60px, node-inline 186px); the node-edit-modal 72px
+  `graph-code-editor-fallback` textarea is the code-editor surface, not a single-line control.
+  Guards added in `entry-tokens.spec.ts:307-341`.
+- **F3 (scoped override reaches the graph, planner `DECISION-F3.md`) — FIXED as decided.**
+  `graph-design.tokens.scss` keeps the `:root` aliases and `--gx-touch-target: 44px`, adds
+  `--gx-density-control-height: calc(var(--dcf-control-height) + 0.75rem)` in the comfortable rule
+  (`:133`) and the header note; every graph component scope (`:host` in 18 component stylesheets,
+  `.graph-renderer` root scope for the `ViewEncapsulation.None` renderer — template root
+  `<section class="graph-renderer">`) re-declares `--gx-control-height: var(--gx-density-control-height,
+  var(--dcf-control-height))`, `--gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem)`
+  and `--gx-font-size-body-sm/body/label: var(--text-sm/base/xs)`. Live:
+  - graph-home @1280 with `--dcf-control-height: 3rem` on the story ancestor: tab `36 → 48px`,
+    computed `--dcf-control-height: 3rem`, `--gx-control-height: 3rem`; outside probe
+    (`min-height: var(--dcf-control-height)`) stays `36px`; root override `3.5rem` → tab `56px`.
+  - condition editor @1280 with scoped `--text-xs: 2rem`: mode button text `12 → 32px`; scoped
+    `--dcf-control-height: 3rem` + `data-gx-density="comfortable"`: button height `60px`
+    (`48 + 0.75rem`); density outside a graph host: probe `48px`,
+    `--gx-density-control-height: calc(2.25rem + .75rem)`.
+  - Trade-off recorded and documented (`src/diagrams/README.md`, `graph-design.tokens.ts`,
+    `graph-design.tokens.scss` header, parent `08-graph-design.md`): a direct ancestor override of
+    `--gx-control-height`/`--gx-font-size-*` is superseded inside a graph host; the consumer override
+    surface is `--dcf-control-height`/`--text-*`. Guard in `entry-tokens.spec.ts:292-304`.
+- **Regression spot check (12 stories × 1280/390, `review-head-r2-live.json` stories):** zero
+  horizontal overflow, zero `.dcf-touch-target`, graph controls 36/44 (sidebar 9, gallery 5+backdrop,
+  home 3, logs 7, condition editor 3, picker 1, toolbar 10), calendar 45 controls 36/44, builders
+  edit 36/44. Node-template action glyph buttons (`20px`, `8.8–13.6px` text) and breadcrumb rename
+  trigger (`16px` text button in the demo app) are pre-existing non-token geometry/text hooks not
+  touched by this round.
+
+### Review method (incremental)
+
+- `pr_analyzer.py --base 569025b4 --head d42d87ca --json`: 39 files, complexity 7; 1 critical
+  `sql_concatenation` hit inside `evidence/REVIEW-VERDICT.md` (the round 1 verdict quotes the
+  analyzer's own regex `(SELECT|INSERT|UPDATE|DELETE).*\+.*['"]`) — false positive, no SQL in code.
+- `code_quality_checker.py --recursive` on the changed dirs (`src/charts/components/apex`,
+  `src/diagrams/components/graph`, `src/theme`, `src/app/pages/graph`): no critical/high issue.
+- Sensitive data: none in the incremental source diff (only the same test-fixture labels in evidence
+  JSON).
+- Test/overfit pass: the new guard assertions pin concrete declarations and builder output (scaled
+  and fallback paths); existing x-axis rotation spec gained the new `style.fontSize` field without
+  dropping its claim; no weakened/skipped test.
+- Docs: updated in the same change (`graph-design.tokens.ts` module doc + `GraphDensityTokens`
+  properties, token sheet header/density comments, `src/diagrams/README.md`, parent graph design
+  doc). No `DOC FIXED` needed.
+
+### Refusing findings
+
+None. F1, F2 and F3 are resolved and proven at `d42d87ca`.
+
+### Notes
+
+- `src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss` inserts
+  a double blank line after the new `:host` block — cosmetic only.
+- Direct ancestor overrides of `--gx-*` sizing/typography tokens no longer take effect inside graph
+  hosts (the documented trade-off of the planner's F3 decision).
+
+### Token report (round 2)
+
+- reviewer: not available (the harness exposes no input/output token counts for this run)
+
+ROUND2 STATUS: APPROVED

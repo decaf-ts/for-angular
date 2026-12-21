@@ -1,0 +1,404 @@
+{
+  "status": "analyzed",
+  "summary": {
+    "files_changed": 39,
+    "total_additions": 19405,
+    "total_deletions": 25,
+    "complexity_score": 7,
+    "complexity_label": "Very Complex",
+    "commits": 1
+  },
+  "risks": {
+    "critical": [
+      {
+        "name": "sql_concatenation",
+        "severity": "critical",
+        "message": "Potential SQL injection (string concatenation or interpolation in query)",
+        "file": "workdocs/ai/specs/features/control-size-entry-points/evidence/REVIEW-VERDICT.md",
+        "count": 1
+      }
+    ],
+    "high": [],
+    "medium": [],
+    "low": []
+  },
+  "files": [
+    {
+      "path": "src/diagrams/components/graph/tokens/graph-design.tokens.scss",
+      "status": "modified",
+      "category": "critical",
+      "priority_weight": 5,
+      "additions": 10,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/tokens/graph-design.tokens.ts",
+      "status": "modified",
+      "category": "critical",
+      "priority_weight": 5,
+      "additions": 13,
+      "deletions": 3,
+      "risks": []
+    },
+    {
+      "path": "src/theme/entry-tokens.spec.ts",
+      "status": "modified",
+      "category": "critical",
+      "priority_weight": 5,
+      "additions": 66,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/app/pages/graph/graph-breadcrumbs.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 1,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/charts/components/apex/apex-options.ts",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 3,
+      "deletions": 3,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 5,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-condition-editor/graph-condition-editor.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 7,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 12,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 5,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 9,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 8,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-logs-widget/graph-logs-widget.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 8,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-edit-modal.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 7,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 5,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 6,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 5,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 9,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-templates-gallery/graph-templates-gallery.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 8,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 8,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/home/home.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 8,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss",
+      "status": "modified",
+      "category": "medium",
+      "priority_weight": 2,
+      "additions": 5,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/charts/components/apex/apex-chart/apex-chart.component.spec.ts",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 5,
+      "deletions": 1,
+      "risks": []
+    },
+    {
+      "path": "src/charts/components/apex/apex-options.spec.ts",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 11,
+      "deletions": 1,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/README.md",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 7,
+      "deletions": 1,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-node-inspection/graph-node-inline-editor.component.scss",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 12,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 5,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "src/diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component.scss",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 8,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/REPORT.md",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 112,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/checks.md",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 10,
+      "deletions": 9,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/DECISION-F3.md",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 2,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/REVIEW-VERDICT.md",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 190,
+      "deletions": 0,
+      "risks": [
+        {
+          "name": "sql_concatenation",
+          "severity": "critical",
+          "message": "Potential SQL injection (string concatenation or interpolation in query)",
+          "file": "workdocs/ai/specs/features/control-size-entry-points/evidence/REVIEW-VERDICT.md",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/fix-round-1-live.json",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 333,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/fix-round-1-stories.json",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 1260,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/index.md",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 2,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/review-head-live.json",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 9142,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/review-head-pr-analysis.json",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 731,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/review-head-quality-merged.json",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 7299,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/evidence/review-head-review-report.md",
+      "status": "added",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 56,
+      "deletions": 0,
+      "risks": []
+    },
+    {
+      "path": "workdocs/ai/specs/features/control-size-entry-points/plan.md",
+      "status": "modified",
+      "category": "low",
+      "priority_weight": 1,
+      "additions": 12,
+      "deletions": 7,
+      "risks": []
+    }
+  ],
+  "commit_issues": [
+    {
+      "commit": "d42d87c",
+      "issue": "Does not follow conventional commit format"
+    }
+  ],
+  "review_order": [
+    "src/diagrams/components/graph/tokens/graph-design.tokens.scss",
+    "src/diagrams/components/graph/tokens/graph-design.tokens.ts",
+    "src/theme/entry-tokens.spec.ts",
+    "src/app/pages/graph/graph-breadcrumbs.component.scss",
+    "src/charts/components/apex/apex-options.ts",
+    "src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss",
+    "src/diagrams/components/graph/components/graph-condition-editor/graph-condition-editor.component.scss",
+    "src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss",
+    "src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss",
+    "src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss"
+  ]
+}

@@ -1,0 +1,1171 @@
+{
+ "head": "d42d87cae98fe989234e22265d956712ecd65db4",
+ "f1": {
+  "libraries-charts-apex--bar@1280": {
+   "texts": [
+    {
+     "fs": "12px",
+     "txt": "200"
+    },
+    {
+     "fs": "12px",
+     "txt": "150"
+    },
+    {
+     "fs": "12px",
+     "txt": "100"
+    },
+    {
+     "fs": "12px",
+     "txt": "50"
+    },
+    {
+     "fs": "12px",
+     "txt": "0"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "12px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "12px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "12px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "12px",
+     "txt": "May"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jun"
+    }
+   ],
+   "overridden": [
+    {
+     "fs": "12px",
+     "txt": "200"
+    },
+    {
+     "fs": "12px",
+     "txt": "150"
+    },
+    {
+     "fs": "12px",
+     "txt": "100"
+    },
+    {
+     "fs": "12px",
+     "txt": "50"
+    },
+    {
+     "fs": "12px",
+     "txt": "0"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "12px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "12px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "12px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "12px",
+     "txt": "May"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jun"
+    }
+   ]
+  },
+  "libraries-charts-apex--line@1280": {
+   "texts": [
+    {
+     "fs": "12px",
+     "txt": "190"
+    },
+    {
+     "fs": "12px",
+     "txt": "185"
+    },
+    {
+     "fs": "12px",
+     "txt": "180"
+    },
+    {
+     "fs": "12px",
+     "txt": "175"
+    },
+    {
+     "fs": "12px",
+     "txt": "170"
+    },
+    {
+     "fs": "12px",
+     "txt": "165"
+    },
+    {
+     "fs": "12px",
+     "txt": "160"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "12px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "12px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "12px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "12px",
+     "txt": "May"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jun"
+    }
+   ],
+   "overridden": [
+    {
+     "fs": "12px",
+     "txt": "190"
+    },
+    {
+     "fs": "12px",
+     "txt": "185"
+    },
+    {
+     "fs": "12px",
+     "txt": "180"
+    },
+    {
+     "fs": "12px",
+     "txt": "175"
+    },
+    {
+     "fs": "12px",
+     "txt": "170"
+    },
+    {
+     "fs": "12px",
+     "txt": "165"
+    },
+    {
+     "fs": "12px",
+     "txt": "160"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "12px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "12px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "12px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "12px",
+     "txt": "May"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jun"
+    }
+   ]
+  },
+  "libraries-charts-apex--bar@390": {
+   "texts": [
+    {
+     "fs": "14px",
+     "txt": "200"
+    },
+    {
+     "fs": "14px",
+     "txt": "150"
+    },
+    {
+     "fs": "14px",
+     "txt": "100"
+    },
+    {
+     "fs": "14px",
+     "txt": "50"
+    },
+    {
+     "fs": "14px",
+     "txt": "0"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "14px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "14px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "14px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "14px",
+     "txt": "May"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jun"
+    }
+   ],
+   "overridden": [
+    {
+     "fs": "14px",
+     "txt": "200"
+    },
+    {
+     "fs": "14px",
+     "txt": "150"
+    },
+    {
+     "fs": "14px",
+     "txt": "100"
+    },
+    {
+     "fs": "14px",
+     "txt": "50"
+    },
+    {
+     "fs": "14px",
+     "txt": "0"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "14px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "14px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "14px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "14px",
+     "txt": "May"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jun"
+    }
+   ]
+  },
+  "libraries-charts-apex--line@390": {
+   "texts": [
+    {
+     "fs": "14px",
+     "txt": "190"
+    },
+    {
+     "fs": "14px",
+     "txt": "185"
+    },
+    {
+     "fs": "14px",
+     "txt": "180"
+    },
+    {
+     "fs": "14px",
+     "txt": "175"
+    },
+    {
+     "fs": "14px",
+     "txt": "170"
+    },
+    {
+     "fs": "14px",
+     "txt": "165"
+    },
+    {
+     "fs": "14px",
+     "txt": "160"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "14px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "14px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "14px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "14px",
+     "txt": "May"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jun"
+    }
+   ],
+   "overridden": [
+    {
+     "fs": "14px",
+     "txt": "190"
+    },
+    {
+     "fs": "14px",
+     "txt": "185"
+    },
+    {
+     "fs": "14px",
+     "txt": "180"
+    },
+    {
+     "fs": "14px",
+     "txt": "175"
+    },
+    {
+     "fs": "14px",
+     "txt": "170"
+    },
+    {
+     "fs": "14px",
+     "txt": "165"
+    },
+    {
+     "fs": "14px",
+     "txt": "160"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "14px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "14px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "14px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "14px",
+     "txt": "May"
+    },
+    {
+     "fs": "14px",
+     "txt": "Jun"
+    }
+   ]
+  }
+ },
+ "f2": {
+  "libraries-diagrams-condition-editor--graphical-equals@1280": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    }
+   ],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__select condition-editor__select-"
+    }
+   ],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-port-field--literal-value@1280": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "14px",
+     "cls": "graph-port-field__input sc-ion-input-md-h md input"
+    }
+   ],
+   "ionSelects": [],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-port-field--textarea-field@1280": {
+   "ionInputs": [],
+   "ionSelects": [],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 60,
+     "minH": "36px",
+     "fs": "14px",
+     "cls": "graph-port-field__textarea sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-node-edit-modal--condition-node@1280": {
+   "ionInputs": [],
+   "ionSelects": [],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 72,
+     "minH": "72px",
+     "fs": "16px",
+     "cls": "graph-code-editor-fallback sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-switch-edit-modal--populated-cases@1280": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "14px",
+     "cls": "graph-switch-edit-modal__case-label sc-ion-input-m"
+    },
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    },
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "14px",
+     "cls": "graph-switch-edit-modal__case-label sc-ion-input-m"
+    },
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    },
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "14px",
+     "cls": "graph-switch-edit-modal__case-label sc-ion-input-m"
+    }
+   ],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__select condition-editor__select-"
+    },
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "condition-editor__select condition-editor__select-"
+    }
+   ],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 72,
+     "minH": "72px",
+     "fs": "16px",
+     "cls": "graph-code-editor-fallback sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-engine-workflow-picker--populated@1280": {
+   "ionInputs": [],
+   "ionSelects": [],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-engine-workflow-picker--multi-engine@1280": {
+   "ionInputs": [],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 36,
+     "minH": "36px",
+     "fs": "16px",
+     "cls": "md has-value ion-focusable select-ltr select-label"
+    }
+   ],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-node-inline-editor--with-parameters@1280": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "12px",
+     "cls": "sc-ion-input-md-h md input-label-placement-start s"
+    }
+   ],
+   "ionSelects": [],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 186,
+     "minH": "72px",
+     "fs": "16px",
+     "cls": "graph-code-editor-fallback sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-graph-breadcrumbs--rename-editing@1280": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 36,
+     "minH": "36px",
+     "fs": "16px",
+     "cls": "graph-breadcrumbs__rename-input sc-ion-input-md-h "
+    }
+   ],
+   "ionSelects": [],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  },
+  "libraries-diagrams-condition-editor--graphical-equals@390": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    }
+   ],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__select condition-editor__select-"
+    }
+   ],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-port-field--literal-value@390": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "graph-port-field__input sc-ion-input-md-h md input"
+    }
+   ],
+   "ionSelects": [],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-port-field--textarea-field@390": {
+   "ionInputs": [],
+   "ionSelects": [],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 66,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "graph-port-field__textarea sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-node-edit-modal--condition-node@390": {
+   "ionInputs": [],
+   "ionSelects": [],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 72,
+     "minH": "72px",
+     "fs": "16px",
+     "cls": "graph-code-editor-fallback sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-switch-edit-modal--populated-cases@390": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "graph-switch-edit-modal__case-label sc-ion-input-m"
+    },
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    },
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "graph-switch-edit-modal__case-label sc-ion-input-m"
+    },
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    },
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "graph-switch-edit-modal__case-label sc-ion-input-m"
+    }
+   ],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__select condition-editor__select-"
+    },
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "condition-editor__select condition-editor__select-"
+    }
+   ],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 72,
+     "minH": "72px",
+     "fs": "16px",
+     "cls": "graph-code-editor-fallback sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-engine-workflow-picker--populated@390": {
+   "ionInputs": [],
+   "ionSelects": [],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-engine-workflow-picker--multi-engine@390": {
+   "ionInputs": [],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 44,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "md has-value ion-focusable select-ltr select-label"
+    }
+   ],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-node-inline-editor--with-parameters@390": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "14px",
+     "cls": "sc-ion-input-md-h md input-label-placement-start s"
+    }
+   ],
+   "ionSelects": [],
+   "ionTextareas": [
+    {
+     "tag": "ion-textarea",
+     "h": 186,
+     "minH": "72px",
+     "fs": "16px",
+     "cls": "graph-code-editor-fallback sc-ion-textarea-md-h md"
+    }
+   ],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "libraries-diagrams-graph-breadcrumbs--rename-editing@390": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 44,
+     "minH": "44px",
+     "fs": "16px",
+     "cls": "graph-breadcrumbs__rename-input sc-ion-input-md-h "
+    }
+   ],
+   "ionSelects": [],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 390,
+    "cw": 390
+   }
+  },
+  "condition-editor scoped 3rem @1280": {
+   "ionInputs": [
+    {
+     "tag": "ion-input",
+     "h": 48,
+     "minH": "48px",
+     "fs": "12px",
+     "cls": "condition-editor__input sc-ion-input-md-h md has-v"
+    }
+   ],
+   "ionSelects": [
+    {
+     "tag": "ion-select",
+     "h": 48,
+     "minH": "48px",
+     "fs": "12px",
+     "cls": "condition-editor__select md has-value has-placehol"
+    },
+    {
+     "tag": "ion-select",
+     "h": 48,
+     "minH": "48px",
+     "fs": "12px",
+     "cls": "condition-editor__select condition-editor__select-"
+    }
+   ],
+   "ionTextareas": [],
+   "overflow": {
+    "sw": 1280,
+    "cw": 1280
+   }
+  }
+ },
+ "f3": {
+  "graphHome": {
+   "base": {
+    "tabH": 36,
+    "tabFs": "14px",
+    "dcf": "2.25rem",
+    "gx": "2.25rem"
+   },
+   "scoped": {
+    "tabH": 48,
+    "tabFs": "14px",
+    "dcf": "3rem",
+    "gx": "3rem",
+    "probeIn": 36,
+    "probeOutDcf": 36,
+    "probeOutGx": 36
+   },
+   "root": {
+    "tabH": 56,
+    "tabFs": "14px",
+    "gx": "3.5rem"
+   }
+  },
+  "conditionEditor": {
+   "base": {
+    "btnH": 36,
+    "btnFs": "12px",
+    "gx": "2.25rem",
+    "gxFs": "calc(.875rem - .125rem)"
+   },
+   "scopedTextDensity": {
+    "btnH": 60,
+    "btnFs": "32px",
+    "gx": "calc(3rem + .75rem)",
+    "gxFs": "2rem"
+   },
+   "densityOutside": {
+    "probeH": 48,
+    "densityVar": "calc(2.25rem + .75rem)"
+   }
+  }
+ },
+ "stories": [
+  {
+   "id": "libraries-diagrams-sidebar-menu--collapsed",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 9
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-graph-templates-gallery--default",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 5,
+    "1000": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-graph-home--workflows-tab",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 3
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-run-logs-widget--open-with-streamed-entries",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 7
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-condition-editor--graphical-equals",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 3
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-engine-workflow-picker--populated",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-node-edit-modal--generic-node",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {},
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-node-template--connection-ports",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "20": 3
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-graph-breadcrumbs--editable",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "16": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-toolbar--engine-unsupported",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 10
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-calendar--default",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 45
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-builders-dashboard-builder--read",
+   "width": 1280,
+   "overflow": false,
+   "ctrlH": {
+    "36": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-sidebar-menu--collapsed",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 9
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-graph-templates-gallery--default",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 5,
+    "844": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-graph-home--workflows-tab",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 3
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-run-logs-widget--open-with-streamed-entries",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 7
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-condition-editor--graphical-equals",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 3
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-engine-workflow-picker--populated",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-node-edit-modal--generic-node",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {},
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-node-template--connection-ports",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 3
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-graph-breadcrumbs--editable",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "16": 1
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-diagrams-toolbar--engine-unsupported",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 10
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-calendar--default",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 45
+   },
+   "touch": 0
+  },
+  {
+   "id": "libraries-builders-dashboard-builder--read",
+   "width": 390,
+   "overflow": false,
+   "ctrlH": {
+    "44": 1
+   },
+   "touch": 0
+  }
+ ]
+}

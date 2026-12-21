@@ -204,9 +204,9 @@ behaviour has no existing test that fails for it today.
 
 ## Tokens
 
-- planner: not available
-- implementer: not available
-- reviewer: not available
+- planner: input 1124156 + 356531, output 221448 + 48333 (two runs, session-usage.py)
+- implementer: input 2209063, output 186864, cache read 116392717 (resumed session, session-usage.py)
+- reviewer: input 1838549, output 95234, cache read 22716325 (resumed session, session-usage.py)
 
 ## Implementer report
 
