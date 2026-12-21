@@ -176,10 +176,10 @@ function checkContract() {
   if (!/border-radius:\s*6px/.test(barBlock)) fail('contract: .dcf-gantt .gantt-bar-content has no 6px radius');
   if (!/color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+16%,\s*var\(--gantt-color-background\)\)/.test(themeScss))
     fail('contract: the bar track is not the 16% primary tint over the background');
-  if (!/\.dcf-gantt \.gantt-bar-content-progress\s*\{[^}]*background:\s*color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+25%,\s*transparent\)\s*!important/s.test(scss))
-    fail('contract: the progress fill is not the 25% primary over transparent');
+  if (!/\.dcf-gantt \.gantt-bar-content-progress\s*\{[^}]*background:\s*color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+30%,\s*transparent\)\s*!important/s.test(scss))
+    fail('contract: the progress fill is not the 30% primary over transparent');
   if (/\.dcf-palette-dark[^{]*\.gantt-bar-content-progress[^{]*\{[^}]*color-mix\(/s.test(scss))
-    fail('contract: the dark progress fill overrides the 25% primary fill');
+    fail('contract: the dark progress fill overrides the 30% primary fill');
 
   // 3. Today marker, now line and dot.
   if (!/\.dcf-gantt\s+\.today-rect\s*\{[^}]*height:\s*3px/s.test(scss))
@@ -244,8 +244,8 @@ function checkContract() {
   } else {
     const trackLight = mix(primary, LIGHT_SURFACE, 0.16);
     const trackDark = mix(primary, DARK_SURFACE, 0.16);
-    const fillLight = mix(primary, trackLight, 0.25);
-    const fillDark = mix(primary, trackDark, 0.25);
+    const fillLight = mix(primary, trackLight, 0.30);
+    const fillDark = mix(primary, trackDark, 0.30);
     const diamond = mix(warning, black, 0.75);
     const floor = (name, fg, bg, min) => {
       const value = contrast(fg, bg);

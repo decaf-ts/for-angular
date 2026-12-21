@@ -51,7 +51,7 @@
   --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
 }
 
-/* Bar colors: a light primary-tinted track with a 60% primary outline, and a 25%-opacity primary
+/* Bar colors: a light primary-tinted track with a 60% primary outline, and a 30%-opacity primary
    progress fill in both palettes so the bar text inside it stays readable. ngx-gantt writes inline
    backgrounds on both elements, so only !important can override them. */
 .dcf-gantt .gantt-bar-content {

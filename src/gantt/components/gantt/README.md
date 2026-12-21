@@ -97,7 +97,7 @@ items when these methods are called.
 ## Bars, markers and duration
 
 The bar body is a 6 px-radius track tinted 16% from the primary token with a 1 px 60% primary
-border, and the progress amount is the primary fill at 25 % opacity over the track in both
+border, and the progress amount is the primary fill at 30 % opacity over the track in both
 palettes, edged by a 1 px ring (60% primary mixed with the main ink) so its boundary stays visible
 against the track. The default bar content renders its title and a duration tag to the right of the bar:
 `<duration> · <progress>%` (for example `2 d · 55%`); a task without progress renders the

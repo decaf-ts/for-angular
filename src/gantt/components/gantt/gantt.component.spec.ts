@@ -1529,13 +1529,13 @@ describe('DcfGanttComponent', () => {
     });
   });
 
-  it('composites the 25% primary progress fill over the track and keeps bar text at 4.5:1 in both palettes', () => {
+  it('composites the 30% primary progress fill over the track and keeps bar text at 4.5:1 in both palettes', () => {
     const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
     const theme = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
     const palette = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
     expect(stylesheet).toContain('.dcf-gantt .gantt-bar-content-progress {\n  /* Primary fill');
     expect(stylesheet).toMatch(
-      /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 25%,\s*transparent\s*\) !important/
+      /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 30%,\s*transparent\s*\) !important/
     );
     expect(stylesheet).not.toMatch(/color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%/);
     expect(theme).toMatch(
@@ -1578,7 +1578,7 @@ describe('DcfGanttComponent', () => {
       ['#101828', '#ffffff', '#f3f4f6'],
     ]) {
       const track = mix(primary, surface, 0.16);
-      const fill = mix(primary, track, 0.25);
+      const fill = mix(primary, track, 0.30);
       expect(contrast(track, fill)).toBeGreaterThan(1);
       expect(contrast(main, track)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(main, fill)).toBeGreaterThanOrEqual(4.5);
