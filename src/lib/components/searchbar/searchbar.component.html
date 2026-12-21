@@ -10,9 +10,15 @@
       #visibleInput
       [class]="resolvedTheme().input + ' ' + resolvedTheme().size[size()].input"
       [type]="type() ?? 'search'"
-      [placeholder]="resolvedPlaceholder()"
+      [placeholder]="
+        translatable() && placeholder()
+          ? (placeholder() | translate)
+          : resolvedPlaceholder()
+      "
       [attr.aria-label]="
-        resolvedPlaceholder() || ('component.searchbar.search' | translate)
+        (translatable() && placeholder()
+          ? (placeholder() | translate)
+          : resolvedPlaceholder()) || ('component.searchbar.search' | translate)
       "
       [value]="inputValue()"
       [disabled]="disabled()"

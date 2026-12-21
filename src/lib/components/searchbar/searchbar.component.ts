@@ -17,9 +17,10 @@
  * 2. Upstream `@Input()` properties are signal inputs here (repo-wide convention); `isVisible`
  *    is a writable model because the visibility handler reassigns it. `placeholder` (2026-09-22)
  *    deviates from upstream's defaulted `@Input()`: it is a plain optional consumer input, and
- *    the template renders the `resolvedPlaceholder` computed (consumer value when bound, else the
- *    `translatedPlaceholder` signal fed by `ngOnInit`). The earlier sentinel-equality design could
- *    not distinguish a bound literal `'Search'` from the unset default.
+ *    the template renders the bound value through the ngx `TranslatePipe` (unless the inherited
+ *    `translatable` input is `false`), falling back to the `translatedPlaceholder` signal fed by
+ *    `ngOnInit`. The earlier sentinel-equality design could not distinguish a bound literal
+ *    `'Search'` from the unset default.
  * 3. Upstream `@HostListener('window:toggleSearchbarVisibility')` becomes a `fromEvent`
  *    subscription with `takeUntilDestroyed()` in the constructor. The 125 ms focus deferral
  *    uses a `timer` subscription bound to `DestroyRef` instead of a bare `setTimeout`, and
@@ -237,11 +238,13 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
   /**
    * @description The placeholder for the searchbar input.
    * @summary Optional consumer override for the placeholder text displayed in the searchbar when
-   * it's empty. When bound, its value is used verbatim - including the literal `'Search'`; when
-   * unbound, the template renders the `resolvedPlaceholder` computed instead, which resolves the
-   * translated `component.searchbar.search` catalog key, or the translated
-   * `component.searchbar.search_by` key plus the searchable field labels when a bound model
-   * resolves default query attributes (AC 2).
+   * it's empty. When bound, the value drives both the input `placeholder` and its `aria-label`
+   * and is translated through `TranslatePipe` unless the inherited `translatable` input is
+   * `false`; a catalog key renders its translation and a literal without a matching key renders
+   * unchanged (including the literal `'Search'`). When unbound, the template renders the
+   * `translatedPlaceholder` signal instead: the translated `component.searchbar.search` catalog
+   * key, or the translated `component.searchbar.search_by` key plus the searchable field labels
+   * when a bound model resolves default query attributes (AC 2).
    *
    * @type {InputSignal<string | undefined>}
    * @default undefined
@@ -374,9 +377,10 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
   readonly translatedPlaceholder = signal<string | undefined>(undefined);
 
   /**
-   * @description The placeholder actually rendered by the template.
-   * @summary The consumer `placeholder` value verbatim when bound - a bound literal `'Search'` is
-   * kept - otherwise the translated fallback held by `translatedPlaceholder` (AC 2).
+   * @description The placeholder value before the template's translation step.
+   * @summary The consumer `placeholder` value as given when bound, otherwise the translated
+   * fallback held by `translatedPlaceholder` (AC 2). The template renders the bound branch
+   * through `TranslatePipe` unless the inherited `translatable` input is `false`.
    * @type {Signal<string | undefined>}
    * @memberOf DcfSearchbarComponent
    */

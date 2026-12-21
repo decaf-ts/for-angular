@@ -54,11 +54,14 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 - **Dual-channel events**: `searchEvent` output always fires; with `emitEventToWindow`
   (default true) each accepted emission also dispatches one `searchbarEvent` window event
   with `detail.value`.
-- **Placeholder resolution**: consumer-bound `placeholder` wins verbatim (including a bound
-  literal `'Search'`); otherwise the translated `component.searchbar.search` phrase, or
-  `component.searchbar.search_by` with `{0}` = comma-joined searchable field labels when
-  `Model.defaultQueryAttributes` resolves for the bound `name`/`model` (primary key
-  excluded). Re-resolved on runtime language change.
+- **Placeholder resolution**: consumer-bound `placeholder` drives both the input `placeholder`
+  and its `aria-label` and is translated through `TranslatePipe` unless the inherited
+  `translatable` input is `false`; a catalog key renders its translation and a literal without
+  a matching key renders unchanged (including a bound literal `'Search'`). When unbound, the
+  translated `component.searchbar.search` phrase renders, or `component.searchbar.search_by`
+  with `{0}` = comma-joined searchable field labels when `Model.defaultQueryAttributes`
+  resolves for the bound `name`/`model` (primary key excluded). Re-resolved on runtime
+  language change.
 - **Visibility toggle**: every instance reacts to the global `toggleSearchbarVisibility`
   window event, flipping `isVisible`; becoming visible focuses the input after 125 ms.
 - **⌘K/Ctrl+K**: with `showShortcutBadge`, focuses and selects the input text (no emission).
@@ -81,14 +84,16 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 - **The visibility-toggle focus timer is bound to `DestroyRef`** so a pending 125 ms focus
   never touches a detached input.
 - **`(searchEvent)` emits `string | undefined`** (`undefined` for an empty or cleared input), so a host signal is set
-  with `search.set($event ?? '')`. A bound `[placeholder]` is used verbatim and is NOT translated for you: pass
-  `[placeholder]="'key' | translate"` (or leave it unbound for the translated fallback).
+  with `search.set($event ?? '')`. A bound `[placeholder]` is translated by the component when it matches a catalog
+  key (unless `translatable` is `false`); an unmatched literal renders unchanged. Do not pre-translate it with
+  `| translate` — bind the key and let the component translate it, or leave it unbound for the translated fallback.
 
 ## Testing
 
-Spec: `searchbar.component.spec.ts` (C1–C15 + theme contracts) — shell/input attribute
-wiring (and absence of `ion-searchbar`), placeholder fallback vs bound literal, cancel/clear
-modes, debounce timing and dedupe, clear semantics, window event channeling, debounce input,
+Spec: `searchbar.component.spec.ts` (C1–C15, bound placeholder translation, theme contracts) —
+shell/input attribute wiring (and absence of `ion-searchbar`), placeholder fallback vs bound
+key translation / literal / `translatable=false` / language change, cancel/clear modes,
+debounce timing and dedupe, clear semantics, window event channeling, debounce input,
 enter-key prevention, `search()`, `search_by` placeholder resolution (and its no-model /
 no-attribute / unregistered fallbacks), visibility toggle focus, ⌘K badge, engine/public-API
 registration. Run:

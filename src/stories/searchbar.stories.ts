@@ -28,7 +28,8 @@ const meta: Meta<DcfSearchbarComponent> = {
     args: {
       theme: undefined,
       // Unset so the default story demonstrates the translated fallback; the control still
-      // accepts a consumer value, which the component now renders verbatim (including 'Search').
+      // accepts a consumer value: a catalog key translates, an unmatched literal (including
+      // 'Search') renders unchanged.
       placeholder: undefined,
       debounce: 500,
       disabled: false,
