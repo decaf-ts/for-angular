@@ -324,7 +324,17 @@ export const TaskDetailReadOnly: Story = {
   args: { readonlyState: true } as Story['args'],
   render: (args) => controlledRender(args),
   play: async ({ canvasElement }) => {
-    const fields = await openTaskDetail(canvasElement);
+    // read-only hides the toolbar Edit button; the bar keyboard shortcut still opens the detail
+    let bar: HTMLElement | null = null;
+    await waitFor(() => {
+      bar = canvasElement.querySelector('.gantt-bar-content[data-gantt-task-id="adapter"]') as HTMLElement | null;
+      expect(bar).not.toBeNull();
+    });
+    (bar as unknown as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
+    await waitFor(() => {
+      expect(canvasElement.querySelectorAll('.dcf-gantt-detail-fields ngx-decaf-date-picker').length).toBeGreaterThan(0);
+    });
+    const fields = canvasElement.querySelector('.dcf-gantt-detail-fields') as HTMLElement;
     expect(fields.querySelectorAll('ngx-decaf-date-picker input, ngx-decaf-input input')).toHaveLength(0);
     expect(fields.textContent).toContain('2026-10-12');
     expect(fields.textContent).toContain('65');
