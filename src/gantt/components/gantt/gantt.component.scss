@@ -180,20 +180,12 @@
   background: color-mix(in srgb, var(--gantt-color-primary) 80%, var(--dcf-color-contrast-white)) !important;
 }
 
-/* Dark palette: the vendor's hover resize plate uses the palette background and its handles a
-   muted gray, so the resize outline disappears against the dark canvas. Paint a dark frame and
-   dark handles from the highlight tone (the dark gray-950 token), never a white border. */
+/* Dark palette: the vendor paints the hover resize frame with --gantt-color-background, which is
+   the dark canvas here; use the light palette's frame surface. The vendor's box-shadow applies
+   in both palettes, so its shadow stays the same as the light theme's. */
 .dcf-palette-dark .dcf-gantt .gantt-bar-layer .drag-handles,
 .dark .dcf-gantt .gantt-bar-layer .drag-handles {
-  background: transparent;
-  box-shadow: 0 0 0 2px var(--gantt-color-highlight);
-}
-
-.dcf-palette-dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::before,
-.dcf-palette-dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::after,
-.dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::before,
-.dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::after {
-  background: var(--gantt-color-highlight);
+  background: var(--dcf-color-gray-0, var(--color-gray-50));
 }
 
 @keyframes dcf-gantt-spin {
