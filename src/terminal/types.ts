@@ -191,3 +191,46 @@ export interface TerminalCancelRequest {
   /** Optional cancellation reason. */
   reason?: string;
 }
+
+/**
+ * @description Input data emitted by the terminal emulator
+ * @summary `typed` is `true` when the data follows a user gesture (key, paste, composition,
+ * drop, pointer or touch) within the 250 ms input window and is not a focus report sequence.
+ * @interface TerminalEmulatorDataEvent
+ * @category Terminal
+ */
+export interface TerminalEmulatorDataEvent {
+  /** Raw terminal input data reported by the emulator. */
+  data: string;
+  /** Whether the data was typed by the user instead of emitted by the terminal program. */
+  typed: boolean;
+}
+
+/**
+ * @description Grid size emitted by the terminal emulator
+ * @summary Emitted only when the fitted grid actually changes, after clamping to the configured
+ * column and row limits.
+ * @interface TerminalEmulatorResizeEvent
+ * @category Terminal
+ */
+export interface TerminalEmulatorResizeEvent {
+  /** Number of columns. */
+  cols: number;
+  /** Number of rows. */
+  rows: number;
+}
+
+/**
+ * @description Screen snapshot accepted by the terminal emulator reset method
+ * @summary Clears the screen, resizes the emulator to `cols`/`rows` and writes `screen`.
+ * @interface TerminalEmulatorSnapshot
+ * @category Terminal
+ */
+export interface TerminalEmulatorSnapshot {
+  /** Screen content written after the reset. */
+  screen: string;
+  /** Column count the emulator is resized to before writing. */
+  cols: number;
+  /** Row count the emulator is resized to before writing. */
+  rows: number;
+}
