@@ -69,7 +69,8 @@ test('Default board has no critical/serious axe violations', async ({ page }) =>
 });
 
 test('ReadOnly board has no critical/serious axe violations', async ({ page }) => {
-  await page.locator('[data-testid="kanban-readonly"]').locator('input[type="checkbox"]').check();
+  await page.locator('label:has(input[value="read"])').click();
+  await expect(page.locator('input[value="read"]')).toBeChecked();
   await expect(page.locator('.dcf-kanban-card__handle')).toHaveCount(0);
   await audit(page, 'readonly');
 });

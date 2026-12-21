@@ -41,7 +41,7 @@ export async function login(page: Page): Promise<void> {
 export async function openKanban(page: Page): Promise<void> {
   await login(page);
   await gotoStable(page, KANBAN_URL);
-  await expect(page.locator('[data-testid="kanban-board"] .dcf-kanban')).toBeVisible({
+  await expect(page.locator('.dcf-kanban')).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.locator('[data-kanban-task-id]')).toHaveCount(7);
@@ -52,7 +52,7 @@ export function lastEvent(page: Page) {
 }
 
 export async function resetBoard(page: Page): Promise<void> {
-  await page.locator('[data-testid="kanban-reset"]').click();
+  await page.locator('button[aria-label="Reset board"]').click();
   await expect(page.locator('[data-kanban-task-id]')).toHaveCount(7);
 }
 
@@ -65,7 +65,7 @@ export async function dragHandleTo(
   target: import('@playwright/test').Locator,
   options: { targetY?: 'top' | 'middle' | 'bottom'; holdMs?: number } = {}
 ): Promise<void> {
-  await page.locator('[data-testid="kanban-board"]').scrollIntoViewIfNeeded();
+  await page.locator('.dcf-kanban-board').scrollIntoViewIfNeeded();
   const handle = page.locator(`[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`);
   const handleBox = await handle.boundingBox();
   if (!handleBox) {
@@ -99,7 +99,7 @@ export function column(page: Page, columnId: string) {
 }
 
 export function dropzone(page: Page, columnId: string) {
-  return column(page, columnId).locator('.dcf-kanban-column__dropzone');
+  return column(page, columnId).locator('.dcf-kanban-column-dropzone');
 }
 
 export function cardIds(page: Page, columnId: string) {

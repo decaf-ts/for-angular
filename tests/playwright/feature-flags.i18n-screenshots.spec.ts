@@ -201,8 +201,8 @@ async function navigateToFeatureFlags(page: Page): Promise<void> {
   await menuLink.dispatchEvent('click');
   await page.waitForURL('**/features/feature-flags', { timeout: 20000 });
   await closeMenu(page);
-  await expect(page.locator('[data-testid="ff-root"]')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('[data-testid="ff-panel"]')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.dcf-ff-badge-class')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.dcf-ff-badge-field')).toBeVisible({ timeout: 15000 });
 }
 
 async function openPage(page: Page): Promise<void> {

@@ -141,11 +141,11 @@ test('selection: click and Enter emit taskSelected, Escape clears selection', as
   await openScrum(page);
   const card = backlog(page).locator('[data-kanban-task-id="task-1"]');
 
-  await card.click();
+  await card.locator('.dcf-scrum-backlog__title').click();
   await expect(lastEvent(page)).toHaveText('taskSelected: task-1');
   await expect(card).toHaveAttribute('aria-current', 'true');
 
-  await page.locator('[data-testid="scrum-search"]').focus();
+  await page.locator('ngx-decaf-page ngx-decaf-searchbar input').focus();
   await card.focus();
   await page.keyboard.press('Enter');
   await expect(lastEvent(page)).toHaveText('taskSelected: task-1');

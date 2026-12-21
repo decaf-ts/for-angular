@@ -1,13 +1,11 @@
 /**
  * @module tests/playwright/feature-flags.spec
- * @description Functional end-to-end tests for the lazy-loaded `/feature-flags`
- * demo route (SAA-2446, manifest v6.5). Proves the live rendering decision for
- * every gate family: feature-flag gates render-remove their host, baseline hide
- * gates keep the host DOM-hidden while excluding it from form participation
- * (Variant B, restored only by `includeHidden`), baseline render gates
- * render-remove the host, stacked gates are order independent, and
- * `match:"any"`/`match:"all"` composition behaves as specified. Requires the
- * dev server on port 8110 (started by playwright.config.ts).
+ * @description Functional end-to-end tests for the lazy-loaded `/features/feature-flags`
+ * model route (SAA-2446, manifest v6.5). The model route evaluates the demo
+ * models through `NgxRenderingEngine.getDecorators` and renders decision
+ * readout badges instead of gated hosts: the specs assert those badges and the
+ * form state/payload badges as toggles change. Requires the dev server on
+ * port 8110 (started by playwright.config.ts).
  */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -93,28 +91,28 @@ async function navigateToFeatureFlags(page: Page): Promise<void> {
   await menuLink.dispatchEvent('click');
   await page.waitForURL('**/features/feature-flags', { timeout: 20000 });
   await closeMenu(page);
-  await expect(page.locator('[data-testid="ff-root"]')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.dcf-ff-badge-class')).toBeVisible({ timeout: 15000 });
 }
 
 async function openPage(page: Page): Promise<void> {
   await login(page);
   await navigateToFeatureFlags(page);
-  await expect(page.locator('[data-testid="ff-panel"]')).toBeVisible();
+  await expect(page.locator('.dcf-ff-badge-field')).toBeVisible();
 }
 
-function toggle(page: Page, testId: string) {
-  return page.locator(`[data-testid="${testId}"] input[type="checkbox"]`);
+function toggle(page: Page, propName: string) {
+  return page.locator(`input[name="${propName}"]`);
 }
 
-async function setToggle(page: Page, testId: string, checked: boolean): Promise<void> {
-  const box = toggle(page, testId);
+async function setToggle(page: Page, propName: string, checked: boolean): Promise<void> {
+  const box = toggle(page, propName);
   // The switch input is visually hidden (sr-only), so click it programmatically instead of by pointer.
   if ((await box.isChecked()) !== checked) await box.evaluate((el) => (el as HTMLInputElement).click());
 }
 
 async function setFlags(page: Page, toggles: Record<string, boolean>): Promise<void> {
-  for (const [testId, checked] of Object.entries(toggles)) {
-    await setToggle(page, testId, checked);
+  for (const [propName, checked] of Object.entries(toggles)) {
+    await setToggle(page, propName, checked);
   }
 }
 
@@ -137,59 +135,69 @@ test.describe('feature-flags demo — live render decisions', () => {
 
     await openPage(page);
 
-    await expect(page.locator('[data-testid="ff-class-render"]')).toContainText(/render gate satisfied/i);
-    await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-field-flagField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-field-renderField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-field-hideAliasField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-field-alwaysField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-provider-active"]')).toHaveText('decaf-in-memory');
+    await expect(page.locator('.dcf-ff-badge-class')).toContainText('allowed · fields: classField');
+    await expect(page.locator('.dcf-ff-badge-field')).toContainText(
+      'fields: flagField, renderField, hideAliasField, alwaysField'
+    );
+    await expect(page.locator('.dcf-ff-badge-form-state')).toContainText(
+      'controls: [flagRequired, alwaysField] · valid=true'
+    );
+    await expect(page.locator('.dcf-ff-badge-provider-active')).toHaveText('decaf-in-memory');
+    await expect(page.locator('input[name="demoClass"]')).toBeChecked();
+    await expect(page.locator('input[name="baselineDenied"]')).toBeChecked();
+    await expect(page.locator('input[name="operationDelete"]')).not.toBeChecked();
 
     expect(httpErrors, httpErrors.join('\n')).toEqual([]);
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
 
-  test('class-level feature flag removes and restores the rendered host', async ({ page }) => {
+  test('class-level feature flag flips the class decision readout', async ({ page }) => {
     await openPage(page);
 
-    await setToggle(page, 'ff-toggle-demo-class', false);
-    await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(0);
-    await expect(page.locator('[data-testid="ff-class-render"]')).toContainText(/render gate denied/i);
+    await setToggle(page, 'demoClass', false);
+    await expect(page.locator('.dcf-ff-badge-class')).toContainText('denied · fields: none');
 
-    await setToggle(page, 'ff-toggle-demo-class', true);
-    await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(1);
+    await setToggle(page, 'demoClass', true);
+    await expect(page.locator('.dcf-ff-badge-class')).toContainText('allowed · fields: classField');
   });
 
-  test('field feature gates render-remove their host while the ungated field stays', async ({ page }) => {
+  test('field feature gates drop their field from the readout while the ungated field stays', async ({ page }) => {
     await openPage(page);
 
     const gates: Array<[string, string]> = [
-      ['ff-toggle-demo-field', 'ff-field-flagField'],
-      ['ff-toggle-demo-render', 'ff-field-renderField'],
-      ['ff-toggle-demo-hide-alias', 'ff-field-hideAliasField'],
+      ['demoField', 'flagField'],
+      ['demoRender', 'renderField'],
+      ['demoHideAlias', 'hideAliasField'],
     ];
+    const fieldBadge = page.locator('.dcf-ff-badge-field');
 
-    for (const [toggleId, hostId] of gates) {
-      await setToggle(page, toggleId, false);
-      await expect(page.locator(`[data-testid="${hostId}"]`)).toHaveCount(0);
-      await expect(page.locator('[data-testid="ff-field-alwaysField"]')).toHaveCount(1);
+    for (const [toggleName, field] of gates) {
+      await setToggle(page, toggleName, false);
+      await expect(fieldBadge).not.toContainText(field);
+      await expect(fieldBadge).toContainText('alwaysField');
 
-      await setToggle(page, toggleId, true);
-      await expect(page.locator(`[data-testid="${hostId}"]`)).toHaveCount(1);
+      await setToggle(page, toggleName, true);
+      await expect(fieldBadge).toContainText(field);
     }
   });
 
   test('feature-flag form field leaves no control, value or payload entry when off', async ({ page }) => {
     await openPage(page);
 
-    await setToggle(page, 'ff-toggle-demo-form-flag', false);
+    await setToggle(page, 'demoFormFlag', false);
 
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText('flagRequired');
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('flagRequired');
+    const formState = page.locator('.dcf-ff-badge-form-state');
+    await expect(formState).not.toContainText('flagRequired');
+    await expect(formState).toContainText('controls: [alwaysField]');
+    await expect(formState).toContainText('always-value');
 
-    await page.locator('[data-testid="ff-form-submit"]').click();
-    await expect(page.locator('[data-testid="ff-form-payload"]')).toBeVisible();
-    await expect(page.locator('[data-testid="ff-form-payload"]')).not.toContainText('flagRequired');
+    await page.getByRole('button', { name: /submit demo form/i }).click();
+    const submitted = page.locator('.dcf-ff-badge-form-submit');
+    await expect(submitted).toBeVisible();
+    await expect(submitted).toContainText('valid=true');
+    await expect(submitted).toContainText('always-value');
+    await expect(submitted).not.toContainText('flagRequired');
+    await expect(submitted).not.toContainText('flagged-value');
   });
 
   // SKIP(port-map e2e): upstream keeps a boolean-hidden host in the DOM (Variant B); our contract omits it unless includeHidden (instructions.md Decision on visibility.hidden, AD-024).
@@ -269,18 +277,22 @@ test.describe('feature-flags demo — live render decisions', () => {
       { a: false, b: true, present: false },
       { a: true, b: false, present: false },
     ];
+    const stacked = page.locator('.dcf-ff-badge-stacked');
 
     for (const combo of combos) {
       await setFlags(page, {
-        'ff-toggle-demo-stack-a': combo.a,
-        'ff-toggle-demo-stack-b': combo.b,
+        demoStackA: combo.a,
+        demoStackB: combo.b,
       });
 
-      const forward = page.locator('[data-testid="ff-stack-forwardStack"]');
-      const reverse = page.locator('[data-testid="ff-stack-reverseStack"]');
-      await expect(forward).toHaveCount(combo.present ? 1 : 0);
-      await expect(reverse).toHaveCount(combo.present ? 1 : 0);
-      await expect(page.locator('[data-testid="ff-stack-alwaysField"]')).toHaveCount(1);
+      if (combo.present) {
+        await expect(stacked).toContainText('forwardStack');
+        await expect(stacked).toContainText('reverseStack');
+      } else {
+        await expect(stacked).not.toContainText('forwardStack');
+        await expect(stacked).not.toContainText('reverseStack');
+      }
+      await expect(stacked).toContainText('alwaysField');
     }
   });
 
@@ -293,31 +305,37 @@ test.describe('feature-flags demo — live render decisions', () => {
       { a: false, b: true, any: true, all: false },
       { a: false, b: false, any: false, all: false },
     ];
+    const composition = page.locator('.dcf-ff-badge-composition');
 
     for (const combo of combos) {
       await setFlags(page, {
-        'ff-toggle-demo-compose-a': combo.a,
-        'ff-toggle-demo-compose-b': combo.b,
+        demoComposeA: combo.a,
+        demoComposeB: combo.b,
       });
 
-      await expect(page.locator('[data-testid="ff-compose-anyField"]')).toHaveCount(combo.any ? 1 : 0);
-      await expect(page.locator('[data-testid="ff-compose-allField"]')).toHaveCount(combo.all ? 1 : 0);
-      await expect(page.locator('[data-testid="ff-compose-alwaysField"]')).toHaveCount(1);
+      if (combo.any) {
+        await expect(composition).toContainText('anyField');
+      } else {
+        await expect(composition).not.toContainText('anyField');
+      }
+      if (combo.all) {
+        await expect(composition).toContainText('allField');
+      } else {
+        await expect(composition).not.toContainText('allField');
+      }
+      await expect(composition).toContainText('alwaysField');
     }
   });
 
   test('evaluation details report unknown/not-ready codes and track the live value', async ({ page }) => {
     await openPage(page);
+    const evaluation = page.locator('.dcf-ff-badge-eval');
 
-    await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText('true');
-    await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText('FLAG_NOT_FOUND');
-    await expect(page.locator('[data-testid="ff-eval-not-ready"]')).toContainText('PROVIDER_NOT_READY');
+    await expect(evaluation).toContainText('enabled=9/9');
+    await expect(evaluation).toContainText('unknown=true/FLAG_NOT_FOUND');
+    await expect(evaluation).toContainText('notReady=false/PROVIDER_NOT_READY');
 
-    const classRow = page.locator('[data-testid="ff-eval-demo.class"]');
-    await expect(classRow).toContainText('demo.class');
-    await expect(classRow).toContainText('true');
-
-    await setToggle(page, 'ff-toggle-demo-class', false);
-    await expect(classRow).toContainText('false');
+    await setToggle(page, 'demoClass', false);
+    await expect(evaluation).toContainText('enabled=8/9');
   });
 });

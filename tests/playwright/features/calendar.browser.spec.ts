@@ -1,20 +1,22 @@
 /**
- * SAA-1484 — browser contract of the `/calendar` demo page.
+ * SAA-1484 — browser contract of the `/features/calendar` model route.
  *
- * Drives the real page served by the Playwright `webServer` on :8110: the
- * controlled month grid, month-change and selection round-trips, event markers,
- * the in-page add/remove event flow, and roving-tabindex keyboard navigation.
+ * Drives the real route served by the Playwright `webServer` on :8110: the
+ * controlled month grid through `ngx-decaf-calendar`, month-change and selection
+ * round-trips, event markers, the editor actions, and roving-tabindex keyboard
+ * navigation. The model pins `minDate` to today, so the keyboard spec starts from
+ * the first enabled in-month day instead of a fixed calendar day.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { openRoute } from './helpers';
 
 test.setTimeout(120_000);
 
-const GRID = '[data-testid="calendar-grid"]';
+const GRID = 'ngx-decaf-calendar';
 const DAY = `${GRID} .dcf-calendar__day`;
 const IN_MONTH_DAY = `${GRID} .dcf-calendar__day:not(.dcf-calendar__day--outside)`;
-const SELECTED_DATE = '[data-testid="calendar-selected-date"]';
-const LAST_EVENT = '[data-testid="calendar-last-event"]';
+const SELECTED_DATE = '.dcf-calendar-model__date';
+const LAST_EVENT = '.dcf-calendar-model__status';
 
 function toDateKey(date: Date): string {
   const year = String(date.getFullYear()).padStart(4, '0');
@@ -72,7 +74,7 @@ test.describe('Calendar feature page', () => {
     await expect(title).toHaveText(initial);
 
     await page.locator(`${GRID} [data-calendar-nav="next"]`).click();
-    await page.locator('[data-testid="calendar-reset"]').click();
+    await page.getByRole('button', { name: 'Reset calendar' }).click();
     await expect(title).toHaveText(initial);
     await expect(page.locator(LAST_EVENT)).toContainText('No calendar event yet');
   });
@@ -117,9 +119,12 @@ test.describe('Calendar feature page', () => {
   });
 
   test('roving tabindex moves focus across days with the keyboard', async ({ page }) => {
-    const start = page.locator(IN_MONTH_DAY).nth(14);
+    const start = page.locator(`${IN_MONTH_DAY}:not(.dcf-calendar__day--disabled)`).first();
     const startKey = (await start.getAttribute('data-calendar-date')) as string;
-    await start.click();
+    await start.focus();
+    await expect(start).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(start).toHaveAttribute('aria-selected', 'true');
 
     await day(page, startKey).focus();
     await expect(day(page, startKey)).toBeFocused();

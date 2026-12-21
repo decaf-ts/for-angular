@@ -23,7 +23,7 @@ test.describe('Barcode feature page', () => {
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
   test.skip('payload and symbology edits re-render the SVG in place', async ({ page }) => {
     const errors = collectPageErrors(page);
-    await openRoute(page, '/features/barcode', '[data-testid="barcode-preview"] svg');
+    await openRoute(page, '/features/barcode-model', '[data-testid="barcode-preview"] svg');
 
     const initial = await barcodeSvg(page).innerHTML();
     await expect(page.locator('[data-testid="barcode-payload"] textarea')).toHaveValue('DECAF-1234-5678');
@@ -50,7 +50,7 @@ test.describe('Barcode feature page', () => {
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
   test.skip('first render exposes the symbology that the preview actually renders (SAA-1483 D1)', async ({ page }) => {
-    await openRoute(page, '/features/barcode', '[data-testid="barcode-preview"] svg');
+    await openRoute(page, '/features/barcode-model', '[data-testid="barcode-preview"] svg');
 
     const select = page.locator('[data-testid="barcode-symbology"]');
     // D1: the select used to bind its value before the @for options existed,
@@ -77,7 +77,7 @@ test.describe('Barcode feature page', () => {
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
   test.skip('an empty payload replaces the preview with the empty state', async ({ page }) => {
-    await openRoute(page, '/features/barcode', '[data-testid="barcode-preview"] svg');
+    await openRoute(page, '/features/barcode-model', '[data-testid="barcode-preview"] svg');
 
     await page.locator('[data-testid="barcode-payload"] textarea').fill('   ');
 
@@ -252,11 +252,11 @@ test.describe('Storyboard feature page', () => {
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
   test.skip('runs the start/next/confirm/end tour lifecycle', async ({ page }) => {
     const errors = collectPageErrors(page);
-    await openRoute(page, '/features/storyboard', '[data-testid="storyboard-start"]');
+    await openRoute(page, '/features/storyboard', '.dcf-storyboard-model-controls');
 
-    const next = page.locator('[data-testid="storyboard-next"]');
-    const previous = page.locator('[data-testid="storyboard-previous"]');
-    const end = page.locator('[data-testid="storyboard-end"]');
+    const next = page.locator('.dcf-storyboard-model-next');
+    const previous = page.locator('.dcf-storyboard-model-previous');
+    const end = page.locator('.dcf-storyboard-model-end');
     const status = page.locator('[data-testid="storyboard-status"]');
     const activeStep = page.locator('[data-testid="storyboard-active-step"]');
 
@@ -265,7 +265,7 @@ test.describe('Storyboard feature page', () => {
     await expect(previous).toBeDisabled();
     await expect(end).toBeDisabled();
 
-    await page.locator('[data-testid="storyboard-start"]').click();
+    await page.locator('.dcf-storyboard-model-start').click();
     await expect(status).toHaveText('Running');
     await expect(next).toBeEnabled();
     await expect(activeStep).toContainText('Welcome');
@@ -274,8 +274,8 @@ test.describe('Storyboard feature page', () => {
     await next.click();
     await expect(activeStep).toContainText('Type your name');
 
-    await page.locator('[data-testid="storyboard-name"]').fill('Demo user');
-    await page.locator('[data-testid="storyboard-confirm"]').click();
+    await page.locator('#tutorial-name').fill('Demo user');
+    await page.locator('.dcf-storyboard-model-confirm').click();
     await expect(page.locator('[data-testid="storyboard-confirmed"]')).toContainText('Demo user');
 
     await next.click();

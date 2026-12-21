@@ -14,25 +14,25 @@ const ROUTES = [
   { name: 'dashboard', path: '/dashboard', ready: 'ngx-decaf-layout' },
   { name: 'dashboard-builder', path: '/builders/dashboard', ready: '[data-testid="decaf-page"]' },
   { name: 'graph', path: '/features/graph', ready: '.graph-page' },
-  { name: 'kanban', path: '/features/kanban', ready: '[data-testid="kanban-board"]' },
-  { name: 'scrum', path: '/features/scrum', ready: '[data-testid="scrum-backlog"]' },
-  { name: 'gantt', path: '/features/gantt', ready: '[data-testid="gantt-chart"]' },
-  { name: 'barcode', path: '/features/barcode', ready: '[data-testid="barcode-page"]' },
-  { name: 'charts', path: '/features/charts', ready: '[data-testid="charts-page"]' },
-  { name: 'code-editor', path: '/features/code-editor', ready: '[data-testid="code-editor-page"]' },
-  { name: 'math', path: '/features/math', ready: '[data-testid="math-page"]' },
-  { name: 'storyboard', path: '/features/storyboard', ready: '[data-testid="storyboard-page"]' },
-  { name: 'diagrams', path: '/features/diagrams', ready: '[data-testid="diagrams-page"]' },
-  { name: 'calendar', path: '/features/calendar', ready: '[data-testid="calendar-grid"]' },
+  { name: 'kanban', path: '/features/kanban', ready: 'ngx-decaf-kanban-board' },
+  { name: 'scrum', path: '/features/scrum', ready: 'ngx-decaf-scrum-backlog' },
+  { name: 'gantt', path: '/features/gantt', ready: 'ngx-decaf-gantt' },
+  { name: 'barcode', path: '/features/barcode-model', ready: 'ngx-decaf-barcode' },
+  { name: 'charts', path: '/features/charts', ready: 'ngx-decaf-apex-line-chart' },
+  { name: 'code-editor', path: '/features/code-editor', ready: 'ngx-decaf-code-editor' },
+  { name: 'math', path: '/features/math', ready: 'ngx-decaf-math-input' },
+  { name: 'storyboard', path: '/features/storyboard', ready: '.dcf-storyboard-model-controls' },
+  { name: 'diagrams', path: '/features/diagrams', ready: '.ng-diagram-node' },
+  { name: 'calendar', path: '/features/calendar', ready: 'ngx-decaf-calendar' },
 ] as const;
 
 const MENU_ITEMS = [
   'kanban',
   'scrum',
   'gantt',
-  'barcode',
+  'barcode-model',
   'charts',
-  'code_editor',
+  'code-editor',
   'math',
   'storyboard',
   'diagrams',
@@ -62,9 +62,9 @@ test.describe('all demo routes load', () => {
 });
 
 test('the app menu exposes every feature-demo entry', async ({ page }) => {
-  await openRoute(page, '/features/barcode', '[data-testid="barcode-page"]');
+  await openRoute(page, '/features/barcode-model', 'ngx-decaf-barcode');
 
   for (const item of MENU_ITEMS) {
-    await expect(page.locator(`a.dcf-menu-leaf-link[href="/features/${item.replace('_', '-')}"]`)).toHaveCount(1);
+    await expect(page.locator(`a.dcf-menu-leaf-link[href="/features/${item}"]`)).toHaveCount(1);
   }
 });

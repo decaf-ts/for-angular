@@ -51,7 +51,7 @@ async function audit(page: Page, root: string, name: string, knownFindings: stri
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
 test.skip('barcode page: labelled controls and a named image preview', async ({ page }) => {
-  await openRoute(page, '/features/barcode', '[data-testid="barcode-preview"] svg');
+  await openRoute(page, '/features/barcode-model', '[data-testid="barcode-preview"] svg');
 
   await expect(page.getByLabel('Payload')).toBeVisible();
   await expect(page.getByLabel('Symbology')).toBeVisible();
@@ -131,17 +131,17 @@ test.skip('math page: labelled formula field and live result region', async ({ p
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
 test.skip('storyboard page: keyboard-activated controls and a live status region', async ({ page }) => {
-  await openRoute(page, '/features/storyboard', '[data-testid="storyboard-start"]');
+  await openRoute(page, '/features/storyboard', '.dcf-storyboard-model-controls');
 
   await expect(page.getByRole('button', { name: 'Start tutorial' })).toBeVisible();
-  await expect(page.locator('.storyboard-page__status')).toHaveAttribute('aria-live', 'polite');
+  await expect(page.locator('app-storyboard-demo aside')).toHaveAttribute('aria-live', 'polite');
 
-  const start = page.locator('[data-testid="storyboard-start"]');
+  const start = page.locator('.dcf-storyboard-model-start');
   await start.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-testid="storyboard-status"]')).toHaveText('Running');
 
-  await audit(page, '.storyboard-page', 'storyboard');
+  await audit(page, 'ngx-decaf-page', 'storyboard');
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
@@ -161,18 +161,18 @@ test.skip('diagrams page: canvas renders a named workflow region', async ({ page
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
 test.skip('calendar page: named grid, labelled controls, and a keyboard day grid', async ({ page }) => {
-  await openRoute(page, '/features/calendar', '[data-testid="calendar-grid"]');
+  await openRoute(page, '/features/calendar', 'ngx-decaf-calendar');
 
-  await expect(page.locator('[data-testid="calendar-grid"] .dcf-calendar')).toHaveAttribute('aria-label', /calendar/i);
-  await expect(page.locator('[data-testid="calendar-grid"] [role="grid"]')).toBeVisible();
+  await expect(page.locator('ngx-decaf-calendar .dcf-calendar')).toHaveAttribute('aria-label', /calendar/i);
+  await expect(page.locator('ngx-decaf-calendar [role="grid"]')).toBeVisible();
   await expect(page.getByLabel('Event title')).toBeVisible();
-  await expect(page.getByLabel('Marker colour')).toBeVisible();
+  await expect(page.getByLabel('Event color')).toBeVisible();
 
-  const selected = page.locator('[data-testid="calendar-grid"] .dcf-calendar__day--selected');
+  const selected = page.locator('ngx-decaf-calendar .dcf-calendar__day[tabindex="0"]');
   await selected.focus();
   await expect(selected).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('[data-testid="calendar-grid"] [role="gridcell"][tabindex="0"]')).toHaveCount(1);
+  await expect(page.locator('ngx-decaf-calendar [role="gridcell"][tabindex="0"]')).toHaveCount(1);
 
-  await audit(page, '.calendar-page', 'calendar');
+  await audit(page, 'ngx-decaf-page', 'calendar');
 });

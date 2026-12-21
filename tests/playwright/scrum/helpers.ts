@@ -31,26 +31,26 @@ async function gotoScrumStable(page: Page): Promise<void> {
 export async function openScrum(page: Page): Promise<void> {
   await login(page);
   await gotoScrumStable(page);
-  await expect(page.locator('[data-testid="scrum-backlog"]')).toBeVisible({
+  await expect(page.locator('.dcf-scrum-backlog')).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.locator('[data-testid="scrum-sprint-selector"]')).toBeVisible();
+  await expect(page.locator('.dcf-sprint-selector')).toBeVisible();
 }
 
 export function lastEvent(page: Page) {
-  return page.locator('[data-testid="scrum-last-event"]');
+  return page.locator('ngx-decaf-page ngx-decaf-badge').first();
 }
 
 export function sprintSelector(page: Page) {
-  return page.locator('[data-testid="scrum-sprint-selector"] select');
+  return page.locator('.dcf-sprint-selector [role="combobox"]');
 }
 
 export function backlog(page: Page) {
-  return page.locator('[data-testid="scrum-backlog"]');
+  return page.locator('.dcf-scrum-backlog');
 }
 
 export function sprintBoard(page: Page) {
-  return page.locator('[data-testid="scrum-sprint-board"]');
+  return page.locator('.dcf-scrum-sprint-board');
 }
 
 export function backlogCardIds(page: Page) {
@@ -74,7 +74,7 @@ export function boardCardIdSequence(page: Page): Promise<string[]> {
 }
 
 export async function resetScrum(page: Page): Promise<void> {
-  await page.locator('[data-testid="scrum-reset"]').click();
+  await page.locator('button[aria-label="Reset"]').click();
   await expect(backlogCardIds(page)).toHaveCount(4);
   await expect(boardCardIds(page)).toHaveCount(4);
 }
