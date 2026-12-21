@@ -66,7 +66,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
-| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (optional, only for `ngx-decaf-terminal-emulator`) | this README |
+| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
@@ -401,7 +401,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
-| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (optional, only for `ngx-decaf-terminal-emulator`) | this README |
+| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
@@ -614,9 +614,15 @@ It is a thin Angular adapter with an inputs/outputs boundary: output arrives
 through the `write(data)` and `reset(snapshot?)` methods, user input leaves on
 `(dataEvent)` (`{ data, typed }`) and grid changes on `(resizeEvent)`
 (`{ cols, rows }`); the host wires both to its PTY transport. `@xterm/xterm`
-(`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are optional peer dependencies,
-loaded lazily on first render; without them the component stays mounted, inert,
-and shows the translated `agent.terminal.emulator.unavailable` status message.
+(`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are required by any consumer of
+the `/terminal` entry (they stay optional peers at package level so consumers of
+other entries do not need them): install them with
+`npm install @xterm/xterm@^6.0.0 @xterm/addon-fit@^0.11.0`, otherwise bundling
+the entry fails with `Could not resolve "@xterm/xterm"` and
+`Could not resolve "@xterm/addon-fit"`. They are loaded lazily on first render;
+if the runtime import fails (for example a blocked chunk), the component stays
+mounted, inert, and shows the translated `agent.terminal.emulator.unavailable`
+status message.
 Inputs: `[writable]` (default `true`), `[scrollback]`, `[maxCols]`, `[maxRows]`,
 `[ariaLabel]`, `[fontFamily]`, `[fontSize]`. Full contract:
 [terminal-emulator/README.md](../src/terminal/components/terminal-emulator/README.md).
@@ -752,8 +758,9 @@ removed; there is no mirror on the definition or its props. Read
 
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
 route per feature entry point, each exercising the public surface without a
-backend. The feature routes live under the `/features` group and, except the
-custom `/chat` page, are driven by page models in `src/app/models/*PageModel.ts`:
+backend. The routes in the table below live under the `/features` group and are
+driven by page models in `src/app/models/*PageModel.ts`, except `/features/chat`
+and `/features/diagrams`, which are custom page components:
 
 | Route                        | What it exercises                                                                                                                                                                                                                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

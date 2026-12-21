@@ -506,8 +506,9 @@ removed; there is no mirror on the definition or its props. Read
 
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
 route per feature entry point, each exercising the public surface without a
-backend. The feature routes live under the `/features` group and, except the
-custom `/chat` page, are driven by page models in `src/app/models/*PageModel.ts`:
+backend. The routes in the table below live under the `/features` group and are
+driven by page models in `src/app/models/*PageModel.ts`, except `/features/chat`
+and `/features/diagrams`, which are custom page components:
 
 | Route                        | What it exercises                                                                                                                                                                                                                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
