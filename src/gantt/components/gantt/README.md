@@ -102,8 +102,11 @@ items when these methods are called.
   rules as the public methods. A rejected value renders in the field's own error slot
   (`ngx-decaf-field-error` with `role="alert"`, control `aria-invalid="true"` and
   `aria-describedby` resolving to the rendered error id). The host's projected detail template
-  renders after these built-in fields. After selecting a task, users can also open the editor
-  with the visible Edit button in the toolbar.
+  renders after these built-in fields. The detail panel has no event of its own: every change
+  made in it leaves through the existing outputs (`taskDateChangedEvent`,
+  `taskProgressChangedEvent`, `taskDateChangeRejectedEvent` and
+  `taskProgressChangeRejectedEvent`), and the consumer needs no model or handler. After selecting
+  a task, users can also open the editor with the visible Edit button in the toolbar.
 - `[ngx-decaf-gantt-empty]` replaces the default library empty-state component.
 
 ## Bars, markers and duration

@@ -86,16 +86,6 @@ export interface IGanttTaskDetailField {
 }
 
 /**
- * @description Handler of the Gantt task detail form fields.
- * @summary Routes each `changeEvent` of the detail fields to the chart host stored on the
- * rendered model and writes a refused commit's translated message onto the changed field's own
- * control. A valid commit clears only that field's error. The no-op `SubmitEvent` consumes an
- * implicit Enter submit so it never reaches the persistence pipeline.
- * @class GanttTaskDetailHandler
- * @extends {NgxEventHandler}
- * @memberOf module:gantt/components/gantt/gantt-task-detail.handler
- */
-/**
  * @description Temporary rejection validator installed per rejected control.
  * @summary Handler members are called bound to the rendered field component (never to the handler
  * instance), so the per-control validator lives in this module-level table keyed by the control
