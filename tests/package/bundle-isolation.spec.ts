@@ -96,7 +96,7 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
   './scrum': [],
   './slots': [],
   './storyboard': [],
-  './terminal': [],
+  './terminal': ['@xterm/addon-fit', '@xterm/xterm'],
 };
 
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
@@ -105,7 +105,7 @@ const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
   './gen-ui': ['@decaf-ts/for-angular/charts'],
   './harness-ui': ['@decaf-ts/for-angular/agent', '@decaf-ts/for-angular/kanban', '@decaf-ts/for-angular/terminal'],
   './scrum': ['@decaf-ts/for-angular/kanban'],
-  './terminal': ['@decaf-ts/for-angular/agent'],
+  './terminal': [],
 };
 
 const NON_SCRUM_FEATURE_DIRECTORIES = [
@@ -142,6 +142,8 @@ const OPTIONAL_PEER_PACKAGES = [
   '@codemirror/view',
   '@decaf-ts/as-graph',
   '@worktile/gantt',
+  '@xterm/addon-fit',
+  '@xterm/xterm',
   'apexcharts',
   'codemirror',
   'gridstack',

@@ -43,7 +43,7 @@
   background: var(--dcf-color-primary, #5b2ecc);
   color: #ffffff;
   font-family: inherit;
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   line-height: 1;
   cursor: pointer;
   appearance: none;
