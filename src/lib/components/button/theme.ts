@@ -58,10 +58,11 @@ export type ButtonTarget = HTMLFormTarget;
  * be covered. A class that changes between palettes carries its `dark:` counterpart in the same
  * string, so light and dark never drift apart.
  * @property {string} base - Classes always applied to the button, regardless of variant.
- * @property {Readonly<Record<ButtonSize, string>>} size - Text scale and padding preset for each
- * button size.
+ * @property {Readonly<Record<ButtonSize, string>>} size - Height, text scale and padding preset
+ * for each button size; heights derive from `--dcf-control-height`.
  * @property {Readonly<Record<'round' | 'default', string>>} shape - Corner treatment; `round`
- * renders the icon-only circle, `default` the standard rounded rectangle.
+ * renders the icon-only circle as a `--dcf-control-height` square (its own box, ignoring `size`),
+ * `default` the standard rounded rectangle.
  * @property {Readonly<Record<ButtonExpand, string>>} expand - Display and width behavior for each
  * expansion mode.
  * @property {Readonly<Record<ButtonFlex, string>>} flex - Optional flex display and content alignment.

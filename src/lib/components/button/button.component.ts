@@ -63,12 +63,15 @@ export class DcfButtonComponent implements IDecafComponent {
   fill = input<ElementFill>('solid');
   /**
    * @description Button size preset.
-   * @summary Controls the rendered text scale and padding for the default, small or large button treatment.
+   * @summary Controls the rendered height, text scale and padding for the default, small or large
+   * button treatment: heights derive from `--dcf-control-height` (the base, 0.5rem less for
+   * `small`, 0.75rem more for `large`). Ignored by a `round` button, whose shape owns the box.
    */
   size = input<ButtonSize>('default');
   /**
    * @description Shape preset for the button corners.
-   * @summary Applies the configured rounded-corner class, or leaves the control unmodified when empty.
+   * @summary `round` renders the icon-only circle as a `--dcf-control-height` square and ignores
+   * `size`; any other value applies the standard rounded-corner class.
    */
   shape = input<ElementShape>('');
   /**
