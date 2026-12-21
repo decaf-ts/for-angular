@@ -1081,11 +1081,6 @@ export interface IModelBuilderTheme {
   propertyIndex: string;
 
   /**
-   * @description Property expand toggle button classes.
-   */
-  propertyToggle: string;
-
-  /**
    * @description Property name classes.
    */
   propertyName: string;
@@ -1251,8 +1246,6 @@ export const modelBuilderTheme = {
   propertyHeader: 'flex flex-wrap items-center gap-2',
   propertyIndex:
     'flex size-6 shrink-0 items-center justify-center rounded-full bg-gray-200 text-xs font-semibold bg-primary-50 text-primary-500 dark:bg-primary-500/15 dark:text-primary-400',
-  propertyToggle:
-    'flex size-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200',
   propertyName: 'min-w-0 truncate text-sm font-medium text-gray-900 dark:text-white',
   propertyType: 'rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-200',
   propertyPrimaryKey:

@@ -225,17 +225,18 @@
                     <span [ngClass]="resolvedTheme().propertyIndex">
                       {{ i + 1 }}
                     </span>
-                    <button
-                      type="button"
-                      [ngClass]="resolvedTheme().propertyToggle"
-                      (click)="toggleExpanded(i)"
-                      [attr.aria-label]="
+                    <ngx-decaf-button
+                      shape="round"
+                      fill="clear"
+                      color="medium"
+                      (clickEvent)="toggleExpanded(i)"
+                      [ariaLabel]="
                         (prop.name ||
                           ('component.model_builder.unnamed' | translate)) +
                         ' - ' +
                         ('component.model_builder.toggle' | translate)
                       "
-                      [attr.aria-expanded]="prop.expanded"
+                      [aria-expanded]="prop.expanded"
                     >
                       <ngx-decaf-icon
                         [name]="
@@ -244,7 +245,7 @@
                         [size]="16"
                         aria-hidden="true"
                       />
-                    </button>
+                    </ngx-decaf-button>
                     <span [ngClass]="resolvedTheme().propertyName">
                       {{
                         prop.name ||
