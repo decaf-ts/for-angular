@@ -1,0 +1,56 @@
+@use "@xterm/xterm/css/xterm.css";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host ::ng-deep .xterm {
+  height: 100%;
+}
+
+:host ::ng-deep .xterm-viewport {
+  background: transparent;
+}
+
+/* Cursor colors depend on its cell, so they must not update xterm's shared ANSI theme. */
+:host ::ng-deep .xterm-cursor {
+  opacity: 1;
+}
+
+:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-block {
+  background-color: var(--terminal-cursor);
+  color: var(--terminal-cursor-accent);
+}
+
+:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-block:not(.xterm-cursor-blink) {
+  background-color: var(--terminal-cursor) !important;
+  color: var(--terminal-cursor-accent) !important;
+}
+
+:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-outline {
+  outline-color: var(--terminal-cursor);
+}
+
+:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-bar {
+  box-shadow: 1px 0 0 var(--terminal-cursor) inset;
+}
+
+:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-underline {
+  border-bottom-color: var(--terminal-cursor);
+}
+
+:host ::ng-deep .xterm .xterm-rows.xterm-focus .xterm-cursor.xterm-cursor-block.xterm-cursor-blink {
+  animation: terminal-cursor-blink 1s step-end infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  0% {
+    background-color: var(--terminal-cursor);
+    color: var(--terminal-cursor-accent);
+  }
+  50% {
+    background-color: var(--terminal-cursor-cell-background);
+    color: var(--terminal-cursor-cell-foreground);
+  }
+}

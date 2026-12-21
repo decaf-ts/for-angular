@@ -1,0 +1,8 @@
+<div [class]="elementClass()" data-terminal-emulator>
+  <div #screen [class]="theme.screen" data-terminal-emulator-screen></div>
+  @if (unavailable()) {
+    <p [class]="theme.unavailable" role="status" data-terminal-emulator-unavailable>
+      {{ "agent.terminal.emulator.unavailable" | translateFallback: "Terminal emulator unavailable." }}
+    </p>
+  }
+</div>
