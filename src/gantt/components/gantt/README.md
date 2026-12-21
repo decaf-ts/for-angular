@@ -93,12 +93,17 @@ items when these methods are called.
   before the label, so the label stays unrotated; bar content can overflow to the right without
   changing the duration-based bar width.
 - `[ngx-decaf-gantt-task-detail]` renders in the non-modal `ngx-decaf-offcanvas` detail panel opened by an edit request.
-- The built-in detail dialog opens even without a projected detail template. It includes translated
-  start date, end date and progress fields; milestones show one date field. Each field uses the
-  library date picker or number input and routes commits through the same controlled change rules
-  as the public methods. A rejected value is announced beside its field. The host's projected
-  detail template renders after these built-in fields. After selecting a task, users can also
-  open the editor with the visible Edit button in the toolbar.
+- The built-in detail dialog opens even without a projected detail template. It is a library-owned
+  model (`GanttTaskDetailModel`, internal to this entry) rendered through `ngx-decaf-renderer` as
+  a button-less `ngx-decaf-crud-form`: no clear or submit button renders and the no-op submit
+  handler consumes an implicit Enter. It includes translated start date, end date and progress
+  fields; milestones show one date field (`end` is dropped from the definition). Each field uses
+  the library date picker or number input and routes commits through the same controlled change
+  rules as the public methods. A rejected value renders in the field's own error slot
+  (`ngx-decaf-field-error` with `role="alert"`, control `aria-invalid="true"` and
+  `aria-describedby` resolving to the rendered error id). The host's projected detail template
+  renders after these built-in fields. After selecting a task, users can also open the editor
+  with the visible Edit button in the toolbar.
 - `[ngx-decaf-gantt-empty]` replaces the default library empty-state component.
 
 ## Bars, markers and duration
@@ -162,9 +167,11 @@ viewport edge in `slide` mode, non-modal (`overlay` and `bgClose` off, `aria-mod
 mounted and inert + `aria-hidden` while closed. The gantt stays the owner of Escape, of the close
 action (the offcanvas's own icon close button, given the gantt's translated label and the `dcf-gantt-detail-close` hook through `closeButtonProps`) and of returning focus to
 its bar on close; the offcanvas owns moving focus into the panel on open and is labelled by the
-task title. Its date and percentage controls have translated labels, keyboard support and
-translated inline rejection messages; when the board is read-only or disabled, the field values are
-presented as read-only text. The scale controls use `ngx-decaf-button`, which forwards their
+task title. Its date and percentage controls have translated labels and keyboard support; a
+rejection is rendered by the changed field's own error slot with the translated
+`component.gantt.detail_rejected` message, and when the board is read-only or disabled (or the task
+is not editable) the form renders with the read operation and the field values are presented as
+read-only text. The scale controls use `ngx-decaf-button`, which forwards their
 pressed state and roving tab order to its rendered native button. Retry and close use the library
 button, loading uses the library spinner, and the default empty state uses the library empty-state
 component. Visible focus rings include an offset. Interactive controls meet the 24 CSS pixel

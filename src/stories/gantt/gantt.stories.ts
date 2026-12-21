@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import {
   DcfGanttComponent,
   DcfGanttBarDirective,
@@ -22,7 +22,8 @@ import { TODAY_ANCHORED_DAY_ARGS, TODAY_ANCHORED_TASKS } from './gantt-story-ran
  * @module stories/gantt
  * @description Controlled Gantt examples.
  * @summary Retains the upstream states and adds the day, hour and grouped timelines, the today
- * marker on/off states, templates, locale, caller-class and palette coverage.
+ * marker on/off states, templates, the task detail panel (normal, milestone, read-only and
+ * rejection states), locale, caller-class and palette coverage.
  */
 export interface DemoTask {
   id: string;
@@ -280,6 +281,78 @@ export const CustomTemplates: Story = {
       `<ng-template ngx-decaf-gantt-bar let-task let-progressPercent="progressPercent"><span>{{ task.title }} · {{ progressPercent }}%</span></ng-template><ng-template ngx-decaf-gantt-task-detail let-task><p>{{ task.title }} details</p></ng-template><ng-template ngx-decaf-gantt-empty><p>No scheduled work</p></ng-template>`
     ),
 };
+async function openTaskDetail(canvasElement: HTMLElement): Promise<HTMLElement> {
+  const edit = Array.from(canvasElement.querySelectorAll('button')).find((button) =>
+    (button.textContent ?? '').trim().startsWith('Edit ')
+  );
+  expect(edit, 'toolbar Edit button for the selected task').toBeTruthy();
+  await userEvent.click(edit as HTMLButtonElement);
+  await waitFor(() => {
+    expect(canvasElement.querySelectorAll('.dcf-gantt-detail-fields ngx-decaf-date-picker').length).toBeGreaterThan(0);
+  });
+  return canvasElement.querySelector('.dcf-gantt-detail-fields') as HTMLElement;
+}
+
+export const TaskDetail: Story = {
+  name: 'Task detail',
+  args: { selectedId: 'adapter' },
+  render: (args) => controlledRender(args),
+  play: async ({ canvasElement }) => {
+    const fields = await openTaskDetail(canvasElement);
+    expect(fields.querySelectorAll('ngx-decaf-date-picker')).toHaveLength(2);
+    expect(fields.querySelectorAll('ngx-decaf-input')).toHaveLength(1);
+    expect(fields.querySelector('ngx-decaf-field-error')).toBeNull();
+    const submit = fields.querySelector('ngx-decaf-crud-form button[type="submit"]') as HTMLElement | null;
+    expect(submit).not.toBeNull();
+    expect((submit as HTMLElement).offsetParent).toBeNull();
+  },
+};
+
+export const TaskDetailMilestone: Story = {
+  name: 'Task detail - milestone',
+  args: { viewType: 'month', selectedId: 'review' },
+  render: (args) => controlledRender(args),
+  play: async ({ canvasElement }) => {
+    const fields = await openTaskDetail(canvasElement);
+    expect(fields.querySelectorAll('ngx-decaf-date-picker')).toHaveLength(1);
+    expect(fields.querySelectorAll('ngx-decaf-input')).toHaveLength(1);
+  },
+};
+
+export const TaskDetailReadOnly: Story = {
+  name: 'Task detail - read only',
+  args: { readonlyState: true } as Story['args'],
+  render: (args) => controlledRender(args),
+  play: async ({ canvasElement }) => {
+    const fields = await openTaskDetail(canvasElement);
+    expect(fields.querySelectorAll('ngx-decaf-date-picker input, ngx-decaf-input input')).toHaveLength(0);
+    expect(fields.textContent).toContain('2026-10-12');
+    expect(fields.textContent).toContain('65');
+  },
+};
+
+export const TaskDetailRejected: Story = {
+  name: 'Task detail - rejection',
+  args: { selectedId: 'adapter' },
+  render: (args) => controlledRender(args),
+  play: async ({ canvasElement }) => {
+    const fields = await openTaskDetail(canvasElement);
+    const input = fields.querySelector('ngx-decaf-date-picker input[type="text"]') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    await userEvent.click(input);
+    await userEvent.clear(input);
+    await userEvent.type(input, '10/02/2026');
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(fields.querySelector('ngx-decaf-field-error [role="alert"]')).not.toBeNull();
+    });
+    const error = fields.querySelector('ngx-decaf-field-error [role="alert"]') as HTMLElement;
+    expect(error.textContent).toContain('Change rejected');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(error.id);
+  },
+};
+
 export const Locales: Story = { args: { locale: 'pt-BR' }, render: (args) => controlledRender(args) };
 export const CallerClasses: Story = {
   args: { className: 'rounded-xl border border-gray-200 p-4 dark:border-gray-700' },

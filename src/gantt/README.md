@@ -80,7 +80,11 @@ timeline is unchanged. Styling is palette-only: every color comes from the share
 
 - `[ngx-decaf-gantt-bar]` supplies task bar contents and its selection, date, progress, milestone,
   read-only and tooltip context.
-- `[ngx-decaf-gantt-task-detail]` supplies the non-modal task detail panel.
+- `[ngx-decaf-gantt-task-detail]` supplies the non-modal task detail panel. The built-in panel
+  renders as a library-owned model-driven `ngx-decaf-crud-form` (start and end date pickers, a
+  number progress input; one date field for a milestone) with no clear or submit buttons. A
+  rejected value renders in the field's own error slot (`ngx-decaf-field-error`), and a read-only
+  or disabled board shows the values as read-only text.
 - `[ngx-decaf-gantt-empty]` supplies the empty-state contents.
 
 The template context interfaces (`GanttBarTemplateContext`, `GanttGroupTemplateContext`,
