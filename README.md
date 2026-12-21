@@ -66,7 +66,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
-| `@decaf-ts/for-angular/terminal` | none — reuses `/agent` for the translate-fallback pipe | this README |
+| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (optional, only for `ngx-decaf-terminal-emulator`) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
@@ -80,9 +80,8 @@ The model builder is part of the **root** entry point; import
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
 backlog compose the shared Kanban primitives instead of shipping a second
-drag/drop engine), **`/agent → /diagrams`** (the chat transcript reuses the
-graph I/O viewer), and **`/terminal → /agent`** (the terminal surface reuses
-the agent translate-fallback pipe). `/diagrams` receives its code-editor and model-builder
+drag/drop engine) and **`/agent → /diagrams`** (the chat transcript reuses the
+graph I/O viewer). `/diagrams` receives its code-editor and model-builder
 surfaces through injection tokens, so it does not import those entry points.
 
 ### Migrating to 1.2.0
@@ -402,7 +401,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
-| `@decaf-ts/for-angular/terminal` | none — reuses `/agent` for the translate-fallback pipe | this README |
+| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (optional, only for `ngx-decaf-terminal-emulator`) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
@@ -416,9 +415,8 @@ The model builder is part of the **root** entry point; import
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
 backlog compose the shared Kanban primitives instead of shipping a second
-drag/drop engine), **`/agent → /diagrams`** (the chat transcript reuses the
-graph I/O viewer), and **`/terminal → /agent`** (the terminal surface reuses
-the agent translate-fallback pipe). `/diagrams` receives its code-editor and model-builder
+drag/drop engine) and **`/agent → /diagrams`** (the chat transcript reuses the
+graph I/O viewer). `/diagrams` receives its code-editor and model-builder
 surfaces through injection tokens, so it does not import those entry points.
 
 ### Migrating to 1.2.0
@@ -566,8 +564,9 @@ characters) renders the component's placeholder/empty fallback instead.
 
 Web terminal front-door for human-in-the-loop agent interactions — the model's
 `ask_user_question` questions and tool-approval requests — exported from the
-`/terminal` secondary entry point together with the two child components and
-the snapshot/answer types. A host fetches pending `TerminalInteractionSnapshot`s
+`/terminal` secondary entry point together with the three child components
+(`ngx-decaf-terminal-question`, `ngx-decaf-terminal-approval` and
+`ngx-decaf-terminal-emulator`) and the snapshot/answer types. A host fetches pending `TerminalInteractionSnapshot`s
 from its backend, feeds them to the surface, and posts the emitted answers
 back; the decaf harness client mounts it on its `/terminal` page.
 
@@ -578,9 +577,9 @@ back; the decaf harness client mounts it on its `/terminal` page.
 | `[title]`        | `string`                        | Surface title override (default localized `agent.terminal.surface.title`) |
 | `[disabled]`     | `boolean`                       | Blocks answering/cancelling (default `false`)                             |
 
-Outputs: `select` (`string` — interaction id picked in the pending list),
-`answer` (`TerminalAnswerSubmission` — question answers or an approval decision
-for the focused interaction), and `cancel` (`TerminalCancelRequest` for the
+Outputs: `selectEvent` (`string` — interaction id picked in the pending list),
+`answerEvent` (`TerminalAnswerSubmission` — question answers or an approval decision
+for the focused interaction), and `cancelEvent` (`TerminalCancelRequest` for the
 focused interaction).
 
 ```html
@@ -588,9 +587,9 @@ focused interaction).
   [interactions]="interactions()"
   [activeId]="activeId()"
   [disabled]="busy() !== null"
-  (select)="setActive($event)"
-  (answer)="submitAnswer($event)"
-  (cancel)="cancelInteraction($event)"
+  (selectEvent)="setActive($event)"
+  (answerEvent)="submitAnswer($event)"
+  (cancelEvent)="cancelInteraction($event)"
 >
 </ngx-decaf-terminal-surface>
 ```
@@ -600,15 +599,30 @@ The child components can also be used directly:
 - `<ngx-decaf-terminal-question>` renders one question interaction's
   `TerminalQuestionItem[]`: single- or multi-select options plus an optional
   custom answer per question, with `secret` questions rendered as masked
-  inputs. Inputs: `[questions]`, `[disabled]`; outputs: `answered`
-  (`TerminalQuestionResult`) and `cancel`.
+  inputs. Inputs: `[questions]`, `[disabled]`; outputs: `answeredEvent`
+  (`TerminalQuestionResult`) and `cancelEvent`.
 - `<ngx-decaf-terminal-approval>` renders one approval interaction's
   `TerminalApprovalPayload` — tool name and description, JSON-serialized
   arguments, request reason. Inputs: `[payload]`, `[reason]`, `[disabled]`;
-  outputs: `decide` (`TerminalApprovalDecision`, `{ approved }`) and `cancel`.
+  outputs: `decideEvent` (`TerminalApprovalDecision`, `{ approved }`) and
+  `cancelEvent`.
 
-Labels resolve `agent.terminal.*` translation keys through the agent
-translate-fallback pipe (the `/terminal → /agent` dependency) and degrade to
+### `<ngx-decaf-terminal-emulator>`
+
+xterm-backed interactive terminal exported from the same `/terminal` entry point.
+It is a thin Angular adapter with an inputs/outputs boundary: output arrives
+through the `write(data)` and `reset(snapshot?)` methods, user input leaves on
+`(dataEvent)` (`{ data, typed }`) and grid changes on `(resizeEvent)`
+(`{ cols, rows }`); the host wires both to its PTY transport. `@xterm/xterm`
+(`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are optional peer dependencies,
+loaded lazily on first render; without them the component stays mounted, inert,
+and shows the translated `agent.terminal.emulator.unavailable` status message.
+Inputs: `[writable]` (default `true`), `[scrollback]`, `[maxCols]`, `[maxRows]`,
+`[ariaLabel]`, `[fontFamily]`, `[fontSize]`. Full contract:
+[terminal-emulator/README.md](../src/terminal/components/terminal-emulator/README.md).
+
+Labels resolve `agent.terminal.*` translation keys through the translate-fallback
+pipe (`AgentTranslateFallbackPipe`, exported by the root library) and degrade to
 built-in English fallbacks when the host provides no translations.
 
 ### `<decaf-calendar>`
@@ -738,18 +752,19 @@ removed; there is no mirror on the definition or its props. Read
 
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
 route per feature entry point, each exercising the public surface without a
-backend:
+backend. The feature routes live under the `/features` group and, except the
+custom `/chat` page, are driven by page models in `src/app/models/*PageModel.ts`:
 
-| Route          | What it exercises                                                                                                                                                                                                                                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/barcode`     | [`/barcode`](./barcode/README.md): `renderBarcodeSvg` over an editable payload with symbology (all `BarcodeTypes`) and scale selectors, sanitized SVG output and the error path                                                                                                                                                                        |
-| `/charts`      | [`/charts`](./charts/README.md): the four CRD chart components in `READ` over an editable dataset with smooth/area/stack/legend/tooltip toggles, plus the curve editor's two-way `points`/`formula` binding and interpolation switch                                                                                                                   |
-| `/code-editor` | [`/code-editor`](./code-editor/README.md): `CodeEditorComponent` in `code` and `formula` modes with preloaded snippets, live line/character counts and validity feedback                                                                                                                                                                               |
-| `/math`        | [`/math`](./math/README.md): `MathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                            |
-| `/storyboard`  | [`/storyboard`](./storyboard/README.md): `StoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                    |
-| `/diagrams`    | [`/diagrams`](./diagrams/README.md): `GraphRendererComponent` over an in-memory fixture node catalogue (no backend) with a two-node preview workflow and the input/output panels open                                                                                                                                                                  |
-| `/calendar`    | [`/calendar`](../src/calendar/README.md): `CalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthChange`, event add/remove with colour markers and locale following the app language                                                                                                                    |
-| `/chat`        | [`/agent`](./agent/README.md): `ngx-decaf-agent-chat` in fake mode over the deterministic `AgentChatFakeTransport` (no backend needed), with a conversation/structured-object scenario switcher and live panels for the non-transcript component families (tool results, workflow status, progress, agent step, nested agent, approval, notifications) |
+| Route                        | What it exercises                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/features/barcode-model`    | [`/barcode`](./barcode/README.md): `renderBarcodeSvg` over an editable payload with symbology (all `BarcodeTypes`) and scale selectors, sanitized SVG output and the error path                                                                                                                                                                        |
+| `/features/charts`           | [`/charts`](./charts/README.md): the four CRD chart components in `READ` over an editable dataset with smooth/area/stack/legend/tooltip toggles, plus the curve editor's two-way `points`/`formula` binding and interpolation switch                                                                                                                   |
+| `/features/code-editor`      | [`/code-editor`](./code-editor/README.md): `CodeEditorComponent` in `code` and `formula` modes with preloaded snippets, live line/character counts and validity feedback                                                                                                                                                                               |
+| `/features/math`             | [`/math`](./math/README.md): `MathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                            |
+| `/features/storyboard`       | [`/storyboard`](./storyboard/README.md): `StoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                    |
+| `/features/diagrams`         | [`/diagrams`](./diagrams/README.md): `GraphRendererComponent` over an in-memory fixture node catalogue (no backend) with a two-node preview workflow and the input/output panels open                                                                                                                                                                  |
+| `/features/calendar`         | [`/calendar`](../src/calendar/README.md): `CalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthChange`, event add/remove with colour markers and locale following the app language                                                                                                                    |
+| `/features/chat`             | [`/agent`](./agent/README.md): `ngx-decaf-agent-chat` in fake mode over the deterministic `AgentChatFakeTransport` (no backend needed), with a conversation/structured-object scenario switcher and live panels for the non-transcript component families (tool results, workflow status, progress, agent step, nested agent, approval, notifications) |
 
 ## Running the graph UI against a backend
 

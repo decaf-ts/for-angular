@@ -28,7 +28,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
-| `@decaf-ts/for-angular/terminal` | none — reuses `/agent` for the translate-fallback pipe | this README |
+| `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (optional, only for `ngx-decaf-terminal-emulator`) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
@@ -42,9 +42,8 @@ The model builder is part of the **root** entry point; import
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
 backlog compose the shared Kanban primitives instead of shipping a second
-drag/drop engine), **`/agent → /diagrams`** (the chat transcript reuses the
-graph I/O viewer), and **`/terminal → /agent`** (the terminal surface reuses
-the agent translate-fallback pipe). `/diagrams` receives its code-editor and model-builder
+drag/drop engine) and **`/agent → /diagrams`** (the chat transcript reuses the
+graph I/O viewer). `/diagrams` receives its code-editor and model-builder
 surfaces through injection tokens, so it does not import those entry points.
 
 ### Migrating to 1.2.0
