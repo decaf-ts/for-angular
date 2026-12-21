@@ -16,7 +16,7 @@ import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { chatSkillRowTheme } from './theme';
 import type { IChatSkillRowTheme } from './theme';
-import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import type { AgentChatToolPartStatus } from '../../types';
 import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import { resolveSkillRowView } from './skill-row.model';

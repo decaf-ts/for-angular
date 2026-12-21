@@ -18,7 +18,7 @@ import { dswSettingsDrawerTheme } from './theme';
 import type { IDswSettingsDrawerTheme } from './theme';
 import { Model } from '@decaf-ts/decorator-validation';
 import { DcfRendererComponent } from '@decaf-ts/for-angular';
-import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 
 export type DswSettingsModel = string | Model | Type<Model>;
 

@@ -14,7 +14,7 @@ import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { dswSidebarTheme } from './theme';
 import type { IDswSidebarTheme } from './theme';
-import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 
 export type DswSidebarPluginState = 'active' | 'inactive' | 'error';
 

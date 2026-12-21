@@ -14,7 +14,7 @@ import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { dswSessionHeaderTheme } from './theme';
 import type { IDswSessionHeaderTheme } from './theme';
-import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 
 export type DswSessionStatus = 'idle' | 'running' | 'done' | 'error';
 

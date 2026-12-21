@@ -15,7 +15,7 @@ import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { dswComposerShellTheme } from './theme';
 import type { IDswComposerShellTheme } from './theme';
-import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
 import { DswComposerSlotDirective } from './dsw-composer-slot.directive';
 

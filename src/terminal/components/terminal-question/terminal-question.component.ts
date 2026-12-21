@@ -11,7 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResult } from '../../types';

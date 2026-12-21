@@ -13,7 +13,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { AgentTranslateFallbackPipe, DcfChatComposerComponent } from '@decaf-ts/for-angular/agent';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
+import { DcfChatComposerComponent } from '@decaf-ts/for-angular/agent';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { AtFileDockComponent } from '../at-file-dock/at-file-dock.component.js';

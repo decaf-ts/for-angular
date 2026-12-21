@@ -10,7 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import {
   AngularEngineKeys,
   Dynamic,

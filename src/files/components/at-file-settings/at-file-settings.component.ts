@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import {
   AngularEngineKeys,
   Dynamic,

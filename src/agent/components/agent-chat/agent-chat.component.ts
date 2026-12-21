@@ -39,7 +39,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import { graphAuthMetadataOf } from '@decaf-ts/as-graph/shared';
 import { GraphTranslateService } from '@decaf-ts/for-angular/diagrams';
-import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import { AgentChatService } from '../../services/AgentChatService';
 import { AGENT_CHAT_HISTORY_SOURCE, AGENT_CHAT_KNOWLEDGE_BASE_SOURCE } from '../../tokens/agent-chat.tokens';
 import type {

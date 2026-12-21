@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalApprovalDecision, TerminalApprovalPayload } from '../../types';
