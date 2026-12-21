@@ -182,8 +182,8 @@ async function mockBackend(page: Page, options: MockBackendOptions = {}): Promis
           runId: RUN_ID,
           workflowId: WORKFLOW_ID,
           status: 'succeeded',
-          ...(options.withDocument && recorder.runCreateBodies[0]?.workflow
-            ? { document: recorder.runCreateBodies[0].workflow }
+          ...(options.withDocument && recorder.runCreateBodies[0]?.['workflow']
+            ? { document: recorder.runCreateBodies[0]['workflow'] }
             : {}),
           nodeResults: {
             SplitTextCodeNode: {

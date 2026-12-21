@@ -172,10 +172,10 @@ test.describe.skip('real backend text pipeline (DECAF-50 R2)', () => {
     expect(run.status).toBe('succeeded');
 
     const nodeResults = run.result?.nodeResults ?? {};
-    const split = nodeResults[SPLIT_NODE_ID]?.outputs?.result;
+    const split = nodeResults[SPLIT_NODE_ID]?.outputs?.['result'];
     const foreach = nodeResults[FOREACH_NODE_ID]?.outputs ?? {};
     const completed = foreach['completed'] as unknown[];
-    const logOutput = nodeResults[LOG_NODE_ID]?.outputs?.value;
+    const logOutput = nodeResults[LOG_NODE_ID]?.outputs?.['value'];
 
     // The Code node split the raw input into one chunk per line.
     expect(split).toEqual(INPUT_ITEMS);
@@ -192,7 +192,7 @@ test.describe.skip('real backend text pipeline (DECAF-50 R2)', () => {
 
     // Board item 8: the workflow output carries the foreach `completed` results
     // and the ResultLog node logs those results rather than a hardcoded payload.
-    expect(run.result?.outputs?.result).toEqual(completed);
+    expect(run.result?.outputs?.['result']).toEqual(completed);
     expect(logOutput).toEqual(completed);
   });
 
@@ -207,7 +207,7 @@ test.describe.skip('real backend text pipeline (DECAF-50 R2)', () => {
       const run = await runDocument(request, body, { item });
       expect(run.status, JSON.stringify(run.error)).toBe('succeeded');
 
-      const logOutput = run.result?.nodeResults?.[BODY_LOG_NODE_ID]?.outputs?.value;
+      const logOutput = run.result?.nodeResults?.[BODY_LOG_NODE_ID]?.outputs?.['value'];
       expect(logOutput).toBe(item);
     }
   });

@@ -1,4 +1,10 @@
 /*
+ * Graph editor theme tokens (`--gx-*`, `--ngd-*`): host apps that render the graph
+ * editor must load this file globally (see src/diagrams/assets/theme/graph-theme.scss).
+ */
+@use "./diagrams/assets/theme/graph-theme";
+
+/*
  * App Global CSS
  * ----------------------------------------------------------------------------
  * Put style rules here that you want to apply globally. These styles are for

@@ -164,7 +164,7 @@ async function mockRunBackend(page: Page, options: MockOptions = {}): Promise<Ru
   });
 
   const storedResult = (): Record<string, unknown> => {
-    const submitted = wire.runCreateBodies[0]?.workflow as Record<string, unknown> | undefined;
+    const submitted = wire.runCreateBodies[0]?.['workflow'] as Record<string, unknown> | undefined;
     return {
       runId: RUN_ID,
       workflowId: WORKFLOW_ID,

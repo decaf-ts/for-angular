@@ -60,10 +60,25 @@ export const DEMO_EDGE_LABELS = [
   'result',
 ];
 
+/**
+ * Navigates to the demo graph editor and waits for the canvas to settle.
+ * Moves the pointer off (0,0) so the desktop collapsed rail's hover-expansion
+ * (`ion-menu` with `IMENU_HOVER_OPEN_DELAY`) does not open its fixed overlay over
+ * the canvas; on desktop viewports (`>= 1200`) waits for `ion-menu.dcf-collapsed`.
+ * Mobile viewports (`< 1200`) render the page as a closed drawer with no
+ * collapsed class and are left to settle as before.
+ */
 export async function gotoGraph(page: Page): Promise<void> {
   await page.goto(GRAPH_URL, { waitUntil: 'networkidle', timeout: 60000 });
   await page.waitForSelector('ng-diagram', { timeout: 30000 });
   await page.waitForSelector('.ng-diagram-node', { timeout: 15000 });
+  const viewport = page.viewportSize();
+  if (viewport) {
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    if (viewport.width >= 1200) {
+      await page.locator('ion-menu.dcf-collapsed').waitFor({ state: 'attached', timeout: 10000 });
+    }
+  }
   await page.waitForTimeout(3000);
 }
 
