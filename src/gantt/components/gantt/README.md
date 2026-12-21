@@ -98,9 +98,10 @@ items when these methods are called.
 
 The bar body is a 6 px-radius track tinted 16% from the primary token with a 1 px 60% primary
 border. The progress amount is the primary fill at 30 % opacity over the track in the light
-palette, edged by a 1 px ring (60% primary mixed with the main ink) so its boundary stays visible
-against the track; the dark palette uses the opaque 80% primary / contrast-white mix (the lightest
-mix whose muted bar text clears 4.5:1). The default bar content renders its title and a duration tag to the right of the bar:
+palette with no edge ring; the dark palette uses the opaque 80% primary / contrast-white mix (the
+lightest mix whose muted bar text clears 4.5:1). Hovering an editable bar shows the resize frame
+and handles; the dark palette paints that frame, its handles and the focus/selection outline in
+the dark gray-950 tone (no white or light border). The default bar content renders its title and a duration tag to the right of the bar:
 `<duration> · <progress>%` (for example `2 d · 55%`); a task without progress renders the
 duration alone and a milestone renders a 12 px warning-mix diamond with its date (no duration tag).
 The title renders inside the bar with no surface scrim.

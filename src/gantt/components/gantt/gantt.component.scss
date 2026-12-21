@@ -167,12 +167,10 @@
 
 .dcf-gantt .gantt-bar-content-progress {
   /* Light palette: primary fill at 30% opacity over the track so the dark/muted bar text inside it
-     clears 4.5:1. The vendor writes the fill inline, so !important. The 1px edge ring (primary
-     mixed with the main ink) marks the progress boundary where the translucent fill alone is too
-     close to the track. */
+     clears 4.5:1. The vendor writes the fill inline, so !important. No edge ring: the translucent
+     fill alone marks the progress boundary. */
   background: color-mix(in srgb, var(--gantt-color-primary) 30%, transparent) !important;
   border-radius: 6px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gantt-color-primary) 60%, var(--gantt-color-text-main));
 }
 
 /* Dark palette: opaque primary/contrast-white fill, visible against the dark track without a ring.
@@ -180,7 +178,22 @@
 .dcf-palette-dark .dcf-gantt .gantt-bar-content-progress,
 .dark .dcf-gantt .gantt-bar-content-progress {
   background: color-mix(in srgb, var(--gantt-color-primary) 80%, var(--dcf-color-contrast-white)) !important;
-  box-shadow: none;
+}
+
+/* Dark palette: the vendor's hover resize plate uses the palette background and its handles a
+   muted gray, so the resize outline disappears against the dark canvas. Paint a dark frame and
+   dark handles from the highlight tone (the dark gray-950 token), never a white border. */
+.dcf-palette-dark .dcf-gantt .gantt-bar-layer .drag-handles,
+.dark .dcf-gantt .gantt-bar-layer .drag-handles {
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--gantt-color-highlight);
+}
+
+.dcf-palette-dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::before,
+.dcf-palette-dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::after,
+.dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::before,
+.dark .dcf-gantt .gantt-bar-layer .drag-handles .handle::after {
+  background: var(--gantt-color-highlight);
 }
 
 @keyframes dcf-gantt-spin {

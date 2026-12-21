@@ -1492,7 +1492,7 @@ describe('DcfGanttComponent', () => {
     for (const [variable, token] of [
       ['--dcf-gantt-primary', '--dcf-color-primary'],
       ['--dcf-gantt-danger', '--dcf-color-danger'],
-      ['--dcf-gantt-highlight', '--dcf-color-gray-0'],
+      ['--dcf-gantt-highlight', '--dcf-color-gray-10'],
       ['--dcf-gantt-background', '--dcf-color-gray-9'],
       ['--dcf-gantt-text-main', '--dcf-text-color'],
       ['--dcf-gantt-text-muted', '--dcf-color-gray-1'],
@@ -1541,6 +1541,7 @@ describe('DcfGanttComponent', () => {
       /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-content-progress[\s\S]*?background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 80%,\s*var\(--dcf-color-contrast-white\)\s*\) !important/
     );
     expect(stylesheet).not.toMatch(/color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%/);
+    expect(stylesheet).not.toContain('box-shadow: inset');
     expect(theme).toMatch(
       /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 16%,\s*var\(--gantt-color-background\)/
     );
@@ -1592,6 +1593,21 @@ describe('DcfGanttComponent', () => {
     expect(contrast(darkFill, '#101828')).toBeGreaterThanOrEqual(3);
     expect(contrast(darkFill, mix(primary, '#101828', 0.16))).toBeGreaterThanOrEqual(3);
     expect(contrast(mix(primary, '#ffffff', 0.6), '#ffffff')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('paints the dark resize frame and handles in the dark background tone', () => {
+    const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+    expect(stylesheet).toMatch(
+      /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-layer \.drag-handles,\s*\.dark \.dcf-gantt \.gantt-bar-layer \.drag-handles\s*\{[^}]*box-shadow: 0 0 0 2px var\(--gantt-color-highlight\)/
+    );
+    expect(stylesheet).toMatch(
+      /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-layer \.drag-handles \.handle::before,[\s\S]*?background: var\(--gantt-color-highlight\)/
+    );
+    const theme = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
+    expect(theme).toMatch(
+      /\.dark \.dcf-gantt,\s*\.dcf-palette-dark \.dcf-gantt\s*\{[^}]*--dcf-gantt-highlight: var\(--dcf-color-gray-10, var\(--color-gray-950\)\)/
+    );
+    expect(theme).not.toMatch(/--dcf-gantt-highlight: var\(--dcf-color-gray-0/);
   });
 
   it('composes the active forced-colors state and narrow toolbar layout', () => {
