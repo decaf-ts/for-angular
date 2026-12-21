@@ -78,7 +78,7 @@
 }
 
 .graph-port-field__label {
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   color: var(--gx-text-muted);
   text-transform: uppercase;
@@ -114,7 +114,7 @@
   border-radius: 4px;
   background: rgba(168, 85, 247, 0.08);
   color: var(--gx-accent-fg);
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -138,7 +138,7 @@
   border-radius: 4px;
   background: transparent;
   color: var(--gx-text-muted);
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -167,7 +167,7 @@
 .graph-port-field__textarea {
   --background: transparent;
   --padding-start: 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--gx-font-size-body-sm);
 }
 
 .graph-port-field__port-text {
@@ -178,12 +178,12 @@
 }
 
 .graph-port-field__port-text strong {
-  font-size: 0.85rem;
+  font-size: var(--gx-font-size-body-sm);
   color: var(--gx-accent-fg);
 }
 
 .graph-port-field__port-text small {
-  font-size: 0.7rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-faint);
 }
 
@@ -224,7 +224,7 @@
 }
 
 .graph-port-field__preview-label {
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -237,7 +237,7 @@
   border-radius: 4px;
   background: transparent;
   color: var(--gx-text-muted);
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   cursor: pointer;
 }
 
@@ -252,7 +252,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: "Courier New", monospace;
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text);
 }
 
@@ -261,7 +261,7 @@
 }
 
 .graph-port-field__preview-hint {
-  font-size: 0.68rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-faint);
 }
 

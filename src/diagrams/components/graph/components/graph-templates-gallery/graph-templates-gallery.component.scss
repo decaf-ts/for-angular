@@ -44,20 +44,20 @@
 
 .dcf-templates-title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--gx-font-size-body);
   font-weight: 600;
 }
 
 .dcf-templates-subtitle {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--gx-font-size-body-sm);
   opacity: 0.72;
 }
 
 .dcf-templates-close {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: var(--gx-control-height);
+  height: var(--gx-control-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -105,26 +105,26 @@
 
 .dcf-templates-card-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 600;
 }
 
 .dcf-templates-card-description {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: var(--gx-font-size-label);
   line-height: 1.4;
   opacity: 0.75;
 }
 
 .dcf-templates-card-action,
 .dcf-templates-import {
-  min-height: 36px;
+  min-height: var(--gx-control-height);
   padding: 8px 14px;
   border: 1px solid rgba(15, 23, 42, 0.16);
   border-radius: 8px;
   background: transparent;
   color: inherit;
-  font-size: 13px;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 500;
   cursor: pointer;
 

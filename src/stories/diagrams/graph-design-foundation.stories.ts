@@ -37,9 +37,9 @@ import { getStoryMeta } from '../utils/story-meta';
 
       <section class="gx-story__section" aria-labelledby="gx-type">
         <h2 id="gx-type">Type — two body sizes, one label</h2>
-        <p class="gx-story__body">Body 15 — the default inspector and canvas text.</p>
-        <p class="gx-story__body-sm">Body 13 — dense metadata and field values.</p>
-        <p class="gx-story__label">Label 11 · section and field labels</p>
+        <p class="gx-story__body">Body {{ tokens.typography.body }} — the default inspector and canvas text.</p>
+        <p class="gx-story__body-sm">Body {{ tokens.typography.bodySmall }} — dense metadata and field values.</p>
+        <p class="gx-story__label">Label {{ tokens.typography.label }} · section and field labels</p>
       </section>
 
       <section class="gx-story__section" aria-labelledby="gx-colour">

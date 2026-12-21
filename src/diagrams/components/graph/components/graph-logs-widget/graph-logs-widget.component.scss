@@ -11,7 +11,7 @@
   width: 100%;
   max-width: none;
   color: #e2e8f0;
-  font-size: 0.78rem;
+  font-size: var(--gx-font-size-label);
 }
 
 .graph-logs {
@@ -22,6 +22,7 @@
 .graph-logs__handle {
   display: inline-flex;
   align-items: center;
+  min-height: var(--gx-control-height);
   gap: 0.4rem;
   margin-left: auto;
   padding: 0.3rem 0.8rem;
@@ -29,7 +30,7 @@
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.14);
   color: #cbd5e1;
-  font-size: 0.7rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -81,8 +82,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: var(--gx-control-height);
+  height: var(--gx-control-height);
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -98,7 +99,7 @@
 
 .graph-logs__title {
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: #94a3b8;
@@ -106,7 +107,7 @@
 }
 
 .graph-logs__count {
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: #94a3b8;
   user-select: none;
 }
@@ -119,12 +120,13 @@
 }
 
 .graph-logs__filter {
+  min-height: var(--gx-control-height);
   border: 0;
   border-radius: 8px;
   padding: 0.25rem 0.55rem;
   background: transparent;
   color: #94a3b8;
-  font-size: 0.7rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -143,12 +145,13 @@
 }
 
 .graph-logs__icon-btn {
+  min-height: var(--gx-control-height);
   border: 0;
   border-radius: 8px;
   padding: 0.25rem 0.5rem;
   background: transparent;
   color: #94a3b8;
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   cursor: pointer;
 }
@@ -234,7 +237,7 @@
   text-align: center;
   border-radius: 6px;
   padding: 0.06rem 0.3rem;
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 800;
   letter-spacing: 0.08em;
   user-select: none;
@@ -279,7 +282,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: #a78bfa;
-  font-size: 0.7rem;
+  font-size: var(--gx-font-size-label);
   user-select: none;
 }
 
@@ -304,14 +307,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: #86efac;
-  font-size: 0.68rem;
+  font-size: var(--gx-font-size-label);
 }
 
 .graph-logs__empty {
   margin: 0;
   padding: 0.75rem 1rem;
   color: #94a3b8;
-  font-size: 0.75rem;
+  font-size: var(--gx-font-size-label);
 }
 
 /* OD11: shared keyboard focus ring for the console controls. */

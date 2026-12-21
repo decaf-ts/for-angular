@@ -9,14 +9,17 @@
  * The contract:
  * - Spacing is an 8-point scale with a 4px half-step and a 12px control
  *   padding exception; section rhythm is 24px.
- * - Type is exactly two body sizes (13px / 15px) plus one label size (11px).
+ * - Type is exactly two body sizes plus one label size, aliased to the library's
+ *   derived `--text-sm` / `--text-base` / `--text-xs` steps (desktop 14/16/12px,
+ *   narrow/touch 16/18/14px).
  * - There is ONE accent (primary/selection/focus). Everything else is a
  *   semantic status (success / warning / danger / info). Per-category colour is
  *   reserved for category encoding (node/port/connection identity), never for
  *   decorative node chrome; a category dot/icon carries that meaning.
  * - One border per surface; depth comes from background contrast and spacing,
  *   not nested outlines.
- * - Density is compact on desktop and comfortable on touch/narrow screens.
+ * - Density reads the library `--dcf-control-height` (desktop 36px, narrow/touch
+ *   44px); comfortable adds 0.75rem. The 44px touch target stays a graph floor.
  * - Motion is 120–160ms ease; `prefers-reduced-motion` collapses it to zero.
  * - Focus rings, visually-hidden text, and 44×44 touch targets are shared
  *   primitives, not one-off component rules.
@@ -43,16 +46,16 @@
   --gx-control-padding-y: var(--gx-space-2); /* 8px */
   --gx-control-padding-x: var(--gx-space-3); /* 12px */
 
-  /* ---- Typography: two body sizes + one label size ---------------------- */
+  /* ---- Typography: two body sizes + one label size, aliased to --text-* -- */
   --gx-font-sans: var(
     --dcf-default-dynamic-font,
     var(--dcf-font-family-base, Inter, Roboto, Arial, sans-serif)
   );
   --gx-font-mono: var(--dcf-font-family-mono, "Ubuntu", "SFMono-Regular", Consolas, monospace);
 
-  --gx-font-size-body-sm: 13px;
-  --gx-font-size-body: 15px;
-  --gx-font-size-label: 11px;
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
 
   --gx-line-height-body-sm: 1.45;
   --gx-line-height-body: 1.5;
@@ -99,9 +102,9 @@
   --gx-shadow-panel: 0 18px 42px rgba(15, 23, 42, 0.14);
   --gx-shadow-overlay: 0 16px 40px rgba(15, 23, 42, 0.4);
 
-  /* ---- Density ---------------------------------------------------------- */
-  --gx-control-height: 32px; /* compact by default on desktop */
-  --gx-control-height-lg: 40px; /* comfortable */
+  /* ---- Density: control heights alias --dcf-control-height --------------- */
+  --gx-control-height: var(--dcf-control-height); /* 36px desktop, 44px narrow/touch */
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem); /* comfortable: 48px / 56px */
   --gx-density-gap: var(--gx-space-2);
   --gx-touch-target: 44px; /* WCAG 2.5.5 minimum */
 
@@ -114,13 +117,6 @@
   --gx-focus-ring-width: 2px;
   --gx-focus-ring-offset: 2px;
   --gx-focus-ring-color: var(--gx-accent);
-}
-
-/* Comfortable density on narrow/touch viewports. */
-@media (max-width: 640px) {
-  :root {
-    --gx-control-height: 40px;
-  }
 }
 
 /* Hosts can opt a subtree into comfortable density explicitly. */

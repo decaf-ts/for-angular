@@ -72,7 +72,7 @@
 }
 
 .graph-ghost-node__label {
-  font-size: 0.5rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   color: rgba(203, 213, 225, 0.7);
   white-space: nowrap;

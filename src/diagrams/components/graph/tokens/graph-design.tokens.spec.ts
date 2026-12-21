@@ -5,6 +5,7 @@ import { GRAPH_DESIGN_TOKEN_VALUES } from './graph-design.tokens';
 
 const root = process.cwd();
 const tokensFile = join(root, 'src/diagrams/components/graph/tokens/graph-design.tokens.scss');
+const variablesFile = join(root, 'src/assets/theme/variables.scss');
 const themeFile = join(root, 'src/diagrams/assets/theme/graph-theme.scss');
 const rendererScssFile = join(
   root,
@@ -30,23 +31,62 @@ function escape(value: string): string {
 }
 
 function firstRootBlock(css: string): string {
-  return css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+  const blocks = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  return blocks.find((block) => block.includes('--gx-space-0') || block.includes('--dcf-control-height')) ?? blocks[0] ?? '';
 }
 
 function declaration(block: string, token: string): string | undefined {
   return block.match(new RegExp(`${escape(token)}:\\s*([^;]+);`))?.[1].trim();
 }
 
-function resolveVariable(value: string, block: string): string {
-  let current = value;
+function declarations(block: string): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const match of block.matchAll(/(--[\w-]+):\s*([^;]+);/g)) vars[match[1]] = match[2].trim();
+  return vars;
+}
+
+/** Desktop library token declarations with the narrow/touch media overrides applied on top. */
+function libraryTokens(narrow: boolean): Record<string, string> {
+  const css = compile(variablesFile);
+  const desktop = declarations(firstRootBlock(css));
+  if (!narrow) return desktop;
+  const media = [
+    ...css.matchAll(
+      /@media\s*\(max-width:\s*767\.98px\),\s*\(pointer:\s*coarse\)\s*\{\s*:root\s*\{([^}]*)\}/g
+    ),
+  ]
+    .map((match) => match[1])
+    .find((block) => block.includes('--dcf-control-height'));
+  if (!media) throw new Error('Narrow/touch media query not found in variables.scss');
+  return { ...desktop, ...declarations(media) };
+}
+
+function expandVars(value: string, vars: Record<string, string>): string {
+  let current = value.trim();
   for (let depth = 0; depth < 8; depth++) {
-    const match = current.match(/^var\(\s*(--[\w-]+)\s*\)$/);
-    if (!match) return current;
-    const next = declaration(block, match[1]);
-    if (next === undefined) return current;
+    const next = current.replace(
+      /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/g,
+      (full, name: string, fallback?: string) => vars[name] ?? fallback?.trim() ?? full
+    );
+    if (next === current) return current;
     current = next;
   }
   return current;
+}
+
+/** Evaluates a simple length or calc() of px/rem terms to pixels (16px root). */
+function toPx(value: string, vars: Record<string, string>): number {
+  const expanded = expandVars(value, vars);
+  const inner = expanded.replace(/^calc\(/, '').replace(/\)$/, '');
+  let total = 0;
+  let matched = 0;
+  for (const match of inner.matchAll(/([+-]?)\s*(\d*\.?\d+)(px|rem)/g)) {
+    const amount = Number(match[2]) * (match[3] === 'rem' ? 16 : 1);
+    total += match[1] === '-' ? -amount : amount;
+    matched++;
+  }
+  if (!matched) throw new Error(`Cannot evaluate length: ${value}`);
+  return total;
 }
 
 function ruleBlock(scss: string, selector: string): string {
@@ -88,16 +128,27 @@ describe('graph design foundation tokens — SCSS', () => {
     for (const [token, value] of Object.entries(expected)) {
       expect(declaration(rootBlock, token)).toBe(value);
     }
-    expect(resolveVariable(declaration(rootBlock, '--gx-rhythm-section')!, rootBlock)).toBe('24px');
-    expect(resolveVariable(declaration(rootBlock, '--gx-control-padding-x')!, rootBlock)).toBe('12px');
+    expect(declaration(rootBlock, '--gx-rhythm-section')).toBe('var(--gx-space-5)');
+    expect(declaration(rootBlock, '--gx-control-padding-x')).toBe('var(--gx-space-3)');
+    expect(toPx(declaration(rootBlock, '--gx-rhythm-section')!, declarations(rootBlock))).toBe(24);
+    expect(toPx(declaration(rootBlock, '--gx-control-padding-x')!, declarations(rootBlock))).toBe(12);
   });
 
-  it('exposes exactly two body sizes plus one label size', () => {
+  it('aliases exactly two body sizes plus one label size to the derived text scale', () => {
     const sizes = [...rootBlock.matchAll(/--gx-font-size-([\w-]+):\s*([^;]+);/g)].map((match) => match[1]);
     expect(sizes.sort()).toEqual(['body', 'body-sm', 'label']);
-    expect(declaration(rootBlock, '--gx-font-size-body-sm')).toBe('13px');
-    expect(declaration(rootBlock, '--gx-font-size-body')).toBe('15px');
-    expect(declaration(rootBlock, '--gx-font-size-label')).toBe('11px');
+    expect(declaration(rootBlock, '--gx-font-size-body-sm')).toBe('var(--text-sm)');
+    expect(declaration(rootBlock, '--gx-font-size-body')).toBe('var(--text-base)');
+    expect(declaration(rootBlock, '--gx-font-size-label')).toBe('var(--text-xs)');
+    expect(rootBlock).not.toMatch(/--gx-font-size-[\w-]+:\s*\d/);
+  });
+
+  it('aliases the control heights to the library control token and keeps the 44px touch target', () => {
+    expect(declaration(rootBlock, '--gx-control-height')).toBe('var(--dcf-control-height)');
+    expect(declaration(rootBlock, '--gx-control-height-lg')).toBe('calc(var(--dcf-control-height) + 0.75rem)');
+    expect(declaration(rootBlock, '--gx-touch-target')).toBe('44px');
+    expect(rootBlock).not.toMatch(/--gx-control-height(?:-lg)?:\s*\d/);
+    expect(css).not.toMatch(/@media\s*\(max-width:\s*640px\)/);
   });
 
   it('exposes a single accent and its derived variants', () => {
@@ -107,11 +158,8 @@ describe('graph design foundation tokens — SCSS', () => {
     expect(declaration(rootBlock, '--gx-accent-soft')).toContain('var(--gx-accent)');
   });
 
-  it('exposes border, density, motion and focus primitives', () => {
+  it('exposes border, motion and focus primitives', () => {
     expect(declaration(rootBlock, '--gx-border-width')).toBe('1px');
-    expect(declaration(rootBlock, '--gx-touch-target')).toBe('44px');
-    expect(declaration(rootBlock, '--gx-control-height')).toBe('32px');
-    expect(declaration(rootBlock, '--gx-control-height-lg')).toBe('40px');
     expect(declaration(rootBlock, '--gx-motion-fast')).toBe('120ms');
     expect(declaration(rootBlock, '--gx-motion-base')).toBe('160ms');
     expect(declaration(rootBlock, '--gx-focus-ring-width')).toBe('2px');
@@ -127,9 +175,40 @@ describe('graph design foundation tokens — SCSS', () => {
   });
 });
 
+describe('graph design foundation tokens — resolve against the library tokens', () => {
+  const css = compile(tokensFile);
+  const rootBlock = firstRootBlock(css);
+  const graphVars = declarations(rootBlock);
+
+  it('resolves desktop values: 14/16/12px type and 36/48px controls with a 44px touch target', () => {
+    const lib = libraryTokens(false);
+    const vars = { ...lib, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, lib)])) };
+    expect(toPx(declaration(rootBlock, '--gx-font-size-body-sm')!, vars)).toBe(14);
+    expect(toPx(declaration(rootBlock, '--gx-font-size-body')!, vars)).toBe(16);
+    expect(toPx(declaration(rootBlock, '--gx-font-size-label')!, vars)).toBe(12);
+    expect(toPx(declaration(rootBlock, '--gx-control-height')!, vars)).toBe(36);
+    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, vars)).toBe(48);
+    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(44);
+  });
+
+  it('resolves narrow/touch values: 16/18/14px type and 44/56px controls with a 44px touch target', () => {
+    const lib = libraryTokens(true);
+    const vars = { ...lib, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, lib)])) };
+    expect(toPx(declaration(rootBlock, '--gx-font-size-body-sm')!, vars)).toBe(16);
+    expect(toPx(declaration(rootBlock, '--gx-font-size-body')!, vars)).toBe(18);
+    expect(toPx(declaration(rootBlock, '--gx-font-size-label')!, vars)).toBe(14);
+    expect(toPx(declaration(rootBlock, '--gx-control-height')!, vars)).toBe(44);
+    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, vars)).toBe(56);
+    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(44);
+  });
+});
+
 describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
   const css = compile(tokensFile);
   const rootBlock = firstRootBlock(css);
+  const desktop = libraryTokens(false);
+  const graphVars = declarations(rootBlock);
+  const resolvedDesktop = { ...desktop, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, desktop)])) };
 
   function px(value: number): string {
     return `${value}px`;
@@ -137,21 +216,28 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
 
   it('spacing values agree', () => {
     const { spacing } = GRAPH_DESIGN_TOKEN_VALUES;
-    expect(resolveVariable(declaration(rootBlock, '--gx-space-1')!, rootBlock)).toBe(px(spacing.halfStep));
+    expect(declaration(rootBlock, '--gx-space-1')).toBe(px(spacing.halfStep));
     spacing.scale.forEach((step, index) => {
       expect(declaration(rootBlock, `--gx-space-${index + 1}`)).toBe(px(step));
     });
-    expect(resolveVariable(declaration(rootBlock, '--gx-rhythm-section')!, rootBlock)).toBe(px(spacing.sectionRhythm));
-    expect(resolveVariable(declaration(rootBlock, '--gx-control-padding-x')!, rootBlock)).toBe(
-      px(spacing.controlPadding)
-    );
+    expect(toPx(declaration(rootBlock, '--gx-rhythm-section')!, resolvedDesktop)).toBe(spacing.sectionRhythm);
+    expect(toPx(declaration(rootBlock, '--gx-control-padding-x')!, resolvedDesktop)).toBe(spacing.controlPadding);
+  });
+
+  it('holds the desktop reference values for typography and density', () => {
+    expect(GRAPH_DESIGN_TOKEN_VALUES.typography.bodySmall).toBe(14);
+    expect(GRAPH_DESIGN_TOKEN_VALUES.typography.body).toBe(16);
+    expect(GRAPH_DESIGN_TOKEN_VALUES.typography.label).toBe(12);
+    expect(GRAPH_DESIGN_TOKEN_VALUES.density.compactControlHeight).toBe(36);
+    expect(GRAPH_DESIGN_TOKEN_VALUES.density.comfortableControlHeight).toBe(48);
+    expect(GRAPH_DESIGN_TOKEN_VALUES.density.touchTarget).toBe(44);
   });
 
   it('typography, accent, border and density values agree', () => {
     const { typography, accent, borders, density } = GRAPH_DESIGN_TOKEN_VALUES;
-    expect(declaration(rootBlock, '--gx-font-size-body-sm')).toBe(px(typography.bodySmall));
-    expect(declaration(rootBlock, '--gx-font-size-body')).toBe(px(typography.body));
-    expect(declaration(rootBlock, '--gx-font-size-label')).toBe(px(typography.label));
+    expect(toPx(declaration(rootBlock, '--gx-font-size-body-sm')!, resolvedDesktop)).toBe(typography.bodySmall);
+    expect(toPx(declaration(rootBlock, '--gx-font-size-body')!, resolvedDesktop)).toBe(typography.body);
+    expect(toPx(declaration(rootBlock, '--gx-font-size-label')!, resolvedDesktop)).toBe(typography.label);
     expect(declaration(rootBlock, '--gx-line-height-body-sm')).toBe(String(typography.lineHeightBodySmall));
     expect(declaration(rootBlock, '--gx-line-height-body')).toBe(String(typography.lineHeightBody));
     expect(declaration(rootBlock, '--gx-line-height-label')).toBe(String(typography.lineHeightLabel));
@@ -166,9 +252,9 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
     expect(declaration(rootBlock, '--gx-radius-lg')).toBe(px(borders.radiusLarge));
     expect(declaration(rootBlock, '--gx-radius-xl')).toBe(px(borders.radiusExtraLarge));
     expect(declaration(rootBlock, '--gx-radius-pill')).toBe(px(borders.radiusPill));
-    expect(declaration(rootBlock, '--gx-control-height')).toBe(px(density.compactControlHeight));
-    expect(declaration(rootBlock, '--gx-control-height-lg')).toBe(px(density.comfortableControlHeight));
-    expect(declaration(rootBlock, '--gx-touch-target')).toBe(px(density.touchTarget));
+    expect(toPx(declaration(rootBlock, '--gx-control-height')!, resolvedDesktop)).toBe(density.compactControlHeight);
+    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, resolvedDesktop)).toBe(density.comfortableControlHeight);
+    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, resolvedDesktop)).toBe(density.touchTarget);
   });
 
   it('motion and focus values agree', () => {
@@ -231,7 +317,7 @@ describe('graph theme loads the foundation globally', () => {
 
   it('imports the design foundation tokens', () => {
     expect(css).toContain('--gx-space-4: 16px');
-    expect(css).toContain('--gx-font-size-body: 15px');
+    expect(css).toContain('--gx-font-size-body: var(--text-base)');
     expect(css).toContain('--gx-motion-fast: 120ms');
     expect(css).toContain('--gx-focus-ring-color: var(--gx-accent)');
     expect(css).toContain('.gx-focus-ring:focus-visible');

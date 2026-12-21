@@ -24,7 +24,7 @@
 
 .graph-switch-edit-modal__section h3 {
   margin: 0 0 0.25rem 0;
-  font-size: 0.9rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 700;
   color: var(--gx-text-strong);
 }
@@ -52,7 +52,7 @@
 .graph-switch-edit-modal__drag-handle {
   cursor: grab;
   color: var(--gx-text-faint);
-  font-size: 0.85rem;
+  font-size: var(--gx-font-size-label);
   line-height: 1;
   user-select: none;
 }
@@ -74,14 +74,14 @@
 }
 
 .graph-switch-edit-modal__remove {
-  width: 20px;
-  height: 20px;
+  width: var(--gx-control-height);
+  height: var(--gx-control-height);
   padding: 0;
   border: none;
   border-radius: 50%;
   background: rgba(239, 68, 68, 0.1);
   color: #ef4444;
-  font-size: 0.9rem;
+  font-size: var(--gx-font-size-label);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -108,7 +108,7 @@
   flex: 1;
   --background: transparent;
   --padding-start: 0.3rem;
-  font-size: 0.82rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 600;
 }
 
@@ -116,7 +116,7 @@
   display: inline-block;
   padding: 0.1rem 0.45rem;
   border-radius: 4px;
-  font-size: 0.65rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   font-family: "Courier New", monospace;
   background: var(--gx-badge-violet-bg);
@@ -133,7 +133,7 @@
 
 .graph-switch-edit-modal__empty {
   color: var(--gx-text-faint);
-  font-size: 0.8rem;
+  font-size: var(--gx-font-size-label);
   text-align: center;
   padding: 1rem;
 }
@@ -151,7 +151,7 @@
 }
 
 .graph-switch-edit-modal__default-label {
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-faint);
 }
 

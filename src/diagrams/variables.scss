@@ -117,46 +117,36 @@ $dcf-font-weight-semibold: 600;
 $dcf-font-weight-bold: 700;
 $dcf-font-weight-extrabold: 800;
 
-$dcf-font-size-display: 57px;
-$dcf-line-height-display: 64px;
-
-$dcf-font-size-h1: 32px;
-$dcf-line-height-h1: 40px;
-
-$dcf-font-size-h2: 24px;
-$dcf-line-height-h2: 32px;
-
-$dcf-font-size-h3: 20px;
-$dcf-line-height-h3: 28px;
-
-$dcf-font-size-h4: 16px;
+/* Typography sizes read the library derived scale (--text-xs..xl); headings above
+   h3 use the library's own heading tokens rather than a local copy. */
+$dcf-font-size-h4: var(--text-base);
 $dcf-line-height-h4: 24px;
 
-$dcf-font-size-h5: 14px;
+$dcf-font-size-h5: var(--text-sm);
 $dcf-line-height-h5: 20px;
 
-$dcf-font-size-h6: 12px;
+$dcf-font-size-h6: var(--text-xs);
 $dcf-line-height-h6: 16px;
 
-$dcf-font-size-base: 16px;
+$dcf-font-size-base: var(--text-base);
 $dcf-line-height-base: 1.5;
 
-$dcf-font-size-lg: 1.25rem;
+$dcf-font-size-lg: var(--text-lg);
 $dcf-line-height-text-lg: 1.5;
 
-$dcf-font-size-sm: 0.825rem;
+$dcf-font-size-sm: var(--text-sm);
 $dcf-line-height-sm: 1.5;
 $dcf-line-height-font-sm: $dcf-line-height-sm;
 
-$dcf-font-size-meta: 0.875rem;
+$dcf-font-size-meta: var(--text-sm);
 $dcf-line-height-meta: 1.4;
 $dcf-line-height-size-meta: $dcf-line-height-meta;
 
-$dcf-font-size-caption: 0.75rem;
+$dcf-font-size-caption: var(--text-xs);
 $dcf-line-height-caption: 1.5;
 $dcf-line-height-size-caption: $dcf-line-height-caption;
 
-$dcf-font-size-label-caps: 11px;
+$dcf-font-size-label-caps: var(--text-xs);
 $dcf-font-label-caps: $dcf-font-size-label-caps;
 $dcf-line-height-label-caps: 16px;
 $dcf-letter-spacing-label-caps: 0.045em;
@@ -212,20 +202,20 @@ $dcf-radius-lg: 16px;
 $dcf-radius-xl: 20px;
 $dcf-radius-full: 999px;
 
-$dcf-size-button-height: 42px;
-$dcf-size-field-height: 42px;
+$dcf-size-button-height: var(--dcf-control-height);
+$dcf-size-field-height: var(--dcf-control-height);
 $dcf-size-avatar: 40px;
 $dcf-size-icon: 20px;
-$dcf-size-touch: 42px;
+$dcf-size-touch: var(--gx-touch-target, 44px);
 
 /* ==========================================================================
     Forms
    ========================================================================== */
-$dcf-form-field-height: 42px;
-$dcf-form-field-font-size: 1rem;
+$dcf-form-field-height: var(--dcf-control-height);
+$dcf-form-field-font-size: var(--text-base);
 $dcf-form-field-border-radius: 4px;
-$dcf-form-field-active-font-size: 0.78rem;
-$dcf-form-field-error-font-size: 0.725rem;
+$dcf-form-field-active-font-size: var(--text-xs);
+$dcf-form-field-error-font-size: var(--text-xs);
 
 /* ==========================================================================
    Border / Elevation / Focus / Motion
@@ -483,18 +473,6 @@ $dcf-dark-border-strong: 1px solid $dcf-dark-color-outline-shade;
   --dcf-font-weight-semibold: #{$dcf-font-weight-semibold};
   --dcf-font-weight-bold: #{$dcf-font-weight-bold};
   --dcf-font-weight-extrabold: #{$dcf-font-weight-extrabold};
-
-  --dcf-font-size-display: #{$dcf-font-size-display};
-  --dcf-line-height-display: #{$dcf-line-height-display};
-
-  --dcf-font-size-h1: #{$dcf-font-size-h1};
-  --dcf-line-height-h1: #{$dcf-line-height-h1};
-
-  --dcf-font-size-h2: #{$dcf-font-size-h2};
-  --dcf-line-height-h2: #{$dcf-line-height-h2};
-
-  --dcf-font-size-h3: #{$dcf-font-size-h3};
-  --dcf-line-height-h3: #{$dcf-line-height-h3};
 
   --dcf-font-size-h4: #{$dcf-font-size-h4};
   --dcf-line-height-h4: #{$dcf-line-height-h4};

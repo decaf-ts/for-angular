@@ -11,22 +11,23 @@
 }
 
 .graph-workflow-input-editor__label {
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 700;
   color: var(--gx-text-secondary);
 }
 
 .graph-workflow-input-editor__meta {
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-faint);
 }
 
 .graph-workflow-input-editor__control {
   width: 100%;
+  min-height: var(--gx-control-height);
   border: 1px solid rgba(148, 163, 184, 0.5);
   border-radius: 8px;
   padding: 0.35rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text);
   background: var(--gx-surface-input);
 }
@@ -35,7 +36,7 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-secondary);
 }
 
@@ -47,7 +48,7 @@
 }
 
 .graph-workflow-input-editor__value {
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-secondary);
   word-break: break-word;
 }

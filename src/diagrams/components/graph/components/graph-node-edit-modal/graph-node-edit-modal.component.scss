@@ -32,20 +32,20 @@
 
 .graph-node-edit-modal__degraded strong {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--gx-font-size-label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .graph-node-edit-modal__degraded p {
   margin: 0.25rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--gx-font-size-label);
   line-height: 1.4;
 }
 
 .graph-node-edit-modal__section h3 {
   margin: 0 0 0.3rem;
-  font-size: 0.9rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 700;
   color: var(--gx-text-strong);
   text-transform: uppercase;
@@ -54,7 +54,7 @@
 
 .graph-node-edit-modal__hint {
   margin: 0 0 0.6rem;
-  font-size: 0.78rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-muted);
   line-height: 1.4;
 }
@@ -67,7 +67,7 @@
 }
 
 .graph-node-edit-modal__field-row label {
-  font-size: 0.82rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 600;
   color: var(--gx-text-secondary);
   white-space: nowrap;
@@ -87,7 +87,7 @@
 }
 
 .graph-node-edit-modal__toggle-row label {
-  font-size: 0.82rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 600;
   color: var(--gx-text-secondary);
 }
@@ -100,7 +100,7 @@
 }
 
 .graph-node-edit-modal__param-row label {
-  font-size: 0.82rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: 600;
   color: var(--gx-text-secondary);
   white-space: nowrap;
@@ -121,7 +121,7 @@
 
 .graph-node-edit-modal__error {
   color: var(--gx-danger-fg-vivid);
-  font-size: 0.78rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
 }
 
@@ -134,6 +134,6 @@
 
 .graph-node-edit-modal__warning {
   color: var(--gx-warning-fg-vivid);
-  font-size: 0.78rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
 }

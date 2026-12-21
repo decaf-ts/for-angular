@@ -141,7 +141,7 @@ a {
   border: 0;
   background: transparent;
   color: dcf.$dcf-color-text-primary;
-  font-size: 0.95rem;
+  font-size: var(--gx-font-size-body);
   font-weight: dcf.$dcf-font-weight-semibold;
   text-align: left;
 }
@@ -175,7 +175,7 @@ a {
   border-radius: dcf.$dcf-radius-full;
   background: dcf.$dcf-color-surface-shade;
   color: dcf.$dcf-color-text-secondary;
-  font-size: 0.75rem;
+  font-size: var(--gx-font-size-label);
   font-weight: dcf.$dcf-font-weight-medium;
 }
 
@@ -199,7 +199,7 @@ a {
   border: 0;
   background: transparent;
   color: dcf.$dcf-color-primary;
-  font-size: 0.8rem;
+  font-size: var(--gx-font-size-label);
   font-weight: dcf.$dcf-font-weight-medium;
   cursor: pointer;
 }
@@ -213,7 +213,7 @@ a {
 .dcf-tag-editor-input {
   @include dcf.dcf-focusable();
   width: 120px;
-  height: 30px;
+  height: var(--gx-control-height);
   padding: 0 dcf.$dcf-space-2;
   border: dcf.$dcf-border-alt;
   border-radius: dcf.$dcf-radius-sm;
@@ -223,7 +223,7 @@ a {
 
 .dcf-tag-editor-save {
   @include dcf.dcf-focusable();
-  height: 30px;
+  height: var(--gx-control-height);
   padding: 0 dcf.$dcf-space-3;
   border: 0;
   border-radius: dcf.$dcf-radius-sm;
@@ -252,14 +252,14 @@ a {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  min-width: 32px;
+  height: var(--gx-control-height);
+  min-width: var(--gx-control-height);
   padding: 0 dcf.$dcf-space-3;
   border: 0;
   border-radius: dcf.$dcf-radius-sm;
   background: transparent;
   color: dcf.$dcf-color-text-primary;
-  font-size: 0.8125rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: dcf.$dcf-font-weight-medium;
   cursor: pointer;
 }
@@ -270,7 +270,7 @@ a {
 
 .dcf-btn-icon,
 .dcf-btn-ghost {
-  width: 32px;
+  width: var(--gx-control-height);
   padding: 0;
 }
 
@@ -356,13 +356,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 26px;
+  height: var(--gx-control-height);
   padding: 0 dcf.$dcf-space-3;
   border: 0;
   border-radius: dcf.$dcf-radius-sm;
   background: transparent;
   color: dcf.$dcf-color-text-secondary;
-  font-size: 0.75rem;
+  font-size: var(--gx-font-size-label);
   font-weight: dcf.$dcf-font-weight-medium;
   cursor: pointer;
 }
@@ -488,6 +488,6 @@ a {
   padding: dcf.$dcf-space-2 dcf.$dcf-space-7;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 13px;
+  font-size: var(--gx-font-size-body-sm);
   border-bottom: dcf.$dcf-border-alt;
 }

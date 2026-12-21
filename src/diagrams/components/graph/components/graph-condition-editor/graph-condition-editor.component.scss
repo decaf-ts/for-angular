@@ -27,13 +27,13 @@
 .condition-editor__port-btn,
 .condition-editor__convert-btn,
 .condition-editor__preview-btn {
-  height: 20px;
+  height: var(--gx-control-height);
   padding: 0 0.4rem;
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 6px;
   background: var(--gx-surface-inset);
   color: var(--gx-text-muted);
-  font-size: 0.66rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -72,7 +72,7 @@
   --padding-end: 0.4rem;
   min-width: 96px;
   max-width: 150px;
-  font-size: 0.8rem;
+  font-size: var(--gx-font-size-label);
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -86,7 +86,7 @@
 .condition-editor__input {
   --background: var(--gx-surface-inset);
   --padding-start: 0.4rem;
-  font-size: 0.8rem;
+  font-size: var(--gx-font-size-label);
   border-radius: 6px;
   flex: 1;
   min-width: 0;
@@ -102,7 +102,7 @@
   border-radius: 6px;
   background: rgba(148, 163, 184, 0.08);
   font-family: "Courier New", monospace;
-  font-size: 0.7rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-muted);
 }
 
@@ -129,7 +129,7 @@
 }
 
 .condition-editor__composite-title {
-  font-size: 0.66rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -141,12 +141,12 @@
   max-height: 140px;
   overflow: auto;
   font-family: "Courier New", monospace;
-  font-size: 0.7rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text);
 }
 
 .condition-editor__composite-hint {
-  font-size: 0.68rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-faint);
 }
 
@@ -155,7 +155,7 @@
   padding: 0.3rem 0.4rem;
   border-radius: 6px;
   background: rgba(168, 85, 247, 0.08);
-  font-size: 0.75rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-accent-fg);
 }
 
@@ -177,7 +177,7 @@
 }
 
 .condition-editor__preview-label {
-  font-size: 0.62rem;
+  font-size: var(--gx-font-size-label);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -190,7 +190,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: "Courier New", monospace;
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text);
 }
 
@@ -199,13 +199,13 @@
 }
 
 .condition-editor__preview-hint {
-  font-size: 0.68rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-text-faint);
 }
 
 .condition-editor__error {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--gx-font-size-label);
   color: var(--gx-danger-fg, #ef4444);
 }
 

@@ -100,8 +100,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--gx-control-height);
+  height: var(--gx-control-height);
   padding: 0;
   border: 0;
   border-radius: dcf.$dcf-radius-sm;
@@ -121,8 +121,8 @@ button {
 }
 
 .dcf-sidebar-nav-btn {
-  width: 29px;
-  height: 32px;
+  width: var(--gx-control-height);
+  height: var(--gx-control-height);
   padding: 4px;
 }
 
@@ -171,7 +171,7 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: var(--gx-font-size-body-sm);
   font-weight: dcf.$dcf-font-weight-medium;
 }
 

@@ -28,10 +28,12 @@
 
   &__title {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--gx-font-size-body);
   }
 
   &__close {
+    min-width: var(--gx-control-height);
+    min-height: var(--gx-control-height);
     border: none;
     background: transparent;
     cursor: pointer;
@@ -56,7 +58,7 @@
   &__unsupported {
     margin: 0;
     padding: 0.75rem;
-    font-size: 0.85rem;
+    font-size: var(--gx-font-size-body-sm);
     opacity: 0.75;
   }
 

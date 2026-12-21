@@ -637,7 +637,7 @@
   border-radius: 999px;
   background: rgba(15, 118, 110, 0.92);
   color: #fff;
-  font-size: 0.78rem;
+  font-size: var(--gx-font-size-label);
   line-height: 1;
   pointer-events: none;
 }
@@ -1428,8 +1428,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--gx-control-height);
+  height: var(--gx-control-height);
   padding: 0;
   border: none;
   border-radius: var(--gx-radius-pill);

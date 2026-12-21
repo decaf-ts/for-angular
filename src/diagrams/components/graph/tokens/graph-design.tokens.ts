@@ -3,7 +3,10 @@
  * @summary Framework-agnostic design tokens for the graph editor UI.
  * @description Defines the spacing, typography, accent, border, density, motion,
  * and focus scales plus the CSS custom-property names that back them, exposed as
- * a frozen value object and an Angular injection token.
+ * a frozen value object and an Angular injection token. Typography sizes and
+ * control heights are desktop reference values: the CSS custom properties alias
+ * the library `--text-*` and `--dcf-control-height` tokens so overrides and the
+ * narrow/touch media query apply.
  */
 import { InjectionToken } from '@angular/core';
 
@@ -21,11 +24,11 @@ export interface GraphSpacingTokens {
 
 /** Typography size, line-height, and weight tokens. */
 export interface GraphTypographyTokens {
-  /** Small body font size in pixels. */
+  /** Small body font size in desktop reference pixels (`--gx-font-size-body-sm` → `--text-sm`). */
   readonly bodySmall: number;
-  /** Body font size in pixels. */
+  /** Body font size in desktop reference pixels (`--gx-font-size-body` → `--text-base`). */
   readonly body: number;
-  /** Label font size in pixels. */
+  /** Label font size in desktop reference pixels (`--gx-font-size-label` → `--text-xs`). */
   readonly label: number;
   /** Small body line height multiplier. */
   readonly lineHeightBodySmall: number;
@@ -75,9 +78,9 @@ export interface GraphBorderTokens {
 
 /** Control-density tokens. */
 export interface GraphDensityTokens {
-  /** Compact control height in pixels. */
+  /** Compact control height in desktop reference pixels (`--dcf-control-height`, 36px desktop / 44px narrow). */
   readonly compactControlHeight: number;
-  /** Comfortable control height in pixels. */
+  /** Comfortable control height in desktop reference pixels (`--dcf-control-height` + 0.75rem, 48px / 56px). */
   readonly comfortableControlHeight: number;
   /** Minimum touch-target size in pixels. */
   readonly touchTarget: number;
@@ -134,9 +137,9 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
     controlPadding: 12,
   }),
   typography: Object.freeze({
-    bodySmall: 13,
-    body: 15,
-    label: 11,
+    bodySmall: 14,
+    body: 16,
+    label: 12,
     lineHeightBodySmall: 1.45,
     lineHeightBody: 1.5,
     lineHeightLabel: 1.2,
@@ -161,8 +164,8 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
     radiusPill: 999,
   }),
   density: Object.freeze({
-    compactControlHeight: 32,
-    comfortableControlHeight: 40,
+    compactControlHeight: 36,
+    comfortableControlHeight: 48,
     touchTarget: 44,
   }),
   motion: Object.freeze({

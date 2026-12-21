@@ -53,8 +53,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--gx-space-1);
-  min-width: 2.4rem;
-  height: 2.4rem;
+  min-width: var(--gx-control-height);
+  height: var(--gx-control-height);
   padding: 0 var(--gx-control-padding-x);
   border: var(--gx-border-surface);
   border-radius: var(--gx-radius-md);
@@ -89,7 +89,7 @@
 
 .graph-float-btn--icon {
   padding: 0;
-  width: 2.4rem;
+  width: var(--gx-control-height);
 }
 
 /* Save is a low-emphasis status chip, not a second filled primary. */
@@ -116,8 +116,8 @@
 }
 
 .graph-float-btn--save-menu {
-  width: 1.9rem;
-  min-width: 1.9rem;
+  width: var(--gx-control-height);
+  min-width: var(--gx-control-height);
   padding: 0;
   border-left: 0;
   border-top-left-radius: 0;
