@@ -86,6 +86,8 @@ The component exposes the public input `readonly theme = input<Partial<I<X>Theme
 - Barrel: `theme.ts` is exported by path from the top-level folder `index.ts` only if consumers need the types; otherwise it stays internal.
 - Testing: no separate `theme.spec.ts`. The theme is tested inside the component's own spec, through the DOM: one parameterized test walks every member of each shared union the theme keys on (e.g. `ElementColor` x `ElementFill`), renders the component and asserts the element carries the class read from the theme constant (`<name>Theme.color[c][f]`), never a hardcoded string. Also assert aliases sharing an entry (e.g. `danger` and `error`) and that every slot (`size`, `shape`, `expand`, ...) resolves for each of its keys. Reference: `button.component.spec.ts`.
 
+Control sizes in `theme.ts`: box height from `--dcf-control-height` (`small` -0.5rem, `large` +0.75rem in the class string), text from `text-*` steps; no fixed heights or font sizes. Rules: `decaf-angular-styling` (Control size and font tokens).
+
 ## Secondary entry points (plugins)
 
 A secondary entry point (`src/<entry>`, published as `@decaf-ts/for-angular/<entry>`) keeps every convention of this skill and adds the rules below. The ported plugin entries are: `agent`, `barcode`, `calendar`, `camera`, `charts`, `code-editor`, `cron`, `diagrams`, `files`, `gantt`, `gen-ui`, `kanban`, `math`, `primitives`, `scanner`, `scrum`, `slots`, `storyboard`, `terminal`. The same `src/<entry>/` rules apply to every secondary entry point; `builders` and `harness-ui` are other entry points outside the ported plugin list, so this list is not exhaustive.

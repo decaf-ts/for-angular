@@ -111,6 +111,19 @@ So `dark:` utilities react to the service with no component code.
   component animations are covered automatically — do NOT add per-component guards, and do not
   remove the global one.
 
+## Control size and font tokens
+
+Defined in `src/assets/theme/variables.scss`; contract in `DESIGN.md` (Layout, Typography).
+
+- `--dcf-control-height`: 36px; 44px under `@media (max-width: 767.98px), (pointer: coarse)`. Every single-line field and button box reads it.
+- `--dcf-font-size`: 14px; 16px under the same query. `--text-xs`..`--text-xl` derive from it (unlayered `:root`); `text-2xl` and up stay Tailwind defaults.
+- Sizes: `small` = `calc(var(--dcf-control-height)-0.5rem)`, `large` = `calc(var(--dcf-control-height)+0.75rem)`, written in the component's `theme.ts` class string. Never add derived root variables for them.
+- Write rem; px only in comments. No new fixed control height (`h-10`, `!h-10`, `min-h-[40px]`) or fixed font size in a component: use the token or a `text-*` step.
+- Round buttons ignore `size` (square of the control height). Theme/lang toggles follow the token.
+- Stay compact (not the token): inline icon affordances inside a control (clear, chevron) and the select panel filter input.
+- Not yet covered: side menu styling (`--text-theme-xs` / `--text-theme-sm` stay fixed); harness plugins (gen-ui, harness-ui, files, slots, agent).
+- Consumer overrides: see `decaf-angular-overrides` (Sizing tokens).
+
 ## Text-field focus pattern
 
 - A text-like field (input, textarea, search/filter field, select trigger/filter, file/multi input) shows ONE focus indicator: strong focus border (`focus:border-primary-500` light, 7.76:1 on white; `dark:focus:border-primary-300` dark, ~7.3:1 on gray-900) + glow (`focus:ring-3 focus:ring-primary-500/20`) + `focus:outline-hidden`. Error/success states keep their own focus borders (`focus:border-error-300`, `focus:border-success-300`), untouched (TICKET-10-12-2026-01/-02).

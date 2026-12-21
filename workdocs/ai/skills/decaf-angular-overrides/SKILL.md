@@ -114,6 +114,12 @@ Keep the `protected readonly host` constructor parameter: the provider's type co
 | `DcfGuard` | `@uicanactivate(AppGuard)` (and the other slot decorators) | optional; a function or any class with the slot's method works too (`decaf-angular-route-access`) |
 | `DcfPageComponent` | `provideDecafRoutes(routes, { pageComponent: () => import(...) })`, or route `loadComponent` | page chrome the default page cannot render |
 
+## 5. Sizing tokens (CSS)
+
+- Control size: set `--dcf-control-height` on `:root` or any container; the subtree resizes.
+- Font size: set `--dcf-font-size` on `:root` only; `--text-xs`..`--text-xl` re-derive. A consumer `@theme` override of `--text-*` loses to the library's unlayered `:root` values; a scoped font change must set `--text-*` on that scope.
+- Repeat `@media (max-width: 767.98px), (pointer: coarse)` in the override, or the touch size (44px / 16px) is lost.
+
 ## Rules
 
 - Never edit `node_modules/@decaf-ts/for-angular` or a vendored build. A missing override point is a library gap:
