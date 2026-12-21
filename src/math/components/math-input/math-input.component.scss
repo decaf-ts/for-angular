@@ -43,18 +43,18 @@ math-field {
     color: var(--dcf-color-primary);
   }
 
-  // Same size variations as the input field (small h-9, default h-11, large h-14). The font size
-  // follows the `text-*` class of `elementClass`; the line height is set here as well because
-  // MathLive lays its content out inside the shadow root and does not always inherit it.
+  // Same size variations as the input field (small/default/large read the control token). The
+  // inner font size follows the derived `--text-*` scale; the line height is set here as well
+  // because MathLive lays its content out inside the shadow root and does not always inherit it.
   &[data-size="small"],
   &[data-size="default"] {
-    --ui-font-size: 0.875rem;
+    --ui-font-size: var(--text-sm);
     --ui-line-height: 1.25rem;
     line-height: 1.25rem;
   }
 
   &[data-size="large"] {
-    --ui-font-size: 1rem;
+    --ui-font-size: var(--text-base);
     --ui-line-height: 1.5rem;
     line-height: 1.5rem;
   }

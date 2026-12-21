@@ -337,28 +337,28 @@ export const builderDashboardTheme = {
   palette:
     'dcf-builder-dashboard-palette rounded-xl border border-gray-200 bg-white p-4 shadow-theme-xs dark:border-gray-700 dark:bg-white/[0.03]',
   paletteHeading:
-    'dcf-builder-dashboard-palette-heading mb-4 flex items-center gap-2 border-b border-gray-100 pb-3 text-theme-sm font-semibold text-gray-900 dark:border-gray-700 dark:text-white',
+    'dcf-builder-dashboard-palette-heading mb-4 flex items-center gap-2 border-b border-gray-100 pb-3 text-sm font-semibold text-gray-900 dark:border-gray-700 dark:text-white',
   paletteIcon:
     'dcf-builder-dashboard-palette-icon flex size-8 items-center justify-center rounded-lg bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400',
   paletteItems: 'dcf-builder-dashboard-palette-items grid gap-2 sm:grid-cols-2 lg:grid-cols-1',
   paletteItem:
     'dcf-builder-dashboard-palette-item w-full! justify-start! gap-2! text-left! cursor-grab active:cursor-grabbing',
   paletteDrag: PALETTE_DRAG_CLASS,
-  paletteEmpty: 'dcf-builder-dashboard-palette-empty py-5 text-theme-sm text-gray-500 dark:text-gray-400',
+  paletteEmpty: 'dcf-builder-dashboard-palette-empty py-5 text-sm text-gray-500 dark:text-gray-400',
   paletteToggle: 'dcf-builder-dashboard-palette-toggle ml-auto! p-1!',
   settingsGroup: 'dcf-builder-dashboard-settings-group flex flex-col gap-3',
   settingsLabel:
-    'dcf-builder-dashboard-settings-label flex items-center gap-1 text-theme-sm font-medium text-gray-700 dark:text-gray-200',
+    'dcf-builder-dashboard-settings-label flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-200',
   settingsHelp:
     'dcf-builder-dashboard-settings-help text-gray-400 transition-colors hover:text-gray-500 focus-visible:text-gray-600 focus-visible:outline-none dark:text-gray-500 dark:hover:text-gray-400',
   configSummary:
-    'dcf-builder-dashboard-config-summary mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-theme-xs text-gray-500 dark:text-gray-400',
+    'dcf-builder-dashboard-config-summary mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400',
   configSummaryItem: 'dcf-builder-dashboard-config-summary-item flex items-center gap-1',
   workspace: 'dcf-builder-dashboard-workspace min-w-0',
   canvasWrap:
     'dcf-builder-dashboard-canvas-wrap relative rounded-xl border border-gray-200 bg-white p-3 shadow-theme-xs dark:border-gray-700 dark:bg-white/[0.03] sm:p-5',
   canvas: 'dcf-builder-dashboard-canvas min-h-40 rounded-lg bg-gray-50 dark:bg-gray-900/50',
-  tile: 'dcf-builder-dashboard-tile relative flex h-full w-full cursor-grab items-center justify-center gap-2 overflow-hidden rounded-lg border border-gray-200 bg-white p-3 text-center text-theme-sm font-medium text-gray-700 shadow-theme-xs transition duration-200 hover:border-primary-300 hover:shadow-theme-sm active:cursor-grabbing focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-primary-500/50',
+  tile: 'dcf-builder-dashboard-tile relative flex h-full w-full cursor-grab items-center justify-center gap-2 overflow-hidden rounded-lg border border-gray-200 bg-white p-3 text-center text-sm font-medium text-gray-700 shadow-theme-xs transition duration-200 hover:border-primary-300 hover:shadow-theme-sm active:cursor-grabbing focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-primary-500/50',
   tileIcon:
     'dcf-builder-dashboard-tile-icon flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400',
   tileLabel: 'dcf-builder-dashboard-tile-label min-w-0 truncate',
@@ -367,7 +367,7 @@ export const builderDashboardTheme = {
   actions: 'dcf-builder-dashboard-actions mt-4 flex justify-end gap-2',
   closeButton: 'dcf-builder-dashboard-close',
   editButton:
-    'dcf-builder-dashboard-edit-button group fixed z-50 flex cursor-pointer items-center gap-0 overflow-hidden rounded-full border border-gray-200 bg-white/90 min-h-(--dcf-control-height) pr-3 pl-3 text-theme-sm font-medium text-gray-700 shadow-theme-sm opacity-50 transition-all duration-200 ease-out hover:gap-2 hover:pr-4 hover:opacity-100 focus-visible:gap-2 focus-visible:pr-4 focus-visible:opacity-100 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-200',
+    'dcf-builder-dashboard-edit-button group fixed z-50 flex cursor-pointer items-center gap-0 overflow-hidden rounded-full border border-gray-200 bg-white/90 min-h-(--dcf-control-height) pr-3 pl-3 text-sm font-medium text-gray-700 shadow-theme-sm opacity-50 transition-all duration-200 ease-out hover:gap-2 hover:pr-4 hover:opacity-100 focus-visible:gap-2 focus-visible:pr-4 focus-visible:opacity-100 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-200',
   editButtonLabel:
     'dcf-builder-dashboard-edit-button-label max-w-0 whitespace-nowrap opacity-0 transition-all duration-200 ease-out group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:opacity-100',
   editButtonPositions: {
@@ -380,7 +380,7 @@ export const builderDashboardTheme = {
   confirmCard:
     'dcf-builder-dashboard-confirm-card w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-theme-sm dark:border-gray-700 dark:bg-gray-900',
   confirmTitle: 'dcf-builder-dashboard-confirm-title text-lg font-semibold text-gray-900 dark:text-white',
-  confirmText: 'dcf-builder-dashboard-confirm-text mt-2 text-theme-sm text-gray-500 dark:text-gray-400',
+  confirmText: 'dcf-builder-dashboard-confirm-text mt-2 text-sm text-gray-500 dark:text-gray-400',
   confirmActions: 'dcf-builder-dashboard-confirm-actions mt-6 flex flex-wrap justify-end gap-2',
   read: 'dcf-builder-dashboard-read min-w-0 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-white/[0.03]',
   delete: 'dcf-builder-dashboard-delete flex justify-center py-8',

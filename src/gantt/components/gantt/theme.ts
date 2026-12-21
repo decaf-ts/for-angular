@@ -452,10 +452,10 @@ export const ganttTheme = {
     'dcf-gantt-toolbar flex flex-wrap items-center justify-between gap-2 max-[640px]:flex-col max-[640px]:items-start',
   toolbarEdit:
     'dcf-gantt-toolbar-edit rounded border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 forced-colors:border-[ButtonText]',
-  title: 'dcf-gantt-title text-[0.95rem] font-semibold',
+  title: 'dcf-gantt-title text-base font-semibold',
   views:
     'dcf-gantt-views inline-flex flex-wrap gap-0.5 rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-gray-100)] p-0.5',
-  view: 'dcf-gantt-view min-h-(--dcf-control-height) min-w-(--dcf-control-height) cursor-pointer rounded-[calc(var(--dcf-border-radius,6px)-2px)] border-0 px-3 text-[0.8rem] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 forced-colors:outline-[Highlight]',
+  view: 'dcf-gantt-view min-h-(--dcf-control-height) min-w-(--dcf-control-height) cursor-pointer rounded-[calc(var(--dcf-border-radius,6px)-2px)] border-0 px-3 text-sm font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] disabled:cursor-not-allowed disabled:opacity-60 forced-colors:outline-[Highlight]',
   viewActive:
     'dcf-gantt-view-active [background:var(--gantt-color-primary)] [color:var(--gantt-color-text-inverse)] hover:not-disabled:[background:var(--gantt-color-primary)] hover:not-disabled:[color:var(--gantt-color-text-inverse)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
   viewInactive:
@@ -466,7 +466,7 @@ export const ganttTheme = {
   spinner: 'dcf-gantt-spinner motion-reduce:animate-none',
   error: 'dcf-gantt-state-error [border-color:var(--gantt-color-danger)] [color:var(--gantt-color-danger)]',
   retry:
-    'dcf-gantt-retry cursor-pointer rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] px-3 [color:inherit] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] hover:bg-[var(--gantt-color-gray-100)] forced-colors:border-[ButtonText]',
+    'dcf-gantt-retry cursor-pointer rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] px-3 text-sm [color:inherit] font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] hover:bg-[var(--gantt-color-gray-100)] forced-colors:border-[ButtonText]',
   empty: 'dcf-gantt-state-empty text-gray-600 dark:text-gray-300',
   canvas:
     'dcf-gantt-canvas relative h-[32rem] min-h-[20rem] min-w-0 overflow-hidden rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] max-[640px]:h-96 forced-colors:border-[CanvasText]',
@@ -474,30 +474,30 @@ export const ganttTheme = {
   tableTitle: 'dcf-gantt-table-title block min-w-8 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-semibold',
   tableDot: 'dcf-gantt-table-dot inline-block size-2 shrink-0 rounded-full',
   tableRange:
-    'dcf-gantt-table-range block min-w-0 max-w-[50%] shrink-0 truncate text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
+    'dcf-gantt-table-range block min-w-0 max-w-[50%] shrink-0 truncate text-xs tabular-nums [color:var(--gantt-color-text-muted)]',
   tableProgress: 'dcf-gantt-table-progress tabular-nums [color:var(--gantt-color-text-muted)]',
   groupRow:
     'dcf-gantt-group-row flex min-w-0 items-center gap-2 text-xs font-semibold [color:var(--gantt-color-text-main)]',
   groupTitle: 'dcf-gantt-group-title min-w-0 flex-1 truncate',
   groupCount:
-    'dcf-gantt-group-count shrink-0 rounded-full [background:color-mix(in_srgb,var(--gantt-color-primary)_14%,var(--gantt-color-background))] px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums [color:var(--gantt-color-text-main)]',
+    'dcf-gantt-group-count shrink-0 rounded-full [background:color-mix(in_srgb,var(--gantt-color-primary)_14%,var(--gantt-color-background))] px-1.5 py-0.5 text-xs font-medium tabular-nums [color:var(--gantt-color-text-main)]',
   bar: 'dcf-gantt-bar flex min-w-0 items-center rounded',
   barLabel:
     'dcf-gantt-bar-label block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-none [color:var(--gantt-color-text-main)]',
   barDuration:
-    'dcf-gantt-bar-duration whitespace-nowrap text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
+    'dcf-gantt-bar-duration whitespace-nowrap text-xs tabular-nums [color:var(--gantt-color-text-muted)]',
   barMilestone: 'dcf-gantt-bar-milestone inline-flex w-max items-center gap-2 overflow-visible',
   barMilestoneDiamond:
     'dcf-gantt-bar-milestone-diamond size-3 min-w-3 rotate-45 rounded-xs forced-colors:bg-[Highlight]',
   barMilestoneDate:
-    'dcf-gantt-bar-milestone-date whitespace-nowrap text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
+    'dcf-gantt-bar-milestone-date whitespace-nowrap text-xs tabular-nums [color:var(--gantt-color-text-muted)]',
   issues:
-    'dcf-gantt-issues m-0 border-l-[3px] border-[var(--gantt-color-danger)] bg-[var(--gantt-color-gray-100)] py-2 pl-8 pr-3 text-[0.8rem] [color:var(--gantt-color-text-muted)] forced-colors:border-[CanvasText]',
+    'dcf-gantt-issues m-0 border-l-[3px] border-[var(--gantt-color-danger)] bg-[var(--gantt-color-gray-100)] py-2 pl-8 pr-3 text-sm [color:var(--gantt-color-text-muted)] forced-colors:border-[CanvasText]',
   issue: 'dcf-gantt-issue my-0.5',
   detail:
     'dcf-gantt-detail flex flex-col gap-2 rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] p-3 [color:var(--gantt-color-text-main)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] forced-colors:border-[CanvasText] forced-colors:focus-visible:outline-[Highlight]',
   detailFields: 'dcf-gantt-detail-fields flex flex-col gap-3',
   fieldError: 'dcf-gantt-field-error m-0 text-sm text-error-700 dark:text-error-300 forced-colors:text-[MarkText]',
-  help: 'dcf-gantt-help m-0 text-[0.8rem] [color:var(--gantt-color-text-muted)]',
+  help: 'dcf-gantt-help m-0 text-sm [color:var(--gantt-color-text-muted)]',
   srOnly: 'dcf-gantt-sr-only sr-only',
 } as const satisfies IGanttTheme;

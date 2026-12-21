@@ -45,7 +45,7 @@ export interface ICodeEditorTheme {
 export const codeEditorTheme = {
   host: 'dcf-code-editor-host block w-full resize-y overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900',
   hostSized: 'h-[var(--code-editor-height,160px)] min-h-[var(--code-editor-min-height,160px)]',
-  hostFormula: 'dcf-code-editor-host--formula h-auto min-h-7 max-h-30 resize-none',
+  hostFormula: 'dcf-code-editor-host--formula h-auto min-h-[calc(var(--dcf-control-height)-0.5rem)] max-h-30 resize-none',
   fallback:
     'dcf-code-editor-fallback block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-primary dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-400',
   fallbackFormula: 'field-sizing-content',

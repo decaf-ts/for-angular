@@ -51,7 +51,7 @@ import { CHART_DARK_SERIES_TOKENS, CHART_LIGHT_SERIES_TOKENS, CHART_TABLE_ROW_LI
 import { isChartDatasetSource, toChartRows } from '../../echarts/virtual-dataset';
 import type { ChartDatasetBinding, VirtualDatasetQuery } from '../../echarts/virtual-dataset';
 import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from '../apex-config';
-import { buildApexOptions } from '../apex-options';
+import { APEX_FONT_SIZE_FALLBACKS, buildApexOptions } from '../apex-options';
 import type { ApexChartType, IApexPalette } from '../apex-options';
 import { APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT, apexChartTheme } from './theme';
 
@@ -396,11 +396,12 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   }
 
   /**
-   * @description Resolves series, text and grid colors from the active palette tokens.
+   * @description Resolves series, text and grid colors plus the type scale from the active palette tokens.
    * @summary Series colors come from the shared `CHART_*_SERIES_TOKENS` chains; the chain's
    * terminal palette token is passed to the color resolver as a `var(…)` expression, never a hex.
    * Text and grid fall back to the Apex family's system-colour constants when the token does not
-   * resolve or dark mode is disabled.
+   * resolve or dark mode is disabled. The `fontSizes` steps are read from the host's computed
+   * `--text-xs`..`--text-xl` values, falling back to the desktop reference sizes.
    * @return {IApexPalette} The resolved palette.
    * @private
    */
@@ -418,7 +419,29 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
       grid: token('--dcf-border-color', APEX_GRID_FALLBACK),
       mode: dark ? 'dark' : 'light',
       fontFamily: getComputedStyle(this.host.nativeElement).fontFamily,
+      fontSizes: {
+        xs: this.cssFontSize('--text-xs', APEX_FONT_SIZE_FALLBACKS.xs),
+        sm: this.cssFontSize('--text-sm', APEX_FONT_SIZE_FALLBACKS.sm),
+        base: this.cssFontSize('--text-base', APEX_FONT_SIZE_FALLBACKS.base),
+        lg: this.cssFontSize('--text-lg', APEX_FONT_SIZE_FALLBACKS.lg),
+        xl: this.cssFontSize('--text-xl', APEX_FONT_SIZE_FALLBACKS.xl),
+      },
     };
+  }
+
+  /**
+   * Resolves a CSS custom property holding a font size to its computed value.
+   * A probe element resolves the `var()` chain against the host's ancestors; `fallback` when the
+   * computed value is empty or a browser cannot resolve it.
+   */
+  private cssFontSize(name: string, fallback: string): string {
+    const probe = document.createElement('span');
+    probe.style.fontSize = `var(${name}, ${fallback})`;
+    this.host.nativeElement.appendChild(probe);
+    const resolved = getComputedStyle(probe).fontSize;
+    probe.remove();
+    // environments without CSS custom-property resolution return the literal `var(...)` expression
+    return resolved && !resolved.startsWith('var(') ? resolved : fallback;
   }
 
   /**

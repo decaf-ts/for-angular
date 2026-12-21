@@ -520,6 +520,8 @@ describe('DcfScannerComponent', () => {
       }
       expect(opener.classList.contains('dcf-touch-target')).toBe(false);
       expect(opener.classList.contains('min-h-(--dcf-control-height)') || opener.classList.contains('size-(--dcf-control-height)')).toBe(true);
+      expect(scannerTheme.input).toContain('h-(--dcf-control-height)');
+      expect(scannerTheme.input).toContain('text-sm');
     });
 
     it('[C39] the scanner theme sets a dark: class for every colour it sets', () => {

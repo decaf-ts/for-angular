@@ -47,6 +47,35 @@ export function apexXAxisLabels(containerWidth?: number): IApexAxisLabels {
   return { rotate: 0, hideOverlappingLabels: true };
 }
 
+/** Type-scale steps resolved from the host's computed `--text-*` values. */
+export interface IApexFontSizes {
+  /** `--text-xs` step (axis labels). */
+  readonly xs: string;
+  /** `--text-sm` step (legend and donut labels). */
+  readonly sm: string;
+  /** `--text-base` step (radial gauge labels). */
+  readonly base: string;
+  /** `--text-lg` step. */
+  readonly lg: string;
+  /** `--text-xl` step. */
+  readonly xl: string;
+}
+
+/** Desktop reference font sizes used when the palette carries no resolved `fontSizes`. */
+export const APEX_FONT_SIZE_FALLBACKS: IApexFontSizes = {
+  xs: '12px',
+  sm: '14px',
+  base: '16px',
+  lg: '17px',
+  xl: '21px',
+};
+
+/** Tailwind's fixed `text-2xl` step (24px in both widths) used by the donut value. */
+const APEX_DONUT_VALUE_FONT_SIZE = '24px';
+
+/** Radial semi gauge display value: documented display exception with no close derived step. */
+const APEX_RADIAL_SEMI_FONT_SIZE = '40px';
+
 /** Colors and font resolved from the active palette, handed to the builders. */
 export interface IApexPalette {
   /** Series colors in order. */
@@ -59,6 +88,13 @@ export interface IApexPalette {
   readonly mode: 'light' | 'dark';
   /** Font family inherited from the host. */
   readonly fontFamily: string;
+  /** Type-scale steps resolved from the host's computed `--text-*` values; absent keeps the desktop fallbacks. */
+  readonly fontSizes?: IApexFontSizes;
+}
+
+/** Resolves a palette type-scale step, falling back to the desktop reference value. */
+function apexFont(palette: IApexPalette, step: keyof IApexFontSizes): string {
+  return palette.fontSizes?.[step] ?? APEX_FONT_SIZE_FALLBACKS[step];
 }
 
 /**
@@ -97,12 +133,17 @@ export function apexCycleColors(colors: readonly string[], count: number): strin
 }
 
 /** Legend look shared by every family: round 5px markers and the demo spacing. */
-function apexLegend(show: boolean, position: 'top' | 'bottom', horizontalAlign: 'left' | 'center'): ApexLegend {
+function apexLegend(
+  show: boolean,
+  position: 'top' | 'bottom',
+  horizontalAlign: 'left' | 'center',
+  palette: IApexPalette
+): ApexLegend {
   return {
     show,
     position,
     horizontalAlign,
-    fontSize: '14px',
+    fontSize: apexFont(palette, 'sm'),
     markers: { size: 5, shape: 'circle', strokeWidth: 0, offsetX: -2 },
     itemMargin: { horizontal: 10, vertical: 0 },
   };
@@ -175,9 +216,9 @@ export function buildApexBarOptions(
     yaxis: {
       title: { text: undefined },
       // the value axis of a horizontal bar chart is the x-axis, so its labels are left alone here
-      labels: config.horizontal === true ? undefined : { formatter: apexCompact, style: { fontSize: '12px' } },
+      labels: config.horizontal === true ? undefined : { formatter: apexCompact, style: { fontSize: apexFont(palette, 'xs') } },
     },
-    legend: apexLegend(showLegend, 'top', 'left'),
+    legend: apexLegend(showLegend, 'top', 'left', palette),
     grid: { borderColor: palette.grid, strokeDashArray: 0, yaxis: { lines: { show: true } } },
     fill: { opacity: 1 },
     tooltip: { enabled: config.tooltip !== false, theme: palette.mode, x: { show: false } },
@@ -248,8 +289,8 @@ export function buildApexLineOptions(
       axisTicks: { show: false },
       tooltip: { enabled: false },
     },
-    yaxis: { title: { text: undefined }, labels: { formatter: apexCompact, style: { fontSize: '12px' } } },
-    legend: apexLegend(config.legend === true, 'top', 'left'),
+    yaxis: { title: { text: undefined }, labels: { formatter: apexCompact, style: { fontSize: apexFont(palette, 'xs') } } },
+    legend: apexLegend(config.legend === true, 'top', 'left', palette),
     grid: {
       position: 'back',
       borderColor: palette.grid,
@@ -309,11 +350,11 @@ export function buildApexPieOptions(
               background: 'transparent',
               labels: {
                 show: true,
-                name: { show: true, offsetY: 20, fontSize: '14px', fontWeight: '400', color: palette.text },
+                name: { show: true, offsetY: 20, fontSize: apexFont(palette, 'sm'), fontWeight: '400', color: palette.text },
                 value: {
                   show: true,
                   offsetY: -14,
-                  fontSize: '24px',
+                  fontSize: APEX_DONUT_VALUE_FONT_SIZE,
                   fontWeight: '600',
                   color: palette.text,
                   formatter: (value: string) => apexCompact(Number(value)),
@@ -322,7 +363,7 @@ export function buildApexPieOptions(
                   show: true,
                   showAlways: true,
                   label: totalLabel,
-                  fontSize: '14px',
+                  fontSize: apexFont(palette, 'sm'),
                   fontWeight: '400',
                   color: palette.text,
                   formatter: total,
@@ -335,7 +376,7 @@ export function buildApexPieOptions(
     states: { hover: { filter: { type: 'none' } }, active: { filter: { type: 'none' } } },
     dataLabels: { enabled: false },
     stroke: { show: false, width: 0 },
-    legend: apexLegend(config.legend !== false, 'bottom', 'center'),
+    legend: apexLegend(config.legend !== false, 'bottom', 'center', palette),
     tooltip: { enabled: config.tooltip !== false, theme: palette.mode, fillSeriesColor: false },
   };
 }
@@ -391,10 +432,13 @@ export function buildApexRadarOptions(
     yaxis: {
       show: true,
       min: 0,
-      labels: { style: { fontSize: '11px' }, formatter: (value: number) => (value === 0 ? '' : apexCompact(value)) },
+      labels: {
+        style: { fontSize: apexFont(palette, 'xs') },
+        formatter: (value: number) => (value === 0 ? '' : apexCompact(value)),
+      },
     },
-    xaxis: { labels: { style: { fontSize: '13px' } } },
-    legend: apexLegend(config.legend !== false, 'bottom', 'center'),
+    xaxis: { labels: { style: { fontSize: apexFont(palette, 'xs') } } },
+    legend: apexLegend(config.legend !== false, 'bottom', 'center', palette),
     tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
   };
 }
@@ -444,10 +488,10 @@ export function buildApexRadialOptions(
         track: { background: palette.grid, strokeWidth: '100%' },
         dataLabels: {
           show: true,
-          name: { show: !semi, fontSize: '16px', fontWeight: '700', color: palette.text, offsetY: -8 },
+          name: { show: !semi, fontSize: apexFont(palette, 'base'), fontWeight: '700', color: palette.text, offsetY: -8 },
           value: {
             show: true,
-            fontSize: semi ? '40px' : '16px',
+            fontSize: semi ? APEX_RADIAL_SEMI_FONT_SIZE : apexFont(palette, 'base'),
             fontWeight: semi ? '600' : '400',
             color: palette.text,
             offsetY: semi ? -30 : 8,
@@ -468,7 +512,7 @@ export function buildApexRadialOptions(
       },
     },
     stroke: { lineCap: semi ? 'round' : 'butt' },
-    legend: apexLegend(config.legend === true, 'bottom', 'center'),
+    legend: apexLegend(config.legend === true, 'bottom', 'center', palette),
     tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
   };
 }

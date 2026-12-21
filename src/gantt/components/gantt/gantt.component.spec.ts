@@ -1676,6 +1676,25 @@ describe('DcfGanttComponent', () => {
       expectSlotRendered(slot, grouped.nativeElement);
   });
 
+  it('keeps the gantt typography on the derived scale with no rem literals', () => {
+    expect(ganttTheme.title).toContain('text-base');
+    expect(ganttTheme.view).toContain('text-sm');
+    expect(ganttTheme.view).toContain('min-h-(--dcf-control-height)');
+    expect(ganttTheme.issues).toContain('text-sm');
+    expect(ganttTheme.help).toContain('text-sm');
+    for (const slot of [
+      ganttTheme.tableRange,
+      ganttTheme.groupCount,
+      ganttTheme.barDuration,
+      ganttTheme.barMilestoneDate,
+    ]) {
+      expect(slot).toContain('text-xs');
+    }
+    for (const slot of Object.values(ganttTheme)) {
+      if (typeof slot === 'string') expect(slot).not.toMatch(/text-\[0\./);
+    }
+  });
+
   it('applies exactly one border, background and text colour utility to the active and inactive scale buttons', () => {
     const fixture = render();
     const buttons = Array.from(

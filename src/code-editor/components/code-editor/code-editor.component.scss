@@ -3,7 +3,7 @@
 .dcf-code-editor-host .cm-editor {
   height: 100%;
   font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .dcf-code-editor-host .cm-editor.cm-focused {
@@ -12,7 +12,7 @@
 }
 
 .dcf-code-editor-host--formula .cm-editor {
-  min-height: 1.75rem;
+  min-height: calc(var(--dcf-control-height) - 0.5rem);
 }
 
 .dcf-code-editor-host--formula .cm-scroller {

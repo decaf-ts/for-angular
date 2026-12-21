@@ -20,6 +20,8 @@ import { apexChartTheme } from './theme';
 /** Label settings the chart holds, as ApexCharts completes them with its defaults. */
 interface IApexOptions {
   chart?: { animations?: { enabled?: boolean } };
+  legend?: { fontSize?: string };
+  yaxis?: { labels?: { style?: { fontSize?: string } } } | { labels?: { style?: { fontSize?: string } } }[];
   xaxis?: { categories: string[]; labels?: { rotate: number; rotateAlways?: boolean; hideOverlappingLabels: boolean } };
 }
 
@@ -156,6 +158,13 @@ describe('DcfApexChartComponent x-axis labels by container width', () => {
 
     // the data follows the new options untouched
     expect(chart().w.config.xaxis?.categories).toEqual(['Week 1', 'Week 2', 'Week 3']);
+  });
+
+  it('sends the palette type-scale sizes to the chart options', () => {
+    expect(chart().w.config.legend?.fontSize).toBe('14px');
+    const yaxes = chart().w.config.yaxis;
+    const yaxis = Array.isArray(yaxes) ? yaxes[0] : yaxes;
+    expect(yaxis?.labels?.style?.fontSize).toBe('12px');
   });
 
   it('does not render again when the host width did not change', async () => {

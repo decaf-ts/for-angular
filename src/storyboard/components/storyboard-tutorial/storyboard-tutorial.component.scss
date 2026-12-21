@@ -70,7 +70,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1;
   cursor: pointer;
   opacity: 0.6;
@@ -78,13 +78,13 @@
 
 .dcf-storyboard-tutorial__bubble-title {
   margin: 0 0 0.35rem;
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
 .dcf-storyboard-tutorial__bubble-content {
   margin: 0 0 0.65rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
   opacity: 0.85;
 }
@@ -97,7 +97,7 @@
 }
 
 .dcf-storyboard-tutorial__bubble-progress {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   opacity: 0.6;
 }
 
@@ -190,7 +190,7 @@
   border-radius: 999px;
   background: var(--dcf-spotlight-accent);
   color: var(--color-white);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1;
   box-shadow: 0 2px 6px color-mix(in oklab, var(--color-gray-950) 35%, transparent);
@@ -219,7 +219,7 @@
   border-radius: 999px;
   background: var(--color-gray-900);
   color: var(--color-white, #ffffff);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -246,12 +246,12 @@
   border-radius: 999px;
   background: var(--dcf-spotlight-accent);
   color: var(--color-white);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
 .dcf-storyboard-tutorial__callout-hint {
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;

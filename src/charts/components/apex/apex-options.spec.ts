@@ -360,3 +360,21 @@ describe('buildApexOptions dispatch', () => {
     expect(buildApexOptions('bar', {}, rows, palette, 300).chart?.type).toBe('bar');
   });
 });
+
+describe('palette font sizes', () => {
+  it('reads the resolved fontSizes steps and keeps desktop fallbacks when absent', () => {
+    const sizes = { xs: '14px', sm: '16px', base: '18px', lg: '19px', xl: '23px' };
+    const scaled: IApexPalette = { ...palette, fontSizes: sizes };
+    expect(buildApexBarOptions({}, rows, scaled, 300).legend?.fontSize).toBe('16px');
+    expect(
+      (buildApexBarOptions({}, rows, scaled, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style
+        ?.fontSize
+    ).toBe('14px');
+    expect(buildApexPieOptions({}, [{ name: 'A', value: 1 }], scaled, 300).plotOptions?.pie?.donut?.labels?.value?.fontSize).toBe('24px');
+    expect(buildApexRadialOptions({}, [{ name: 'A', value: 1 }], scaled, 300).plotOptions?.radialBar?.dataLabels?.name?.fontSize).toBe('18px');
+
+    expect(buildApexBarOptions({}, rows, palette, 300).legend?.fontSize).toBe('14px');
+    expect(buildApexPieOptions({}, [{ name: 'A', value: 1 }], palette, 300).plotOptions?.pie?.donut?.labels?.name?.fontSize).toBe('14px');
+    expect(buildApexRadialOptions({ semi: true }, [{ name: 'A', value: 1 }], palette, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('40px');
+  });
+});

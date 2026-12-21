@@ -493,6 +493,8 @@ describe('DcfCodeEditorComponent', () => {
         expect(host.classList.contains(token), token).toBe(true);
       expect(codeEditorTheme.hostSized).toContain('var(--code-editor-height,160px)');
       expect(codeEditorTheme.hostSized).toContain('var(--code-editor-min-height,160px)');
+      expect(codeEditorTheme.hostFormula).toContain('min-h-[calc(var(--dcf-control-height)-0.5rem)]');
+      expect(codeEditorTheme.hostFormula).not.toContain('min-h-7');
       expect(host.style.height).toBe('');
       expect(host.style.minHeight).toBe('');
     });
