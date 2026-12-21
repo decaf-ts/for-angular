@@ -82,26 +82,41 @@ export class AppRoutes {
     children: [
       {
         path: 'scrum',
-        loadComponent: () => import('./pages/scrum/scrum.page').then((m) => m.ScrumPage),
-        menu: { label: 'menu.scrum', icon: 'ti-layout-kanban' },
+        model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
+        isCrud: false,
+        title: 'menu.features.scrum',
+        menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
+      },
+      {
+        path: 'kanban',
+        model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
+        isCrud: false,
+        title: 'menu.features.kanban',
+        menu: { label: 'menu.features.kanban', icon: 'ti-layout-board' },
       },
 
       {
         path: 'math',
-        loadComponent: () => import('./pages/math/math.page').then((m) => m.MathPage),
-        menu: { label: 'menu.math', icon: 'ti-math' },
+        model: () => import('./models/MathPageModel').then((m) => m.MathPageModel),
+        isCrud: false,
+        title: 'menu.features.math',
+        menu: { label: 'menu.features.math', icon: 'ti-math' },
       },
 
       {
-        path: 'barcode',
-        loadComponent: () => import('./pages/barcode/barcode.page').then((m) => m.BarcodePage),
-        menu: { label: 'menu.barcode', icon: 'ti-file-barcode' },
+        path: 'barcode-model',
+        model: () => import('./models/BarcodePageModel').then((m) => m.BarcodePageModel),
+        isCrud: false,
+        title: 'menu.features.barcode',
+        menu: { label: 'menu.features.barcode', icon: 'ti-file-barcode' },
       },
 
       {
         path: 'gantt',
-        loadComponent: () => import('./pages/gantt/gantt.page').then((m) => m.GanttPage),
-        menu: { label: 'menu.gantt', icon: 'ti-chart-arrows' },
+        model: () => import('./models/GanttPageModel').then((m) => m.GanttPageModel),
+        isCrud: false,
+        title: 'menu.features.gantt',
+        menu: { label: 'menu.features.gantt', icon: 'ti-chart-arrows' },
       },
 
       {
@@ -194,44 +209,6 @@ export class AppRoutes {
     menu: { label: 'menu.features.models', icon: 'components' },
     children: [
       {
-        path: 'kanban',
-        model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
-        isCrud: false,
-        title: 'menu.features.kanban',
-        menu: { label: 'menu.features.kanban', icon: 'ti-layout-board' },
-      },
-      {
-        path: 'scrum-model',
-        model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
-        isCrud: false,
-        title: 'menu.features.scrum',
-        menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
-      },
-
-      {
-        path: 'math-model',
-        model: () => import('./models/MathPageModel').then((m) => m.MathPageModel),
-        isCrud: false,
-        title: 'menu.features.math',
-        menu: { label: 'menu.features.math', icon: 'ti-math' },
-      },
-
-      {
-        path: 'barcode-model',
-        model: () => import('./models/BarcodePageModel').then((m) => m.BarcodePageModel),
-        isCrud: false,
-        title: 'menu.features.barcode',
-        menu: { label: 'menu.features.barcode', icon: 'ti-file-barcode' },
-      },
-      {
-        path: 'gantt-model',
-        model: () => import('./models/GanttPageModel').then((m) => m.GanttPageModel),
-        isCrud: false,
-        title: 'menu.features.gantt',
-        menu: { label: 'menu.features.gantt', icon: 'ti-chart-arrows' },
-      },
-
-      {
         path: 'code-editor-model',
         model: () => import('./models/CodeEditorPageModel').then((m) => m.CodeEditorPageModel),
         isCrud: false,
@@ -321,12 +298,14 @@ export class AppRoutes {
     children: [
       {
         path: 'workflow-canvas',
-        loadComponent: () => import('./pages/harness/workflow-canvas/workflow-canvas.page').then((m) => m.WorkflowCanvasPage),
+        loadComponent: () =>
+          import('./pages/harness/workflow-canvas/workflow-canvas.page').then((m) => m.WorkflowCanvasPage),
         menu: { label: 'menu.harness.workflowCanvas', icon: 'ti-route' },
       },
       {
         path: 'agent-hierarchy',
-        loadComponent: () => import('./pages/harness/agent-hierarchy/agent-hierarchy.page').then((m) => m.AgentHierarchyPage),
+        loadComponent: () =>
+          import('./pages/harness/agent-hierarchy/agent-hierarchy.page').then((m) => m.AgentHierarchyPage),
         menu: { label: 'menu.harness.agentHierarchy', icon: 'ti-hierarchy-3' },
       },
       {
@@ -366,8 +345,7 @@ export class AppRoutes {
       },
       {
         path: 'dsw-workspace',
-        loadComponent: () =>
-          import('./pages/harness/dsw-workspace/dsw-workspace.page').then((m) => m.DswWorkspacePage),
+        loadComponent: () => import('./pages/harness/dsw-workspace/dsw-workspace.page').then((m) => m.DswWorkspacePage),
         menu: { label: 'menu.harness.dswWorkspace', icon: 'ti-layout-sidebar-left-expand' },
       },
       {
@@ -378,8 +356,7 @@ export class AppRoutes {
       },
       {
         path: 'memory-skills',
-        loadComponent: () =>
-          import('./pages/harness/memory-skills/memory-skills.page').then((m) => m.MemorySkillsPage),
+        loadComponent: () => import('./pages/harness/memory-skills/memory-skills.page').then((m) => m.MemorySkillsPage),
         menu: { label: 'menu.harness.memorySkills', icon: 'ti-brain' },
       },
       {
@@ -410,8 +387,7 @@ export class AppRoutes {
       },
       {
         path: 'eval-results',
-        loadComponent: () =>
-          import('./pages/harness/eval-results/eval-results.page').then((m) => m.EvalResultsPage),
+        loadComponent: () => import('./pages/harness/eval-results/eval-results.page').then((m) => m.EvalResultsPage),
         menu: { label: 'menu.harness.evalResults', icon: 'ti-report-analytics' },
       },
     ],
