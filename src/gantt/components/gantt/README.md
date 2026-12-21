@@ -50,9 +50,11 @@ this component (it does not extend `DcfBaseDirective`; see
 readable (the marker is an underline under the tick, never a pill over the date).
 
 `sideWidth` defaults to `280` px. At or below the `640` px (`sm`) breakpoint the side table is
-hidden and the timeline spans the full canvas width, so bars mount on narrow viewports down to
-320 px and `.gantt-main-scrollbar` remains the horizontal scroller. Task titles stay visible in the
-bars and the detail panel.
+hidden and the timeline spans the full canvas width, so the first bar mounts on a `390` px viewport
+and narrower viewports mount it once the timeline is scrolled into view; `.gantt-main-scrollbar`
+remains the horizontal scroller. Between `641` and `672` px the side table stays visible and the
+first bar mounts after a small horizontal scroll. Task titles stay visible in the bars and the
+detail panel.
 
 An empty label input uses its translated `component.gantt.*` value. A non-empty value overrides
 that value. Scale labels may be overridden individually through `viewTypeLabels`.
