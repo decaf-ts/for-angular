@@ -38,6 +38,7 @@ const OUTPUTS = [
 // to (`--color-gray-900` is oklch(21% 0.034 264.665); the three literals below are the sRGB
 // renderings used for the contrast floors).
 const DARK_SURFACE = '#101828';
+const LIGHT_SURFACE = '#f9fafb';
 const GRAY_700 = '#374151';
 const GRAY_100 = '#f3f4f6';
 const CONTRAST = { graphical: 3, text: 4.5 };
@@ -175,8 +176,10 @@ function checkContract() {
   if (!/border-radius:\s*6px/.test(barBlock)) fail('contract: .dcf-gantt .gantt-bar-content has no 6px radius');
   if (!/color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+16%,\s*var\(--gantt-color-background\)\)/.test(themeScss))
     fail('contract: the bar track is not the 16% primary tint over the background');
-  if (!/\.dcf-palette-dark[^{]*\.gantt-bar-content-progress[^{]*\{[^}]*color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+70%,\s*var\(--dcf-color-contrast-white\)\)/s.test(scss))
-    fail('contract: the dark progress fill is not the 70% primary / contrast-white mix');
+  if (!/\.dcf-gantt \.gantt-bar-content-progress\s*\{[^}]*background:\s*color-mix\(in srgb,\s*var\(--gantt-color-primary\)\s+25%,\s*transparent\)\s*!important/s.test(scss))
+    fail('contract: the progress fill is not the 25% primary over transparent');
+  if (/\.dcf-palette-dark[^{]*\.gantt-bar-content-progress[^{]*\{[^}]*color-mix\(/s.test(scss))
+    fail('contract: the dark progress fill overrides the 25% primary fill');
 
   // 3. Today marker, now line and dot.
   if (!/\.dcf-gantt\s+\.today-rect\s*\{[^}]*height:\s*3px/s.test(scss))
@@ -239,14 +242,27 @@ function checkContract() {
   if (!primary || !warning) {
     fail('contract: palette tokens not parseable from src/assets/theme/variables.scss');
   } else {
-    const fillDark = mix(primary, white, 0.7);
+    const trackLight = mix(primary, LIGHT_SURFACE, 0.16);
+    const trackDark = mix(primary, DARK_SURFACE, 0.16);
+    const fillLight = mix(primary, trackLight, 0.25);
+    const fillDark = mix(primary, trackDark, 0.25);
     const diamond = mix(warning, black, 0.75);
     const floor = (name, fg, bg, min) => {
       const value = contrast(fg, bg);
       if (value < min) fail(`contract: contrast ${name} = ${value.toFixed(2)}:1, floor ${min}:1`);
     };
-    floor('progress fill light', primary, white, CONTRAST.graphical);
-    floor('progress fill dark', fillDark, DARK_SURFACE, CONTRAST.graphical);
+    floor('progress track/fill light', trackLight, fillLight, 1.1);
+    floor('progress track/fill dark', trackDark, fillDark, 1.1);
+    floor('progress boundary light', mix(primary, DARK_SURFACE, 0.6), fillLight, CONTRAST.graphical);
+    floor('progress boundary dark', mix(primary, white, 0.6), fillDark, CONTRAST.graphical);
+    floor('bar title on track light', DARK_SURFACE, trackLight, CONTRAST.text);
+    floor('bar title on fill light', DARK_SURFACE, fillLight, CONTRAST.text);
+    floor('bar title on track dark', white, trackDark, CONTRAST.text);
+    floor('bar title on fill dark', white, fillDark, CONTRAST.text);
+    floor('bar duration on track light', GRAY_700, trackLight, CONTRAST.text);
+    floor('bar duration on fill light', GRAY_700, fillLight, CONTRAST.text);
+    floor('bar duration on track dark', GRAY_100, trackDark, CONTRAST.text);
+    floor('bar duration on fill dark', GRAY_100, fillDark, CONTRAST.text);
     floor('track border light', mix(primary, white, 0.6), white, CONTRAST.graphical);
     floor('milestone diamond light', diamond, white, CONTRAST.graphical);
     floor('milestone diamond dark', diamond, DARK_SURFACE, CONTRAST.graphical);

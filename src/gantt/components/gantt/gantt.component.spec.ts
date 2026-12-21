@@ -1290,7 +1290,7 @@ describe('DcfGanttComponent', () => {
       const alpha = byId.get('a') as HTMLElement;
       expect(alpha.querySelector('.dcf-gantt-bar-duration')?.textContent?.trim()).toBe('3 d · 40%');
       expect(['left', 'right']).toContain(
-        alpha.querySelector('.dcf-gantt-bar-marker')?.getAttribute('data-side')
+        alpha.querySelector('.dcf-gantt-bar-duration')?.getAttribute('data-side')
       );
       expect(alpha.querySelector('.dcf-gantt-bar-label')?.textContent?.trim()).toBe('Alpha');
       const milestone = byId.get('m') as HTMLElement;
@@ -1529,22 +1529,23 @@ describe('DcfGanttComponent', () => {
     });
   });
 
-  it('keeps the progress fill at 3:1 against the row surface in both palettes', () => {
+  it('composites the 25% primary progress fill over the track and keeps bar text at 4.5:1 in both palettes', () => {
     const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
     const theme = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
     const palette = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
     expect(stylesheet).toContain('.dcf-gantt .gantt-bar-content-progress {\n  /* Primary fill');
     expect(stylesheet).toMatch(
-      /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-content-progress[\s\S]*?color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%,\s*var\(--dcf-color-contrast-white\)\s*\)/
+      /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 25%,\s*transparent\s*\) !important/
     );
+    expect(stylesheet).not.toMatch(/color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%/);
     expect(theme).toMatch(
       /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 16%,\s*var\(--gantt-color-background\)/
     );
     expect(theme).toContain('var(--gantt-color-primary) 60%');
 
     const primary = /\$dcf-color-primary:\s*(#[0-9a-fA-F]{6})/.exec(palette)?.[1] as string;
+    const channels = (hex: string): number[] => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
     const mix = (foreground: string, background: string, weight: number): string => {
-      const channels = (hex: string): number[] => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
       const foregroundChannels = channels(foreground);
       const backgroundChannels = channels(background);
       return (
@@ -1570,8 +1571,20 @@ describe('DcfGanttComponent', () => {
       const b = luminance(right);
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     };
-    expect(contrast(primary, '#ffffff')).toBeGreaterThanOrEqual(3);
-    expect(contrast(mix(primary, '#ffffff', 0.7), '#101828')).toBeGreaterThanOrEqual(3);
+    // Tailwind v4 gray approximations used by the contrast gate: light background gray-50, dark
+    // background gray-900, light main/muted text gray-900/gray-700, dark main/muted white/gray-100.
+    for (const [surface, main, muted] of [
+      ['#f9fafb', '#101828', '#374151'],
+      ['#101828', '#ffffff', '#f3f4f6'],
+    ]) {
+      const track = mix(primary, surface, 0.16);
+      const fill = mix(primary, track, 0.25);
+      expect(contrast(track, fill)).toBeGreaterThan(1);
+      expect(contrast(main, track)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(main, fill)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(muted, track)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(muted, fill)).toBeGreaterThanOrEqual(4.5);
+    }
     expect(contrast(mix(primary, '#ffffff', 0.6), '#ffffff')).toBeGreaterThanOrEqual(3);
   });
 
