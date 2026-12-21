@@ -136,7 +136,7 @@ describe('DcfMathInputComponent', () => {
   });
 
   it('exposes the size slot through the theme input: override renders, siblings keep defaults, undefined restores defaults', () => {
-    const override = 'min-h-[calc(var(--dcf-control-height)+2rem)]';
+    const override = 'custom-size-override';
     fixture.componentRef.setInput('size', 'default');
     fixture.componentRef.setInput('theme', { size: { small: override } } as unknown as Partial<IInputFieldTheme>);
     fixture.detectChanges();

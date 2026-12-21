@@ -64,6 +64,8 @@ export interface IModalTheme {
  * @property {string} title - Dialog heading rendered in both the alert and plain layouts.
  * @property {string} content - Wrapper of the translated confirmation message.
  * @property {string} confirmCodeContainer - Wrapper of the typed confirmation code gate.
+ * @property {string} codeInput - Layout classes for the typed confirmation code input; focus is
+ * drawn by the inherited input field single-indicator contract (border + ring).
  * @property {string} message - Instruction text above the confirmation code input.
  * @property {string} buttonsGrid - Right-aligned grid hosting the cancel/confirm buttons.
  * @interface IModalConfirmTheme
@@ -148,8 +150,7 @@ export const modalConfirmTheme = {
   title: 'dcf-title text-lg font-semibold text-gray-900 dark:text-white',
   content: 'dcf-content mt-2 text-sm text-gray-500 dark:text-gray-400',
   confirmCodeContainer: 'dcf-confirm-code-container mt-3',
-  codeInput:
-    'dcf-confirm-code-input mt-3 mb-2 focus-visible:outline-2! focus-visible:outline-solid! focus-visible:outline-[var(--dcf-color-primary)]! focus-visible:outline-offset-2!',
+  codeInput: 'dcf-confirm-code-input mt-3 mb-2',
   message: 'dcf-message text-sm text-gray-500 dark:text-gray-400',
   buttonsGrid: 'dcf-buttons-grid mt-4 flex items-center justify-end gap-2',
 } as const satisfies IModalConfirmTheme;

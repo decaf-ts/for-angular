@@ -6,16 +6,22 @@
  * field's `elementClass`; this theme only adds what a MathLive `<math-field>` needs on top.
  */
 
+import type { InputFieldSize } from '@decaf-ts/for-angular';
+
 /**
  * @description Class map describing the visual contract of the math input component.
  * @summary Every slot is a plain Tailwind class string; a class that changes between palettes
  * carries its `dark:` counterpart in the same string.
  * @property {string} field - Extra utility classes for `<math-field>`; component SCSS supplies MathLive styling.
+ * @property {Readonly<Record<InputFieldSize, string>>} [size] - Content-sized typography and token
+ * min-height floor per field size. The field grows with MathLive's content instead of using the
+ * input field's fixed `h-*` heights.
  * @interface IMathInputTheme
  * @memberOf module:math/components/math-input/theme
  */
 export interface IMathInputTheme {
   readonly field: string;
+  readonly size?: Readonly<Record<InputFieldSize, string>>;
 }
 
 /**
@@ -45,4 +51,9 @@ export interface IMathfieldElementLike {
  */
 export const mathInputTheme = {
   field: 'block',
+  size: {
+    small: 'min-h-[calc(var(--dcf-control-height)-0.5rem)] text-sm leading-5',
+    default: 'min-h-(--dcf-control-height) text-sm leading-5',
+    large: 'min-h-[calc(var(--dcf-control-height)+0.75rem)] text-base leading-6',
+  },
 } as const satisfies IMathInputTheme;

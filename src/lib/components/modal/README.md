@@ -62,7 +62,7 @@ confirmed code or `undefined` on cancel. A partial (short) code never dismisses 
 
 ### Behavior contracts
 
-- The expand control announces its current action. When a confirmation code is required, its message describes the input and confirm button, and the input has a keyboard focus outline.
+- The expand control announces its current action. When a confirmation code is required, its message describes the input and confirm button, and the input uses the shared text-field focus border and ring (no extra outline).
 
 - **Controlled overlay**: Ionic ignores programmatic `dismiss()` while `[isOpen]` is true,
   so all close paths flip the model (with an explicit `detectChanges()` — zoneless hosts

@@ -6,11 +6,6 @@
   font-size: var(--text-sm);
 }
 
-.dcf-code-editor-host .cm-editor.cm-focused {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
-}
-
 .dcf-code-editor-host--formula .cm-editor {
   min-height: calc(var(--dcf-control-height) - 0.5rem);
 }

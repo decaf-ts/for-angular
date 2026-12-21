@@ -6,7 +6,8 @@
 
 // MathLive exposes CSS custom properties and the parts `menu-toggle` and `virtual-keyboard-toggle`,
 // but no input to swap its icons. The tokens below align the field with the input field
-// (`DcfInputFieldComponent`); the border, radius, height and padding come from `elementClass`.
+// (`DcfInputFieldComponent`); the border, radius, min-height and padding come from `elementClass`,
+// which also carries the single focus indicator (border + glow).
 :host {
   display: block;
 }
@@ -25,13 +26,6 @@ math-field {
   --placeholder-color: var(--dcf-color-gray-5); // gray-500, same as the input placeholder
   --placeholder-opacity: 1;
   --hue: 258; // purple of the primary palette for the remaining MathLive accents
-
-  &:focus-within {
-    outline: 2px solid var(--color-primary-shade);
-    outline-offset: 2px;
-    border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
-  }
 
   &::part(virtual-keyboard-toggle),
   &::part(menu-toggle) {
@@ -67,11 +61,6 @@ math-field {
     var(--dcf-color-primary) 35%,
     transparent
   );
-
-  &:focus-within {
-    outline-color: var(--color-primary-tint);
-    border-color: color-mix(in oklch, var(--dcf-color-primary) 45%, black);
-  }
 
   &::part(virtual-keyboard-toggle),
   &::part(menu-toggle) {
