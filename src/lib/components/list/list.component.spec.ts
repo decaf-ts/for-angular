@@ -463,6 +463,17 @@ describe('DcfListComponent', () => {
     expect(component.searching()).toBe(false);
   });
 
+  it('C16: leaves the searchbar height to --dcf-control-height unless explicitly overridden', async () => {
+    await createList();
+    expect(component.searchbarHeight()).toBe('');
+    let host = fixture.nativeElement.querySelector('ngx-decaf-searchbar.dcf-list-search') as HTMLElement;
+    expect(host.style.height).toBe('');
+    fixture.componentRef.setInput('searchbarHeight', '3rem');
+    fixture.detectChanges();
+    host = fixture.nativeElement.querySelector('ngx-decaf-searchbar.dcf-list-search') as HTMLElement;
+    expect(host.style.height).toBe('3rem');
+  });
+
   it('renders the search empty state with the parsed term when nothing matches', async () => {
     await createList();
     await component.handleSearch('no-such-term');

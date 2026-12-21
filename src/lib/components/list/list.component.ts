@@ -171,7 +171,7 @@ export class DcfListComponent<M extends Model> extends DcfListDirective<M> imple
   /**
    * @description Custom height for the search bar shell.
    * @summary Any CSS length applied as the shell's inline height, overriding the default
-   * `h-11` (44px) Tailwind class - e.g. `'40px'` to line the search bar up with `h-10` buttons.
+   * `--dcf-control-height` height that lines the search bar up with the create button.
    * @type {InputSignal<string>}
    * @default ''
    */

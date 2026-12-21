@@ -6,7 +6,7 @@ ion-infinite-scroll {
 }
 
 /* custom elements default to display:inline; searchbarHeight on the host must
-   resize the inner shell (h-11) */
+   resize the inner shell (sized by --dcf-control-height) */
 ngx-decaf-searchbar.dcf-list-search {
   display: block;
   width: 100%;

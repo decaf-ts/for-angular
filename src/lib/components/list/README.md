@@ -26,7 +26,7 @@ Registered via `@Dynamic()`.
   [showSearchbar]="true"
   [searchbarPlaceholder]="'Find...'"
   [showShortcutBadge]="false"
-  [searchbarHeight]="'40px'"
+  [searchbarHeight]="'2.75rem'"         <!-- optional CSS height; default follows --dcf-control-height -->
   [showRefresher]="true"
   [lines]="'full'"                     <!-- 'inset' | 'full' | 'none' -->
   [inset]="false"
