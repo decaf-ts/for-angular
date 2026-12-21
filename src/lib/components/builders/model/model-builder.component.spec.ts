@@ -6,7 +6,7 @@
  * `structuredOutputChangeEvent` emit contract, the primary-key semantics (P1-P3), per-property
  * default values (D1-D3), the decorator toggles and metadata cleanup (T1-T5), the
  * model-settings parity (M1-M4), the input model loading (L1-L3) and the child models
- * (C1-C3), plus the a11y reorder contract (C20-C21) and the i18n key contract.
+ * (C1-C3), plus the a11y contracts (C20-C22) and the i18n key contract.
  */
 
 import { TestBed } from '@angular/core/testing';
