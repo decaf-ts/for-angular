@@ -162,6 +162,7 @@ function createTranslateServiceMock(): TranslateService {
     getFallbackLang: (): string => 'en',
     instant: (key: string | string[], params?: KeyValue) => of(resolve(key, params)),
     get: (key: string | string[], params?: KeyValue) => of(resolve(key, params)),
+    getParsedResult: (key: string | string[], params?: KeyValue) => resolve(key, params),
   } as unknown as TranslateService;
 }
 
@@ -561,6 +562,48 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     const entry = NgxRenderingEngine.components('ngx-decaf-searchbar');
     expect(entry.constructor).toBe(DcfSearchbarComponent);
     expect(api.DcfSearchbarComponent).toBe(DcfSearchbarComponent);
+  });
+
+  describe('TICKET-21-12-2026-02 bound placeholder translation', () => {
+    it('translates a bound catalog key in both the input placeholder and its aria-label', async () => {
+      translationOverrides['app.search.placeholder'] = 'Translated placeholder';
+      await createSearchbar({ placeholder: 'app.search.placeholder' });
+
+      expect(visibleInput().getAttribute('placeholder')).toBe('Translated placeholder');
+      expect(visibleInput().getAttribute('aria-label')).toBe('Translated placeholder');
+    });
+
+    it('keeps a bound literal without a matching catalog key verbatim in both attributes', async () => {
+      await createSearchbar({ placeholder: 'Find records...' });
+
+      expect(visibleInput().getAttribute('placeholder')).toBe('Find records...');
+      expect(visibleInput().getAttribute('aria-label')).toBe('Find records...');
+    });
+
+    it('renders the bound key raw in both attributes when translatable is false', async () => {
+      translationOverrides['app.search.placeholder'] = 'Translated placeholder';
+      await createSearchbar({ placeholder: 'app.search.placeholder', translatable: false });
+
+      expect(visibleInput().getAttribute('placeholder')).toBe('app.search.placeholder');
+      expect(visibleInput().getAttribute('aria-label')).toBe('app.search.placeholder');
+    });
+
+    it('re-resolves a bound catalog key when the active language changes', async () => {
+      translationOverrides['app.search.placeholder'] = 'Translated placeholder';
+      await createSearchbar({ placeholder: 'app.search.placeholder' });
+      expect(visibleInput().getAttribute('placeholder')).toBe('Translated placeholder');
+
+      translationOverrides['app.search.placeholder'] = 'Placeholder traduzido';
+      (TestBed.inject(TranslateService).onLangChange as unknown as Subject<unknown>).next({
+        lang: 'pt',
+        translations: {},
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(visibleInput().getAttribute('placeholder')).toBe('Placeholder traduzido');
+      expect(visibleInput().getAttribute('aria-label')).toBe('Placeholder traduzido');
+    });
   });
 
   describe('searchbarTheme contract', () => {
