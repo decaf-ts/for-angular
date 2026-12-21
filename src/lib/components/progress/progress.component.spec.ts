@@ -318,6 +318,8 @@ describe('DcfProgressComponent', () => {
 
       setInputs({ labelPosition: 'inside' });
       expectSlotRendered(progressTheme.innerLabel);
+      expect(progressTheme.innerLabel).toContain('text-xs');
+      expect(progressTheme.innerLabel).not.toContain('text-[10px]');
 
       setInputs({ labelPosition: 'above', indeterminate: true });
       expectSlotRendered(progressTheme.indeterminate);

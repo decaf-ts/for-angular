@@ -79,12 +79,12 @@ export const terminalApprovalTheme = {
   heading: 'terminal-approval__heading flex min-w-0 flex-col gap-px',
   title: 'terminal-approval__title m-0 text-sm font-semibold leading-[21px] text-gray-900 dark:text-white',
   subtitle: 'terminal-approval__subtitle m-0 text-xs leading-[18px] text-gray-500 dark:text-gray-400',
-  chip: 'terminal-approval__chip ml-auto whitespace-nowrap rounded-full border border-warning-500 px-2 py-0.5 text-[11px] uppercase leading-4 tracking-[0.04em] text-warning-600 dark:border-warning-400 dark:text-warning-400',
+  chip: 'terminal-approval__chip ml-auto whitespace-nowrap rounded-full border border-warning-500 px-2 py-0.5 text-xs uppercase leading-4 tracking-[0.04em] text-warning-600 dark:border-warning-400 dark:text-warning-400',
   details: 'terminal-approval__details m-0 flex flex-col gap-1.5',
   row: 'terminal-approval__row grid grid-cols-[minmax(84px,max-content)_minmax(0,1fr)] items-baseline gap-2.5 max-[480px]:grid-cols-1 max-[480px]:gap-px',
   rowStacked:
     'terminal-approval__row terminal-approval__row--stacked grid grid-cols-[minmax(84px,max-content)_minmax(0,1fr)] items-start gap-2.5 max-[480px]:grid-cols-1 max-[480px]:gap-px',
-  term: 'terminal-approval__term text-[11px] uppercase leading-[18px] tracking-[0.04em] text-gray-500 dark:text-gray-400',
+  term: 'terminal-approval__term text-xs uppercase leading-[18px] tracking-[0.04em] text-gray-500 dark:text-gray-400',
   value: 'terminal-approval__value m-0 min-w-0 wrap-anywhere text-gray-900 dark:text-white',
   valueCode:
     'terminal-approval__value terminal-approval__value--code m-0 min-w-0 wrap-anywhere font-mono text-gray-900 dark:text-white',

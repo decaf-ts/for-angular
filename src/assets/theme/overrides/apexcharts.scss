@@ -58,7 +58,7 @@
   padding: 0 !important;
   border-bottom: 0 !important;
   background: transparent !important;
-  font-size: 10px !important;
+  font-size: var(--text-xs) !important;
   line-height: 1rem !important;
   color: var(--dcf-text-color) !important;
 }

@@ -8,7 +8,7 @@
  * This spec computes WCAG relative luminance over the Tailwind default palette hexes and locks
  * both the math and the enumerated templates.
  */
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { badgeTheme } from './components/badge/theme';
 import { buttonTheme } from './components/button/theme';
@@ -555,5 +555,48 @@ describe('control size tokens', () => {
     expect(selectBlock).toContain('min-height: var(--dcf-control-height);');
     expect(selectBlock).toContain('--padding-top: 0;');
     expect(selectBlock).toContain('--padding-bottom: 0;');
+  });
+
+  it('C14: replaces fixed font-size text declarations with the derived text scale', () => {
+    const roots = ['src/lib', 'src/terminal', 'src/assets/theme'];
+    const files: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(join(process.cwd(), dir), { withFileTypes: true })) {
+        const full = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(scss|css|ts)$/.test(entry.name) && !entry.name.endsWith('.spec.ts')) files.push(full);
+      }
+    };
+    roots.forEach(walk);
+    const literalFontSizes: string[] = [];
+    const fixedTextUtilities: string[] = [];
+    for (const file of files) {
+      const text = read(file)
+        .split('\n')
+        .map((line) => line.replace(/^\s*(\/\/|\*|\/\*).*$/, ''))
+        .join('\n');
+      for (const match of text.matchAll(/(?<![-\w])font-size:\s*([^;]+);/g)) {
+        const value = match[1].trim();
+        if (!value.includes('var(--text-')) literalFontSizes.push(`${file}: font-size: ${value}`);
+      }
+      for (const match of text.matchAll(/text-\[\d+(?:\.\d+)?(?:px|rem)\]/g)) {
+        fixedTextUtilities.push(`${file}: ${match[0]}`);
+      }
+    }
+    // filter.component.scss keeps the literal 1.25rem ion-icon glyph size (an icon, not text).
+    expect(literalFontSizes).toEqual(['src/lib/components/filter/filter.component.scss: font-size: 1.25rem']);
+    expect(fixedTextUtilities).toEqual([]);
+    expect(progressTheme.innerLabel).toContain('text-xs');
+    expect(progressTheme.innerLabel).not.toContain('text-[10px]');
+    expect(read('src/terminal/components/terminal-approval/theme.ts')).toContain(
+      'terminal-approval__chip ml-auto whitespace-nowrap rounded-full border border-warning-500 px-2 py-0.5 text-xs uppercase'
+    );
+    expect(read('src/terminal/components/terminal-approval/theme.ts')).toContain('terminal-approval__term text-xs uppercase');
+    expect(read('src/terminal/components/terminal-surface/theme.ts')).toContain(
+      'terminal-surface__item-kind font-[inherit] text-xs uppercase'
+    );
+    expect(read('src/assets/theme/overrides/apexcharts.scss')).toMatch(
+      /\.apexcharts-tooltip-title\s*\{[^}]*font-size: var\(--text-xs\) !important;/
+    );
   });
 });

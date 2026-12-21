@@ -84,7 +84,7 @@ export const progressTheme = {
   gradient: 'bg-linear-to-r from-primary-500 to-primary-700',
   indeterminate: 'h-full w-1/3 rounded-full bg-primary-500 animate-pulse',
   percentLabel: 'ms-auto text-end text-sm font-medium text-gray-800 dark:text-white/90',
-  innerLabel: 'flex h-full w-full items-center justify-center text-[10px] font-medium text-white',
+  innerLabel: 'flex h-full w-full items-center justify-center text-xs font-medium text-white',
 } as const satisfies IProgressTheme;
 
 /**

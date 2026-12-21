@@ -184,6 +184,8 @@ describe('TerminalSurfaceComponent', () => {
 
   it('renders every theme slot through the DOM', () => {
     const fixture = mount({ interactions: [question(), approval()], activeId: 'q-1' });
+    expect(terminalSurfaceTheme.itemKind).toContain('text-xs');
+    expect(terminalSurfaceTheme.itemKind).not.toContain('text-[11px]');
 
     expectSlotRendered(fixture, terminalSurfaceTheme.root);
     expectSlotRendered(fixture, terminalSurfaceTheme.header);

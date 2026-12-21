@@ -87,7 +87,7 @@ export const terminalSurfaceTheme = {
   itemActive:
     'terminal-surface__item terminal-surface__item--active flex w-full min-w-0 cursor-pointer flex-col gap-0.5 rounded-sm border border-primary-500 bg-primary-50 px-2.5 py-2 text-left font-[inherit] text-sm leading-[19px] text-gray-900 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:border-primary-400 dark:bg-primary-500/10 dark:text-white dark:hover:bg-primary-500/10 dark:focus-visible:outline-primary-400',
   itemKind:
-    'terminal-surface__item-kind font-[inherit] text-[11px] uppercase leading-4 tracking-[0.04em] text-gray-500 dark:text-gray-400',
+    'terminal-surface__item-kind font-[inherit] text-xs uppercase leading-4 tracking-[0.04em] text-gray-500 dark:text-gray-400',
   itemLabel:
     'terminal-surface__item-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-[inherit] text-sm leading-[19px] text-gray-900 dark:text-white',
   empty: 'terminal-surface__empty flex flex-col gap-1 px-2 py-2.5',

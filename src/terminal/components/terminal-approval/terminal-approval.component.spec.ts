@@ -185,6 +185,16 @@ describe('TerminalApprovalComponent', () => {
     }
   });
 
+  it('C14: sets the chip and term micro labels on the smallest derived scale step', () => {
+    const fixture = mount({ payload: PAYLOAD });
+    expect(terminalApprovalTheme.chip).toContain('text-xs');
+    expect(terminalApprovalTheme.chip).not.toContain('text-[11px]');
+    expect(terminalApprovalTheme.term).toContain('text-xs');
+    expect(terminalApprovalTheme.term).not.toContain('text-[11px]');
+    expectSlotRendered(fixture, terminalApprovalTheme.chip);
+    expectSlotRendered(fixture, terminalApprovalTheme.term);
+  });
+
   it('exposes the IDecafComponent surface', () => {
     const fixture = mount({ payload: PAYLOAD, className: 'caller-class' });
     const instance = fixture.componentInstance;
