@@ -1,0 +1,797 @@
+{
+  "generatedAt": "2026-12-21T11:56:02.952Z",
+  "head": null,
+  "viewports": [
+    {
+      "isDark": false,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "overflow": false,
+      "inputCount": 3,
+      "readonlyFieldCount": 5,
+      "inputs": [
+        {
+          "id": "26042236-control",
+          "w": 561,
+          "h": 36,
+          "labels": [
+            "Prop value"
+          ]
+        },
+        {
+          "id": "56354539-control",
+          "w": 605,
+          "h": 36,
+          "labels": [
+            "New Prop name"
+          ]
+        },
+        {
+          "id": "23165247-control",
+          "w": 605,
+          "h": 36,
+          "labels": [
+            "New Prop value"
+          ]
+        }
+      ],
+      "buttons": [
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Save property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Delete property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Save property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Delete property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Save property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Delete property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        }
+      ],
+      "duplicateIds": [],
+      "dangling": [],
+      "touchTargets": 0,
+      "liveRegion": {
+        "ariaLive": "polite",
+        "role": "status",
+        "srOnly": true,
+        "text": ""
+      },
+      "rawInputTagCount": 3,
+      "viewport": "1280x900",
+      "scheme": "light",
+      "expectedHeight": 36
+    },
+    {
+      "isDark": true,
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "overflow": false,
+      "inputCount": 3,
+      "readonlyFieldCount": 5,
+      "inputs": [
+        {
+          "id": "75356586-control",
+          "w": 561,
+          "h": 36,
+          "labels": [
+            "Prop value"
+          ]
+        },
+        {
+          "id": "39049490-control",
+          "w": 605,
+          "h": 36,
+          "labels": [
+            "New Prop name"
+          ]
+        },
+        {
+          "id": "20473644-control",
+          "w": 605,
+          "h": 36,
+          "labels": [
+            "New Prop value"
+          ]
+        }
+      ],
+      "buttons": [
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Save property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Delete property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Save property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Delete property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Save property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "name": "Delete property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        }
+      ],
+      "duplicateIds": [],
+      "dangling": [],
+      "touchTargets": 0,
+      "liveRegion": {
+        "ariaLive": "polite",
+        "role": "status",
+        "srOnly": true,
+        "text": ""
+      },
+      "rawInputTagCount": 3,
+      "viewport": "1280x900",
+      "scheme": "dark",
+      "expectedHeight": 36
+    },
+    {
+      "isDark": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "inputCount": 3,
+      "readonlyFieldCount": 5,
+      "inputs": [
+        {
+          "id": "80766901-control",
+          "w": 332,
+          "h": 44,
+          "labels": [
+            "Prop value"
+          ]
+        },
+        {
+          "id": "14018910-control",
+          "w": 332,
+          "h": 44,
+          "labels": [
+            "New Prop name"
+          ]
+        },
+        {
+          "id": "35346100-control",
+          "w": 332,
+          "h": 44,
+          "labels": [
+            "New Prop value"
+          ]
+        }
+      ],
+      "buttons": [
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Save property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Delete property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Save property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Delete property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Save property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Delete property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        }
+      ],
+      "duplicateIds": [],
+      "dangling": [],
+      "touchTargets": 0,
+      "liveRegion": {
+        "ariaLive": "polite",
+        "role": "status",
+        "srOnly": true,
+        "text": ""
+      },
+      "rawInputTagCount": 3,
+      "viewport": "390x844",
+      "scheme": "light",
+      "expectedHeight": 44
+    },
+    {
+      "isDark": true,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "inputCount": 3,
+      "readonlyFieldCount": 5,
+      "inputs": [
+        {
+          "id": "82634937-control",
+          "w": 332,
+          "h": 44,
+          "labels": [
+            "Prop value"
+          ]
+        },
+        {
+          "id": "17786873-control",
+          "w": 332,
+          "h": 44,
+          "labels": [
+            "New Prop name"
+          ]
+        },
+        {
+          "id": "13219020-control",
+          "w": 332,
+          "h": 44,
+          "labels": [
+            "New Prop value"
+          ]
+        }
+      ],
+      "buttons": [
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Save property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Delete property id",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Save property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Delete property name",
+          "disabled": true,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Save property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        },
+        {
+          "w": 44,
+          "h": 44,
+          "name": "Delete property role",
+          "disabled": false,
+          "iconAriaHidden": "true"
+        }
+      ],
+      "duplicateIds": [],
+      "dangling": [],
+      "touchTargets": 0,
+      "liveRegion": {
+        "ariaLive": "polite",
+        "role": "status",
+        "srOnly": true,
+        "text": ""
+      },
+      "rawInputTagCount": 3,
+      "viewport": "390x844",
+      "scheme": "dark",
+      "expectedHeight": 44
+    }
+  ],
+  "a11yTree": {
+    "story": "readonly-properties",
+    "snapshot": "- text: Prop name id Prop value 42\n- button \"Save property id\" [disabled]\n- button \"Delete property id\" [disabled]\n- text: Prop name name Prop value Alice\n- button \"Save property name\" [disabled]\n- button \"Delete property name\" [disabled]\n- text: Prop name role Prop value\n- textbox \"Prop value\":\n  - /placeholder: property value\n  - text: admin\n- button \"Clear field\"\n- button \"Save property role\"\n- button \"Delete property role\"\n- text: New Prop name\n- textbox \"New Prop name\":\n  - /placeholder: property name\n- text: New Prop value\n- textbox \"New Prop value\":\n  - /placeholder: property value\n- status"
+  },
+  "axe": [
+    {
+      "scheme": "light",
+      "story": "readonly-properties",
+      "target": "ngx-decaf-add-properties",
+      "violations": [],
+      "passes": 17,
+      "seriousOrCritical": 0
+    },
+    {
+      "scheme": "dark",
+      "story": "dark-mode",
+      "rootDark": true,
+      "host": {
+        "target": "ngx-decaf-add-properties",
+        "violations": [],
+        "passes": 17,
+        "seriousOrCritical": 0
+      },
+      "card": {
+        "target": ".rounded-2xl",
+        "violations": [],
+        "passes": 17,
+        "seriousOrCritical": 0
+      }
+    }
+  ],
+  "keyboard": {
+    "steps": [
+      {
+        "label": "added alpha via Enter",
+        "active": {
+          "tag": "INPUT",
+          "isBody": false,
+          "id": "99511197-control",
+          "ariaLabel": null,
+          "dataKey": "alpha",
+          "dataAction": null,
+          "inAddRow": false,
+          "value": "1",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+          }
+        },
+        "live": "Property alpha added"
+      },
+      {
+        "label": "added beta via Enter",
+        "active": {
+          "tag": "INPUT",
+          "isBody": false,
+          "id": "43186722-control",
+          "ariaLabel": null,
+          "dataKey": "beta",
+          "dataAction": null,
+          "inAddRow": false,
+          "value": "12",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+          }
+        },
+        "live": "Property beta added"
+      },
+      {
+        "label": "added gamma via Enter",
+        "active": {
+          "tag": "INPUT",
+          "isBody": false,
+          "id": "76155809-control",
+          "ariaLabel": null,
+          "dataKey": "gamma",
+          "dataAction": null,
+          "inAddRow": false,
+          "value": "123",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+          }
+        },
+        "live": "Property gamma added"
+      },
+      {
+        "label": "deleted middle beta via Enter",
+        "active": {
+          "tag": "BUTTON",
+          "isBody": false,
+          "id": null,
+          "ariaLabel": "Delete property gamma",
+          "dataKey": "gamma",
+          "dataAction": "delete",
+          "inAddRow": false,
+          "value": "",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+          }
+        },
+        "live": "Property beta removed"
+      },
+      {
+        "label": "deleted last gamma via Space",
+        "active": {
+          "tag": "BUTTON",
+          "isBody": false,
+          "id": null,
+          "ariaLabel": "Delete property alpha",
+          "dataKey": "alpha",
+          "dataAction": "delete",
+          "inAddRow": false,
+          "value": "",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+          }
+        },
+        "live": "Property gamma removed"
+      },
+      {
+        "label": "deleted only alpha via Enter",
+        "active": {
+          "tag": "INPUT",
+          "isBody": false,
+          "id": "91236434-control",
+          "ariaLabel": null,
+          "dataKey": null,
+          "dataAction": null,
+          "inAddRow": true,
+          "value": "",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+          }
+        },
+        "live": "Property alpha removed"
+      },
+      {
+        "label": "added delta via Enter",
+        "active": {
+          "tag": "INPUT",
+          "isBody": false,
+          "id": "24944434-control",
+          "ariaLabel": null,
+          "dataKey": "delta",
+          "dataAction": null,
+          "inAddRow": false,
+          "value": "4",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+          }
+        },
+        "live": "Property delta added"
+      },
+      {
+        "label": "saved delta via Enter",
+        "active": {
+          "tag": "BUTTON",
+          "isBody": false,
+          "id": null,
+          "ariaLabel": "Save property delta",
+          "dataKey": "delta",
+          "dataAction": "save",
+          "inAddRow": false,
+          "value": "",
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "1px",
+            "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+          }
+        },
+        "live": "Property delta added"
+      },
+      {
+        "label": "discarded tmp via Space",
+        "active": {
+          "tag": "BODY",
+          "isBody": true,
+          "id": null,
+          "ariaLabel": null,
+          "dataKey": null,
+          "dataAction": null,
+          "inAddRow": false,
+          "value": null,
+          "focusVisible": {
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "boxShadow": "none"
+          }
+        },
+        "live": "Property delta added"
+      }
+    ],
+    "committed": {
+      "builtObjectValue": "4",
+      "rowDrafts": {}
+    },
+    "cleared": {
+      "values": [
+        "",
+        "x"
+      ],
+      "actions": 0
+    },
+    "tabOrder": [
+      {
+        "tag": "INPUT",
+        "isBody": false,
+        "id": "89618323-control",
+        "ariaLabel": null,
+        "dataKey": null,
+        "dataAction": null,
+        "inAddRow": true,
+        "value": "x",
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "isBody": false,
+        "id": null,
+        "ariaLabel": "Clear field",
+        "dataKey": null,
+        "dataAction": null,
+        "inAddRow": true,
+        "value": "",
+        "focusVisible": {
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      },
+      {
+        "tag": "BODY",
+        "isBody": true,
+        "id": null,
+        "ariaLabel": null,
+        "dataKey": null,
+        "dataAction": null,
+        "inAddRow": false,
+        "value": null,
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "boxShadow": "none"
+        }
+      },
+      {
+        "tag": "INPUT",
+        "isBody": false,
+        "id": "24944434-control",
+        "ariaLabel": null,
+        "dataKey": "delta",
+        "dataAction": null,
+        "inAddRow": false,
+        "value": "440",
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "isBody": false,
+        "id": null,
+        "ariaLabel": "Clear field",
+        "dataKey": "delta",
+        "dataAction": null,
+        "inAddRow": false,
+        "value": "",
+        "focusVisible": {
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "isBody": false,
+        "id": null,
+        "ariaLabel": "Save property delta",
+        "dataKey": "delta",
+        "dataAction": "save",
+        "inAddRow": false,
+        "value": "",
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "isBody": false,
+        "id": null,
+        "ariaLabel": "Delete property delta",
+        "dataKey": "delta",
+        "dataAction": "delete",
+        "inAddRow": false,
+        "value": "",
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        }
+      },
+      {
+        "tag": "INPUT",
+        "isBody": false,
+        "id": "91236434-control",
+        "ariaLabel": null,
+        "dataKey": null,
+        "dataAction": null,
+        "inAddRow": true,
+        "value": "",
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+        }
+      },
+      {
+        "tag": "INPUT",
+        "isBody": false,
+        "id": "89618323-control",
+        "ariaLabel": null,
+        "dataKey": null,
+        "dataAction": null,
+        "inAddRow": true,
+        "value": "x",
+        "focusVisible": {
+          "outlineStyle": "none",
+          "outlineWidth": "1px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "isBody": false,
+        "id": null,
+        "ariaLabel": "Clear field",
+        "dataKey": null,
+        "dataAction": null,
+        "inAddRow": true,
+        "value": "",
+        "focusVisible": {
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      }
+    ]
+  },
+  "readonlyFocus": {
+    "rows": [
+      {
+        "key": "id",
+        "deleteDisabled": true,
+        "saveDisabled": true
+      },
+      {
+        "key": "name",
+        "deleteDisabled": true,
+        "saveDisabled": true
+      },
+      {
+        "key": "role",
+        "deleteDisabled": false,
+        "saveDisabled": false
+      }
+    ],
+    "before": {
+      "tag": "BUTTON",
+      "isBody": false,
+      "id": null,
+      "ariaLabel": "Delete property role",
+      "dataKey": "role",
+      "dataAction": "delete",
+      "inAddRow": false,
+      "value": "",
+      "focusVisible": {
+        "outlineStyle": "none",
+        "outlineWidth": "1px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      }
+    },
+    "after": {
+      "tag": "BODY",
+      "isBody": true,
+      "id": null,
+      "ariaLabel": null,
+      "dataKey": null,
+      "dataAction": null,
+      "inAddRow": false,
+      "value": null,
+      "focusVisible": {
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "boxShadow": "none"
+      }
+    },
+    "live": "Property role removed"
+  },
+  "devApp": {
+    "info": {
+      "present": false,
+      "title": "for-angular",
+      "url": "http://localhost:8110/builders/model"
+    },
+    "consoleErrors": []
+  }
+}

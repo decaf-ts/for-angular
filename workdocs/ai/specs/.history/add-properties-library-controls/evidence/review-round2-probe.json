@@ -1,0 +1,239 @@
+{
+  "run0": {
+    "add1": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property alpha added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": false,
+        "dataKey": "alpha"
+      }
+    },
+    "add2": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        },
+        {
+          "key": "beta",
+          "value": "2"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property beta added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": false,
+        "dataKey": "beta"
+      }
+    },
+    "discard": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        },
+        {
+          "key": "beta",
+          "value": "2"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property beta added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": true,
+        "dataKey": null
+      }
+    }
+  },
+  "run1": {
+    "add1": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property alpha added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": false,
+        "dataKey": "alpha"
+      }
+    },
+    "add2": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        },
+        {
+          "key": "beta",
+          "value": "2"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property beta added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": false,
+        "dataKey": "beta"
+      }
+    },
+    "discard": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        },
+        {
+          "key": "beta",
+          "value": "2"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property beta added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": true,
+        "dataKey": null
+      }
+    }
+  },
+  "run2": {
+    "add1": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property alpha added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": false,
+        "dataKey": "alpha"
+      }
+    },
+    "add2": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        },
+        {
+          "key": "beta",
+          "value": "2"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property beta added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": false,
+        "dataKey": "beta"
+      }
+    },
+    "discard": {
+      "rows": [
+        {
+          "key": "alpha",
+          "value": "1"
+        },
+        {
+          "key": "beta",
+          "value": "2"
+        }
+      ],
+      "addDom": [
+        "",
+        ""
+      ],
+      "actions": 0,
+      "newKey": "undefined",
+      "newValue": "undefined",
+      "live": "Property beta added",
+      "active": {
+        "tag": "INPUT",
+        "isBody": false,
+        "aria": null,
+        "inAddRow": true,
+        "dataKey": null
+      }
+    }
+  }
+}
