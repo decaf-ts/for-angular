@@ -95,6 +95,11 @@ describe('entry control slots follow the control token', () => {
     expect(block).toMatch(/min-height:\s*calc\(var\(--dcf-control-height\)\s*-\s*0\.5rem\);/);
     expect(block).toMatch(/font-size:\s*var\(--text-xs\);/);
     expect(block).not.toMatch(/padding:\s*0\.3rem 0\.7rem/);
+    const close = /\.dcf-storyboard-tutorial__bubble-button\.dcf-storyboard-tutorial__bubble-close\s*\{([^}]*)\}/.exec(
+      scss
+    )?.[1];
+    expect(close).toMatch(/min-height:\s*0;/);
+    expect(close).not.toMatch(/var\(--dcf-control-height\)/);
   });
 });
 
@@ -149,6 +154,9 @@ describe('entry typography follows the derived scale', () => {
       new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(scss)?.[1] ?? '';
     expect(block('.dcf-storyboard-tutorial__bubble-title')).toMatch(/font-size:\s*var\(--text-base\);/);
     expect(block('.dcf-storyboard-tutorial__bubble-close')).toMatch(/font-size:\s*var\(--text-base\);/);
+    expect(
+      block('.dcf-storyboard-tutorial__bubble-button.dcf-storyboard-tutorial__bubble-close')
+    ).toMatch(/font-size:\s*var\(--text-base\);/);
     expect(block('.dcf-storyboard-tutorial__bubble-content')).toMatch(/font-size:\s*var\(--text-sm\);/);
     for (const selector of [
       '.dcf-storyboard-tutorial__bubble-progress',

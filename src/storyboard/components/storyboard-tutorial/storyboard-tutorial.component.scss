@@ -123,6 +123,14 @@
   }
 }
 
+/* The close control shares the bubble-button hook but is an inline affordance: keep it
+   compact (no small-control box) while its label reads the base text step. */
+.dcf-storyboard-tutorial__bubble-button.dcf-storyboard-tutorial__bubble-close {
+  min-height: 0;
+  padding: 0 0.3rem;
+  font-size: var(--text-base);
+}
+
 .dcf-storyboard-tutorial__bubble-primary {
   border-color: var(--dcf-color-primary);
   background: var(--dcf-color-primary);

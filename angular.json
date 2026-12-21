@@ -83,6 +83,7 @@
               "node_modules/flatpickr/dist/flatpickr.min.css",
               "src/app.scss",
               "src/assets/theme/variables.scss",
+              "src/diagrams/assets/theme/graph-theme.scss",
               "src/assets/theme/overrides/ionic.scss",
               "src/assets/theme/overrides/apexcharts.scss"
             ]
@@ -115,6 +116,7 @@
               "node_modules/flatpickr/dist/flatpickr.min.css",
               "src/app.scss",
               "src/assets/theme/variables.scss",
+              "src/diagrams/assets/theme/graph-theme.scss",
               "src/assets/theme/overrides/ionic.scss",
               "src/assets/theme/overrides/apexcharts.scss"
             ]
