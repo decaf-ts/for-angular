@@ -12,7 +12,7 @@
  * @property {string} title - Column heading typography and foreground color.
  * @property {string} count - Extra classes of the count `ngx-decaf-badge` (shrink behavior and numeric typography); the badge owns shape, size and the light or warning colors.
  * @property {string} dropzone - Scrollable card list, drag feedback, focus-reduced transitions and receiving outline.
- * @property {string} dropzoneEmpty - Empty dropzone alignment adjustment.
+ * @property {string} dropzoneEmpty - Empty dropzone alignment; keeps the drop list laid out and droppable.
  * @property {string} overLimit - Non-color over-limit outline with palette-specific contrast.
  * @property {string} readOnly - Read-only visual cue independent of the column surface colors.
  * @property {string} empty - Empty-column boundary, readable helper text and forced-colors mapping.
@@ -47,7 +47,7 @@ export const kanbanColumnTheme = {
   count: 'dcf-kanban-column-count shrink-0 font-semibold tabular-nums',
   dropzone:
     'dcf-kanban-column-dropzone mt-0 bg-gray-50 dark:bg-gray-800 flex min-h-16 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 transition-colors duration-150 motion-reduce:transition-none [&.cdk-drop-list-dragging]:bg-gray-100 dark:[&.cdk-drop-list-dragging]:bg-white/5 [&.cdk-drop-list-receiving]:outline [&.cdk-drop-list-receiving]:outline-2 [&.cdk-drop-list-receiving]:outline-offset-2 [&.cdk-drop-list-receiving]:outline-primary-600 dark:[&.cdk-drop-list-receiving]:outline-primary-300 forced-colors:[&.cdk-drop-list-receiving]:outline-[Highlight]',
-  dropzoneEmpty: 'dcf-hidden justify-center',
+  dropzoneEmpty: 'justify-center',
   overLimit:
     'dcf-kanban-column--over-limit outline outline-2 outline-offset-1 outline-warning-700 dark:outline-warning-300 forced-colors:outline-[Mark]',
   readOnly: 'dcf-kanban-column--readonly opacity-95',

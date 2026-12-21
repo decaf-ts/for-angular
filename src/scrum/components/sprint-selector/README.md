@@ -5,14 +5,14 @@ The host owns the sprint list and the selected id.
 
 ## Inputs
 
-`selectedSprintId` is a writable `model()` signal, and `handlers`/`events` are the engine-written handler registries (backward compatible with the template binding below), so an event handler holding the instance can drive it on model routes.
+`selectedSprintId`, `disabled` and `loading` are writable `model()` signals, and `handlers`/`events` are the engine-written handler registries (backward compatible with the template binding below), so an event handler holding the instance can drive them on model routes.
 
 | Input | Default | Contract |
 | --- | --- | --- |
 | `sprints` | `[]` | Host-owned sprint options (`id`, `title`). |
-| `selectedSprintId` | `null` | Controlled selected id. |
+| `selectedSprintId` | `null` | Controlled selected id; writable model. |
 | `label`, `placeholder` | translated | Empty values use `component.scrum.selector.*`. |
-| `disabled`, `loading` | `false` | Either disables the select; loading also exposes status text. |
+| `disabled`, `loading` | `false` | Writable models; either disables the select; loading also exposes status text. |
 | `instanceId` | `''` | Id prefix; falls back to `uid`. |
 | `className` | `''` | Caller classes appended to the root theme slot. |
 

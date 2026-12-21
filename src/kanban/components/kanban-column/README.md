@@ -48,7 +48,8 @@ motion transitions are removed when reduced motion is requested.
 The CSS hooks use single-hyphen names: `dcf-kanban-column-header`,
 `dcf-kanban-column-title`, `dcf-kanban-column-count`,
 `dcf-kanban-column-dropzone` and `dcf-kanban-column-empty`. The empty dropzone
-adds `dcf-hidden justify-center`.
+adds `justify-center` and stays laid out as a drop target, so an empty column
+accepts drops.
 
 The responsive column uses a fixed desktop width and fills the available width
 below 640px. The paired SCSS handles the host's flex sizing and CDK animation

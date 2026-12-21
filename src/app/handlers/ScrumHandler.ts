@@ -141,6 +141,8 @@ export class ScrumHandler extends NgxEventHandler {
   static badge?: IScrumBadge;
   /** @description Current task rows. */
   static tasks: IDemoTask[] = [];
+  /** @description Pristine rows captured from the backlog when it rendered; reset copies these. */
+  static seed: IDemoTask[] = [];
   /** @description Selected sprint id; the board keeps the last value when the selector clears. */
   static selectedSprintId: string | null = 'sprint-1';
   /** @description Selected task id. */
@@ -201,11 +203,11 @@ export class ScrumHandler extends NgxEventHandler {
   }
 
   /**
-   * @description Fresh copies of the seed rows.
+   * @description Fresh copies of the seed rows captured when the backlog rendered.
    * @return {IDemoTask[]} The reset task list.
    */
   static initialTasks(): IDemoTask[] {
-    return (ScrumHandler.backlog?.items() ?? []).map((task) => ({ ...task }));
+    return ScrumHandler.seed.map((task) => ({ ...task }));
   }
 
   /**
@@ -237,6 +239,7 @@ export class ScrumHandler extends NgxEventHandler {
       target.items
     ) {
       ScrumHandler.backlog = target as IScrumBacklog<IDemoTask>;
+      ScrumHandler.seed = (target.items() ?? []).map((task) => ({ ...task }));
       ScrumHandler.tasks = [...(target.items() ?? [])];
       ScrumHandler.wire(target, target.backlogReorderedEvent, (event: BacklogReorderEvent<IDemoTask>) => {
         ScrumHandler.tasks = reorderWithin(

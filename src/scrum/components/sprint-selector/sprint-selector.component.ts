@@ -52,8 +52,10 @@ export class DcfSprintSelectorComponent implements IDecafComponent {
   readonly selectedSprintId = model<string | null>(null);
   readonly label = input('');
   readonly placeholder = input('');
-  readonly disabled = input(false);
-  readonly loading = input(false);
+  /** Writable `model()`: a host or an event handler holding the instance can replace it; disables the select when true. */
+  readonly disabled = model(false);
+  /** Writable `model()`: a host or an event handler holding the instance can replace it; disables the select and shows the loading status when true. */
+  readonly loading = model(false);
   readonly instanceId = input('');
   readonly className = input('');
   readonly uid = input(`dcf-sprint-selector-${generateRandomValue()}`);
