@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { DcfAddPropertiesComponent } from '../lib/components/add-properties/add-properties.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from './utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
 
 /**
@@ -10,10 +10,12 @@ import { getStoryMeta } from './utils/story-meta';
  * @description Storybook stories for `DcfAddPropertiesComponent` in the standard meta pattern.
  * @summary The meta component is the real component and every story is plain `args` (Controls
  * drive the default canvas). Coverage: the default editable properties object, the
- * `readonlyProperties` state, the empty edge case, the new-property flow (typing, add and
- * discard icon buttons with translated aria labels), every theme slot, `objectBuildEvent` wired
- * through `fn()`, and the closing `Dark mode` story, which enters in dark and carries the
- * in-canvas theme toggle.
+ * `readonlyProperties` state (library read-only view with disabled round actions), the empty
+ * edge case, the new-property flow (typing, add and discard round actions with row-specific
+ * translated aria labels), the layout theme slots (`root`, `row`, `field`, `actions`, `addRow`),
+ * `objectBuildEvent` wired through `fn()`, and the closing `Dark mode` story, which enters via
+ * `enterDarkMode()` and carries the in-canvas theme toggle. Play functions query the
+ * `ngx-decaf-input`/`ngx-decaf-button` composition through data attributes and component tags.
  */
 
 const meta: Meta<DcfAddPropertiesComponent> = {
@@ -85,13 +87,14 @@ export const AddProperty: Story = {
   }),
   play: async ({ canvasElement, args }) => {
     const host = canvasElement.querySelector('ngx-decaf-add-properties') as HTMLElement;
-    const addRow = host.querySelector('.dcf-add-properties-add') as HTMLElement;
-    const inputs = Array.from(addRow.querySelectorAll<HTMLInputElement>('input'));
+    const addRow = host.querySelector('[data-add-properties-add-row]') as HTMLElement;
+    const inputs = Array.from(addRow.querySelectorAll<HTMLInputElement>('ngx-decaf-input input'));
     await userEvent.type(inputs[0], 'age');
     await userEvent.type(inputs[1], '30');
-    await waitFor(() => expect(addRow.querySelectorAll('button')).toHaveLength(2));
-    await userEvent.click(addRow.querySelectorAll<HTMLButtonElement>('button')[0]);
-    await waitFor(() => expect(host.querySelectorAll('.dcf-add-properties-row')).toHaveLength(2));
+    const actions = () => Array.from(addRow.querySelectorAll<HTMLElement>('[data-add-properties-action]'));
+    await waitFor(() => expect(actions()).toHaveLength(2));
+    await userEvent.click(actions()[0].querySelector('button') as HTMLButtonElement);
+    await waitFor(() => expect(host.querySelectorAll('[data-add-properties-key]')).toHaveLength(2));
     expect(args.objectBuildEvent).toHaveBeenCalled();
   },
 };
@@ -105,30 +108,23 @@ export const DiscardDraft: Story = {
   },
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector('ngx-decaf-add-properties') as HTMLElement;
-    const addRow = host.querySelector('.dcf-add-properties-add') as HTMLElement;
-    const inputs = Array.from(addRow.querySelectorAll<HTMLInputElement>('input'));
+    const addRow = host.querySelector('[data-add-properties-add-row]') as HTMLElement;
+    const inputs = Array.from(addRow.querySelectorAll<HTMLInputElement>('ngx-decaf-input input'));
     await userEvent.type(inputs[0], 'temp');
     await userEvent.type(inputs[1], 'value');
-    await waitFor(() => expect(addRow.querySelectorAll('button')).toHaveLength(2));
-    await userEvent.click(addRow.querySelectorAll<HTMLButtonElement>('button')[1]);
-    await waitFor(() => expect(addRow.querySelectorAll('button')).toHaveLength(0));
+    const actions = () => Array.from(addRow.querySelectorAll<HTMLElement>('[data-add-properties-action]'));
+    await waitFor(() => expect(actions()).toHaveLength(2));
+    await userEvent.click(actions()[1].querySelector('button') as HTMLButtonElement);
+    await waitFor(() => expect(actions()).toHaveLength(0));
     expect(inputs[0].value).toBe('');
     expect(inputs[1].value).toBe('');
   },
 };
 
-/** Enters in dark mode (the decorator applies `dcf-palette-dark`) with the in-canvas toggle. */
+/** Enters in dark mode (`enterDarkMode()`) with the in-canvas toggle. */
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: () =>
     darkModeTemplate(
       `
