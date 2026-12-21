@@ -85,21 +85,15 @@
   color: var(--dcf-color-primary) !important;
 }
 
+/* Bar text renders outside the painted track/fill (see gantt.component.scss), on the canvas
+   surface where the main and muted inks clear 4.5:1 in both palettes. No scrim, no surface. */
 .dcf-gantt .dcf-gantt-bar-label {
-  /* A surface scrim behind the title keeps it at 4.5:1 over BOTH the light track and the primary
-     fill (and over the dark 70% fill), where no single ink clears both. */
-  background: color-mix(in srgb, var(--gantt-color-background) 90%, transparent);
-  border-radius: 3px;
-  padding: 0 0.25rem;
-  position: relative; /* paint above the absolutely positioned progress fill */
-  z-index: 1;
+  min-width: 0;
   color: var(--gantt-color-text-main);
   text-shadow: none;
 }
 
 /* Custom bar templates (and the default label) paint above the absolutely positioned progress fill. */
 .dcf-gantt .dcf-gantt-bar-marker {
-  position: relative;
-  z-index: 1;
   color: var(--gantt-color-text-main);
 }

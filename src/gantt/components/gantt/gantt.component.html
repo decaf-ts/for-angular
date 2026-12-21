@@ -188,6 +188,7 @@
                 context.milestone ? theme.barMilestone : theme.bar
               "
               [attr.data-gantt-task-id]="context.taskId"
+              [attr.data-side]="barTagSide(refs)"
             >
               @if (context.milestone) {
                 <span
@@ -218,7 +219,6 @@
                   <span
                     class="dcf-gantt-bar-duration"
                     [ngClass]="ganttTheme.barDuration"
-                    [attr.data-side]="barTagSide(refs)"
                   >
                     {{ tag }}
                   </span>

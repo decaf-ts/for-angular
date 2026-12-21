@@ -1290,7 +1290,7 @@ describe('DcfGanttComponent', () => {
       const alpha = byId.get('a') as HTMLElement;
       expect(alpha.querySelector('.dcf-gantt-bar-duration')?.textContent?.trim()).toBe('3 d · 40%');
       expect(['left', 'right']).toContain(
-        alpha.querySelector('.dcf-gantt-bar-duration')?.getAttribute('data-side')
+        alpha.querySelector('.dcf-gantt-bar-marker')?.getAttribute('data-side')
       );
       expect(alpha.querySelector('.dcf-gantt-bar-label')?.textContent?.trim()).toBe('Alpha');
       const milestone = byId.get('m') as HTMLElement;
