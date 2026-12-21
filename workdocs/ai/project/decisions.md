@@ -64,9 +64,9 @@ Complements `instructions.md` (rules and conventions). This file holds the trade
 
 - **Where:** `src/lib/directives/list.directive.ts`, MIGRATION NOTES #4 (2026-09-21).
 - **Upstream:** plain-string searches went to `repo.find(term, direction)`.
-- **Here:** the term travels through the same condition pipeline as structured filters, building an escaped regexp or-chain over the primary key and indexed fields.
+- **Here:** the term travels through the same condition pipeline as structured filters: the primary key compares by equality, and each indexed field compares by equality for numeric and date fields or by an escaped regexp for string fields, combined with `or`. Structured filters compare by equality too (`Contains` maps to `eq`, `Not Contains` to `dif`, since a regexp condition compiles to a backend statement that does not exist), and the table filter queries with `Equal`.
 - **Why:** cursor-flavoured adapters (RAM) ignore the term in `find` and return everything.
-- **Risk / watch:** search semantics differ from upstream on real backends (regexp or-chain instead of the adapter's own `find`); indexed-field selection. Rollback: route strings back to `repo.find` for non-RAM adapters.
+- **Risk / watch:** plain string search still differs from upstream on real backends (regexp or-chain over string fields instead of the adapter's own `find`), while numeric/date indexes and structured filters now match by equality; indexed-field selection. Rollback: route strings back to `repo.find` for non-RAM adapters.
 
 ## D-003: Filter sort in the `orderBy` chain
 
