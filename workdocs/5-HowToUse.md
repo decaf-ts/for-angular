@@ -3,6 +3,10 @@
 - [Initial Setup](./workdocs/tutorials/For%20Developers.md#_initial-setup_)
 - [Installation](./workdocs/tutorials/For%20Developers.md#installation)
 - Theming: override a semantic colour through its `--dcf-color-*` base (for example `--dcf-color-danger`); Ionic and the Tailwind scales follow it, and dark text uses a lighter step of the same base.
+- Sizing: `--dcf-control-height` (36px; 44px below 768px or on a coarse pointer) sets the height of single-line fields and buttons. `--dcf-font-size` (14px; 16px on those screens) sets the base of the `text-xs` to `text-xl` scale.
+  - Override either one on `:root` in a stylesheet loaded after the library theme. A plain `:root` override applies to every screen size, so repeat it inside `@media (max-width: 767.98px), (pointer: coarse)` to keep a different touch value.
+  - `--dcf-control-height` can also be set on any ancestor to resize that subtree. A scoped `--dcf-font-size` does not re-derive the text scale; override `--text-*` on that scope instead. An `@theme` override of `--text-*` has no effect.
+- Breaking: the `ngx-decaf-add-properties` theme no longer has the `label`, `input`, `saveButton` and `removeButton` slots. Its fields and actions are `ngx-decaf-input` and `ngx-decaf-button`, which own their appearance.
 
 ## Components
 
