@@ -126,6 +126,7 @@ export class MathOutputModel extends Model {
     color: 'light',
     size: 'small',
     content: '',
+    ariaLive: 'polite',
     className: 'w-full',
   })
   @uionrender(() => MathHandler)
