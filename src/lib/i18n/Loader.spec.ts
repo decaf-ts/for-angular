@@ -7,6 +7,8 @@ import { TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { DCF_LANG_STORAGE_KEY } from '../shared/constants';
 import { NgxStorage } from '../storage/NgxStorage';
 import { I18nLoader, provideDecafI18nConfig } from './Loader';
+import enCatalog from './data/en.json';
+import ptCatalog from './data/pt.json';
 
 class FakeHttpHandler implements HttpHandler {
   readonly paths: string[] = [];
@@ -32,6 +34,14 @@ class FakeHttpHandler implements HttpHandler {
     return of(new HttpResponse({ body: translations[request.url] ?? {} }));
   }
 }
+
+describe('library i18n catalogs', () => {
+  it('define errors.type in en and pt with matching error key sets', () => {
+    expect(Object.keys(enCatalog.errors).sort()).toEqual(Object.keys(ptCatalog.errors).sort());
+    expect(enCatalog.errors['type']).toBe('This value has an invalid type.');
+    expect(ptCatalog.errors['type']).toBe('Este valor tem um tipo inválido.');
+  });
+});
 
 describe('I18nLoader', () => {
   beforeEach(() => {

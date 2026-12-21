@@ -113,6 +113,7 @@
     "maxlength": "The maximum length for this field is {0}.",
     "equal": "This field must be equal to {0}",
     "default": "This value appears to be invalid.",
+    "type": "This value has an invalid type.",
     "unique": "Field {0} must be unique",
     "password": "Password must be at least 8 characters and contain one of number, lower and upper case letters, and special character (@$!%*?&_-.,)",
     "email": "This field must be a valid email address.",
