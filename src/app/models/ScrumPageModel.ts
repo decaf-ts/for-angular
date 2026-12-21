@@ -59,7 +59,10 @@ const SCRUM_CONFIG: ScrumConfig<IDemoTask> = {
 
 /**
  * Controls section of the scrum route: reset, search, the state checkboxes and the badge.
- * The checkbox labels are translation keys; `translatable` stays on its default.
+ * The checkbox labels are translation keys; `translatable` stays on its default. The badge's
+ * `className` input lands on the inner badge wrapper, not on the `ngx-decaf-col` that is the
+ * flex item, so the row-end alignment is applied by the controls section's `className` variant
+ * targeting that column.
  */
 @uilayout('ngx-decaf-section', true)
 @model()
@@ -113,7 +116,6 @@ export class ScrumControlsModel extends Model {
     color: 'light',
     size: 'small',
     content: 'No scrum event yet.',
-    className: 'md:ms-auto',
   })
   @uionrender(() => ScrumHandler)
   @uilayoutprop('auto')
@@ -219,7 +221,11 @@ export class ScrumPageModel extends Model {
     super(args);
   }
 
-  @uichild(ScrumControlsModel.name, 'ngx-decaf-section', { flexMode: true, framed: true, className: 'w-full' })
+  @uichild(ScrumControlsModel.name, 'ngx-decaf-section', {
+    flexMode: true,
+    framed: true,
+    className: 'w-full md:[&_ngx-decaf-col:has(ngx-decaf-badge)]:ms-auto!',
+  })
   @uilayoutprop(1)
   controls?: ScrumControlsModel;
 
