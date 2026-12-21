@@ -1410,7 +1410,8 @@
       "close": "Fechar"
     },
     "math_input": {
-      "field": "Campo de fórmula"
+      "field": "Campo de fórmula",
+      "keyboard_close": "Fechar teclado virtual"
     },
     "barcode": {
       "label": "Código de barras",

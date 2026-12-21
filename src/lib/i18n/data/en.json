@@ -1410,7 +1410,8 @@
       "close": "Close"
     },
     "math_input": {
-      "field": "Formula input"
+      "field": "Formula input",
+      "keyboard_close": "Close virtual keyboard"
     },
     "barcode": {
       "label": "Barcode",

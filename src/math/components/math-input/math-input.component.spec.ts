@@ -1,14 +1,81 @@
 import { isSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgxMediaService, WindowColorSchemes } from '@decaf-ts/for-angular';
 import type { IInputFieldTheme } from '@decaf-ts/for-angular';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
+import libEn from '../../../lib/i18n/data/en.json';
+import libPt from '../../../lib/i18n/data/pt.json';
 import { DcfMathInputComponent } from './math-input.component';
 import { mathInputTheme } from './theme';
+import { MATH_KEYBOARD_CLOSE_CLASS, type IMathVirtualKeyboard } from './virtual-keyboard';
+
+class FakeVirtualKeyboard implements IMathVirtualKeyboard {
+  visible = false;
+  boundingRect = { x: 0, y: 500, width: 1024, height: 250 };
+  element?: HTMLElement;
+  readonly listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
+  readonly hide = vi.fn((): void => {
+    this.visible = false;
+    this.element?.remove();
+    this.element = undefined;
+    this.dispatch('virtual-keyboard-toggle');
+  });
+
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject): void {
+    const listeners = this.listeners.get(type) ?? new Set<EventListenerOrEventListenerObject>();
+    listeners.add(listener);
+    this.listeners.set(type, listeners);
+  }
+
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject): void {
+    this.listeners.get(type)?.delete(listener);
+  }
+
+  listenerCount(type: string): number {
+    return this.listeners.get(type)?.size ?? 0;
+  }
+
+  open(): void {
+    this.dispatch('before-virtual-keyboard-toggle', { visible: true });
+    const element = document.createElement('div');
+    element.className = 'ML__keyboard is-visible';
+    const backdrop = document.createElement('div');
+    backdrop.className = 'MLK__backdrop';
+    const toolbar = document.createElement('div');
+    toolbar.className = 'MLK__toolbar';
+    backdrop.appendChild(toolbar);
+    element.appendChild(backdrop);
+    document.body.appendChild(element);
+    this.element = element;
+    this.visible = true;
+    this.dispatch('virtual-keyboard-toggle');
+  }
+
+  private dispatch(type: string, detail?: unknown): void {
+    const event = detail === undefined ? new Event(type) : new CustomEvent(type, { detail });
+    for (const listener of [...(this.listeners.get(type) ?? [])]) {
+      if (typeof listener === 'function') {
+        listener(event);
+      } else {
+        listener.handleEvent(event);
+      }
+    }
+  }
+}
+
+function installVirtualKeyboard(keyboard: FakeVirtualKeyboard | undefined): void {
+  const target = window as unknown as { mathVirtualKeyboard?: FakeVirtualKeyboard };
+  if (keyboard) {
+    target.mathVirtualKeyboard = keyboard;
+  } else {
+    delete target.mathVirtualKeyboard;
+  }
+}
 
 describe('DcfMathInputComponent', () => {
   let fixture: ComponentFixture<DcfMathInputComponent>;
@@ -23,6 +90,19 @@ describe('DcfMathInputComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+  afterEach(() => {
+    fixture.destroy();
+    installVirtualKeyboard(undefined);
+    document.querySelectorAll('.ML__keyboard').forEach((element) => element.remove());
+    vi.restoreAllMocks();
+  });
+
+  async function bindVirtualKeyboard(keyboard: FakeVirtualKeyboard): Promise<void> {
+    installVirtualKeyboard(keyboard);
+    component['loadMathlive'] = async () => undefined;
+    await component.ngAfterViewInit();
+  }
 
   it('creates', () => expect(component).toBeTruthy());
 
@@ -269,5 +349,98 @@ describe('DcfMathInputComponent', () => {
     mediaService.setColorScheme(WindowColorSchemes.dark);
     fixture.detectChanges();
     expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+  });
+
+  it('adds a translated, keyboard-accessible close button to the virtual keyboard and returns focus to the field', async () => {
+    const translate = fixture.debugElement.injector.get(TranslateService);
+    translate.setTranslation('en', libEn, true);
+    translate.setTranslation('pt', libPt, true);
+    await firstValueFrom(translate.use('en'));
+    const keyboard = new FakeVirtualKeyboard();
+    await bindVirtualKeyboard(keyboard);
+    const field = fixture.nativeElement.querySelector('math-field') as HTMLElement;
+    field.tabIndex = 0;
+    field.focus();
+    keyboard.open();
+    await Promise.resolve();
+
+    const buttons = document.querySelectorAll<HTMLButtonElement>(`.${MATH_KEYBOARD_CLOSE_CLASS}`);
+    expect(buttons).toHaveLength(1);
+    const button = buttons[0];
+    expect(button.parentElement).toBe(document.body);
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.type).toBe('button');
+    expect(button.getAttribute('aria-label')).toBe('Close virtual keyboard');
+    expect(button.title).toBe('Close virtual keyboard');
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('Escape');
+    expect(button.textContent?.trim().length).toBeGreaterThan(0);
+
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    await firstValueFrom(translate.use('pt'));
+    await vi.waitFor(() => expect(button.getAttribute('aria-label')).toBe('Fechar teclado virtual'));
+    expect(button.title).toBe('Fechar teclado virtual');
+
+    button.click();
+    expect(keyboard.hide).toHaveBeenCalledTimes(1);
+    expect(keyboard.visible).toBe(false);
+    expect(document.activeElement).toBe(field);
+    expect(document.querySelector(`.${MATH_KEYBOARD_CLOSE_CLASS}`)).toBeNull();
+  });
+
+  it('closes the virtual keyboard on Escape and returns focus to the field', async () => {
+    const keyboard = new FakeVirtualKeyboard();
+    await bindVirtualKeyboard(keyboard);
+    const field = fixture.nativeElement.querySelector('math-field') as HTMLElement;
+    field.tabIndex = 0;
+    field.focus();
+    keyboard.open();
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    field.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(keyboard.hide).toHaveBeenCalledTimes(1);
+    expect(keyboard.visible).toBe(false);
+    expect(document.activeElement).toBe(field);
+
+    keyboard.open();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true }));
+    expect(keyboard.visible).toBe(true);
+    expect(keyboard.hide).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the virtual keyboard and detaches its listeners when the component is destroyed', async () => {
+    const keyboard = new FakeVirtualKeyboard();
+    await bindVirtualKeyboard(keyboard);
+    keyboard.open();
+    expect(keyboard.visible).toBe(true);
+    expect(keyboard.listenerCount('virtual-keyboard-toggle')).toBe(1);
+    expect(keyboard.listenerCount('before-virtual-keyboard-toggle')).toBe(1);
+    expect(keyboard.listenerCount('geometrychange')).toBe(1);
+
+    await component.ngOnDestroy();
+
+    expect(keyboard.hide).toHaveBeenCalledTimes(1);
+    expect(keyboard.visible).toBe(false);
+    expect(keyboard.listenerCount('virtual-keyboard-toggle')).toBe(0);
+    expect(keyboard.listenerCount('before-virtual-keyboard-toggle')).toBe(0);
+    expect(keyboard.listenerCount('geometrychange')).toBe(0);
+    expect(document.querySelector('.ML__keyboard')).toBeNull();
+    expect(document.querySelector('.dcf-math-keyboard-close')).toBeNull();
+  });
+
+  it('closes the global virtual keyboard when the router starts leaving the page', async () => {
+    const keyboard = new FakeVirtualKeyboard();
+    await bindVirtualKeyboard(keyboard);
+    keyboard.open();
+    expect(keyboard.visible).toBe(true);
+
+    void TestBed.inject(Router)
+      .navigateByUrl('/leaving-math-page')
+      .catch(() => undefined);
+
+    await vi.waitFor(() => expect(keyboard.hide).toHaveBeenCalledTimes(1));
+    expect(keyboard.visible).toBe(false);
+    expect(document.querySelector('.dcf-math-keyboard-close')).toBeNull();
   });
 });

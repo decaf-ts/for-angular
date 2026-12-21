@@ -80,6 +80,17 @@ touch viewports.
   blank. Later external `value` writes are pushed only when they differ.
 - `placeholder`, `readOnly` and `mathVirtualKeyboardPolicy='manual'` are synchronized
   imperatively after MathLive loads and when the inherited inputs change.
+- The MathLive virtual keyboard shows a native close button in its top-right toolbar slot. The
+  button carries the translated accessible label and tooltip from
+  `component.math_input.keyboard_close` (English and Portuguese library catalogs),
+  `aria-keyshortcuts="Escape"` and a 32px target; its styles live in
+  `src/assets/theme/utils/math-keyboard.scss` because MathLive appends the keyboard panel to
+  `document.body` (outside component style encapsulation). The button is a `body` sibling of
+  `.ML__keyboard`, positioned over the keyboard toolbar from MathLive's `boundingRect` (updated on
+  show and `geometrychange`); placing it inside `.ML__keyboard` would trap focus back to the math
+  field. Clicking it or pressing Escape while the keyboard is visible hides the keyboard and
+  returns focus to the math field that opened it; `ngOnDestroy` hides the global keyboard and
+  detaches the listeners so it never stays open after leaving the page.
 - SCSS styles MathLive through CSS custom properties (including caret, selection, placeholder,
   formula font size, padding, UI menu font size and line height) and the `container`,
   `content`, `menu-toggle` and `virtual-keyboard-toggle` parts. MathLive exposes no input for
@@ -136,6 +147,15 @@ touch viewports.
    sync; removing any of them sends the toggles back to the top, lets the formula run under
    them, or makes a wide formula overflow the field. Proof:
    "centers the keyboard and menu toggles vertically in the field at every size" in the spec.
+8. Keep the virtual keyboard close button and dismissal wiring: MathLive appends the keyboard to
+   `document.body` and removes/rebuilds it on every show, so `virtual-keyboard.ts` injects the
+   button after each open as a `body` sibling (never inside `.ML__keyboard`: MathLive refocuses
+   the field whenever focus enters the panel) and positions it from `boundingRect`; the styles
+   stay in `src/assets/theme/utils/math-keyboard.scss` (imported by
+   `src/assets/main.no-core.scss`), never in the component stylesheet. The component pins
+   `mathVirtualKeyboardPolicy='manual'`, so MathLive does not hide the keyboard on blur; keep the
+   Escape listener and the `ngOnDestroy` hide. Proof: the three virtual keyboard tests in the
+   spec.
 
 ## Testing
 
@@ -147,7 +167,8 @@ Spec: `math-input.component.spec.ts` — creation, field render, LaTeX input and
 value, placeholder/disabled sync, translated placeholder keys, inherited theme + `className`
 classes, math `min-height` floors and theme override, the overridable math sizing custom
 properties, the single focus indicator and stylesheet, translated `aria-label`, inherited
-`IDecafComponent` signals and dark-palette wiring.
+`IDecafComponent` signals, dark-palette wiring, the translated close button (both locales) with
+focus return, Escape dismissal and `ngOnDestroy` keyboard teardown.
 
 Story contract: `src/stories/math/math-input.stories.spec.ts`. Stories:
 `src/stories/math/math-input.stories.ts`.

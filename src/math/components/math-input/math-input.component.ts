@@ -17,6 +17,7 @@
  */
 
 import { CommonModule } from '@angular/common';
+import { NavigationStart } from '@angular/router';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -48,6 +49,16 @@ import type { IMathfieldElementLike, IMathInputTheme } from './theme';
 import { mathInputTheme } from './theme';
 import { mergeTheme } from '@decaf-ts/for-angular';
 import type { InputSignal } from '@angular/core';
+import {
+  forgetMathKeyboardFocus,
+  getMathVirtualKeyboard,
+  hideMathVirtualKeyboard,
+  MATH_KEYBOARD_CLOSE_LABEL_KEY,
+  rememberMathFieldFocus,
+  removeMathKeyboardCloseButton,
+  syncMathKeyboardCloseButton,
+  type IMathVirtualKeyboard,
+} from './virtual-keyboard';
 
 /**
  * @description LaTeX formula input backed by MathLive.
@@ -56,7 +67,9 @@ import type { InputSignal } from '@angular/core';
  * string. The inherited `value` model is two-way: external writes are synced into the
  * field and user edits are emitted back through the same model. Because
  * MathLive is imported dynamically, the component degrades gracefully to an
- * inert field in non-browser environments.
+ * inert field in non-browser environments. It also owns the virtual keyboard
+ * close button, Escape dismissal and teardown hiding of MathLive's global
+ * keyboard panel.
  *
  * @implements {AfterViewInit}
  * @class DcfMathInputComponent
@@ -145,6 +158,66 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
    */
   private readonly ngxTranslate: TranslateService | null = inject(TranslateService, { optional: true });
 
+  /** MathLive singleton virtual keyboard while bound; `undefined` when MathLive is unavailable or destroyed. */
+  private virtualKeyboard?: IMathVirtualKeyboard;
+
+  /**
+   * @description Handles MathLive's announcement that the virtual keyboard is about to toggle.
+   * @summary When the keyboard is about to open, remembers the focused math field and schedules
+   * the close button injection after MathLive builds the panel (it attaches synchronously after
+   * this event, while the visible toggle event arrives after the slide animation).
+   * @param {Event} event - The MathLive `before-virtual-keyboard-toggle` event.
+   * @return {void} Nothing.
+   */
+  private readonly handleVirtualKeyboardBeforeToggle = (event: Event): void => {
+    const detail = (event as CustomEvent<{ visible?: boolean }>).detail;
+    if (!detail?.visible) {
+      return;
+    }
+    rememberMathFieldFocus();
+    queueMicrotask(() => this.syncKeyboardCloseButton());
+  };
+
+  /**
+   * @description Handles MathLive's announcement that the virtual keyboard visibility changed.
+   * @summary Ensures the close button exists once the keyboard is visible and clears the focus
+   * target once it hides.
+   * @return {void} Nothing.
+   */
+  private readonly handleVirtualKeyboardToggle = (): void => {
+    if (!this.virtualKeyboard?.visible) {
+      forgetMathKeyboardFocus();
+      removeMathKeyboardCloseButton();
+      return;
+    }
+    rememberMathFieldFocus();
+    this.syncKeyboardCloseButton();
+  };
+
+  /**
+   * @description Repositions the close button when MathLive reports keyboard geometry changes.
+   * @return {void} Nothing.
+   */
+  private readonly handleVirtualKeyboardGeometryChange = (): void => {
+    this.syncKeyboardCloseButton();
+  };
+
+  /**
+   * @description Closes the virtual keyboard on Escape while it is visible.
+   * @summary Runs in the capture phase so MathLive's field keybinding does not consume the key,
+   * then hides the keyboard and restores focus to the math field.
+   * @param {KeyboardEvent} event - The keyboard event.
+   * @return {void} Nothing.
+   */
+  private readonly handleKeyboardKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || !this.virtualKeyboard?.visible) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    hideMathVirtualKeyboard(this.virtualKeyboard, true);
+  };
+
   constructor() {
     super();
     effect(() => {
@@ -166,9 +239,21 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
 
     // Re-resolve the placeholder when the active language changes, so the field reacts to
     // runtime language switches instead of freezing the bootstrap phrase (L-064 pattern).
-    this.ngxTranslate?.onLangChange
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => untracked(() => this.syncAttributes(this.placeholder(), this.disabled() || this.readonly())));
+    this.ngxTranslate?.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() =>
+      untracked(() => {
+        this.syncAttributes(this.placeholder(), this.disabled() || this.readonly());
+        this.syncKeyboardCloseButton();
+      })
+    );
+
+    // Ionic caches routed pages in the router outlet, so a cached page may not run ngOnDestroy
+    // on navigation. Close the global MathLive keyboard when the route starts changing so it
+    // never stays open after leaving the page.
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+      if (event instanceof NavigationStart && this.virtualKeyboard?.visible) {
+        hideMathVirtualKeyboard(this.virtualKeyboard);
+      }
+    });
   }
 
   /**
@@ -199,6 +284,18 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
   }
 
   /**
+   * @description Handles the field focus event and remembers this field for keyboard focus return.
+   * @summary The MathLive virtual keyboard is global; remembering the focused field here lets the
+   * close button and Escape restore focus to the field that opened it.
+   * @param {FocusEvent} event - The native focus event.
+   * @return {void} Nothing.
+   */
+  override handleFocus(event: FocusEvent): void {
+    rememberMathFieldFocus(event.target);
+    super.handleFocus(event);
+  }
+
+  /**
    * @description Loads MathLive and syncs the initial model state into the field.
    * @summary Runs after the view is initialized; a failed MathLive load leaves
    * the field inert without throwing.
@@ -208,16 +305,73 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
     await this.loadMathlive();
     this.syncValue(this.value(), true);
     this.syncAttributes(this.placeholder(), this.disabled() || this.readonly());
+    this.bindVirtualKeyboard();
   }
 
   /**
-   * @description Releases the memoized MathLive load promise and runs the inherited teardown.
-   * @summary The custom element itself is destroyed with the view.
+   * @description Closes MathLive's global virtual keyboard, releases the keyboard listeners and
+   * runs the inherited teardown.
+   * @summary The keyboard panel lives on `document.body` and the component pins MathLive's policy
+   * to `manual`, so it must be hidden here or it would stay open after leaving the page. The
+   * custom element itself is destroyed with the view.
    * @return {Promise<void>} Resolves when the inherited teardown finishes.
    */
   override async ngOnDestroy(): Promise<void> {
+    const keyboard = this.virtualKeyboard ?? getMathVirtualKeyboard();
+    this.unbindVirtualKeyboard();
+    hideMathVirtualKeyboard(keyboard);
     this.mathlivePromise = null;
     await super.ngOnDestroy();
+  }
+
+  /**
+   * @description Subscribes to the MathLive virtual keyboard events and the Escape key.
+   * @summary Binds once per MathLive instance; a later keyboard instance replaces the previous
+   * subscription. Does nothing when MathLive is unavailable.
+   * @return {void} Nothing.
+   */
+  private bindVirtualKeyboard(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const keyboard = getMathVirtualKeyboard();
+    if (!keyboard || keyboard === this.virtualKeyboard) {
+      return;
+    }
+    this.unbindVirtualKeyboard();
+    this.virtualKeyboard = keyboard;
+    keyboard.addEventListener('before-virtual-keyboard-toggle', this.handleVirtualKeyboardBeforeToggle);
+    keyboard.addEventListener('virtual-keyboard-toggle', this.handleVirtualKeyboardToggle);
+    keyboard.addEventListener('geometrychange', this.handleVirtualKeyboardGeometryChange);
+    window.addEventListener('keydown', this.handleKeyboardKeydown, true);
+  }
+
+  /**
+   * @description Removes the MathLive virtual keyboard and Escape key listeners.
+   * @return {void} Nothing.
+   */
+  private unbindVirtualKeyboard(): void {
+    const keyboard = this.virtualKeyboard;
+    if (keyboard) {
+      keyboard.removeEventListener('before-virtual-keyboard-toggle', this.handleVirtualKeyboardBeforeToggle);
+      keyboard.removeEventListener('virtual-keyboard-toggle', this.handleVirtualKeyboardToggle);
+      keyboard.removeEventListener('geometrychange', this.handleVirtualKeyboardGeometryChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this.handleKeyboardKeydown, true);
+    }
+    this.virtualKeyboard = undefined;
+  }
+
+  /**
+   * @description Injects or relabels the close button while the virtual keyboard is visible.
+   * @return {void} Nothing.
+   */
+  private syncKeyboardCloseButton(): void {
+    if (!this.virtualKeyboard?.visible) {
+      return;
+    }
+    syncMathKeyboardCloseButton(String(this.translateService.instant(MATH_KEYBOARD_CLOSE_LABEL_KEY)));
   }
 
   /**

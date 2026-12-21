@@ -1,0 +1,61 @@
+/*
+ * Close button injected beside MathLive's singleton virtual keyboard.
+ * ----------------------------------------------------------------------------
+ * MathLive appends the keyboard panel to `document.body` and recreates it on every show, so the
+ * button is created at runtime by the math input component and these rules must live in the
+ * global stylesheet (component style encapsulation cannot reach body-level DOM).
+ *
+ * The button is a `body` sibling of `.ML__keyboard`, not a child: MathLive refocuses the math
+ * field whenever focus enters the keyboard panel, so a button inside it could not receive
+ * keyboard focus. `virtual-keyboard.ts` positions it over the keyboard toolbar's right slot via
+ * `--_dcf-math-keyboard-close-top/right` (updated on show and geometrychange); the toolbar
+ * reserves the matching `padding-right` so the edit toolbar never sits under the button. The
+ * button uses the library primary palette with a 32px minimum target and a visible focus outline.
+ */
+
+.ML__keyboard,
+.dcf-math-keyboard-close {
+  --_dcf-math-keyboard-close-size: max(2rem, calc(var(--dcf-font-size, 0.875rem) * 2));
+}
+
+.ML__keyboard .MLK__toolbar {
+  padding-right: calc(var(--_dcf-math-keyboard-close-size) + 0.75rem);
+}
+
+.dcf-math-keyboard-close {
+  position: fixed;
+  top: calc(
+    var(--_dcf-math-keyboard-close-top, 0px) + (2.625rem - var(--_dcf-math-keyboard-close-size)) / 2
+  );
+  right: var(--_dcf-math-keyboard-close-right, 0.5rem);
+  z-index: calc(var(--keyboard-zindex, 105) + 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* MathLive disables pointer events on the keyboard root and re-enables them on the plate. */
+  pointer-events: auto;
+  width: var(--_dcf-math-keyboard-close-size);
+  height: var(--_dcf-math-keyboard-close-size);
+  padding: 0;
+  border: 1px solid var(--dcf-color-primary, #5b2ecc);
+  border-radius: 0.5rem;
+  background: var(--dcf-color-primary, #5b2ecc);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dcf-math-keyboard-close:hover {
+  border-color: var(--dcf-color-primary-shade, #4a25a8);
+  background: var(--dcf-color-primary-shade, #4a25a8);
+}
+
+.dcf-math-keyboard-close:focus-visible {
+  outline: 2px solid var(--dcf-color-primary-shade, #4a25a8);
+  outline-offset: 2px;
+}
