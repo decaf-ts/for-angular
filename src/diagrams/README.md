@@ -174,8 +174,9 @@ Two optional theme sources ship alongside the entry point:
 @use '@decaf-ts/for-angular/diagrams/assets/theme/ng-diagram.scss';
 ```
 
-Component styles are encapsulation-scoped; no global stylesheet import is
-required for the editor to render. The design-foundation sizing and typography tokens
+Component styles are encapsulation-scoped, but the host app must load
+`graph-theme.scss` globally so the `--gx-*` palette and sizing tokens resolve (the
+demo app loads it from `src/app.scss`). The design-foundation sizing and typography tokens
 (`graph-design.tokens.scss`) alias the library tokens: `--gx-font-size-body-sm/body/label` read
 `--text-sm/--text-base/--text-xs`, `--gx-control-height` reads `--dcf-control-height`
 (`--gx-control-height-lg` adds 0.75rem) and `--gx-touch-target` stays `44px`; graph component
@@ -185,7 +186,7 @@ root scope), so a scoped `--dcf-control-height` / `--text-*` override on any anc
 inside the graph; a direct ancestor `--gx-*` sizing/typography override is superseded there. The
 comfortable density rule publishes `--gx-density-control-height` so
 `[data-gx-density="comfortable"]` / `.gx-density--comfortable` keeps working inside and outside a
-graph host, and graph Ionic fields (`ion-input`, `ion-select`) set `min-height: var(--gx-control-height)` (Ionic hardcodes `min-height: 44px` on its shadow `:host`, so the host class overrides it).
+graph host, and graph Ionic fields (`ion-input`, `ion-select`) set `min-height: var(--gx-control-height)` (Ionic hardcodes `min-height: 44px` on its shadow `:host`, so the host class overrides it). Text-like graph fields use `.gx-field-focus` (accent border plus a 3px `--gx-focus-field-glow-width` glow and a transparent forced-colors outline); buttons and checkboxes keep `.gx-focus-ring`. Always-dark surfaces such as the palette popup use `--gx-accent-lifted`.
 
 ## Accessibility and SSR
 

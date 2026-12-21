@@ -46,7 +46,7 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
 - **Icon roles**: leading find icon and clear X are both 18px, so the glyph pairs with
-  the 14px input text.
+  the base input text (`--dcf-font-size`, 14px / 16px on narrow or coarse pointers).
 
 - **Debounced emissions**: typing re-arms a `debounce` window (default 500 ms); an emission
   fires only when the debounced value differs from `currentValue`. Empty input emits
