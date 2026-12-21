@@ -3,7 +3,7 @@
  * @description Route model for the scrum demo: a controls section (reset, search, state
  * checkboxes, last-event badge), a sprint selector section and the backlog and sprint board
  * sections, rendered through the default page's renderer with no page class. The model version
- * of `src/app/pages/scrum`; the state and actions the page kept in signals live in
+ * of the former `src/app/pages/scrum` page; the state and actions the page kept in signals live in
  * {@link ScrumHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';

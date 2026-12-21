@@ -1,7 +1,7 @@
 /**
  * @module app/models/CodeEditorPageModel
  * @description Model route version of the code editor demo.
- * @summary Mirrors the layout of `src/app/pages/code-editor`: a controls section (editor mode and
+ * @summary Mirrors the layout of the former `src/app/pages/code-editor` page: a controls section (editor mode and
  * reset on one row, the editor, then the example buttons) beside a status section (line and
  * character counts, syntax status and the latest emitted code), rendered through the default page's
  * renderer with no page class; state is driven by {@link CodeEditorHandler}.

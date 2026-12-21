@@ -2,7 +2,7 @@
  * @module app/models/GanttPageModel
  * @description Route model for the gantt demo: a controls section (view-scale select and
  * last-event badge) and the chart, rendered through the default page's renderer with no page
- * class. The model version of `src/app/pages/gantt`; the host-owned commit pipeline the page
+ * class. The model version of the former `src/app/pages/gantt` page; the host-owned commit pipeline the page
  * kept in signals lives in {@link GanttHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';

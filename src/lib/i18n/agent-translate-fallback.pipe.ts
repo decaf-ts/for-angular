@@ -16,7 +16,7 @@ import { TranslateService } from '@ngx-translate/core';
  * Usage: `{{ 'agent.chat.title' | translateFallback: 'Agent chat' }}`.
  *
  * @param key - Translation key (the `agent.chat.*` subtree); missing/empty keys render the fallback directly.
- * @param fallback - Text rendered when the key is absent or empty.
+ * @param fallback - Text rendered when the key is absent or empty, when no `TranslateService` is provided, or when the key has no translation.
  * @returns The translated string, or the fallback.
  */
 @Pipe({

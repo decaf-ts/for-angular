@@ -2,7 +2,7 @@
  * @module app/models/MathPageModel
  * @description Route model for the math demo: an input section (LaTeX input, clear button, example
  * buttons) and an output section (LaTeX and evaluation badges), rendered through the default page's
- * renderer with no page class. The model version of `src/app/pages/math`; the evaluation pipeline
+ * renderer with no page class. The model version of the former `src/app/pages/math` page; the evaluation pipeline
  * that the page kept in a computed lives in {@link MathHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';

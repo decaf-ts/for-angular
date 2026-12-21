@@ -3,7 +3,7 @@
  * @description Route model for the barcode demo: an intro description, a controls section (payload
  * textarea, symbology select, scale range, reset button) and a preview section (barcode and
  * translated character-count text), rendered through the default page's renderer with no page
- * class. Mirrors `src/app/pages/barcode` (the reference page); state and actions live in
+ * class. Replaces the former `src/app/pages/barcode` page; state and actions live in
  * {@link BarcodeHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
