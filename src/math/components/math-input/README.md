@@ -89,9 +89,14 @@ touch viewports.
   16/18px narrow/touch).
 - MathLive's shadow stylesheet gives the container a 4px padding and 39px minimum height and
   forces 60px toggles on coarse pointers. The math stylesheet resets the container padding and
-  minimum height and sets the toggle width/height and min-width/min-height, so the host padding,
-  the theme `min-h` floor and the `--dcf-math-toggle-size` value own the box; fractions, limits
-  and integrals grow the field and stay inside its border.
+  minimum height, sets the toggle width/height and min-width/min-height, and makes the host a
+  column flex container with `justify-content: center` so the MathLive wrapper span stays
+  centered when the theme `min-h` floor is taller than the content (the column direction also
+  lets the wrapper span shrink to the host width for wide formulas). The keyboard and menu
+  toggles are positioned absolutely in the `::part(container)` at `top: 50%; transform:
+  translateY(-50%)` (the container reserves their width plus gaps on the right), so they stay
+  vertically centered in the field for one-line and tall formulas at every size, desktop and
+  narrow; fractions, limits and integrals grow the field and stay inside its border.
 - Every colour in `math-input.component.scss` reads a library palette token with no hex
   fallback: `--dcf-color-primary` (caret, selection, part hover), `--dcf-color-gray-5`
   (placeholder and part icons, the muted-text pair of the input field) and
@@ -123,6 +128,14 @@ touch viewports.
    field's own padding rule wins over utilities). Proof:
    "tunes formula typography, padding and toggles through overridable math custom properties"
    in the spec.
+7. Keep the toggle vertical centering: MathLive's `.ML__toggles` wrapper is not a part and pins
+   itself to the container top. The math field relies on `math-field { display: flex;
+   flex-direction: column; justify-content: center }`, `::part(container) { position: relative;
+   min-width: 0; padding-right: calc(...) }` and the absolutely positioned toggles at
+   `top: 50%; transform: translateY(-50%)` with the `right` offsets and reserved padding kept in
+   sync; removing any of them sends the toggles back to the top, lets the formula run under
+   them, or makes a wide formula overflow the field. Proof:
+   "centers the keyboard and menu toggles vertically in the field at every size" in the spec.
 
 ## Testing
 

@@ -15,6 +15,13 @@
 }
 
 math-field {
+  // Center MathLive's wrapper span vertically inside the host box so the field's `min-height`
+  // floor keeps the content and the absolutely positioned toggles centered on the field; the
+  // column direction lets the wrapper span shrink to the host width (a row flex item keeps its
+  // min-content width and overflows the field for wide formulas).
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   --text-font-family: inherit;
   --caret-color: var(--dcf-color-primary);
   --selection-background-color: color-mix(
@@ -37,25 +44,44 @@ math-field {
     --dcf-math-toggle-size,
     max(1.5rem, calc(var(--_dcf-math-font-size) * 1.75))
   );
+  --_dcf-math-toggle-gap: var(--dcf-math-toggle-gap, calc(var(--dcf-font-size) * 0.125));
   font-size: var(--_dcf-math-font-size);
   padding: var(--dcf-math-padding-block, calc(var(--dcf-control-height) * 0.125))
     var(--dcf-math-padding-inline, calc(var(--dcf-font-size) + 0.125rem));
 
   // The host padding owns the spacing and the theme `min-h` owns the height floor; MathLive's
-  // 4px container padding and 39px min-height would otherwise add a second box.
+  // 4px container padding and 39px min-height would otherwise add a second box. The container is
+  // also the positioning context for the toggles and reserves their width plus gaps on the right
+  // so the formula never runs under them.
   &::part(container) {
-    padding: 0;
+    position: relative;
+    min-width: 0;
+    padding: 0 calc(2 * var(--_dcf-math-toggle) + 2 * var(--_dcf-math-toggle-gap)) 0 0;
     min-height: 0;
   }
 
+  // MathLive's `.ML__toggles` wrapper is not exposed as a part and pins itself to the container's
+  // top; positioning the buttons absolutely in the container centers them vertically for
+  // one-line and tall formulas at every size.
   &::part(virtual-keyboard-toggle),
   &::part(menu-toggle) {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--dcf-color-gray-5); // gray-500
     width: var(--_dcf-math-toggle);
     height: var(--_dcf-math-toggle);
     min-width: var(--_dcf-math-toggle);
     min-height: var(--_dcf-math-toggle);
-    margin-right: var(--dcf-math-toggle-gap, calc(var(--dcf-font-size) * 0.125));
+    margin-right: var(--_dcf-math-toggle-gap);
+  }
+
+  &::part(menu-toggle) {
+    right: 0;
+  }
+
+  &::part(virtual-keyboard-toggle) {
+    right: calc(var(--_dcf-math-toggle) + var(--_dcf-math-toggle-gap));
   }
 
   &::part(virtual-keyboard-toggle):hover,

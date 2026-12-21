@@ -171,13 +171,13 @@ describe('DcfMathInputComponent', () => {
       /padding:\s*var\(--dcf-math-padding-block,\s*calc\(var\(--dcf-control-height\) \* 0\.125\)\)\s+var\(--dcf-math-padding-inline,\s*calc\(var\(--dcf-font-size\) \+ 0\.125rem\)\);/
     );
     expect(scss).toMatch(
-      /&::part\(container\)\s*\{\s*padding:\s*0;\s*min-height:\s*0;\s*\}/
+      /&::part\(container\)\s*\{[^}]*position:\s*relative;[^}]*padding:\s*0 calc\(2 \* var\(--_dcf-math-toggle\) \+ 2 \* var\(--_dcf-math-toggle-gap\)\) 0 0;[^}]*min-height:\s*0;[^}]*\}/
     );
     expect(scss).toMatch(
       /--_dcf-math-toggle:\s*var\(\s*--dcf-math-toggle-size,\s*max\(1\.5rem,\s*calc\(var\(--_dcf-math-font-size\) \* 1\.75\)\)\s*\);/
     );
     expect(scss).toMatch(
-      /&::part\(virtual-keyboard-toggle\),\s*&::part\(menu-toggle\)\s*\{[^}]*width:\s*var\(--_dcf-math-toggle\);[^}]*height:\s*var\(--_dcf-math-toggle\);[^}]*min-width:\s*var\(--_dcf-math-toggle\);[^}]*min-height:\s*var\(--_dcf-math-toggle\);[^}]*margin-right:\s*var\(--dcf-math-toggle-gap,\s*calc\(var\(--dcf-font-size\) \* 0\.125\)\);/
+      /&::part\(virtual-keyboard-toggle\),\s*&::part\(menu-toggle\)\s*\{[^}]*width:\s*var\(--_dcf-math-toggle\);[^}]*height:\s*var\(--_dcf-math-toggle\);[^}]*min-width:\s*var\(--_dcf-math-toggle\);[^}]*min-height:\s*var\(--_dcf-math-toggle\);[^}]*margin-right:\s*var\(--_dcf-math-toggle-gap\);/
     );
     for (const property of [
       '--dcf-math-font-size-small',
@@ -192,6 +192,20 @@ describe('DcfMathInputComponent', () => {
         new RegExp(`var\\(\\s*${property},`)
       );
     }
+  });
+
+  it('centers the keyboard and menu toggles vertically in the field at every size', () => {
+    const scss = readFileSync(join(process.cwd(), 'src/math/components/math-input/math-input.component.scss'), 'utf8');
+    expect(scss).toMatch(
+      /math-field\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*justify-content:\s*center;/
+    );
+    expect(scss).toMatch(
+      /&::part\(virtual-keyboard-toggle\),\s*&::part\(menu-toggle\)\s*\{[^}]*position:\s*absolute;[^}]*top:\s*50%;[^}]*transform:\s*translateY\(-50%\);/
+    );
+    expect(scss).toMatch(/&::part\(menu-toggle\)\s*\{\s*right:\s*0;\s*\}/);
+    expect(scss).toMatch(
+      /&::part\(virtual-keyboard-toggle\)\s*\{\s*right:\s*calc\(var\(--_dcf-math-toggle\) \+ var\(--_dcf-math-toggle-gap\)\);\s*\}/
+    );
   });
 
   it('keeps no second focus indicator in the math stylesheet', () => {
