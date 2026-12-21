@@ -79,7 +79,9 @@ import type { InputSignal } from '@angular/core';
 export class DcfMathInputComponent extends DcfInputFieldComponent implements AfterViewInit {
   /**
    * @description Size scale of the field; defaults to `large`, while the input field defaults to `default`.
-   * @summary Same scale and classes as {@link DcfInputFieldComponent} (height and font size).
+   * @summary Same size scale as {@link DcfInputFieldComponent}; the math theme replaces the fixed
+   * height with a token-based `min-height` floor (`mathInputTheme.size`) so the field grows with
+   * MathLive's content.
    *
    * @type {InputFieldSize}
    * @default 'large'
@@ -89,7 +91,8 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
 
   /**
    * @description Template class slots of the math input component.
-   * @summary Carries the theme map consumed by the template (extra math field classes).
+   * @summary Carries the theme map consumed by the template (extra math field slot and the
+   * content-sized `size` slot).
    *
    * @type {IMathInputTheme}
    * @memberOf DcfMathInputComponent
@@ -170,8 +173,9 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
 
   /**
    * @description Resolved composite CSS class string for the math field element.
-   * @summary Reuses the input field classes verbatim (height, border, radius, states, focus ring)
-   * and appends the math slot.
+   * @summary Reuses the input field classes (border, radius, states, focus ring) with the math
+   * theme's `size` slot (token `min-height` floor instead of a fixed height) and appends the math
+   * slot.
    *
    * @type {string}
    * @memberOf DcfMathInputComponent
