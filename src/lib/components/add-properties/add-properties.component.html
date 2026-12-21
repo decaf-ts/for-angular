@@ -1,89 +1,93 @@
 <div [class]="elementClass()">
-  @for (key of objectKeys(); track key) {
-    <div [class]="resolvedTheme().row">
-      <label [class]="resolvedTheme().field">
-        <span [class]="resolvedTheme().label">{{ 'component.add_properties.prop_name' | translate }}</span>
-        <input
-          type="text"
-          [class]="resolvedTheme().input"
-          [placeholder]="'component.add_properties.property_name_placeholder' | translate"
-          [value]="key"
-          [attr.readonly]="readonlyProperties().includes(key) ? true : null"
-        />
-      </label>
-      <label [class]="resolvedTheme().field">
-        <span [class]="resolvedTheme().label">{{ 'component.add_properties.prop_value' | translate }}</span>
-        <input
-          #propValue
-          type="text"
-          [class]="resolvedTheme().input"
-          [placeholder]="'component.add_properties.property_value_placeholder' | translate"
-          [value]="builtObjectValue(key)"
-          [attr.readonly]="readonlyProperties().includes(key) ? true : null"
-        />
-      </label>
+  @for (row of rows(); track row.key) {
+    <div [class]="resolvedTheme().row" [attr.data-add-properties-key]="row.key">
+      <div [class]="resolvedTheme().field">
+        <ngx-decaf-label [label]="'component.add_properties.prop_name'" />
+        <ngx-decaf-input [readonly]="true" [value]="row.key" />
+      </div>
+      <div [class]="resolvedTheme().field">
+        @if (row.readonly) {
+          <ngx-decaf-label [label]="'component.add_properties.prop_value'" />
+          <ngx-decaf-input [readonly]="true" [value]="row.value" />
+        } @else {
+          <ngx-decaf-input
+            [label]="'component.add_properties.prop_value'"
+            [placeholder]="'component.add_properties.property_value_placeholder'"
+            [value]="row.value"
+            data-add-properties-value
+            (valueChange)="handleRowValueChange(row.key, $event)"
+          />
+        }
+      </div>
       <div [class]="resolvedTheme().actions">
-        <button
-          type="button"
-          [class]="resolvedTheme().saveButton"
-          [disabled]="readonlyProperties().includes(key)"
-          [attr.aria-label]="'component.add_properties.save' | translate"
-          (click)="modifyProperty(key, propValue.value)"
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
+          color="success"
+          [disabled]="row.readonly"
+          [ariaLabel]="'component.add_properties.save' | translate: { name: row.key }"
+          data-add-properties-action="save"
+          (clickEvent)="modifyProperty(row.key, row.value)"
         >
-          <ngx-decaf-icon name="check" />
-        </button>
-        <button
-          type="button"
-          [class]="resolvedTheme().removeButton"
-          [disabled]="readonlyProperties().includes(key)"
-          [attr.aria-label]="'component.add_properties.delete' | translate"
-          (click)="deleteProperty(key)"
+          <ngx-decaf-icon name="check" aria-hidden="true" />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
+          color="error"
+          [disabled]="row.readonly"
+          [ariaLabel]="'component.add_properties.delete' | translate: { name: row.key }"
+          data-add-properties-action="delete"
+          (clickEvent)="deleteProperty(row.key)"
         >
-          <ngx-decaf-icon name="x" />
-        </button>
+          <ngx-decaf-icon name="x" aria-hidden="true" />
+        </ngx-decaf-button>
       </div>
     </div>
   }
-  <div [class]="resolvedTheme().addRow">
-    <label [class]="resolvedTheme().field">
-      <span [class]="resolvedTheme().label">{{ 'component.add_properties.new_prop_name' | translate }}</span>
-      <input
-        type="text"
-        [class]="resolvedTheme().input"
-        [placeholder]="'component.add_properties.property_name_placeholder' | translate"
+  <div [class]="resolvedTheme().addRow" data-add-properties-add-row>
+    <div [class]="resolvedTheme().field">
+      <ngx-decaf-input
+        [label]="'component.add_properties.new_prop_name'"
+        [placeholder]="'component.add_properties.property_name_placeholder'"
         [value]="newKey() ?? ''"
-        (input)="handleNewKeyInput($event)"
+        data-add-properties-new-key
+        (valueChange)="handleNewKeyChange($event)"
       />
-    </label>
-    <label [class]="resolvedTheme().field">
-      <span [class]="resolvedTheme().label">{{ 'component.add_properties.new_prop_value' | translate }}</span>
-      <input
-        type="text"
-        [class]="resolvedTheme().input"
-        [placeholder]="'component.add_properties.property_value_placeholder' | translate"
+    </div>
+    <div [class]="resolvedTheme().field">
+      <ngx-decaf-input
+        [label]="'component.add_properties.new_prop_value'"
+        [placeholder]="'component.add_properties.property_value_placeholder'"
         [value]="newValue() ?? ''"
-        (input)="handleNewValueInput($event)"
+        data-add-properties-new-value
+        (valueChange)="handleNewValueChange($event)"
       />
-    </label>
+    </div>
     @if (newKey()) {
       <div [class]="resolvedTheme().actions">
-        <button
-          type="button"
-          [class]="resolvedTheme().saveButton"
-          [attr.aria-label]="'component.add_properties.add' | translate"
-          (click)="buildObject()"
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
+          color="success"
+          [ariaLabel]="'component.add_properties.add' | translate: { name: newKey() }"
+          data-add-properties-action="add"
+          (clickEvent)="buildObject()"
         >
-          <ngx-decaf-icon name="check" />
-        </button>
-        <button
-          type="button"
-          [class]="resolvedTheme().removeButton"
-          [attr.aria-label]="'component.add_properties.cancel' | translate"
-          (click)="resetNewProperty()"
+          <ngx-decaf-icon name="check" aria-hidden="true" />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
+          color="error"
+          [ariaLabel]="'component.add_properties.cancel' | translate: { name: newKey() }"
+          data-add-properties-action="discard"
+          (clickEvent)="resetNewProperty()"
         >
-          <ngx-decaf-icon name="x" />
-        </button>
+          <ngx-decaf-icon name="x" aria-hidden="true" />
+        </ngx-decaf-button>
       </div>
     }
   </div>
+  <div class="sr-only" role="status" aria-live="polite">{{ announcement() }}</div>
 </div>

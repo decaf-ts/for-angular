@@ -212,10 +212,12 @@
       "new_prop_value": "New Prop value",
       "property_name_placeholder": "property name",
       "property_value_placeholder": "property value",
-      "save": "Save property",
-      "delete": "Delete property",
-      "add": "Add property",
-      "cancel": "Discard new property"
+      "save": "Save property {name}",
+      "delete": "Delete property {name}",
+      "add": "Add property {name}",
+      "cancel": "Discard new property {name}",
+      "property_added": "Property {name} added",
+      "property_removed": "Property {name} removed"
     },
     "agent": {
       "greeting": {

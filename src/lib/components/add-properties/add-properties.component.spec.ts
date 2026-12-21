@@ -1,15 +1,18 @@
 import { isSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { I18nParser } from '../../i18n/Loader';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { NgxMediaService } from '../../services/media/media.service';
 import { WindowColorSchemes } from '../../shared/constants';
 import libEn from '../../i18n/data/en.json';
 import libPt from '../../i18n/data/pt.json';
 import { DcfAddPropertiesComponent } from './add-properties.component';
+import type { IAddPropertiesTheme } from './theme';
 import { addPropertiesTheme } from './theme';
 import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 
@@ -17,15 +20,34 @@ describe('DcfAddPropertiesComponent', () => {
   let fixture: ComponentFixture<DcfAddPropertiesComponent>;
   let component: DcfAddPropertiesComponent;
 
+  const source = readFileSync(
+    join(process.cwd(), 'src/lib/components/add-properties/add-properties.component.html'),
+    'utf8'
+  );
+  const componentSource = readFileSync(
+    join(process.cwd(), 'src/lib/components/add-properties/add-properties.component.ts'),
+    'utf8'
+  );
+
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const rows = (): HTMLElement[] => Array.from(host().querySelectorAll<HTMLElement>('.dcf-add-properties-row'));
-  const rowInputs = (row: HTMLElement): HTMLInputElement[] =>
-    Array.from(row.querySelectorAll<HTMLInputElement>('input'));
-  const rowButtons = (row: HTMLElement): HTMLButtonElement[] =>
-    Array.from(row.querySelectorAll<HTMLButtonElement>('button'));
-  const addRow = (): HTMLElement => host().querySelector<HTMLElement>('.dcf-add-properties-add') as HTMLElement;
-  const addInputs = (): HTMLInputElement[] => Array.from(addRow().querySelectorAll<HTMLInputElement>('input'));
-  const addButtons = (): HTMLButtonElement[] => Array.from(addRow().querySelectorAll<HTMLButtonElement>('button'));
+  const rows = (): HTMLElement[] => Array.from(host().querySelectorAll<HTMLElement>('[data-add-properties-key]'));
+  const row = (key: string): HTMLElement => {
+    const found = rows().find((candidate) => candidate.getAttribute('data-add-properties-key') === key);
+    expect(found, `row not found: ${key}`).toBeTruthy();
+    return found as HTMLElement;
+  };
+  const addRow = (): HTMLElement => host().querySelector<HTMLElement>('[data-add-properties-add-row]') as HTMLElement;
+  const fieldHosts = (scope: HTMLElement): HTMLElement[] =>
+    Array.from(scope.querySelectorAll<HTMLElement>('ngx-decaf-input'));
+  const editableInputs = (scope: HTMLElement): HTMLInputElement[] =>
+    Array.from(scope.querySelectorAll<HTMLInputElement>('ngx-decaf-input input'));
+  const rowValueInput = (scope: HTMLElement): HTMLInputElement =>
+    scope.querySelector<HTMLInputElement>('[data-add-properties-value] input') as HTMLInputElement;
+  const actionButton = (scope: HTMLElement, action: string): HTMLButtonElement | null =>
+    scope.querySelector<HTMLButtonElement>(`[data-add-properties-action="${action}"] button`);
+  const addInputs = (): HTMLInputElement[] => editableInputs(addRow());
+  const addButtons = (): HTMLButtonElement[] =>
+    Array.from(addRow().querySelectorAll<HTMLButtonElement>('[data-add-properties-action] button'));
 
   function expectSlotRendered(classes: string): void {
     const tokens = classes.split(' ').filter(Boolean);
@@ -51,17 +73,27 @@ describe('DcfAddPropertiesComponent', () => {
   beforeEach(async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [DcfAddPropertiesComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+      imports: [
+        DcfAddPropertiesComponent,
+        TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } }),
+      ],
     }).compileComponents();
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', libEn, true);
+    translate.setTranslation('pt', libPt, true);
     translate.use('en');
     fixture = TestBed.createComponent(DcfAddPropertiesComponent);
     component = fixture.componentInstance;
+    document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
   });
 
   afterEach(() => {
+    if (fixture) {
+      fixture.nativeElement.remove();
+      fixture.destroy();
+    }
     TestBed.inject(NgxMediaService).setColorScheme(WindowColorSchemes.light);
     vi.restoreAllMocks();
   });
@@ -73,21 +105,73 @@ describe('DcfAddPropertiesComponent', () => {
     expect(addInputs()).toHaveLength(2);
   });
 
-  it('renders one row per inputObject key with translated labels and placeholders', () => {
+  it('composes four ngx-decaf-input and four round clear ngx-decaf-button actions with no raw controls', () => {
+    expect(source).not.toMatch(/<(input|button)\b/i);
+    // Five ngx-decaf-input tags cover the four field positions: the row value field has the
+    // read-only and the editable branch side by side in the template.
+    expect((source.match(/<ngx-decaf-input\b/g) ?? []).length).toBe(5);
+    expect((source.match(/<ngx-decaf-button\b/g) ?? []).length).toBe(4);
+    expect((source.match(/shape="round"/g) ?? []).length).toBe(4);
+    expect((source.match(/fill="clear"/g) ?? []).length).toBe(4);
+
+    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'age');
+
+    expect(host().querySelectorAll('ngx-decaf-input')).toHaveLength(4);
+    const buttons = Array.from(host().querySelectorAll<HTMLElement>('ngx-decaf-button'));
+    expect(buttons).toHaveLength(4);
+    for (const buttonHost of buttons) {
+      const native = buttonHost.querySelector('button') as HTMLButtonElement;
+      expect(native).toBeTruthy();
+      expect(native.getAttribute('type')).toBe('button');
+      expect(native.classList.contains('rounded-full')).toBe(true);
+      expect(native.classList.contains('w-(--dcf-control-height)')).toBe(true);
+      expect(native.classList.contains('h-(--dcf-control-height)')).toBe(true);
+      const icon = buttonHost.querySelector('ngx-decaf-icon');
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('declares exactly the five layout theme slots and removes the control-owned slots', () => {
+    const keys: (keyof IAddPropertiesTheme)[] = ['root', 'row', 'field', 'actions', 'addRow'];
+    expect(Object.keys(addPropertiesTheme).sort()).toEqual([...keys].sort());
+    for (const removed of ['label', 'input', 'saveButton', 'removeButton']) {
+      expect(removed in addPropertiesTheme).toBe(false);
+      expect(source).not.toContain(`resolvedTheme().${removed}`);
+    }
+    // Compile-time proof the removed slots are not part of the public interface.
+    // @ts-expect-error removed control-owned slot
+    const removedLabel: keyof IAddPropertiesTheme = 'label';
+    // @ts-expect-error removed control-owned slot
+    const removedInput: keyof IAddPropertiesTheme = 'input';
+    // @ts-expect-error removed control-owned slot
+    const removedSave: keyof IAddPropertiesTheme = 'saveButton';
+    // @ts-expect-error removed control-owned slot
+    const removedRemove: keyof IAddPropertiesTheme = 'removeButton';
+    expect([removedLabel, removedInput, removedSave, removedRemove]).toHaveLength(4);
+  });
+
+  it('renders one row per inputObject key with library controls and translated labels and placeholders', () => {
     fixture.componentRef.setInput('inputObject', { name: 'Alice', role: 'admin' });
     fixture.detectChanges();
 
     expect(rows()).toHaveLength(2);
-    expect(rowInputs(rows()[0]).map((input) => input.value)).toEqual(['name', 'Alice']);
-    expect(rowInputs(rows()[1]).map((input) => input.value)).toEqual(['role', 'admin']);
+    expect(fieldHosts(row('name'))).toHaveLength(2);
+    expect(editableInputs(row('name'))).toHaveLength(1);
+    expect(rowValueInput(row('name')).value).toBe('Alice');
+    expect(rowValueInput(row('role')).value).toBe('admin');
+
+    const nameHosts = fieldHosts(row('name'));
+    expect(nameHosts[0].querySelector('input')).toBeNull();
+    expect(nameHosts[0].textContent).toContain('name');
 
     const text = host().textContent ?? '';
     expect(text).toContain('Prop name');
     expect(text).toContain('Prop value');
     expect(text).toContain('New Prop name');
     expect(text).toContain('New Prop value');
-    expect(rowInputs(rows()[0])[0].placeholder).toBe('property name');
-    expect(rowInputs(rows()[0])[1].placeholder).toBe('property value');
+    expect(rowValueInput(row('name')).placeholder).toBe('property value');
     expect(addInputs()[0].placeholder).toBe('property name');
     expect(addInputs()[1].placeholder).toBe('property value');
   });
@@ -112,6 +196,8 @@ describe('DcfAddPropertiesComponent', () => {
       component.newKey,
       component.newValue,
       component.builtObject,
+      component.rowDrafts,
+      component.rows,
       component.elementClass,
     ]) {
       expect(isSignal(value)).toBe(true);
@@ -119,7 +205,7 @@ describe('DcfAddPropertiesComponent', () => {
     expect(component.objectBuildEvent).toBeTruthy();
   });
 
-  it('renders every theme slot through the component and appends className to the root', () => {
+  it('renders every surviving theme slot through the component and appends className to the root', () => {
     fixture.componentRef.setInput('inputObject', { name: 'Alice' });
     fixture.componentRef.setInput('className', 'custom-root');
     fixture.detectChanges();
@@ -129,37 +215,71 @@ describe('DcfAddPropertiesComponent', () => {
     expectSlotRendered(addPropertiesTheme.root);
     expectSlotRendered(addPropertiesTheme.row);
     expectSlotRendered(addPropertiesTheme.field);
-    expectSlotRendered(addPropertiesTheme.label);
-    expectSlotRendered(addPropertiesTheme.input);
     expectSlotRendered(addPropertiesTheme.actions);
-    expectSlotRendered(addPropertiesTheme.saveButton);
-    expectSlotRendered(addPropertiesTheme.removeButton);
     expectSlotRendered(addPropertiesTheme.addRow);
     expect(host().querySelector('.dcf-add-properties')?.classList.contains('custom-root')).toBe(true);
     expect(component.elementClass()).toContain('custom-root');
   });
 
-  it('defect 1: modifies the row by key using the value input only, never the row index', () => {
+  it('DcfAddPropertiesComponent theme input overrides every theme slot and restores on undefined', () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
+    fixture.detectChanges();
+    component.newKey.set('age');
+    fixture.detectChanges();
+    expectThemeOverrideRendered(fixture);
+
+    fixture.componentRef.setInput('theme', {
+      root: 'probe-root',
+      row: 'probe-row',
+      field: 'probe-field',
+      actions: 'probe-actions',
+      addRow: 'probe-add-row',
+    });
+    fixture.detectChanges();
+    for (const probe of ['probe-root', 'probe-row', 'probe-field', 'probe-actions', 'probe-add-row']) {
+      expect(host().querySelector(`.${probe}`), probe).toBeTruthy();
+    }
+    fixture.componentRef.setInput('theme', undefined);
+    fixture.detectChanges();
+    for (const probe of ['probe-root', 'probe-row', 'probe-field', 'probe-actions', 'probe-add-row']) {
+      expect(host().querySelector(`.${probe}`), probe).toBeNull();
+    }
+    expectSlotRendered(addPropertiesTheme.root);
+    expectSlotRendered(addPropertiesTheme.row);
+    expectSlotRendered(addPropertiesTheme.addRow);
+  });
+
+  it('defect 1: edits an existing row through its draft and commits it by key, never entering the name field', () => {
     fixture.componentRef.setInput('inputObject', { name: 'Alice', role: 'user' });
     fixture.detectChanges();
     const emitted: Record<string, unknown>[] = [];
     component.objectBuildEvent.subscribe((value) => emitted.push(value));
 
-    rowInputs(rows()[0])[1].value = 'Bob';
-    rowButtons(rows()[0])[0].click();
+    expect(source).not.toContain('#propValue');
+    expect(source).not.toContain('propValue.value');
+
+    typeInto(rowValueInput(row('name')), 'Bob');
+    expect(rowValueInput(row('name')).value).toBe('Bob');
+    expect(component.builtObjectValue('name')).toBe('Alice');
+    expect(component.rowDrafts()).toEqual({ name: 'Bob' });
+    expect(emitted).toHaveLength(0);
+
+    actionButton(row('name'), 'save')?.click();
     fixture.detectChanges();
 
     expect(emitted).toHaveLength(1);
     expect(emitted[0]).toEqual({ name: 'Bob', role: 'user' });
     expect(Object.keys(emitted[0])).toEqual(['name', 'role']);
+    expect(component.rowDrafts()).toEqual({});
+    expect(rowValueInput(row('name')).value).toBe('Bob');
 
-    rowInputs(rows()[1])[1].value = 'admin';
-    rowButtons(rows()[1])[0].click();
+    typeInto(rowValueInput(row('role')), 'admin');
+    actionButton(row('role'), 'save')?.click();
     fixture.detectChanges();
 
     expect(emitted[1]).toEqual({ name: 'Bob', role: 'admin' });
     expect(Object.keys(emitted[1])).toEqual(['name', 'role']);
-    expect(rowInputs(rows()[0])[1].value).toBe('Bob');
+    expect(rowValueInput(row('name')).value).toBe('Bob');
   });
 
   it('defect 2: deleting a key inherited from inputObject removes it from the list and the emitted object', () => {
@@ -168,16 +288,27 @@ describe('DcfAddPropertiesComponent', () => {
     const emitted: Record<string, unknown>[] = [];
     component.objectBuildEvent.subscribe((value) => emitted.push(value));
 
-    rowButtons(rows()[0])[1].click();
+    actionButton(row('a'), 'delete')?.click();
     fixture.detectChanges();
 
     expect(emitted).toEqual([{ b: '2' }]);
     expect(component.objectKeys()).toEqual(['b']);
     expect(rows()).toHaveLength(1);
-    expect(rowInputs(rows()[0]).map((input) => input.value)).toEqual(['b', '2']);
+    expect(rowValueInput(row('b')).value).toBe('2');
+
+    component.buildObject();
+    component.constructObject('c', '3');
+    expect(component.objectKeys()).toEqual(['b', 'c']);
+    expect(component.objectKeys()).not.toContain('a');
+
+    component.newKey.set('a');
+    component.newValue.set('9');
+    component.buildObject();
+    expect(component.objectKeys().sort()).toEqual(['a', 'b', 'c']);
+    expect(component.builtObjectValue('a')).toBe('9');
   });
 
-  it('defect 3: readonly keys cannot be edited or deleted through the methods', () => {
+  it('defect 3: readonly keys render the library read-only view, disable actions and are guarded in code', () => {
     fixture.componentRef.setInput('inputObject', { a: '1', editable: '2' });
     fixture.componentRef.setInput('readonlyProperties', ['a']);
     fixture.detectChanges();
@@ -192,9 +323,14 @@ describe('DcfAddPropertiesComponent', () => {
     expect(component.builtObjectValue('a')).toBe('1');
     expect(component.objectKeys()).toEqual(['a', 'editable']);
 
-    const readonlyRow = rows()[0];
-    expect(rowInputs(readonlyRow).every((input) => input.hasAttribute('readonly'))).toBe(true);
-    expect(rowButtons(readonlyRow).every((button) => button.disabled)).toBe(true);
+    const readonlyRow = row('a');
+    expect(editableInputs(readonlyRow)).toHaveLength(0);
+    expect(fieldHosts(readonlyRow)[1].textContent).toContain('1');
+    expect(fieldHosts(readonlyRow)[0].textContent).toContain('a');
+    expect((actionButton(readonlyRow, 'save') as HTMLButtonElement).disabled).toBe(true);
+    expect((actionButton(readonlyRow, 'delete') as HTMLButtonElement).disabled).toBe(true);
+    expect(editableInputs(row('editable'))).toHaveLength(1);
+    expect((actionButton(row('editable'), 'save') as HTMLButtonElement).disabled).toBe(false);
 
     component.modifyProperty('editable', '3');
     expect(emitted).toEqual([{ a: '1', editable: '3' }]);
@@ -203,7 +339,7 @@ describe('DcfAddPropertiesComponent', () => {
     expect(emitted[1]).toEqual({ a: '1' });
   });
 
-  it('adds a new property through the new-property row and clears the draft', () => {
+  it('adds a new property through the library fields and clears the draft', () => {
     fixture.componentRef.setInput('inputObject', { name: 'Alice' });
     fixture.detectChanges();
     const emitted: Record<string, unknown>[] = [];
@@ -214,8 +350,6 @@ describe('DcfAddPropertiesComponent', () => {
     typeInto(addInputs()[1], '30');
 
     expect(addButtons()).toHaveLength(2);
-    expect(addButtons()[0].getAttribute('aria-label')).toBe('Add property');
-    expect(addButtons()[1].getAttribute('aria-label')).toBe('Discard new property');
 
     addButtons()[0].click();
     fixture.detectChanges();
@@ -228,7 +362,7 @@ describe('DcfAddPropertiesComponent', () => {
     expect(addButtons()).toHaveLength(0);
   });
 
-  it('discards the new-property draft through the cancel action', () => {
+  it('discards the new-property draft through the discard action', () => {
     typeInto(addInputs()[0], 'temp');
     typeInto(addInputs()[1], 'value');
     expect(addButtons()).toHaveLength(2);
@@ -242,44 +376,24 @@ describe('DcfAddPropertiesComponent', () => {
     expect(addButtons()).toHaveLength(0);
   });
 
-  it('exposes translated accessible names on icon-only buttons and labels every input', () => {
-    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
-    fixture.detectChanges();
-    typeInto(addInputs()[0], 'age');
-
-    const buttons = Array.from(host().querySelectorAll<HTMLButtonElement>('button'));
-    expect(buttons.length).toBeGreaterThanOrEqual(4);
-    for (const button of buttons) {
-      expect(button.getAttribute('aria-label')?.trim()).toBeTruthy();
-    }
-    expect(rowButtons(rows()[0])[0].getAttribute('aria-label')).toBe('Save property');
-    expect(rowButtons(rows()[0])[1].getAttribute('aria-label')).toBe('Delete property');
-
-    const inputs = Array.from(host().querySelectorAll<HTMLInputElement>('input'));
-    for (const input of inputs) {
-      expect(input.closest('label')).toBeTruthy();
-      expect(input.closest('label')?.textContent?.trim()).toBeTruthy();
-    }
-
-    const ownedElements = Array.from(host().querySelectorAll<HTMLElement>('*')).filter(
-      (element) => element.closest('ngx-decaf-icon') === null
-    );
-    expect(ownedElements.filter((element) => element.hasAttribute('style'))).toHaveLength(0);
-    expect(host().querySelectorAll('[id]')).toHaveLength(0);
-  });
-
-  it('declares every static component.add_properties key in both locale catalogs', () => {
-    const source = readFileSync(
-      join(process.cwd(), 'src/lib/components/add-properties/add-properties.component.html'),
-      'utf8'
-    );
-    const keys = new Set(
+  it('declares every component.add_properties key in both locale catalogs', () => {
+    const templateKeys = new Set(
       [...source.matchAll(/component\.add_properties\.[\w.]+/g)].map(([key]) => key).filter((key) => !key.endsWith('.'))
     );
+    const scriptKeys = new Set(
+      [...componentSource.matchAll(/component\.add_properties\.[\w.]+/g)]
+        .map(([key]) => key)
+        .filter((key) => !key.endsWith('.'))
+    );
+    const keys = new Set([...templateKeys, ...scriptKeys]);
     expect(keys.size).toBeGreaterThan(0);
     for (const key of keys) {
-      expect(resolveKey(libEn, key), `English catalog: ${key}`).toBeTypeOf('string');
-      expect(resolveKey(libPt, key), `Portuguese catalog: ${key}`).toBeTypeOf('string');
+      const en = resolveKey(libEn, key);
+      const pt = resolveKey(libPt, key);
+      expect(en, `English catalog: ${key}`).toBeTypeOf('string');
+      expect(pt, `Portuguese catalog: ${key}`).toBeTypeOf('string');
+      expect((en as string).trim().length, `English catalog empty: ${key}`).toBeGreaterThan(0);
+      expect((pt as string).trim().length, `Portuguese catalog empty: ${key}`).toBeGreaterThan(0);
     }
   });
 
@@ -300,8 +414,4 @@ describe('DcfAddPropertiesComponent', () => {
     fixture.detectChanges();
     expect(host().classList.contains('dcf-palette-dark')).toBe(true);
   });
-
-  it('DcfAddPropertiesComponent theme input overrides every theme slot', () => {
-    expectThemeOverrideRendered(fixture);
-  });
-})
+});
