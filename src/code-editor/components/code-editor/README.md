@@ -90,7 +90,10 @@ Tailwind slots, plus `codeEditorSyntaxTokens`: the three One Dark syntax familie
 `text-error-300` and `text-gray-400` and applied through the CodeMirror `TagStyle.class`
 field. The `elementClass` getter joins active host slots with the caller's `className`.
 The stylesheet reaches CodeMirror's generated elements under the stable
-`dcf-code-editor-host` hook because the component uses `ViewEncapsulation.None`.
+`dcf-code-editor-host` hook because the component uses `ViewEncapsulation.None`. The
+`.cm-editor` text reads `var(--text-sm)` (14px desktop / 16px narrow/touch) and the formula
+editor's minimum height is `calc(var(--dcf-control-height) - 0.5rem)` (28px / 36px), aligned
+between `codeEditorTheme.hostFormula` and the stylesheet; the code-mode 160px defaults stay.
 
 Both the CodeMirror content element and fallback textarea receive `ariaLabel`
 when supplied. Otherwise they use `component.code_editor.aria_label`, defined

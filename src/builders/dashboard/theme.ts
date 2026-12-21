@@ -273,14 +273,16 @@ export interface IBuilderDashboardTheme {
   /**
    * @description Floating edit button base classes.
    * @summary Fixed overlay shown only in view mode: semi-transparent at rest, fully opaque on
-   * hover/focus, and a `group` host so the label expands through `group-hover` utilities.
+   * hover/focus, box height from `--dcf-control-height`, and a `group` host so the label expands
+   * through `group-hover` utilities.
    */
   editButton: string;
 
   /**
    * @description Floating edit button label classes.
    * @summary Collapsed to zero width at rest; expands on the button hover through the
-   * `group-hover` utilities (CSS transition owned by the classes, no JS state).
+   * `group-hover` utilities (CSS transition owned by the classes, no JS state) and stays on one
+   * line (`whitespace-nowrap`) so the button height never grows with the label.
    */
   editButtonLabel: string;
 

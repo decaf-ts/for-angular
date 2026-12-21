@@ -175,7 +175,11 @@ Two optional theme sources ship alongside the entry point:
 ```
 
 Component styles are encapsulation-scoped; no global stylesheet import is
-required for the editor to render.
+required for the editor to render. The design-foundation sizing and typography tokens
+(`graph-design.tokens.scss`) alias the library tokens: `--gx-font-size-body-sm/body/label` read
+`--text-sm/--text-base/--text-xs`, `--gx-control-height` reads `--dcf-control-height`
+(`--gx-control-height-lg` adds 0.75rem) and `--gx-touch-target` stays `44px`; graph component
+stylesheets read the `--gx-*` tokens instead of fixed text sizes and control heights.
 
 ## Accessibility and SSR
 

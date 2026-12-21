@@ -166,6 +166,11 @@ destroyed; the next host instance resumes the same step.
 - **Blur must stay panel-based**: do not move `backdrop-filter` back onto
   `.dcf-storyboard-tutorial__overlay--fade` or the app's soft overlay; a full-viewport blur relies
   on fragile clip-path holes and blurs the highlighted target when holes are missing or stale.
+- **Sizing and typography**: text reads `var(--text-base)` (bubble title and close), `var(--text-sm)`
+  (bubble content) and `var(--text-xs)` (progress, action buttons, spotlight/callout badges and
+  hints). The bubble action buttons take the small control formula
+  `min-height: calc(var(--dcf-control-height) - 0.5rem)` (28px desktop / 36px narrow/touch); the
+  badge boxes keep 24px (spotlight) and 22px (callout) and the close button stays compact.
 - **Palette rule**: the stylesheet reads the Tailwind gray tokens (`var(--color-gray-*)`) with NO
   hex fallbacks; `#5b2ecc` stays only as the sanctioned `var(--dcf-color-primary, #5b2ecc)`
   primary fallback. Do not add another colour value.

@@ -12,7 +12,7 @@
  * @property {string} emptyBoard - Empty board surface with a visible dashed boundary, readable text and forced-colors mapping.
  * @property {string} loading - Loading status surface, spinner spacing and forced-colors mapping.
  * @property {string} error - Error alert surface with high-contrast border, text and forced-colors mapping.
- * @property {string} retry - Named retry button hit area, border, keyboard focus and forced-colors treatment.
+ * @property {string} retry - Named retry button box sized from `--dcf-control-height`, border, keyboard focus and forced-colors treatment.
  * @property {string} spinner - Decorative loading indicator with visible contrast, forced-colors and reduced-motion behavior.
  * @property {string} help - Keyboard instructions kept visually hidden (`sr-only`) while remaining the `aria-describedby` target, like upstream.
  * @property {string} live - Visually hidden polite live-region classes.

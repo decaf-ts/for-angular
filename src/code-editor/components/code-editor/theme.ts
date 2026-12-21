@@ -20,7 +20,7 @@ export type CodeEditorMode = 'formula' | 'code';
  * internal elements are styled separately in the component stylesheet.
  * @property {string} host - Classes for the CodeMirror mount element in code and formula modes.
  * @property {string} hostSized - Default height classes applied to the mount element in code mode only; they read `--code-editor-height` and `--code-editor-min-height`, falling back to 160px.
- * @property {string} hostFormula - Additional classes applied to the mount element in formula mode.
+ * @property {string} hostFormula - Additional classes applied to the mount element in formula mode; its minimum height is `calc(var(--dcf-control-height) - 0.5rem)`.
  * @property {string} fallback - Classes for the native textarea shown if CodeMirror cannot load.
  * @property {string} fallbackFormula - Additional classes that make the fallback textarea content-sized in formula mode.
  * @interface ICodeEditorTheme

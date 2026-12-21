@@ -34,7 +34,8 @@ Loading and empty-list feedback render as a polite `status` with a per-instance
 id, referenced by the control only while that status is present. The theme
 control slot is on a wrapper around the select so the lib component's `className`
 does not also style its label; the select keeps its own library focus-visible
-outline.
+outline. The wrapper slots of the sprint selector and the scrum backlog carry no fixed
+`min-h-11`: the inner `ngx-decaf-select` follows the library `--dcf-control-height`.
 
 ## Do not regress
 

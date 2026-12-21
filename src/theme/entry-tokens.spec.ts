@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { builderDashboardTheme } from '../builders/dashboard/theme';
 import { calendarTheme } from '../calendar/components/calendar/theme';
@@ -8,6 +8,7 @@ import { kanbanBoardTheme } from '../kanban/components/kanban-board/theme';
 import { scannerTheme } from '../scanner/scanner/theme';
 import { scrumBacklogTheme } from '../scrum/components/scrum-backlog/theme';
 import { sprintSelectorTheme } from '../scrum/components/sprint-selector/theme';
+import { GRAPH_DESIGN_TOKEN_VALUES } from '../diagrams/components/graph/tokens/graph-design.tokens';
 import {
   buildApexBarOptions,
   buildApexLineOptions,
@@ -223,5 +224,211 @@ describe('entry typography follows the derived scale', () => {
     const source = read('src/charts/components/apex/apex-options.ts');
     expect(source).not.toMatch(/fontSize:\s*'\d+px'/);
     expect(source).toContain("const APEX_RADIAL_SEMI_FONT_SIZE = '40px';");
+  });
+});
+
+describe('graph foundation tokens bind to the library tokens', () => {
+  it('declares the library token aliases and keeps the 44px touch target', () => {
+    const scss = read('src/diagrams/components/graph/tokens/graph-design.tokens.scss');
+    expect(scss).toContain('--gx-font-size-body-sm: var(--text-sm);');
+    expect(scss).toContain('--gx-font-size-body: var(--text-base);');
+    expect(scss).toContain('--gx-font-size-label: var(--text-xs);');
+    expect(scss).toContain('--gx-control-height: var(--dcf-control-height);');
+    expect(scss).toContain('--gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);');
+    expect(scss).toContain('--gx-touch-target: 44px;');
+    expect(scss).not.toContain('@media (max-width: 640px)');
+    expect(scss).not.toMatch(/--gx-font-size-[\w-]+:\s*\d/);
+    expect(scss).not.toMatch(/--gx-control-height(?:-lg)?:\s*\d/);
+  });
+
+  it('holds the desktop reference values in GRAPH_DESIGN_TOKEN_VALUES', () => {
+    expect(GRAPH_DESIGN_TOKEN_VALUES.typography).toMatchObject({ bodySmall: 14, body: 16, label: 12 });
+    expect(GRAPH_DESIGN_TOKEN_VALUES.density).toMatchObject({
+      compactControlHeight: 36,
+      comfortableControlHeight: 48,
+      touchTarget: 44,
+    });
+  });
+
+  it('graph component stylesheets read the graph sizing and type tokens', () => {
+    const files = [
+      'boundary-node-template/boundary-node-template.component.scss',
+      'graph-condition-editor/graph-condition-editor.component.scss',
+      'graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss',
+      'graph-ghost-node-template/graph-ghost-node-template.component.scss',
+      'graph-headerbar/graph-headerbar.component.scss',
+      'graph-io-viewer/graph-io-viewer.component.scss',
+      'graph-logs-widget/graph-logs-widget.component.scss',
+      'graph-node-edit-modal/graph-node-edit-modal.component.scss',
+      'graph-node-inspection/graph-node-inline-editor.component.scss',
+      'graph-node-inspection/graph-workflow-input-editor.component.scss',
+      'graph-node-template/graph-node-template.component.scss',
+      'graph-port-field/graph-port-field.component.scss',
+      'graph-renderer/graph-renderer.component.scss',
+      'graph-switch-edit-modal/graph-switch-edit-modal.component.scss',
+      'graph-templates-gallery/graph-templates-gallery.component.scss',
+      'graph-toolbar/graph-toolbar.component.scss',
+      'home/home.component.scss',
+      'sidebar-menu/sidebar-menu.component.scss',
+      'graph-node-inspection/graph-node-inspection.component.scss',
+    ];
+    for (const file of files) {
+      const scss = read(`src/diagrams/components/graph/components/${file}`);
+      expect(scss, file).toMatch(/var\(--gx-(font-size-|control-height)/);
+    }
+  });
+
+  it('reconciles the diagrams variables copy with the library tokens', () => {
+    const scss = read('src/diagrams/variables.scss');
+    expect(scss).toContain('$dcf-size-button-height: var(--dcf-control-height);');
+    expect(scss).toContain('$dcf-size-field-height: var(--dcf-control-height);');
+    expect(scss).toContain('$dcf-form-field-height: var(--dcf-control-height);');
+    expect(scss).toContain('$dcf-font-size-base: var(--text-base);');
+    expect(scss).toContain('$dcf-font-size-sm: var(--text-sm);');
+    expect(scss).toContain('$dcf-font-size-caption: var(--text-xs);');
+    expect(scss).not.toMatch(/\$dcf-(?:size|form-field)-(?:button|field|form-field)?height:\s*42px/);
+    expect(scss).not.toMatch(/\$dcf-font-size-[\w-]+:\s*\d+(?:\.\d+)?(?:px|rem);/);
+  });
+});
+
+describe('entry source scan rejects fixed sizes outside the documented exceptions', () => {
+  const roots = [
+    'src/builders',
+    'src/calendar',
+    'src/cron',
+    'src/gantt',
+    'src/kanban',
+    'src/scanner',
+    'src/scrum',
+    'src/storyboard',
+    'src/code-editor',
+    'src/math',
+    'src/charts',
+    'src/diagrams',
+  ];
+  const walk = (dir: string, extensions: readonly string[]): string[] =>
+    readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+      const full = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) return walk(full, extensions);
+      if (entry.name.endsWith('.spec.ts')) return [];
+      return extensions.some((extension) => entry.name.endsWith(extension)) ? [full] : [];
+    });
+  const sourceFiles = (extensions: readonly string[]): string[] =>
+    roots.flatMap((dir) => walk(dir, extensions)).sort();
+  const stripComments = (text: string): string =>
+    text
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+      .join('\n');
+
+  it('entry theme sources carry no fixed text utilities and no dcf-touch-target on token controls', () => {
+    const fixedUtilities: string[] = [];
+    const touchTargets: string[] = [];
+    for (const file of sourceFiles(['.ts', '.html', '.scss', '.css'])) {
+      const text = read(file);
+      if (text.includes('dcf-touch-target')) touchTargets.push(file);
+      if (!/\.(ts|html)$/.test(file)) continue;
+      for (const match of text.matchAll(/text-theme-(?:xs|sm)|text-\[\d+(?:\.\d+)?(?:px|rem)\]/g)) {
+        fixedUtilities.push(`${file}: ${match[0]}`);
+      }
+    }
+    expect(fixedUtilities).toEqual([]);
+    expect(touchTargets).toEqual([]);
+  });
+
+  it('rejects literal font-size declarations outside icon-glyph and port/badge geometry exceptions', () => {
+    const findings: string[] = [];
+    for (const file of sourceFiles(['.scss', '.css'])) {
+      const text = stripComments(read(file));
+      for (const match of text.matchAll(/(?<![-\w])font-size:\s*([^;]+);/g)) {
+        const value = match[1].trim();
+        if (value.includes('var(--text-') || value.includes('var(--gx-font-size-')) continue;
+        findings.push(`${file} :: font-size: ${value}`);
+      }
+    }
+    // Exceptions: 19 icon-glyph/port/badge-geometry literals across the graph components and the
+    // vendor timeline reset in gantt (font-size: 0 !important hides the vendor pill text).
+    expect(findings.sort()).toEqual([
+    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.5rem',
+    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.7rem',
+    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 1rem',
+    'src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss :: font-size: 1.25rem',
+    'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: font-size: 1.1rem',
+    'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
+    'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
+    'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: font-size: 1.4rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.5rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.6rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.85rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.8rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.1rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.3rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1rem',
+    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: font-size: 0.8rem',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: font-size: 1rem',
+    'src/gantt/components/gantt/gantt.component.scss :: font-size: 0 !important',
+  ]);
+  });
+
+  it('rejects fixed control-height declarations outside canvas/media/node/edge/port/badge geometry exceptions', () => {
+    const findings: string[] = [];
+    for (const file of sourceFiles(['.scss', '.css'])) {
+      const text = stripComments(read(file));
+      for (const match of text.matchAll(/(?<![-\w])(min-)?height:\s*([^;]+);/g)) {
+        const property = match[1] ? 'min-height' : 'height';
+        const value = match[2].trim();
+        if (value.includes('var(') || value.startsWith('calc(')) continue;
+        if (!/^-?\d*\.?\d+(?:px|rem)$/.test(value)) continue;
+        findings.push(`${file} :: ${property}: ${value}`);
+      }
+    }
+    // Exceptions: canvas/media/node/edge/port/badge/icon geometry and header/toolbar layout heights.
+    expect(findings.sort()).toEqual([
+    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: height: 1rem',
+    'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 1.5rem',
+    'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 56px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 14px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 16px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 16px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 1px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 22px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 65px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 64px',
+    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 65px',
+    'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: height: 1.15rem',
+    'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
+    'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 0.45rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.25rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
+    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 2.4rem',
+    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 14px',
+    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 18px',
+    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 18px',
+    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 20px',
+    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: min-height: 24px',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 0.85rem',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 1rem',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 3rem',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 110px',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 220px',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 240px',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
+    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 96px',
+    'src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component.scss :: height: 3px',
+    'src/diagrams/components/graph/components/graph-templates-gallery/graph-templates-gallery.component.scss :: height: 18px',
+    'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 1.4rem',
+    'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 14px',
+    'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
+    'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
+    'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
+    'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
+    'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 1.5rem',
+    'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 22px',
+  ]);
   });
 });

@@ -115,7 +115,7 @@ hidden from assistive technology; its translated tooltip includes task and posit
 
 ## Theme and verification
 
-`kanbanBoardTheme` contains the board, state, help, live-region and retry slots.
+`kanbanBoardTheme` contains the board, state, help, live-region and retry slots. The retry button sizes from `--dcf-control-height` (`min-h-(--dcf-control-height) min-w-(--dcf-control-height)`) and carries no `.dcf-touch-target`.
 The component styles retain narrow-screen stacking, focus outlines, forced-colors
 mapping and reduced-motion behavior. Card and column themes document their own
 state colors and focus treatment.

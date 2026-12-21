@@ -199,6 +199,12 @@ virtual-dataset helpers are exported explicitly from `public-api.ts`.
 
 ### ApexCharts charts (bar, line, pie, radar, radial)
 
+`IApexPalette.fontSizes` carries optional `xs`, `sm`, `base`, `lg` and `xl` values resolved by
+`DcfApexChartComponent.palette()` from the host's computed `--text-*` tokens; the option builders
+use them for legend (`sm`), axis labels (`xs`), donut labels (`sm`, value fixed at `24px`/`text-2xl`)
+and radial labels (`base`). An absent `fontSizes` keeps the desktop fallbacks (12/14/16/17/21px);
+the radial-semi `40px` display value is a documented exception.
+
 `DcfApexChartComponent` (`ngx-decaf-apex-chart`) and its concrete
 `DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`,
 `DcfApexRadarChartComponent` and `DcfApexRadialChartComponent` (`ngx-decaf-apex-*-chart`) render

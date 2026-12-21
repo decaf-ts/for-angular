@@ -165,7 +165,7 @@ support a 320 CSS pixel viewport. Light/dark text and border utilities use the s
 
 ## Styling and regression tests
 
-`theme.ts` owns the Gantt Tailwind slots and uses flat `dcf-gantt-*` hook names, including separate
+`theme.ts` owns the Gantt Tailwind slots and uses flat `dcf-gantt-*` hook names, sizes the view buttons from `--dcf-control-height` (`min-h-(--dcf-control-height) min-w-(--dcf-control-height)`, `text-sm`) and reads the derived scale for title (`text-base`), issues/help (`text-sm`) and micro labels (`text-xs`); `toolbarEdit` and `retry` carry no fixed `min-h-8 min-w-8`, including separate
 `barMilestone` and `barMilestoneDiamond` slots for the milestone label wrapper and diamond. The
 visual contract adds `tableDot`, `tableRange`, `barDuration`, `barMilestoneDate`, `groupRow`,
 `groupTitle` and `groupCount`; every slot is rendered by the template and asserted by the

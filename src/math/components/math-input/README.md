@@ -46,7 +46,9 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
   imperatively after MathLive loads and when the inherited inputs change.
 - SCSS styles MathLive through CSS custom properties (including caret, selection,
   placeholder, UI font size and line height) and the `menu-toggle` and
-  `virtual-keyboard-toggle` parts. MathLive exposes no input for swapping those icons.
+  `virtual-keyboard-toggle` parts. MathLive exposes no input for swapping those icons. The inner
+  `--ui-font-size` reads `var(--text-sm)` for the small/default sizes and `var(--text-base)` for
+  `large`, so the MathLive content follows the derived scale (14/16px desktop, 16/18px narrow/touch).
 - Every colour in `math-input.component.scss` reads a library palette token with no hex
   fallback: `--dcf-color-primary` (caret, selection, focus border and glow, part hover),
   `--color-primary-shade` (focus outline), `--color-primary-tint` (dark focus outline),
