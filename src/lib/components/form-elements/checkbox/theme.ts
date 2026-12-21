@@ -35,7 +35,9 @@
  * @property {Readonly<Record<'options' | 'single' | 'switcher', string>>} hint - Helper/hint
  * text classes per rendering branch (each branch carries its own margin).
  * @property {Readonly<Record<'knobBase' | 'trackBase' | 'trackDisabled', string>>} switch -
- * Static switch appearance classes: track base, disabled track and knob base.
+ * Static switch appearance classes: track base, disabled track and knob base. Track height, width
+ * and knob diameter derive from `--dcf-control-height` (36px desktop, 44px narrow or coarse), so
+ * the switch tracks the same control-size token as inputs and buttons.
  * @property {Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>} switchTrack -
  * Active track palette per `color` input and checked state.
  * @property {Readonly<Record<'on' | 'off', string>>} switchKnob - Knob position classes keyed
@@ -127,9 +129,10 @@ export const checkboxTheme = {
   },
   switch: {
     trackBase:
-      'block shrink-0 transition duration-150 ease-linear h-6 w-11 rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-shade dark:peer-focus-visible:outline-primary-tint',
+      'block shrink-0 transition duration-150 ease-linear h-(--dcf-control-height) w-[calc(2*var(--dcf-control-height)-0.5rem)] rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-shade dark:peer-focus-visible:outline-primary-tint',
     trackDisabled: 'bg-gray-100 pointer-events-none dark:bg-gray-800',
-    knobBase: 'absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-theme-sm duration-150 ease-linear transform',
+    knobBase:
+      'absolute left-1 top-1 size-[calc(var(--dcf-control-height)-0.5rem)] rounded-full shadow-theme-sm duration-150 ease-linear transform',
   },
   switchTrack: {
     blue: {

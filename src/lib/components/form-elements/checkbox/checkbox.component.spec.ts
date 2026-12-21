@@ -65,7 +65,7 @@ describe('DcfCheckboxComponent', () => {
     fixture.componentRef.setInput('switcher', true);
     fixture.detectChanges();
     const input = fixture.nativeElement.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    const track = fixture.nativeElement.querySelector('.h-6.w-11') as HTMLElement;
+    const track = input.nextElementSibling as HTMLElement;
     expect(input.classList.contains('peer')).toBe(true);
     expect(track.classList.contains('peer-focus-visible:outline-2')).toBe(true);
     expect(track.classList.contains('dark:peer-focus-visible:outline-primary-tint')).toBe(true);
@@ -170,6 +170,26 @@ describe('DcfCheckboxComponent', () => {
     expect(switchTrack().classList.contains('shrink-0')).toBe(true);
     expect(switchTrack().classList.contains('bg-gray-500')).toBe(true);
     expect(switchKnob().classList.contains('translate-x-0')).toBe(true);
+  });
+
+  it('sizes the switch track and knob from --dcf-control-height (desktop and narrow/pointer coarse)', () => {
+    fixture.componentRef.setInput('switcher', true);
+    fixture.detectChanges();
+    // Track height is the control token itself; width is twice the knob plus its 0.25rem inset
+    // (2 * (H - 0.5rem) + 0.5rem = 2H - 0.5rem), so `translate-x-full` seats the knob with equal
+    // 0.25rem gaps at 36px and 44px. No fixed height/width pins remain on the switch.
+    expect(checkboxTheme.switch.trackBase).toContain('h-(--dcf-control-height)');
+    expect(checkboxTheme.switch.trackBase).toContain('w-[calc(2*var(--dcf-control-height)-0.5rem)]');
+    expect(checkboxTheme.switch.trackBase).not.toMatch(/\bh-6\b|\bw-11\b/);
+    expect(checkboxTheme.switch.knobBase).toContain('size-[calc(var(--dcf-control-height)-0.5rem)]');
+    expect(checkboxTheme.switch.knobBase).toContain('left-1');
+    expect(checkboxTheme.switch.knobBase).toContain('top-1');
+    expect(checkboxTheme.switch.knobBase).not.toMatch(/\bh-5\b|\bw-5\b/);
+    expect(switchTrack().classList.contains('h-(--dcf-control-height)')).toBe(true);
+    expect(switchTrack().classList.contains('w-[calc(2*var(--dcf-control-height)-0.5rem)]')).toBe(true);
+    expect(switchKnob().classList.contains('size-[calc(var(--dcf-control-height)-0.5rem)]')).toBe(true);
+    // Label text follows the derived font scale (text-sm = var(--dcf-font-size)); no fixed px size.
+    expect(checkboxTheme.switchLabel.base).toContain('text-sm');
   });
 
   it('exposes role="switch" on both standalone and reactive-form switcher inputs, and omits it on box checkboxes (BUG-08-12-2026-03)', async () => {

@@ -69,8 +69,13 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
 - Switch mode does not render the options group; its hidden `<input type="checkbox">` exposes
   `role="switch"` (WCAG 4.1.2), its track carries `shrink-0` so narrow viewports (320px) never
   compress the pill (WCAG 1.4.10), and all `blue`/`gray` x `on`/`off` track and knob combinations
-  maintain >= 3:1 non-text contrast in light and dark palettes (BUG-08-12-2026-03). The `color`
-  input also selects the `boxChecked` palette when `switcher` is false.
+  maintain >= 3:1 non-text contrast in light and dark palettes (BUG-08-12-2026-03). The switch
+  sizes follow `--dcf-control-height` (36px desktop, 44px narrow or pointer coarse): the track is
+  `h-(--dcf-control-height) w-[calc(2*var(--dcf-control-height)-0.5rem)]` and the knob is
+  `size-[calc(var(--dcf-control-height)-0.5rem)]` inset `0.25rem` (`left-1 top-1`), so its box
+  matches the inputs and the knob keeps equal horizontal gaps at both token values; its label uses
+  `text-sm` (derived from `--dcf-font-size`). The `color` input also selects the `boxChecked`
+  palette when `switcher` is false.
 - `inline` arranges options in one horizontal row with a gap; it affects only
   options-group mode and defaults to `false` (vertical list).
 
