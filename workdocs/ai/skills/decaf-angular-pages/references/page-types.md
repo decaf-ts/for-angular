@@ -16,8 +16,8 @@ Read this FIRST when you must create a page. There are three ways to build a scr
 
 | Piece | Type A | Type B | Type C |
 | --- | --- | --- | --- |
-| Route | `AppRoutes.ts`, `model: () => import('./pages/<name>/<name>Page').then((m) => m.<Name>PageModel)` + `isCrud: false` | `src/app/AppRoutes.ts`, `loadComponent: () => import('./pages/<name>/<name>.page')` | `AppRoutes.ts`, `model: () => import(...)`; CRUD children are generated |
-| Screen definition | `src/app/pages/<name>/<name>Page.ts` (root + one child model per block, same file) | `src/app/pages/<name>/<name>.page.{ts,html,scss}` | `src/app/models/<Name>Model.ts` (persisted, has `@pk()`/`@id()`) or `src/app/forms/<Name>Form.ts` (no `@pk()`/`@id()`) |
+| Route | `AppRoutes.ts`, `model: () => import('./models/<Name>PageModel').then((m) => m.<Name>PageModel)` + `isCrud: false` | `src/app/AppRoutes.ts`, `loadComponent: () => import('./pages/<name>/<name>.page')` | `AppRoutes.ts`, `model: () => import(...)`; CRUD children are generated |
+| Screen definition | `src/app/models/<Name>PageModel.ts` (root + one child model per block, same file) | `src/app/pages/<name>/<name>.page.{ts,html,scss}` | `src/app/models/<Name>Model.ts` (persisted, has `@pk()`/`@id()`) or `src/app/forms/<Name>Form.ts` (no `@pk()`/`@id()`) |
 | Behavior | Static handler `src/app/handlers/<Name>Handler.ts` | Methods on the page class | Handler classes bound with `@uihandlers` / `@uion*` |
 | Shell | `DcfPageComponent` (default page) wraps the render | You write it (`ion-content`, container, card) | `DcfPageComponent` |
 | Registration of tags | Route root model `static ngxProviders` | Library `Dcf*`: `imports` only. | Route root model `static ngxProviders` |
@@ -52,14 +52,14 @@ No page class, no template. The route points at a decorated model; the default `
 | Consumer app bootstrap, providers, styles order | skill `decaf-angular` |
 | Specs for the handler and the route | skill `decaf-angular-testing` |
 
-Order of work: model file in `src/app/pages/<name>/<name>Page.ts` → handler in `src/app/handlers/<Name>Handler.ts` (only if the screen has state or actions) → route inside the right group's `children` in `src/app/AppRoutes.ts` → i18n keys in `src/assets/i18n/en.json` + `pt.json` → open the route live.
+Order of work: model file in `src/app/models/<Name>PageModel.ts` → handler in `src/app/handlers/<Name>Handler.ts` (only if the screen has state or actions) → route inside the right group's `children` in `src/app/AppRoutes.ts` → i18n keys in `src/assets/i18n/en.json` + `pt.json` → open the route live.
 
 ### 1. Route
 
 ```ts
 @uipage({
-  path: 'scrum-model',
-  model: () => import('./pages/scrum/scrumPage').then((m) => m.ScrumPageModel),
+  path: 'scrum',
+  model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
   isCrud: false,                       // a loader's decoration is unreadable at declaration
   title: 'menu.features.scrum',        // i18n key; omit when the model renders its own card-title
   menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
@@ -67,7 +67,7 @@ Order of work: model file in `src/app/pages/<name>/<name>Page.ts` → handler in
 scrumModel!: IDcfUiRouteConfig;
 ```
 
-The route lists no component. The lazy model chunk registers what it imports. Place it in the `children` of the menu group it belongs to (page models sit in the `models` group, which has no `path`, so the URL is `/scrum-model`). Every key and more recipes: [`route-declaration-variants.md`](./route-declaration-variants.md#writing-a-route-in-approutests).
+The route lists no component. The lazy model chunk registers what it imports. Place it in the `children` of the menu group it belongs to: the demo feature page models sit in the `features` group (`path: 'features'`), so the URL is `/features/scrum`. Every key and more recipes: [`route-declaration-variants.md`](./route-declaration-variants.md#writing-a-route-in-approutests).
 
 ### 2. Smallest model: one section, a title and a button
 

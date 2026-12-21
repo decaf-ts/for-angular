@@ -6,7 +6,7 @@ A Decaf page has four pieces and NO page class, NO template, NO scss:
 
 | Piece | File |
 | --- | --- |
-| Model (the whole layout) | `src/app/pages/<name>/<name>Page.ts` |
+| Model (the whole layout) | `src/app/models/<Name>PageModel.ts` |
 | Handler (state and actions; only when the page has any) | `src/app/handlers/<Name>Handler.ts` |
 | Route + menu entry | `src/app/AppRoutes.ts` |
 | Strings | `src/assets/i18n/en.json` and `pt.json` |
@@ -15,7 +15,7 @@ A Decaf page has four pieces and NO page class, NO template, NO scss:
 
 ```ts
 /**
- * @module app/pages/<name>/<name>Page
+ * @module app/models/<Name>PageModel
  * @description Route model for the <name> page.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
@@ -192,7 +192,7 @@ A handler can only change inputs declared as `model()` on the component (check i
 ```ts
 {
   path: '<name>',
-  model: () => import('./pages/<name>/<name>Page').then((m) => m.<Name>PageModel),
+  model: () => import('./models/<Name>PageModel').then((m) => m.<Name>PageModel),
   isCrud: false,                         // required with a lazy model: no CRUD children
   title: 'menu.<key>',                   // header text (i18n key); omit if the model renders its own title
   menu: { label: 'menu.<key>', icon: 'ti-<tabler-icon>' },

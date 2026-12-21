@@ -15,7 +15,7 @@ Short requests are complete requests. "Create a dog breeds page", "create an ava
 
 | User asks for | Build (default) | Files go in | Skill |
 | --- | --- | --- | --- |
-| a page / tela / screen | Decaf page model: model + route, no page class | `src/app/pages/<name>/<name>Page.ts`, behavior in `src/app/handlers/<Name>Handler.ts`, route in `src/app/AppRoutes.ts`, strings in `src/assets/i18n/en.json` + `pt.json` | `decaf-angular-pages` → `references/page-types.md` (type A) |
+| a page / tela / screen | Decaf page model: model + route, no page class | `src/app/models/<Name>PageModel.ts`, behavior in `src/app/handlers/<Name>Handler.ts`, route in `src/app/AppRoutes.ts`, strings in `src/assets/i18n/en.json` + `pt.json` | `decaf-angular-pages` → `references/page-types.md` (type A) |
 | an Ionic page (said explicitly, or a page with very complex logic / heavy customization) | Ionic page class | `src/app/pages/<name>/<name>.page.{ts,html,scss}` | `decaf-angular-pages` → `references/page-types.md` (type B) |
 | a form / formulário | Decaf model without repository (no primary-key decorator) | `src/app/forms/<Name>Form.ts` + submit handler in `src/app/handlers/` | `decaf-angular-pages` → `references/form-template.md` |
 | a model / entity / CRUD | Decaf model (has a primary-key decorator), list + CRUD route | `src/app/models/<Name>Model.ts` | `decaf-angular-pages` → `references/model-template.md` |
@@ -32,7 +32,7 @@ Short requests are complete requests. "Create a dog breeds page", "create an ava
 
 Model vs form: A form is a model without a repository (no primary-key decorator): same `@model()` and decorators, lives in `src/app/forms/`. A model has a repository and a primary-key decorator, lives in `src/app/models/`.
 
-Every page lives in `src/app/pages/<name>/`: a Decaf page as `<name>Page.ts`, an Ionic page as `<name>.page.{ts,html,scss}`.
+A Decaf page model lives in `src/app/models/<Name>PageModel.ts`; only an Ionic page class (when asked) lives in `src/app/pages/<name>/` as `<name>.page.{ts,html,scss}`.
 
 
 
@@ -51,7 +51,7 @@ src/
     ├── handlers/          behavior classes
     ├── layouts/           page layouts
     ├── models/            entity models
-    ├── pages/             screens
+    ├── pages/             Ionic page classes
     ├── services/          app services
     ├── shared/            shared app code
     ├── utils/             pure helpers
@@ -70,8 +70,8 @@ src/
 | `guards/` | Route guards read by `@uiguard` (see `decaf-angular-route-access`), for example the app guard and named access rules. |
 | `handlers/` | `NgxEventHandler` subclasses, `<Name>Handler.ts`: submit, click, render hooks and every other behavior a model or page triggers. |
 | `layouts/` | Layout components that frame the screens (page frames, shells, section arrangements), shared by several pages. |
-| `models/` | Entity models: `@model()` classes with a repository, named `<Name>Model.ts`. The key property carries `@pk()` or `@id()`. Their list and CRUD decorators go here too. |
-| `pages/` | One folder per screen, `pages/<name>/`: a Decaf page model `<name>Page.ts` (default) or an Ionic page `<name>.page.{ts,html,scss}` (only when asked). |
+| `models/` | Entity models: `@model()` classes with a repository, named `<Name>Model.ts` (the key property carries `@pk()` or `@id()`), plus the Decaf page models `<Name>PageModel.ts` (default screen definition). |
+| `pages/` | Ionic page classes only (when asked): one folder per screen, `pages/<name>/<name>.page.{ts,html,scss}`. |
 | `services/` | The app's own injectable services (API clients, session, state). |
 | `shared/` | Code used by several folders above: types, interfaces, constants, enums, tokens. Never redeclare what the library already exports. |
 | `utils/` | Pure helper functions with no Angular dependency. |

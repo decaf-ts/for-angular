@@ -47,7 +47,7 @@ Always prefer lazy loading: loaders for models, `loadComponent: () => import(...
 - View models (`list: { model }`, `crud: { model }`) carry own `static ngxProviders` (eager class view model's list is spread into route `providers` too); no component may appear in lists of two models of one route.
 
 ```ts
-// src/app/pages/clock/clockPage.ts
+// src/app/models/ClockPageModel.ts
 @uimodel('ngx-decaf-section', {})
 @model()
 export class ClockPageModel extends Model {
@@ -57,7 +57,7 @@ export class ClockPageModel extends Model {
 }
 
 // src/app/AppRoutes.ts — lazy (always preferred): nothing listed, the model chunk carries the import
-{ path: 'clock', model: () => import('./pages/clock/clockPage').then((m) => m.ClockPageModel), isCrud: false },
+{ path: 'clock', model: () => import('./models/ClockPageModel').then((m) => m.ClockPageModel), isCrud: false },
 
 // src/app/AppRoutes.ts — eager (valid reference form): constructor plus the model's list spread
 { path: 'clock', model: ClockPageModel, providers: [...ClockPageModel.ngxProviders] },
@@ -88,7 +88,7 @@ export class AppRoutes {
 
 | Key | Where it goes | Use |
 | --- | --- | --- |
-| `path` | Angular route | URL segment. A group WITHOUT `path` (the `models` group) mounts its children at the parent level and only groups the menu. |
+| `path` | Angular route | URL segment. A group WITHOUT `path` mounts its children at the parent level and only groups the menu. |
 | `model` | page `modelName` (resolver for loaders) | Loader `() => import(...).then((m) => m.X)` (default), class (eager), or registered name string. |
 | `isCrud` | transformation | `false`: no CRUD children (required with a loader for page models and forms). `true`: force CRUD children. |
 | `operation` | route data | Fixed operation (`OperationKeys.CREATE`, `READ`): no CRUD children. |
@@ -113,10 +113,10 @@ Access control (`@uiguard`, `requires`, `roles`, `*visibleWhen`): skill `decaf-a
 @uipage({ path: '', redirectTo: 'login', pathMatch: 'full' })
 root!: IDcfUiRouteConfig;
 
-// Page model (type A, our default) — lazy, inside a group's children
+// Page model (type A, our default) — lazy, inside a group's children (demo: the `features` group)
 {
-  path: 'scrum-model',
-  model: () => import('./pages/scrum/scrumPage').then((m) => m.ScrumPageModel),
+  path: 'scrum',
+  model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
   isCrud: false,
   title: 'menu.features.scrum',
   menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
@@ -125,7 +125,7 @@ root!: IDcfUiRouteConfig;
 // Page model without card frame / full screen
 {
   path: 'dashboard',
-  model: () => import('./pages/builder-dashboard/builder-dashboardPage').then((m) => m.BuilderDashboardModel),
+  model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
   isCrud: false,
   operation: OperationKeys.CREATE,
   page: { card: 'blank', fullscreen: true },
@@ -133,7 +133,7 @@ root!: IDcfUiRouteConfig;
 },
 
 // Page model, eager (only when the class is needed at declaration)
-// import { KanbanPageModel } from './pages/kanban/kanbanPage';
+// import { KanbanPageModel } from './models/KanbanPageModel';
 { path: 'kanban', model: KanbanPageModel, providers: [...KanbanPageModel.ngxProviders], title: 'menu.features.kanban' },
 
 // Entity CRUD (list + create/read/update/delete children generated)
@@ -203,12 +203,13 @@ login!: IDcfUiRouteConfig;
 @uiguard({ roles: ['unit.reader'], namespaces: ['unit'] }, ['roles', 'namespaces'])
 demos!: IDcfUiRouteConfig;
 
-// Menu-only group (no path): children mount at the root URL
+// Menu group WITH a path: the feature page models live under /features
 @uipage<DcfPageComponent>({
-  menu: { label: 'menu.features.models', icon: 'components' },
+  path: 'features',
+  menu: { label: 'menu.features.label', icon: 'components' },
   children: [ /* page models */ ],
 })
-models!: IDcfUiRouteConfig;
+features!: IDcfUiRouteConfig;
 
 // Fallback: always the LAST field of the class
 @uipage({
@@ -238,7 +239,7 @@ Default `DcfPageComponent` selects active `list` or `crud` view and forwards its
 Bare root model carries component tag and its inputs as `@uimodel` props; default `DcfPageComponent` materializes it through renderer, so no local page is needed (same shape as `LoginForm`, `ModelBuilderPageModel`).
 
 ```ts
-// src/app/pages/kanban/kanbanPage.ts
+// src/app/models/KanbanPageModel.ts
 import { DcfKanbanBoardComponent } from '@decaf-ts/for-angular/kanban';
 @uimodel('ngx-decaf-kanban-board', {
   items: TASKS,
@@ -250,10 +251,10 @@ export class KanbanPageModel extends Model {
   constructor(args: ModelArg<KanbanPageModel> = {}) { super(args); }
 }
 
-// src/app/AppRoutes.ts (inside the `models` group children)
+// src/app/AppRoutes.ts (inside the `features` group children, URL /features/kanban)
 {
   path: 'kanban',
-  model: () => import('./pages/kanban/kanbanPage').then((m) => m.KanbanPageModel),
+  model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
   isCrud: false,
   title: 'menu.features.kanban',
   menu: { label: 'menu.features.kanban', icon: 'ti-layout-board' },
@@ -275,7 +276,7 @@ export class KanbanPageModel extends Model {
 - `ngx-decaf-kanban-board` lives in the `src/kanban` entry, not in the boot barrel (`src/lib/components/index.ts`), so it is not served at boot: `KanbanPageModel` lists it in `static ngxProviders`, and the eager form spreads `providers: [...KanbanPageModel.ngxProviders]`. Verify the selector's file against that barrel before calling any tag served.
 - `isCrud: false`: lazy loader's decoration is unreadable at declaration, so without it route expands CRUD children. Eager form infers it from `@uimodel` without `@uilistmodel`.
 - Board is controlled component: model route has no host owning `items`, so it renders board and its events only. Use dedicated page (variant 5) when host must own state.
-- The dedicated hand-written page lives at `features/...`; the model route sits in the `models` group.
+- The model route sits in the `features` group (`/features/kanban`); the retired hand-written page is gone.
 
 ## Demo reference
 
