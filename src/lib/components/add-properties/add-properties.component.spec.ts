@@ -2,6 +2,7 @@ import { isSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import axe from 'axe-core';
 import { TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -395,6 +396,235 @@ describe('DcfAddPropertiesComponent', () => {
       expect((en as string).trim().length, `English catalog empty: ${key}`).toBeGreaterThan(0);
       expect((pt as string).trim().length, `Portuguese catalog empty: ${key}`).toBeGreaterThan(0);
     }
+  });
+
+  it('associates every editable label with its input id, captions read-only fields and keeps ids unique and resolved', () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice', role: 'admin' });
+    fixture.componentRef.setInput('readonlyProperties', ['name']);
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'age');
+    typeInto(addInputs()[1], '30');
+
+    const editable = Array.from(host().querySelectorAll<HTMLInputElement>('ngx-decaf-input input'));
+    expect(editable).toHaveLength(3);
+    const labels = Array.from(host().querySelectorAll<HTMLLabelElement>('label[for]'));
+    const labelText = new Map(labels.map((label) => [label.getAttribute('for'), label.textContent?.trim() ?? '']));
+    for (const input of editable) {
+      expect(input.id, 'editable input id').toBeTruthy();
+      expect(labelText.get(input.id), `label for ${input.id}`).toBeTruthy();
+    }
+    expect(editable.map((input) => labelText.get(input.id))).toEqual([
+      'Prop value',
+      'New Prop name',
+      'New Prop value',
+    ]);
+
+    const readonlyRow = row('name');
+    expect(editableInputs(readonlyRow)).toHaveLength(0);
+    const captions = Array.from(readonlyRow.querySelectorAll('label')).filter((label) => !label.hasAttribute('for'));
+    expect(captions.map((label) => label.textContent?.trim())).toEqual(['Prop name', 'Prop value']);
+    expect(((readonlyRow.querySelectorAll('ngx-decaf-label')[0] as HTMLElement).querySelector('label') as HTMLElement).textContent?.trim()).toBe('Prop name');
+
+    const ids = Array.from(host().querySelectorAll<HTMLElement>('[id]')).map((element) => element.id);
+    expect(new Set(ids).size, 'duplicate ids').toBe(ids.length);
+    const idSet = new Set(ids);
+    for (const label of labels) {
+      expect(idSet.has(label.getAttribute('for') as string), `dangling for=${label.getAttribute('for')}`).toBe(true);
+    }
+    for (const refAttr of ['aria-describedby', 'aria-labelledby']) {
+      for (const element of Array.from(host().querySelectorAll(`[${refAttr}]`))) {
+        for (const ref of (element.getAttribute(refAttr) ?? '').split(/\s+/).filter(Boolean)) {
+          expect(idSet.has(ref), `dangling ${refAttr}=${ref}`).toBe(true);
+        }
+      }
+    }
+    for (const rowEl of rows()) expect(rowEl.hasAttribute('id'), 'static id on a repeatable row').toBe(false);
+  });
+
+  it('gives every icon action a unique row-specific translated name and hides its icon from assistive tech', () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice', role: 'admin' });
+    fixture.componentRef.setInput('readonlyProperties', ['name']);
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'age');
+
+    const nameOf = (scope: HTMLElement, action: string): string | null =>
+      actionButton(scope, action)?.getAttribute('aria-label') ?? null;
+    expect(nameOf(row('name'), 'save')).toBe('Save property name');
+    expect(nameOf(row('name'), 'delete')).toBe('Delete property name');
+    expect(nameOf(row('role'), 'save')).toBe('Save property role');
+    expect(nameOf(row('role'), 'delete')).toBe('Delete property role');
+    expect(nameOf(addRow(), 'add')).toBe('Add property age');
+    expect(nameOf(addRow(), 'discard')).toBe('Discard new property age');
+
+    const buttonHosts = Array.from(host().querySelectorAll<HTMLElement>('ngx-decaf-button'));
+    expect(buttonHosts).toHaveLength(6);
+    const names = buttonHosts.map((buttonHost) => buttonHost.querySelector('button')?.getAttribute('aria-label') ?? '');
+    for (const name of names) expect(name.trim()).toBeTruthy();
+    expect(new Set(names).size, `duplicate accessible names: ${names.join(', ')}`).toBe(names.length);
+    for (const buttonHost of buttonHosts) {
+      expect(buttonHost.querySelector('ngx-decaf-icon')?.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    TestBed.inject(TranslateService).use('pt');
+    fixture.detectChanges();
+    expect(nameOf(row('role'), 'save')).toBe('Salvar propriedade role');
+    expect(nameOf(row('role'), 'delete')).toBe('Excluir propriedade role');
+    expect(nameOf(addRow(), 'add')).toBe('Adicionar propriedade age');
+    expect(nameOf(addRow(), 'discard')).toBe('Descartar nova propriedade age');
+  });
+
+  it('renders every action as a native button in DOM order with the library focus indicator', () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'age');
+
+    const actions = Array.from(host().querySelectorAll<HTMLElement>('[data-add-properties-action]'));
+    expect(actions).toHaveLength(4);
+    for (const actionHost of actions) {
+      const native = actionHost.querySelector('button') as HTMLButtonElement;
+      expect(native).toBeTruthy();
+      expect(native.getAttribute('type')).toBe('button');
+      expect(native.disabled).toBe(false);
+      expect(native.classList.contains('focus-visible:outline-none')).toBe(true);
+      expect(native.classList.contains('focus-visible:ring-2')).toBe(true);
+    }
+    for (const input of Array.from(host().querySelectorAll<HTMLInputElement>('ngx-decaf-input input'))) {
+      expect(input.classList.contains('focus:outline-hidden')).toBe(true);
+      expect(input.classList.contains('focus:ring-3')).toBe(true);
+      expect(input.tabIndex).toBe(0);
+    }
+
+    const order = (a: Node, b: Node): boolean => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const rowValue = rowValueInput(row('name'));
+    expect(order(rowValue, actionButton(row('name'), 'save') as HTMLElement)).toBe(true);
+    expect(order(actionButton(row('name'), 'save') as HTMLElement, actionButton(row('name'), 'delete') as HTMLElement)).toBe(true);
+    expect(order(actionButton(row('name'), 'delete') as HTMLElement, addInputs()[0])).toBe(true);
+    expect(order(addInputs()[0], addInputs()[1])).toBe(true);
+    expect(order(addInputs()[1], actionButton(addRow(), 'add') as HTMLElement)).toBe(true);
+    expect(order(actionButton(addRow(), 'add') as HTMLElement, actionButton(addRow(), 'discard') as HTMLElement)).toBe(true);
+
+    const emitted: Record<string, unknown>[] = [];
+    component.objectBuildEvent.subscribe((value) => emitted.push(value));
+    typeInto(addInputs()[1], '30');
+    // A native button emits the same click for pointer and keyboard (Enter/Space) activation.
+    actionButton(addRow(), 'add')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(emitted).toEqual([{ name: 'Alice', age: '30' }]);
+  });
+
+  it('moves focus and announces add and delete through the polite live region', async () => {
+    fixture.componentRef.setInput('inputObject', { a: '1', b: '2', c: '3' });
+    fixture.detectChanges();
+    const region = (): HTMLElement => host().querySelector<HTMLElement>('[aria-live="polite"]') as HTMLElement;
+    expect(region()).toBeTruthy();
+    expect(region().getAttribute('aria-live')).toBe('polite');
+    expect(region().classList.contains('sr-only')).toBe(true);
+    expect(region().textContent?.trim()).toBe('');
+
+    const settle = async (assertion: () => void): Promise<void> => {
+      await vi.waitFor(() => {
+        TestBed.tick();
+        fixture.detectChanges();
+        assertion();
+      });
+    };
+
+    actionButton(row('b'), 'delete')?.click();
+    fixture.detectChanges();
+    expect(region().textContent?.trim(), 'cleared before announcing').toBe('');
+    await settle(() => {
+      expect(region().textContent?.trim()).toBe('Property b removed');
+      expect(document.activeElement).toBe(actionButton(row('c'), 'delete'));
+    });
+
+    actionButton(row('c'), 'delete')?.click();
+    fixture.detectChanges();
+    await settle(() => {
+      expect(region().textContent?.trim()).toBe('Property c removed');
+      expect(document.activeElement).toBe(actionButton(row('a'), 'delete'));
+    });
+
+    actionButton(row('a'), 'delete')?.click();
+    fixture.detectChanges();
+    await settle(() => {
+      expect(region().textContent?.trim()).toBe('Property a removed');
+      expect(document.activeElement).toBe(host().querySelector('[data-add-properties-new-key] input'));
+    });
+
+    typeInto(addInputs()[0], 'x');
+    typeInto(addInputs()[1], '9');
+    addButtons()[0].click();
+    fixture.detectChanges();
+    expect(region().textContent?.trim(), 'cleared before the add announcement').toBe('');
+    await settle(() => {
+      expect(region().textContent?.trim()).toBe('Property x added');
+      expect(document.activeElement).toBe(rowValueInput(row('x')));
+    });
+
+    typeInto(addInputs()[0], 'x');
+    typeInto(addInputs()[1], '10');
+    addButtons()[0].click();
+    fixture.detectChanges();
+    expect(region().textContent?.trim(), 'repeated action clears before re-announcing').toBe('');
+    await settle(() => {
+      expect(region().textContent?.trim()).toBe('Property x added');
+    });
+  });
+
+  it('derives every field and round action box from --dcf-control-height without dcf-touch-target', () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'age');
+
+    const inputs = Array.from(host().querySelectorAll<HTMLInputElement>('ngx-decaf-input input'));
+    expect(inputs.length).toBeGreaterThanOrEqual(2);
+    for (const input of inputs) {
+      expect(input.classList.contains('h-(--dcf-control-height)'), input.className).toBe(true);
+      expect(input.closest('.dcf-touch-target')).toBeNull();
+    }
+    const buttons = Array.from(host().querySelectorAll<HTMLElement>('ngx-decaf-button button'));
+    expect(buttons).toHaveLength(4);
+    for (const button of buttons) {
+      expect(button.classList.contains('rounded-full')).toBe(true);
+      expect(button.classList.contains('w-(--dcf-control-height)')).toBe(true);
+      expect(button.classList.contains('h-(--dcf-control-height)')).toBe(true);
+      expect(button.closest('.dcf-touch-target')).toBeNull();
+    }
+    expect(host().querySelectorAll('.dcf-touch-target')).toHaveLength(0);
+    expect(source).not.toContain('dcf-touch-target');
+  });
+
+  it('passes axe in light and dark palettes with editable and readonly rows, a draft and the live region', async () => {
+    fixture.componentRef.setInput('inputObject', { id: '42', name: 'Alice', role: 'admin' });
+    fixture.componentRef.setInput('readonlyProperties', ['id', 'name']);
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'age');
+    typeInto(addInputs()[1], '30');
+
+    const runAxe = async (): Promise<void> => {
+      const target = host();
+      const results = await axe.run(target, {
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+        },
+        rules: { 'color-contrast': { enabled: false } },
+      });
+      const serious = results.violations
+        .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+        .map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          nodes: violation.nodes.map((node) => node.target),
+        }));
+      expect(serious).toEqual([]);
+    };
+
+    await runAxe();
+    TestBed.inject(NgxMediaService).setColorScheme(WindowColorSchemes.dark);
+    fixture.detectChanges();
+    expect(host().classList.contains('dcf-palette-dark')).toBe(true);
+    await runAxe();
   });
 
   it('follows the dark palette from NgxMediaService and honors enableDarkMode', () => {
