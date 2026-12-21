@@ -6,7 +6,7 @@
  * `structuredOutputChangeEvent` emit contract, the primary-key semantics (P1-P3), per-property
  * default values (D1-D3), the decorator toggles and metadata cleanup (T1-T5), the
  * model-settings parity (M1-M4), the input model loading (L1-L3) and the child models
- * (C1-C3), plus the a11y contracts (C20-C22) and the i18n key contract.
+ * (C1-C3), plus the a11y contracts (C20-C23) and the i18n key contract.
  */
 
 import { TestBed } from '@angular/core/testing';
@@ -15,7 +15,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { provideTestEngine } from '../../../../tests/TestEngine';
+import { provideTestEngine, useEnglishTranslations } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
 import { email, model, required } from '@decaf-ts/decorator-validation';
 import { type ModelArg } from '@decaf-ts/decorator-validation';
@@ -675,6 +675,33 @@ describe('DcfModelBuilderComponent — property reordering', () => {
       for (const handle of handles()) {
         expect((handle.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0);
       }
+    });
+
+    it('names every per-property action button with its row property (C23)', async () => {
+      const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+      useEnglishTranslations(TestBed.inject(TranslateService));
+      fixture.componentInstance.loadExample();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const rows = Array.from<Element>(
+        fixture.nativeElement.querySelectorAll('[data-prop-handle]')
+      ).map((handle) => handle.parentElement as HTMLElement);
+      const actionName = (row: HTMLElement, icon: string): string | null => {
+        const button = Array.from(row.querySelectorAll('button')).find((candidate) =>
+          candidate.querySelector(`.ti-${icon}`)
+        );
+        return button ? button.getAttribute('aria-label') : null;
+      };
+      const properties = fixture.componentInstance.properties();
+      expect(rows.length).toBe(properties.length);
+      properties.forEach((property, index) => {
+        const row = rows[index];
+        expect(actionName(row, 'arrow-up'), `move up ${property.name}`).toBe(`Move up ${property.name}`);
+        expect(actionName(row, 'arrow-down'), `move down ${property.name}`).toBe(`Move down ${property.name}`);
+        expect(actionName(row, 'x'), `remove ${property.name}`).toBe(`Remove property ${property.name}`);
+      });
     });
   });
 
