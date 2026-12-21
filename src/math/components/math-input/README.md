@@ -90,7 +90,9 @@ touch viewports.
   show and `geometrychange`); placing it inside `.ML__keyboard` would trap focus back to the math
   field. Clicking it or pressing Escape while the keyboard is visible hides the keyboard and
   returns focus to the math field that opened it; `ngOnDestroy` hides the global keyboard and
-  detaches the listeners so it never stays open after leaving the page.
+  detaches the listeners, and an Angular `NavigationStart` subscription hides it on route
+  navigation (Ionic caches routed pages, so `ngOnDestroy` may not run), so it never stays open
+  after leaving the page.
 - SCSS styles MathLive through CSS custom properties (including caret, selection, placeholder,
   formula font size, padding, UI menu font size and line height) and the `container`,
   `content`, `menu-toggle` and `virtual-keyboard-toggle` parts. MathLive exposes no input for
@@ -154,8 +156,8 @@ touch viewports.
    stay in `src/assets/theme/utils/math-keyboard.scss` (imported by
    `src/assets/main.no-core.scss`), never in the component stylesheet. The component pins
    `mathVirtualKeyboardPolicy='manual'`, so MathLive does not hide the keyboard on blur; keep the
-   Escape listener and the `ngOnDestroy` hide. Proof: the three virtual keyboard tests in the
-   spec.
+   Escape listener, the `ngOnDestroy` hide and the `NavigationStart` hide. Proof: the four virtual
+   keyboard tests in the spec.
 
 ## Testing
 
@@ -168,7 +170,7 @@ value, placeholder/disabled sync, translated placeholder keys, inherited theme +
 classes, math `min-height` floors and theme override, the overridable math sizing custom
 properties, the single focus indicator and stylesheet, translated `aria-label`, inherited
 `IDecafComponent` signals, dark-palette wiring, the translated close button (both locales) with
-focus return, Escape dismissal and `ngOnDestroy` keyboard teardown.
+focus return, Escape dismissal, `ngOnDestroy` keyboard teardown and route-navigation close.
 
 Story contract: `src/stories/math/math-input.stories.spec.ts`. Stories:
 `src/stories/math/math-input.stories.ts`.
