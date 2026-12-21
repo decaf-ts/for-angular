@@ -78,13 +78,20 @@ import { getStoryMeta } from '../utils/story-meta';
         <h2 id="gx-focus">Focus and aria primitives</h2>
         <div class="gx-story__row">
           <button type="button" class="gx-focus-ring gx-story__button">Focus ring</button>
+          <input
+            type="text"
+            class="gx-field-focus gx-story__field"
+            placeholder="Field focus"
+            aria-label="Field focus example"
+          />
           <button type="button" class="gx-icon-button" aria-label="Add node">
             <span aria-hidden="true">+</span>
             <span class="gx-visually-hidden">Add node</span>
           </button>
           <span class="gx-story__meta">
-            Keyboard focus uses the accent ring; icon-only controls carry an accessible name and a
-            {{ tokens.density.touchTarget }}px minimum target.
+            Text fields use one indicator — an accent focus border with a soft glow and a transparent
+            forced-colors outline; other controls keep the accent ring. Icon-only controls carry an
+            accessible name and a {{ tokens.density.touchTarget }}px minimum target.
           </span>
         </div>
       </section>
@@ -284,6 +291,18 @@ import { getStoryMeta } from '../utils/story-meta';
         font-size: var(--gx-font-size-body-sm);
         font-weight: var(--gx-font-weight-semibold);
         cursor: pointer;
+      }
+
+      .gx-story__field {
+        min-height: var(--gx-control-height);
+        width: 160px;
+        padding: var(--gx-control-padding-y) var(--gx-control-padding-x);
+        border: var(--gx-border-surface);
+        border-radius: var(--gx-radius-md);
+        background: var(--gx-surface-input);
+        color: var(--gx-text);
+        font-family: var(--gx-font-sans);
+        font-size: var(--gx-font-size-body-sm);
       }
 
       .gx-story__motion {

@@ -84,6 +84,9 @@
   --gx-accent-strong: #4c25b8;
   --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 14%, transparent);
   --gx-accent-contrast: #ffffff;
+  /* Lifted accent for always-dark surfaces (e.g. the palette popup) in both
+     palettes; the dark palette already resolves --gx-accent to this value. */
+  --gx-accent-lifted: #a78bfa;
 
   /* Semantic statuses (foregrounds already carry both palettes). */
   --gx-status-success: var(--gx-success-fg);
@@ -126,6 +129,8 @@
   --gx-focus-ring-width: 2px;
   --gx-focus-ring-offset: 2px;
   --gx-focus-ring-color: var(--gx-accent);
+  --gx-focus-field-glow-width: 3px;
+  --gx-focus-field-glow-color: color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent);
 }
 
 /* Hosts can opt a subtree into comfortable density explicitly. */
@@ -162,6 +167,18 @@ html.dcf-palette-dark,
 .gx-focus-ring:focus-visible {
   outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
   outline-offset: var(--gx-focus-ring-offset);
+}
+
+/* Apply to text-like fields: one focus indicator (accent border plus a 3px
+   20% glow) with a transparent outline kept for forced-colors mode. Controls
+   whose outline is their only focus indicator keep `.gx-focus-ring` instead.
+   The doubled class outranks component-owned base field rules (including the
+   Angular view-encapsulation attribute on emulated stylesheets). */
+.gx-field-focus.gx-field-focus:focus-visible {
+  border-color: var(--gx-focus-ring-color);
+  box-shadow: 0 0 0 var(--gx-focus-field-glow-width) var(--gx-focus-field-glow-color);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
 
 /* ---- Aria / screen-reader primitive ----------------------------------- */

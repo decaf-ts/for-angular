@@ -513,14 +513,14 @@ describe('graph text fields draw one focus indicator', () => {
 
   it('keeps the renderer checkbox on the outline ring and excludes it from the field rule', () => {
     const rendererCss = compile(rendererScssFile);
-    const checkboxRule = '.graph-renderer__field input[type="checkbox"]:focus-visible';
+    const checkboxRule = '.graph-renderer__field input[type=checkbox]:focus-visible';
     expect(matches(rendererCss, checkboxRule)).toBe(true);
     const block = ruleBlock(rendererCss, checkboxRule);
     expect(block).toContain('outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color)');
     expect(block).toContain('outline-offset: var(--gx-focus-ring-offset)');
     expect(rendererCss).not.toMatch(/\.graph-renderer__field input:focus-visible/);
     expect(rendererCss).not.toMatch(/\.graph-renderer__field textarea:focus-visible/);
-    expect(rendererCss).toContain('.graph-renderer__field input:not([type="checkbox"])');
+    expect(rendererCss).toContain('.graph-renderer__field input:not([type=checkbox])');
   });
 
   it('lifts the focus accent on the always-dark palette popup', () => {

@@ -286,11 +286,10 @@
   min-height: 110px;
 }
 
-.graph-renderer__field input:focus-visible,
-.graph-renderer__field textarea:focus-visible {
+/* Checkboxes are not text fields: they keep the outline ring only. */
+.graph-renderer__field input[type="checkbox"]:focus-visible {
   outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
   outline-offset: var(--gx-focus-ring-offset);
-  border-color: var(--gx-accent);
 }
 
 .graph-renderer__checkbox {
@@ -542,12 +541,6 @@
   resize: vertical;
 }
 
-.graph-renderer__snapshot-text:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-  border-color: var(--gx-accent);
-}
-
 .graph-renderer__snapshot-actions {
   display: flex;
   gap: var(--gx-space-2);
@@ -723,6 +716,10 @@
 }
 
 .graph-renderer__palette-popup {
+  /* The popup is always a dark surface, so its focus colours need the lifted
+     accent in both palettes instead of the light accent (#5b2ecc, 2.41:1 here). */
+  --gx-focus-ring-color: var(--gx-accent-lifted);
+  --gx-focus-field-glow-color: color-mix(in srgb, var(--gx-accent-lifted) 20%, transparent);
   position: absolute;
   top: calc(100% + var(--gx-space-2));
   left: 50%;
@@ -812,12 +809,6 @@
   /* OD11 contrast: the popup is always a dark surface, so the muted
      light-mode token (#5d6470) would fall below 4.5:1 here. */
   color: #94a3b8;
-}
-
-.graph-renderer__palette-search-input:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-  border-color: var(--gx-accent);
 }
 
 .graph-renderer__palette-search-clear {

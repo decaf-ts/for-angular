@@ -23,6 +23,10 @@ a {
 // }
 
 .dcf-header {
+  /* The headerbar surfaces stay light in both palettes, so text-field focus
+     keeps the dcf light-palette accent instead of the dark-lifted gx accent. */
+  --gx-focus-ring-color: #{dcf.$dcf-color-primary};
+  --gx-focus-field-glow-color: color-mix(in srgb, #{dcf.$dcf-color-primary} 20%, transparent);
   position: relative;
   z-index: 100;
   height: 65px;
@@ -143,7 +147,6 @@ a {
 
 .dcf-workflow-name,
 .dcf-workflow-name-input {
-  @include dcf.dcf-focusable();
   min-width: 0;
   max-width: 500px;
   padding: 0;
@@ -156,6 +159,7 @@ a {
 }
 
 .dcf-workflow-name {
+  @include dcf.dcf-focusable();
   cursor: text;
   white-space: nowrap;
   overflow: hidden;
@@ -165,7 +169,6 @@ a {
 .dcf-workflow-name-input {
   padding-bottom: 2px;
   border-bottom: 2px solid dcf.$dcf-color-primary;
-  outline: none;
 }
 
 .dcf-tags {
@@ -220,7 +223,6 @@ a {
 }
 
 .dcf-tag-editor-input {
-  @include dcf.dcf-focusable();
   width: 120px;
   height: var(--gx-control-height);
   padding: 0 dcf.$dcf-space-2;

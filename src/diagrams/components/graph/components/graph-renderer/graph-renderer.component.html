@@ -204,7 +204,7 @@
             <input
               #paletteSearch
               type="search"
-              class="graph-renderer__palette-search-input"
+              class="graph-renderer__palette-search-input gx-field-focus"
               role="searchbox"
               aria-label="Search nodes"
               placeholder="Search nodes…"
@@ -569,6 +569,7 @@
                     @switch (field.controlType) {
                       @case ('textarea') {
                         <textarea
+                          class="gx-field-focus"
                           [attr.aria-label]="field.label"
                           [id]="'graph-input-' + field.controlName"
                           [formControlName]="field.controlName"
@@ -578,6 +579,7 @@
                       }
                       @case ('number') {
                         <input
+                          class="gx-field-focus"
                           [attr.aria-label]="field.label"
                           [id]="'graph-input-' + field.controlName"
                           [formControlName]="field.controlName"
@@ -600,6 +602,7 @@
                       }
                       @case ('date') {
                         <input
+                          class="gx-field-focus"
                           [attr.aria-label]="field.label"
                           [id]="'graph-input-' + field.controlName"
                           [formControlName]="field.controlName"
@@ -609,6 +612,7 @@
                       }
                       @case ('email') {
                         <input
+                          class="gx-field-focus"
                           [attr.aria-label]="field.label"
                           [id]="'graph-input-' + field.controlName"
                           [formControlName]="field.controlName"
@@ -618,6 +622,7 @@
                       }
                       @case ('url') {
                         <input
+                          class="gx-field-focus"
                           [attr.aria-label]="field.label"
                           [id]="'graph-input-' + field.controlName"
                           [formControlName]="field.controlName"
@@ -627,6 +632,7 @@
                       }
                       @default {
                         <input
+                          class="gx-field-focus"
                           [attr.aria-label]="field.label"
                           [id]="'graph-input-' + field.controlName"
                           [formControlName]="field.controlName"
@@ -804,7 +810,7 @@
 
                   <textarea
                     #snapshotArea
-                    class="graph-renderer__snapshot-text"
+                    class="graph-renderer__snapshot-text gx-field-focus"
                     [value]="snapshotValue()"
                     (input)="updateSnapshotValue(snapshotArea.value)"
                     rows="12"

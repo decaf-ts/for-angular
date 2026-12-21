@@ -60,6 +60,8 @@ export interface GraphAccentTokens {
   readonly strong: string;
   /** Contrast colour used on the accent. */
   readonly contrast: string;
+  /** Lifted accent colour for always-dark surfaces in both palettes. */
+  readonly lifted: string;
 }
 
 /** Border width and radius tokens. */
@@ -116,6 +118,10 @@ export interface GraphFocusTokens {
   readonly ringOffset: number;
   /** Minimum touch-target size in pixels. */
   readonly minTouchTarget: number;
+  /** Text-field focus glow width (box-shadow spread) in pixels. */
+  readonly fieldGlowWidth: number;
+  /** Text-field focus glow colour: the focus colour at 20% over the field surface. */
+  readonly fieldGlowColor: string;
 }
 
 /** Complete graph design-token set. */
@@ -163,6 +169,7 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
     primary: '#5b2ecc',
     strong: '#4c25b8',
     contrast: '#ffffff',
+    lifted: '#a78bfa',
   }),
   borders: Object.freeze({
     width: 1,
@@ -188,6 +195,8 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
     ringWidth: 2,
     ringOffset: 2,
     minTouchTarget: 44,
+    fieldGlowWidth: 3,
+    fieldGlowColor: 'color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent)',
   }),
   cssVariables: Object.freeze({
     spaceHalfStep: '--gx-space-1',
@@ -204,6 +213,7 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
     accent: '--gx-accent',
     accentStrong: '--gx-accent-strong',
     accentContrast: '--gx-accent-contrast',
+    accentLifted: '--gx-accent-lifted',
     borderWidth: '--gx-border-width',
     borderColor: '--gx-border-color',
     borderSurface: '--gx-border-surface',
@@ -219,6 +229,8 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
     focusRingWidth: '--gx-focus-ring-width',
     focusRingOffset: '--gx-focus-ring-offset',
     focusRingColor: '--gx-focus-ring-color',
+    focusFieldGlowWidth: '--gx-focus-field-glow-width',
+    focusFieldGlowColor: '--gx-focus-field-glow-color',
   }),
 });
 

@@ -25,7 +25,7 @@
 
       @if (editingName()) {
         <input
-          class="dcf-workflow-name-input"
+          class="dcf-workflow-name-input gx-field-focus"
           type="text"
           [value]="draftWorkflowName()"
           (input)="draftWorkflowName.set($any($event.target).value)"
@@ -69,7 +69,7 @@
       @if (addingTag()) {
         <div class="dcf-tag-editor">
           <input
-            class="dcf-tag-editor-input"
+            class="dcf-tag-editor-input gx-field-focus"
             type="text"
             [value]="draftTag()"
             (input)="draftTag.set($any($event.target).value)"

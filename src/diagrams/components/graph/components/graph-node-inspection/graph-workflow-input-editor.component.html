@@ -16,7 +16,7 @@
           @switch (controlType()) {
             @case ('textarea') {
               <textarea
-                class="graph-workflow-input-editor__control"
+                class="graph-workflow-input-editor__control gx-field-focus"
                 [id]="'graph-boundary-input-' + controlName()"
                 [formControlName]="controlName()"
                 [placeholder]="placeholder()"
@@ -25,7 +25,7 @@
             }
             @case ('number') {
               <input
-                class="graph-workflow-input-editor__control"
+                class="graph-workflow-input-editor__control gx-field-focus"
                 [id]="'graph-boundary-input-' + controlName()"
                 [formControlName]="controlName()"
                 type="number"
@@ -47,7 +47,7 @@
             }
             @case ('date') {
               <input
-                class="graph-workflow-input-editor__control"
+                class="graph-workflow-input-editor__control gx-field-focus"
                 [id]="'graph-boundary-input-' + controlName()"
                 [formControlName]="controlName()"
                 type="date"
@@ -55,7 +55,7 @@
             }
             @case ('email') {
               <input
-                class="graph-workflow-input-editor__control"
+                class="graph-workflow-input-editor__control gx-field-focus"
                 [id]="'graph-boundary-input-' + controlName()"
                 [formControlName]="controlName()"
                 type="email"
@@ -64,7 +64,7 @@
             }
             @case ('url') {
               <input
-                class="graph-workflow-input-editor__control"
+                class="graph-workflow-input-editor__control gx-field-focus"
                 [id]="'graph-boundary-input-' + controlName()"
                 [formControlName]="controlName()"
                 type="url"
@@ -73,7 +73,7 @@
             }
             @default {
               <input
-                class="graph-workflow-input-editor__control"
+                class="graph-workflow-input-editor__control gx-field-focus"
                 [id]="'graph-boundary-input-' + controlName()"
                 [formControlName]="controlName()"
                 type="text"
