@@ -88,7 +88,9 @@ function t(key: string, params?: Record<string, unknown>): string {
 export class StoryboardHandler extends NgxEventHandler {
   static tutorial?: Tutorial;
   static demo?: DemoView;
+  /** @description Name input captured by the render hook. */
   static nameInput?: NameInput;
+  /** @description Current text of the name input, confirmed into the status panel. */
   static personName = '';
   static buttons = new Map<string, Button>();
   static readonly tutorialScenario: StoryboardTutorialScenario = {
@@ -168,6 +170,11 @@ export class StoryboardHandler extends NgxEventHandler {
     StoryboardHandler.demo?.activeStep.set(StoryboardHandler.tutorial?.active());
   }
 
+  /**
+   * @description Captures the tutorial, name input, status panel and tutorial buttons by shape, wiring outputs once.
+   * @param {unknown} component - Rendered component instance.
+   * @return {Promise<void>} Resolves after the capture.
+   */
   override async render(component: unknown): Promise<void> {
     const target = component as Partial<Tutorial & Button & DemoView & NameInput>;
     if (target.startedEvent && target.steppedEvent && target.finishedEvent && target.service) {
@@ -224,6 +231,13 @@ export class StoryboardHandler extends NgxEventHandler {
     StoryboardHandler.sync();
   }
 
+  /**
+   * @description Runs the tutorial actions and confirms the captured name into the status panel.
+   * @param {unknown} _component - Component that emitted the click.
+   * @param {unknown} _event - Original click event.
+   * @param {unknown} prop - Property that owns the click.
+   * @return {Promise<void>} Resolves after the action.
+   */
   override async handleClick(_component: unknown, _event: unknown, prop: unknown): Promise<void> {
     const tutorial = StoryboardHandler.tutorial;
     switch (prop) {
