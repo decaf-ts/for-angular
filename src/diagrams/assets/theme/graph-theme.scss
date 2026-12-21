@@ -20,7 +20,7 @@
  *   `cssClass` values and the inline workflow-create modal).
  *
  * Host apps that render the graph editor must load this file globally (the
- * demo app imports it from `src/theme/variables.scss`).
+ * demo app loads it from `src/app.scss`).
  */
 
 @use "../../components/graph/tokens/graph-design.tokens";
