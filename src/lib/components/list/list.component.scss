@@ -13,7 +13,7 @@ ngx-decaf-searchbar.dcf-list-search {
 
   ::ng-deep .dcf-searchbar-component,
   ::ng-deep .dcf-searchbar-shell {
-    max-height: 40px;
+    max-height: var(--dcf-control-height);
     margin-top: -1px;
   }
 }
@@ -110,7 +110,7 @@ ion-reorder-group {
 
   .dcf-list-empty-subtitle {
     color: var(--ion-color-medium);
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     max-width: 32rem;
     overflow: hidden;
     text-overflow: ellipsis;

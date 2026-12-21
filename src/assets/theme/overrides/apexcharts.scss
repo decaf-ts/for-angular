@@ -64,7 +64,7 @@
 }
 
 .apexcharts-tooltip-text {
-  font-size: 0.75rem !important;
+  font-size: var(--text-xs) !important;
   color: var(--dcf-text-color) !important;
 }
 

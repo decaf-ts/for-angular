@@ -81,7 +81,7 @@ export const multiInputTheme = {
   component: 'dcf-multi-input-component',
   rowsList: 'pt-1',
   reorderGroup: 'flex flex-col gap-2',
-  row: 'flex h-11 w-full items-center gap-1 rounded-lg border px-3 shadow-theme-xs transition focus-within:outline-hidden focus-within:ring-3',
+  row: 'flex h-(--dcf-control-height) w-full items-center gap-1 rounded-lg border px-3 shadow-theme-xs transition focus-within:outline-hidden focus-within:ring-3',
   rowStates: {
     default:
       'bg-transparent text-gray-800 border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus-within:border-primary-300',

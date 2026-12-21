@@ -20,7 +20,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   [formGroup]="group" [formControl]="ctrl"  <!-- form branch when a group resolves -->
   [label]="'Email'" [required]="true"
   [placeholder]="'you@x.com'"  <!-- translated -->
-  [size]="'small'"             <!-- 'small' (h-9) | 'default' (h-11, default) | 'large' (h-14) -->
+  [size]="'small'"             <!-- 'small' | 'default' (default) | 'large' -->
   [minlength]="3" [maxlength]="80"
   [min]="0" [max]="10" [step]="1"
   [pattern]="pattern"
@@ -66,8 +66,8 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   decides the winner, which made `disabled` paint the enabled surface
   (BUG-10-12-2026-03). Every other text-like form element uses the same values.
 - `size` accepts `InputFieldSize`: `'small' | 'default' | 'large'`. Its height,
-  font size and line height are `h-9 text-sm leading-5`, `h-11 text-sm leading-5`
-  and `h-14 text-base leading-6`, respectively.
+  font size and line height come from the theme: `default` is `--dcf-control-height`,
+  `small` 0.5rem less, `large` 0.75rem more (`text-sm`, `text-sm`, `text-base`).
 - Clear button shows only when a value exists, not disabled/readonly, and (`clearInput`
   or not required); it runs the inherited `handleClearValue`.
 

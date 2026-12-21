@@ -104,7 +104,7 @@ export const multiSelectTheme: IMultiSelectTheme = {
   triggerCol: 'relative flex flex-col items-center',
   triggerWrap: 'w-full',
   trigger: {
-    base: 'mb-1 flex min-h-11 rounded-lg border py-1.5 pl-3 pr-3 text-sm shadow-theme-xs transition',
+    base: 'mb-1 flex min-h-(--dcf-control-height) rounded-lg border py-0.5 pl-3 pr-3 text-sm shadow-theme-xs transition',
     disabled:
       'bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700',
     error:

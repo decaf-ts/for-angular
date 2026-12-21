@@ -16,6 +16,7 @@
  * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
  * the plain variant of the branch without a form group.
  * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
+ * @property {string} control - Height classes appended to the input.
  * overlay anchors to the control box only, so an error/hint line below never shifts the icons.
  * @property {string} clearButton - Inline clear button overlaid on the input.
  * @property {string} clearIcon - Class string of the clear icon (`className` input).
@@ -30,6 +31,7 @@ export interface ITimePickerTheme {
   readonly readonlyText: string;
   readonly group: Readonly<Record<'form' | 'standalone', string>>;
   readonly inputWrap: string;
+  readonly control: string;
   readonly clearButton: string;
   readonly clearIcon: string;
   readonly iconWrap: string;
@@ -53,6 +55,7 @@ export const timePickerTheme = {
     standalone: 'relative',
   },
   inputWrap: 'relative flex w-full',
+  control: 'h-(--dcf-control-height) py-0!',
   clearButton:
     'absolute right-9 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   clearIcon: 'leading-none',

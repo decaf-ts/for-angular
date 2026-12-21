@@ -75,12 +75,12 @@ export interface ITerminalQuestionTheme {
  * @memberOf module:terminal/components/terminal-question/theme
  */
 export const terminalQuestionTheme = {
-  root: 'terminal-question flex flex-col gap-3.5 text-[13px] leading-5 text-gray-900 dark:text-white',
+  root: 'terminal-question flex flex-col gap-3.5 text-sm leading-5 text-gray-900 dark:text-white',
   group:
     'terminal-question__group min-w-0 rounded-lg border border-gray-200 bg-white px-4 py-3.5 dark:border-gray-700 dark:bg-white/[0.03]',
-  legend: 'terminal-question__legend px-1 text-[13px] font-semibold leading-5 text-gray-900 dark:text-white',
+  legend: 'terminal-question__legend px-1 text-sm font-semibold leading-5 text-gray-900 dark:text-white',
   prompt: 'terminal-question__prompt mt-0.5 text-gray-500 dark:text-gray-400',
-  hint: 'terminal-question__hint mt-0.5 mb-2 text-[12px] leading-[18px] text-gray-500 dark:text-gray-400',
+  hint: 'terminal-question__hint mt-0.5 mb-2 text-xs leading-[18px] text-gray-500 dark:text-gray-400',
   options: 'terminal-question__options flex flex-col gap-1.5 mb-2.5',
   option:
     'terminal-question__option flex cursor-pointer items-start gap-2.5 rounded-sm border border-gray-200 bg-gray-50 px-3 py-2.5 transition-colors hover:border-gray-300 hover:bg-gray-100 motion-reduce:transition-none dark:border-gray-700 dark:bg-white/[0.03] dark:hover:border-gray-600 dark:hover:bg-white/[0.05]',
@@ -92,17 +92,16 @@ export const terminalQuestionTheme = {
     "terminal-question__control terminal-question__control--checkbox mt-0.5 inline-grid size-4 shrink-0 cursor-pointer appearance-none place-content-center rounded-sm border-[1.5px] border-gray-300 bg-white transition-colors checked:border-primary-500 checked:bg-primary-500 after:h-2 after:w-1 after:-translate-y-px after:rotate-45 after:border-r-2 after:border-b-2 after:border-solid after:border-white after:content-[''] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:border-gray-600 dark:bg-white/[0.03] dark:checked:border-primary-400 dark:checked:bg-primary-400 dark:focus-visible:outline-primary-400",
   optionBody: 'terminal-question__option-body flex min-w-0 flex-col gap-px',
   optionLabel: 'terminal-question__option-label font-medium text-gray-900 dark:text-white',
-  optionDescription:
-    'terminal-question__option-description text-[12px] leading-[18px] text-gray-500 dark:text-gray-400',
+  optionDescription: 'terminal-question__option-description text-xs leading-[18px] text-gray-500 dark:text-gray-400',
   field: 'terminal-question__field flex flex-col gap-1.5',
-  fieldLabel: 'terminal-question__field-label text-[12px] font-medium leading-[18px] text-gray-500 dark:text-gray-400',
+  fieldLabel: 'terminal-question__field-label text-xs font-medium leading-[18px] text-gray-500 dark:text-gray-400',
   input:
-    'terminal-question__input box-border w-full rounded-sm border border-gray-200 bg-gray-50 px-[11px] py-2 font-[inherit] text-[13px] leading-5 text-gray-900 transition-colors placeholder:text-gray-500 focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-gray-400 dark:focus:border-primary-300',
+    'terminal-question__input box-border w-full rounded-sm border border-gray-200 bg-gray-50 h-(--dcf-control-height) px-[11px] font-[inherit] text-sm leading-5 text-gray-900 transition-colors placeholder:text-gray-500 focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-gray-400 dark:focus:border-primary-300',
   footer: 'terminal-question__footer flex flex-col gap-2',
-  error: 'terminal-question__error m-0 text-[12px] leading-[18px] text-error-600 dark:text-error-400',
+  error: 'terminal-question__error m-0 text-xs leading-[18px] text-error-600 dark:text-error-400',
   actions: 'terminal-question__actions flex flex-wrap gap-2',
   button:
-    'terminal-question__button cursor-pointer rounded-lg border border-gray-200 bg-white px-4 py-[7px] font-[inherit] text-[13px] font-medium leading-5 text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:hover:bg-white/[0.05] dark:focus-visible:outline-primary-400',
+    'terminal-question__button cursor-pointer rounded-lg border border-gray-200 bg-white h-(--dcf-control-height) px-4 font-[inherit] text-sm font-medium leading-5 text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:hover:bg-white/[0.05] dark:focus-visible:outline-primary-400',
   buttonPrimary:
-    'terminal-question__button terminal-question__button--primary cursor-pointer rounded-lg border border-transparent bg-primary-500 px-4 py-[7px] font-[inherit] text-[13px] font-medium leading-5 text-white transition-colors hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:bg-primary-500 dark:text-white dark:hover:bg-primary-600 dark:focus-visible:outline-primary-400',
+    'terminal-question__button terminal-question__button--primary cursor-pointer rounded-lg border border-transparent bg-primary-500 h-(--dcf-control-height) px-4 font-[inherit] text-sm font-medium leading-5 text-white transition-colors hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-[0.55] motion-reduce:transition-none dark:bg-primary-500 dark:text-white dark:hover:bg-primary-600 dark:focus-visible:outline-primary-400',
 } as const satisfies ITerminalQuestionTheme;

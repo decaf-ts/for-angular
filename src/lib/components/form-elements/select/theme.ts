@@ -98,7 +98,7 @@ export const selectTheme: ISelectTheme = {
   combo: 'relative z-20 w-full cursor-pointer',
   comboOpen: 'z-30',
   trigger:
-    'relative flex min-h-11 items-center justify-between gap-2 pr-10 text-left forced-colors:border-[ButtonText] forced-colors:text-[ButtonText]',
+    'relative flex min-h-(--dcf-control-height) py-0! items-center justify-between gap-2 pr-10 text-left forced-colors:border-[ButtonText] forced-colors:text-[ButtonText]',
   triggerClearable: 'pr-[4.5rem]',
   ionicTrigger: 'dcf-select focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-shade',
   triggerText: 'min-w-0 flex-1 truncate',

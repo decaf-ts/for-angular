@@ -116,6 +116,17 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   /* Native controls (autofill, scrollbars, pickers) follow the app palette, not the OS */
   color-scheme: light;
 
+  /* Control height and base font size: override these two on :root to resize the library */
+  --dcf-control-height: 2.25rem; /* 36px */
+  --dcf-font-size: 0.875rem; /* 14px */
+
+  /* Tailwind text scale derived from the base size. Unlayered, so it wins over the @layer theme defaults */
+  --text-xs: calc(var(--dcf-font-size) - 0.125rem); /* 12px */
+  --text-sm: var(--dcf-font-size); /* 14px */
+  --text-base: calc(var(--dcf-font-size) + 0.125rem); /* 16px */
+  --text-lg: calc(var(--dcf-font-size) + 0.1875rem); /* 17px */
+  --text-xl: calc(var(--dcf-font-size) + 0.4375rem); /* 21px */
+
   /* Typography */
   --dcf-size-touch: 42px;
   --dcf-default-dynamic-font: #{$dcf-default-dynamic-font};
@@ -298,6 +309,14 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-focus-ring: 0 0 0 3px rgba(var(--dcf-color-primary-rgb), 0.25);
   --dcf-space-px: 1px;
   --dcf-font-weight-medium: 500;
+}
+
+/* Narrow or touch screens: larger targets, and 16px text so iOS does not zoom on focus */
+@media (max-width: 767.98px), (pointer: coarse) {
+  :root {
+    --dcf-control-height: 2.75rem; /* 44px */
+    --dcf-font-size: 1rem; /* 16px */
+  }
 }
 
 /* No autofill background: the browser's paint is delayed so the field keeps its own colors */

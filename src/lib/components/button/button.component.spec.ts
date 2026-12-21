@@ -244,6 +244,15 @@ describe('DcfButtonComponent', () => {
     expect(btn.className).toContain('border-primary-500');
   });
 
+  it('keeps a round button the default square whatever the size', () => {
+    fixture.componentRef.setInput('shape', 'round');
+    fixture.componentRef.setInput('size', 'small');
+    fixture.detectChanges();
+    const classes = fixture.nativeElement.querySelector('button').classList;
+    for (const className of buttonTheme.shape.round.split(' ')) expect(classes.contains(className)).toBe(true);
+    expect(classes.contains(buttonTheme.size.small.split(' ')[0])).toBe(false);
+  });
+
   it('should apply small size classes', () => {
     fixture.componentRef.setInput('size', 'small');
     fixture.detectChanges();

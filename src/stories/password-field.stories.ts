@@ -57,7 +57,7 @@ const meta: Meta<DcfPasswordFieldComponent> = {
       size: {
         control: 'inline-radio',
         options: ['small', 'default', 'large'],
-        description: 'Control height preset (`small` h-9, `default` h-11, `large` h-14)',
+        description: 'Control height preset (`default` = `--dcf-control-height`, `small` -0.5rem, `large` +0.75rem)',
       },
       required: {
         control: 'boolean',

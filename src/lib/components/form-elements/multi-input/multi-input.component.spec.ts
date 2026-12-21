@@ -119,7 +119,7 @@ describe('DcfMultiInputComponent', () => {
   });
 
   it('renders a 44px row surface that matches the text input height', () => {
-    expect(multiInputTheme.row).toContain('h-11');
+    expect(multiInputTheme.row).toContain('h-(--dcf-control-height)');
     expect(multiInputTheme.row).toContain('rounded-lg');
     expect(multiInputTheme.row).toContain('border');
     expect(multiInputTheme.reorderGroup).toContain('gap-2');

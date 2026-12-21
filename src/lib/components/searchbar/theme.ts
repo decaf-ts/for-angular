@@ -57,9 +57,9 @@ export const searchbarTheme: ISearchbarTheme = {
   clearButton:
     'absolute right-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-500 hover:text-gray-700 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:text-gray-300',
   size: {
-    small: { shell: 'h-9', input: 'text-sm leading-5' },
-    default: { shell: 'h-11', input: 'text-sm leading-5' },
-    large: { shell: 'h-14', input: 'text-base leading-6' },
+    small: { shell: 'h-[calc(var(--dcf-control-height)-0.5rem)]', input: 'text-sm leading-5' },
+    default: { shell: 'h-(--dcf-control-height)', input: 'text-sm leading-5' },
+    large: { shell: 'h-[calc(var(--dcf-control-height)+0.75rem)]', input: 'text-base leading-6' },
   },
   cancelRow: 'mt-1 flex justify-end',
   cancelButton:

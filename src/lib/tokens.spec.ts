@@ -443,3 +443,26 @@ describe('danger red contrast', () => {
     expect(contrast(base, WHITE)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('control size tokens', () => {
+  const variables = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
+  const core = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf-8');
+
+  it('ships the desktop and the narrow/touch defaults', () => {
+    const [desktop, touch] = variables.split('@media (max-width: 767.98px), (pointer: coarse)');
+    expect(desktop).toContain('--dcf-control-height: 2.25rem;');
+    expect(desktop).toContain('--dcf-font-size: 0.875rem;');
+    expect(touch).toContain('--dcf-control-height: 2.75rem;');
+    expect(touch).toContain('--dcf-font-size: 1rem;');
+  });
+
+  it('derives the Tailwind text scale outside any layer, so it wins over the theme defaults', () => {
+    expect(variables).toContain('--text-sm: var(--dcf-font-size);');
+    expect(variables).not.toMatch(/^\s*@layer/m);
+    expect(core).toContain('.text-sm{font-size:var(--text-sm)');
+  });
+
+  it('keeps the button sizes on the control height token', () => {
+    for (const classes of Object.values(buttonTheme.size)) expect(classes).toContain('--dcf-control-height');
+  });
+});

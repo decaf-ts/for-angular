@@ -94,7 +94,7 @@
   --ngd-nav-button-color-active: var(--dcf-color-primary-shade);
   --ngd-nav-button-color-disabled: var(--dcf-color-medium-tint);
 
-  --ngd-zoom-controls-font-size: 0.8125rem;
+  --ngd-zoom-controls-font-size: var(--text-xs);
   --ngd-zoom-controls-font-weight: var(--dcf-font-weight-medium, 500);
   --ngd-zoom-controls-color: var(--dcf-color-medium-shade);
 }

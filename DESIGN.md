@@ -76,6 +76,8 @@ spacing:
   sidebar-width-min: 220px
   sidebar-width-expanded: 240px
   touch-target: 42px
+  control-height: 2.25rem
+  control-height-touch: 2.75rem
 motion:
   slide-top:
     duration: 250ms
@@ -128,11 +130,13 @@ The light palette is the `:root` default. The dark palette applies under `.dcf-p
 
 ## Typography
 
-Inter is the single typeface for interface text, loaded through `--dcf-font-family-base` so a consumer can swap it. The theme adds two compact text levels, `theme-sm` (14/20) for menu items and dense controls and `theme-xs` (12/16) for metadata; everything else uses the Tailwind type scale.
+Inter is the single typeface for interface text, loaded through `--dcf-font-family-base` so a consumer can swap it. The theme adds two compact text levels, `theme-sm` (14/20) for menu items and dense controls and `theme-xs` (12/16) for metadata; everything else uses the Tailwind type scale, whose `text-xs` to `text-xl` steps derive from `--dcf-font-size` (14px; 16px on narrow or touch screens).
 
 ## Layout
 
 The app shell has a fixed 56px top bar, a lateral menu that collapses to a 42px icon rail and expands to 240px, and page content padded 40px horizontally and 32px vertically. Component spacing follows the `xsmall` to `2xlarge` scale, a 4px-based rhythm aligned with Tailwind spacing (`p-2` to `p-20`). Interactive controls keep a 42px minimum touch target even when the visible icon is smaller.
+
+Single-line fields and buttons share `--dcf-control-height` (36px; 44px below 768px or on a coarse pointer): `small` is 0.5rem less, `large` 0.75rem more. List rows are 0.5rem taller than a control; action and select popover items match it. Override `--dcf-control-height` or `--dcf-font-size` on `:root` to resize the whole library.
 
 Responsive breakpoints: `xs` 480px, `sm` 640px, `md` 992px, `lg` 1024px, `xl` 1200px, `2xl` 1536px.
 

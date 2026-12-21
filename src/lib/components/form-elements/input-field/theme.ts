@@ -56,9 +56,9 @@ export const inputFieldTheme = {
   },
   inputWrap: 'relative flex w-full',
   size: {
-    small: 'h-9 text-sm leading-5',
-    default: 'h-11 text-sm leading-5',
-    large: 'h-14 text-base leading-6',
+    small: 'h-[calc(var(--dcf-control-height)-0.5rem)] text-sm leading-5',
+    default: 'h-(--dcf-control-height) text-sm leading-5',
+    large: 'h-[calc(var(--dcf-control-height)+0.75rem)] text-base leading-6',
   },
   clearButton:
     'absolute right-3 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',

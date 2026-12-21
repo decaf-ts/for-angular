@@ -257,7 +257,8 @@ export class DcfButtonComponent implements IDecafComponent {
    */
   get elementClass(): string {
     if (this.unstyled()) return this.className().trim();
-    const size = this.resolvedTheme().size[this.size()];
+    // A round button is always the default square; the shape slot carries its whole box.
+    const size = this.shape() === 'round' ? '' : this.resolvedTheme().size[this.size()];
     const shape = this.resolvedTheme().shape[this.shape() === 'round' ? 'round' : 'default'];
     const expand = this.resolvedTheme().expand[this.expand()];
     const flex = this.resolvedTheme().flex[this.flex()];

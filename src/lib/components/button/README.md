@@ -76,7 +76,7 @@ Use `@uionrender` to capture the rendered button before updating its state from 
 - `elementClass` is a getter (not a computed) combining base/size/shape/expand/weight/
   `color[fill]`/interaction plus `className`.
 - In forced-colors mode, keyboard focus uses a solid `Highlight` outline because the
-  normal focus ring is not visible there. The `small` size is `h-[34px] px-3 text-xs`.
+  normal focus ring is not visible there. Heights come from `--dcf-control-height`: `default` uses it, `small` is 0.5rem less, `large` 0.75rem more; a `round` button is always the default square.
 - `shape: 'round'` maps to the theme's `round` slot; any other value (including `''`)
   uses the `default` slot.
 - **Text & non-text boundary contrast** (BUG-23-11-2026-06, BUG-08-12-2026-03): every `clear`,
@@ -99,7 +99,7 @@ Use `@uionrender` to capture the rendered button before updating its state from 
    invalid value from rendering metadata; browsers treat invalid native button types as `submit`,
    which could submit an enclosing form.
 4. `buttonTheme.color.danger` must stay an alias of `color.error` (spec asserts identity).
-5. The fixed `34px` small size is below the 44px WCAG 2.5.5 Target Size (Enhanced)
+5. The `small` size (28px on desktop, 36px on narrow/touch) is below the 44px WCAG 2.5.5 Target Size (Enhanced)
    target.
 
 ## Testing

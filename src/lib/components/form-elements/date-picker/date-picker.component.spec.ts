@@ -262,6 +262,10 @@ describe('DcfDatePickerComponent', () => {
       }
     }
 
+    it('renders the control slot on the input', () => {
+      expectSlotRendered(datePickerTheme.control);
+    });
+
     it('renders the readonly branch slots', () => {
       fixture.componentRef.setInput('readonly', true);
       fixture.detectChanges();

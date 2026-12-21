@@ -141,7 +141,7 @@ export const pinTheme = {
     standalone: 'relative',
   },
   row: 'flex flex-wrap items-center justify-center gap-2',
-  box: 'block size-10 rounded-lg px-0 py-0 text-center text-sm font-extrabold appearance-none shadow-theme-xs focus:outline-hidden focus:ring-3',
+  box: 'block size-(--dcf-control-height) rounded-lg px-0 py-0 text-center text-sm font-extrabold appearance-none shadow-theme-xs focus:outline-hidden focus:ring-3',
   boxIdle:
     'border-gray-300 bg-white text-gray-900 focus:border-primary-500 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:focus:border-primary-300',
   boxFilled:

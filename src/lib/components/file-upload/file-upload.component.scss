@@ -4,7 +4,7 @@
     display: block;
     margin: 0.75rem;
     margin-bottom: 0px !important;
-    font-size: 0.925rem;
+    font-size: var(--text-sm);
     font-weight: 1rem !important;
     color: var(--dcf-color-gray-8) !important;
     .dcf-file-empty {
@@ -25,7 +25,7 @@
 
   .dcf-file-error {
     color: var(--color-error-700) !important;
-    font-size: 0.8rem !important;
+    font-size: var(--text-xs) !important;
     font-weight: 500 !important;
     line-height: 1.1rem;
     z-index: 9999;
@@ -39,14 +39,14 @@
       position: relative;
       top: 2px !important;
       min-width: 20px;
-      font-size: 1rem !important;
+      font-size: var(--text-base) !important;
       text-align: left;
     }
   }
 
   .dcf-error-message {
     color: var(--color-error-700);
-    font-size: 0.825rem;
+    font-size: var(--text-xs);
   }
 
   :host-context(.dark) .dcf-file-error,

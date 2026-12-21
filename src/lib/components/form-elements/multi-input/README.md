@@ -56,7 +56,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 - **Icon roles**: row actions (trash, reorder handle) are 16px and rely on the icon
   component's default focus outline.
 
-- **Rendering** — one bordered row SURFACE per value, `h-11` (44px, the text-input
+- **Rendering** — one bordered row SURFACE per value, `--dcf-control-height` (the text-input
   height) holding a borderless inner `<input>` plus the remove and drag affordances
   inside the same box. The first row carries `id=inputId()` so the label's `for`
   resolves; other rows are named through `aria-label` only (`Value {0}` / label +

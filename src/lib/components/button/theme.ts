@@ -111,12 +111,12 @@ const errorColorClasses = {
 export const buttonTheme = {
   base: 'dcf-button items-center justify-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:focus-visible:ring-primary-tint focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-[Highlight]',
   size: {
-    default: 'h-10 px-4 py-2 text-sm',
-    small: 'h-[34px] px-3 text-xs',
-    large: 'px-5 py-3 text-base',
+    default: 'h-(--dcf-control-height) px-4 text-sm',
+    small: 'h-[calc(var(--dcf-control-height)-0.5rem)] px-3 text-xs',
+    large: 'h-[calc(var(--dcf-control-height)+0.75rem)] px-5 text-base',
   },
   shape: {
-    round: 'rounded-full w-10 h-10',
+    round: 'rounded-full w-(--dcf-control-height) h-(--dcf-control-height) p-0 text-sm',
     default: 'rounded-lg',
   },
   expand: {

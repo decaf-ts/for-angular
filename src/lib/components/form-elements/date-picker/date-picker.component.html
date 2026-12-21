@@ -51,7 +51,7 @@
           #dateInput
           [id]="inputId()"
           [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-          [ngClass]="elementClass"
+          [ngClass]="[elementClass, resolvedTheme().control]"
           [formControlName]="name()"
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
@@ -109,7 +109,7 @@
           [id]="inputId()"
           [name]="name()"
           [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-          [ngClass]="elementClass"
+          [ngClass]="[elementClass, resolvedTheme().control]"
           [disabled]="disabled()"
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"

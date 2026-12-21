@@ -14,7 +14,7 @@
   margin: 0;
   padding-left: var(--dcf-padding-small, 0.5rem);
   overflow: hidden;
-  font-size: 1.05rem;
+  font-size: var(--text-base);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
