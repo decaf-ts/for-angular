@@ -1616,6 +1616,15 @@ describe('DcfGanttComponent', () => {
     expect(toolbar.classList.contains('max-[640px]:items-start')).toBe(true);
   });
 
+  it('hides the vendor side table below the sm breakpoint so the timeline keeps the canvas width', () => {
+    const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+    expect(stylesheet).toMatch(/@use ["']\.\.\/\.\.\/\.\.\/assets\/theme\/breakpoints["'] as \*/);
+    expect(stylesheet).toMatch(
+      /@media \(max-width: \$dcf-media-sm\)\s*\{\s*\.dcf-gantt \.gantt-side,\s*\.dcf-gantt \.gantt-table-header,\s*\.dcf-gantt \.gantt-table-scrollbar\s*\{\s*display:\s*none;\s*\}/
+    );
+    expect(stylesheet).toMatch(/@media \(max-width: \$dcf-media-sm\)[\s\S]*?\.dcf-gantt \.gantt-drag-backdrop\s*\{\s*left:\s*0\s*!important;\s*\}/);
+  });
+
   it('renders every theme slot', async () => {
     const fixture = render();
     await fixture.whenStable();
