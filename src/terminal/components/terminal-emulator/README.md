@@ -15,14 +15,19 @@ palette follows `NgxMediaService` (`dcf-palette-dark`).
 
 ## Install
 
-`@xterm/xterm` (`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are optional peer dependencies, loaded
-lazily on first render and never statically imported at runtime:
+`@xterm/xterm` (`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are **required** by any consumer of
+the `@decaf-ts/for-angular/terminal` entry point, even though the packages stay optional peers at the
+package level so consumers of other entries do not need them. Install them:
 
 ```bash
 npm install @xterm/xterm@^6.0.0 @xterm/addon-fit@^0.11.0
 ```
 
-Without them the component still mounts, stays inert and shows the translated
+They are loaded lazily on first render and never statically imported at runtime, but the published
+FESM keeps the bare dynamic `import()` specifiers, so a consumer of the entry without them fails to
+bundle with esbuild errors `Could not resolve "@xterm/xterm"` and
+`Could not resolve "@xterm/addon-fit"`. When the packages are installed and the runtime import still
+fails (for example a blocked chunk), the component stays mounted, inert, and shows the translated
 `agent.terminal.emulator.unavailable` copy (`role="status"`).
 
 ## Consumer API
@@ -104,7 +109,9 @@ Public methods:
 
 ## Gotchas
 
-- Do not statically import `@xterm/xterm` or `@xterm/addon-fit` at runtime: they are optional peers.
+- Do not statically import `@xterm/xterm` or `@xterm/addon-fit` at runtime: they are required by
+  consumers of the `/terminal` entry but stay lazy dynamic imports, and optional peers at package
+  level for consumers of other entries.
 - Do not remove the `Tab`/`Shift+Tab` key handler: it is the keyboard exit.
 - Do not hardcode the copy into the template: the `agent.terminal.emulator.*` keys are not in the
   catalogs; `AgentTranslateFallbackPipe` renders the English fallbacks.

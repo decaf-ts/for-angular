@@ -362,9 +362,15 @@ It is a thin Angular adapter with an inputs/outputs boundary: output arrives
 through the `write(data)` and `reset(snapshot?)` methods, user input leaves on
 `(dataEvent)` (`{ data, typed }`) and grid changes on `(resizeEvent)`
 (`{ cols, rows }`); the host wires both to its PTY transport. `@xterm/xterm`
-(`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are optional peer dependencies,
-loaded lazily on first render; without them the component stays mounted, inert,
-and shows the translated `agent.terminal.emulator.unavailable` status message.
+(`^6.0.0`) and `@xterm/addon-fit` (`^0.11.0`) are required by any consumer of
+the `/terminal` entry (they stay optional peers at package level so consumers of
+other entries do not need them): install them with
+`npm install @xterm/xterm@^6.0.0 @xterm/addon-fit@^0.11.0`, otherwise bundling
+the entry fails with `Could not resolve "@xterm/xterm"` and
+`Could not resolve "@xterm/addon-fit"`. They are loaded lazily on first render;
+if the runtime import fails (for example a blocked chunk), the component stays
+mounted, inert, and shows the translated `agent.terminal.emulator.unavailable`
+status message.
 Inputs: `[writable]` (default `true`), `[scrollback]`, `[maxCols]`, `[maxRows]`,
 `[ariaLabel]`, `[fontFamily]`, `[fontSize]`. Full contract:
 [terminal-emulator/README.md](../src/terminal/components/terminal-emulator/README.md).

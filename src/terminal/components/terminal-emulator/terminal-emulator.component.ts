@@ -51,8 +51,9 @@ interface ILoadedXterm {
  * @summary Thin Angular adapter over xterm: output and state arrive through inputs and the
  * `write`/`reset` methods, typed data and grid size changes leave through `dataEvent` and
  * `resizeEvent`; the host wires them to its PTY transport. `@xterm/xterm` and `@xterm/addon-fit`
- * are optional peer dependencies loaded lazily on first render (only type imports are static); a
- * missing package or failed import never throws and leaves the host inert with the translated
+ * are required by consumers of the `/terminal` entry (optional peers at package level so other
+ * entries do not need them) and loaded lazily on first render (only type imports are static); a
+ * failed runtime import never throws and leaves the host inert with the translated
  * `agent.terminal.emulator.unavailable` copy. The palette, cursor contrast and IME commit behavior
  * live in their own helper files; every visual class comes from {@link terminalEmulatorTheme} and
  * the host palette follows {@link NgxMediaService}.
