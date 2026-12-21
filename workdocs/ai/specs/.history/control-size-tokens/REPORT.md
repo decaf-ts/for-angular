@@ -157,9 +157,9 @@ existing test that fails for it today.
 
 ## Tokens
 
-- planner: not available (this harness exposes no per-role input/output token counters to the
-  planner)
-- implementer: not available (this harness exposes no per-role input/output token counters to the implementer)
+- planner: input 950103, output 152895, cache read 30349031, cache write 0, cost_usd ~20.6364 (session-usage.py)
+- implementer: input 894845, output 124863, cache read 42978361, cache write 0, cost_usd not available (session-usage.py)
+- reviewer: input 679828, output 57687, cache read 17555960, cache write 0, cost_usd not available (session-usage.py)
 
 
 ## Implementation

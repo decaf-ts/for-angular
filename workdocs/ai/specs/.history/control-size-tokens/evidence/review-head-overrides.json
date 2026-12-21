@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-21T04:40:43.552Z",
+  "baseline": {
+    "input": 36,
+    "controlVar": "2.25rem",
+    "fontVar": "0.875rem",
+    "textSm": "14px",
+    "textSmVar": "0.875rem"
+  },
+  "rootControlAndFont": {
+    "input": 48,
+    "controlVar": "3rem",
+    "fontVar": "1rem",
+    "textSm": "16px",
+    "textSmVar": "1rem"
+  },
+  "scopedControl": {
+    "inside": 48,
+    "outside": 36
+  },
+  "scopedText": {
+    "inside": "20px",
+    "outside": "14px"
+  },
+  "scopedFontSize": {
+    "insideTextSm": "14px",
+    "insideTextSmVar": "0.875rem",
+    "insideFontVar": "1.5rem"
+  }
+}
