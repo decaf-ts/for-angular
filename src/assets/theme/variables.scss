@@ -116,11 +116,15 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   /* Native controls (autofill, scrollbars, pickers) follow the app palette, not the OS */
   color-scheme: light;
 
-  /* Control height and base font size: override these two on :root to resize the library */
+  /* Control height and base font size: the library-wide sizing tokens.
+     Override --dcf-control-height on :root or any ancestor (controls read it directly);
+     override --dcf-font-size on :root (the --text-* steps below compute it at :root, so a
+     scoped font change overrides --text-* on that scope instead). */
   --dcf-control-height: 2.25rem; /* 36px */
   --dcf-font-size: 0.875rem; /* 14px */
 
-  /* Tailwind text scale derived from the base size. Unlayered, so it wins over the @layer theme defaults */
+  /* Tailwind text scale derived from the base size. Unlayered, so it wins over the @layer theme
+     defaults; a consumer @theme override of --text-* loses to these declarations. */
   --text-xs: calc(var(--dcf-font-size) - 0.125rem); /* 12px */
   --text-sm: var(--dcf-font-size); /* 14px */
   --text-base: calc(var(--dcf-font-size) + 0.125rem); /* 16px */

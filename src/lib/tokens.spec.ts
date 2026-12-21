@@ -445,21 +445,58 @@ describe('danger red contrast', () => {
 });
 
 describe('control size tokens', () => {
-  const variables = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
-  const core = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf-8');
+  const read = (path: string): string => readFileSync(join(process.cwd(), path), 'utf-8');
+  const variables = read('src/assets/theme/variables.scss');
+  const core = read('src/assets/core.css');
+  const themeVars = read('src/tailwind.theme.css');
+  const design = read('DESIGN.md');
+  const [desktop, touch] = variables.split('@media (max-width: 767.98px), (pointer: coarse)');
 
-  it('ships the desktop and the narrow/touch defaults', () => {
-    const [desktop, touch] = variables.split('@media (max-width: 767.98px), (pointer: coarse)');
-    expect(desktop).toContain('--dcf-control-height: 2.25rem;');
-    expect(desktop).toContain('--dcf-font-size: 0.875rem;');
-    expect(touch).toContain('--dcf-control-height: 2.75rem;');
-    expect(touch).toContain('--dcf-font-size: 1rem;');
+  it('C1: declares the desktop base tokens and the five derived text steps', () => {
+    expect(desktop).toContain('--dcf-control-height: 2.25rem; /* 36px */');
+    expect(desktop).toContain('--dcf-font-size: 0.875rem; /* 14px */');
+    const steps = [
+      '--text-xs: calc(var(--dcf-font-size) - 0.125rem); /* 12px */',
+      '--text-sm: var(--dcf-font-size); /* 14px */',
+      '--text-base: calc(var(--dcf-font-size) + 0.125rem); /* 16px */',
+      '--text-lg: calc(var(--dcf-font-size) + 0.1875rem); /* 17px */',
+      '--text-xl: calc(var(--dcf-font-size) + 0.4375rem); /* 21px */',
+    ];
+    for (const step of steps) expect(desktop).toContain(step);
+    const declarations = [...desktop.matchAll(/--text-(?:xs|sm|base|lg|xl):\s*([^;]+);/g)].map((match) => match[1].trim());
+    expect(declarations).toHaveLength(5);
+    for (const value of declarations) {
+      expect(value).toContain('--dcf-font-size');
+      expect(value).not.toContain('px');
+    }
   });
 
-  it('derives the Tailwind text scale outside any layer, so it wins over the theme defaults', () => {
-    expect(variables).toContain('--text-sm: var(--dcf-font-size);');
+  it('C2: raises both base tokens on narrow or coarse-pointer screens', () => {
+    expect(touch).toContain('--dcf-control-height: 2.75rem; /* 44px */');
+    expect(touch).toContain('--dcf-font-size: 1rem; /* 16px */');
+  });
+
+  it('C3: keeps the derived scale unlayered and lets text-2xl stay a Tailwind default', () => {
     expect(variables).not.toMatch(/^\s*@layer/m);
-    expect(core).toContain('.text-sm{font-size:var(--text-sm)');
+    for (const step of ['xs', 'sm', 'base', 'lg', 'xl']) {
+      expect(core).toContain(`.text-${step}{font-size:var(--text-${step})`);
+    }
+    expect(variables).not.toMatch(/--text-(?:2xl|3xl)/);
+  });
+
+  it('C5: keeps the compact theme levels fixed', () => {
+    expect(themeVars).toContain('--text-theme-xs: 12px;');
+    expect(themeVars).toContain('--text-theme-sm: 14px;');
+  });
+
+  it('documents the tokens, derived scale and override contract in DESIGN.md', () => {
+    expect(design).toContain('control-height: 2.25rem');
+    expect(design).toContain('control-height-touch: 2.75rem');
+    expect(design).toContain('--dcf-control-height');
+    expect(design).toContain('--dcf-font-size');
+    expect(design).toContain('--text-xs');
+    expect(design).toMatch(/@theme/);
+    expect(design).toMatch(/ancestor/);
   });
 
   it('keeps the button sizes on the control height token', () => {
