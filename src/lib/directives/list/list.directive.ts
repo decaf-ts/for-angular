@@ -63,8 +63,9 @@ interface IListSnapshotSource {
  * 4. Upstream routed plain-string searches to `repo.find(term, direction)`. Cursor-flavoured
  *    adapters (RAM) ignore the term and return the full result set, so the string search now
  *    travels through the same condition pipeline as structured filters — `parseConditions`
- *    builds the escaped regexp or-chain over the primary key and indexed fields, making the
- *    search adapter-agnostic (2026-09-21).
+ *    compares the primary key by equality and each indexed field by equality (numeric/date) or
+ *    an escaped regexp (string), combined with `or`, making the search adapter-agnostic
+ *    (2026-09-21; equality for structured `Contains`/`Not Contains` since 2026-12-21).
  */
 
 /**
