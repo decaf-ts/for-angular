@@ -170,6 +170,23 @@ describe('DcfSprintSelectorComponent', () => {
     expect(nativeSelect(fixture).getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('keeps disabled and loading writable so a host handler can drive them', () => {
+    const fixture = render();
+    const component = fixture.componentInstance;
+    const disabled = component.disabled as unknown as { set(value: boolean): void };
+    const loading = component.loading as unknown as { set(value: boolean): void };
+    disabled.set(true);
+    fixture.detectChanges();
+    expect(nativeSelect(fixture).getAttribute('aria-disabled')).toBe('true');
+    disabled.set(false);
+    loading.set(true);
+    fixture.detectChanges();
+    expect(nativeSelect(fixture).getAttribute('aria-disabled')).toBe('true');
+    const status = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+    expect(status.textContent).toContain('Catalog loading status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+  });
+
   it('shows the loading status and the no-sprints status and references them from the control', () => {
     const fixture = render({ loading: true });
     const control = nativeSelect(fixture);

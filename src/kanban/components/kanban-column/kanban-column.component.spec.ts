@@ -149,6 +149,15 @@ describe('DcfKanbanColumnComponent', () => {
     ) as HTMLElement;
     expect(within.className).toContain('bg-gray-100');
   });
+  it('keeps the drop list laid out and droppable when the column is empty', () => {
+    const empty = render({ items: [] }).nativeElement as HTMLElement;
+    const dropList = empty.querySelector('ul.dcf-kanban-column-dropzone') as HTMLElement;
+    expect(dropList).toBeTruthy();
+    expect(dropList.classList.contains('cdk-drop-list')).toBe(true);
+    expect(dropList.classList.contains('dcf-hidden')).toBe(false);
+    expect(kanbanColumnTheme.dropzoneEmpty.split(/\s+/)).not.toContain('dcf-hidden');
+    expectSlotRendered(empty, kanbanColumnTheme.empty, 'empty');
+  });
   it('passes the drag preview theme to CDK as separate class tokens', () => {
     const f = render();
     const expected = kanbanCardTheme.dragPreview.split(/\s+/).filter(Boolean);

@@ -150,6 +150,26 @@ describe('ScrumHandler', () => {
     expect(badge.content()).toBe('sprintSelected: none');
   });
 
+  it('restores the initial seed rows after a sprint assignment and a board move', async () => {
+    const { backlog, board, badge, handler } = setup();
+    await Promise.resolve();
+    backlog.sprintAssignmentRequestedEvent.next({ task: TASKS[0], sprintId: 'sprint-1' });
+    expect(backlog.items().find((task) => task.id === 'task-1')?.sprintId).toBe('sprint-1');
+    board.taskMovedEvent.next({
+      task: { ...TASKS[0], sprintId: 'sprint-1' },
+      sprintId: 'sprint-1',
+      toColumn: 'doing',
+      currentIndex: 0,
+    });
+    expect(backlog.items().find((task) => task.id === 'task-1')?.status).toBe('doing');
+    await handler.handleClick(undefined, undefined, 'reset');
+    const restored = backlog.items().find((task) => task.id === 'task-1');
+    expect(restored?.sprintId).toBeNull();
+    expect(restored?.status).toBe('todo');
+    expect(backlog.items().map((task) => task.id)).toEqual(['task-1', 'task-2', 'task-3']);
+    expect(badge.content()).toBe('Scrum demo reset.');
+  });
+
   it('restores the whole demo through the reset click', async () => {
     const { backlog, board, selector, search, checkboxes, badge, handler } = setup();
     await Promise.resolve();
