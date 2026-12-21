@@ -266,6 +266,14 @@ describe('DcfDatePickerComponent', () => {
       expectSlotRendered(datePickerTheme.control);
     });
 
+    it('mirrors the control slot onto the visible Flatpickr altInput', async () => {
+      fixture.detectChanges();
+      await settlePicker();
+      for (const token of datePickerTheme.control.split(' ')) {
+        expect(visibleInput().classList.contains(token), `visible altInput is missing "${token}"`).toBe(true);
+      }
+    });
+
     it('renders the readonly branch slots', () => {
       fixture.componentRef.setInput('readonly', true);
       fixture.detectChanges();
@@ -291,6 +299,9 @@ describe('DcfDatePickerComponent', () => {
       fixture.componentRef.setInput('hint', 'Pick a date');
       fixture.detectChanges();
       expectSlotRendered(datePickerTheme.group.form);
+      for (const token of datePickerTheme.control.split(' ')) {
+        expect(visibleInput().classList.contains(token), `form-branch input is missing "${token}"`).toBe(true);
+      }
       expectSlotRendered(datePickerTheme.clearButton);
       expectSlotRendered(datePickerTheme.clearIcon);
       expectSlotRendered(datePickerTheme.iconWrap);

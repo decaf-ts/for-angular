@@ -16,8 +16,9 @@
  * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
  * the plain variant of the branch without a form group.
  * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
- * @property {string} control - Height classes appended to the input.
  * overlay anchors to the control box only, so an error/hint line below never shifts the icons.
+ * @property {string} control - Height classes appended to the input on both editable branches,
+ * following `--dcf-control-height` (the visible Flatpickr alt input inherits them).
  * @property {string} clearButton - Inline clear button overlaid on the input.
  * @property {string} clearIcon - Class string of the clear icon (`className` input).
  * @property {string} iconWrap - Absolutely positioned wrapper of the calendar icon.

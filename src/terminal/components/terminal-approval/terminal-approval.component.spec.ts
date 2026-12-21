@@ -178,6 +178,13 @@ describe('TerminalApprovalComponent', () => {
     expect(button(fixture, 'Allow once').disabled).toBe(true);
   });
 
+  it('C12: sizes the decision buttons from --dcf-control-height', () => {
+    const fixture = mount({ payload: PAYLOAD });
+    for (const label of ['Reject', 'Allow once', 'Cancel']) {
+      expect(button(fixture, label).classList.contains('h-(--dcf-control-height)')).toBe(true);
+    }
+  });
+
   it('exposes the IDecafComponent surface', () => {
     const fixture = mount({ payload: PAYLOAD, className: 'caller-class' });
     const instance = fixture.componentInstance;

@@ -40,8 +40,9 @@ English/Portuguese; codes must have a loaded translation catalog.
   — the runtime switch still applies. `currentLang` seeds from
   `translateService.currentLang ?? 'en'`.
 - **`full` mode** renders the active language's label (falling back to the raw code when no
-  option matches) and a taller, non-circular button; `icon` mode renders the fixed icon
-  with the `!p-0 !w-10 !h-10` overrides.
+  option matches) and a taller, non-circular button sized from `--dcf-control-height`;
+  `icon` mode renders the fixed icon with the button's `round` shape (a `--dcf-control-height`
+  square).
 - **Color is fixed to `dark`** in both themes (dark control on the light menu) — no
   `color` input, mirroring the theme toggle.
 - **Fill resolution**: explicit `fill` input wins; otherwise `border ? 'outline' : 'clear'`.
@@ -51,7 +52,7 @@ English/Portuguese; codes must have a loaded translation catalog.
 - **Storage writes are wrapped in try/catch on purpose** — an unavailable storage must never
   break the language switch.
 - **`border` only applies to `icon` mode** per the input doc; the `full`-mode base classes
-  have their own height and skip the padding overrides.
+  carry their own `--dcf-control-height` height and skip the padding overrides.
 - **No `color` input** — the fixed dark tone is a deliberate design decision (see theme
   toggle).
 - **`fill` must keep overriding the border-driven default** (mirrors the theme toggle

@@ -86,6 +86,7 @@ describe('DcfTimePickerComponent', () => {
       fixture.componentRef.setInput('hint', 'Pick a time');
       fixture.detectChanges();
       expectSlotRendered(timePickerTheme.group.standalone);
+      expectSlotRendered(timePickerTheme.control);
       expectSlotRendered(timePickerTheme.clearButton);
       expectSlotRendered(timePickerTheme.clearIcon);
       expectSlotRendered(timePickerTheme.iconWrap);
@@ -99,6 +100,7 @@ describe('DcfTimePickerComponent', () => {
       fixture.componentRef.setInput('hint', 'Pick a time');
       fixture.detectChanges();
       expectSlotRendered(timePickerTheme.group.form);
+      expectSlotRendered(timePickerTheme.control);
       expectSlotRendered(timePickerTheme.clearButton);
       expectSlotRendered(timePickerTheme.clearIcon);
       expectSlotRendered(timePickerTheme.iconWrap);

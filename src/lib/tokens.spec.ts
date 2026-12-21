@@ -12,6 +12,16 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { badgeTheme } from './components/badge/theme';
 import { buttonTheme } from './components/button/theme';
+import { inputFieldTheme } from './components/form-elements/input-field/theme';
+import { searchbarTheme } from './components/searchbar/theme';
+import { multiInputTheme } from './components/form-elements/multi-input/theme';
+import { multiSelectTheme } from './components/form-elements/multi-select/theme';
+import { selectTheme } from './components/form-elements/select/theme';
+import { pinTheme } from './components/form-elements/pin/theme';
+import { fileInputTheme } from './components/form-elements/file-input/theme';
+import { datePickerTheme } from './components/form-elements/date-picker/theme';
+import { timePickerTheme } from './components/form-elements/time-picker/theme';
+import { progressTheme } from './components/progress/theme';
 import type { ElementColor } from './shared/types';
 
 /**
@@ -499,7 +509,51 @@ describe('control size tokens', () => {
     expect(design).toMatch(/ancestor/);
   });
 
-  it('keeps the button sizes on the control height token', () => {
-    for (const classes of Object.values(buttonTheme.size)) expect(classes).toContain('--dcf-control-height');
+  it('C7: computes the button, input and searchbar size presets from the control height token', () => {
+    const expected = {
+      small: 'h-[calc(var(--dcf-control-height)-0.5rem)]',
+      default: 'h-(--dcf-control-height)',
+      large: 'h-[calc(var(--dcf-control-height)+0.75rem)]',
+    } as const;
+    for (const size of ['small', 'default', 'large'] as const) {
+      expect(buttonTheme.size[size]).toContain(expected[size]);
+      expect(inputFieldTheme.size[size]).toContain(expected[size]);
+      expect(searchbarTheme.size[size].shell).toBe(expected[size]);
+      for (const classes of [
+        buttonTheme.size[size],
+        inputFieldTheme.size[size],
+        searchbarTheme.size[size].shell,
+        searchbarTheme.size[size].input,
+      ]) {
+        expect(classes, `size map keeps a fixed height: ${classes}`).not.toMatch(/(^|\s)h-(9|10|11|14)(\s|$)/);
+      }
+    }
+    expect(variables).not.toMatch(/--dcf-control-height-(?:sm|lg)/);
+  });
+
+  it('C9: sizes every in-scope field control from the control height token', () => {
+    const slots: Record<string, string> = {
+      selectTrigger: selectTheme.trigger,
+      multiSelectBase: multiSelectTheme.trigger.base,
+      multiInputRow: multiInputTheme.row,
+      pinBox: pinTheme.box,
+      fileInput: fileInputTheme.input,
+      datePickerControl: datePickerTheme.control,
+      timePickerControl: timePickerTheme.control,
+    };
+    for (const [slot, classes] of Object.entries(slots)) {
+      expect(classes, `${slot} reads --dcf-control-height`).toContain('--dcf-control-height');
+    }
+  });
+
+  it('C11: drives Ionic list rows, popover items and the select trigger from the control token', () => {
+    const ionic = read('src/assets/theme/overrides/ionic.scss');
+    expect(ionic).toMatch(/ion-item\.dcf-list-item\s*\{[\s\S]*?--min-height:\s*calc\(var\(--dcf-control-height\) \+ 0\.5rem\);/);
+    expect(ionic).toMatch(/ion-popover\.dcf-actions-popover[\s\S]*?--min-height:\s*var\(--dcf-control-height\);/);
+    expect(ionic).toMatch(/ion-popover\.dcf-select-popover[\s\S]*?--min-height:\s*var\(--dcf-control-height\);/);
+    const selectBlock = /ion-select\.dcf-select\s*\{[\s\S]*?\n\}/.exec(ionic)?.[0] ?? '';
+    expect(selectBlock).toContain('min-height: var(--dcf-control-height);');
+    expect(selectBlock).toContain('--padding-top: 0;');
+    expect(selectBlock).toContain('--padding-bottom: 0;');
   });
 });

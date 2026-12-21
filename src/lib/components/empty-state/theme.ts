@@ -14,10 +14,11 @@ import type { ButtonSize } from '../button/theme';
  * @property {string} spinnerContainer - Wrapper of the refresh spinner rendered above the card.
  * @property {Readonly<Record<ButtonSize, string>>} actionButton - Applied to the action button
  * after the size preset, one entry per preset. A narrow container (agent history rail, kanban
- * column) wraps the label, and every size preset except `large` pins a fixed height (`h-10`,
- * `h-[34px]`): without `h-auto` the wrapped lines paint outside the pill (BUG-10-12-2026-01).
- * The `min-h-*` keeps each preset's height for a single-line label, so only a wrapping label
- * makes the pill grow.
+ * column) wraps the label, and the size presets pin a height from `--dcf-control-height`:
+ * without `h-auto` the wrapped lines paint outside the pill (BUG-10-12-2026-01).
+ * The `min-h-*` token formula keeps each preset's height for a single-line label
+ * (`--dcf-control-height` for default, 0.5rem less for small, 0.75rem more for large), so only
+ * a wrapping label makes the pill grow.
  * @interface IEmptyStateTheme
  * @memberOf module:lib/components/empty-state/theme
  */
@@ -37,8 +38,8 @@ export interface IEmptyStateTheme {
 export const emptyStateTheme = {
   spinnerContainer: 'dcf-spinner-container',
   actionButton: {
-    small: 'h-auto min-h-[34px]',
-    default: 'h-auto min-h-10',
-    large: 'h-auto',
+    small: 'h-auto min-h-[calc(var(--dcf-control-height)-0.5rem)]',
+    default: 'h-auto min-h-(--dcf-control-height)',
+    large: 'h-auto min-h-[calc(var(--dcf-control-height)+0.75rem)]',
   },
 } as const satisfies IEmptyStateTheme;

@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { DcfLangToggleButtonComponent } from './lang-toggle-button.component';
 import { NgxStorage } from '../../../storage/NgxStorage';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
+import { langToggleTheme } from './theme';
 
 describe('DcfLangToggleButtonComponent', () => {
   let component: DcfLangToggleButtonComponent;
@@ -140,6 +141,17 @@ describe('DcfLangToggleButtonComponent', () => {
     await Promise.all([portuguese, english]);
     expect(stored).toBe('en');
     expect(writes).toEqual(['pt', 'en']);
+  });
+
+  it('sizes the icon and full toggles from --dcf-control-height instead of fixed pins', () => {
+    expect(langToggleTheme.icon).not.toMatch(/(^|\s)!?[wh]-10(\s|$)/);
+    expect(langToggleTheme.full).toContain('h-(--dcf-control-height)');
+    const button = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
+    expect(button.classList.contains('w-(--dcf-control-height)')).toBe(true);
+    expect(button.classList.contains('h-(--dcf-control-height)')).toBe(true);
+    fixture.componentRef.setInput('mode', 'full');
+    fixture.detectChanges();
+    expect(button.classList.contains('h-(--dcf-control-height)')).toBe(true);
   });
 
   it('DcfLangToggleButtonComponent theme input overrides every theme slot', () => {

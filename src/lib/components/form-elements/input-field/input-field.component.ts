@@ -112,8 +112,9 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
 
   /**
    * @description Controls the height of the input control.
-   * @summary `'small'` renders the compact variant (`h-9`); `'default'` renders the standard
-   * height (`h-11`); `'large'` renders the taller variant (`h-14`). Defaults to `'default'`.
+   * @summary `'small'` renders the compact variant (`--dcf-control-height` minus 0.5rem);
+   * `'default'` renders the standard height (`--dcf-control-height`); `'large'` renders the
+   * taller variant (`--dcf-control-height` plus 0.75rem). Defaults to `'default'`.
    * @type {InputFieldSize}
    * @default 'default'
    * @memberOf DcfInputFieldComponent

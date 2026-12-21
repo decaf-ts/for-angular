@@ -490,6 +490,19 @@ describe('DcfModalComponent (modal checks)', () => {
     expect(body?.querySelector('.dcf-modal-content')).toBeTruthy();
   });
 
+  it('C10: sizes the lightbox close button from --dcf-control-height instead of fixed pins', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('lightBox', true);
+    fixture.detectChanges();
+    const close = getIonModalElement()?.querySelector('ngx-decaf-button.dcf-button-close button') as HTMLButtonElement | null;
+    expect(close).toBeTruthy();
+    const tokens = Array.from(close!.classList);
+    expect(tokens).toContain('h-(--dcf-control-height)!');
+    expect(tokens).toContain('w-(--dcf-control-height)!');
+    expect(tokens).not.toContain('h-9!');
+    expect(tokens).not.toContain('w-9!');
+  });
+
   it('C13: with only model set, one ngx-decaf-renderer receives the model and globals and forwards its listenEvent to handleEvent', async () => {
     await renderAndMountBody();
     const model = new FixtureModel({ name: 'm3' });

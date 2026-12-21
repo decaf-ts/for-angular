@@ -245,12 +245,23 @@ describe('DcfButtonComponent', () => {
   });
 
   it('keeps a round button the default square whatever the size', () => {
-    fixture.componentRef.setInput('shape', 'round');
-    fixture.componentRef.setInput('size', 'small');
-    fixture.detectChanges();
-    const classes = fixture.nativeElement.querySelector('button').classList;
-    for (const className of buttonTheme.shape.round.split(' ')) expect(classes.contains(className)).toBe(true);
-    expect(classes.contains(buttonTheme.size.small.split(' ')[0])).toBe(false);
+    expect(buttonTheme.shape.round).toContain('w-(--dcf-control-height)');
+    expect(buttonTheme.shape.round).toContain('h-(--dcf-control-height)');
+    const roundTokens = new Set(buttonTheme.shape.round.split(' '));
+    for (const size of ['small', 'default', 'large'] as const) {
+      fixture.componentRef.setInput('shape', 'round');
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const classes = fixture.nativeElement.querySelector('button').classList;
+      for (const className of buttonTheme.shape.round.split(' ')) {
+        expect(classes.contains(className), `round slot token "${className}"`).toBe(true);
+      }
+      for (const className of buttonTheme.size[size].split(' ').filter((token) => token && !roundTokens.has(token))) {
+        expect(classes.contains(className), `size "${size}" class "${className}" must not apply to a round button`).toBe(
+          false
+        );
+      }
+    }
   });
 
   it('should apply small size classes', () => {

@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { NgxMediaService } from '../../../services/media/media.service';
 import { DcfThemeToggleButtonComponent } from './theme-toggle-button.component';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
+import { themeToggleTheme } from './theme';
 
 describe('DcfThemeToggleButtonComponent', () => {
   let component: DcfThemeToggleButtonComponent;
@@ -80,6 +81,13 @@ describe('DcfThemeToggleButtonComponent', () => {
 
     const button = fixture.debugElement.query(By.css('ngx-decaf-button'));
     expect(button.componentInstance.fill()).toBe('solid');
+  });
+
+  it('sizes the toggle from --dcf-control-height instead of fixed pins', () => {
+    expect(themeToggleTheme.base).not.toMatch(/(^|\s)!?[wh]-10(\s|$)/);
+    const button = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
+    expect(button.classList.contains('w-(--dcf-control-height)')).toBe(true);
+    expect(button.classList.contains('h-(--dcf-control-height)')).toBe(true);
   });
 
   it('DcfThemeToggleButtonComponent theme input overrides every theme slot', () => {

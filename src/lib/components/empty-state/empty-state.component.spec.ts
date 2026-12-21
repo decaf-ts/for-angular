@@ -273,10 +273,13 @@ describe('DcfEmptyStateComponent', () => {
         expect(emptyStateTheme.actionButton[size], `size "${size}" keeps a fixed height`).not.toMatch(
           /(^|\s)h-(10|\[34px\])/
         );
+        expect(emptyStateTheme.actionButton[size], `size "${size}" reads the control token`).toContain(
+          '--dcf-control-height'
+        );
       }
-      expect(emptyStateTheme.actionButton.default).toBe('h-auto min-h-10');
-      expect(emptyStateTheme.actionButton.small).toBe('h-auto min-h-[34px]');
-      expect(emptyStateTheme.actionButton.large).toBe('h-auto');
+      expect(emptyStateTheme.actionButton.default).toBe('h-auto min-h-(--dcf-control-height)');
+      expect(emptyStateTheme.actionButton.small).toBe('h-auto min-h-[calc(var(--dcf-control-height)-0.5rem)]');
+      expect(emptyStateTheme.actionButton.large).toBe('h-auto min-h-[calc(var(--dcf-control-height)+0.75rem)]');
     });
   });
 

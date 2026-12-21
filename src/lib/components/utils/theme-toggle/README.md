@@ -33,8 +33,9 @@ no output to subscribe to. The rendered icon follows `mediaService.isDarkModeSig
 - **Color is fixed to `dark`** in both themes — the toggle must read as a dark control on
   the light menu (commented in source); there is no `color` input.
 - **Fill resolution**: explicit `fill` input wins; otherwise `border ? 'outline' : 'clear'`.
-- **Base styling** carries `!p-0 !w-10 !h-10` overrides plus gray hover tokens; `border`
-  adds the light/dark border + hover-border classes on top.
+- **Base styling** carries gray hover tokens; the button's `round` shape supplies the
+  `--dcf-control-height` square (`w-(--dcf-control-height) h-(--dcf-control-height) p-0`),
+  and `border` adds the light/dark border + hover-border classes on top.
 - **Aria label** switches with the theme: `component.theme_toggle.to_light` in dark mode,
   `component.theme_toggle.to_dark` in light mode (translated).
 

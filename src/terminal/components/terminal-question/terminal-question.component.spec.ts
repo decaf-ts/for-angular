@@ -118,6 +118,14 @@ describe('TerminalQuestionComponent', () => {
     expectSlotRendered(fixture, terminalQuestionTheme.error);
   });
 
+  it('C12: sizes the answer input and action buttons from --dcf-control-height', () => {
+    const fixture = mount({ questions: QUESTIONS });
+    expect(answerInput(fixture, 2).classList.contains('h-(--dcf-control-height)')).toBe(true);
+    for (const label of ['Submit answer', 'Cancel']) {
+      expect(button(fixture, label).classList.contains('h-(--dcf-control-height)')).toBe(true);
+    }
+  });
+
   it('replaces the selection of a single-select question', () => {
     const fixture = mount({ questions: QUESTIONS });
     const inputs = optionInputs(fixture, 0);
