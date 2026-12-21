@@ -11,6 +11,34 @@ const rendererScssFile = join(
   root,
   'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss'
 );
+const rendererHtmlFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.html'
+);
+const workflowEditorScssFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component.scss'
+);
+const workflowEditorHtmlFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component.html'
+);
+const ioViewerScssFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss'
+);
+const ioViewerHtmlFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.html'
+);
+const headerbarScssFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss'
+);
+const headerbarHtmlFile = join(
+  root,
+  'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.html'
+);
 
 const compiled = new Map<string, string>();
 
@@ -379,5 +407,180 @@ describe('graph shell consumes the foundation tokens', () => {
       expect(transition).toContain('var(--gx-motion-');
       expect(transition).not.toMatch(/\d+(\.\d+)?(ms|s)\b/);
     }
+  });
+});
+
+function htmlTags(html: string, tag: 'input' | 'textarea'): string[] {
+  return [...html.matchAll(new RegExp(`<${tag}\\b[\\s\\S]*?>`, 'g'))].map((match) => match[0]);
+}
+
+function focusVisibleRules(css: string): Array<{ selector: string; body: string }> {
+  const rules: Array<{ selector: string; body: string }> = [];
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = (match[1] ?? '').trim();
+    if (selector.includes(':focus-visible')) rules.push({ selector, body: match[2] ?? '' });
+  }
+  return rules;
+}
+
+function relativeLuminance(hex: string): number {
+  const channels = [1, 3, 5].map((offset) => {
+    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(first: string, second: string): number {
+  const lighter = Math.max(relativeLuminance(first), relativeLuminance(second));
+  const darker = Math.min(relativeLuminance(first), relativeLuminance(second));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe('graph text fields draw one focus indicator', () => {
+  const css = compile(tokensFile);
+  const rootBlock = firstRootBlock(css);
+  const rendererHtml = readFileSync(rendererHtmlFile, 'utf8');
+  const workflowEditorHtml = readFileSync(workflowEditorHtmlFile, 'utf8');
+  const ioViewerHtml = readFileSync(ioViewerHtmlFile, 'utf8');
+  const ioViewerScss = readFileSync(ioViewerScssFile, 'utf8');
+  const headerbarHtml = readFileSync(headerbarHtmlFile, 'utf8');
+
+  it('ships the field-focus primitive with one border + glow indicator and a transparent forced-colors outline', () => {
+    expect(matches(css, '.gx-field-focus:focus-visible')).toBe(true);
+    const block = ruleBlock(css, '.gx-field-focus:focus-visible');
+    expect(block).toContain('border-color: var(--gx-focus-ring-color)');
+    expect(block).toContain(
+      'box-shadow: 0 0 0 var(--gx-focus-field-glow-width) var(--gx-focus-field-glow-color)'
+    );
+    expect(block).toContain('outline: 2px solid transparent');
+    expect(block).toContain('outline-offset: 2px');
+    expect(block).not.toMatch(/outline\s*:[^;]*solid\s+var\(--gx-focus-ring-color\)/);
+    expect(block).not.toMatch(/(?:^|[;\s])outline\s*:\s*(?:none|0)\b/);
+  });
+
+  it('declares the field-focus tokens in :root and mirrors them in GRAPH_DESIGN_TOKEN_VALUES', () => {
+    expect(declaration(rootBlock, '--gx-focus-field-glow-width')).toBe('3px');
+    expect(declaration(rootBlock, '--gx-focus-field-glow-color')).toBe(
+      'color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent)'
+    );
+    expect(declaration(rootBlock, '--gx-accent-lifted')).toBe('#a78bfa');
+    const focus = GRAPH_DESIGN_TOKEN_VALUES.focus as unknown as Record<string, unknown>;
+    expect(focus['fieldGlowWidth']).toBe(3);
+    expect(focus['fieldGlowColor']).toBe(
+      'color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent)'
+    );
+    const accent = GRAPH_DESIGN_TOKEN_VALUES.accent as unknown as Record<string, unknown>;
+    expect(accent['lifted']).toBe('#a78bfa');
+    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['focusFieldGlowWidth']).toBe(
+      '--gx-focus-field-glow-width'
+    );
+    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['focusFieldGlowColor']).toBe(
+      '--gx-focus-field-glow-color'
+    );
+    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['accentLifted']).toBe('--gx-accent-lifted');
+  });
+
+  it('keeps solid field borders and visible focus outlines out of the same component text-field rule', () => {
+    const sheets: Array<[string, string]> = [
+      ['graph-renderer.component.scss', compile(rendererScssFile)],
+      ['graph-workflow-input-editor.component.scss', compile(workflowEditorScssFile)],
+      ['graph-io-viewer.component.scss', compile(ioViewerScssFile)],
+      ['graph-headerbar.component.scss', compile(headerbarScssFile)],
+    ];
+    const fieldHooks = [
+      /\.graph-renderer__field\s+(?:input|textarea)/,
+      /\.graph-renderer__snapshot-text/,
+      /\.graph-renderer__palette-search-input/,
+      /\.graph-io__search-input/,
+      /\.graph-workflow-input-editor__control/,
+      /\.dcf-workflow-name-input/,
+      /\.dcf-tag-editor-input/,
+    ];
+    for (const [file, sheet] of sheets) {
+      for (const rule of focusVisibleRules(sheet)) {
+        if (rule.selector.includes('checkbox')) continue;
+        if (!fieldHooks.some((hook) => hook.test(rule.selector))) continue;
+        expect(rule.body, `${file}: ${rule.selector}`).not.toMatch(/(?:^|[;\s])border(?:-color)?\s*:/);
+        expect(rule.body, `${file}: ${rule.selector}`).not.toMatch(/(?:^|[;\s])outline\s*:/);
+      }
+    }
+  });
+
+  it('replaces the io viewer undeclared --gx-focus-ring reference', () => {
+    expect(ioViewerScss).not.toMatch(/--gx-focus-ring(?![\w-])/);
+  });
+
+  it('keeps the renderer checkbox on the outline ring and excludes it from the field rule', () => {
+    const rendererCss = compile(rendererScssFile);
+    const checkboxRule = '.graph-renderer__field input[type="checkbox"]:focus-visible';
+    expect(matches(rendererCss, checkboxRule)).toBe(true);
+    const block = ruleBlock(rendererCss, checkboxRule);
+    expect(block).toContain('outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color)');
+    expect(block).toContain('outline-offset: var(--gx-focus-ring-offset)');
+    expect(rendererCss).not.toMatch(/\.graph-renderer__field input:focus-visible/);
+    expect(rendererCss).not.toMatch(/\.graph-renderer__field textarea:focus-visible/);
+    expect(rendererCss).toContain('.graph-renderer__field input:not([type="checkbox"])');
+  });
+
+  it('lifts the focus accent on the always-dark palette popup', () => {
+    const rendererCss = compile(rendererScssFile);
+    const popup = ruleBlock(rendererCss, '.graph-renderer__palette-popup');
+    expect(popup).toContain('--gx-focus-ring-color: var(--gx-accent-lifted)');
+    expect(declaration(rootBlock, '--gx-accent-lifted')).toBe('#a78bfa');
+    expect(contrastRatio('#a78bfa', '#0f172a')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('marks the renderer text fields with the shared field-focus class, never the checkbox or the annotation text', () => {
+    for (const tag of htmlTags(rendererHtml, 'input')) {
+      if (/type="checkbox"/.test(tag)) {
+        expect(tag).not.toContain('gx-field-focus');
+      } else {
+        expect(tag).toContain('gx-field-focus');
+      }
+    }
+    for (const tag of htmlTags(rendererHtml, 'textarea')) {
+      if (/graph-annotation__text/.test(tag)) {
+        expect(tag).not.toContain('gx-field-focus');
+      } else {
+        expect(tag).toContain('gx-field-focus');
+      }
+    }
+    expect(rendererHtml).toContain('class="graph-renderer__snapshot-text gx-field-focus"');
+    expect(rendererHtml).toContain('class="graph-renderer__palette-search-input gx-field-focus"');
+  });
+
+  it('marks every workflow input editor text-like control and leaves the checkbox outline-only', () => {
+    for (const tag of [
+      ...htmlTags(workflowEditorHtml, 'input'),
+      ...htmlTags(workflowEditorHtml, 'textarea'),
+    ]) {
+      if (/type="checkbox"/.test(tag)) {
+        expect(tag).not.toContain('gx-field-focus');
+      } else {
+        expect(tag).toContain('gx-field-focus');
+      }
+    }
+    expect(workflowEditorHtml).toContain('class="graph-workflow-input-editor__control gx-field-focus"');
+  });
+
+  it('marks the io viewer search input with the shared field-focus class', () => {
+    const search = htmlTags(ioViewerHtml, 'input').filter((tag) => tag.includes('graph-io__search-input'));
+    expect(search).toHaveLength(1);
+    expect(search[0]).toContain('gx-field-focus');
+  });
+
+  it('marks the headerbar text inputs with the field-focus class and keeps dcf-focusable on its buttons', () => {
+    expect(headerbarHtml).toContain('class="dcf-workflow-name-input gx-field-focus"');
+    expect(headerbarHtml).toContain('class="dcf-tag-editor-input gx-field-focus"');
+    const headerbarCss = compile(headerbarScssFile);
+    const selectors = focusVisibleRules(headerbarCss).map((rule) => rule.selector);
+    expect(selectors.some((selector) => selector.includes('.dcf-workflow-name-input'))).toBe(false);
+    expect(selectors.some((selector) => selector.includes('.dcf-tag-editor-input'))).toBe(false);
+    expect(selectors.some((selector) => selector.includes('.dcf-workflow-name:focus-visible'))).toBe(true);
+    expect(selectors.some((selector) => selector.includes('.dcf-add-tag:focus-visible'))).toBe(true);
+    const header = ruleBlock(headerbarCss, '.dcf-header');
+    expect(header).toContain('--gx-focus-ring-color: #5b2ecc');
+    expect(header).toContain('color-mix(in srgb, #5b2ecc 20%, transparent)');
   });
 });
