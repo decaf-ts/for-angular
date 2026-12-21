@@ -1,0 +1,9142 @@
+{
+ "generatedAt": "2026-12-21T08:31:19.271Z",
+ "head": "569025b41e99425345870ab4f35c1eadac5eaae9",
+ "app": {
+  "1280-light": {
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": "0.875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-collapse-button",
+     "h": 40,
+     "w": 265,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 289,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 110.7,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "search",
+     "hook": "",
+     "h": 34,
+     "w": 404,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 82,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 103.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 102,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "range",
+     "hook": "dcf-range-input",
+     "h": 8,
+     "w": 531,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 34,
+     "w": 473,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 136.1,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 523,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 136.1,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.6,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 122,
+    "12px": 34,
+    "21px": 5,
+    "16px": 2
+   },
+   "axe": []
+  },
+  "1280-dark": {
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": "0.875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-collapse-button",
+     "h": 40,
+     "w": 265,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 289,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 36,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-menu-separator-button",
+     "h": 32,
+     "w": 289,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "a",
+     "type": "",
+     "hook": "dcf-menu-leaf-link",
+     "h": 40,
+     "w": 273,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 110.7,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "search",
+     "hook": "",
+     "h": 34,
+     "w": 404,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 82,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 36,
+     "w": 527,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 103.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 102,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "range",
+     "hook": "dcf-range-input dcf-palette-dark",
+     "h": 8,
+     "w": 531,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 36,
+     "w": 531,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 34,
+     "w": 473,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 136.1,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 523,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 136.1,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.6,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 122,
+    "12px": 34,
+    "21px": 5,
+    "16px": 2
+   },
+   "axe": []
+  },
+  "390-light": {
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 90.5,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 113,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 85,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 113.4,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "range",
+     "hook": "dcf-range-input",
+     "h": 8,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 42,
+     "w": 252,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 149.4,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 85,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 302,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 149.4,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 85,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "23px": 5,
+    "16px": 57,
+    "14px": 25,
+    "18px": 1
+   },
+   "axe": []
+  },
+  "390-dark": {
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 90.5,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 44,
+     "w": 306,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 113,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 85,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "number",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "password",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 26,
+     "w": 26,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "textarea",
+     "type": "",
+     "hook": "",
+     "h": 113.4,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 20,
+     "w": 20,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "radio",
+     "hook": "",
+     "h": 1,
+     "w": 1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "range",
+     "hook": "dcf-range-input dcf-palette-dark",
+     "h": 8,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "file",
+     "hook": "",
+     "h": 44,
+     "w": 310,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 42,
+     "w": 252,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 149.4,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 85,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 302,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 149.4,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "submit",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 85,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "23px": 5,
+    "16px": 57,
+    "14px": 25,
+    "18px": 1
+   },
+   "axe": []
+  }
+ },
+ "stories": [
+  {
+   "id": "libraries-builders-dashboard-builder--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-palette-toggle dcf-button",
+     "h": 28,
+     "w": 24,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-palette-item dcf-button",
+     "h": 36,
+     "w": 92,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-close dcf-button",
+     "h": 36,
+     "w": 70,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 169.5,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 1
+   },
+   "probe": null,
+   "axe": [
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      ".dcf-builder-dashboard-palette-toggle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-builders-dashboard-builder--read",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-edit-button dcf-builder-dashboard-edit-button-bottom-right",
+     "h": 36,
+     "w": 46,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "24px": 1,
+    "16px": 1
+   },
+   "probe": {
+    "rest": {
+     "found": true,
+     "h": 36,
+     "fontSize": "14px",
+     "labelNowrap": "nowrap"
+    },
+    "hover": {
+     "h": 36,
+     "labelWidth": 102.140625,
+     "labelOpacity": "1",
+     "labelWhiteSpace": "nowrap"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-calendar--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__nav",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__nav",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__today",
+     "h": 36,
+     "w": 66.4,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--selected",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 36,
+     "w": 176.6,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "17px": 1,
+    "12px": 7,
+    "14px": 42
+   },
+   "probe": {
+    "headers": 7,
+    "dayCells": [
+     0,
+     7
+    ],
+    "day": {
+     "h": 36,
+     "w": 176.5625,
+     "minH": "36px",
+     "fs": "14px",
+     "touch": false
+    },
+    "title": {
+     "h": 26.4375,
+     "w": 1085.5625,
+     "minH": "auto",
+     "fs": "17px",
+     "touch": false
+    },
+    "weekday": {
+     "h": 28,
+     "w": 176.5625,
+     "minH": "auto",
+     "fs": "12px",
+     "touch": false
+    },
+    "nav": {
+     "h": 36,
+     "w": 36,
+     "minH": "auto",
+     "fs": "16px",
+     "touch": false
+    },
+    "today": {
+     "h": 36,
+     "w": 66.4375,
+     "minH": "36px",
+     "fs": "14px",
+     "touch": false
+    },
+    "marker": null
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "button[data-calendar-date=\"2024-02-26\"] > .dcf-calendar__day-number.tabular-nums.leading-tight",
+      "button[data-calendar-date=\"2024-02-27\"] > .dcf-calendar__day-number.tabular-nums.leading-tight",
+      "button[data-calendar-date=\"2024-02-28\"] > .dcf-calendar__day-number.tabular-nums.leading-tight"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-charts-apex--bar",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 14
+   },
+   "probe": [
+    {
+     "fs": "12px",
+     "txt": "200"
+    },
+    {
+     "fs": "12px",
+     "txt": "150"
+    },
+    {
+     "fs": "12px",
+     "txt": "100"
+    },
+    {
+     "fs": "12px",
+     "txt": "50"
+    },
+    {
+     "fs": "12px",
+     "txt": "0"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "12px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "12px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "12px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "12px",
+     "txt": "May"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jun"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-charts-apex--donut",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 17,
+     "w": 70.8,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 17,
+     "w": 60.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 17,
+     "w": 56.6,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 3,
+    "16px": 8
+   },
+   "probe": [
+    {
+     "fs": "14px",
+     "txt": "Total"
+    },
+    {
+     "fs": "24px",
+     "txt": "10K"
+    }
+   ],
+   "axe": [
+    {
+     "id": "nested-interactive",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      ".dcf-chart__canvas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-charts-apex--radial",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 4
+   },
+   "probe": [
+    {
+     "fs": "16px",
+     "txt": "Active"
+    },
+    {
+     "fs": "16px",
+     "txt": "75.55%"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-code-editor--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "14px": 29
+   },
+   "probe": {
+    "editor": {
+     "fs": "14px",
+     "h": 158
+    },
+    "host": {
+     "h": 160,
+     "minH": "160px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-code-editor--formula",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "14px": 5
+   },
+   "probe": {
+    "editor": {
+     "fs": "14px",
+     "h": 28
+    },
+    "host": {
+     "h": 30,
+     "minH": "28px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-cron-cron-builder--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 20,
+     "w": 38.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 182,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 20,
+     "w": 38.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 182,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 40,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 70.8,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 40.6,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 240,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 240,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 240,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 240,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 240,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 84.1,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 4,
+    "12px": 10
+   },
+   "probe": {
+    "inputs": [
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     }
+    ]
+   },
+   "axe": [
+    {
+     "id": "aria-input-field-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#\\38 7986704-control"
+     ]
+    },
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "ngx-decaf-button[aria-label=\"Clear time\"] > div[_ngcontent-ng-c3269677930=\"\"] > .border-0.dark\\:hover\\:bg-primary-500\\/10.dark\\:text-primary-300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-cron-cron-selector-field--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 20,
+     "w": 38.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 176.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 20,
+     "w": 38.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 176.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 40,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 70.8,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 40.6,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 234.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 234.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 234.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 234.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 36,
+     "w": 234.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 28,
+     "w": 84.1,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 116.5,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 4,
+    "12px": 10
+   },
+   "probe": {
+    "controls": [
+     {
+      "tag": "button",
+      "h": 20,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 20,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "div",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 28,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 28,
+      "fs": "12px"
+     },
+     {
+      "tag": "button",
+      "h": 28,
+      "fs": "12px"
+     },
+     {
+      "tag": "button",
+      "h": 28,
+      "fs": "12px"
+     },
+     {
+      "tag": "div",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 24,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "input",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 28,
+      "fs": "12px"
+     },
+     {
+      "tag": "button",
+      "h": 36,
+      "fs": "14px"
+     }
+    ]
+   },
+   "axe": [
+    {
+     "id": "aria-input-field-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#\\35 8779164-control"
+     ]
+    },
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "ngx-decaf-button[aria-label=\"Clear time\"] > div[_ngcontent-ng-c3269677930=\"\"] > .border-0.dark\\:hover\\:bg-primary-500\\/10.dark\\:text-primary-300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-diagrams-condition-editor--graphical-equals",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "condition-editor__mode-btn condition-editor__mode-btn--active",
+     "h": 36,
+     "w": 70.4,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "condition-editor__mode-btn",
+     "h": 36,
+     "w": 45.5,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 922,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {},
+   "probe": {
+    "port": [],
+    "convert": [],
+    "preview": []
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-engine-workflow-picker--populated",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-engine-picker__close",
+     "h": 36,
+     "w": 36,
+     "fontSize": "20px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1,
+    "14px": 1
+   },
+   "probe": [
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "20px",
+     "hook": "graph-engine-picker__close"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-graph-home--workflows-tab",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-tabs-button dcf-tabs-button-active",
+     "h": 36,
+     "w": 103.5,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-tabs-button",
+     "h": 36,
+     "w": 108.3,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-tabs-button",
+     "h": 36,
+     "w": 105.4,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1
+   },
+   "probe": [
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "fs": "14px",
+     "hook": "dcf-tabs-button dcf-tabs-button-active"
+    },
+    {
+     "h": 36,
+     "fs": "14px",
+     "hook": "dcf-tabs-button"
+    },
+    {
+     "h": 36,
+     "fs": "14px",
+     "hook": "dcf-tabs-button"
+    }
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3,
+     "targets": [
+      ".dcf-tabs-button-active",
+      ".dcf-tabs-button[type=\"button\"][role=\"tab\"]:nth-child(2)",
+      ".dcf-tabs-button[type=\"button\"][role=\"tab\"]:nth-child(3)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-diagrams-run-logs-widget--open-with-streamed-entries",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__toggle",
+     "h": 36,
+     "w": 36,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter graph-logs__filter--active",
+     "h": 36,
+     "w": 66.2,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter",
+     "h": 36,
+     "w": 40,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter",
+     "h": 36,
+     "w": 72.9,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter",
+     "h": 36,
+     "w": 52.9,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__icon-btn",
+     "h": 36,
+     "w": 46.9,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__icon-btn",
+     "h": 36,
+     "w": 24.1,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "12px": 35
+   },
+   "probe": [
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__toggle"
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__filter graph-logs__filter--active"
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__filter"
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__filter"
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__filter"
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__icon-btn"
+    },
+    {
+     "h": 36,
+     "fs": "12px",
+     "hook": "graph-logs__icon-btn"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-node-edit-modal--generic-node",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "14px": 2,
+    "12px": 1
+   },
+   "probe": [],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-sidebar-menu--collapsed",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-icon-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-icon-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-icon-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn dcf-sidebar-nav-btn-active",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {},
+   "probe": [
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px"
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px"
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-graph-templates-gallery--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-backdrop",
+     "h": 1000,
+     "w": 1248,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-close",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-card-action",
+     "h": 36,
+     "w": 296,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-card-action",
+     "h": 36,
+     "w": 296,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-card-action",
+     "h": 36,
+     "w": 296,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-import",
+     "h": 36,
+     "w": 115.9,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1,
+    "14px": 4,
+    "12px": 3
+   },
+   "probe": {
+    "close": [
+     {
+      "h": 36,
+      "fs": "16px"
+     }
+    ],
+    "action": [
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     }
+    ],
+    "importBtn": [
+     {
+      "h": 36,
+      "fs": "14px"
+     }
+    ],
+    "subtitle": [
+     {
+      "h": 21,
+      "fs": "14px"
+     }
+    ],
+    "title": [
+     {
+      "h": 24,
+      "fs": "16px"
+     }
+    ]
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-gantt--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 36,
+     "w": 49.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-active",
+     "h": 36,
+     "w": 61.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 36,
+     "w": 66.2,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 36,
+     "w": 74.2,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 36,
+     "w": 53.9,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 36,
+     "w": 56.4,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-toolbar-edit",
+     "h": 36,
+     "w": 202.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 22,
+     "w": 200,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "dcf-gantt-bar-selected",
+     "h": 22,
+     "w": 360,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 22,
+     "w": 400,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 22,
+     "w": 280,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-detail-close",
+     "h": 28,
+     "w": 48,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 13,
+    "12px": 14,
+    "14px": 4
+   },
+   "probe": {
+    "view": [
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "h": 36,
+      "fs": "14px"
+     }
+    ],
+    "title": [
+     {
+      "h": 24,
+      "fs": "16px"
+     }
+    ],
+    "range": [
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     }
+    ],
+    "duration": [
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     },
+     {
+      "h": 16,
+      "fs": "12px"
+     }
+    ],
+    "help": [
+     {
+      "h": 20,
+      "fs": "14px"
+     }
+    ],
+    "toolbarEdit": [
+     {
+      "h": 36,
+      "fs": "14px"
+     }
+    ]
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      ".dcf-gantt-bar-marker.dcf-gantt-bar[data-gantt-task-id=\"adapter\"] > .dcf-gantt-bar-duration.whitespace-nowrap[data-side=\"right\"]"
+     ]
+    },
+    {
+     "id": "label-content-name-mismatch",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      ".gantt-bar-content[data-gantt-task-id=\"discovery\"][role=\"button\"]",
+      ".dcf-gantt-bar-selected.gantt-bar-content[data-gantt-task-id=\"adapter\"]",
+      ".gantt-bar-content[data-gantt-task-id=\"mapping\"][role=\"button\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-gantt--error-state",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-retry",
+     "h": 36,
+     "w": 69.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-detail-close",
+     "h": 28,
+     "w": 48,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1,
+    "14px": 4
+   },
+   "probe": {
+    "retry": [
+     {
+      "h": 36,
+      "fs": "14px"
+     }
+    ]
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-kanban--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 12,
+    "12px": 8
+   },
+   "probe": null,
+   "axe": []
+  },
+  {
+   "id": "libraries-kanban--error-state",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-kanban-retry",
+     "h": 36,
+     "w": 57,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 1,
+    "12px": 1
+   },
+   "probe": {
+    "found": true,
+    "h": 36,
+    "w": 57.03125,
+    "fs": "12px",
+    "touch": false
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-math-math-input--sizes",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "14px": 3
+   },
+   "probe": [
+    {
+     "size": "small",
+     "boxH": 28,
+     "uiFont": ".875rem",
+     "innerFont": "14px",
+     "hostFont": "14px"
+    },
+    {
+     "size": "default",
+     "boxH": 36,
+     "uiFont": ".875rem",
+     "innerFont": "14px",
+     "hostFont": "14px"
+    },
+    {
+     "size": "large",
+     "boxH": 48,
+     "uiFont": "calc(.875rem + .125rem)",
+     "innerFont": "16px",
+     "hostFont": "16px"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-scanner--default",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 36,
+     "w": 36,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 36,
+     "w": 128.3,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 36,
+     "w": 72,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 36,
+     "w": 94.3,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 2,
+    "17px": 1
+   },
+   "probe": [
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "w": 36,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "w": 128.28125,
+     "fs": "14px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "w": 72.015625,
+     "fs": "14px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 36,
+     "w": 94.296875,
+     "fs": "14px",
+     "touch": false,
+     "hook": ""
+    }
+   ],
+   "axe": [
+    {
+     "id": "aria-dialog-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#ion-overlay-1,.modal-wrapper.ion-overlay-wrapper[role=\"dialog\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-scrum--backlog",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 36,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 5,
+    "12px": 2,
+    "14px": 6
+   },
+   "probe": {
+    "wrapperFound": true,
+    "wrapperClasses": "dcf-scrum-backlog__control w-full",
+    "inner": {
+     "tag": "div",
+     "h": 36,
+     "fs": "14px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-scrum--sprint-selector",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 2
+   },
+   "probe": {
+    "wrapperFound": true,
+    "wrapperClasses": "dcf-sprint-selector__control min-w-48",
+    "inner": {
+     "tag": "div",
+     "h": 36,
+     "fs": "14px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-storyboard-storyboard-tutorial--auto-start",
+   "width": 1280,
+   "overflow": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280
+   },
+   "tokens": {
+    "control": "2.25rem",
+    "font": ".875rem"
+   },
+   "scale": {
+    "text-xs": "12px",
+    "text-sm": "14px",
+    "text-base": "16px",
+    "text-lg": "17px",
+    "text-xl": "21px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__target--focused",
+     "h": 24,
+     "w": 82.5,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 61.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 58.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 24,
+     "w": 248,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 13,
+     "w": 13,
+     "fontSize": "12.8px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 24,
+     "w": 248,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 83.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 36.1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 35.3,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 65.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 72.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 41.9,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__bubble-button",
+     "h": 28,
+     "w": 73.4,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__bubble-button dcf-storyboard-tutorial__bubble-primary",
+     "h": 28,
+     "w": 50.9,
+     "fontSize": "12px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__bubble-button dcf-storyboard-tutorial__bubble-abort",
+     "h": 28,
+     "w": 48.9,
+     "fontSize": "12px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "13.6px": 8,
+    "16px": 3,
+    "9.6px": 1,
+    "12px": 2,
+    "14px": 1
+   },
+   "probe": {
+    "buttons": [
+     {
+      "h": 28,
+      "fs": "12px",
+      "minH": "28px"
+     },
+     {
+      "h": 28,
+      "fs": "12px",
+      "minH": "28px"
+     },
+     {
+      "h": 28,
+      "fs": "12px",
+      "minH": "28px"
+     }
+    ],
+    "title": [
+     {
+      "h": 24,
+      "fs": "16px",
+      "minH": "0px"
+     }
+    ],
+    "content": [
+     {
+      "h": 39.1875,
+      "fs": "14px",
+      "minH": "0px"
+     }
+    ],
+    "close": [],
+    "spotlight": [],
+    "callout": []
+   },
+   "axe": [
+    {
+     "id": "aria-dialog-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      ".dcf-storyboard-tutorial__bubble"
+     ]
+    },
+    {
+     "id": "aria-input-field-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#sb-tut-slider-track"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-builders-dashboard-builder--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-palette-toggle dcf-button",
+     "h": 36,
+     "w": 24,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-palette-item dcf-button",
+     "h": 44,
+     "w": 96.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-close dcf-button",
+     "h": 44,
+     "w": 75.5,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 185.2,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1
+   },
+   "probe": null,
+   "axe": [
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      ".dcf-builder-dashboard-palette-toggle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-builders-dashboard-builder--read",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-builder-dashboard-edit-button dcf-builder-dashboard-edit-button-bottom-right",
+     "h": 44,
+     "w": 46,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "24px": 1,
+    "16px": 1
+   },
+   "probe": {
+    "rest": {
+     "found": true,
+     "h": 44,
+     "fontSize": "16px",
+     "labelNowrap": "nowrap"
+    },
+    "hover": {
+     "h": 44,
+     "labelWidth": 116.734375,
+     "labelOpacity": "1",
+     "labelWhiteSpace": "nowrap"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-calendar--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__nav",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__nav",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__today",
+     "h": 44,
+     "w": 72.2,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--selected",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--default",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-calendar__day dcf-calendar__day--outside",
+     "h": 44,
+     "w": 49.4,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "19px": 1,
+    "14px": 7,
+    "16px": 42
+   },
+   "probe": {
+    "headers": 7,
+    "dayCells": [
+     0,
+     7
+    ],
+    "day": {
+     "h": 44,
+     "w": 49.421875,
+     "minH": "44px",
+     "fs": "16px",
+     "touch": false
+    },
+    "title": {
+     "h": 29.546875,
+     "w": 173.78125,
+     "minH": "auto",
+     "fs": "19px",
+     "touch": false
+    },
+    "weekday": {
+     "h": 30.65625,
+     "w": 49.421875,
+     "minH": "auto",
+     "fs": "14px",
+     "touch": false
+    },
+    "nav": {
+     "h": 44,
+     "w": 44,
+     "minH": "auto",
+     "fs": "16px",
+     "touch": false
+    },
+    "today": {
+     "h": 44,
+     "w": 72.21875,
+     "minH": "44px",
+     "fs": "16px",
+     "touch": false
+    },
+    "marker": null
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 4,
+     "targets": [
+      "button[data-calendar-date=\"2024-02-26\"] > .dcf-calendar__day-number.tabular-nums.leading-tight",
+      "button[data-calendar-date=\"2024-02-27\"] > .dcf-calendar__day-number.tabular-nums.leading-tight",
+      "button[data-calendar-date=\"2024-02-28\"] > .dcf-calendar__day-number.tabular-nums.leading-tight"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-charts-apex--bar",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 14
+   },
+   "probe": [
+    {
+     "fs": "14px",
+     "txt": "200"
+    },
+    {
+     "fs": "14px",
+     "txt": "150"
+    },
+    {
+     "fs": "14px",
+     "txt": "100"
+    },
+    {
+     "fs": "14px",
+     "txt": "50"
+    },
+    {
+     "fs": "14px",
+     "txt": "0"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jan"
+    },
+    {
+     "fs": "12px",
+     "txt": "Feb"
+    },
+    {
+     "fs": "12px",
+     "txt": "Mar"
+    },
+    {
+     "fs": "12px",
+     "txt": "Apr"
+    },
+    {
+     "fs": "12px",
+     "txt": "May"
+    },
+    {
+     "fs": "12px",
+     "txt": "Jun"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-charts-apex--donut",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 20,
+     "w": 78.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 20,
+     "w": 66.9,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "div",
+     "type": "",
+     "hook": "",
+     "h": 20,
+     "w": 62.4,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 11
+   },
+   "probe": [
+    {
+     "fs": "16px",
+     "txt": "Total"
+    },
+    {
+     "fs": "24px",
+     "txt": "10K"
+    }
+   ],
+   "axe": [
+    {
+     "id": "nested-interactive",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      ".dcf-chart__canvas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-charts-apex--radial",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 4
+   },
+   "probe": [
+    {
+     "fs": "18px",
+     "txt": "Active"
+    },
+    {
+     "fs": "18px",
+     "txt": "75.55%"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-code-editor--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 29
+   },
+   "probe": {
+    "editor": {
+     "fs": "16px",
+     "h": 158
+    },
+    "host": {
+     "h": 160,
+     "minH": "160px"
+    }
+   },
+   "axe": [
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      ".cm-scroller"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-code-editor--formula",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 5
+   },
+   "probe": {
+    "editor": {
+     "fs": "16px",
+     "h": 36
+    },
+    "host": {
+     "h": 38,
+     "minH": "36px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-cron-cron-builder--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 22.8,
+     "w": 43.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 300,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 22.8,
+     "w": 43.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 300,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 40,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.5,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 43,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 173,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 173,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 173,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 173,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 173,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 89.2,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 4,
+    "14px": 10
+   },
+   "probe": {
+    "inputs": [
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     },
+     {
+      "h": 44,
+      "fs": "16px",
+      "hook": "bg-white border border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-"
+     }
+    ]
+   },
+   "axe": [
+    {
+     "id": "aria-input-field-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#\\31 7916393-control"
+     ]
+    },
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "ngx-decaf-button[aria-label=\"Clear time\"] > div[_ngcontent-ng-c3269677930=\"\"] > .border-0.dark\\:hover\\:bg-primary-500\\/10.dark\\:text-primary-300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-cron-cron-selector-field--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 22.8,
+     "w": 43.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 274,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 22.8,
+     "w": 43.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 274,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 16,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 40,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 78.5,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 43,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 24,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 160,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 160,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 160,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 160,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 160,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 36,
+     "w": 89.2,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 128.6,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 4,
+    "14px": 10
+   },
+   "probe": {
+    "controls": [
+     {
+      "tag": "button",
+      "h": 22.84375,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 22.84375,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 16,
+      "fs": "16px"
+     },
+     {
+      "tag": "div",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 28,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "div",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 24,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "input",
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "tag": "button",
+      "h": 36,
+      "fs": "14px"
+     },
+     {
+      "tag": "button",
+      "h": 44,
+      "fs": "16px"
+     }
+    ]
+   },
+   "axe": [
+    {
+     "id": "aria-input-field-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#\\31 0117833-control"
+     ]
+    },
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1,
+     "targets": [
+      "ngx-decaf-button[aria-label=\"Clear time\"] > div[_ngcontent-ng-c3269677930=\"\"] > .border-0.dark\\:hover\\:bg-primary-500\\/10.dark\\:text-primary-300"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-diagrams-condition-editor--graphical-equals",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "condition-editor__mode-btn condition-editor__mode-btn--active",
+     "h": 44,
+     "w": 79.7,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "condition-editor__mode-btn",
+     "h": 44,
+     "w": 50.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 44,
+     "w": 32,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {},
+   "probe": {
+    "port": [],
+    "convert": [],
+    "preview": []
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-engine-workflow-picker--populated",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-engine-picker__close",
+     "h": 44,
+     "w": 44,
+     "fontSize": "20px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "18px": 1,
+    "16px": 1
+   },
+   "probe": [
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "20px",
+     "hook": "graph-engine-picker__close"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-graph-home--workflows-tab",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-tabs-button dcf-tabs-button-active",
+     "h": 44,
+     "w": 113.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-tabs-button",
+     "h": 44,
+     "w": 119.1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-tabs-button",
+     "h": 44,
+     "w": 115.9,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1
+   },
+   "probe": [
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "fs": "16px",
+     "hook": "dcf-tabs-button dcf-tabs-button-active"
+    },
+    {
+     "h": 44,
+     "fs": "16px",
+     "hook": "dcf-tabs-button"
+    },
+    {
+     "h": 44,
+     "fs": "16px",
+     "hook": "dcf-tabs-button"
+    }
+   ],
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 2,
+     "targets": [
+      ".dcf-tabs-button-active",
+      ".dcf-tabs-button[type=\"button\"][role=\"tab\"]:nth-child(2)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-diagrams-run-logs-widget--open-with-streamed-entries",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__toggle",
+     "h": 44,
+     "w": 44,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter graph-logs__filter--active",
+     "h": 44,
+     "w": 74.3,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter",
+     "h": 44,
+     "w": 44,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter",
+     "h": 44,
+     "w": 82.1,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__filter",
+     "h": 44,
+     "w": 58.8,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__icon-btn",
+     "h": 44,
+     "w": 52,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "graph-logs__icon-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "14px": 35
+   },
+   "probe": [
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "fs": "12px",
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__toggle"
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__filter graph-logs__filter--active"
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__filter"
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__filter"
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__filter"
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__icon-btn"
+    },
+    {
+     "h": 44,
+     "fs": "14px",
+     "hook": "graph-logs__icon-btn"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-node-edit-modal--generic-node",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 2,
+    "14px": 1
+   },
+   "probe": [],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-sidebar-menu--collapsed",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-icon-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-icon-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-icon-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn dcf-sidebar-nav-btn-active",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-sidebar-nav-btn",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {},
+   "probe": [
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px"
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px"
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-diagrams-graph-templates-gallery--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-backdrop",
+     "h": 844,
+     "w": 358,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-close",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-card-action",
+     "h": 44,
+     "w": 228,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-card-action",
+     "h": 44,
+     "w": 228,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-card-action",
+     "h": 44,
+     "w": 228,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-templates-import",
+     "h": 44,
+     "w": 128.2,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "18px": 1,
+    "16px": 4,
+    "14px": 3
+   },
+   "probe": {
+    "close": [
+     {
+      "h": 44,
+      "fs": "16px"
+     }
+    ],
+    "action": [
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     }
+    ],
+    "importBtn": [
+     {
+      "h": 44,
+      "fs": "16px"
+     }
+    ],
+    "subtitle": [
+     {
+      "h": 72,
+      "fs": "16px"
+     }
+    ],
+    "title": [
+     {
+      "h": 27,
+      "fs": "18px"
+     }
+    ]
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-gantt--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 44,
+     "w": 53.3,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-active",
+     "h": 44,
+     "w": 66.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 44,
+     "w": 72.2,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 44,
+     "w": 81.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 44,
+     "w": 58.1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-gantt-view dcf-gantt-view-inactive",
+     "h": 44,
+     "w": 61,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-toolbar-edit",
+     "h": 44,
+     "w": 226.1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-detail-close",
+     "h": 36,
+     "w": 48,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "18px": 1,
+    "16px": 16,
+    "14px": 6
+   },
+   "probe": {
+    "view": [
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     },
+     {
+      "h": 44,
+      "fs": "16px"
+     }
+    ],
+    "title": [
+     {
+      "h": 27,
+      "fs": "18px"
+     }
+    ],
+    "range": [
+     {
+      "h": 18.65625,
+      "fs": "14px"
+     },
+     {
+      "h": 18.65625,
+      "fs": "14px"
+     },
+     {
+      "h": 18.65625,
+      "fs": "14px"
+     },
+     {
+      "h": 18.65625,
+      "fs": "14px"
+     },
+     {
+      "h": 18.65625,
+      "fs": "14px"
+     },
+     {
+      "h": 18.65625,
+      "fs": "14px"
+     }
+    ],
+    "duration": [],
+    "help": [
+     {
+      "h": 91.375,
+      "fs": "16px"
+     }
+    ],
+    "toolbarEdit": [
+     {
+      "h": 44,
+      "fs": "16px"
+     }
+    ]
+   },
+   "axe": [
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "gantt-main"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-gantt--error-state",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-retry",
+     "h": 44,
+     "w": 74.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-gantt-detail-close",
+     "h": 36,
+     "w": 48,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 5
+   },
+   "probe": {
+    "retry": [
+     {
+      "h": 44,
+      "fs": "16px"
+     }
+    ]
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-kanban--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 8,
+    "18px": 4,
+    "12px": 8
+   },
+   "probe": null,
+   "axe": []
+  },
+  {
+   "id": "libraries-kanban--error-state",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button dcf-kanban-retry",
+     "h": 44,
+     "w": 62.2,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 1,
+    "14px": 1
+   },
+   "probe": {
+    "found": true,
+    "h": 44,
+    "w": 62.203125,
+    "fs": "14px",
+    "touch": false
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-math-math-input--sizes",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [],
+   "textHist": {
+    "16px": 3
+   },
+   "probe": [
+    {
+     "size": "small",
+     "boxH": 36,
+     "uiFont": "1rem",
+     "innerFont": "16px",
+     "hostFont": "16px"
+    },
+    {
+     "size": "default",
+     "boxH": 44,
+     "uiFont": "1rem",
+     "innerFont": "16px",
+     "hostFont": "16px"
+    },
+    {
+     "size": "large",
+     "boxH": 56,
+     "uiFont": "calc(1rem + .125rem)",
+     "innerFont": "18px",
+     "hostFont": "18px"
+    }
+   ],
+   "axe": []
+  },
+  {
+   "id": "libraries-scanner--default",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 44,
+     "w": 138.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 44,
+     "w": 77.5,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 44,
+     "w": 103.2,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 2,
+    "19px": 1
+   },
+   "probe": [
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 0,
+     "w": 0,
+     "fs": "12px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "w": 44,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "w": 138.609375,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "w": 77.453125,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    },
+    {
+     "h": 44,
+     "w": 103.1875,
+     "fs": "16px",
+     "touch": false,
+     "hook": ""
+    }
+   ],
+   "axe": [
+    {
+     "id": "aria-dialog-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#ion-overlay-1,.modal-wrapper.ion-overlay-wrapper[role=\"dialog\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "libraries-scrum--backlog",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-button",
+     "h": 44,
+     "w": 44,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 10,
+    "18px": 1,
+    "12px": 2
+   },
+   "probe": {
+    "wrapperFound": true,
+    "wrapperClasses": "dcf-scrum-backlog__control w-full",
+    "inner": {
+     "tag": "div",
+     "h": 44,
+     "fs": "16px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-scrum--sprint-selector",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 28,
+     "w": 28,
+     "fontSize": "16px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "16px": 2
+   },
+   "probe": {
+    "wrapperFound": true,
+    "wrapperClasses": "dcf-sprint-selector__control min-w-48",
+    "inner": {
+     "tag": "div",
+     "h": 44,
+     "fs": "16px"
+    }
+   },
+   "axe": []
+  },
+  {
+   "id": "libraries-storyboard-storyboard-tutorial--auto-start",
+   "width": 390,
+   "overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   },
+   "tokens": {
+    "control": "2.75rem",
+    "font": "1rem"
+   },
+   "scale": {
+    "text-xs": "14px",
+    "text-sm": "16px",
+    "text-base": "18px",
+    "text-lg": "19px",
+    "text-xl": "23px",
+    "text-2xl": "24px"
+   },
+   "controls": [
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__target--focused",
+     "h": 24,
+     "w": 82.5,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 61.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 58.6,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "text",
+     "hook": "",
+     "h": 24,
+     "w": 248,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "checkbox",
+     "hook": "",
+     "h": 13,
+     "w": 13,
+     "fontSize": "12.8px",
+     "touch": false
+    },
+    {
+     "tag": "input",
+     "type": "email",
+     "hook": "",
+     "h": 24,
+     "w": 248,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 83.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 36.1,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 35.3,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 65.4,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 72.7,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "",
+     "h": 24,
+     "w": 41.9,
+     "fontSize": "16px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__bubble-button",
+     "h": 36,
+     "w": 81.6,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__bubble-button dcf-storyboard-tutorial__bubble-primary",
+     "h": 36,
+     "w": 55.3,
+     "fontSize": "14px",
+     "touch": false
+    },
+    {
+     "tag": "button",
+     "type": "button",
+     "hook": "dcf-storyboard-tutorial__bubble-button dcf-storyboard-tutorial__bubble-abort",
+     "h": 36,
+     "w": 53,
+     "fontSize": "14px",
+     "touch": false
+    }
+   ],
+   "textHist": {
+    "13.6px": 8,
+    "16px": 3,
+    "9.6px": 1,
+    "12px": 1,
+    "18px": 1,
+    "14px": 1
+   },
+   "probe": {
+    "buttons": [
+     {
+      "h": 36,
+      "fs": "14px",
+      "minH": "36px"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "minH": "36px"
+     },
+     {
+      "h": 36,
+      "fs": "14px",
+      "minH": "36px"
+     }
+    ],
+    "title": [
+     {
+      "h": 27,
+      "fs": "18px",
+      "minH": "0px"
+     }
+    ],
+    "content": [
+     {
+      "h": 44.78125,
+      "fs": "16px",
+      "minH": "0px"
+     }
+    ],
+    "close": [],
+    "spotlight": [],
+    "callout": []
+   },
+   "axe": [
+    {
+     "id": "aria-dialog-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      ".dcf-storyboard-tutorial__bubble"
+     ]
+    },
+    {
+     "id": "aria-input-field-name",
+     "impact": "serious",
+     "nodes": 1,
+     "targets": [
+      "#sb-tut-slider-track"
+     ]
+    }
+   ]
+  }
+ ],
+ "overrides": {
+  "calendar": {
+   "before": {
+    "navH": 36,
+    "titleFs": "17px"
+   },
+   "rootOverride": {
+    "navH": 56,
+    "titleFs": "23px",
+    "probeH": 56
+   },
+   "scopedOverride": {
+    "navH": 48,
+    "insideH": 48,
+    "outsideProbeH": 36
+   }
+  },
+  "graph": {
+   "before": {
+    "tabH": 0,
+    "tabFs": "12px",
+    "gxControl": "2.25rem"
+   },
+   "rootOverride": {
+    "tabH": 0,
+    "tabFs": "12px"
+   },
+   "scopedOverride": {
+    "tabH": 0,
+    "scopeRootClass": ""
+   }
+  }
+ }
+}

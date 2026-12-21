@@ -1,4 +1,9 @@
 :host {
+  --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
   display: block;
 }
 
@@ -67,6 +72,7 @@
 }
 
 .condition-editor__select {
+  min-height: var(--gx-control-height);
   --background: var(--gx-surface-inset);
   --padding-start: 0.4rem;
   --padding-end: 0.4rem;
@@ -84,6 +90,7 @@
 }
 
 .condition-editor__input {
+  min-height: var(--gx-control-height);
   --background: var(--gx-surface-inset);
   --padding-start: 0.4rem;
   font-size: var(--gx-font-size-label);

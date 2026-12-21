@@ -209,7 +209,10 @@ describe('entry typography follows the derived scale', () => {
 
     expect(buildApexBarOptions({}, rows, palette, 300).legend?.fontSize).toBe(sizes.sm);
     expect((buildApexBarOptions({}, rows, palette, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style?.fontSize).toBe(sizes.xs);
+    expect(buildApexBarOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe(sizes.xs);
+    expect(buildApexBarOptions({ horizontal: true }, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe(sizes.xs);
     expect((buildApexLineOptions({}, rows, palette, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style?.fontSize).toBe(sizes.xs);
+    expect(buildApexLineOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe(sizes.xs);
     const pie = buildApexPieOptions({}, rows, palette, 300);
     expect(pie.plotOptions?.pie?.donut?.labels?.name?.fontSize).toBe(sizes.sm);
     expect(pie.plotOptions?.pie?.donut?.labels?.total?.fontSize).toBe(sizes.sm);
@@ -225,6 +228,9 @@ describe('entry typography follows the derived scale', () => {
 
     expect(buildApexBarOptions({}, rows, bare, 300).legend?.fontSize).toBe('14px');
     expect((buildApexBarOptions({}, rows, bare, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style?.fontSize).toBe('12px');
+    expect(buildApexBarOptions({}, rows, bare, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
+    expect(buildApexBarOptions({ horizontal: true }, rows, bare, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
+    expect(buildApexLineOptions({}, rows, bare, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
     expect(buildApexPieOptions({}, rows, bare, 300).plotOptions?.pie?.donut?.labels?.value?.fontSize).toBe('24px');
     expect(buildApexRadialOptions({}, rows, bare, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('16px');
     expect(buildApexRadialOptions({ semi: true }, rows, bare, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('40px');
@@ -283,7 +289,67 @@ describe('graph foundation tokens bind to the library tokens', () => {
     for (const file of files) {
       const scss = read(`src/diagrams/components/graph/components/${file}`);
       expect(scss, file).toMatch(/var\(--gx-(font-size-|control-height)/);
+      const scope = file.includes('graph-renderer')
+        ? /\.graph-renderer\s*\{([^}]*)\}/.exec(scss)?.[1] ?? ''
+        : /:host\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '';
+      expect(scope, file).toContain('--gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));');
+      expect(scope, file).toContain('--gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);');
+      expect(scope, file).toContain('--gx-font-size-body-sm: var(--text-sm);');
+      expect(scope, file).toContain('--gx-font-size-body: var(--text-base);');
+      expect(scope, file).toContain('--gx-font-size-label: var(--text-xs);');
     }
+  });
+
+  it('publishes the comfortable density signal so graph hosts keep the density contract', () => {
+    const scss = read('src/diagrams/components/graph/tokens/graph-design.tokens.scss');
+    expect(scss).toMatch(
+      /\[data-gx-density="comfortable"\],\s*\.gx-density--comfortable\s*\{[^}]*--gx-density-control-height:\s*calc\(var\(--dcf-control-height\) \+ 0\.75rem\);/
+    );
+    expect(scss).toContain('--gx-touch-target: 44px;');
+  });
+
+  it('graph Ionic fields read the control token height instead of the Ionic 44px default', () => {
+    const base = 'src/diagrams/components/graph/components/';
+    const rules: Array<[string, RegExp]> = [
+      [
+        'graph-condition-editor/graph-condition-editor.component.scss',
+        /\.condition-editor__select\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-condition-editor/graph-condition-editor.component.scss',
+        /\.condition-editor__input\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-port-field/graph-port-field.component.scss',
+        /\.graph-port-field__input,\s*\.graph-port-field__textarea\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-node-edit-modal/graph-node-edit-modal.component.scss',
+        /\.graph-node-edit-modal__field-row ion-input\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-node-edit-modal/graph-node-edit-modal.component.scss',
+        /\.graph-node-edit-modal__param-row ion-input,\s*\.graph-node-edit-modal__param-row ion-textarea\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-switch-edit-modal/graph-switch-edit-modal.component.scss',
+        /\.graph-switch-edit-modal__case-label\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss',
+        /&__engine\s*\{[\s\S]*?ion-select\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+      [
+        'graph-node-inspection/graph-node-inline-editor.component.scss',
+        /\.graph-node-inline-editor__param-row ion-input\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
+      ],
+    ];
+    for (const [file, pattern] of rules) {
+      expect(read(`${base}${file}`), file).toMatch(pattern);
+    }
+    expect(read('src/app/pages/graph/graph-breadcrumbs.component.scss')).toMatch(
+      /\.graph-breadcrumbs__rename-input\s*\{[^}]*min-height:\s*var\(--dcf-control-height\);/
+    );
   });
 
   it('reconciles the diagrams variables copy with the library tokens', () => {

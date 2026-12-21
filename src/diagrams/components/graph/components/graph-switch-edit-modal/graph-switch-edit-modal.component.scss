@@ -1,3 +1,11 @@
+:host {
+  --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
+}
+
 .graph-switch-edit-modal__content {
   --background: var(--gx-surface-page);
 }
@@ -105,6 +113,7 @@
 }
 
 .graph-switch-edit-modal__case-label {
+  min-height: var(--gx-control-height);
   flex: 1;
   --background: transparent;
   --padding-start: 0.3rem;

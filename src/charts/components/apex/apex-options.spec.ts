@@ -48,13 +48,14 @@ describe('buildApexBarOptions', () => {
 
   it('rotates the x-axis labels below 480px of container width and keeps them horizontal from that width on (BUG-23-11-2026-09)', () => {
     const narrow = buildApexBarOptions({}, rows, palette, 300, 479);
-    expect(narrow.xaxis?.labels).toEqual({ rotate: -45, rotateAlways: true, hideOverlappingLabels: false });
+    expect(narrow.xaxis?.labels).toEqual({ rotate: -45, rotateAlways: true, hideOverlappingLabels: false, style: { fontSize: '12px' } });
 
     // exactly the threshold, and a container wider than it, keep the default overlap handling
     for (const width of [480, 1280]) {
       expect(buildApexBarOptions({}, rows, palette, 300, width).xaxis?.labels, String(width)).toEqual({
         rotate: 0,
         hideOverlappingLabels: true,
+        style: { fontSize: '12px' },
       });
     }
 
@@ -62,10 +63,12 @@ describe('buildApexBarOptions', () => {
     expect(buildApexOptions('bar', {}, rows, palette, 300).xaxis?.labels).toEqual({
       rotate: 0,
       hideOverlappingLabels: true,
+      style: { fontSize: '12px' },
     });
     expect(buildApexBarOptions({}, rows, palette, 300, 0).xaxis?.labels).toEqual({
       rotate: 0,
       hideOverlappingLabels: true,
+      style: { fontSize: '12px' },
     });
   });
 
@@ -75,6 +78,7 @@ describe('buildApexBarOptions', () => {
     // the labels of a horizontal bar chart's x-axis are values: compact, never the rotation settings
     expect(options.xaxis?.labels).not.toHaveProperty('rotate');
     expect(options.xaxis?.labels?.formatter?.('20000')).toBe('20K');
+    expect(options.xaxis?.labels?.style?.fontSize).toBe('12px');
   });
 
   it('spaces grouped columns with a transparent stroke and leaves a stack without one', () => {
@@ -366,6 +370,9 @@ describe('palette font sizes', () => {
     const sizes = { xs: '14px', sm: '16px', base: '18px', lg: '19px', xl: '23px' };
     const scaled: IApexPalette = { ...palette, fontSizes: sizes };
     expect(buildApexBarOptions({}, rows, scaled, 300).legend?.fontSize).toBe('16px');
+    expect(buildApexBarOptions({}, rows, scaled, 300).xaxis?.labels?.style?.fontSize).toBe('14px');
+    expect(buildApexBarOptions({ horizontal: true }, rows, scaled, 300).xaxis?.labels?.style?.fontSize).toBe('14px');
+    expect(buildApexLineOptions({}, rows, scaled, 300).xaxis?.labels?.style?.fontSize).toBe('14px');
     expect(
       (buildApexBarOptions({}, rows, scaled, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style
         ?.fontSize
@@ -374,6 +381,9 @@ describe('palette font sizes', () => {
     expect(buildApexRadialOptions({}, [{ name: 'A', value: 1 }], scaled, 300).plotOptions?.radialBar?.dataLabels?.name?.fontSize).toBe('18px');
 
     expect(buildApexBarOptions({}, rows, palette, 300).legend?.fontSize).toBe('14px');
+    expect(buildApexBarOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
+    expect(buildApexBarOptions({ horizontal: true }, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
+    expect(buildApexLineOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
     expect(buildApexPieOptions({}, [{ name: 'A', value: 1 }], palette, 300).plotOptions?.pie?.donut?.labels?.name?.fontSize).toBe('14px');
     expect(buildApexRadialOptions({ semi: true }, [{ name: 'A', value: 1 }], palette, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('40px');
   });

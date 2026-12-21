@@ -22,7 +22,10 @@ interface IApexOptions {
   chart?: { animations?: { enabled?: boolean } };
   legend?: { fontSize?: string };
   yaxis?: { labels?: { style?: { fontSize?: string } } } | { labels?: { style?: { fontSize?: string } } }[];
-  xaxis?: { categories: string[]; labels?: { rotate: number; rotateAlways?: boolean; hideOverlappingLabels: boolean } };
+  xaxis?: {
+    categories: string[];
+    labels?: { rotate: number; rotateAlways?: boolean; hideOverlappingLabels: boolean; style?: { fontSize?: string } };
+  };
 }
 
 /** The live ApexCharts instance behind the component. */
@@ -162,6 +165,7 @@ describe('DcfApexChartComponent x-axis labels by container width', () => {
 
   it('sends the palette type-scale sizes to the chart options', () => {
     expect(chart().w.config.legend?.fontSize).toBe('14px');
+    expect(chart().w.config.xaxis?.labels?.style?.fontSize).toBe('12px');
     const yaxes = chart().w.config.yaxis;
     const yaxis = Array.isArray(yaxes) ? yaxes[0] : yaxes;
     expect(yaxis?.labels?.style?.fontSize).toBe('12px');

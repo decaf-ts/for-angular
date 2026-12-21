@@ -6,7 +6,11 @@
  * a frozen value object and an Angular injection token. Typography sizes and
  * control heights are desktop reference values: the CSS custom properties alias
  * the library `--text-*` and `--dcf-control-height` tokens so overrides and the
- * narrow/touch media query apply.
+ * narrow/touch media query apply. Because a custom property holding `var()`
+ * resolves where it is declared, every graph component scope re-declares those
+ * aliases from the library tokens, so a scoped `--dcf-control-height` /
+ * `--text-*` override on an ancestor reaches the graph (a direct ancestor
+ * `--gx-*` sizing/typography override is superseded inside a graph host).
  */
 import { InjectionToken } from '@angular/core';
 
@@ -78,9 +82,15 @@ export interface GraphBorderTokens {
 
 /** Control-density tokens. */
 export interface GraphDensityTokens {
-  /** Compact control height in desktop reference pixels (`--dcf-control-height`, 36px desktop / 44px narrow). */
+  /**
+   * Compact control height in desktop reference pixels (`--gx-control-height` per host:
+   * `var(--gx-density-control-height, var(--dcf-control-height))`, 36px desktop / 44px narrow).
+   */
   readonly compactControlHeight: number;
-  /** Comfortable control height in desktop reference pixels (`--dcf-control-height` + 0.75rem, 48px / 56px). */
+  /**
+   * Comfortable control height in desktop reference pixels (`--gx-control-height-lg`,
+   * `calc(var(--dcf-control-height) + 0.75rem)`, 48px / 56px).
+   */
   readonly comfortableControlHeight: number;
   /** Minimum touch-target size in pixels. */
   readonly touchTarget: number;

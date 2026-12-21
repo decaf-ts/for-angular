@@ -179,7 +179,13 @@ required for the editor to render. The design-foundation sizing and typography t
 (`graph-design.tokens.scss`) alias the library tokens: `--gx-font-size-body-sm/body/label` read
 `--text-sm/--text-base/--text-xs`, `--gx-control-height` reads `--dcf-control-height`
 (`--gx-control-height-lg` adds 0.75rem) and `--gx-touch-target` stays `44px`; graph component
-stylesheets read the `--gx-*` tokens instead of fixed text sizes and control heights.
+stylesheets read the `--gx-*` tokens instead of fixed text sizes and control heights. Each graph
+component host re-declares those aliases from the library tokens (`:host`, or the `.graph-renderer`
+root scope), so a scoped `--dcf-control-height` / `--text-*` override on any ancestor resolves
+inside the graph; a direct ancestor `--gx-*` sizing/typography override is superseded there. The
+comfortable density rule publishes `--gx-density-control-height` so
+`[data-gx-density="comfortable"]` / `.gx-density--comfortable` keeps working inside and outside a
+graph host, and graph Ionic fields (`ion-input`, `ion-select`) set `min-height: var(--gx-control-height)` (Ionic hardcodes `min-height: 44px` on its shadow `:host`, so the host class overrides it).
 
 ## Accessibility and SSR
 

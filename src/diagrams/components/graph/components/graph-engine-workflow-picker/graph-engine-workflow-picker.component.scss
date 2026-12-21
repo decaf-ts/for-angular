@@ -1,3 +1,11 @@
+:host {
+  --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
+}
+
 .graph-engine-picker {
   position: absolute;
   inset: 0;
@@ -46,6 +54,10 @@
     flex-direction: column;
     gap: 0.25rem;
     padding: 0.5rem 0.75rem;
+
+    ion-select {
+      min-height: var(--gx-control-height);
+    }
   }
 
   &__loading {

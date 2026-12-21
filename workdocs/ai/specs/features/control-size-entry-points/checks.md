@@ -79,10 +79,11 @@ Proof: run unit | ✓ for-angular-app src/theme/entry-tokens.spec.ts
 Proof: run unit | ✓ for-angular-app src/math/components/math-input/math-input.component.spec.ts
 Proof: browser - open the math input sizes story at 1280 and 390: the MathLive content inside the math-field shadow root computes 14px / 16px for small and default and 16px / 18px for large; field boxes stay 28/36/48px and 36/44/56px
 
-**C12** - Apex palette carries resolved `fontSizes` from host `--text-*`; option builders use them; only the 40px radial-semi display value stays literal; absent `fontSizes` keeps desktop fallbacks (AC 12)
+**C12** - Apex palette carries resolved `fontSizes` from host `--text-*`; option builders use them for legend, every bar/line `xaxis` and `yaxis` label (including horizontal bars) and radar axes; only the 40px radial-semi display value stays literal; absent `fontSizes` keeps desktop fallbacks (AC 12)
 Proof: run unit | ✓ for-angular-app src/charts/components/apex/apex-options.spec.ts
 Proof: run unit | ✓ for-angular-app src/charts/components/apex/apex-chart/apex-chart.component.spec.ts
-Proof: browser - open the apex bar, donut and radial stories at 1280 and 390: SVG legend computes 14px / 16px, axis labels 12px / 14px, donut label 14px / 16px and value 24px, radial name 16px / 18px
+Proof: run unit | ✓ for-angular-app src/theme/entry-tokens.spec.ts
+Proof: browser - open the apex bar, line, donut and radial stories at 1280 and 390: SVG legend computes 14px / 16px, bar and line x-axis and y-axis labels 12px / 14px (x-axis category labels follow a `--dcf-font-size` override), donut label 14px / 16px and value 24px, radial name 16px / 18px
 
 ### S3 - Diagrams graph foundation tokens alias the library tokens
 
@@ -93,17 +94,17 @@ Proof: run unit | ✓ for-angular-app src/diagrams/components/graph/tokens/graph
 Proof: run unit | ✓ for-angular-app src/diagrams/components/graph/tokens/graph-design.tokens.spec.ts
 Proof: run storybook | Storybook build completed successfully
 
-**C15** - Graph component SCSS text and control heights read `--gx-font-size-*`/`--gx-control-height`/`--gx-touch-target` (except canvas geometry and icon glyphs); `src/diagrams/variables.scss` size/typography copies read the library tokens or are removed; graph suite green (AC 15)
+**C15** - Graph component SCSS text and control heights read `--gx-font-size-*`/`--gx-control-height`/`--gx-touch-target` (except canvas geometry and icon glyphs); every graph component scope re-declares the `var()` aliases from the library tokens so a scoped `--dcf-control-height` / `--text-*` override on any ancestor resolves there; graph `ion-input`/`ion-select` fields set `--min-height: var(--gx-control-height)`; density comfortable keeps working; `src/diagrams/variables.scss` size/typography copies read the library tokens or are removed; graph suite green (AC 15)
 Proof: run unit | ✓ for-angular-app src/theme/entry-tokens.spec.ts
 Proof: run graph | Test Files 90 passed (90)
-Proof: browser - open the Storybook graph stories (sidebar menu, templates gallery, node edit modal, logs widget, condition editor, workflow picker, graph home) at 1280 and 390: controls measure 36px / 44px and text computes the derived scale (12/14, 14/16, 16/18px)
+Proof: browser - open the Storybook graph stories (sidebar menu, templates gallery, node edit modal, logs widget, condition editor, workflow picker, graph home, port field, switch edit modal, inline editor, breadcrumbs) at 1280 and 390: controls measure 36px / 44px and text computes the derived scale (12/14, 14/16, 16/18px); Ionic fields measure 36px at 1280 and 44px at 390; with `--dcf-control-height: 3rem` on a graph story root element the scoped subtree controls (graph home tabs) measure 48px while an outside probe stays 36px, and a scoped `--text-sm` override changes graph `--gx-font-size-body-sm` text
 
 **C16** - Graph design doc theming/a11y notes record the sizing/typography binding and keep the 44x44 touch-target rule; the external path edit is reported in `REPORT.md` (AC 16)
 Proof: walk - open `decaf-ts/workdocs/ai/project/technical-docs/design-specification/08-graph-design.md` theming and a11y notes and compare with AC 16, and `REPORT.md` for the reported external path
 
 ### S4 - Regression guard and documentation
 
-**C17** - `src/theme/entry-tokens.spec.ts` asserts the entry control and text slots, the absence of `.dcf-touch-target` on token-sized entry controls, the graph foundation aliases and TS values, the apex `fontSizes` contract, and the source scan rejecting fixed text font-size and control-height declarations outside the exception list (AC 17)
+**C17** - `src/theme/entry-tokens.spec.ts` asserts the entry control and text slots, the absence of `.dcf-touch-target` on token-sized entry controls, the graph foundation aliases and TS values, the per-component-scope alias re-declaration and graph ion-field height guard, the apex `fontSizes` contract (including bar/line `xaxis` labels), and the source scan rejecting fixed text font-size and control-height declarations outside the exception list (AC 17)
 Proof: run unit | ✓ for-angular-app src/theme/entry-tokens.spec.ts
 
 **C18** - Changed READMEs, JSDoc and comments describe the new sizing and typography; no stale size text remains (AC 18)
@@ -114,7 +115,7 @@ Proof: walk - open the changed READMEs, JSDoc blocks and comments listed in `REP
 **C19** - On `/features/form-elements` at 1280px and 390px in light and dark every field and button measures 36px/44px (small 28/36), labels/helpers 14/16px and 12/14px, the scale computes 12/14/16/17/21px and 14/16/18/19/23px, `text-2xl` 24px, no horizontal overflow; BEFORE/AFTER table saved under `evidence/` (AC 19)
 Proof: browser - open `/features/form-elements` on the dev server at 1280 and 390 in light and dark: read every field, button, label and helper box and font size plus the root tokens and scale probe, assert no horizontal overflow, and write `evidence/measurements-after.json` and the BEFORE/AFTER table
 
-**C20** - In-scope entry stories at 1280px and 390px show the token control heights and derived text scale, no new axe-core critical/serious violation, no horizontal overflow; Storybook build exits 0 (AC 20)
+**C20** - In-scope entry stories at 1280px and 390px show the token control heights and derived text scale (graph Ionic fields 36/44px included), no new axe-core critical/serious violation, no horizontal overflow; Storybook build exits 0 (AC 20)
 Proof: browser - open every in-scope entry story in Storybook at 1280 and 390: read control heights and text font sizes, run `@axe-core/playwright` and assert `documentElement.scrollWidth === clientWidth`
 Proof: run storybook | Storybook build completed successfully
 
@@ -128,13 +129,13 @@ Proof: run screenshots | no tracked screenshots
 | Set (size) | Member -> proof | Unproven |
 | --- | --- | --- |
 | entry controls (14) | calendar nav C1 · calendar today C1 · calendar day C1 · cron presetInput C1 · cron fieldInput C1 · gantt view C1 · kanban retry C1 · scanner iconButton C1 · scanner textButton C1 · scanner primaryButton C1 · scanner secondaryButton C1 · scanner manual input C1 · builders edit button C1 · storyboard bubble action buttons C3 | - |
-| entry typography (20) | builders text-theme-sm slots C6 · builders config-summary slots C6 · calendar title C7 · calendar weekday C7 · calendar markerMore C7 · gantt title C8 · gantt view C8 · gantt issues/help C8 · gantt micros C8 · storyboard title/close C9 · storyboard content C9 · storyboard micros C9 · code-editor cm-editor C10 · code-editor formula height C10 · math small/default C11 · math large C11 · apex legend C12 · apex axis C12 · apex donut labels C12 · apex radial labels C12 | - |
+| entry typography (20) | builders text-theme-sm slots C6 · builders config-summary slots C6 · calendar title C7 · calendar weekday C7 · calendar markerMore C7 · gantt title C8 · gantt view C8 · gantt issues/help C8 · gantt micros C8 · storyboard title/close C9 · storyboard content C9 · storyboard micros C9 · code-editor cm-editor C10 · code-editor formula height C10 · math small/default C11 · math large C11 · apex legend C12 · apex bar/line x-axis and y-axis labels C12 · apex donut labels C12 · apex radial labels C12 | - |
 | graph foundation tokens (6) | --gx-control-height C13 · --gx-control-height-lg C13 · --gx-touch-target C13 · --gx-font-size-body-sm C13 · --gx-font-size-body C13 · --gx-font-size-label C13 | - |
 | graph TS agreement (6) | bodySmall C14 · body C14 · label C14 · compactControlHeight C14 · comfortableControlHeight C14 · touchTarget C14 | - |
-| graph component SCSS files (17) | 17 files table-driven over the in-scope graph component SCSS (17) C15 | - |
+| graph component SCSS files (19) | 19 files table-driven over the in-scope graph component SCSS for token reads, host-scope alias re-declaration and ion-field `--min-height` (19) C15 | - |
 | one-way doors (2) | graph foundation token binding C13 · font mapping convention C6, C7, C8, C9, C10, C11, C12 | - |
 | widths and palettes (4) | 1280 light C19 · 1280 dark C19 · 390 light C19 · 390 dark C19 | - |
-| entry stories in browser (11) | calendar C5 · builders C4 · cron C1 · gantt C8 · kanban C1 · scanner C1 · math C11 · storyboard C3 · code-editor C10 · charts C12 · diagrams C15 | - |
+| entry stories in browser (11) | calendar C5 · builders C4 · cron C1 · gantt C8 · kanban C1 · scanner C1 · math C11 · storyboard C3 · code-editor C10 · charts C12 (bar, line, donut, radial) · diagrams C15 (scoped override probe included) | - |
 | baseline specs updated (6) | calendar spec C7 · kanban spec C2 · scanner spec C2 · gantt spec C8 · apex specs C12 · graph token spec C14 | - |
 | gates (6) | full suite C21 · tsc spec C21 · tsc lib C21 · lint C21 · check:lib-css C21 · storybook build C20 · screenshots C21 | - |
 

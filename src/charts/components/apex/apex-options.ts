@@ -208,8 +208,8 @@ export function buildApexBarOptions(
       // the categories sit on the y-axis of a horizontal bar chart: its x-axis labels are values
       labels:
         config.horizontal === true
-          ? { formatter: (value: string) => apexCompact(Number(value)) }
-          : apexXAxisLabels(containerWidth),
+          ? { formatter: (value: string) => apexCompact(Number(value)), style: { fontSize: apexFont(palette, 'xs') } }
+          : { ...apexXAxisLabels(containerWidth), style: { fontSize: apexFont(palette, 'xs') } },
       axisBorder: { show: false },
       axisTicks: { show: false },
     },
@@ -284,7 +284,7 @@ export function buildApexLineOptions(
     xaxis: {
       type: 'category',
       categories: categories.map(String),
-      labels: apexXAxisLabels(containerWidth),
+      labels: { ...apexXAxisLabels(containerWidth), style: { fontSize: apexFont(palette, 'xs') } },
       axisBorder: { show: false },
       axisTicks: { show: false },
       tooltip: { enabled: false },

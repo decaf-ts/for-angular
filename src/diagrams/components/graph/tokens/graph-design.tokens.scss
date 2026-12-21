@@ -20,6 +20,15 @@
  *   not nested outlines.
  * - Density reads the library `--dcf-control-height` (desktop 36px, narrow/touch
  *   44px); comfortable adds 0.75rem. The 44px touch target stays a graph floor.
+ * - A custom property holding `var()` resolves on the element that declares it,
+ *   so the `:root` aliases below freeze the library tokens at the root. Every
+ *   graph component scope therefore re-declares the same aliases from the
+ *   library tokens (`:host`, or the `.graph-renderer` root scope for the
+ *   ViewEncapsulation.None renderer), letting a scoped `--dcf-control-height` /
+ *   `--text-*` override on any ancestor resolve there; the comfortable density
+ *   rule publishes `--gx-density-control-height` for those hosts to pick up.
+ *   A direct ancestor override of `--gx-*` sizing/typography is superseded
+ *   inside a graph component host.
  * - Motion is 120–160ms ease; `prefers-reduced-motion` collapses it to zero.
  * - Focus rings, visually-hidden text, and 44×44 touch targets are shared
  *   primitives, not one-off component rules.
@@ -122,6 +131,7 @@
 /* Hosts can opt a subtree into comfortable density explicitly. */
 [data-gx-density="comfortable"],
 .gx-density--comfortable {
+  --gx-density-control-height: calc(var(--dcf-control-height) + 0.75rem);
   --gx-control-height: var(--gx-control-height-lg);
   --gx-control-padding-y: var(--gx-space-3);
 }

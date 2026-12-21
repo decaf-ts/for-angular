@@ -1,3 +1,11 @@
+:host {
+  --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
+}
+
 .graph-workflow-input-editor {
   display: grid;
   gap: 0.6rem;

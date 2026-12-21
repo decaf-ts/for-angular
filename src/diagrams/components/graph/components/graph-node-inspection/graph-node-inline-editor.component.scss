@@ -1,3 +1,11 @@
+:host {
+  --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
+}
+
 .graph-node-inline-editor {
   display: grid;
   gap: 0.6rem;
@@ -63,6 +71,10 @@
   gap: 0.25rem;
   font-size: var(--gx-font-size-label);
   color: var(--gx-text-secondary);
+}
+
+.graph-node-inline-editor__param-row ion-input {
+  min-height: var(--gx-control-height);
 }
 
 /* OD11: focus ring + 44x44 touch targets for the inline editor actions. */

@@ -1,0 +1,333 @@
+{
+  "generatedAt": "2026-12-21T09:00:15.741Z",
+  "report": [
+    {
+      "name": "libraries-charts-apex--bar x-axis labels 1280",
+      "ok": true,
+      "actual": [
+        "12px"
+      ],
+      "expected": [
+        "12px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--bar y-axis labels 1280",
+      "ok": true,
+      "actual": [
+        "12px"
+      ],
+      "expected": [
+        "12px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--line x-axis labels 1280",
+      "ok": true,
+      "actual": [
+        "12px"
+      ],
+      "expected": [
+        "12px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--line y-axis labels 1280",
+      "ok": true,
+      "actual": [
+        "12px"
+      ],
+      "expected": [
+        "12px"
+      ]
+    },
+    {
+      "name": "bar x-axis labels follow --dcf-font-size override 1280",
+      "ok": true,
+      "actual": [
+        "18px"
+      ],
+      "expected": [
+        "18px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--bar x-axis labels 390",
+      "ok": true,
+      "actual": [
+        "14px"
+      ],
+      "expected": [
+        "14px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--bar y-axis labels 390",
+      "ok": true,
+      "actual": [
+        "14px"
+      ],
+      "expected": [
+        "14px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--line x-axis labels 390",
+      "ok": true,
+      "actual": [
+        "14px"
+      ],
+      "expected": [
+        "14px"
+      ]
+    },
+    {
+      "name": "libraries-charts-apex--line y-axis labels 390",
+      "ok": true,
+      "actual": [
+        "14px"
+      ],
+      "expected": [
+        "14px"
+      ]
+    },
+    {
+      "name": "bar x-axis labels follow --dcf-font-size override 390",
+      "ok": true,
+      "actual": [
+        "18px"
+      ],
+      "expected": [
+        "18px"
+      ]
+    },
+    {
+      "name": "condition editor ion-input heights 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "condition editor ion-select heights 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "condition editor fields follow scoped --dcf-control-height 1280",
+      "ok": true,
+      "actual": [
+        48
+      ],
+      "expected": [
+        48
+      ]
+    },
+    {
+      "name": "condition editor ion-input heights 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "condition editor ion-select heights 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "condition editor fields follow scoped --dcf-control-height 390",
+      "ok": true,
+      "actual": [
+        48
+      ],
+      "expected": [
+        48
+      ]
+    },
+    {
+      "name": "port-field fields 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "port-field fields 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "switch edit modal fields 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "switch edit modal fields 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "workflow picker fields 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "workflow picker fields 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "inline editor fields 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "inline editor fields 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "breadcrumbs fields 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "breadcrumbs fields 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "node edit modal fields 1280",
+      "ok": true,
+      "actual": [
+        36
+      ],
+      "expected": [
+        36
+      ]
+    },
+    {
+      "name": "node edit modal fields 390",
+      "ok": true,
+      "actual": [
+        44
+      ],
+      "expected": [
+        44
+      ]
+    },
+    {
+      "name": "graph home tab baseline 36",
+      "ok": true,
+      "actual": 36,
+      "expected": 36
+    },
+    {
+      "name": "scoped --dcf-control-height 3rem reaches graph tab",
+      "ok": true,
+      "actual": [
+        48,
+        36
+      ],
+      "expected": [
+        48,
+        36
+      ]
+    },
+    {
+      "name": "graph host --gx-control-height resolves the scoped override",
+      "ok": true,
+      "actual": "3rem",
+      "expected": "3rem"
+    },
+    {
+      "name": "scoped --text-sm 2rem reaches graph --gx-font-size-body-sm",
+      "ok": true,
+      "actual": [
+        "32px",
+        "2rem"
+      ],
+      "expected": [
+        "32px",
+        "2rem"
+      ]
+    },
+    {
+      "name": "comfortable density still yields the comfortable control height inside a graph host",
+      "ok": true,
+      "actual": [
+        48,
+        true
+      ],
+      "expected": [
+        48,
+        true
+      ]
+    }
+  ]
+}

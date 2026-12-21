@@ -1,0 +1,7299 @@
+{
+ "status": "analyzed",
+ "summary": {
+  "directories": 13,
+  "average_score": 86.7,
+  "total_files": 86,
+  "files_with_issues": 0
+ },
+ "files": [
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/theme/entry-tokens.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 443,
+     "code": 412,
+     "blank": 28,
+     "comment": 3
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 76,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 210"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 211"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 212"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 213"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 217"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 220"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 223"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 226"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 227"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 228"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 229"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 230"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "and",
+     "methods": 9,
+     "lines": 418
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/theme/tokens.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 115,
+     "code": 99,
+     "blank": 10,
+     "comment": 6
+    },
+    "functions": 3,
+    "classes": 0,
+    "avg_complexity": 4.0
+   },
+   "quality_score": 93,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'contrast' has 52 lines (max: 50)",
+     "location": "contrast"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 255 should be a named constant",
+     "location": "line 59"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "compileTokens",
+     "parameters": 0,
+     "lines": 40,
+     "complexity": 4
+    },
+    {
+     "name": "rootValue",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 3
+    },
+    {
+     "name": "contrast",
+     "parameters": 0,
+     "lines": 52,
+     "complexity": 5
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-options.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 381,
+     "code": 329,
+     "blank": 48,
+     "comment": 4
+    },
+    "functions": 1,
+    "classes": 0,
+    "avg_complexity": 5.0
+   },
+   "quality_score": 0,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 28"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 37"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 43"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 49"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 50"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 480 should be a named constant",
+     "location": "line 54"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 55"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 62"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 66"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 73"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 81"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 86"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 90"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 94"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 99"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 100"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 104"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 20000 should be a named constant",
+     "location": "line 106"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 115"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 126"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 135"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 136"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 145"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 152"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 159"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 166"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 167"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 168"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 172"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 179"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 186"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 999 should be a named constant",
+     "location": "line 192"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 209"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 217"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 219"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 225"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 12500 should be a named constant",
+     "location": "line 226"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 232"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 12000 should be a named constant",
+     "location": "line 236"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 244"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 251"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 254"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 260"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 272"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 283"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 284"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 285"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 293"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 302"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 360 should be a named constant",
+     "location": "line 303"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 306"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 314"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 318"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 323"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 328"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 334"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 339"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 344"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 348"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 349"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 357"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 358"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 359"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 360"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 368"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 370"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 373"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 374"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 376"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 377"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 378"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "labels",
+     "parameters": 1,
+     "lines": 36,
+     "complexity": 5
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-options.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 555,
+     "code": 491,
+     "blank": 22,
+     "comment": 42
+    },
+    "functions": 12,
+    "classes": 0,
+    "avg_complexity": 5.2
+   },
+   "quality_score": 54,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'apexXAxisLabels' has 55 lines (max: 50)",
+     "location": "apexXAxisLabels"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildApexBarOptions' has 80 lines (max: 50)",
+     "location": "buildApexBarOptions"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildApexLineOptions' has 75 lines (max: 50)",
+     "location": "buildApexLineOptions"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildApexPieOptions' has 78 lines (max: 50)",
+     "location": "buildApexPieOptions"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildApexRadarOptions' has 64 lines (max: 50)",
+     "location": "buildApexRadarOptions"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildApexRadialOptions' has 76 lines (max: 50)",
+     "location": "buildApexRadialOptions"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 480 should be a named constant",
+     "location": "line 19"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 34"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 108"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 950 should be a named constant",
+     "location": "line 112"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 121"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 360 should be a named constant",
+     "location": "line 486"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 507"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 508"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "apexXAxisLabels",
+     "parameters": 0,
+     "lines": 55,
+     "complexity": 8
+    },
+    {
+     "name": "apexFont",
+     "parameters": 0,
+     "lines": 11,
+     "complexity": 1
+    },
+    {
+     "name": "apexCompact",
+     "parameters": 0,
+     "lines": 14,
+     "complexity": 4
+    },
+    {
+     "name": "apexDonutTotal",
+     "parameters": 0,
+     "lines": 13,
+     "complexity": 4
+    },
+    {
+     "name": "apexCycleColors",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 2
+    },
+    {
+     "name": "apexLegend",
+     "parameters": 0,
+     "lines": 30,
+     "complexity": 5
+    },
+    {
+     "name": "buildApexBarOptions",
+     "parameters": 0,
+     "lines": 80,
+     "complexity": 9
+    },
+    {
+     "name": "buildApexLineOptions",
+     "parameters": 0,
+     "lines": 75,
+     "complexity": 7
+    },
+    {
+     "name": "buildApexPieOptions",
+     "parameters": 0,
+     "lines": 78,
+     "complexity": 5
+    },
+    {
+     "name": "buildApexRadarOptions",
+     "parameters": 0,
+     "lines": 64,
+     "complexity": 4
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-chart/apex-chart.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 488,
+     "code": 410,
+     "blank": 30,
+     "comment": 48
+    },
+    "functions": 0,
+    "classes": 5,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 78,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'field' has 26 methods (max: 20)",
+     "location": "field"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 320 should be a named constant",
+     "location": "line 101"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 203"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 386"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "OCP",
+     "name": "Open/Closed Principle",
+     "severity": "medium",
+     "message": "Found 3 type checks - consider using polymorphism"
+    },
+    {
+     "principle": "DIP",
+     "name": "Dependency Inversion Principle",
+     "severity": "low",
+     "message": "File has 19 imports - consider dependency injection"
+    }
+   ],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "for",
+     "methods": 0,
+     "lines": 7
+    },
+    {
+     "name": "DcfApexChartComponent",
+     "methods": 0,
+     "lines": 14
+    },
+    {
+     "name": "DcfApexChartComponent",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "map",
+     "methods": 4,
+     "lines": 124
+    },
+    {
+     "name": "field",
+     "methods": 26,
+     "lines": 287
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-families.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 124,
+     "code": 99,
+     "blank": 15,
+     "comment": 10
+    },
+    "functions": 1,
+    "classes": 0,
+    "avg_complexity": 5.0
+   },
+   "quality_score": 90,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 5"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 800 should be a named constant",
+     "location": "line 50"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 84"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 112233 should be a named constant",
+     "location": "line 113"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 112233 should be a named constant",
+     "location": "line 115"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 42,
+     "complexity": 5
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-chart/apex-chart.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 247,
+     "code": 187,
+     "blank": 34,
+     "comment": 26
+    },
+    "functions": 4,
+    "classes": 3,
+    "avg_complexity": 3.0
+   },
+   "quality_score": 94,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 81"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 117"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 136"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 149"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 390 should be a named constant",
+     "location": "line 153"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 480 should be a named constant",
+     "location": "line 156"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 173"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 194"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 34,
+     "complexity": 2
+    },
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 11,
+     "complexity": 3
+    },
+    {
+     "name": "hostObserver",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 2
+    },
+    {
+     "name": "resizeTo",
+     "parameters": 0,
+     "lines": 41,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "token",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "string",
+     "methods": 1,
+     "lines": 15
+    },
+    {
+     "name": "ResizeObserverStub",
+     "methods": 4,
+     "lines": 181
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/bar/apex-bar-chart.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 161,
+     "code": 132,
+     "blank": 17,
+     "comment": 12
+    },
+    "functions": 2,
+    "classes": 2,
+    "avg_complexity": 3.5
+   },
+   "quality_score": 96,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 82"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 98"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 17,
+     "complexity": 2
+    },
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 44,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "token",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "string",
+     "methods": 2,
+     "lines": 115
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-chart/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 68,
+     "code": 57,
+     "blank": 6,
+     "comment": 5
+    },
+    "functions": 0,
+    "classes": 4,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 96,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 60"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 66"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "strings",
+     "methods": 0,
+     "lines": 3
+    },
+    {
+     "name": "map",
+     "methods": 0,
+     "lines": 37
+    },
+    {
+     "name": "slots",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "strings",
+     "methods": 0,
+     "lines": 24
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/radial/apex-radial-chart.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 162,
+     "code": 133,
+     "blank": 17,
+     "comment": 12
+    },
+    "functions": 2,
+    "classes": 2,
+    "avg_complexity": 3.5
+   },
+   "quality_score": 96,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 82"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 98"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 17,
+     "complexity": 2
+    },
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 44,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "token",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "string",
+     "methods": 2,
+     "lines": 116
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/radar/apex-radar-chart.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 162,
+     "code": 133,
+     "blank": 17,
+     "comment": 12
+    },
+    "functions": 2,
+    "classes": 2,
+    "avg_complexity": 3.5
+   },
+   "quality_score": 96,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 82"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 98"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 17,
+     "complexity": 2
+    },
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 44,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "token",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "string",
+     "methods": 2,
+     "lines": 116
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/line/apex-line-chart.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 220,
+     "code": 180,
+     "blank": 23,
+     "comment": 17
+    },
+    "functions": 4,
+    "classes": 2,
+    "avg_complexity": 2.8
+   },
+   "quality_score": 99,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 105"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 121"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 186"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 17,
+     "complexity": 2
+    },
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 14,
+     "complexity": 3
+    },
+    {
+     "name": "chartSvg",
+     "parameters": 0,
+     "lines": 11,
+     "complexity": 2
+    },
+    {
+     "name": "gradientFilledPaths",
+     "parameters": 0,
+     "lines": 44,
+     "complexity": 4
+    }
+   ],
+   "class_details": [
+    {
+     "name": "token",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "string",
+     "methods": 4,
+     "lines": 174
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-config.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 262,
+     "code": 187,
+     "blank": 34,
+     "comment": 41
+    },
+    "functions": 2,
+    "classes": 6,
+    "avg_complexity": 3.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 48"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "normalizeApexConfig",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 3
+    },
+    {
+     "name": "buildApexConfigModel",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 3
+    }
+   ],
+   "class_details": [
+    {
+     "name": "ApexPieChartConfigModel",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "ApexPieChartConfigModel",
+     "methods": 1,
+     "lines": 44
+    },
+    {
+     "name": "ApexRadarChartConfigModel",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "ApexRadarChartConfigModel",
+     "methods": 1,
+     "lines": 51
+    },
+    {
+     "name": "ApexRadialChartConfigModel",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "ApexRadialChartConfigModel",
+     "methods": 3,
+     "lines": 88
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/apex-config.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 44,
+     "code": 40,
+     "blank": 4,
+     "comment": 0
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/line/apex-line-chart.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 38,
+     "code": 34,
+     "blank": 2,
+     "comment": 2
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfApexLineChartComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfApexLineChartComponent",
+     "methods": 1,
+     "lines": 7
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/bar/apex-bar-chart.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 38,
+     "code": 34,
+     "blank": 2,
+     "comment": 2
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfApexBarChartComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfApexBarChartComponent",
+     "methods": 1,
+     "lines": 7
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/pie/apex-pie-chart.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 164,
+     "code": 134,
+     "blank": 17,
+     "comment": 13
+    },
+    "functions": 2,
+    "classes": 2,
+    "avg_complexity": 3.5
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1280 should be a named constant",
+     "location": "line 83"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 3000 should be a named constant",
+     "location": "line 100"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 17,
+     "complexity": 2
+    },
+    {
+     "name": "chart",
+     "parameters": 0,
+     "lines": 41,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "token",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "string",
+     "methods": 2,
+     "lines": 117
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/pie/apex-pie-chart.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 38,
+     "code": 34,
+     "blank": 2,
+     "comment": 2
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfApexPieChartComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfApexPieChartComponent",
+     "methods": 1,
+     "lines": 7
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/radial/apex-radial-chart.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 38,
+     "code": 34,
+     "blank": 2,
+     "comment": 2
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfApexRadialChartComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfApexRadialChartComponent",
+     "methods": 1,
+     "lines": 7
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/charts/components/apex/radar/apex-radar-chart.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 38,
+     "code": 34,
+     "blank": 2,
+     "comment": 2
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfApexRadarChartComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfApexRadarChartComponent",
+     "methods": 1,
+     "lines": 7
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/diagrams/components/graph/tokens/graph-configuration.tokens.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 55,
+     "code": 42,
+     "blank": 5,
+     "comment": 8
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 91,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 13"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 18"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 722 should be a named constant",
+     "location": "line 31"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 39"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 41"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 42"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 722 should be a named constant",
+     "location": "line 46"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/diagrams/components/graph/tokens/graph-design.tokens.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 220,
+     "code": 155,
+     "blank": 11,
+     "comment": 54
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 91,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 146"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 147"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 148"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 149"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 999 should be a named constant",
+     "location": "line 164"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 120 should be a named constant",
+     "location": "line 172"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 160 should be a named constant",
+     "location": "line 173"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/diagrams/components/graph/tokens/graph-design.tokens.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 384,
+     "code": 339,
+     "blank": 43,
+     "comment": 2
+    },
+    "functions": 11,
+    "classes": 0,
+    "avg_complexity": 3.5
+   },
+   "quality_score": 98,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'matches' has 107 lines (max: 50)",
+     "location": "matches"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 767 should be a named constant",
+     "location": "line 55"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "compile",
+     "parameters": 0,
+     "lines": 13,
+     "complexity": 3
+    },
+    {
+     "name": "escape",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "firstRootBlock",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 2
+    },
+    {
+     "name": "declaration",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "declarations",
+     "parameters": 0,
+     "lines": 8,
+     "complexity": 2
+    },
+    {
+     "name": "libraryTokens",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 3
+    },
+    {
+     "name": "expandVars",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 4
+    },
+    {
+     "name": "toPx",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 3
+    },
+    {
+     "name": "ruleBlock",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 8
+    },
+    {
+     "name": "matches",
+     "parameters": 0,
+     "lines": 107,
+     "complexity": 8
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/builders/dashboard/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 390,
+     "code": 299,
+     "blank": 45,
+     "comment": 46
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 67,
+   "grade": "D",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 337"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 340"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 342"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 344"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 349"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 353"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 355"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 357"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 361"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 362"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 363"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 365"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 368"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 372"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 374"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 383"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 384"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 385"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 387"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "string",
+     "methods": 0,
+     "lines": 197
+    },
+    {
+     "name": "map",
+     "methods": 0,
+     "lines": 62
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/builders/dashboard/builder-dashboard.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 1158,
+     "code": 971,
+     "blank": 82,
+     "comment": 105
+    },
+    "functions": 0,
+    "classes": 5,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 74,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'string' has 38 methods (max: 20)",
+     "location": "string"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 1058"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 1061"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 1086"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 1088"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 1101"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 1103"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "OCP",
+     "name": "Open/Closed Principle",
+     "severity": "medium",
+     "message": "Found 3 type checks - consider using polymorphism"
+    }
+   ],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfBuilderDashboardComponent",
+     "methods": 0,
+     "lines": 26
+    },
+    {
+     "name": "DcfBuilderDashboardComponent",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "map",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "slots",
+     "methods": 2,
+     "lines": 265
+    },
+    {
+     "name": "string",
+     "methods": 38,
+     "lines": 775
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/builders/dashboard/builder-dashboard.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 793,
+     "code": 685,
+     "blank": 67,
+     "comment": 41
+    },
+    "functions": 8,
+    "classes": 6,
+    "avg_complexity": 3.6
+   },
+   "quality_score": 82,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'overlaps' has 158 lines (max: 50)",
+     "location": "overlaps"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'overlaps' has complexity 16 (max: 10)",
+     "location": "overlaps"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 567"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 570"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 575"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "DIP",
+     "name": "Dependency Inversion Principle",
+     "severity": "low",
+     "message": "File has 18 imports - consider dependency injection"
+    }
+   ],
+   "function_details": [
+    {
+     "name": "createDashboard",
+     "parameters": 0,
+     "lines": 31,
+     "complexity": 3
+    },
+    {
+     "name": "editButton",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 2
+    },
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 2
+    },
+    {
+     "name": "gridEl",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "gridInstance",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "snapshotNodes",
+     "parameters": 0,
+     "lines": 20,
+     "complexity": 1
+    },
+    {
+     "name": "overlaps",
+     "parameters": 0,
+     "lines": 158,
+     "complexity": 16
+    },
+    {
+     "name": "dropped",
+     "parameters": 1,
+     "lines": 43,
+     "complexity": 3
+    }
+   ],
+   "class_details": [
+    {
+     "name": "ModeHostComponent",
+     "methods": 2,
+     "lines": 52
+    },
+    {
+     "name": "string",
+     "methods": 1,
+     "lines": 8
+    },
+    {
+     "name": "list",
+     "methods": 9,
+     "lines": 461
+    },
+    {
+     "name": "bindings",
+     "methods": 2,
+     "lines": 89
+    },
+    {
+     "name": "from",
+     "methods": 1,
+     "lines": 18
+    },
+    {
+     "name": "from",
+     "methods": 7,
+     "lines": 125
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/builders/dashboard/dashboard-catalog.service.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 64,
+     "code": 54,
+     "blank": 5,
+     "comment": 5
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfDashboardCatalogService",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "DcfDashboardCatalogService",
+     "methods": 4,
+     "lines": 43
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/builders/dashboard/builder-dashboard.utils.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 141,
+     "code": 126,
+     "blank": 7,
+     "comment": 8
+    },
+    "functions": 8,
+    "classes": 0,
+    "avg_complexity": 2.1
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "placementToNode",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 1
+    },
+    {
+     "name": "placementToNode",
+     "parameters": 0,
+     "lines": 20,
+     "complexity": 4
+    },
+    {
+     "name": "gridNodesToPlacements",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 1
+    },
+    {
+     "name": "gridNodesToPlacements",
+     "parameters": 0,
+     "lines": 28,
+     "complexity": 3
+    },
+    {
+     "name": "serializeDocument",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 1
+    },
+    {
+     "name": "serializeDocument",
+     "parameters": 0,
+     "lines": 25,
+     "complexity": 2
+    },
+    {
+     "name": "buildDashboardModel",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 1
+    },
+    {
+     "name": "buildDashboardModel",
+     "parameters": 0,
+     "lines": 25,
+     "complexity": 4
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/builders/dashboard/builder-dashboard.types.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 66,
+     "code": 45,
+     "blank": 5,
+     "comment": 16
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "property",
+     "methods": 0,
+     "lines": 49
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/calendar/components/calendar/calendar.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 829,
+     "code": 744,
+     "blank": 83,
+     "comment": 2
+    },
+    "functions": 4,
+    "classes": 1,
+    "avg_complexity": 2.5
+   },
+   "quality_score": 0,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'render' has 61 lines (max: 50)",
+     "location": "render"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1484 should be a named constant",
+     "location": "line 3"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 85"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 134"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 140"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2025 should be a named constant",
+     "location": "line 142"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2025 should be a named constant",
+     "location": "line 143"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 160"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 258"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2023 should be a named constant",
+     "location": "line 266"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 268"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 272"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 273"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 278"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 280"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 287"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 296"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 298"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 304"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 308"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 384"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 386"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 395"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 397"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 413"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 484"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2027 should be a named constant",
+     "location": "line 485"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2027 should be a named constant",
+     "location": "line 486"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 487"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2025 should be a named constant",
+     "location": "line 490"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2025 should be a named constant",
+     "location": "line 491"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 509"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 512"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 513"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 516"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 517"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 521"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 528"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 529"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 530"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 603"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 609"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 621"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 626"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 633"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 646"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 711"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 715"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 719"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 729"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 730"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 737"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 741"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "render",
+     "parameters": 0,
+     "lines": 61,
+     "complexity": 2
+    },
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 2
+    },
+    {
+     "name": "dayButton",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 3
+    },
+    {
+     "name": "press",
+     "parameters": 0,
+     "lines": 49,
+     "complexity": 3
+    }
+   ],
+   "class_details": [
+    {
+     "name": "from",
+     "methods": 2,
+     "lines": 180
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/calendar/components/calendar/calendar.utils.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 269,
+     "code": 233,
+     "blank": 34,
+     "comment": 2
+    },
+    "functions": 1,
+    "classes": 0,
+    "avg_complexity": 6.0
+   },
+   "quality_score": 49,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'event' has 61 lines (max: 50)",
+     "location": "event"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1484 should be a named constant",
+     "location": "line 3"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 30"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 31"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 35"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 36"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 45"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 52"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 61"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 74"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 89"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 90"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 94"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 95"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 96"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 97"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 102"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 104"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 105"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 141"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 235"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 247"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 248"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 252"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "event",
+     "parameters": 0,
+     "lines": 61,
+     "complexity": 6
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/calendar/components/calendar/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 244,
+     "code": 214,
+     "blank": 15,
+     "comment": 15
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 72,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 211"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 214"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 215"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 217"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 223"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 224"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 225"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 226"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 228"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 230"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 232"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 234"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 236"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 241"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "slots",
+     "methods": 0,
+     "lines": 63
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/calendar/components/calendar/calendar.utils.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 302,
+     "code": 270,
+     "blank": 18,
+     "comment": 14
+    },
+    "functions": 14,
+    "classes": 0,
+    "avg_complexity": 5.0
+   },
+   "quality_score": 88,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildMonthGrid' has 52 lines (max: 50)",
+     "location": "buildMonthGrid"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'parseDateKey' has complexity 15 (max: 10)",
+     "location": "parseDateKey"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'buildMonthGrid' has complexity 13 (max: 10)",
+     "location": "buildMonthGrid"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2021 should be a named constant",
+     "location": "line 14"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "toDateKey",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 2
+    },
+    {
+     "name": "parseDateKey",
+     "parameters": 0,
+     "lines": 30,
+     "complexity": 15
+    },
+    {
+     "name": "normalizeDateKey",
+     "parameters": 0,
+     "lines": 21,
+     "complexity": 4
+    },
+    {
+     "name": "normalizeYearMonth",
+     "parameters": 0,
+     "lines": 19,
+     "complexity": 2
+    },
+    {
+     "name": "addDaysToDateKey",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 2
+    },
+    {
+     "name": "compareDateKeys",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 1
+    },
+    {
+     "name": "dateKeyInRange",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 4
+    },
+    {
+     "name": "weekdayIndexOf",
+     "parameters": 0,
+     "lines": 21,
+     "complexity": 5
+    },
+    {
+     "name": "buildMonthGrid",
+     "parameters": 0,
+     "lines": 52,
+     "complexity": 13
+    },
+    {
+     "name": "groupEventsByDate",
+     "parameters": 0,
+     "lines": 28,
+     "complexity": 7
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/calendar/components/calendar/calendar.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 356,
+     "code": 306,
+     "blank": 7,
+     "comment": 43
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 95,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'DcfCalendarComponent' has 23 methods (max: 20)",
+     "location": "DcfCalendarComponent"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfCalendarComponent",
+     "methods": 23,
+     "lines": 277
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/code-editor/components/code-editor/code-editor.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 512,
+     "code": 424,
+     "blank": 85,
+     "comment": 3
+    },
+    "functions": 4,
+    "classes": 1,
+    "avg_complexity": 6.0
+   },
+   "quality_score": 76,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'expectSlotRendered' has 420 lines (max: 50)",
+     "location": "expectSlotRendered"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'expectSlotRendered' has complexity 14 (max: 10)",
+     "location": "expectSlotRendered"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 392"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 393"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 395"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 396"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 403"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 404"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 405"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "render",
+     "parameters": 0,
+     "lines": 30,
+     "complexity": 3
+    },
+    {
+     "name": "editorView",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 2
+    },
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 420,
+     "complexity": 14
+    },
+    {
+     "name": "hostOf",
+     "parameters": 1,
+     "lines": 37,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "on",
+     "methods": 0,
+     "lines": 80
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/code-editor/components/code-editor/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 88,
+     "code": 76,
+     "blank": 6,
+     "comment": 6
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 88,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 46"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 50"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 57"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 84"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 85"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 86"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "slots",
+     "methods": 0,
+     "lines": 36
+    },
+    {
+     "name": "strings",
+     "methods": 0,
+     "lines": 50
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/code-editor/components/code-editor/code-editor.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 378,
+     "code": 319,
+     "blank": 35,
+     "comment": 24
+    },
+    "functions": 1,
+    "classes": 5,
+    "avg_complexity": 2.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "loadCodeMirror",
+     "parameters": 0,
+     "lines": 46,
+     "complexity": 2
+    }
+   ],
+   "class_details": [
+    {
+     "name": "and",
+     "methods": 0,
+     "lines": 12
+    },
+    {
+     "name": "DcfCodeEditorComponent",
+     "methods": 0,
+     "lines": 14
+    },
+    {
+     "name": "DcfCodeEditorComponent",
+     "methods": 0,
+     "lines": 39
+    },
+    {
+     "name": "with",
+     "methods": 0,
+     "lines": 9
+    },
+    {
+     "name": "slots",
+     "methods": 13,
+     "lines": 174
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/cron/components/cron-builder/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 270,
+     "code": 199,
+     "blank": 35,
+     "comment": 36
+    },
+    "functions": 2,
+    "classes": 3,
+    "avg_complexity": 4.0
+   },
+   "quality_score": 62,
+   "grade": "D",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'parseIntervalValue' has 74 lines (max: 50)",
+     "location": "parseIntervalValue"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 235"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 800 should be a named constant",
+     "location": "line 236"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 237"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 238"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 800 should be a named constant",
+     "location": "line 239"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 242"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 245"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 246"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 248"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 251"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 252"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 254"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 256"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 258"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 260"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 261"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 264"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 266"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 267"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "parseIntervalValue",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 3
+    },
+    {
+     "name": "parseIntervalValue",
+     "parameters": 0,
+     "lines": 74,
+     "complexity": 5
+    }
+   ],
+   "class_details": [
+    {
+     "name": "slots",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "string",
+     "methods": 0,
+     "lines": 170
+    },
+    {
+     "name": "map",
+     "methods": 0,
+     "lines": 47
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/cron/components/cron-builder/cron-builder.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 676,
+     "code": 545,
+     "blank": 131,
+     "comment": 0
+    },
+    "functions": 6,
+    "classes": 0,
+    "avg_complexity": 5.0
+   },
+   "quality_score": 85,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'waitForScheduleValue' has 484 lines (max: 50)",
+     "location": "waitForScheduleValue"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'expectSlotRendered' has 76 lines (max: 50)",
+     "location": "expectSlotRendered"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'waitForScheduleValue' has complexity 18 (max: 10)",
+     "location": "waitForScheduleValue"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "waitForScheduleValue",
+     "parameters": 0,
+     "lines": 484,
+     "complexity": 18
+    },
+    {
+     "name": "typeStep",
+     "parameters": 1,
+     "lines": 11,
+     "complexity": 1
+    },
+    {
+     "name": "compact",
+     "parameters": 1,
+     "lines": 49,
+     "complexity": 4
+    },
+    {
+     "name": "elementWithClasses",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 1
+    },
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 76,
+     "complexity": 3
+    },
+    {
+     "name": "blank",
+     "parameters": 0,
+     "lines": 41,
+     "complexity": 3
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/cron/components/cron-builder/cron-builder.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 939,
+     "code": 748,
+     "blank": 100,
+     "comment": 91
+    },
+    "functions": 0,
+    "classes": 8,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 88,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'synchronization' has 48 methods (max: 20)",
+     "location": "synchronization"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1500 should be a named constant",
+     "location": "line 645"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "through",
+     "methods": 0,
+     "lines": 3
+    },
+    {
+     "name": "DcfCronBuilderComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfCronBuilderComponent",
+     "methods": 0,
+     "lines": 3
+    },
+    {
+     "name": "slots",
+     "methods": 0,
+     "lines": 22
+    },
+    {
+     "name": "names",
+     "methods": 0,
+     "lines": 30
+    },
+    {
+     "name": "onto",
+     "methods": 0,
+     "lines": 170
+    },
+    {
+     "name": "string",
+     "methods": 1,
+     "lines": 37
+    },
+    {
+     "name": "synchronization",
+     "methods": 48,
+     "lines": 610
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/cron/components/cron-builder/cron-builder.lazy.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 106,
+     "code": 89,
+     "blank": 17,
+     "comment": 0
+    },
+    "functions": 1,
+    "classes": 0,
+    "avg_complexity": 3.0
+   },
+   "quality_score": 95,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'importer' has 55 lines (max: 50)",
+     "location": "importer"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "importer",
+     "parameters": 0,
+     "lines": 55,
+     "complexity": 3
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/cron/components/cron-builder/half-hour-step.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 34,
+     "code": 26,
+     "blank": 6,
+     "comment": 2
+    },
+    "functions": 2,
+    "classes": 0,
+    "avg_complexity": 4.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "expandHalfStep",
+     "parameters": 0,
+     "lines": 21,
+     "complexity": 6
+    },
+    {
+     "name": "collapseHalfStep",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 2
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 1882,
+     "code": 1758,
+     "blank": 110,
+     "comment": 14
+    },
+    "functions": 10,
+    "classes": 5,
+    "avg_complexity": 7.1
+   },
+   "quality_score": 0,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'configure' has 74 lines (max: 50)",
+     "location": "configure"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'expectSlotRendered' has 934 lines (max: 50)",
+     "location": "expectSlotRendered"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "high",
+     "message": "Function 'expectSlotRendered' has complexity 58 (max: 10)",
+     "location": "expectSlotRendered"
+    },
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'BarHost' has 22 methods (max: 20)",
+     "location": "BarHost"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 243"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 244"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 245"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 246"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 253"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 254"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 256"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 257"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 555"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 565"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 947"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 963"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1151"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1160"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1251"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1395"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1398"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1409"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 1412"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 1501"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 1502"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 1503"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 1504"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 1505"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 1506"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 1522"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 1523"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 1524"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 1525"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 1526"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 1527"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 255 should be a named constant",
+     "location": "line 1563"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 101828 should be a named constant",
+     "location": "line 1574"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 1593"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 1594"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 1595"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 1596"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 1603"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 1604"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 1606"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 1607"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "DIP",
+     "name": "Dependency Inversion Principle",
+     "severity": "low",
+     "message": "File has 18 imports - consider dependency injection"
+    }
+   ],
+   "function_details": [
+    {
+     "name": "configure",
+     "parameters": 0,
+     "lines": 74,
+     "complexity": 1
+    },
+    {
+     "name": "render",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 1
+    },
+    {
+     "name": "renderDetailHost",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 2
+    },
+    {
+     "name": "renderEmptyHost",
+     "parameters": 0,
+     "lines": 8,
+     "complexity": 2
+    },
+    {
+     "name": "waitForDatePickers",
+     "parameters": 0,
+     "lines": 8,
+     "complexity": 1
+    },
+    {
+     "name": "renderVendorBars",
+     "parameters": 0,
+     "lines": 36,
+     "complexity": 1
+    },
+    {
+     "name": "closeDetail",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "appendBar",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 1
+    },
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 934,
+     "complexity": 58
+    },
+    {
+     "name": "mapping",
+     "parameters": 1,
+     "lines": 45,
+     "complexity": 3
+    }
+   ],
+   "class_details": [
+    {
+     "name": "DetailHost",
+     "methods": 1,
+     "lines": 22
+    },
+    {
+     "name": "EmptyHost",
+     "methods": 0,
+     "lines": 12
+    },
+    {
+     "name": "DualLocaleHost",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "BarHost",
+     "methods": 22,
+     "lines": 1347
+    },
+    {
+     "name": "from",
+     "methods": 10,
+     "lines": 420
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 1366,
+     "code": 1224,
+     "blank": 88,
+     "comment": 54
+    },
+    "functions": 1,
+    "classes": 1,
+    "avg_complexity": 7.0
+   },
+   "quality_score": 47,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'ganttDayOrdinal' has 52 lines (max: 50)",
+     "location": "ganttDayOrdinal"
+    },
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'DcfGanttComponent' has 86 methods (max: 20)",
+     "location": "DcfGanttComponent"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 205"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 206"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 207"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 208"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 209"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 210"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 280 should be a named constant",
+     "location": "line 304"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 280 should be a named constant",
+     "location": "line 306"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 120 should be a named constant",
+     "location": "line 523"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 795"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 821"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 859"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 878"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 976"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 1126"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 1351"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "OCP",
+     "name": "Open/Closed Principle",
+     "severity": "medium",
+     "message": "Found 3 type checks - consider using polymorphism"
+    },
+    {
+     "principle": "DIP",
+     "name": "Dependency Inversion Principle",
+     "severity": "low",
+     "message": "File has 17 imports - consider dependency injection"
+    }
+   ],
+   "function_details": [
+    {
+     "name": "ganttDayOrdinal",
+     "parameters": 0,
+     "lines": 52,
+     "complexity": 7
+    }
+   ],
+   "class_details": [
+    {
+     "name": "DcfGanttComponent",
+     "methods": 86,
+     "lines": 1143
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt.utils.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 576,
+     "code": 514,
+     "blank": 45,
+     "comment": 17
+    },
+    "functions": 13,
+    "classes": 0,
+    "avg_complexity": 7.6
+   },
+   "quality_score": 60,
+   "grade": "D",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'validateGanttModel' has 69 lines (max: 50)",
+     "location": "validateGanttModel"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'normalizeGanttDate' has complexity 14 (max: 10)",
+     "location": "normalizeGanttDate"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'ganttRangeLabel' has complexity 12 (max: 10)",
+     "location": "ganttRangeLabel"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'ganttDurationParts' has complexity 12 (max: 10)",
+     "location": "ganttDurationParts"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "high",
+     "message": "Function 'validateGanttModel' has complexity 21 (max: 10)",
+     "location": "validateGanttModel"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 55"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 71"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 272"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "OCP",
+     "name": "Open/Closed Principle",
+     "severity": "medium",
+     "message": "Found 4 type checks - consider using polymorphism"
+    }
+   ],
+   "function_details": [
+    {
+     "name": "ganttConfigFromFields",
+     "parameters": 0,
+     "lines": 36,
+     "complexity": 5
+    },
+    {
+     "name": "normalizeGanttDate",
+     "parameters": 0,
+     "lines": 46,
+     "complexity": 14
+    },
+    {
+     "name": "ganttDateOnly",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 3
+    },
+    {
+     "name": "toGanttDateRange",
+     "parameters": 0,
+     "lines": 24,
+     "complexity": 1
+    },
+    {
+     "name": "addGanttDays",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 1
+    },
+    {
+     "name": "startOfGanttDay",
+     "parameters": 0,
+     "lines": 14,
+     "complexity": 3
+    },
+    {
+     "name": "sameGanttInstant",
+     "parameters": 0,
+     "lines": 20,
+     "complexity": 9
+    },
+    {
+     "name": "ganttRangeLabel",
+     "parameters": 0,
+     "lines": 44,
+     "complexity": 12
+    },
+    {
+     "name": "ganttDurationParts",
+     "parameters": 0,
+     "lines": 46,
+     "complexity": 12
+    },
+    {
+     "name": "ganttBarTag",
+     "parameters": 0,
+     "lines": 26,
+     "complexity": 3
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt.utils.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 176,
+     "code": 166,
+     "blank": 10,
+     "comment": 0
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 70,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 76"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 92"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 93"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 94"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 101"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 102"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 121"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 122"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 128"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 129"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2024 should be a named constant",
+     "location": "line 130"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 138"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 139"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 220 should be a named constant",
+     "location": "line 140"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 141"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 504,
+     "code": 449,
+     "blank": 28,
+     "comment": 27
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 74,
+   "grade": "C",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 307"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 450"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 454"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 457"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 464"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 465"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 469"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 470"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 472"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 473"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 495"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 400 should be a named constant",
+     "location": "line 498"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 500"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt-mapping.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 406,
+     "code": 357,
+     "blank": 39,
+     "comment": 10
+    },
+    "functions": 4,
+    "classes": 0,
+    "avg_complexity": 8.8
+   },
+   "quality_score": 90,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'buildGanttMapping' has 60 lines (max: 50)",
+     "location": "buildGanttMapping"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "high",
+     "message": "Function 'buildGanttMapping' has complexity 25 (max: 10)",
+     "location": "buildGanttMapping"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "ganttViewType",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 1
+    },
+    {
+     "name": "ganttViewScale",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 1
+    },
+    {
+     "name": "isProgress",
+     "parameters": 0,
+     "lines": 18,
+     "complexity": 8
+    },
+    {
+     "name": "buildGanttMapping",
+     "parameters": 0,
+     "lines": 60,
+     "complexity": 25
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt-mapping.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 120,
+     "code": 115,
+     "blank": 5,
+     "comment": 0
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt-locale.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 46,
+     "code": 38,
+     "blank": 4,
+     "comment": 4
+    },
+    "functions": 1,
+    "classes": 0,
+    "avg_complexity": 16.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'resolveGanttLocale' has complexity 16 (max: 10)",
+     "location": "resolveGanttLocale"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "resolveGanttLocale",
+     "parameters": 0,
+     "lines": 14,
+     "complexity": 16
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/gantt/components/gantt/gantt-locale.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 32,
+     "code": 29,
+     "blank": 3,
+     "comment": 0
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/kanban/components/kanban-board/kanban-board.utils.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 219,
+     "code": 204,
+     "blank": 8,
+     "comment": 7
+    },
+    "functions": 5,
+    "classes": 0,
+    "avg_complexity": 6.6
+   },
+   "quality_score": 90,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'resolveMoveIndices' has 58 lines (max: 50)",
+     "location": "resolveMoveIndices"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'resolveMoveIndices' has complexity 13 (max: 10)",
+     "location": "resolveMoveIndices"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "clamp",
+     "parameters": 0,
+     "lines": 14,
+     "complexity": 4
+    },
+    {
+     "name": "groupByStatus",
+     "parameters": 0,
+     "lines": 23,
+     "complexity": 6
+    },
+    {
+     "name": "applyFilter",
+     "parameters": 0,
+     "lines": 22,
+     "complexity": 4
+    },
+    {
+     "name": "applyPreview",
+     "parameters": 0,
+     "lines": 50,
+     "complexity": 6
+    },
+    {
+     "name": "resolveMoveIndices",
+     "parameters": 0,
+     "lines": 58,
+     "complexity": 13
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/kanban/components/kanban-board/kanban-board.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 611,
+     "code": 552,
+     "blank": 28,
+     "comment": 31
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 90,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'DcfKanbanBoardComponent' has 51 methods (max: 20)",
+     "location": "DcfKanbanBoardComponent"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfKanbanBoardComponent",
+     "methods": 0,
+     "lines": 22
+    },
+    {
+     "name": "DcfKanbanBoardComponent",
+     "methods": 51,
+     "lines": 522
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/kanban/components/kanban-board/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 57,
+     "code": 51,
+     "blank": 3,
+     "comment": 3
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 92,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 42"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 46"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 50"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 52"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "slots",
+     "methods": 0,
+     "lines": 55
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/kanban/components/kanban-board/kanban-board.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 995,
+     "code": 965,
+     "blank": 30,
+     "comment": 0
+    },
+    "functions": 3,
+    "classes": 2,
+    "avg_complexity": 3.3
+   },
+   "quality_score": 93,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'expectSlotRendered' has 57 lines (max: 50)",
+     "location": "expectSlotRendered"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 999 should be a named constant",
+     "location": "line 368"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "render",
+     "parameters": 0,
+     "lines": 38,
+     "complexity": 3
+    },
+    {
+     "name": "key",
+     "parameters": 0,
+     "lines": 13,
+     "complexity": 1
+    },
+    {
+     "name": "expectSlotRendered",
+     "parameters": 0,
+     "lines": 57,
+     "complexity": 6
+    }
+   ],
+   "class_details": [
+    {
+     "name": "ProjectedTemplatesHost",
+     "methods": 3,
+     "lines": 116
+    },
+    {
+     "name": "from",
+     "methods": 6,
+     "lines": 796
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/kanban/components/kanban-board/kanban-board.utils.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 85,
+     "code": 84,
+     "blank": 1,
+     "comment": 0
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scanner/scanner/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 169,
+     "code": 147,
+     "blank": 11,
+     "comment": 11
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 68,
+   "grade": "D",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 76"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 83"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 140"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 141"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 143"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 145"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 147"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 950 should be a named constant",
+     "location": "line 152"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 154"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 157"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 158"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 159"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 600 should be a named constant",
+     "location": "line 162"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 164"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 165"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 167"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "merge",
+     "methods": 0,
+     "lines": 82
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scanner/scanner/scanner.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 487,
+     "code": 405,
+     "blank": 32,
+     "comment": 50
+    },
+    "functions": 0,
+    "classes": 3,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 91,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'string' has 25 methods (max: 20)",
+     "location": "string"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2000 should be a named constant",
+     "location": "line 84"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 99"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfScannerComponent",
+     "methods": 0,
+     "lines": 13
+    },
+    {
+     "name": "DcfScannerComponent",
+     "methods": 0,
+     "lines": 109
+    },
+    {
+     "name": "string",
+     "methods": 25,
+     "lines": 305
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scanner/scanner/scanner.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 546,
+     "code": 486,
+     "blank": 56,
+     "comment": 4
+    },
+    "functions": 12,
+    "classes": 1,
+    "avg_complexity": 1.3
+   },
+   "quality_score": 93,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1500 should be a named constant",
+     "location": "line 136"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 4006381333931 should be a named constant",
+     "location": "line 419"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 478"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 482"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 483"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 484"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "read",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "device",
+     "parameters": 0,
+     "lines": 29,
+     "complexity": 1
+    },
+    {
+     "name": "mount",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 2
+    },
+    {
+     "name": "host",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "zxing",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "button",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "emit",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 1
+    },
+    {
+     "name": "grant",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 1
+    },
+    {
+     "name": "mountModal",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 1
+    },
+    {
+     "name": "dismissModal",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 1
+    }
+   ],
+   "class_details": [
+    {
+     "name": "for",
+     "methods": 0,
+     "lines": 20
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scanner/scanner/scanner.helpers.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 117,
+     "code": 99,
+     "blank": 9,
+     "comment": 9
+    },
+    "functions": 14,
+    "classes": 0,
+    "avg_complexity": 1.5
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "normalizeFormats",
+     "parameters": 0,
+     "lines": 4,
+     "complexity": 1
+    },
+    {
+     "name": "normalizeFormats",
+     "parameters": 0,
+     "lines": 13,
+     "complexity": 2
+    },
+    {
+     "name": "toZxingFormats",
+     "parameters": 0,
+     "lines": 4,
+     "complexity": 1
+    },
+    {
+     "name": "toZxingFormats",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 2
+    },
+    {
+     "name": "fromZxingFormat",
+     "parameters": 0,
+     "lines": 4,
+     "complexity": 1
+    },
+    {
+     "name": "fromZxingFormat",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 2
+    },
+    {
+     "name": "isWithinPause",
+     "parameters": 0,
+     "lines": 4,
+     "complexity": 1
+    },
+    {
+     "name": "isWithinPause",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 2
+    },
+    {
+     "name": "limitManualInput",
+     "parameters": 0,
+     "lines": 4,
+     "complexity": 1
+    },
+    {
+     "name": "limitManualInput",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 1
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scanner/scanner/testing/zxing-scanner.stub.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 53,
+     "code": 40,
+     "blank": 5,
+     "comment": 8
+    },
+    "functions": 0,
+    "classes": 4,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "ZXingScannerComponent",
+     "methods": 0,
+     "lines": 7
+    },
+    {
+     "name": "ZXingScannerComponent",
+     "methods": 2,
+     "lines": 32
+    },
+    {
+     "name": "ZXingScannerModule",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "ZXingScannerModule",
+     "methods": 0,
+     "lines": 2
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scrum/components/sprint-selector/sprint-selector.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 99,
+     "code": 87,
+     "blank": 6,
+     "comment": 6
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfSprintSelectorComponent",
+     "methods": 0,
+     "lines": 11
+    },
+    {
+     "name": "DcfSprintSelectorComponent",
+     "methods": 2,
+     "lines": 54
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scrum/components/sprint-selector/sprint-selector.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 304,
+     "code": 272,
+     "blank": 28,
+     "comment": 4
+    },
+    "functions": 4,
+    "classes": 1,
+    "avg_complexity": 3.8
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 266"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 267"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "render",
+     "parameters": 0,
+     "lines": 48,
+     "complexity": 5
+    },
+    {
+     "name": "nativeSelect",
+     "parameters": 0,
+     "lines": 8,
+     "complexity": 3
+    },
+    {
+     "name": "chooseOption",
+     "parameters": 0,
+     "lines": 10,
+     "complexity": 1
+    },
+    {
+     "name": "resolvedFocusOutlines",
+     "parameters": 0,
+     "lines": 50,
+     "complexity": 6
+    }
+   ],
+   "class_details": [
+    {
+     "name": "from",
+     "methods": 1,
+     "lines": 93
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scrum/components/sprint-selector/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 16,
+     "code": 10,
+     "blank": 3,
+     "comment": 3
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 700 should be a named constant",
+     "location": "line 13"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scrum/components/scrum-backlog/scrum-backlog.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 520,
+     "code": 479,
+     "blank": 37,
+     "comment": 4
+    },
+    "functions": 5,
+    "classes": 2,
+    "avg_complexity": 2.6
+   },
+   "quality_score": 94,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'resolvedFocusOutlines' has 64 lines (max: 50)",
+     "location": "resolvedFocusOutlines"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 450"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 451"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "DIP",
+     "name": "Dependency Inversion Principle",
+     "severity": "low",
+     "message": "File has 16 imports - consider dependency injection"
+    }
+   ],
+   "function_details": [
+    {
+     "name": "makeProviders",
+     "parameters": 0,
+     "lines": 40,
+     "complexity": 4
+    },
+    {
+     "name": "render",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 2
+    },
+    {
+     "name": "assignmentSelects",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 2
+    },
+    {
+     "name": "chooseOption",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 1
+    },
+    {
+     "name": "resolvedFocusOutlines",
+     "parameters": 0,
+     "lines": 64,
+     "complexity": 4
+    }
+   ],
+   "class_details": [
+    {
+     "name": "ProjectedBacklogHost",
+     "methods": 0,
+     "lines": 263
+    },
+    {
+     "name": "from",
+     "methods": 2,
+     "lines": 103
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scrum/components/scrum-backlog/scrum-backlog.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 364,
+     "code": 303,
+     "blank": 17,
+     "comment": 44
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfScrumBacklogComponent",
+     "methods": 0,
+     "lines": 13
+    },
+    {
+     "name": "DcfScrumBacklogComponent",
+     "methods": 11,
+     "lines": 293
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/scrum/components/scrum-backlog/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 20,
+     "code": 14,
+     "blank": 3,
+     "comment": 3
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 900 should be a named constant",
+     "location": "line 16"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 1223,
+     "code": 1064,
+     "blank": 158,
+     "comment": 1
+    },
+    "functions": 16,
+    "classes": 3,
+    "avg_complexity": 2.9
+   },
+   "quality_score": 38,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'boot' has 132 lines (max: 50)",
+     "location": "boot"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'bubble' has 147 lines (max: 50)",
+     "location": "bubble"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'flush' has 147 lines (max: 50)",
+     "location": "flush"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'flush' has 113 lines (max: 50)",
+     "location": "flush"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'flush' has 116 lines (max: 50)",
+     "location": "flush"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'flush' has 60 lines (max: 50)",
+     "location": "flush"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'boot' has complexity 11 (max: 10)",
+     "location": "boot"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'bubble' has complexity 12 (max: 10)",
+     "location": "bubble"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 110 should be a named constant",
+     "location": "line 67"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 69"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 229"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 110 should be a named constant",
+     "location": "line 304"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 306"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 140 should be a named constant",
+     "location": "line 319"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 130 should be a named constant",
+     "location": "line 320"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 190 should be a named constant",
+     "location": "line 321"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 322"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 140 should be a named constant",
+     "location": "line 325"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 10000 should be a named constant",
+     "location": "line 882"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "makeTarget",
+     "parameters": 0,
+     "lines": 20,
+     "complexity": 1
+    },
+    {
+     "name": "dispatchKeydown",
+     "parameters": 0,
+     "lines": 11,
+     "complexity": 1
+    },
+    {
+     "name": "boot",
+     "parameters": 0,
+     "lines": 132,
+     "complexity": 11
+    },
+    {
+     "name": "bubble",
+     "parameters": 1,
+     "lines": 147,
+     "complexity": 12
+    },
+    {
+     "name": "flush",
+     "parameters": 0,
+     "lines": 147,
+     "complexity": 5
+    },
+    {
+     "name": "bubble",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 2
+    },
+    {
+     "name": "button",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 2
+    },
+    {
+     "name": "advanceButton",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "previousButton",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "skipButton",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    }
+   ],
+   "class_details": [
+    {
+     "name": "SpyFocusStrategy",
+     "methods": 1,
+     "lines": 11
+    },
+    {
+     "name": "SpyMessageStrategy",
+     "methods": 8,
+     "lines": 367
+    },
+    {
+     "name": "and",
+     "methods": 11,
+     "lines": 808
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.serialization.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 683,
+     "code": 604,
+     "blank": 41,
+     "comment": 38
+    },
+    "functions": 25,
+    "classes": 0,
+    "avg_complexity": 8.3
+   },
+   "quality_score": 39,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'cloneJson' has 64 lines (max: 50)",
+     "location": "cloneJson"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'validateStep' has 63 lines (max: 50)",
+     "location": "validateStep"
+    },
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'validateStoryboardTutorial' has 67 lines (max: 50)",
+     "location": "validateStoryboardTutorial"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'cloneJson' has complexity 17 (max: 10)",
+     "location": "cloneJson"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'validateAction' has complexity 17 (max: 10)",
+     "location": "validateAction"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "high",
+     "message": "Function 'validateStep' has complexity 25 (max: 10)",
+     "location": "validateStep"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'validateStoryboardTutorial' has complexity 18 (max: 10)",
+     "location": "validateStoryboardTutorial"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'serializeStoryboardTutorial' has complexity 11 (max: 10)",
+     "location": "serializeStoryboardTutorial"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'serializeStep' has complexity 17 (max: 10)",
+     "location": "serializeStep"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'createMessageStrategy' has complexity 11 (max: 10)",
+     "location": "createMessageStrategy"
+    },
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'deserializeStep' has complexity 14 (max: 10)",
+     "location": "deserializeStep"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 256 should be a named constant",
+     "location": "line 132"
+    }
+   ],
+   "solid_violations": [
+    {
+     "principle": "OCP",
+     "name": "Open/Closed Principle",
+     "severity": "medium",
+     "message": "Found 12 type checks - consider using polymorphism"
+    }
+   ],
+   "function_details": [
+    {
+     "name": "isRecord",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 3
+    },
+    {
+     "name": "requireString",
+     "parameters": 0,
+     "lines": 8,
+     "complexity": 3
+    },
+    {
+     "name": "requireSelector",
+     "parameters": 0,
+     "lines": 17,
+     "complexity": 4
+    },
+    {
+     "name": "optionalString",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 3
+    },
+    {
+     "name": "optionalBoolean",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 3
+    },
+    {
+     "name": "optionalNumber",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 5
+    },
+    {
+     "name": "optionalDuration",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 3
+    },
+    {
+     "name": "optionalButton",
+     "parameters": 0,
+     "lines": 21,
+     "complexity": 7
+    },
+    {
+     "name": "cloneJson",
+     "parameters": 0,
+     "lines": 64,
+     "complexity": 17
+    },
+    {
+     "name": "cloneJsonRecord",
+     "parameters": 0,
+     "lines": 6,
+     "complexity": 2
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.focus.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 467,
+     "code": 377,
+     "blank": 89,
+     "comment": 1
+    },
+    "functions": 9,
+    "classes": 1,
+    "avg_complexity": 2.3
+   },
+   "quality_score": 53,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'layerOf' has 229 lines (max: 50)",
+     "location": "layerOf"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 51"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 153"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 154"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 168"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 228"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 242"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 254"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 333"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 357"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 300 should be a named constant",
+     "location": "line 358"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 250 should be a named constant",
+     "location": "line 375"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 388"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 389"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 397"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 404"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 408"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 409"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 500 should be a named constant",
+     "location": "line 415"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 431"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 441"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 457"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "nextFrame",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "rect",
+     "parameters": 0,
+     "lines": 15,
+     "complexity": 1
+    },
+    {
+     "name": "makeTarget",
+     "parameters": 0,
+     "lines": 9,
+     "complexity": 1
+    },
+    {
+     "name": "makeState",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 1
+    },
+    {
+     "name": "makeContext",
+     "parameters": 0,
+     "lines": 13,
+     "complexity": 1
+    },
+    {
+     "name": "layerOf",
+     "parameters": 0,
+     "lines": 229,
+     "complexity": 10
+    },
+    {
+     "name": "panelsOf",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "panelRect",
+     "parameters": 0,
+     "lines": 12,
+     "complexity": 1
+    },
+    {
+     "name": "intersects",
+     "parameters": 0,
+     "lines": 46,
+     "complexity": 4
+    }
+   ],
+   "class_details": [
+    {
+     "name": "and",
+     "methods": 3,
+     "lines": 341
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.engine.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 568,
+     "code": 480,
+     "blank": 87,
+     "comment": 1
+    },
+    "functions": 3,
+    "classes": 1,
+    "avg_complexity": 1.3
+   },
+   "quality_score": 54,
+   "grade": "F",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'advance' has 63 lines (max: 50)",
+     "location": "advance"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 337"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 999 should be a named constant",
+     "location": "line 341"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 353"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 359"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 376"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 382"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 10000 should be a named constant",
+     "location": "line 385"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 394"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 10000 should be a named constant",
+     "location": "line 400"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 407"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 410"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 422"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 423"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 431"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 440"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 441"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 444"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 4000 should be a named constant",
+     "location": "line 447"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 458"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 472"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 494"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 999 should be a named constant",
+     "location": "line 503"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 545"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "idsOf",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "ids",
+     "parameters": 0,
+     "lines": 5,
+     "complexity": 1
+    },
+    {
+     "name": "advance",
+     "parameters": 0,
+     "lines": 63,
+     "complexity": 2
+    }
+   ],
+   "class_details": [
+    {
+     "name": "FakeClock",
+     "methods": 7,
+     "lines": 550
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 720,
+     "code": 580,
+     "blank": 74,
+     "comment": 66
+    },
+    "functions": 0,
+    "classes": 6,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 86,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'imperative' has 30 methods (max: 20)",
+     "location": "imperative"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 2026 should be a named constant",
+     "location": "line 12"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 609"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "DcfStoryboardTutorialComponent",
+     "methods": 0,
+     "lines": 15
+    },
+    {
+     "name": "DcfStoryboardTutorialComponent",
+     "methods": 0,
+     "lines": 86
+    },
+    {
+     "name": "string",
+     "methods": 1,
+     "lines": 9
+    },
+    {
+     "name": "slots",
+     "methods": 6,
+     "lines": 166
+    },
+    {
+     "name": "imperative",
+     "methods": 30,
+     "lines": 339
+    },
+    {
+     "name": "and",
+     "methods": 4,
+     "lines": 33
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.completion.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 392,
+     "code": 323,
+     "blank": 68,
+     "comment": 1
+    },
+    "functions": 3,
+    "classes": 0,
+    "avg_complexity": 1.7
+   },
+   "quality_score": 88,
+   "grade": "B",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'click' has 52 lines (max: 50)",
+     "location": "click"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 5000 should be a named constant",
+     "location": "line 63"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 64"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 67"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 82"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 126"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 1000 should be a named constant",
+     "location": "line 172"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "makeElement",
+     "parameters": 0,
+     "lines": 8,
+     "complexity": 1
+    },
+    {
+     "name": "makeContext",
+     "parameters": 0,
+     "lines": 21,
+     "complexity": 1
+    },
+    {
+     "name": "click",
+     "parameters": 0,
+     "lines": 52,
+     "complexity": 3
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.engine.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 507,
+     "code": 415,
+     "blank": 47,
+     "comment": 45
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 90,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "god_class",
+     "severity": "high",
+     "message": "Class 'StoryboardTutorialEngine' has 27 methods (max: 20)",
+     "location": "StoryboardTutorialEngine"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "StoryboardTutorialEngine",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "StoryboardTutorialEngine",
+     "methods": 27,
+     "lines": 421
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.serialization.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 325,
+     "code": 298,
+     "blank": 26,
+     "comment": 1
+    },
+    "functions": 1,
+    "classes": 0,
+    "avg_complexity": 2.0
+   },
+   "quality_score": 91,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'runtimeScenario' has 59 lines (max: 50)",
+     "location": "runtimeScenario"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 32"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 200 should be a named constant",
+     "location": "line 76"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "runtimeScenario",
+     "parameters": 0,
+     "lines": 59,
+     "complexity": 2
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.completion.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 245,
+     "code": 207,
+     "blank": 17,
+     "comment": 21
+    },
+    "functions": 2,
+    "classes": 2,
+    "avg_complexity": 9.5
+   },
+   "quality_score": 95,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'resolveTutorialCompletion' has complexity 11 (max: 10)",
+     "location": "resolveTutorialCompletion"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "resolveTutorialCompletion",
+     "parameters": 0,
+     "lines": 33,
+     "complexity": 11
+    },
+    {
+     "name": "resolveTutorialAction",
+     "parameters": 0,
+     "lines": 40,
+     "complexity": 8
+    }
+   ],
+   "class_details": [
+    {
+     "name": "StoryboardTutorialActionDetector",
+     "methods": 0,
+     "lines": 4
+    },
+    {
+     "name": "StoryboardTutorialActionDetector",
+     "methods": 8,
+     "lines": 139
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.focus.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 463,
+     "code": 400,
+     "blank": 35,
+     "comment": 28
+    },
+    "functions": 1,
+    "classes": 8,
+    "avg_complexity": 12.0
+   },
+   "quality_score": 95,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'tutorialActionHint' has complexity 12 (max: 10)",
+     "location": "tutorialActionHint"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "tutorialActionHint",
+     "parameters": 0,
+     "lines": 47,
+     "complexity": 12
+    }
+   ],
+   "class_details": [
+    {
+     "name": "TutorialBlurExclusion",
+     "methods": 0,
+     "lines": 5
+    },
+    {
+     "name": "TutorialBlurExclusion",
+     "methods": 10,
+     "lines": 157
+    },
+    {
+     "name": "FadeFocusStrategy",
+     "methods": 0,
+     "lines": 6
+    },
+    {
+     "name": "FadeFocusStrategy",
+     "methods": 2,
+     "lines": 34
+    },
+    {
+     "name": "HighlightFocusStrategy",
+     "methods": 0,
+     "lines": 6
+    },
+    {
+     "name": "HighlightFocusStrategy",
+     "methods": 4,
+     "lines": 67
+    },
+    {
+     "name": "SpotlightFocusStrategy",
+     "methods": 0,
+     "lines": 6
+    },
+    {
+     "name": "SpotlightFocusStrategy",
+     "methods": 7,
+     "lines": 130
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.message.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 295,
+     "code": 253,
+     "blank": 30,
+     "comment": 12
+    },
+    "functions": 0,
+    "classes": 4,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 96,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 198"
+    },
+    {
+     "type": "magic_number",
+     "severity": "low",
+     "message": "Magic number 100 should be a named constant",
+     "location": "line 203"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "BubbleMessageStrategy",
+     "methods": 0,
+     "lines": 6
+    },
+    {
+     "name": "BubbleMessageStrategy",
+     "methods": 12,
+     "lines": 216
+    },
+    {
+     "name": "GuideCalloutMessageStrategy",
+     "methods": 0,
+     "lines": 7
+    },
+    {
+     "name": "GuideCalloutMessageStrategy",
+     "methods": 1,
+     "lines": 41
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/index.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 14,
+     "code": 12,
+     "blank": 1,
+     "comment": 1
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.service.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 149,
+     "code": 124,
+     "blank": 25,
+     "comment": 0
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.dom.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 64,
+     "code": 57,
+     "blank": 6,
+     "comment": 1
+    },
+    "functions": 0,
+    "classes": 0,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.service.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 306,
+     "code": 249,
+     "blank": 27,
+     "comment": 30
+    },
+    "functions": 0,
+    "classes": 2,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "StoryboardTutorialService",
+     "methods": 0,
+     "lines": 6
+    },
+    {
+     "name": "StoryboardTutorialService",
+     "methods": 17,
+     "lines": 243
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.message.spec.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 239,
+     "code": 196,
+     "blank": 42,
+     "comment": 1
+    },
+    "functions": 4,
+    "classes": 0,
+    "avg_complexity": 1.2
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "long_function",
+     "severity": "medium",
+     "message": "Function 'bubbleOf' has 53 lines (max: 50)",
+     "location": "bubbleOf"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "makeContainer",
+     "parameters": 0,
+     "lines": 7,
+     "complexity": 1
+    },
+    {
+     "name": "makeState",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 1
+    },
+    {
+     "name": "makeContext",
+     "parameters": 0,
+     "lines": 32,
+     "complexity": 1
+    },
+    {
+     "name": "bubbleOf",
+     "parameters": 0,
+     "lines": 53,
+     "complexity": 2
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.dom.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 131,
+     "code": 118,
+     "blank": 7,
+     "comment": 6
+    },
+    "functions": 6,
+    "classes": 0,
+    "avg_complexity": 8.8
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [
+    {
+     "type": "high_complexity",
+     "severity": "medium",
+     "message": "Function 'hasBalancedSelectorSyntax' has complexity 20 (max: 10)",
+     "location": "hasBalancedSelectorSyntax"
+    }
+   ],
+   "solid_violations": [],
+   "function_details": [
+    {
+     "name": "safeQuerySelectorAll",
+     "parameters": 0,
+     "lines": 18,
+     "complexity": 7
+    },
+    {
+     "name": "safeQuerySelector",
+     "parameters": 0,
+     "lines": 18,
+     "complexity": 7
+    },
+    {
+     "name": "safeClosest",
+     "parameters": 0,
+     "lines": 19,
+     "complexity": 8
+    },
+    {
+     "name": "containsUniversalSelector",
+     "parameters": 0,
+     "lines": 13,
+     "complexity": 4
+    },
+    {
+     "name": "isValidCssSelector",
+     "parameters": 0,
+     "lines": 16,
+     "complexity": 7
+    },
+    {
+     "name": "hasBalancedSelectorSyntax",
+     "parameters": 0,
+     "lines": 35,
+     "complexity": 20
+    }
+   ],
+   "class_details": []
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/theme.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 187,
+     "code": 147,
+     "blank": 20,
+     "comment": 20
+    },
+    "functions": 0,
+    "classes": 28,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "strings",
+     "methods": 0,
+     "lines": 9
+    },
+    {
+     "name": "applied",
+     "methods": 0,
+     "lines": 4
+    },
+    {
+     "name": "always",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "applied",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "of",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "the",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "the",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "the",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "the",
+     "methods": 0,
+     "lines": 2
+    },
+    {
+     "name": "of",
+     "methods": 0,
+     "lines": 2
+    }
+   ]
+  },
+  {
+   "file": "/home/demerson/development/pdm/decaf/decaf-ts/for-angular/src/storyboard/components/storyboard-tutorial/storyboard-tutorial.types.ts",
+   "language": "typescript",
+   "metrics": {
+    "lines": {
+     "total": 495,
+     "code": 349,
+     "blank": 29,
+     "comment": 117
+    },
+    "functions": 0,
+    "classes": 1,
+    "avg_complexity": 0.0
+   },
+   "quality_score": 100,
+   "grade": "A",
+   "smells": [],
+   "solid_violations": [],
+   "function_details": [],
+   "class_details": [
+    {
+     "name": "applied",
+     "methods": 0,
+     "lines": 42
+    }
+   ]
+  }
+ ]
+}

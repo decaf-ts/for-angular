@@ -2,6 +2,11 @@
    frame; this component fills it and switches Parameters / Settings / Docs /
    Output within one panel so the node face stays visible on the canvas. */
 :host {
+  --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
+  --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm);
+  --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs);
   display: block;
   flex: 1 1 auto;
   min-height: 0;

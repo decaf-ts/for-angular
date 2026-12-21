@@ -104,6 +104,28 @@ details and line references in `evidence/findings.md`):
   layout heights). Icon-glyph `font-size` declarations (graph node action glyphs / status symbol,
   storyboard close `×`, filter `ion-icon` 1.25rem) are icon geometry, the same exception as the
   previous delivery.
+- **Review round 1 (F3 decision, 2026-12-21) — scoped override resolution.** A custom property
+  holding `var()` resolves on the element that declares it, so the `:root` `--gx-*` aliases froze
+  `--dcf-control-height` / `--text-*` at the root and a scoped override on an ancestor never
+  reached the graph. New shape: keep the `:root` declarations and desktop reference values
+  (AC13/AC14 unchanged) and have **every graph component scope re-declare the aliases from the
+  library tokens** — `:host { --gx-control-height: var(--gx-density-control-height,
+  var(--dcf-control-height)); --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);
+  --gx-font-size-body-sm: var(--text-sm); --gx-font-size-body: var(--text-base);
+  --gx-font-size-label: var(--text-xs); }`, with the root `.graph-renderer` scope for the
+  `ViewEncapsulation.None` renderer — and add
+  `--gx-density-control-height: calc(var(--dcf-control-height) + 0.75rem)` to the comfortable
+  density rule so `[data-gx-density="comfortable"]` / `.gx-density--comfortable` keeps working
+  inside and outside a host. `--gx-touch-target: 44px` is untouched (44×44 touch contract kept).
+  Rejected: having graph rules read `--dcf-control-height` / `--text-*` directly — leaves the
+  `--gx-*` sizing/typography tokens unconsumed, breaks the density contract and custom node
+  templates reading `--gx-*`. Trade-off: a direct ancestor override of `--gx-control-height` /
+  `--gx-font-size-*` is superseded inside a graph component host; the consumer override surface is
+  `--dcf-control-height` / `--text-*` (the overrides skill contract). Guard: the graph component
+  stylesheet guard asserts the re-declaration per file; the reviewer's scoped probe is re-run live.
+  F1 (apex bar/line `xaxis` labels missing the palette `xs` size) and F2 (graph `ion-input` /
+  `ion-select` defaulting to Ionic's 44px) are implementer fixes in the same round; C12/C15/C17/C20
+  and the guard spec were updated to cover all three.
 - **Regression guard:** new `src/theme/entry-tokens.spec.ts` (entry control/text slots, graph
   foundation token aliases, source scan with the documented exception list, apex palette sizes)
   plus updates to the changed component specs (`calendar`, `kanban-board`, `scanner`, `gantt`,
@@ -122,6 +144,8 @@ details and line references in `evidence/findings.md`):
 `DECISION FLAGGED FOR REVIEW: builders dashboard swaps text-theme-sm/xs to text-sm/xs locally while the global --text-theme-xs/sm levels stay fixed 12/14px vs aliasing the compact theme levels to the derived scale — the side menu, badge and card are out of scope and tokens.spec C5 locks the compact levels.`
 
 `DECISION FLAGGED FOR REVIEW: the graph design doc 08-graph-design.md lives in the parent repository decaf-ts/workdocs/ai/project/technical-docs/design-specification/ (outside this repo); the graph invariant requires updating it in the same change, so the implementer edits it and reports the external path, leaving the parent-repo commit to the orchestrator/owner.`
+
+`DECISION FLAGGED FOR REVIEW: keep the :root --gx-* aliases and re-declare them in every graph component host scope (:host, root .graph-renderer scope for the ViewEncapsulation.None renderer) with a --gx-density-control-height density signal vs having graph rules read --dcf-control-height/--text-* directly — re-declaring lets a scoped ancestor override resolve at each graph host while keeping the --gx-* token names, the density contract and the 44x44 touch target; a direct --gx-* ancestor override is superseded inside graph hosts (the consumer override surface is --dcf-control-height/--text-*).`
 
 ## Throughput
 
@@ -182,6 +206,7 @@ behaviour has no existing test that fails for it today.
 
 - planner: not available
 - implementer: not available
+- reviewer: not available
 
 ## Implementer report
 
@@ -333,4 +358,91 @@ Prompts read: `/home/demerson/development/saaskit/utils/ai/prompts/documentation
 - Screenshot check — `no tracked screenshots`.
 - `validate_checks.py workdocs/ai/specs/features/control-size-entry-points --execute` —
   `0 error(s), 0 warning(s)`.
+
+## Fix round 1 (review findings F1, F2, F3)
+
+### What was fixed
+
+- **F1 — Apex bar/line `xaxis` labels read the palette scale.** `apex-options.ts` now gives the bar
+  chart `xaxis.labels` (vertical and horizontal-bar formatter branch) and the line chart
+  `xaxis.labels` `style: { fontSize: apexFont(palette, 'xs') }` beside the rotation/formatter
+  settings. `apex-options.spec.ts` asserts bar, horizontal bar and line `xaxis` styles (scaled and
+  desktop fallback), `apex-chart.component.spec.ts` asserts the live `xaxis.labels.style.fontSize`,
+  and `entry-tokens.spec.ts` guards the same. Live at 390: bar and line x-axis labels compute 14px
+  (`--text-xs`), 12px at 1280, and 18px under a `--dcf-font-size: 1.25rem` override.
+- **F2 — Graph Ionic fields follow `--gx-control-height`.** Set `min-height: var(--gx-control-height)`
+  on every graph `ion-input` / `ion-select` rule (`graph-condition-editor` `__select`/`__input`,
+  `graph-port-field` `__input`/`__textarea`, `graph-node-edit-modal` field/param `ion-input`,
+  `graph-switch-edit-modal` `__case-label`, `graph-engine-workflow-picker` `&__engine ion-select`,
+  `graph-node-inline-editor__param-row ion-input`) and `min-height: var(--dcf-control-height)` on
+  the demo-app `graph-breadcrumbs__rename-input` (outside the graph token scope).
+  `entry-tokens.spec.ts` guards each rule. Live: 36px at 1280 / 44px at 390 across condition editor,
+  port field, switch edit modal, workflow picker, inline editor, breadcrumbs and node edit modal;
+  the scoped `--dcf-control-height: 3rem` override yields 48px.
+- **F3 — Scoped override resolves at graph hosts (planner decision).** Kept the `:root` aliases and
+  `--gx-touch-target: 44px`; every graph component scope (19 component stylesheets, `:host`, and the
+  `.graph-renderer` root scope for the `ViewEncapsulation.None` renderer) re-declares
+  `--gx-control-height: var(--gx-density-control-height, var(--dcf-control-height))`,
+  `--gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem)` and
+  `--gx-font-size-body-sm/body/label: var(--text-sm/base/xs)`. The comfortable density rule in
+  `graph-design.tokens.scss` adds `--gx-density-control-height: calc(var(--dcf-control-height) +
+  0.75rem)` beside `--gx-control-height: var(--gx-control-height-lg)`. Header comment,
+  `graph-design.tokens.ts` docs, `src/diagrams/README.md` and the parent graph design doc update the
+  binding. Guard: the stylesheet guard asserts the five declarations per file and the density signal.
+  Live: `--dcf-control-height: 3rem` on a graph home story ancestor → tabs 48px, outside probe 36px;
+  `--text-sm: 2rem` → `--gx-font-size-body-sm` text 32px; comfortable density still 48px.
+- Evidence: `evidence/fix-round-1-live.json` (33/33 probe checks), `evidence/fix-round-1-stories.json`
+  (64 story/width runs; zero overflow, zero `.dcf-touch-target`, axe findings limited to the
+  pre-existing list plus `aria-toggle-field-name` on the newly probed node-edit-modal /
+  inline-editor checkbox stories in unchanged markup).
+
+### Flagged decision
+
+- `DECISION FLAGGED FOR REVIEW: set the real min-height: var(--gx-control-height) on graph ion-input /
+  ion-select host rules vs the prompt's --min-height: var(--gx-control-height) — installed Ionic 9
+  hardcodes min-height: 44px on its shadow :host and declares no --min-height variable; measured,
+  --min-height alone left every field at 44px at both widths, while min-height on the host class
+  overrides the shadow rule and yields 36px/44px and follows the scoped override. The guard spec,
+  README and parent doc state min-height.`
+
+### Gate results at the fix-round head
+
+- Scoped unit (`checks.md` Run unit): `Test Files 59 passed (59)`, `Tests 1098 passed (1098)`.
+- Graph suite: `Test Files 90 passed (90)`, `Tests 1337 passed (1337)`.
+- Full suite `npm run test:fast`: `Test Files 608 passed (608)`, `Tests 8702 passed | 1 skipped | 1 todo (8704)`, 143.68 s.
+- `./node_modules/.bin/tsc -p tsconfig.spec.json --noEmit` — exit 0.
+- `./node_modules/.bin/tsc -p tsconfig.lib.json --noEmit --sourceMap` — exit 0.
+- `rtk proxy npm run lint` — `All files pass linting.`, exit 0.
+- `npm run check:lib-css` — `All committed generated CSS matches its sources.`, exit 0.
+- `npm run storybook:build` — `Storybook build completed successfully`, exit 0.
+- Screenshot check — `no tracked screenshots`.
+
+### Changed files (fix round 1)
+
+- `src/charts/components/apex/apex-options.ts`, `apex-options.spec.ts`,
+  `apex-chart/apex-chart.component.spec.ts`
+- `src/diagrams/components/graph/tokens/graph-design.tokens.scss`, `graph-design.tokens.ts`
+- graph component SCSS: `boundary-node-template`, `graph-condition-editor`,
+  `graph-engine-workflow-picker`, `graph-ghost-node-template`, `graph-headerbar`, `graph-io-viewer`,
+  `graph-logs-widget`, `graph-node-edit-modal`, `graph-node-inspection/graph-node-inline-editor`,
+  `graph-node-inspection/graph-workflow-input-editor`, `graph-node-inspection/graph-node-inspection`,
+  `graph-node-template`, `graph-port-field`, `graph-renderer`, `graph-switch-edit-modal`,
+  `graph-templates-gallery`, `graph-toolbar`, `home`, `sidebar-menu`
+- `src/app/pages/graph/graph-breadcrumbs.component.scss`
+- `src/diagrams/README.md`, `src/theme/entry-tokens.spec.ts`
+- parent-repo `/home/demerson/development/pdm/decaf/decaf-ts/workdocs/ai/project/technical-docs/design-specification/08-graph-design.md` (external, not committed here)
+- `workdocs/ai/specs/features/control-size-entry-points/`: `REPORT.md`, `evidence/index.md`,
+  `evidence/fix-round-1-live.json`, `evidence/fix-round-1-stories.json`
+
+### Documented symbols (fix round)
+
+Prompts read earlier in the task: `doc.md`, `interface.md`, `constant.md`, `update-readme.md`.
+Updated: token sheet header and density comments (`graph-design.tokens.scss`),
+`graph-design.tokens.ts` module doc + `GraphDensityTokens` property docs (`compactControlHeight`,
+`comfortableControlHeight`), `src/diagrams/README.md` Styles section, parent graph design doc theming
+note.
+
+### Tokens (fix round)
+
+- implementer: not available
 
