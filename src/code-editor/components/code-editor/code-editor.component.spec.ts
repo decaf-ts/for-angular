@@ -483,12 +483,15 @@ describe('DcfCodeEditorComponent', () => {
     expect(fallbackTokens.filter((token) => /outline-/.test(token))).toEqual(['focus:outline-hidden']);
   });
 
-  it('draws no CodeMirror focus outline in the stylesheet', () => {
+  it('replaces the CodeMirror base focus outline in the stylesheet', () => {
     const scss = readFileSync(
       join(process.cwd(), 'src/code-editor/components/code-editor/code-editor.component.scss'),
       'utf8'
     );
-    expect(scss).not.toMatch(/\.cm-focused/);
+    const reset = scss.match(/\.dcf-code-editor-host\s+\.cm-editor\.cm-focused\s*\{([^}]*)\}/);
+    expect(reset).not.toBeNull();
+    expect(reset?.[1]).toMatch(/\boutline:\s*2px solid transparent\s*;/);
+    expect(reset?.[1]).toMatch(/\boutline-offset:\s*-2px\s*;/);
   });
 
   it('renders every theme slot', async () => {
