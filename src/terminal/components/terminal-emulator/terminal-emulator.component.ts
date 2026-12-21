@@ -362,7 +362,7 @@ export class TerminalEmulatorComponent implements IDecafComponent, AfterViewInit
     const terminal = this.terminal;
     if (!terminal) return;
     terminal.options.disableStdin = !writable;
-    if (writable) this.fitScreen();
+    this.fitScreen();
   }
 
   private applyInputs(
@@ -402,7 +402,9 @@ export class TerminalEmulatorComponent implements IDecafComponent, AfterViewInit
     const fit = this.fit;
     const node = this.screen()?.nativeElement;
     if (!terminal || !fit || !node) return;
-    if (!this.writable() || node.clientWidth === 0 || node.clientHeight === 0) return;
+    // Read-only terminals still fit the container and report the grid: `writable` only disables
+    // stdin and skips focus, it never freezes the geometry.
+    if (node.clientWidth === 0 || node.clientHeight === 0) return;
     const dimensions = fit.proposeDimensions();
     if (!dimensions) return;
     const maxCols = normalizeLimit(this.maxCols());

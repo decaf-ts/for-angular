@@ -336,12 +336,36 @@ describe('TerminalEmulatorComponent', () => {
     fit.dimensions = { cols: 1, rows: 0 };
     FakeResizeObserver.instances[0].trigger();
     expect(events).toHaveLength(2);
+  });
 
-    fixture.componentRef.setInput('writable', false);
-    fixture.detectChanges();
+  it('fits the grid and emits resizeEvent in read-only mode (writable false)', async () => {
+    const { fixture, terminal, fit, screen } = await mountReady({ writable: false });
+    setScreenSize(screen, 768, 288);
+    const events: TerminalEmulatorResizeEvent[] = [];
+    fixture.componentInstance.resizeEvent.subscribe((event) => events.push(event));
+
     fit.dimensions = { cols: 120, rows: 32 };
     FakeResizeObserver.instances[0].trigger();
-    expect(events).toHaveLength(2);
+
+    expect(terminal.options.disableStdin).toBe(true);
+    expect(terminal.focused).toBe(0);
+    expect(events).toEqual([{ cols: 120, rows: 32 }]);
+    expect(terminal.calls.at(-1)).toEqual({ type: 'resize', cols: 120, rows: 32 });
+
+    // Turning writable back off after an interactive mount keeps the grid fitted too.
+    fixture.componentRef.setInput('writable', true);
+    fixture.detectChanges();
+    fit.dimensions = { cols: 100, rows: 28 };
+    FakeResizeObserver.instances[0].trigger();
+    fixture.componentRef.setInput('writable', false);
+    fixture.detectChanges();
+    fit.dimensions = { cols: 90, rows: 26 };
+    FakeResizeObserver.instances[0].trigger();
+    expect(events).toEqual([
+      { cols: 120, rows: 32 },
+      { cols: 100, rows: 28 },
+      { cols: 90, rows: 26 },
+    ]);
   });
 
   it('stays inert with the translated unavailable copy when the xterm import fails', async () => {

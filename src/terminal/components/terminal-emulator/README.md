@@ -72,8 +72,8 @@ Public methods:
   `touchstart`) within 250 ms and is not a focus report (`\x1b[I` / `\x1b[O`).
 - **Resize**: a `ResizeObserver` fits the grid with `FitAddon.proposeDimensions()`, clamps to
   `maxCols`/`maxRows` when given, ignores below 2 columns or 1 row, and emits `resizeEvent` only
-  when the grid actually changes. Fitting is skipped while `writable` is false or the screen has no
-  size.
+  when the grid actually changes. Fitting runs in every mode — read-only (`writable: false`)
+  included — and only skips when the screen has no size.
 - **Keyboard exit and accessible name**: `attachCustomKeyEventHandler` returns `false` for `Tab`
   and `Shift+Tab`, so the browser moves focus out (no trap). The hidden xterm textarea receives
   `aria-label` = explicit `ariaLabel` when non-empty, otherwise the translated
@@ -121,6 +121,6 @@ npm run test:fast -- --include='terminal/components/terminal-emulator/**/*.spec.
 The spec stubs `@xterm/xterm` and `@xterm/addon-fit` with `testing/xterm.stub.ts` through
 `vi.mock` and stubs `ResizeObserver`; it proves the theme slots, `IDecafComponent` surface, lazy
 load and options, buffering order, `reset(snapshot)`, destroy no-ops, `dataEvent` typed heuristic,
-clamped/deduplicated `resizeEvent`, `writable` gating, accessible name, Tab release, unavailable
+clamped/deduplicated `resizeEvent`, read-only fitting, `writable` stdin/focus gating, accessible name, Tab release, unavailable
 fallback, axe WCAG A/AA in light and dark, and the palette/cursor/IME helpers. Real xterm rendering
 is verified in Storybook (`Libraries/Terminal/Emulator`).
