@@ -6,7 +6,7 @@
  * events: it commits through the host and keeps a rejection message on the changed field's own
  * form control so the field renders the error slot itself.
  */
-import type { AbstractControl } from '@angular/forms';
+import type { AbstractControl, ValidatorFn } from '@angular/forms';
 import { NgxEventHandler } from '@decaf-ts/for-angular';
 
 /**
@@ -95,13 +95,59 @@ export interface IGanttTaskDetailField {
  * @extends {NgxEventHandler}
  * @memberOf module:gantt/components/gantt/gantt-task-detail.handler
  */
+/**
+ * @description Temporary rejection validator installed per rejected control.
+ * @summary Handler members are called bound to the rendered field component (never to the handler
+ * instance), so the per-control validator lives in this module-level table keyed by the control
+ * itself: entries never cross fields or charts and are released with the control. The rejection
+ * travels as a validator instead of a raw `setErrors` call so the error survives every control
+ * recomputation: the field's own value accessor and form validation call
+ * `updateValueAndValidity` after the change event and would otherwise wipe a manual error.
+ */
+const rejectionValidators = new WeakMap<AbstractControl, ValidatorFn>();
+
+/**
+ * @description Removes the rejection validator previously installed on a control.
+ * @param {AbstractControl} control - Control whose rejection state is cleared.
+ * @return {void}
+ */
+function clearRejection(control: AbstractControl): void {
+  const validator = rejectionValidators.get(control);
+  if (!validator) return;
+  control.removeValidators(validator);
+  rejectionValidators.delete(control);
+}
+
+/**
+ * @description Installs a rejection validator carrying the translated rejection message.
+ * @param {AbstractControl} control - Control that receives the error.
+ * @param {string} message - Translated rejection text rendered by the field.
+ * @return {void}
+ */
+function setRejection(control: AbstractControl, message: string): void {
+  const validator: ValidatorFn = () => ({ ganttRejection: message });
+  rejectionValidators.set(control, validator);
+  control.addValidators(validator);
+}
+
+/**
+ * @description Handler of the Gantt task detail form fields.
+ * @summary Routes each `changeEvent` of the detail fields to the chart host stored on the
+ * rendered model and writes a refused commit's translated message onto the changed field's own
+ * control. A valid commit clears only that field's error. The no-op `SubmitEvent` consumes an
+ * implicit Enter submit so it never reaches the persistence pipeline.
+ * @class GanttTaskDetailHandler
+ * @extends {NgxEventHandler}
+ * @memberOf module:gantt/components/gantt/gantt-task-detail.handler
+ */
 export class GanttTaskDetailHandler extends NgxEventHandler {
   /**
    * @description Handles a detail field change event bound to the emitting field node.
-   * @summary Resolves the chart host from the rendered model, clears the field's own error,
-   * commits the value through the host and marks the control dirty and touched; a refused commit
-   * writes the translated rejection message into the control's errors and a valid commit leaves
-   * the control error-free.
+   * @summary Resolves the chart host from the rendered model, clears the field's own rejection
+   * validator, commits the value through the host and recomputes the control; a refused commit
+   * installs a rejection validator carrying the translated message (rendered in the field's own
+   * error slot) and a valid commit leaves the control error-free. The control is marked dirty
+   * and touched so the field shows its error state.
    * @param {IGanttTaskDetailField} component - Emitting field node.
    * @param {IGanttTaskDetailChangeEvent} event - Field change payload.
    * @param {string} name - Property name of the emitting field.
@@ -112,17 +158,19 @@ export class GanttTaskDetailHandler extends NgxEventHandler {
     const host = (session?.model as { readonly detailHost?: IGanttTaskDetailHost } | undefined)?.detailHost;
     if (!host) return;
     const componentName = component.name?.();
-    const field = typeof componentName === 'string' && componentName ? componentName : typeof name === 'string' ? name : '';
+    const field =
+      typeof componentName === 'string' && componentName ? componentName : typeof name === 'string' ? name : '';
     if (field !== 'start' && field !== 'end' && field !== 'progress') return;
     const control = component.formControl?.() ?? session?.formGroup?.get(field) ?? undefined;
     if (!control) return;
-    control.setErrors(null);
+    clearRejection(control);
     const value = event?.value;
     const result =
       field === 'progress'
         ? host.commitDetailProgress(value)
         : host.commitDetailDate(field, typeof value === 'string' ? value : String(value ?? ''));
-    if (!result.accepted && result.message) control.setErrors({ ganttRejection: result.message });
+    if (!result.accepted && result.message) setRejection(control, result.message);
+    control.updateValueAndValidity();
     control.markAsDirty();
     control.markAsTouched();
   }

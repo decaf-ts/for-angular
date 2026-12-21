@@ -149,6 +149,9 @@ describe('GanttTaskDetailHandler', () => {
     expect(start.errors).toEqual({ ganttRejection: 'Change rejected: Dependency violation' });
     expect(start.invalid).toBe(true);
     expect(end.errors).toBeNull();
+    // a later value-accessor or form validation recomputation keeps the rejection
+    start.updateValueAndValidity();
+    expect(start.errors).toEqual({ ganttRejection: 'Change rejected: Dependency violation' });
 
     handler.ChangeEvent(makeField('end', model, group, end), { value: '2024-03-04' }, 'end');
     expect(end.errors).toBeNull();

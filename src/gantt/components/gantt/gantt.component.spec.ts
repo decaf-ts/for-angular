@@ -1055,12 +1055,16 @@ describe('DcfGanttComponent', () => {
       await Promise.resolve();
       fixture.detectChanges();
       await waitForDetailFields(fixture);
-      const dateField = fixture.debugElement.query(By.css('ngx-decaf-date-picker')).componentInstance as {
-        changeEvent: { emit: (event: unknown) => void };
-      };
+      const dateField = fixture.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement;
       const rejected = vi.fn();
       component.taskDateChangeRejectedEvent.subscribe(rejected);
-      dateField.changeEvent.emit({ value: '2024-03-02' });
+      let day!: HTMLElement;
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        day = dateField.querySelector('[aria-label="March 2, 2024"]') as HTMLElement;
+        expect(day).not.toBeNull();
+      });
+      day.click();
       await vi.waitFor(() => {
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]')).not.toBeNull();
