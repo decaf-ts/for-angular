@@ -440,7 +440,6 @@ export interface IGanttTheme {
   readonly issue: string;
   readonly detail: string;
   readonly detailFields: string;
-  readonly fieldError: string;
   readonly help: string;
   readonly srOnly: string;
 }
@@ -497,7 +496,6 @@ export const ganttTheme = {
   detail:
     'dcf-gantt-detail flex flex-col gap-2 rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] p-3 [color:var(--gantt-color-text-main)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] forced-colors:border-[CanvasText] forced-colors:focus-visible:outline-[Highlight]',
   detailFields: 'dcf-gantt-detail-fields flex flex-col gap-3',
-  fieldError: 'dcf-gantt-field-error m-0 text-sm text-error-700 dark:text-error-300 forced-colors:text-[MarkText]',
   help: 'dcf-gantt-help m-0 text-sm [color:var(--gantt-color-text-muted)]',
   srOnly: 'dcf-gantt-sr-only sr-only',
 } as const satisfies IGanttTheme;

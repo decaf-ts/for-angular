@@ -111,7 +111,8 @@ export class GanttTaskDetailHandler extends NgxEventHandler {
     const session = component.session?.();
     const host = (session?.model as { readonly detailHost?: IGanttTaskDetailHost } | undefined)?.detailHost;
     if (!host) return;
-    const field = name || component.name?.() || '';
+    const componentName = component.name?.();
+    const field = typeof componentName === 'string' && componentName ? componentName : typeof name === 'string' ? name : '';
     if (field !== 'start' && field !== 'end' && field !== 'progress') return;
     const control = component.formControl?.() ?? session?.formGroup?.get(field) ?? undefined;
     if (!control) return;
@@ -121,7 +122,7 @@ export class GanttTaskDetailHandler extends NgxEventHandler {
       field === 'progress'
         ? host.commitDetailProgress(value)
         : host.commitDetailDate(field, typeof value === 'string' ? value : String(value ?? ''));
-    if (!result.accepted) control.setErrors({ ganttRejection: result.message ?? '' });
+    if (!result.accepted && result.message) control.setErrors({ ganttRejection: result.message });
     control.markAsDirty();
     control.markAsTouched();
   }

@@ -32,13 +32,17 @@ import {
 } from '@worktile/gantt';
 import type { GanttI18nLocaleConfig } from '@worktile/gantt';
 import type { GanttBarClickEvent, GanttDragEvent, GanttSelectedEvent, GanttViewType } from '@worktile/gantt';
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import {
   AngularEngineKeys,
   DcfButtonComponent,
+  DcfCrudFormComponent,
   DcfDatePickerComponent,
   DcfEmptyStateComponent,
   DcfInputFieldComponent,
+  DcfLayoutComponent,
   DcfOffcanvasComponent,
+  DcfRendererComponent,
   DcfSpinnerComponent,
   Dynamic,
   generateRandomValue,
@@ -97,6 +101,8 @@ import {
   DcfGanttTaskDetailDirective,
 } from '../../directives/gantt-template.directives';
 import { resolveGanttLocale } from './gantt-locale';
+import { GanttTaskDetailModel, ganttTaskDetailDefinition } from './gantt-task-detail.model';
+import type { IGanttTaskDetailCommitResult, IGanttTaskDetailHost } from './gantt-task-detail.handler';
 
 function ganttDayOrdinal(value: Date): number {
   return Math.floor(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) / 86_400_000);
@@ -159,14 +165,19 @@ function ganttDayOrdinal(value: Date): number {
   imports: [
     CommonModule,
     DcfButtonComponent,
-    DcfDatePickerComponent,
     DcfEmptyStateComponent,
-    DcfInputFieldComponent,
     DcfOffcanvasComponent,
+    DcfRendererComponent,
     DcfSpinnerComponent,
     NgxGanttModule,
   ],
   providers: [
+    // Every tag the detail form can materialize through ngx-decaf-renderer (direct tags and the
+    // crud-form chain); listing them keeps the @Dynamic selector registration evaluated.
+    DcfCrudFormComponent,
+    DcfLayoutComponent,
+    DcfDatePickerComponent,
+    DcfInputFieldComponent,
     GanttConfigService,
     {
       provide: GANTT_GLOBAL_CONFIG,
@@ -471,16 +482,55 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     const taskId = this.selectedTaskId();
     return taskId ? (this.mapping().byId.get(taskId) ?? null) : null;
   });
-  protected readonly detailDateError = signal<{
-    field: 'start' | 'end';
-    reason: GanttDateChangeRejectionReason;
-  } | null>(null);
-  protected readonly detailProgressError = signal<GanttProgressChangeRejectionReason | null>(null);
   private readonly lastDateRejection = signal<{ taskId: string; reason: GanttDateChangeRejectionReason } | null>(null);
   private readonly lastProgressRejection = signal<{
     taskId: string;
     reason: GanttProgressChangeRejectionReason;
   } | null>(null);
+  private readonly detailHost: IGanttTaskDetailHost = {
+    commitDetailDate: (field, value): IGanttTaskDetailCommitResult => {
+      const task = this.editing();
+      if (!task) return { accepted: false };
+      this.lastDateRejection.set(null);
+      const current = this.mapping().byId.get(task.taskId);
+      if (!current) return this.detailRejection('unknown-task');
+      const start = field === 'start' ? value : this.detailDateValue(current.start);
+      const end = field === 'end' ? value : this.detailDateValue(current.end);
+      const mode = task.milestone ? 'move' : 'resize';
+      if (this.applyDateChange(task.taskId, start, end, mode)) return { accepted: true };
+      return this.detailRejection(this.lastDateRejection()?.reason ?? 'invalid-date');
+    },
+    commitDetailProgress: (value): IGanttTaskDetailCommitResult => {
+      const task = this.editing();
+      if (!task) return { accepted: false };
+      this.lastProgressRejection.set(null);
+      const percentage =
+        typeof value === 'number' ? value : typeof value === 'string' && value !== '' ? Number(value) : Number.NaN;
+      if (this.setProgress(task.taskId, percentage / 100)) return { accepted: true };
+      return this.detailRejection(this.lastProgressRejection()?.reason ?? 'invalid-progress');
+    },
+  };
+  protected readonly detailModel = computed<GanttTaskDetailModel | null>(() => {
+    const task = this.editing();
+    if (!task) return null;
+    return new GanttTaskDetailModel(
+      {
+        start: this.detailDateValue(task.start),
+        end: this.detailDateValue(task.end),
+        progress: this.detailProgressValue(task.progress),
+      },
+      this.detailHost
+    );
+  });
+  protected readonly detailDefinition = computed(() => {
+    const model = this.detailModel();
+    const task = this.editing();
+    return model && task ? ganttTaskDetailDefinition(model, task.milestone) : undefined;
+  });
+  protected readonly detailOperation = computed(() => {
+    const task = this.editing();
+    return task && this.detailReadOnly(task) ? OperationKeys.READ : OperationKeys.CREATE;
+  });
 
   protected readonly mapping = computed(() =>
     buildGanttMapping(this.items(), this.config(), {
@@ -796,36 +846,13 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     return value === null ? '' : Math.round(value * 100);
   }
 
-  protected handleDetailDateChange(field: 'start' | 'end', value: string): void {
-    const task = this.editing();
-    if (!task) return;
-    this.detailDateError.set(null);
-    this.lastDateRejection.set(null);
-    const current = this.mapping().byId.get(task.taskId);
-    if (!current) return;
-    const start = field === 'start' ? value : this.detailDateValue(current.start);
-    const end = field === 'end' ? value : this.detailDateValue(current.end);
-    const mode = task.milestone ? 'move' : 'resize';
-    if (!this.applyDateChange(task.taskId, start, end, mode)) {
-      const rejection = this.lastDateRejection();
-      this.detailDateError.set({ field, reason: rejection?.reason ?? 'invalid-date' });
-    }
-  }
-
-  protected handleDetailProgressChange(value: string | number | (string | number)[] | null | undefined): void {
-    const task = this.editing();
-    if (!task) return;
-    this.detailProgressError.set(null);
-    this.lastProgressRejection.set(null);
-    const percentage =
-      typeof value === 'number' ? value : typeof value === 'string' && value !== '' ? Number(value) : Number.NaN;
-    if (!this.setProgress(task.taskId, percentage / 100)) {
-      this.detailProgressError.set(this.lastProgressRejection()?.reason ?? 'invalid-progress');
-    }
-  }
-
-  protected rejectionText(reason: GanttDateChangeRejectionReason | GanttProgressChangeRejectionReason): string {
-    return this.text(`reason_${reason}`);
+  private detailRejection(
+    reason: GanttDateChangeRejectionReason | GanttProgressChangeRejectionReason
+  ): IGanttTaskDetailCommitResult {
+    return {
+      accepted: false,
+      message: this.text('detail_rejected', { reason: this.text(`reason_${reason}`) }),
+    };
   }
 
   protected detailReadOnly(task: GanttMappedTask<T>): boolean {
@@ -1288,8 +1315,6 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       task: mapped.task,
       taskId: mapped.taskId,
     });
-    this.detailDateError.set(null);
-    this.detailProgressError.set(null);
     this.editingTaskId.set(mapped.taskId);
     this.announce(this.text('announcement_editing', { title: mapped.title }));
     // focus on open belongs to the offcanvas: it captures the opener and moves focus to the

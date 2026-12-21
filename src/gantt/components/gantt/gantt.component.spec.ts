@@ -186,8 +186,17 @@ function configure(options: RenderOptions = {}, imports: unknown[] = [DcfGanttCo
   const dark = signal(false);
   const media = {
     isDarkModeSignal: dark,
-    toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean): void => {
-      element.nativeElement.classList.toggle(className, enabled);
+    toggleClass: (
+      component: ElementRef<HTMLElement> | HTMLElement | unknown[],
+      className: string,
+      enabled: boolean
+    ): void => {
+      const elements = Array.isArray(component) ? component : [component];
+      for (const element of elements) {
+        const target =
+          (element as ElementRef<HTMLElement>)?.nativeElement ?? (element as HTMLElement | undefined);
+        target?.classList?.toggle(className, enabled);
+      }
     },
   };
   TestBed.configureTestingModule({
@@ -829,6 +838,19 @@ describe('DcfGanttComponent', () => {
   });
 
   describe('detail fields', () => {
+    async function waitForDetailFields(
+      fixture: ComponentFixture<unknown>,
+      options: { dates?: number; inputs?: number } = {}
+    ): Promise<void> {
+      const dates = options.dates ?? 2;
+      const inputs = options.inputs ?? 1;
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelectorAll('ngx-decaf-date-picker')).toHaveLength(dates);
+        expect(fixture.nativeElement.querySelectorAll('ngx-decaf-input')).toHaveLength(inputs);
+      });
+    }
+
     it('prefills start, end and progress from the task with translated labels', async () => {
       const fixture = render({
         translations: {
@@ -839,15 +861,21 @@ describe('DcfGanttComponent', () => {
       });
       fixture.componentInstance.requestTaskEdit('a');
       fixture.detectChanges();
+      await waitForDetailFields(fixture);
       await waitForDatePickers(fixture);
       const dateFields = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-date-picker')) as HTMLElement[];
       const progressField = fixture.nativeElement.querySelector('ngx-decaf-input') as HTMLElement;
-      expect(dateFields).toHaveLength(2);
       expect(dateFields[0].textContent).toContain('Start');
       expect(dateFields[1].textContent).toContain('End');
       // The hidden original inputs carry canonical ISO values; Flatpickr's visible altInputs show localized values.
-      expect((dateFields[0].querySelector('input[type="hidden"]') as HTMLInputElement).value).toBe('2024-03-01');
-      expect((dateFields[1].querySelector('input[type="hidden"]') as HTMLInputElement).value).toBe('2024-03-03');
+      await vi.waitFor(() => {
+        expect((dateFields[0].querySelector('input[type="hidden"]') as HTMLInputElement | null)?.value).toBe(
+          '2024-03-01'
+        );
+        expect((dateFields[1].querySelector('input[type="hidden"]') as HTMLInputElement | null)?.value).toBe(
+          '2024-03-03'
+        );
+      });
       expect(progressField.textContent).toContain('Progress');
       expect((progressField.querySelector('input') as HTMLInputElement).value).toBe('40');
       for (const field of [...dateFields, progressField]) {
@@ -859,17 +887,18 @@ describe('DcfGanttComponent', () => {
       }
     });
 
-    it('committing a new range emits taskDateChanged with reason control', () => {
+    it('committing a new range emits taskDateChanged with reason control', async () => {
       const fixture = render();
       const component = fixture.componentInstance;
       component.requestTaskEdit('a');
       fixture.detectChanges();
+      await waitForDetailFields(fixture);
       const dateField = fixture.debugElement.query(By.css('ngx-decaf-date-picker')).componentInstance as {
-        dateChangeEvent: { emit: (event: unknown) => void };
+        changeEvent: { emit: (event: unknown) => void };
       };
       const changed = vi.fn();
       component.taskDateChangedEvent.subscribe(changed);
-      dateField.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
+      dateField.changeEvent.emit({ value: '2024-03-02' });
       expect(changed).toHaveBeenCalledWith(
         expect.objectContaining({
           taskId: 'a',
@@ -888,40 +917,52 @@ describe('DcfGanttComponent', () => {
       component.taskDateChangedEvent.subscribe(changed);
       component.requestTaskEdit('a');
       fixture.detectChanges();
+      await waitForDetailFields(fixture);
       await waitForDatePickers(fixture);
 
       const startPicker = fixture.debugElement.query(By.css('ngx-decaf-date-picker')).componentInstance as {
-        dateChangeEvent: { emit: (event: unknown) => void };
+        changeEvent: { emit: (event: unknown) => void };
       };
-      startPicker.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
+      startPicker.changeEvent.emit({ value: '2024-03-02' });
       fixture.detectChanges();
-      await waitForDatePickers(fixture);
-      expect(
-        (fixture.nativeElement.querySelector('ngx-decaf-date-picker input[type="hidden"]') as HTMLInputElement).value
-      ).toBe('2024-03-02');
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(
+          (fixture.nativeElement.querySelector('ngx-decaf-date-picker input[type="hidden"]') as HTMLInputElement | null)
+            ?.value
+        ).toBe('2024-03-02');
+      });
 
       const endPicker = fixture.debugElement.queryAll(By.css('ngx-decaf-date-picker'))[1].componentInstance as {
-        dateChangeEvent: { emit: (event: unknown) => void };
+        changeEvent: { emit: (event: unknown) => void };
       };
-      endPicker.dateChangeEvent.emit({ dateStr: '2024-03-04', selectedDates: [], instance: {} });
+      endPicker.changeEvent.emit({ value: '2024-03-04' });
       fixture.detectChanges();
-      await waitForDatePickers(fixture);
-      const currentValues = Array.from(
-        fixture.nativeElement.querySelectorAll('ngx-decaf-date-picker input[type="hidden"]'),
-        (input) => (input as HTMLInputElement).value
-      );
-      expect(currentValues).toEqual(['2024-03-02', '2024-03-04']);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(
+          Array.from(
+            fixture.nativeElement.querySelectorAll('ngx-decaf-date-picker input[type="hidden"]'),
+            (input) => (input as HTMLInputElement).value
+          )
+        ).toEqual(['2024-03-02', '2024-03-04']);
+      });
       expect(changed.mock.calls.map(([event]) => (event as GanttTaskDateChangeEvent<Task>).current)).toEqual([
         expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-03' }),
         expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }),
       ]);
     });
 
-    it('Escape inside a date input does not close the dialog', () => {
+    it('Escape inside a date input does not close the dialog', async () => {
       const fixture = render();
       fixture.componentInstance.requestTaskEdit('a');
       fixture.detectChanges();
-      const input = fixture.nativeElement.querySelector('ngx-decaf-date-picker input') as HTMLInputElement;
+      let input!: HTMLInputElement;
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        input = fixture.nativeElement.querySelector('ngx-decaf-date-picker input') as HTMLInputElement;
+        expect(input).not.toBeNull();
+      });
       input.addEventListener(
         'keydown',
         (event) => {
@@ -940,11 +981,16 @@ describe('DcfGanttComponent', () => {
       const pointerFixture = render();
       pointerFixture.componentInstance.requestTaskEdit('a');
       pointerFixture.detectChanges();
-      await waitForDatePickers(pointerFixture);
+      await waitForDetailFields(pointerFixture);
       const pointerDate = pointerFixture.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement;
       const pointerChanged = vi.fn();
       pointerFixture.componentInstance.taskDateChangedEvent.subscribe(pointerChanged);
-      const pointerDay = pointerDate.querySelector('[aria-label="March 2, 2024"]') as HTMLElement;
+      let pointerDay!: HTMLElement;
+      await vi.waitFor(() => {
+        pointerFixture.detectChanges();
+        pointerDay = pointerDate.querySelector('[aria-label="March 2, 2024"]') as HTMLElement;
+        expect(pointerDay).not.toBeNull();
+      });
       pointerDay.click();
       expect(pointerChanged).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -956,11 +1002,16 @@ describe('DcfGanttComponent', () => {
       const keyboardFixture = render();
       keyboardFixture.componentInstance.requestTaskEdit('a');
       keyboardFixture.detectChanges();
-      await waitForDatePickers(keyboardFixture);
+      await waitForDetailFields(keyboardFixture);
       const keyboardField = keyboardFixture.nativeElement.querySelectorAll('ngx-decaf-date-picker')[1] as HTMLElement;
       const keyboardChanged = vi.fn();
       keyboardFixture.componentInstance.taskDateChangedEvent.subscribe(keyboardChanged);
-      const keyboardDay = keyboardField.querySelector('[aria-label="March 4, 2024"]') as HTMLElement;
+      let keyboardDay!: HTMLElement;
+      await vi.waitFor(() => {
+        keyboardFixture.detectChanges();
+        keyboardDay = keyboardField.querySelector('[aria-label="March 4, 2024"]') as HTMLElement;
+        expect(keyboardDay).not.toBeNull();
+      });
       keyboardDay.focus();
       keyboardDay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
       expect(keyboardChanged).toHaveBeenCalledWith(
@@ -971,11 +1022,12 @@ describe('DcfGanttComponent', () => {
       );
     });
 
-    it('committing a progress emits taskProgressChanged with reason control', () => {
+    it('committing a progress emits taskProgressChanged with reason control', async () => {
       const fixture = render();
       const component = fixture.componentInstance;
       component.requestTaskEdit('a');
       fixture.detectChanges();
+      await waitForDetailFields(fixture);
       const input = fixture.nativeElement.querySelector('ngx-decaf-input input') as HTMLInputElement;
       const changed = vi.fn();
       component.taskProgressChangedEvent.subscribe(changed);
@@ -991,7 +1043,7 @@ describe('DcfGanttComponent', () => {
       );
     });
 
-    it('shows the rejection reason next to the field and emits the rejection output', async () => {
+    it('shows the rejection reason in the date field error slot and emits the rejection output', async () => {
       const fixture = render({
         translations: {
           'component.gantt.detail_rejected': 'Change rejected: {{reason}}',
@@ -1002,26 +1054,30 @@ describe('DcfGanttComponent', () => {
       component.requestTaskEdit('b');
       await Promise.resolve();
       fixture.detectChanges();
+      await waitForDetailFields(fixture);
       const dateField = fixture.debugElement.query(By.css('ngx-decaf-date-picker')).componentInstance as {
-        dateChangeEvent: { emit: (event: unknown) => void };
+        changeEvent: { emit: (event: unknown) => void };
       };
       const rejected = vi.fn();
       component.taskDateChangeRejectedEvent.subscribe(rejected);
-      dateField.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
-      fixture.detectChanges();
+      dateField.changeEvent.emit({ value: '2024-03-02' });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]')).not.toBeNull();
+      });
       const field = fixture.nativeElement.querySelector('ngx-decaf-date-picker input') as HTMLInputElement;
       const errorId = field.getAttribute('aria-describedby');
-      const error = fixture.nativeElement.querySelector(`#${errorId}`) as HTMLElement;
+      const error = fixture.nativeElement.querySelector(`[id="${errorId}"]`) as HTMLElement;
       expect(rejected).toHaveBeenCalledWith(expect.objectContaining({ taskId: 'b', reason: 'dependency-violation' }));
       expect(field.getAttribute('aria-invalid')).toBe('true');
       expect(error.getAttribute('role')).toBe('alert');
+      expect(error.closest('ngx-decaf-field-error')).not.toBeNull();
       expect(error.textContent).toContain('Change rejected: Dependency violation');
       await Promise.resolve();
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[aria-live="polite"]')?.textContent).not.toContain(
         'announcement_date_rejected'
       );
-      expectSlotRendered(ganttTheme.fieldError, fixture.nativeElement);
     });
 
     it('asserts the announcement after its microtask instead of a synchronous negative', async () => {
@@ -1038,43 +1094,52 @@ describe('DcfGanttComponent', () => {
       );
     });
 
-    it('offers a single date for a milestone and read-only fields while read-only or disabled', () => {
-      const milestone = render();
+    it('offers a single date for a milestone and read-only text while read-only or disabled', async () => {
+      const translations = {
+        'component.gantt.detail_start': 'Start',
+        'component.gantt.detail_end': 'End',
+        'component.gantt.detail_progress': 'Progress',
+      };
+      const milestone = render({ translations });
       milestone.componentInstance.requestTaskEdit('m');
       milestone.detectChanges();
-      expect(milestone.nativeElement.querySelectorAll('ngx-decaf-date-picker')).toHaveLength(1);
+      await waitForDetailFields(milestone, { dates: 1 });
+      const singlePicker = milestone.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement;
+      expect(singlePicker.textContent).toContain('Start');
+      const milestoneLabel = singlePicker.querySelector('label') as HTMLLabelElement;
+      expect(milestoneLabel.htmlFor).not.toBe('');
+      expect(document.getElementById(milestoneLabel.htmlFor)).toBe(
+        singlePicker.querySelector('input:not([type="hidden"])') ?? singlePicker.querySelector('input')
+      );
 
-      const readonly = render();
+      const readonly = render({ translations });
       readonly.componentRef.setInput('readonly', true);
       readonly.detectChanges();
       readonly.componentInstance.requestTaskEdit('a');
       readonly.detectChanges();
+      await waitForDetailFields(readonly);
       expect(
         (readonly.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement).querySelector('input')
       ).toBeNull();
       expect(
         (readonly.nativeElement.querySelector('ngx-decaf-input') as HTMLElement).querySelector('input')
       ).toBeNull();
-      expect(
-        (
-          Array.from(readonly.nativeElement.querySelectorAll('.dcf-gantt-detail-fields [role="group"]')) as Element[]
-        ).map((group) => group.getAttribute('aria-label'))
-      ).toEqual([
-        'translated:component.gantt.detail_start',
-        'translated:component.gantt.detail_end',
-        'translated:component.gantt.detail_progress',
-      ]);
-      expect(
-        (Array.from(readonly.nativeElement.querySelectorAll('label[for]')) as HTMLLabelElement[]).every(
-          (label) => document.getElementById(label.htmlFor) !== null
-        )
-      ).toBe(true);
+      const readonlyLabels = Array.from(
+        readonly.nativeElement.querySelectorAll('.dcf-gantt-detail-fields label')
+      ) as HTMLLabelElement[];
+      expect(readonlyLabels.map((label) => label.textContent?.trim())).toEqual(['Start', 'End', 'Progress']);
+      const readonlyText = (readonly.nativeElement.querySelector('.dcf-gantt-detail-fields') as HTMLElement)
+        .textContent;
+      expect(readonlyText).toContain('2024-03-01');
+      expect(readonlyText).toContain('2024-03-03');
+      expect(readonlyText).toContain('40');
 
-      const disabled = render();
+      const disabled = render({ translations });
       disabled.componentRef.setInput('disabled', true);
       disabled.detectChanges();
       disabled.componentInstance.requestTaskEdit('a');
       disabled.detectChanges();
+      await waitForDetailFields(disabled);
       expect(
         (disabled.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement).querySelector('input')
       ).toBeNull();

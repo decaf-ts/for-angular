@@ -310,149 +310,18 @@
           class="dcf-gantt-detail-fields"
           [ngClass]="theme.detailFields"
         >
-        <div
-          role="group"
-          [attr.aria-label]="
-            detailReadOnly(editingTask) ? text('detail_start') : null
-          "
-        >
-          @if (detailReadOnly(editingTask)) {
-            <span>{{ text('detail_start') }}</span>
-          }
-          <!-- TODO(AD-022): browser-check the editable date input after the lib date-picker fix for input editability and app-locale formatting. -->
-          @for (
-            version of [
-              editingTask.taskId + ':' + detailDateValue(editingTask.start),
-            ];
-            track version
-          ) {
-            <ngx-decaf-date-picker
-              [name]="'gantt-start-' + resolvedInstanceId()"
-              [label]="
-                detailReadOnly(editingTask)
-                  ? ''
-                  : 'component.gantt.detail_start'
-              "
-              [defaultDate]="detailDateValue(editingTask.start)"
-              [value]="detailDateValue(editingTask.start)"
-              [readonly]="detailReadOnly(editingTask)"
-              [error]="detailDateError()?.field === 'start'"
-              [ariaDescribedBy]="
-                detailDateError()?.field === 'start'
-                  ? 'gantt-start-' + resolvedInstanceId() + '-error'
-                  : undefined
-              "
-              (dateChangeEvent)="
-                handleDetailDateChange('start', $event.dateStr)
-              "
+          <ngx-decaf-renderer
+            [model]="detailModel()"
+            [definition]="detailDefinition()"
+            [operation]="detailOperation()"
+          />
+          @if (detailTemplate(); as detail) {
+            <ng-container
+              [ngTemplateOutlet]="detail.templateRef"
+              [ngTemplateOutletContext]="detailContext(editingTask)"
             />
           }
         </div>
-        @if (!editingTask.milestone) {
-          <div
-            role="group"
-            [attr.aria-label]="
-              detailReadOnly(editingTask) ? text('detail_end') : null
-            "
-          >
-            @if (detailReadOnly(editingTask)) {
-              <span>{{ text('detail_end') }}</span>
-            }
-            @for (
-              version of [
-                editingTask.taskId + ':' + detailDateValue(editingTask.end),
-              ];
-              track version
-            ) {
-              <ngx-decaf-date-picker
-                [name]="'gantt-end-' + resolvedInstanceId()"
-                [label]="
-                  detailReadOnly(editingTask)
-                    ? ''
-                    : 'component.gantt.detail_end'
-                "
-                [defaultDate]="detailDateValue(editingTask.end)"
-                [value]="detailDateValue(editingTask.end)"
-                [readonly]="detailReadOnly(editingTask)"
-                [error]="detailDateError()?.field === 'end'"
-                [ariaDescribedBy]="
-                  detailDateError()?.field === 'end'
-                    ? 'gantt-end-' + resolvedInstanceId() + '-error'
-                    : undefined
-                "
-                (dateChangeEvent)="
-                  handleDetailDateChange('end', $event.dateStr)
-                "
-              />
-            }
-          </div>
-        }
-        @if (detailDateError(); as dateError) {
-          <p
-            class="dcf-gantt-field-error"
-            [ngClass]="theme.fieldError"
-            [id]="
-              'gantt-' + dateError.field + '-' + resolvedInstanceId() + '-error'
-            "
-            role="alert"
-          >
-            {{
-              text('detail_rejected', {
-                reason: rejectionText(dateError.reason),
-              })
-            }}
-          </p>
-        }
-        <div
-          role="group"
-          [attr.aria-label]="
-            detailReadOnly(editingTask) ? text('detail_progress') : null
-          "
-        >
-          @if (detailReadOnly(editingTask)) {
-            <span>{{ text('detail_progress') }}</span>
-          }
-          <ngx-decaf-input
-            [name]="'gantt-progress-' + resolvedInstanceId()"
-            [type]="'number'"
-            [label]="
-              detailReadOnly(editingTask)
-                ? ''
-                : 'component.gantt.detail_progress'
-            "
-            [min]="'0'"
-            [max]="'100'"
-            [step]="1"
-            [value]="detailProgressValue(editingTask.progress)"
-            [readonly]="detailReadOnly(editingTask)"
-            [error]="detailProgressError() !== null"
-            [ariaDescribedBy]="
-              detailProgressError() !== null
-                ? 'gantt-progress-' + resolvedInstanceId() + '-error'
-                : undefined
-            "
-            (changeEvent)="handleDetailProgressChange($event.value)"
-          />
-        </div>
-        @if (detailProgressError(); as progressError) {
-          <p
-            class="dcf-gantt-field-error"
-            [ngClass]="theme.fieldError"
-            [id]="'gantt-progress-' + resolvedInstanceId() + '-error'"
-            role="alert"
-          >
-            {{
-              text('detail_rejected', { reason: rejectionText(progressError) })
-            }}
-          </p>
-        }
-      </div>
-      @if (detailTemplate(); as detail) {
-        <ng-container
-          [ngTemplateOutlet]="detail.templateRef"
-          [ngTemplateOutletContext]="detailContext(editingTask)"
-        />
-      }
       </div>
     }
   </ngx-decaf-offcanvas>
