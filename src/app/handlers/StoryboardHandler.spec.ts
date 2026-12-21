@@ -45,9 +45,11 @@ function fakeDemo() {
 }
 
 function fakeInput() {
+  const value = signal<unknown>('');
   return {
     label: signal('storyboardPage.name_label'),
-    value: signal<unknown>(''),
+    value,
+    setValue: vi.fn((next: unknown) => value.set(next)),
     inputEvent: output<{ value: unknown; event: Event }>(),
   };
 }
@@ -238,7 +240,7 @@ describe('StoryboardHandler', () => {
     expect(input.inputEvent.observers).toHaveLength(1);
   });
 
-  it('resets the stored name when a new name input is captured', async () => {
+  it('restores the stored name into a newly captured input and confirms it', async () => {
     const handler = new StoryboardHandler();
     const demo = fakeDemo();
     const first = fakeInput();
@@ -246,10 +248,12 @@ describe('StoryboardHandler', () => {
     await render(handler, demo);
     first.inputEvent.next({ value: 'Ada', event: new Event('input') });
 
-    await render(handler, fakeInput());
+    const second = fakeInput();
+    await render(handler, second);
     await handler.handleClick(undefined, undefined, 'confirm');
 
-    expect(demo.confirmedValue()).toBe('');
+    expect(second.value()).toBe('Ada');
+    expect(demo.confirmedValue()).toBe('Ada');
   });
 
   it('points the confirm tutorial step at the model confirm hook', () => {

@@ -52,6 +52,7 @@ interface DemoView {
 interface NameInput {
   label: () => string;
   value: Writable<unknown>;
+  setValue?(value: unknown): void;
   inputEvent: Output<{ value?: unknown }>;
 }
 
@@ -90,7 +91,7 @@ export class StoryboardHandler extends NgxEventHandler {
   static demo?: DemoView;
   /** @description Name input captured by the render hook. */
   static nameInput?: NameInput;
-  /** @description Current text of the name input, confirmed into the status panel. */
+  /** @description Current text of the name input; restored into a newly captured input and confirmed into the status panel. */
   static personName = '';
   static buttons = new Map<string, Button>();
   static readonly tutorialScenario: StoryboardTutorialScenario = {
@@ -210,7 +211,6 @@ export class StoryboardHandler extends NgxEventHandler {
     ) {
       const input = target as NameInput;
       StoryboardHandler.nameInput = input;
-      StoryboardHandler.personName = '';
       if (!wiredOutputs.has(input)) {
         wiredOutputs.add(input);
         input.inputEvent.subscribe((detail) => {
@@ -219,6 +219,8 @@ export class StoryboardHandler extends NgxEventHandler {
           StoryboardHandler.nameInput?.value.set(value);
         });
       }
+      if (input.setValue) input.setValue(StoryboardHandler.personName);
+      else input.value.set(StoryboardHandler.personName);
     } else if (target.confirmedValue && target.statusKey && target.activeStep && target.lastEvent) {
       StoryboardHandler.demo = target as DemoView;
     } else if (target.disabled && target.className) {

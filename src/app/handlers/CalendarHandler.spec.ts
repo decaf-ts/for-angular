@@ -51,11 +51,17 @@ function fakeInput(): Record<string, unknown> {
 }
 
 function fakeSelect(): Record<string, unknown> {
+  const value = writable('#2563eb');
+  const changeEvent = new Subject<{ value: unknown; event: Event }>();
   return {
     label: () => 'calendarPage.event_color_label',
-    changeEvent: new Subject<{ value: unknown; event: Event }>(),
-    value: writable('#2563eb'),
-    handleSelectOption: vi.fn(),
+    inputEvent: new Subject<{ value: unknown; event: Event }>(),
+    changeEvent,
+    value,
+    handleSelect: vi.fn((next: unknown) => {
+      value.set(String(next));
+      changeEvent.next({ value: next, event: new Event('change') });
+    }),
   };
 }
 
@@ -198,7 +204,33 @@ describe('CalendarHandler', () => {
   });
 
   it('writes the color through the select write path on reset', () => {
+    (select['changeEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: '#16a34a',
+      event: new Event('change'),
+    });
     void handler.handleClick.call(host, host, new Event('click'), 'reset');
-    expect(select['handleSelectOption']).toHaveBeenCalledWith('#2563eb');
+    expect(select['handleSelect']).toHaveBeenCalledWith('#2563eb');
+    expect((select['value'] as () => unknown)()).toBe('#2563eb');
+  });
+
+  it('captures the select despite its inherited inputEvent and uses the picked color for a new event', () => {
+    expect(CalendarHandler.colorSelect).toBe(select);
+    expect(CalendarHandler.titleInput).toBe(title);
+    (host['dateSelectedEvent'] as Subject<{ date: string }>).next({ date: '2026-11-25' });
+    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: 'Green run',
+      event: new Event('input'),
+    });
+    (select['changeEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: '#16a34a',
+      event: new Event('change'),
+    });
+    void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
+    const events = (host['calendarEvents'] as () => CalendarEvent[])();
+    expect(events.find((event) => event.title === 'Green run')?.color).toBe('#16a34a');
+  });
+
+  it('applies the default color to the select when it is captured', () => {
+    expect(select['handleSelect']).toHaveBeenCalledWith('#2563eb');
   });
 });

@@ -37,8 +37,8 @@ interface ICalendarColorSelect {
   label: () => string;
   changeEvent: IOutput<{ value: unknown; event: Event }>;
   value: IWritable<unknown>;
-  /** Public write path of the select: updates the form control, value model and display. */
-  handleSelectOption(value: unknown, event?: Event): void;
+  /** Public write path of the select: updates the value model, form control and display. */
+  handleSelect(value: unknown, event?: Event): void;
 }
 
 /** @description Badge members the handler writes. */
@@ -170,15 +170,13 @@ export class CalendarHandler extends NgxEventHandler {
       return;
     }
 
-    if (target.inputEvent && typeof target.label === 'function') {
-      if (target.label() === 'calendarPage.event_title_label') {
-        CalendarHandler.titleInput = target as ICalendarTitleInput;
-        CalendarHandler.wire(target, target.inputEvent, (detail) => {
-          const value = typeof detail.value === 'string' ? detail.value : '';
-          CalendarHandler.title = value;
-          CalendarHandler.titleInput?.value.set(value);
-        });
-      }
+    if (target.inputEvent && typeof target.label === 'function' && target.label() === 'calendarPage.event_title_label') {
+      CalendarHandler.titleInput = target as ICalendarTitleInput;
+      CalendarHandler.wire(target, target.inputEvent, (detail) => {
+        const value = typeof detail.value === 'string' ? detail.value : '';
+        CalendarHandler.title = value;
+        CalendarHandler.titleInput?.value.set(value);
+      });
       return;
     }
 
@@ -189,6 +187,7 @@ export class CalendarHandler extends NgxEventHandler {
           const value = typeof detail.value === 'string' ? detail.value : '';
           if (COLOR_VALUES.includes(value)) CalendarHandler.color = value;
         });
+        CalendarHandler.colorSelect.handleSelect(CalendarHandler.color);
       }
     }
   }
@@ -269,7 +268,7 @@ export class CalendarHandler extends NgxEventHandler {
     CalendarHandler.title = '';
     CalendarHandler.titleInput?.value.set('');
     CalendarHandler.color = DEFAULT_COLOR;
-    CalendarHandler.colorSelect?.handleSelectOption?.(DEFAULT_COLOR);
+    CalendarHandler.colorSelect?.handleSelect?.(DEFAULT_COLOR);
     CalendarHandler.nextEventId = SEED_EVENTS.length + 1;
     CalendarHandler.setDateBadge();
     CalendarHandler.syncCount();
