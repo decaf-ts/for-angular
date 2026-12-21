@@ -5,7 +5,7 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
-import { uichild, uielement, uilayout, uilayoutprop, uion, uionrender } from '@decaf-ts/ui-decorators';
+import { uichild, uielement, uilayout, uilayoutprop, uion, uionclick, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfStoryboardTutorialComponent } from '../../storyboard/components/storyboard-tutorial/storyboard-tutorial.component';
 import { AppStoryboardDemoComponent } from '../components/storyboard-demo/storyboard-demo.component';
 import { StoryboardHandler } from '../handlers/StoryboardHandler';
@@ -106,13 +106,33 @@ export class StoryboardPageModel extends Model {
   @uilayoutprop('full', 2)
   controls?: StoryboardControlsModel;
 
+  @uielement('ngx-decaf-input', {
+    for: 'tutorial-name',
+    label: 'storyboardPage.name_label',
+    placeholder: 'storyboardPage.name_placeholder',
+    className: 'w-full',
+  })
+  @uionrender(() => StoryboardHandler)
+  @uilayoutprop('full', 3)
+  personName!: string;
+
+  @uielement('ngx-decaf-button', {
+    label: 'storyboardPage.confirm',
+    color: 'primary',
+    fill: 'outline',
+    className: 'dcf-storyboard-model-confirm',
+  })
+  @uionclick(() => StoryboardHandler)
+  @uilayoutprop('auto', 4)
+  confirm!: string;
+
   @uielement('app-storyboard-demo', {})
   @uionrender(() => StoryboardHandler)
-  @uilayoutprop('expand', 3)
+  @uilayoutprop('expand', 5)
   demo?: string;
 
   @uielement('ngx-decaf-storyboard-tutorial', { scenario: StoryboardHandler.tutorialScenario, persist: false })
-  @uilayoutprop('full', 4)
+  @uilayoutprop('full', 6)
   @uionrender(() => StoryboardHandler)
   tutorial?: string;
 }

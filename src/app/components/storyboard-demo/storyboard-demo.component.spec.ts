@@ -20,9 +20,8 @@ describe('AppStoryboardDemoComponent', () => {
     fixture.detectChanges();
   });
 
-  it('exposes writable page state and handler registries', () => {
+  it('exposes writable status state and handler registries', () => {
     for (const value of [
-      component.personName,
       component.confirmedValue,
       component.statusKey,
       component.activeStep,
@@ -32,7 +31,6 @@ describe('AppStoryboardDemoComponent', () => {
     ]) {
       expect(isSignal(value)).toBe(true);
     }
-    component.personName.set('Ada');
     component.confirmedValue.set('storyboardPage.confirmed');
     component.statusKey.set('storyboardPage.status_running');
     component.activeStep.set({ title: 'Name' });
@@ -40,27 +38,16 @@ describe('AppStoryboardDemoComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('storyboardPage.status_running');
     expect(fixture.nativeElement.textContent).toContain('Name');
+    expect(fixture.nativeElement.textContent).toContain('storyboardPage.event_started');
   });
 
-  it('emits name input and confirm actions for the route handler', () => {
-    const nameInput = vi.fn();
-    const confirm = vi.fn();
-    component.nameInputEvent.subscribe(nameInput);
-    component.confirmEvent.subscribe(confirm);
-
-    component.handleNameInput({ value: 'Ada', event: new Event('input') });
-    component.handleConfirm();
-
-    expect(nameInput).toHaveBeenCalledWith('Ada');
-    expect(confirm).toHaveBeenCalledOnce();
-    expect(component.personName()).toBe('');
-    expect(component.confirmedValue()).toBe('');
-  });
-
-  it('keeps the tutorial selectors and page test hooks', () => {
+  it('keeps the tutorial playground hook and status test hooks', () => {
     expect(fixture.nativeElement.querySelector('[data-tutorial="playground"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-tutorial="confirm"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-testid="storyboard-name"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-tutorial="confirm"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="storyboard-name"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="storyboard-status"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="storyboard-last-event"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="storyboard-confirmed"]')).toBeNull();
 
     component.confirmedValue.set('Ada');
     fixture.detectChanges();

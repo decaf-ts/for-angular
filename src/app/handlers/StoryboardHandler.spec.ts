@@ -11,7 +11,7 @@ import type {
   TutorialStatus,
 } from '../../storyboard/public-api';
 import { provideTestEngine } from '../../tests/TestEngine';
-import { StoryboardControlsModel } from '../models/StoryboardPageModel';
+import { StoryboardControlsModel, StoryboardPageModel } from '../models/StoryboardPageModel';
 import { StoryboardHandler } from './StoryboardHandler';
 
 @Component({
@@ -22,6 +22,14 @@ class StoryboardControlsHost {
   readonly controls = new StoryboardControlsModel();
 }
 
+@Component({
+  imports: [DcfRendererComponent],
+  template: `<ngx-decaf-renderer [model]="page" />`,
+})
+class StoryboardPageHost {
+  readonly page = new StoryboardPageModel();
+}
+
 function output<T>() {
   const subject = new Subject<T>();
   return subject;
@@ -29,13 +37,18 @@ function output<T>() {
 
 function fakeDemo() {
   return {
-    personName: signal(''),
     confirmedValue: signal(''),
     statusKey: signal(''),
     activeStep: signal<{ title: string } | undefined>(undefined),
     lastEvent: signal(''),
-    nameInputEvent: output<string>(),
-    confirmEvent: output<void>(),
+  };
+}
+
+function fakeInput() {
+  return {
+    label: signal('storyboardPage.name_label'),
+    value: signal<unknown>(''),
+    inputEvent: output<{ value: unknown; event: Event }>(),
   };
 }
 
@@ -86,6 +99,8 @@ function fakeTutorial() {
 function reset() {
   StoryboardHandler.tutorial = undefined;
   StoryboardHandler.demo = undefined;
+  StoryboardHandler.nameInput = undefined;
+  StoryboardHandler.personName = '';
   StoryboardHandler.buttons.clear();
 }
 
@@ -204,22 +219,43 @@ describe('StoryboardHandler', () => {
     }
   });
 
-  it('handles the name input and confirmation outputs once', async () => {
+  it('captures the name input, mirrors typed text and confirms it into the status panel', async () => {
     const handler = new StoryboardHandler();
     const demo = fakeDemo();
+    const input = fakeInput();
+    await render(handler, input);
     await render(handler, demo);
-    demo.nameInputEvent.next('Ada');
-    demo.confirmEvent.next();
-    expect(demo.personName()).toBe('Ada');
+    input.inputEvent.next({ value: 'Ada', event: new Event('input') });
+    expect(input.value()).toBe('Ada');
+    await handler.handleClick(undefined, undefined, 'confirm');
     expect(demo.confirmedValue()).toBe('Ada');
 
-    await render(handler, demo);
-    demo.nameInputEvent.next('Grace');
-    demo.confirmEvent.next();
-    expect(demo.personName()).toBe('Grace');
+    await render(handler, input);
+    input.inputEvent.next({ value: 'Grace', event: new Event('input') });
+    await handler.handleClick(undefined, undefined, 'confirm');
+    expect(input.value()).toBe('Grace');
     expect(demo.confirmedValue()).toBe('Grace');
-    expect(demo.nameInputEvent.observers).toHaveLength(1);
-    expect(demo.confirmEvent.observers).toHaveLength(1);
+    expect(input.inputEvent.observers).toHaveLength(1);
+  });
+
+  it('resets the stored name when a new name input is captured', async () => {
+    const handler = new StoryboardHandler();
+    const demo = fakeDemo();
+    const first = fakeInput();
+    await render(handler, first);
+    await render(handler, demo);
+    first.inputEvent.next({ value: 'Ada', event: new Event('input') });
+
+    await render(handler, fakeInput());
+    await handler.handleClick(undefined, undefined, 'confirm');
+
+    expect(demo.confirmedValue()).toBe('');
+  });
+
+  it('points the confirm tutorial step at the model confirm hook', () => {
+    const confirm = StoryboardHandler.tutorialScenario.steps.find((step) => step.id === 'confirm')!;
+    expect(confirm.target).toBe('.dcf-storyboard-model-confirm');
+    expect(confirm.whitelist).toEqual(['.dcf-storyboard-model-confirm', '.dcf-storyboard-model-controls']);
   });
 
   it('drives all five tutorial buttons and their disabled state', async () => {
@@ -271,6 +307,29 @@ describe('StoryboardHandler', () => {
       expect(control.disabled).toBe(false);
       control.click();
       expect(tutorial[action]).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('renders every tutorial target selector in the model controls', async () => {
+    await TestBed.configureTestingModule({
+      imports: [StoryboardPageHost, TranslateModule.forRoot()],
+      providers: provideTestEngine(),
+    }).compileComponents();
+    const fixture = TestBed.createComponent(StoryboardPageHost);
+    const host = fixture.nativeElement as HTMLElement;
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(host.querySelector('#tutorial-name')).toBeTruthy();
+      expect(host.querySelector('.dcf-storyboard-model-confirm')).toBeTruthy();
+    });
+    expect(host.querySelector('[data-tutorial="playground"]')).toBeTruthy();
+    expect(host.querySelector('.dcf-storyboard-model-controls')).toBeTruthy();
+    for (const step of StoryboardHandler.tutorialScenario.steps) {
+      if (step.target) expect(host.querySelector(step.target), `${step.id} target ${step.target}`).toBeTruthy();
+      for (const selector of step.whitelist ?? []) {
+        expect(host.querySelector(selector), `${step.id} whitelist ${selector}`).toBeTruthy();
+      }
     }
   });
 });

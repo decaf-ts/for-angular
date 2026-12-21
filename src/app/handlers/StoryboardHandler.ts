@@ -1,7 +1,7 @@
 /**
  * @module app/handlers/StoryboardHandler
  * @description State handler for the storyboard model route.
- * @summary Captures the tutorial, form input, controls and status badges; subscribes once to outputs and mirrors page state.
+ * @summary Captures the tutorial, the name input, the tutorial controls and the status panel; subscribes once to outputs and mirrors page state.
  */
 import { EnvironmentInjector } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
@@ -44,13 +44,15 @@ interface Button {
   className: () => string;
 }
 interface DemoView {
-  personName: Writable<string>;
   confirmedValue: Writable<string>;
   statusKey: Writable<string>;
   activeStep: Writable<{ title: string } | undefined>;
   lastEvent: Writable<string>;
-  nameInputEvent: Output<string>;
-  confirmEvent: Output<void>;
+}
+interface NameInput {
+  label: () => string;
+  value: Writable<unknown>;
+  inputEvent: Output<{ value?: unknown }>;
 }
 
 const wired = new WeakSet<object>();
@@ -82,10 +84,12 @@ function t(key: string, params?: Record<string, unknown>): string {
   return String(translator()?.instant(key, params) ?? key);
 }
 
-/** Drives storyboard controls and status for the model route. */
+/** Drives storyboard controls, the name field and the status panel for the model route. */
 export class StoryboardHandler extends NgxEventHandler {
   static tutorial?: Tutorial;
   static demo?: DemoView;
+  static nameInput?: NameInput;
+  static personName = '';
   static buttons = new Map<string, Button>();
   static readonly tutorialScenario: StoryboardTutorialScenario = {
     id: 'for-angular-feature-page-tour',
@@ -121,9 +125,9 @@ export class StoryboardHandler extends NgxEventHandler {
         id: 'confirm',
         title: 'storyboardPage.confirm_title',
         content: 'storyboardPage.confirm_content',
-        target: '[data-tutorial="confirm"]',
+        target: '.dcf-storyboard-model-confirm',
         placement: 'top',
-        whitelist: ['[data-tutorial="confirm"]', '.dcf-storyboard-model-controls'],
+        whitelist: ['.dcf-storyboard-model-confirm', '.dcf-storyboard-model-controls'],
       },
       {
         id: 'finish',
@@ -165,7 +169,7 @@ export class StoryboardHandler extends NgxEventHandler {
   }
 
   override async render(component: unknown): Promise<void> {
-    const target = component as Partial<Tutorial & Button & DemoView>;
+    const target = component as Partial<Tutorial & Button & DemoView & NameInput>;
     if (target.startedEvent && target.steppedEvent && target.finishedEvent && target.service) {
       const tutorial = target as Tutorial;
       StoryboardHandler.tutorial = tutorial;
@@ -192,15 +196,24 @@ export class StoryboardHandler extends NgxEventHandler {
           StoryboardHandler.sync();
         });
       }
-    } else if (target.nameInputEvent && target.confirmEvent && target.personName && target.confirmedValue) {
-      const demo = target as DemoView;
-      StoryboardHandler.demo = demo;
-      if (!wiredOutputs.has(component as object)) {
-        wiredOutputs.add(component as object);
-        demo.nameInputEvent.subscribe((value) => demo.personName.set(value ?? ''));
-        demo.confirmEvent.subscribe(() => demo.confirmedValue.set(demo.personName()));
+    } else if (
+      target.inputEvent &&
+      typeof target.label === 'function' &&
+      target.label() === 'storyboardPage.name_label'
+    ) {
+      const input = target as NameInput;
+      StoryboardHandler.nameInput = input;
+      StoryboardHandler.personName = '';
+      if (!wiredOutputs.has(input)) {
+        wiredOutputs.add(input);
+        input.inputEvent.subscribe((detail) => {
+          const value = typeof detail?.value === 'string' ? detail.value : '';
+          StoryboardHandler.personName = value;
+          StoryboardHandler.nameInput?.value.set(value);
+        });
       }
-      StoryboardHandler.sync();
+    } else if (target.confirmedValue && target.statusKey && target.activeStep && target.lastEvent) {
+      StoryboardHandler.demo = target as DemoView;
     } else if (target.disabled && target.className) {
       const className = target.className();
       const buttonName = ['start', 'next', 'previous', 'abort', 'end'].find((name) =>
@@ -228,6 +241,9 @@ export class StoryboardHandler extends NgxEventHandler {
         break;
       case 'end':
         tutorial?.end();
+        break;
+      case 'confirm':
+        StoryboardHandler.demo?.confirmedValue.set(StoryboardHandler.personName);
         break;
     }
     StoryboardHandler.sync();
