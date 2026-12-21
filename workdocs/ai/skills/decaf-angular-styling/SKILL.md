@@ -105,7 +105,10 @@ So `dark:` utilities react to the service with no component code.
 - **Touch targets:** icon-only hit areas carry `.dcf-touch-target` (grows the control to
   `--dcf-size-touch`, 42px) or `.dcf-touch-target-hit` (visual size kept, invisible overlay pads
   the hit area) — utilities in `src/assets/theme/utils/a11y.scss`. Never size an interactive
-  control by its icon alone.
+  control by its icon alone. They apply only to raw natives allowed by "Library controls, never raw
+  controls" (`decaf-angular-component`); inside a control prefer `-hit` so the host box keeps its size. A
+  standalone icon action is `ngx-decaf-button` `shape="round"` (square of `--dcf-control-height`, 44px on
+  coarse pointers) and takes no touch-target class. The `src/agent` icon buttons are pending, not a model.
 - **Reduced motion is global:** `src/assets/theme/utils/a11y.scss` carries a
   `prefers-reduced-motion: reduce` guard collapsing all animation/transition durations. New
   component animations are covered automatically — do NOT add per-component guards, and do not
