@@ -14,6 +14,7 @@ import type { ModelLoader } from '../lib/engine/uidecorators/types';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { AccessRoutes, AppRoutes } from './AppRoutes';
 import { LoginForm } from './forms/LoginForm';
+import { CalendarPageModel } from './models/CalendarPageModel';
 import { CategoryModel } from './models/CategoryModel';
 import { CronSelectorPageModel } from './models/CronSelectorPageModel';
 import { EmployeeModel } from './models/EmployeeModel';
@@ -246,6 +247,15 @@ describe('AppRoutes — login variants', () => {
     expect(userRequest.menu).toEqual({ label: 'menu.features.userRequest', icon: 'ti-user-question' });
   });
 
+  it('wires the calendar model route with the calendar menu entry', async () => {
+    const route = nestedByPath('calendar')!;
+
+    expect(route.data).not.toHaveProperty('modelName');
+    expect(await resolveModelName(route)).toBe(CalendarPageModel.name);
+    expect(route.menu).toEqual({ label: 'menu.calendar', icon: 'ti-calendar' });
+    expect(route.data?.['title']).toBe('menu.calendar');
+  });
+
   it('wires the storyboard model page with the feature menu entry', async () => {
     const route = nestedByPath('storyboard')!;
 
@@ -311,7 +321,9 @@ describe('AppRoutes — login variants', () => {
     // 29: plus /dashboard, now a lazy model route (`DashboardLayout` loader, TICKET-08-12-2026-02).
     // 28: minus calendar-model, whose route was removed.
     // 29: plus /handlers/visibility (`SiblingVisibilityDemoModel` loader, TICKET-14-12-2026-11).
-    expect(declaredLoaders.size).toBe(29);
+    // 30: plus /features/calendar, now a lazy model route (`CalendarPageModel` loader,
+    // TICKET-11-12-2026-04).
+    expect(declaredLoaders.size).toBe(30);
     expect(lazyRoutes).toHaveLength(declaredLoaders.size);
 
     for (const { fullPath, route } of lazyRoutes) {

@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { DcfBarcodeComponent } from '../../barcode/components/barcode/barcode.component';
 import { DcfBuilderDashboardComponent } from '../../builders/dashboard/builder-dashboard.component';
+import { DcfCalendarComponent } from '../../calendar/components/calendar/calendar.component';
 import { DcfApexBarChartComponent } from '../../charts/components/apex/bar/apex-bar-chart.component';
 import { DcfApexLineChartComponent } from '../../charts/components/apex/line/apex-line-chart.component';
 import { DcfApexPieChartComponent } from '../../charts/components/apex/pie/apex-pie-chart.component';
@@ -52,6 +53,7 @@ type ProviderModel = { name: string; providers?: unknown; ngxProviders?: unknown
 const EXPECTED: Array<[ProviderModel, unknown[]]> = [
   [BarcodePageModel, [DcfBarcodeComponent]],
   [BuilderDashboardModel, [DcfBuilderDashboardComponent]],
+  [CalendarPageModel, [DcfCalendarComponent]],
   [
     ChartsPageModel,
     [
@@ -88,13 +90,6 @@ describe('model ngxProviders contract', () => {
       expect(model.ngxProviders!.filter((component) => boot.has(component))).toEqual([]);
     }
   );
-
-  // No route points at it today; it declares no component list.
-  it('CalendarPageModel carries neither providers nor ngxProviders', () => {
-    const model = CalendarPageModel as unknown as ProviderModel;
-    expect(model.providers).toBeUndefined();
-    expect(model.ngxProviders).toBeUndefined();
-  });
 
   // Every component they render (`section`, `crud-wizard`) is served by the boot barrel
   // (`src/lib/components/index.ts`, exported since f73ce139), so they declare no list at all.

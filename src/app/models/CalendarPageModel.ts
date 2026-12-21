@@ -3,8 +3,8 @@
  * @description Route model for the calendar demo: an editor controls section (event title input,
  * color select, add/clear-day/reset buttons, status badge) and a calendar section (the hosted
  * month grid through the `ngx-decaf-calendar` component plus the selected-date and event-count badges),
- * rendered through the default page's renderer with no page class. The model version of
- * `src/app/pages/calendar`; state and actions live in {@link CalendarHandler}.
+ * rendered through the default page's renderer with no page class. State and actions live in
+ * {@link CalendarHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import {
@@ -18,6 +18,7 @@ import {
 } from '@decaf-ts/ui-decorators';
 
 import '../../lib/components/section/section.component';
+import { DcfCalendarComponent } from '../../calendar/components/calendar/calendar.component';
 import { CalendarHandler } from '../handlers/CalendarHandler';
 
 /** @description Color choices of the event editor, mirroring the handler seed colors. */
@@ -112,6 +113,8 @@ export class CalendarOutputModel extends Model {
 
   @uielement('ngx-decaf-calendar', {
     label: 'calendarPage.aria_label',
+    selectionMode: 'range',
+    minDate: CalendarHandler.todayKey(),
     className: 'w-full',
   })
   @uionrender(() => CalendarHandler)
@@ -146,6 +149,15 @@ export class CalendarOutputModel extends Model {
 @uilayout('ngx-decaf-section', true, 1, { match: true, gap: 'small' })
 @model()
 export class CalendarPageModel extends Model {
+  /**
+   * @description Components this route renders by tag that are not served at boot: the
+   * `src/calendar` month grid. The rendering engine does not read this property; the reference
+   * keeps the component's import alive, so evaluating this module runs its `@Dynamic()` and
+   * registers its selector. Removing it lets TypeScript drop the import, and the component never
+   * loads.
+   */
+  static ngxProviders = [DcfCalendarComponent];
+
   constructor(args: ModelArg<CalendarPageModel> = {}) {
     super(args);
   }

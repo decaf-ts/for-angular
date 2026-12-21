@@ -134,7 +134,9 @@ export class AppRoutes {
       },
       {
         path: 'calendar',
-        loadComponent: () => import('./pages/calendar/calendar.page').then((m) => m.CalendarPage),
+        model: () => import('./models/CalendarPageModel').then((m) => m.CalendarPageModel),
+        isCrud: false,
+        title: 'menu.calendar',
         menu: { label: 'menu.calendar', icon: 'ti-calendar' },
       },
 
