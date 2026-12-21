@@ -16,7 +16,8 @@ import type { TerminalEmulatorSnapshot } from '../../types';
  * theme and cell metrics from.
  * @property {string} root - Root column: full height of its container, may shrink.
  * @property {string} screen - Screen container hosting xterm: surface, border, rounding, padding,
- * monospaced type and the palette/font tokens the xterm theme reads.
+ * monospaced type (important utility: the global `*` font rule in `variables.scss` is unlayered
+ * and beats layered utilities) and the palette/font tokens the xterm theme reads.
  * @property {string} unavailable - Non-focusable status line shown when xterm cannot be loaded.
  * @interface ITerminalEmulatorTheme
  * @memberOf module:terminal/components/terminal-emulator/theme
@@ -38,7 +39,7 @@ export interface ITerminalEmulatorTheme {
 export const terminalEmulatorTheme = {
   root: 'flex h-full min-h-0 min-w-0 flex-col',
   screen:
-    'min-h-48 w-full min-w-0 flex-1 overflow-hidden rounded-lg border border-gray-200 bg-white p-2 font-mono text-sm leading-5 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
+    'min-h-48 w-full min-w-0 flex-1 overflow-hidden rounded-lg border border-gray-200 bg-white p-2 font-mono! text-sm leading-5 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
   unavailable:
     'm-0 rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400',
 } as const satisfies ITerminalEmulatorTheme;

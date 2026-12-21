@@ -72,6 +72,8 @@ function opaqueColor(color: string, background: () => string): string {
   const alpha = channels[3] ?? 1;
   if (alpha === 1) return color;
   const surface = colorChannels(background());
-  const rgb = channels.slice(0, 3).map((channel, index) => Math.round(channel * alpha + (surface[index] ?? 0) * (1 - alpha)));
+  const rgb = channels
+    .slice(0, 3)
+    .map((channel, index) => Math.round(channel * alpha + (surface[index] ?? 0) * (1 - alpha)));
   return `rgb(${rgb.join(', ')})`;
 }

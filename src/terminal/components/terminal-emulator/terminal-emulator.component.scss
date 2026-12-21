@@ -1,46 +1,63 @@
 @use "@xterm/xterm/css/xterm.css";
 
-:host {
+/* ViewEncapsulation.None: xterm builds its DOM outside Angular templates, so scoped selectors
+   never match `.xterm*` nodes. Own rules are scoped by the component tag / data attributes. */
+ngx-decaf-terminal-emulator {
   display: block;
   min-width: 0;
-}
-
-:host ::ng-deep .xterm {
   height: 100%;
 }
 
-:host ::ng-deep .xterm-viewport {
+[data-terminal-emulator-screen] .xterm {
+  height: 100%;
+}
+
+/* The unlayered `* { font-family: var(--dcf-default-dynamic-font) }` rule in variables.scss reaches
+   every xterm row element; inherit the screen font (set from `--font-mono` by the theme slot) so
+   the rendered grid matches xterm's measured cell font. */
+[data-terminal-emulator-screen] .xterm,
+[data-terminal-emulator-screen] .xterm * {
+  font-family: inherit;
+}
+
+[data-terminal-emulator-screen] .xterm-viewport {
   background: transparent;
 }
 
 /* Cursor colors depend on its cell, so they must not update xterm's shared ANSI theme. */
-:host ::ng-deep .xterm-cursor {
+[data-terminal-emulator-screen] .xterm-cursor {
   opacity: 1;
 }
 
-:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-block {
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-block {
   background-color: var(--terminal-cursor);
   color: var(--terminal-cursor-accent);
 }
 
-:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-block:not(.xterm-cursor-blink) {
+[data-terminal-emulator-screen]
+  .xterm
+  .xterm-rows
+  .xterm-cursor.xterm-cursor-block:not(.xterm-cursor-blink) {
   background-color: var(--terminal-cursor) !important;
   color: var(--terminal-cursor-accent) !important;
 }
 
-:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-outline {
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-outline {
   outline-color: var(--terminal-cursor);
 }
 
-:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-bar {
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-bar {
   box-shadow: 1px 0 0 var(--terminal-cursor) inset;
 }
 
-:host ::ng-deep .xterm .xterm-rows .xterm-cursor.xterm-cursor-underline {
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-underline {
   border-bottom-color: var(--terminal-cursor);
 }
 
-:host ::ng-deep .xterm .xterm-rows.xterm-focus .xterm-cursor.xterm-cursor-block.xterm-cursor-blink {
+[data-terminal-emulator-screen]
+  .xterm
+  .xterm-rows.xterm-focus
+  .xterm-cursor.xterm-cursor-block.xterm-cursor-blink {
   animation: terminal-cursor-blink 1s step-end infinite;
 }
 

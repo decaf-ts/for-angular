@@ -4,6 +4,7 @@ import {
   ElementRef,
   OnDestroy,
   PendingTasks,
+  ViewEncapsulation,
   computed,
   effect,
   inject,
@@ -79,6 +80,10 @@ interface ILoadedXterm {
   styleUrl: './terminal-emulator.component.scss',
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
+  // xterm renders its DOM outside Angular templates, so emulated encapsulation would scope the
+  // vendor CSS away from `.xterm*` nodes. None keeps xterm.css global; the stylesheet scopes its
+  // own rules by the component tag and the `data-terminal-emulator*` attributes.
+  encapsulation: ViewEncapsulation.None,
 })
 export class TerminalEmulatorComponent implements IDecafComponent, AfterViewInit, OnDestroy {
   /** Theme slots of the terminal emulator. */
@@ -293,7 +298,8 @@ export class TerminalEmulatorComponent implements IDecafComponent, AfterViewInit
     this.fit = fit;
     this.palette = palette;
     this.cursorObserver = observeTerminalCursor(xterm, node, () => palette.cursor);
-    for (const type of INPUT_GESTURES) node.addEventListener(type, this.handleGesture, { capture: true, passive: true });
+    for (const type of INPUT_GESTURES)
+      node.addEventListener(type, this.handleGesture, { capture: true, passive: true });
     this.inputSubscription = xterm.onData((data) => this.emitData(data));
     this.imeObserver = observeImeCommits(xterm, node);
     this.flushPendingCalls();
@@ -359,7 +365,11 @@ export class TerminalEmulatorComponent implements IDecafComponent, AfterViewInit
     if (writable) this.fitScreen();
   }
 
-  private applyInputs(state: ITerminalEmulatorInputState, maxCols: number | undefined, maxRows: number | undefined): void {
+  private applyInputs(
+    state: ITerminalEmulatorInputState,
+    maxCols: number | undefined,
+    maxRows: number | undefined
+  ): void {
     const terminal = this.terminal;
     if (!terminal) return;
     const node = this.screen()?.nativeElement;
