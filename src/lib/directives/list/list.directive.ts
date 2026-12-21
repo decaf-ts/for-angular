@@ -775,11 +775,13 @@ export abstract class DcfListDirective<M extends Model> extends DcfRepositoryDir
         case 'Not Equal':
           orCondition = Condition.attribute<M>(index).dif(val as PrimaryKeyType);
           break;
+        // regexp compiles to a `findBy<Attr>Matches...` statement that backends don't expose,
+        // so 'Contains' falls back to equality (filter options carry the exact value)
         case 'Not Contains':
-          orCondition = Condition.attribute<M>(index).regexp(`^(?!.*${escapeRegExp(`${val}`)}).*$`);
+          orCondition = Condition.attribute<M>(index).dif(val as PrimaryKeyType);
           break;
         case 'Contains':
-          orCondition = Condition.attribute<M>(index).regexp(escapeRegExp(`${val}`));
+          orCondition = Condition.attribute<M>(index).eq(val as PrimaryKeyType);
           break;
         case 'Greater Than':
           orCondition = Condition.attribute<M>(index).gte(val);

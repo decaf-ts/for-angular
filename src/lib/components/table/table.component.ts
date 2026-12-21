@@ -208,7 +208,7 @@ export class DcfTableComponent<M extends Model = Model> extends DcfListComponent
     const filter = this.routerService.getQueryParamValue('filter');
     if (typeof filter === 'string' && filter) {
       this.searchValue = {
-        query: [{ index: filter, condition: 'Contains', value: this.routerService.getQueryParamValue('value') }],
+        query: [{ index: filter, condition: 'Equal', value: this.routerService.getQueryParamValue('value') }],
         sort: { value: filter, direction: OrderDirection.ASC },
       } as IFilterQuery;
       this.searching.set(true);
@@ -257,7 +257,7 @@ export class DcfTableComponent<M extends Model = Model> extends DcfListComponent
 
   /**
    * @description Applies or clears the table filter for the given value.
-   * @summary A defined value runs a `Contains` search on `filterBy`. An `undefined` value is the
+   * @summary A defined value runs a `Equal` search on `filterBy`. An `undefined` value is the
    * "All" reset entry: it mirrors upstream `handleFilterSelectClear` by dropping `filterValue`
    * and calling `clearSearch`, so the previously applied query is not left active behind a
    * hidden clear button.
@@ -275,7 +275,7 @@ export class DcfTableComponent<M extends Model = Model> extends DcfListComponent
       return;
     }
     await this.handleSearch({
-      query: [{ index: this.filterBy(), value, condition: 'Contains' }],
+      query: [{ index: this.filterBy(), value, condition: 'Equal' }],
     } as IFilterQuery);
   }
 

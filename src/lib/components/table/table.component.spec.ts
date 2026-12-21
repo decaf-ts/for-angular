@@ -384,7 +384,7 @@ describe('DcfTableComponent (table checks)', () => {
     expect(component.searching()).toBe(true);
     const searchValue = (component as unknown as { searchValue: IFilterQuery }).searchValue;
     expect(searchValue).toEqual({
-      query: [{ index: 'name', condition: 'Contains', value: 'item-1' }],
+      query: [{ index: 'name', condition: 'Equal', value: 'item-1' }],
       sort: { value: 'name', direction: OrderDirection.ASC },
     });
 
@@ -398,7 +398,7 @@ describe('DcfTableComponent (table checks)', () => {
     expect(component.filterOptions()).toEqual(options);
   });
 
-  it('C5: a filter selection searches by filterBy with Contains, while clearing resets the selection and calls clearSearch only when a filter is active', async () => {
+  it('C5: a filter selection searches by filterBy with Equal, while clearing resets the selection and calls clearSearch only when a filter is active', async () => {
     await createTable({ mapper: SEQUENCED_MAPPER, filterBy: 'name', operations: ['read'] });
     const handleSearch = vi.spyOn(component, 'handleSearch').mockResolvedValue(undefined as never);
     const clearSearch = vi.spyOn(component, 'clearSearch').mockResolvedValue(undefined as never);
@@ -408,7 +408,7 @@ describe('DcfTableComponent (table checks)', () => {
     expect(component.filterValue()).toBe('item-1');
     expect(handleSearch).toHaveBeenCalledTimes(1);
     expect(handleSearch.mock.calls[0][0]).toEqual({
-      query: [{ index: 'name', value: 'item-1', condition: 'Contains' }],
+      query: [{ index: 'name', value: 'item-1', condition: 'Equal' }],
     });
 
     // Clear button: resets the selection and reloads through clearSearch.

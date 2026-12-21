@@ -54,7 +54,7 @@ unified mapper entries. A `valueParserFn` uses `(component, propName, value, rec
   mappers pass records through untouched (base list behavior).
 - **Filter select owns the choice set**: `filterSelectOptions` prepends the "All" reset
   (`value: ''`, raw translation key resolved by the select's `translate` pipe). Selecting
-  runs a `Contains` search on `filterBy`; the empty string maps back to no filter, which
+  runs a `Equal` search on `filterBy`; the empty string maps back to no filter, which
   calls `clearSearch` only when a filter was active. The explicit clear button exists
   because the select's built-in clear does not emit `changeEvent`.
 - **Deep-link restore**: `?filter=X&value=Y` query params initialize an ascending
