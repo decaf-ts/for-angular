@@ -301,7 +301,8 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   readonly showTodayMarker = input(true);
   /**
    * @description Width reserved for the task-name side panel.
-   * @summary Expressed in pixels; defaults to 280.
+   * @summary Expressed in pixels; defaults to 280. At or below the 640 px (`sm`) breakpoint the
+   * side table is hidden and the timeline spans the full canvas width.
    */
   readonly sideWidth = input(280);
   /**

@@ -1,4 +1,5 @@
 @use "@worktile/gantt/styles/index";
+@use "../../../assets/theme/breakpoints" as *;
 @use "./gantt-theme";
 
 :host {
@@ -8,6 +9,23 @@
 /* The library creates these timeline elements, so Tailwind classes cannot reach them. */
 .dcf-gantt-canvas .gantt {
   height: 100%;
+}
+
+/* Below the sm breakpoint the 280 px side table leaves the timeline no room, so the vendor's
+   side pieces are hidden and the timeline spans the canvas (BUG-21-12-2026-08). The vendor derives
+   the side width, table header and table scrollbar segment from the table width, so they hide
+   together and the inline-positioned drag backdrop is re-anchored to the canvas edge;
+   `.gantt-main-scrollbar` stays the only horizontal scroller. */
+@media (max-width: $dcf-media-sm) {
+  .dcf-gantt .gantt-side,
+  .dcf-gantt .gantt-table-header,
+  .dcf-gantt .gantt-table-scrollbar {
+    display: none;
+  }
+
+  .dcf-gantt .gantt-drag-backdrop {
+    left: 0 !important;
+  }
 }
 
 /* Axis markers: a thin today underline (the vendor paints a 35x24 pill above the tick text, so a

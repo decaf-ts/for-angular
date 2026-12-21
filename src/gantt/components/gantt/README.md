@@ -49,6 +49,11 @@ this component (it does not extend `DcfBaseDirective`; see
 `dcf-gantt-today-marker-off`, the axis today underline is hidden and the today tick date stays
 readable (the marker is an underline under the tick, never a pill over the date).
 
+`sideWidth` defaults to `280` px. At or below the `640` px (`sm`) breakpoint the side table is
+hidden and the timeline spans the full canvas width, so bars mount on narrow viewports down to
+320 px and `.gantt-main-scrollbar` remains the horizontal scroller. Task titles stay visible in the
+bars and the detail panel.
+
 An empty label input uses its translated `component.gantt.*` value. A non-empty value overrides
 that value. Scale labels may be overridden individually through `viewTypeLabels`.
 
@@ -164,7 +169,8 @@ component. Visible focus rings include an offset. Interactive controls meet the 
 minimum target; a 22 px-tall bar sits inside a 32 px row, so its hit area keeps the WCAG 2.2
 spacing separation from the neighbouring task. Tailwind provides forced-colors and reduced-motion
 variants; responsive dimensions
-support a 320 CSS pixel viewport. Light/dark text and border utilities use the shared token palette.
+support a 320 CSS pixel viewport (at or below the 640 px `sm` breakpoint the side table is hidden
+and the timeline fills the canvas). Light/dark text and border utilities use the shared token palette.
 
 ## Styling and regression tests
 
