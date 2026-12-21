@@ -1172,7 +1172,9 @@ describe('DcfAgentChatComponent', () => {
       } else {
         expect(control.className).toMatch(/focus-visible:(?:outline-2|ring-2|ring-3)/);
       }
-      expect(control.className).toMatch(/(?:min-h-(?:6|8|10|11|12|16|20|24)|h-(?:6|8|10|11|12))/);
+      expect(control.className).toMatch(
+        /(?:min-h-(?:6|8|10|11|12|16|20|24)|h-(?:6|8|10|11|12)|(?:min-)?h-\(--dcf-control-height\))/
+      );
       expect(control.className).toMatch(/(?:min-w-(?:6|8|10|11|12|16)|w-(?:6|8|10|11|12)|px-\d+)/);
     }
   });

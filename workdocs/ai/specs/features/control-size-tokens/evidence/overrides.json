@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "input": 36,
+    "textSm": "14px",
+    "controlVar": "2.25rem"
+  },
+  "rootControlAndFont": {
+    "input": 48,
+    "textSm": "16px",
+    "controlVar": "3rem",
+    "textSmVar": "1rem"
+  },
+  "scopedControl": {
+    "inside": 48,
+    "outside": 36
+  },
+  "scopedText": {
+    "inside": "20px",
+    "outside": "14px"
+  },
+  "scopedFontSize": {
+    "insideTextSm": "14px",
+    "insideTextSmVar": "0.875rem",
+    "outsideTextSm": "14px"
+  }
+}

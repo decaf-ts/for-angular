@@ -1,0 +1,61 @@
+{
+  "emptyState": {
+    "390": [
+      {
+        "text": "Create record",
+        "h": 36,
+        "cls": "bg-primary-500 border border-transparent cursor-pointer dark:border-primary-300 dark:focus-visible:ring-offset-gray-900 dark:focus-visible:r"
+      },
+      {
+        "text": "Create record",
+        "h": 44,
+        "cls": "bg-primary-500 border border-transparent cursor-pointer dark:border-primary-300 dark:focus-visible:ring-offset-gray-900 dark:focus-visible:r"
+      },
+      {
+        "text": "Create record",
+        "h": 56,
+        "cls": "bg-primary-500 border border-transparent cursor-pointer dark:border-primary-300 dark:focus-visible:ring-offset-gray-900 dark:focus-visible:r"
+      }
+    ],
+    "1280": [
+      {
+        "text": "Create record",
+        "h": 28,
+        "cls": "bg-primary-500 border border-transparent cursor-pointer dark:border-primary-300 dark:focus-visible:ring-offset-gray-900 dark:focus-visible:r"
+      },
+      {
+        "text": "Create record",
+        "h": 36,
+        "cls": "bg-primary-500 border border-transparent cursor-pointer dark:border-primary-300 dark:focus-visible:ring-offset-gray-900 dark:focus-visible:r"
+      },
+      {
+        "text": "Create record",
+        "h": 48,
+        "cls": "bg-primary-500 border border-transparent cursor-pointer dark:border-primary-300 dark:focus-visible:ring-offset-gray-900 dark:focus-visible:r"
+      }
+    ]
+  },
+  "modal": {
+    "390": {
+      "found": true,
+      "h": 44,
+      "w": 44,
+      "hasTokenH": true,
+      "hasTokenW": true
+    },
+    "1280": {
+      "found": true,
+      "h": 36,
+      "w": 36,
+      "hasTokenH": true,
+      "hasTokenW": true
+    }
+  },
+  "multiSelectFocus": {
+    "tag": "div",
+    "cls": "bg-transparent border border-gray-300 cursor-pointer dark:bg-gray-900 dark:border-gray-700 dark:focus:border-primary-300 flex focus:border-primary-500 focus:outline-hidden focus:ring-3 focus:ring-primary-500/20 mb-1 min-h-(--dcf-control-height) pl-3 pr-3 py-0.5 rounded-lg shadow-theme-xs text-sm transition w-full",
+    "outline": "none 1px",
+    "border": "oklab(0.872 -0.00202138 -0.00979357)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+  }
+}

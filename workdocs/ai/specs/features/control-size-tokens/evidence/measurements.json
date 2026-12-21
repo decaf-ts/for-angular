@@ -1,0 +1,1582 @@
+{
+  "generatedAt": "2026-12-21T04:06:00.981Z",
+  "states": [
+    {
+      "rootTokens": {
+        "controlHeight": "2.25rem",
+        "fontSize": "0.875rem",
+        "textXs": "calc(0.875rem - 0.125rem)",
+        "textSm": "0.875rem",
+        "textBase": "calc(0.875rem + 0.125rem)",
+        "textLg": "calc(0.875rem + 0.1875rem)",
+        "textXl": "calc(0.875rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "12px",
+        "text-sm": "14px",
+        "text-base": "16px",
+        "text-lg": "17px",
+        "text-xl": "21px",
+        "text-2xl": "24px"
+      },
+      "darkClass": false,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 7,
+          "heights": {
+            "36": 7
+          }
+        },
+        "password": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "selectTrigger": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "multiSelectTrigger": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "datePickerVisible": {
+          "count": 1,
+          "heights": {
+            "36": 1
+          }
+        },
+        "timePickerVisible": {
+          "count": 1,
+          "heights": {
+            "36": 1
+          }
+        },
+        "fileInput": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "multiInputRow": {
+          "count": 1,
+          "heights": {
+            "36": 1
+          }
+        },
+        "buttons": {
+          "count": 10,
+          "heights": {
+            "28": 2,
+            "36": 8
+          }
+        }
+      },
+      "list": {
+        "rowBox": null,
+        "rowNativeMinHeight": null,
+        "rowNativeHeight": null,
+        "rowInnerHeight": null,
+        "rowMinHeightVar": null,
+        "searchbarHost": null,
+        "searchbarShell": null,
+        "createButton": null
+      },
+      "page": "features-form-elements",
+      "width": 1280,
+      "palette": "light",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-features-form-elements-1280-light.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.25rem",
+        "fontSize": "0.875rem",
+        "textXs": "calc(0.875rem - 0.125rem)",
+        "textSm": "0.875rem",
+        "textBase": "calc(0.875rem + 0.125rem)",
+        "textLg": "calc(0.875rem + 0.1875rem)",
+        "textXl": "calc(0.875rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "12px",
+        "text-sm": "14px",
+        "text-base": "16px",
+        "text-lg": "17px",
+        "text-xl": "21px",
+        "text-2xl": "24px"
+      },
+      "darkClass": false,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "36": 17
+          }
+        }
+      },
+      "list": {
+        "rowBox": 66,
+        "rowNativeMinHeight": "44px",
+        "rowNativeHeight": 64,
+        "rowInnerHeight": 44,
+        "rowMinHeightVar": "calc(2.25rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 995.42,
+          "h": 35,
+          "top": 123.5,
+          "bottom": 158.5
+        },
+        "searchbarShell": {
+          "w": 995.42,
+          "h": 36,
+          "top": 122.5,
+          "bottom": 158.5
+        },
+        "createButton": {
+          "w": 78.58,
+          "h": 36,
+          "top": 123,
+          "bottom": 159
+        }
+      },
+      "page": "demos-categories",
+      "width": 1280,
+      "palette": "light",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-demos-categories-1280-light.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.25rem",
+        "fontSize": "0.875rem",
+        "textXs": "calc(0.875rem - 0.125rem)",
+        "textSm": "0.875rem",
+        "textBase": "calc(0.875rem + 0.125rem)",
+        "textLg": "calc(0.875rem + 0.1875rem)",
+        "textXl": "calc(0.875rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "12px",
+        "text-sm": "14px",
+        "text-base": "16px",
+        "text-lg": "17px",
+        "text-xl": "21px",
+        "text-2xl": "24px"
+      },
+      "darkClass": false,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "36": 17
+          }
+        }
+      },
+      "list": {
+        "rowBox": 66,
+        "rowNativeMinHeight": "44px",
+        "rowNativeHeight": 64,
+        "rowInnerHeight": 44,
+        "rowMinHeightVar": "calc(2.25rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 755.42,
+          "h": 35,
+          "top": 190.5,
+          "bottom": 225.5
+        },
+        "searchbarShell": {
+          "w": 755.42,
+          "h": 36,
+          "top": 189.5,
+          "bottom": 225.5
+        },
+        "createButton": {
+          "w": 78.58,
+          "h": 36,
+          "top": 190,
+          "bottom": 226
+        }
+      },
+      "page": "model-CategoryModel",
+      "width": 1280,
+      "palette": "light",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-model-CategoryModel-1280-light.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.25rem",
+        "fontSize": "0.875rem",
+        "textXs": "calc(0.875rem - 0.125rem)",
+        "textSm": "0.875rem",
+        "textBase": "calc(0.875rem + 0.125rem)",
+        "textLg": "calc(0.875rem + 0.1875rem)",
+        "textXl": "calc(0.875rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "12px",
+        "text-sm": "14px",
+        "text-base": "16px",
+        "text-lg": "17px",
+        "text-xl": "21px",
+        "text-2xl": "24px"
+      },
+      "darkClass": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 7,
+          "heights": {
+            "36": 7
+          }
+        },
+        "password": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "selectTrigger": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "multiSelectTrigger": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "datePickerVisible": {
+          "count": 1,
+          "heights": {
+            "36": 1
+          }
+        },
+        "timePickerVisible": {
+          "count": 1,
+          "heights": {
+            "36": 1
+          }
+        },
+        "fileInput": {
+          "count": 2,
+          "heights": {
+            "36": 2
+          }
+        },
+        "multiInputRow": {
+          "count": 1,
+          "heights": {
+            "36": 1
+          }
+        },
+        "buttons": {
+          "count": 10,
+          "heights": {
+            "28": 2,
+            "36": 8
+          }
+        }
+      },
+      "list": {
+        "rowBox": null,
+        "rowNativeMinHeight": null,
+        "rowNativeHeight": null,
+        "rowInnerHeight": null,
+        "rowMinHeightVar": null,
+        "searchbarHost": null,
+        "searchbarShell": null,
+        "createButton": null
+      },
+      "page": "features-form-elements",
+      "width": 1280,
+      "palette": "dark",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-features-form-elements-1280-dark.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.25rem",
+        "fontSize": "0.875rem",
+        "textXs": "calc(0.875rem - 0.125rem)",
+        "textSm": "0.875rem",
+        "textBase": "calc(0.875rem + 0.125rem)",
+        "textLg": "calc(0.875rem + 0.1875rem)",
+        "textXl": "calc(0.875rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "12px",
+        "text-sm": "14px",
+        "text-base": "16px",
+        "text-lg": "17px",
+        "text-xl": "21px",
+        "text-2xl": "24px"
+      },
+      "darkClass": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "36": 17
+          }
+        }
+      },
+      "list": {
+        "rowBox": 66,
+        "rowNativeMinHeight": "44px",
+        "rowNativeHeight": 64,
+        "rowInnerHeight": 44,
+        "rowMinHeightVar": "calc(2.25rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 995.42,
+          "h": 35,
+          "top": 123.5,
+          "bottom": 158.5
+        },
+        "searchbarShell": {
+          "w": 995.42,
+          "h": 36,
+          "top": 122.5,
+          "bottom": 158.5
+        },
+        "createButton": {
+          "w": 78.58,
+          "h": 36,
+          "top": 123,
+          "bottom": 159
+        }
+      },
+      "page": "demos-categories",
+      "width": 1280,
+      "palette": "dark",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-demos-categories-1280-dark.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.25rem",
+        "fontSize": "0.875rem",
+        "textXs": "calc(0.875rem - 0.125rem)",
+        "textSm": "0.875rem",
+        "textBase": "calc(0.875rem + 0.125rem)",
+        "textLg": "calc(0.875rem + 0.1875rem)",
+        "textXl": "calc(0.875rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "12px",
+        "text-sm": "14px",
+        "text-base": "16px",
+        "text-lg": "17px",
+        "text-xl": "21px",
+        "text-2xl": "24px"
+      },
+      "darkClass": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "36": 17
+          }
+        }
+      },
+      "list": {
+        "rowBox": 66,
+        "rowNativeMinHeight": "44px",
+        "rowNativeHeight": 64,
+        "rowInnerHeight": 44,
+        "rowMinHeightVar": "calc(2.25rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 755.42,
+          "h": 35,
+          "top": 190.5,
+          "bottom": 225.5
+        },
+        "searchbarShell": {
+          "w": 755.42,
+          "h": 36,
+          "top": 189.5,
+          "bottom": 225.5
+        },
+        "createButton": {
+          "w": 78.58,
+          "h": 36,
+          "top": 190,
+          "bottom": 226
+        }
+      },
+      "page": "model-CategoryModel",
+      "width": 1280,
+      "palette": "dark",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-model-CategoryModel-1280-dark.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.75rem",
+        "fontSize": "1rem",
+        "textXs": "calc(1rem - 0.125rem)",
+        "textSm": "1rem",
+        "textBase": "calc(1rem + 0.125rem)",
+        "textLg": "calc(1rem + 0.1875rem)",
+        "textXl": "calc(1rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "14px",
+        "text-sm": "16px",
+        "text-base": "18px",
+        "text-lg": "19px",
+        "text-xl": "23px",
+        "text-2xl": "24px"
+      },
+      "darkClass": false,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 7,
+          "heights": {
+            "44": 7
+          }
+        },
+        "password": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "selectTrigger": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "multiSelectTrigger": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "datePickerVisible": {
+          "count": 1,
+          "heights": {
+            "44": 1
+          }
+        },
+        "timePickerVisible": {
+          "count": 1,
+          "heights": {
+            "44": 1
+          }
+        },
+        "fileInput": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "multiInputRow": {
+          "count": 1,
+          "heights": {
+            "44": 1
+          }
+        },
+        "buttons": {
+          "count": 10,
+          "heights": {
+            "0": 1,
+            "36": 2,
+            "44": 7
+          }
+        }
+      },
+      "list": {
+        "rowBox": null,
+        "rowNativeMinHeight": null,
+        "rowNativeHeight": null,
+        "rowInnerHeight": null,
+        "rowMinHeightVar": null,
+        "searchbarHost": null,
+        "searchbarShell": null,
+        "createButton": null
+      },
+      "page": "features-form-elements",
+      "width": 390,
+      "palette": "light",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-features-form-elements-390-light.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.75rem",
+        "fontSize": "1rem",
+        "textXs": "calc(1rem - 0.125rem)",
+        "textSm": "1rem",
+        "textBase": "calc(1rem + 0.125rem)",
+        "textLg": "calc(1rem + 0.1875rem)",
+        "textXl": "calc(1rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "14px",
+        "text-sm": "16px",
+        "text-base": "18px",
+        "text-lg": "19px",
+        "text-xl": "23px",
+        "text-2xl": "24px"
+      },
+      "darkClass": false,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "0": 1,
+            "44": 16
+          }
+        }
+      },
+      "list": {
+        "rowBox": 86.34,
+        "rowNativeMinHeight": "52px",
+        "rowNativeHeight": 84.34,
+        "rowInnerHeight": 64.34,
+        "rowMinHeightVar": "calc(2.75rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 310,
+          "h": 43,
+          "top": 128,
+          "bottom": 171
+        },
+        "searchbarShell": {
+          "w": 310,
+          "h": 44,
+          "top": 127,
+          "bottom": 171
+        },
+        "createButton": {
+          "w": 84.95,
+          "h": 44,
+          "top": 183,
+          "bottom": 227
+        }
+      },
+      "page": "demos-categories",
+      "width": 390,
+      "palette": "light",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-demos-categories-390-light.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.75rem",
+        "fontSize": "1rem",
+        "textXs": "calc(1rem - 0.125rem)",
+        "textSm": "1rem",
+        "textBase": "calc(1rem + 0.125rem)",
+        "textLg": "calc(1rem + 0.1875rem)",
+        "textXl": "calc(1rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "14px",
+        "text-sm": "16px",
+        "text-base": "18px",
+        "text-lg": "19px",
+        "text-xl": "23px",
+        "text-2xl": "24px"
+      },
+      "darkClass": false,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "0": 1,
+            "44": 16
+          }
+        }
+      },
+      "list": {
+        "rowBox": 86.34,
+        "rowNativeMinHeight": "52px",
+        "rowNativeHeight": 84.34,
+        "rowInnerHeight": 64.34,
+        "rowMinHeightVar": "calc(2.75rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 308,
+          "h": 43,
+          "top": 195,
+          "bottom": 238
+        },
+        "searchbarShell": {
+          "w": 308,
+          "h": 44,
+          "top": 194,
+          "bottom": 238
+        },
+        "createButton": {
+          "w": 84.95,
+          "h": 44,
+          "top": 250,
+          "bottom": 294
+        }
+      },
+      "page": "model-CategoryModel",
+      "width": 390,
+      "palette": "light",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-model-CategoryModel-390-light.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.75rem",
+        "fontSize": "1rem",
+        "textXs": "calc(1rem - 0.125rem)",
+        "textSm": "1rem",
+        "textBase": "calc(1rem + 0.125rem)",
+        "textLg": "calc(1rem + 0.1875rem)",
+        "textXl": "calc(1rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "14px",
+        "text-sm": "16px",
+        "text-base": "18px",
+        "text-lg": "19px",
+        "text-xl": "23px",
+        "text-2xl": "24px"
+      },
+      "darkClass": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 7,
+          "heights": {
+            "44": 7
+          }
+        },
+        "password": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "selectTrigger": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "multiSelectTrigger": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "datePickerVisible": {
+          "count": 1,
+          "heights": {
+            "44": 1
+          }
+        },
+        "timePickerVisible": {
+          "count": 1,
+          "heights": {
+            "44": 1
+          }
+        },
+        "fileInput": {
+          "count": 2,
+          "heights": {
+            "44": 2
+          }
+        },
+        "multiInputRow": {
+          "count": 1,
+          "heights": {
+            "44": 1
+          }
+        },
+        "buttons": {
+          "count": 10,
+          "heights": {
+            "0": 1,
+            "36": 2,
+            "44": 7
+          }
+        }
+      },
+      "list": {
+        "rowBox": null,
+        "rowNativeMinHeight": null,
+        "rowNativeHeight": null,
+        "rowInnerHeight": null,
+        "rowMinHeightVar": null,
+        "searchbarHost": null,
+        "searchbarShell": null,
+        "createButton": null
+      },
+      "page": "features-form-elements",
+      "width": 390,
+      "palette": "dark",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-features-form-elements-390-dark.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.75rem",
+        "fontSize": "1rem",
+        "textXs": "calc(1rem - 0.125rem)",
+        "textSm": "1rem",
+        "textBase": "calc(1rem + 0.125rem)",
+        "textLg": "calc(1rem + 0.1875rem)",
+        "textXl": "calc(1rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "14px",
+        "text-sm": "16px",
+        "text-base": "18px",
+        "text-lg": "19px",
+        "text-xl": "23px",
+        "text-2xl": "24px"
+      },
+      "darkClass": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "0": 1,
+            "44": 16
+          }
+        }
+      },
+      "list": {
+        "rowBox": 86.34,
+        "rowNativeMinHeight": "52px",
+        "rowNativeHeight": 84.34,
+        "rowInnerHeight": 64.34,
+        "rowMinHeightVar": "calc(2.75rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 310,
+          "h": 43,
+          "top": 128,
+          "bottom": 171
+        },
+        "searchbarShell": {
+          "w": 310,
+          "h": 44,
+          "top": 127,
+          "bottom": 171
+        },
+        "createButton": {
+          "w": 84.95,
+          "h": 44,
+          "top": 183,
+          "bottom": 227
+        }
+      },
+      "page": "demos-categories",
+      "width": 390,
+      "palette": "dark",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-demos-categories-390-dark.png"
+    },
+    {
+      "rootTokens": {
+        "controlHeight": "2.75rem",
+        "fontSize": "1rem",
+        "textXs": "calc(1rem - 0.125rem)",
+        "textSm": "1rem",
+        "textBase": "calc(1rem + 0.125rem)",
+        "textLg": "calc(1rem + 0.1875rem)",
+        "textXl": "calc(1rem + 0.4375rem)"
+      },
+      "scale": {
+        "text-xs": "14px",
+        "text-sm": "16px",
+        "text-base": "18px",
+        "text-lg": "19px",
+        "text-xl": "23px",
+        "text-2xl": "24px"
+      },
+      "darkClass": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "overflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "ok": true
+      },
+      "controls": {
+        "inputs": {
+          "count": 0,
+          "heights": {}
+        },
+        "password": {
+          "count": 0,
+          "heights": {}
+        },
+        "selectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiSelectTrigger": {
+          "count": 0,
+          "heights": {}
+        },
+        "datePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "timePickerVisible": {
+          "count": 0,
+          "heights": {}
+        },
+        "fileInput": {
+          "count": 0,
+          "heights": {}
+        },
+        "multiInputRow": {
+          "count": 0,
+          "heights": {}
+        },
+        "buttons": {
+          "count": 17,
+          "heights": {
+            "0": 1,
+            "44": 16
+          }
+        }
+      },
+      "list": {
+        "rowBox": 86.34,
+        "rowNativeMinHeight": "52px",
+        "rowNativeHeight": 84.34,
+        "rowInnerHeight": 64.34,
+        "rowMinHeightVar": "calc(2.75rem + 0.5rem)",
+        "searchbarHost": {
+          "w": 308,
+          "h": 43,
+          "top": 195,
+          "bottom": 238
+        },
+        "searchbarShell": {
+          "w": 308,
+          "h": 44,
+          "top": 194,
+          "bottom": 238
+        },
+        "createButton": {
+          "w": 84.95,
+          "h": 44,
+          "top": 250,
+          "bottom": 294
+        }
+      },
+      "page": "model-CategoryModel",
+      "width": 390,
+      "palette": "dark",
+      "screenshot": "workdocs/ai/reports/control-tokens-shots/after-model-CategoryModel-390-dark.png"
+    }
+  ],
+  "axe": [
+    {
+      "page": "features-form-elements",
+      "width": 1280,
+      "palette": "light",
+      "total": 4,
+      "criticalSerious": []
+    },
+    {
+      "page": "demos-categories",
+      "width": 1280,
+      "palette": "light",
+      "total": 3,
+      "criticalSerious": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 7,
+          "targets": [
+            ".dcf-menu-separator-collapsed[title=\"Features\"][aria-label=\"Features\"]",
+            ".dcf-menu-separator-collapsed[title=\"Models\"][aria-label=\"Models\"]"
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "model-CategoryModel",
+      "width": 1280,
+      "palette": "light",
+      "total": 3,
+      "criticalSerious": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 7,
+          "targets": [
+            ".dcf-menu-separator-collapsed[title=\"Features\"][aria-label=\"Features\"]",
+            ".dcf-menu-separator-collapsed[title=\"Models\"][aria-label=\"Models\"]"
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "features-form-elements",
+      "width": 1280,
+      "palette": "dark",
+      "total": 4,
+      "criticalSerious": []
+    },
+    {
+      "page": "demos-categories",
+      "width": 1280,
+      "palette": "dark",
+      "total": 3,
+      "criticalSerious": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 7,
+          "targets": [
+            ".dcf-menu-separator-collapsed[title=\"Features\"][aria-label=\"Features\"]",
+            ".dcf-menu-separator-collapsed[title=\"Models\"][aria-label=\"Models\"]"
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "model-CategoryModel",
+      "width": 1280,
+      "palette": "dark",
+      "total": 3,
+      "criticalSerious": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 7,
+          "targets": [
+            ".dcf-menu-separator-collapsed[title=\"Features\"][aria-label=\"Features\"]",
+            ".dcf-menu-separator-collapsed[title=\"Models\"][aria-label=\"Models\"]"
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "features-form-elements",
+      "width": 390,
+      "palette": "light",
+      "total": 4,
+      "criticalSerious": []
+    },
+    {
+      "page": "demos-categories",
+      "width": 390,
+      "palette": "light",
+      "total": 2,
+      "criticalSerious": [
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "model-CategoryModel",
+      "width": 390,
+      "palette": "light",
+      "total": 2,
+      "criticalSerious": [
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "features-form-elements",
+      "width": 390,
+      "palette": "dark",
+      "total": 4,
+      "criticalSerious": []
+    },
+    {
+      "page": "demos-categories",
+      "width": 390,
+      "palette": "dark",
+      "total": 2,
+      "criticalSerious": [
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page": "model-CategoryModel",
+      "width": 390,
+      "palette": "dark",
+      "total": 2,
+      "criticalSerious": [
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "#item-6",
+              ".item-native[part=\"native\"]"
+            ],
+            [
+              "#item-5",
+              ".item-native[part=\"native\"]"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "overrides": {
+    "baseline": {
+      "input": 36,
+      "textSm": "14px",
+      "controlVar": "2.25rem"
+    },
+    "rootControlAndFont": {
+      "input": 48,
+      "textSm": "16px",
+      "controlVar": "3rem",
+      "textSmVar": "1rem"
+    },
+    "scopedControl": {
+      "inside": 48,
+      "outside": 36
+    },
+    "scopedText": {
+      "inside": "20px",
+      "outside": "14px"
+    },
+    "scopedFontSize": {
+      "insideTextSm": "14px",
+      "insideTextSmVar": "0.875rem",
+      "outsideTextSm": "14px"
+    }
+  },
+  "keyboard": [
+    {
+      "tag": "input",
+      "type": "text",
+      "role": null,
+      "host": "ngx-decaf-input",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "role": null,
+      "host": "ngx-decaf-input",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "input",
+      "type": "email",
+      "role": null,
+      "host": "ngx-decaf-input",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "role": null,
+      "host": "ngx-decaf-password-field",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "role": null,
+      "host": "ngx-decaf-password-field",
+      "outline": "solid 2px",
+      "borderColor": "oklch(0.21 0.034 264.665)",
+      "boxShadow": "none"
+    },
+    {
+      "tag": "textarea",
+      "type": null,
+      "role": null,
+      "host": null,
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "div",
+      "type": null,
+      "role": "combobox",
+      "host": "ngx-decaf-select",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "div",
+      "type": null,
+      "role": "combobox",
+      "host": "ngx-decaf-multi-select",
+      "outline": "none 1px",
+      "borderColor": "oklab(0.872 -0.00202138 -0.00979357)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "role": null,
+      "host": "ngx-decaf-multi-select",
+      "outline": "solid 2px",
+      "borderColor": "rgb(76, 37, 184)",
+      "boxShadow": "none"
+    },
+    {
+      "tag": "input",
+      "type": "checkbox",
+      "role": null,
+      "host": null,
+      "outline": "solid 2px",
+      "borderColor": "oklch(0.551 0.027 264.364)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    },
+    {
+      "tag": "input",
+      "type": "radio",
+      "role": null,
+      "host": null,
+      "outline": "solid 2px",
+      "borderColor": "oklch(0.373 0.034 259.733)",
+      "boxShadow": "none"
+    },
+    {
+      "tag": "input",
+      "type": "file",
+      "role": null,
+      "host": "ngx-decaf-file-input",
+      "outline": "none 1px",
+      "borderColor": "oklab(0.872 -0.00202138 -0.00979357)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "role": null,
+      "host": "ngx-decaf-button",
+      "outline": "none 1px",
+      "borderColor": "rgba(0, 0, 0, 0)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "role": null,
+      "host": "ngx-decaf-button",
+      "outline": "none 1px",
+      "borderColor": "rgba(0, 0, 0, 0)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, rgb(91, 46, 204) 0px 0px 0px 4px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "role": null,
+      "host": "ngx-decaf-input",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    {
+      "tag": "input",
+      "type": "number",
+      "role": null,
+      "host": "ngx-decaf-input",
+      "outline": "none 1px",
+      "borderColor": "rgb(91, 46, 204)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.466031 0.0659164 -0.212933 / 0.2) 0px 0px 0px 3px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    }
+  ],
+  "popover": {}
+}
