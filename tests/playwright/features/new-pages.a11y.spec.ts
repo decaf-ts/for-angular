@@ -114,22 +114,6 @@ test.skip('code editor page: named editor surface and mode control', async ({ pa
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('math page: labelled formula field and live result region', async ({ page }) => {
-  await openRoute(page, '/features/math', 'math-field');
-
-  await expect(page.locator('decaf-math-input')).toHaveAttribute('aria-labelledby', 'math-input-label');
-  await expect(page.locator('.math-page__output')).toHaveAttribute('aria-live', 'polite');
-
-  await expect(page.locator('math-field')).toHaveAttribute('tabindex', '0', {
-    timeout: 15_000,
-  });
-  await page.locator('math-field').click();
-  await expect(page.locator('math-field')).toBeFocused({ timeout: 10_000 });
-
-  await audit(page, '.math-page', 'math');
-});
-
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
 test.skip('storyboard page: keyboard-activated controls and a live status region', async ({ page }) => {
   await openRoute(page, '/features/storyboard', '.dcf-storyboard-model-controls');
 

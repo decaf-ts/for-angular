@@ -76,47 +76,6 @@ test('ReadOnly board has no critical/serious axe violations', async ({ page }) =
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('Empty board has no critical/serious axe violations', async ({ page }) => {
-  await page.locator('[data-testid="kanban-clear"]').click();
-  await expect(page.locator('[data-kanban-task-id]')).toHaveCount(0);
-  await audit(page, 'empty');
-
-  const board = page.locator('.dcf-kanban__board');
-  await expect(board).toHaveAttribute('role', 'group');
-  await expect(board).toHaveAttribute('tabindex', '0');
-  await expect(board).toHaveAttribute('aria-label', 'Sprint board');
-
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  let focused = false;
-  for (let index = 0; index < 60; index += 1) {
-    await page.keyboard.press('Tab');
-    focused = await page.evaluate(
-      () => (document.activeElement as HTMLElement | null)?.classList.contains('dcf-kanban__board') ?? false
-    );
-    if (focused) {
-      break;
-    }
-  }
-  expect(focused).toBe(true);
-  const ring = await page.evaluate(() => {
-    const active = document.activeElement as HTMLElement;
-    const computed = getComputedStyle(active);
-    return {
-      focusVisible: active.matches(':focus-visible'),
-      outlineStyle: computed.outlineStyle,
-      outlineWidth: computed.outlineWidth,
-    };
-  });
-  expect(ring.focusVisible).toBe(true);
-  expect(ring.outlineStyle).not.toBe('none');
-  expect(Number.parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
-  await page.screenshot({
-    path: `${ARTIFACTS}/empty-board-focus-ring.png`,
-    fullPage: true,
-  });
-});
-
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
 test.skip('keyboard focus shows a visible ring and the drop state is visibly highlighted', async ({ page }) => {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   for (let index = 0; index < 40; index += 1) {
