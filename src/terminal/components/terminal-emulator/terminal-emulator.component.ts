@@ -208,8 +208,8 @@ export class TerminalEmulatorComponent implements IDecafComponent, AfterViewInit
   /**
    * @description Tears down the emulator, observers and listeners
    * @summary Marks the instance destroyed first, so late async continuations become no-ops, then
-   * disposes in the reference order: IME, resize observer, gesture listeners, data, cursor,
-   * palette and finally xterm. Pending buffered calls are discarded.
+   * disposes gesture listeners, resize observer, IME, data, cursor, palette and finally xterm.
+   * Pending buffered calls are discarded.
    * @return {void}
    */
   ngOnDestroy(): void {
