@@ -14,7 +14,9 @@ import type { CalendarEvent } from '@decaf-ts/for-angular/calendar';
 
 function writable<T>(initial: T) {
   const state = signal<T>(initial);
-  return { get: () => state(), set: (value: T) => state.set(value) };
+  const read = (() => state()) as (() => T) & { set: (value: T) => void };
+  read.set = (value: T) => state.set(value);
+  return read;
 }
 
 function fakeHost(): Record<string, unknown> {
@@ -62,7 +64,7 @@ function fakeBadge(marker: string): Record<string, unknown> {
 }
 
 function badgeContent(badge: Record<string, unknown>): string | undefined {
-  return (badge['content'] as { get: () => string | undefined }).get();
+  return (badge['content'] as () => string | undefined)();
 }
 
 describe('CalendarHandler', () => {
@@ -98,22 +100,22 @@ describe('CalendarHandler', () => {
     expect(CalendarHandler.calendar).toBe(host);
     expect(host['selectedDate']).toBeTruthy();
     // First capture applies the demo defaults: today selected and the four seeded events.
-    expect((host['selectedDate'] as { get: () => string }).get()).toBe(CalendarHandler.todayKey());
-    expect((host['calendarEvents'] as { get: () => CalendarEvent[] }).get().length).toBe(4);
+    expect((host['selectedDate'] as () => string)()).toBe(CalendarHandler.todayKey());
+    expect((host['calendarEvents'] as () => CalendarEvent[])().length).toBe(4);
     expect(typeof badgeContent(date)).toBe('string');
     expect(badgeContent(date)).toBe(CalendarHandler.todayKey());
     expect(badgeContent(count)).toBe('1 event on this date');
     // Subscribing again through a second render must not duplicate listeners (wired WeakSet):
     // route re-entry re-applies the demo defaults but the seed never duplicates.
     void handler.render.call(host, host);
-    const events = (host['calendarEvents'] as { get: () => CalendarEvent[] }).get();
+    const events = (host['calendarEvents'] as () => CalendarEvent[])();
     expect(events.length).toBe(4);
     expect(events.map((event) => event.id)).toEqual(['demo-event-1', 'demo-event-2', 'demo-event-3', 'demo-event-4']);
   });
 
   it('seeds four demo events relative to today on the first reset', () => {
     void handler.handleClick.call(host, host, new Event('click'), 'reset');
-    const events = (host['calendarEvents'] as { get: () => CalendarEvent[] }).get();
+    const events = (host['calendarEvents'] as () => CalendarEvent[])();
     expect(events.length).toBe(4);
     expect(badgeContent(status)).toBe('Calendar demo reset.');
     expect(badgeContent(date)).toBe(CalendarHandler.todayKey());
@@ -122,7 +124,7 @@ describe('CalendarHandler', () => {
   it('tracks selection and month changes from the host outputs', () => {
     const selection = { date: '2026-11-25', previousDate: null, year: 2026, month: 11, day: 25 };
     (host['dateSelectedEvent'] as Subject<typeof selection>).next(selection);
-    expect(CalendarHandler.calendar?.selectedDate.get?.()).toBe('2026-11-25');
+    expect(CalendarHandler.calendar?.selectedDate()).toBe('2026-11-25');
     expect(badgeContent(date)).toBe('2026-11-25');
     expect(badgeContent(status)).toBe('Selected 2026-11-25');
 
@@ -141,8 +143,8 @@ describe('CalendarHandler', () => {
       previousYear: 2026,
       previousMonth: 11,
     });
-    expect(CalendarHandler.calendar?.year.get?.()).toBe(2026);
-    expect(CalendarHandler.calendar?.month.get?.()).toBe(12);
+    expect(CalendarHandler.calendar?.year()).toBe(2026);
+    expect(CalendarHandler.calendar?.month()).toBe(12);
     expect(badgeContent(status)).toBe('Month 2026-12 (next)');
   });
 
@@ -160,13 +162,13 @@ describe('CalendarHandler', () => {
     });
 
     void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
-    const events = (host['calendarEvents'] as { get: () => CalendarEvent[] }).get();
+    const events = (host['calendarEvents'] as () => CalendarEvent[])();
     const added = events.find((event) => event.title === 'Invoice run');
     expect(added?.date).toBe('2026-11-25');
     expect(added?.color).toBe('#dc2626');
     expect(badgeContent(status)).toBe('Added "Invoice run"');
     // The input value model was cleared after the add.
-    expect((title['value'] as { get: () => unknown }).get()).toBe('');
+    expect((title['value'] as () => unknown)()).toBe('');
 
     // Empty titles are ignored (no second event).
     (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({
@@ -174,7 +176,7 @@ describe('CalendarHandler', () => {
       event: new Event('input'),
     });
     void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
-    expect((host['calendarEvents'] as { get: () => CalendarEvent[] }).get().length).toBe(events.length);
+    expect((host['calendarEvents'] as () => CalendarEvent[])().length).toBe(events.length);
   });
 
   it('clears every event of the selected date on clearDateEvents', () => {
@@ -186,12 +188,12 @@ describe('CalendarHandler', () => {
       event: new Event('input'),
     });
     void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
-    expect((host['calendarEvents'] as { get: () => CalendarEvent[] }).get().length).toBe(5);
+    expect((host['calendarEvents'] as () => CalendarEvent[])()).toHaveLength(5);
 
     void handler.handleClick.call(host, host, new Event('click'), 'clearDateEvents');
-    expect(
-      (host['calendarEvents'] as { get: () => CalendarEvent[] }).get().every((event) => event.date !== '2026-11-25')
-    ).toBe(true);
+    expect((host['calendarEvents'] as () => CalendarEvent[])().every((event) => event.date !== '2026-11-25')).toBe(
+      true
+    );
     expect(badgeContent(count)).toBe('0 events on this date');
   });
 

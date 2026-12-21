@@ -16,7 +16,7 @@ import { NgxEventHandler } from '@decaf-ts/for-angular';
 
 /** @description Writable model signal surface the handler drives. */
 interface IWritable<T> {
-  get?(): T;
+  (): T;
   set(value: T): void;
 }
 
@@ -217,7 +217,7 @@ export class CalendarHandler extends NgxEventHandler {
     if (!title || !calendar || !CalendarHandler.selectedDate) return;
     const id = `demo-event-${CalendarHandler.nextEventId++}`;
     calendar.calendarEvents.set([
-      ...(calendar.calendarEvents.get?.() ?? []),
+      ...calendar.calendarEvents(),
       { id, date: CalendarHandler.selectedDate, title, color: CalendarHandler.color },
     ]);
     CalendarHandler.title = '';
@@ -234,7 +234,7 @@ export class CalendarHandler extends NgxEventHandler {
     const calendar = CalendarHandler.calendar;
     if (!calendar || !CalendarHandler.selectedDate) return;
     calendar.calendarEvents.set(
-      (calendar.calendarEvents.get?.() ?? []).filter((event) => event.date !== CalendarHandler.selectedDate)
+      calendar.calendarEvents().filter((event) => event.date !== CalendarHandler.selectedDate)
     );
     CalendarHandler.syncCount();
     CalendarHandler.setStatus(`Cleared events on ${CalendarHandler.selectedDate}`);
@@ -291,7 +291,7 @@ export class CalendarHandler extends NgxEventHandler {
 
   /** @description Writes the event-count badge for the selected date. */
   private static syncCount(): void {
-    const count = (CalendarHandler.calendar?.calendarEvents.get?.() ?? []).filter(
+    const count = (CalendarHandler.calendar?.calendarEvents() ?? []).filter(
       (event) => event.date === CalendarHandler.selectedDate
     ).length;
     CalendarHandler.countBadge?.content.set(`${count} event${count === 1 ? '' : 's'} on this date`);
