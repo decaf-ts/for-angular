@@ -112,6 +112,9 @@ Proof: browser - open the component live surface (dev app `/builders/model` or S
   `storybook:build` green); browser proof in `evidence/measurements-after.json` and
   `evidence/before-after.md`; screenshots under `workdocs/ai/reports/add-properties-shots/`
   (git-ignored)
+- **Review round 1:** F1, F2 fixed with red-before-fix specs (7 new tests, 28 in the
+  add-properties spec), N1/N2 handled, N4 regenerated `src/assets/core.css` in its own commit
+  (`09e915e`); evidence in `evidence/review-round-1.md`
 - **Abandoned:** none
 - **Walked:** implementer browser walk on the reused Storybook dev server (6006) at 1280px and
   390px, light and dark: `For Angular/Add Properties` — `Readonly properties` (viewport

@@ -571,6 +571,132 @@ describe('DcfAddPropertiesComponent', () => {
     });
   });
 
+  it('moves focus after delete skipping read-only rows whose delete action is disabled', async () => {
+    fixture.componentRef.setInput('inputObject', { a: '1', b: '2', c: '3' });
+    fixture.componentRef.setInput('readonlyProperties', ['b']);
+    fixture.detectChanges();
+    const settle = async (assertion: () => void): Promise<void> => {
+      await vi.waitFor(() => {
+        TestBed.tick();
+        fixture.detectChanges();
+        assertion();
+      });
+    };
+
+    const delA = actionButton(row('a'), 'delete') as HTMLButtonElement;
+    delA.focus();
+    delA.click();
+    fixture.detectChanges();
+    await settle(() => {
+      expect(document.activeElement).toBe(actionButton(row('c'), 'delete'));
+    });
+
+    const delC = actionButton(row('c'), 'delete') as HTMLButtonElement;
+    delC.focus();
+    delC.click();
+    fixture.detectChanges();
+    await settle(() => {
+      expect(document.activeElement).toBe(host().querySelector('[data-add-properties-new-key] input'));
+    });
+  });
+
+  it('moves focus to the previous focusable delete action when the next row is read-only', async () => {
+    fixture.componentRef.setInput('inputObject', { a: '1', b: '2', c: '3' });
+    fixture.componentRef.setInput('readonlyProperties', ['b']);
+    fixture.detectChanges();
+    const delC = actionButton(row('c'), 'delete') as HTMLButtonElement;
+    delC.focus();
+    delC.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(actionButton(row('a'), 'delete'));
+    });
+  });
+
+  it('falls back to the add-row name input when every remaining row after a delete is read-only', async () => {
+    fixture.componentRef.setInput('inputObject', { id: '42', name: 'Alice', role: 'admin' });
+    fixture.componentRef.setInput('readonlyProperties', ['id', 'name']);
+    fixture.detectChanges();
+    const delRole = actionButton(row('role'), 'delete') as HTMLButtonElement;
+    delRole.focus();
+    delRole.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(host().querySelector('[data-add-properties-new-key] input'));
+    });
+  });
+
+  it('falls back to the add-row name input when an added key collides with a read-only key', async () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
+    fixture.componentRef.setInput('readonlyProperties', ['name']);
+    fixture.detectChanges();
+    typeInto(addInputs()[0], 'name');
+    typeInto(addInputs()[1], 'Bob');
+    addButtons()[0].click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(host().querySelector('[data-add-properties-new-key] input'));
+    });
+  });
+
+  it('moves focus to the add-row name input after discarding the draft', async () => {
+    typeInto(addInputs()[0], 'temp');
+    const discard = addButtons()[1];
+    discard.focus();
+    discard.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(host().querySelector('[data-add-properties-new-key] input'));
+    });
+  });
+
+  it('clears both add-row fields when add activates before change detection renders the typed value', async () => {
+    fixture.componentRef.setInput('inputObject', { name: 'Alice' });
+    fixture.detectChanges();
+    const emitted: Record<string, unknown>[] = [];
+    component.objectBuildEvent.subscribe((value) => emitted.push(value));
+
+    typeInto(addInputs()[0], 'alpha');
+    // Typed value and activation happen in the same turn, before any change detection renders it.
+    addInputs()[1].value = '1';
+    addInputs()[1].dispatchEvent(new Event('input'));
+    addButtons()[0].click();
+    fixture.detectChanges();
+
+    await vi.waitFor(() => {
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(addInputs().map((input) => input.value)).toEqual(['', '']);
+    });
+    expect(emitted).toEqual([{ name: 'Alice', alpha: '1' }]);
+    expect(component.newKey()).toBeUndefined();
+    expect(component.newValue()).toBeUndefined();
+  });
+
+  it('clears both add-row fields on discard when triggered before change detection renders the typed value', async () => {
+    typeInto(addInputs()[0], 'temp');
+    addInputs()[1].value = 'x';
+    addInputs()[1].dispatchEvent(new Event('input'));
+    addButtons()[1].click();
+    fixture.detectChanges();
+
+    await vi.waitFor(() => {
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(addInputs().map((input) => input.value)).toEqual(['', '']);
+    });
+    expect(component.newKey()).toBeUndefined();
+    expect(component.newValue()).toBeUndefined();
+  });
+
   it('derives every field and round action box from --dcf-control-height without dcf-touch-target', () => {
     fixture.componentRef.setInput('inputObject', { name: 'Alice' });
     fixture.detectChanges();

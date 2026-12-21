@@ -24,6 +24,7 @@ import {
   runInInjectionContext,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Dynamic } from '../../engine/decorators';
@@ -46,8 +47,10 @@ import { mergeTheme } from '../../shared/helpers';
  * after the typed draft name. Emits the merged object through `objectBuildEvent`. Keys listed in
  * `readonlyProperties` render the library read-only view with disabled actions and cannot be
  * edited or deleted. After an add, focus moves to the new row's value input; after a delete, focus
- * moves to the next row's delete action, else the previous row's delete action, else the add-row
- * name input; both announce through one polite `sr-only` live region. Implements
+ * moves to the next focusable row's delete action, else the previous focusable row's delete action
+ * (read-only rows are skipped), else the add-row name input; discarding the draft moves focus to
+ * the add-row name input. Add and delete announce through one polite `sr-only` live region.
+ * Implements
  * {@link IDecafComponent} and follows the dark palette through {@link NgxMediaService}.
  * @class DcfAddPropertiesComponent
  * @example
@@ -223,6 +226,22 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
   readonly elementClass = computed<string>(() => `${this.resolvedTheme().root} ${this.className()}`.trim());
 
   /**
+   * @description New-property name field instance.
+   * @summary Lets the add and discard resets push the cleared value into the child model directly,
+   * so a typed value that change detection never rendered is cleared too.
+   * @type {Signal<DcfInputFieldComponent | undefined>}
+   */
+  protected readonly newKeyInput = viewChild<DcfInputFieldComponent>('newKeyInput');
+
+  /**
+   * @description New-property value field instance.
+   * @summary Lets the add and discard resets push the cleared value into the child model directly,
+   * so a typed value that change detection never rendered is cleared too.
+   * @type {Signal<DcfInputFieldComponent | undefined>}
+   */
+  protected readonly newValueInput = viewChild<DcfInputFieldComponent>('newValueInput');
+
+  /**
    * @description Host element reference used for dark palette class synchronization and focus lookup.
    * @summary Lets the media service toggle the dark palette class on the host element and lets
    * focus resolution query the keyed row markers.
@@ -299,8 +318,7 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
       this.deletedKeys.set(deleted);
     }
     this.builtObject.set(merged);
-    this.newKey.set(undefined);
-    this.newValue.set(undefined);
+    this.resetDraftInputs();
   }
 
   /**
@@ -324,8 +342,9 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
    * @description Deletes one property.
    * @summary Ignores empty names and read-only keys, removes the key from both the local object
    * and the listed keys (tombstoning keys inherited from `inputObject`), clears its row draft and
-   * emits the built object. Announces the removal and requests focus on the next row's delete
-   * action, else the previous row's delete action, else the add-row name input.
+   * emits the built object. Announces the removal and requests focus on the next focusable
+   * (non read-only) row's delete action, else the previous focusable row's delete action, else
+   * the add-row name input.
    * @param {string} propName - Key of the property to delete.
    * @return {void} Does not return a value.
    */
@@ -333,6 +352,7 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
     if (!propName || this.isReadonly(propName)) return;
     const keysBefore = Object.keys(this.snapshot());
     const index = keysBefore.indexOf(propName);
+    const readonlyKeys = this.readonlyKeys();
     const updated = this.snapshot();
     delete updated[propName];
     const deleted = new Set(this.deletedKeys());
@@ -341,12 +361,19 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
     this.builtObject.set(updated);
     this.removeRowDraft(propName);
     this.objectBuildEvent.emit(updated);
-    const focus: AddPropertiesFocusTarget =
-      index >= 0 && index < keysBefore.length - 1
-        ? { kind: 'row-delete', key: keysBefore[index + 1] }
-        : index > 0
-          ? { kind: 'row-delete', key: keysBefore[index - 1] }
-          : { kind: 'new-name' };
+    const nextKey = index >= 0 ? keysBefore.slice(index + 1).find((key) => !readonlyKeys.has(key)) : undefined;
+    const previousKey =
+      index > 0
+        ? keysBefore
+            .slice(0, index)
+            .reverse()
+            .find((key) => !readonlyKeys.has(key))
+        : undefined;
+    const focus: AddPropertiesFocusTarget = nextKey
+      ? { kind: 'row-delete', key: nextKey }
+      : previousKey
+        ? { kind: 'row-delete', key: previousKey }
+        : { kind: 'new-name' };
     this.announce(this.translate.instant('component.add_properties.property_removed', { name: propName }), focus);
   }
 
@@ -445,12 +472,14 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
 
   /**
    * @description Discards the new-property draft.
-   * @summary Resets both new-property signals to `undefined`.
+   * @summary Resets both new-property signals to `undefined`, clears both library fields (also
+   * when the typed value was never rendered by change detection) and moves focus to the add-row
+   * name input, since the discard action is removed with the draft.
    * @return {void} Does not return a value.
    */
   resetNewProperty(): void {
-    this.newKey.set(undefined);
-    this.newValue.set(undefined);
+    this.resetDraftInputs();
+    this.scheduleFocus({ kind: 'new-name' });
   }
 
   /**
@@ -500,10 +529,23 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
   }
 
   /**
+   * @description Resets the new-property draft state and both library fields.
+   * @summary Clears the `newKey`/`newValue` signals and pushes the cleared value into each
+   * `ngx-decaf-input` model directly, so a typed value that change detection never rendered (the
+   * input event and the add/discard activation in the same turn) cannot stay displayed.
+   * @return {void} Does not return a value.
+   */
+  private resetDraftInputs(): void {
+    this.newKey.set(undefined);
+    this.newValue.set(undefined);
+    this.newKeyInput()?.value.set(undefined);
+    this.newValueInput()?.value.set(undefined);
+  }
+
+  /**
    * @description Announces a message and requests a focus target after change detection.
    * @summary Clears the live-region text, then sets the message in a macrotask so a repeated
-   * action re-announces, and registers the focus move through `afterNextRender` so it resolves
-   * against the DOM after the rendered row change has settled (also under event coalescing).
+   * action re-announces, and registers the focus move through `scheduleFocus`.
    * @param {string} message - Translated announcement text.
    * @param {AddPropertiesFocusTarget} focus - Focus request resolved against the rendered DOM.
    * @return {void} Does not return a value.
@@ -514,35 +556,64 @@ export class DcfAddPropertiesComponent implements IDecafComponent {
     this.focusTimer = setTimeout(() => {
       this.focusTimer = undefined;
       this.announcement.set(message);
-      runInInjectionContext(this.injector, () => {
-        afterNextRender(() => this.applyFocus(focus));
-      });
+      this.scheduleFocus(focus);
     }, 0);
+  }
+
+  /**
+   * @description Schedules a focus move after the next render settles.
+   * @summary Registers `afterNextRender` in the component injector so the target is resolved
+   * against the DOM after change detection rendered the row change (also under event coalescing).
+   * @param {AddPropertiesFocusTarget} focus - Focus request resolved against the rendered DOM.
+   * @return {void} Does not return a value.
+   */
+  private scheduleFocus(focus: AddPropertiesFocusTarget): void {
+    runInInjectionContext(this.injector, () => {
+      afterNextRender(() => this.applyFocus(focus));
+    });
   }
 
   /**
    * @description Moves focus to the control a focus request names.
    * @summary Looks up the target through the keyed row markers (`data-add-properties-key`,
    * `data-add-properties-value`, `data-add-properties-action`) or the add-row name marker
-   * (`data-add-properties-new-key`) and focuses the inner native control.
+   * (`data-add-properties-new-key`) and focuses the inner native control. A disabled target (a
+   * read-only row action) or a missing editable field falls back to the add-row name input so
+   * focus is never left on a removed node.
    * @param {AddPropertiesFocusTarget} target - Focus request produced by an add or delete.
    * @return {void} Does not return a value.
    */
   private applyFocus(target: AddPropertiesFocusTarget): void {
     const host = this.elementRef.nativeElement as HTMLElement;
+    const addNameInput = host.querySelector<HTMLElement>('[data-add-properties-new-key] input');
     let element: HTMLElement | null = null;
     if (target.kind === 'new-name') {
-      element = host.querySelector<HTMLElement>('[data-add-properties-new-key] input');
+      element = addNameInput;
     } else {
       const row = Array.from(host.querySelectorAll<HTMLElement>('[data-add-properties-key]')).find(
         (candidate) => candidate.getAttribute('data-add-properties-key') === target.key
       );
-      if (!row) return;
-      element =
-        target.kind === 'row-value'
-          ? row.querySelector<HTMLElement>('[data-add-properties-value] input')
-          : row.querySelector<HTMLElement>('[data-add-properties-action="delete"] button');
+      if (row) {
+        element =
+          target.kind === 'row-value'
+            ? row.querySelector<HTMLElement>('[data-add-properties-value] input')
+            : row.querySelector<HTMLElement>('[data-add-properties-action="delete"] button');
+      }
     }
-    element?.focus();
+    if (element && this.isFocusable(element)) {
+      element.focus();
+      return;
+    }
+    addNameInput?.focus();
+  }
+
+  /**
+   * @description Checks whether a control can receive focus.
+   * @summary Rejects disabled native controls so a read-only row action is never a focus target.
+   * @param {HTMLElement} element - Candidate control.
+   * @return {boolean} True when the control is not disabled and is tabbable.
+   */
+  private isFocusable(element: HTMLElement): boolean {
+    return !(element as HTMLButtonElement).disabled && element.tabIndex >= 0;
   }
 }

@@ -63,8 +63,11 @@ actions). Implements `IDecafComponent` and is registered with `@Dynamic()` under
 - **Readonly is enforced in code**: `modifyProperty` and `deleteProperty` no-op for keys in
   `readonlyProperties`, not only in the template.
 - **New-property row**: typing a non-empty name reveals the add and discard actions (named after
-  the draft name); add merges the pair and clears the draft, discard clears both signals. Adding
-  a previously deleted key re-enables it.
+  the draft name); add merges the pair and clears the draft, discard clears both signals. Both
+  resets also push the cleared value into the two `ngx-decaf-input` models directly, so a typed
+  value that change detection never rendered (input event and activation in the same turn under
+  event coalescing) cannot stay displayed or leak into the next value. Adding a previously
+  deleted key re-enables it.
 - **Labels**: editable fields pass `[label]` (translated key) to `ngx-decaf-input`, whose
   `ngx-decaf-label [for]` resolves to the inner input id. Read-only fields render a visible
   translated `ngx-decaf-label` caption without `for` (never pass `[label]` to a `readonly`
@@ -75,9 +78,12 @@ actions). Implements `IDecafComponent` and is registered with `@Dynamic()` under
   `Discard new property {name}`). Every rendered action carries a unique translated name in both
   `en` and `pt`.
 - **Focus and live region**: after add, focus moves to the new row's value input; after delete,
-  to the next row's delete action, else the previous row's delete action, else the add-row name
-  input (resolved through the `data-add-properties-*` markers after change detection). Both
-  write `Property {name} added` / `Property {name} removed` into the single `sr-only`
+  to the next focusable row's delete action, else the previous focusable row's delete action
+  (read-only rows have disabled actions and are skipped), else the add-row name input; discarding
+  the draft moves focus to the add-row name input. Focus resolves through the
+  `data-add-properties-*` markers after change detection and falls back to the add-row name input
+  when the requested target is disabled or has no editable field. Add and delete write
+  `Property {name} added` / `Property {name} removed` into the single `sr-only`
   `aria-live="polite"` region, cleared then set so a repeated action re-announces.
 - **Theme slots** live in `theme.ts` (`addPropertiesTheme`): `root`, `row`, `field`, `actions`,
   `addRow`. The control-owned slots `label`, `input`, `saveButton` and `removeButton` were
@@ -93,6 +99,9 @@ actions). Implements `IDecafComponent` and is registered with `@Dynamic()` under
 - Keep the save action bound to the row `key` and its value — never to `$index`.
 - Keep `deletedKeys` filtering in `snapshot()` so inherited keys stay deleted across merges.
 - Keep the readonly guard inside the methods as well as the disabled buttons.
+- Keep the reset of both add-row `ngx-decaf-input` models (`resetDraftInputs`) on add and
+  discard; resetting only the signals leaves a value typed in the same change-detection turn
+  displayed and pollutes the next add/discard.
 - Never pass `[label]` to a `readonly` `ngx-decaf-input` (dangling `for`); render the caption
   separately.
 - `DcfModelBuilderComponent` embeds this component for its two property-editing surfaces

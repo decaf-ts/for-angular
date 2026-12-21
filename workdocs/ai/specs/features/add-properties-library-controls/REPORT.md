@@ -341,3 +341,36 @@ readonly: boolean }`.
 
 - planner: not available
 - implementer: not available
+- reviewer: not available
+
+## Review round 1 (implementer fix)
+
+Verdict: `evidence/REVIEW-VERDICT.md` (CHANGES REQUESTED: F1, F2; notes N1, N2, N4). Evidence:
+`evidence/review-round-1.md`.
+
+- **F1 fixed:** `deleteProperty` now picks the next/previous non read-only key for the focus
+  target; `applyFocus` rejects disabled or missing targets and falls back to the add-row name
+  input; the delete of the last editable property next to read-only rows lands on the add-row
+  name input instead of `<body>`.
+- **F2 fixed:** `viewChild` refs `newKeyInput` / `newValueInput` and `resetDraftInputs()` push
+  `value.set(undefined)` into both `ngx-decaf-input` models on add (`constructObject`) and
+  discard (`resetNewProperty`), so a typed value that change detection never rendered is cleared
+  and cannot pollute the next add/discard.
+- **N1 handled:** `resetNewProperty()` moves focus to the add-row name input after the discard
+  buttons are removed.
+- **N2 handled:** the `row-value` fallback when the added key collides with a read-only key (no
+  editable input) is the add-row name input.
+- **N4 handled:** `npm run build:lib-css` regenerated `src/assets/core.css` (stale from
+  `1388e4e8`), committed alone as `09e915e`.
+- **Specs fail before fix:** 7 new tests in `add-properties.component.spec.ts` ran red
+  (`Tests 7 failed | 21 passed (28)`) before the code change and green after
+  (`Tests 28 passed (28)`; scoped gate `Test Files 3 passed (3)`, `Tests 64 passed (64)`).
+- **Live probes:** Storybook `readonly-properties` delete role via Enter → focus on add-row name
+  input, `Property role removed`; Storybook `empty` same-turn add/discard → both add-row fields
+  cleared (`["", ""]`), rows committed with the typed values, discard focus on add-row name
+  input (details in `evidence/review-round-1.md`).
+- **Docs:** component class JSDoc, `deleteProperty` JSDoc and README updated for the focus
+  skip/fallback contract and the add-row reset contract.
+
+Gates after round 1: scoped unit 3 files / 64 tests pass; typecheck spec + lib exit 0; lint
+`All files pass linting.`; `check:lib-css` clean; `storybook:build` green.

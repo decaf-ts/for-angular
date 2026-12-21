@@ -48,6 +48,7 @@
   <div [class]="resolvedTheme().addRow" data-add-properties-add-row>
     <div [class]="resolvedTheme().field">
       <ngx-decaf-input
+        #newKeyInput
         [label]="'component.add_properties.new_prop_name'"
         [placeholder]="'component.add_properties.property_name_placeholder'"
         [value]="newKey() ?? ''"
@@ -57,6 +58,7 @@
     </div>
     <div [class]="resolvedTheme().field">
       <ngx-decaf-input
+        #newValueInput
         [label]="'component.add_properties.new_prop_value'"
         [placeholder]="'component.add_properties.property_value_placeholder'"
         [value]="newValue() ?? ''"
