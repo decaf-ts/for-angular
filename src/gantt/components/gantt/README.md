@@ -98,16 +98,13 @@ items when these methods are called.
 
 The bar body is a 6 px-radius track tinted 16% from the primary token with a 1 px 60% primary
 border, and the progress amount is the solid primary fill (dark palette: 70% primary over
-contrast-white). The bar text block (default title, projected bar template, or milestone date)
-renders outside the painted track and progress fill, on the canvas surface, so no text ever shares
-a rectangle with the fill and no scrim covers the bar colour. The default bar renders its title and
-a duration tag: `<duration> · <progress>%` (for example `2 d · 55%`); a task without progress
-renders the duration alone and a milestone renders a 12 px warning-mix diamond at the task date
-with its date beside it (no duration tag). On the hour scale the duration reads `1h 30m`. The whole
-text block flips to the bar's left when the bar ends in the right third of the track, and a
-12 rem lane bound truncates long titles. Every token is a palette variable or a `color-mix` over
-one; the five gantt source files carry no literal color (enforced by the contract gate's palette
-scan).
+contrast-white). The default bar content renders its title and a duration tag to the right of the
+bar: `<duration> · <progress>%` (for example `2 d · 55%`); a task without progress renders the
+duration alone and a milestone renders a 12 px warning-mix diamond with its date (no duration tag).
+The title renders inside the bar with no surface scrim.
+On the hour scale the duration reads `1h 30m` and the tag moves to the bar's left when the bar ends
+in the right third of the track. Every token is a palette variable or a `color-mix` over one; the
+five gantt source files carry no literal color (enforced by the contract gate's palette scan).
 
 The axis today marker is a 3 px primary underline under the today tick, switchable with
 `showTodayMarker`; the now line is 1 px primary with a 6 px round dot and a 2 px surface ring, and
