@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 /**
- * @module workdocs/ai/specs/features/gantt-visual-alignment/check-gantt-visual-alignment-contract
+ * @module workdocs/ai/specs/.history/gantt-visual-alignment/check-gantt-visual-alignment-contract
  * @description Mechanical gate for the gantt visual alignment spec and the code contract it
- * freezes. Run from the repository root.
+ * freezes. Run from the repository root. Archived with its spec folder; resolves the spec folder
+ * from `workdocs/ai/specs/features/gantt-visual-alignment` first and
+ * `workdocs/ai/specs/.history/gantt-visual-alignment` second (`POLICY.md`, "Archived gates").
  * @summary Default mode validates the spec folder (plan, checks, report, evidence, no committed
  * screenshot). `--contract` validates the implementation contract: metrics in the vendor style
  * options and in the CSS variables, bar radius, today/now markers, scrollbar rules, the theme
- * slot set, the `hour` scale, the locale keys, palette purity and the contrast floors computed
- * from the palette tokens. `--contract` is expected to fail before the implementation and to pass
+ * slot set, the `hour` scale, the locale keys, palette purity, the contrast floors computed
+ * from the palette tokens and the eight `Event`-suffixed outputs (`taskSelectedEvent` through
+ * `retryRequestedEvent`). `--contract` is expected to fail before the implementation and to pass
  * at the reviewed head. No screenshot is produced or inspected (`plan.md`, "Evidence policy").
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SPEC = 'workdocs/ai/specs/features/gantt-visual-alignment';
+const SPEC_ROOTS = ['workdocs/ai/specs/features', 'workdocs/ai/specs/.history'];
 const GANTT = 'src/gantt/components/gantt';
 const METRICS = [
   { key: 'headerHeight', variable: '--gantt-header-height', value: 36 },
@@ -25,14 +28,14 @@ const NEW_SLOTS = ['tableDot', 'tableRange', 'barDuration', 'barMilestoneDate', 
 const LABELS = ['task_column', 'progress_column', 'toolbar', 'keyboard_help', 'close', 'bar_label', 'empty', 'loading', 'retry'];
 const HOOKS = ['view_hour', 'duration_days', 'duration_hours'];
 const OUTPUTS = [
-  'taskSelected',
-  'taskEditRequested',
-  'taskDateChanged',
-  'taskDateChangeRejected',
-  'taskProgressChanged',
-  'taskProgressChangeRejected',
-  'modelIssuesChange',
-  'retryRequested',
+  'taskSelectedEvent',
+  'taskEditRequestedEvent',
+  'taskDateChangedEvent',
+  'taskDateChangeRejectedEvent',
+  'taskProgressChangedEvent',
+  'taskProgressChangeRejectedEvent',
+  'modelIssuesChangeEvent',
+  'retryRequestedEvent',
 ];
 // Documented approximations of the Tailwind v4 grays the `--dcf-color-gray-*` variables resolve
 // to (`--color-gray-900` is oklch(21% 0.034 264.665); the three literals below are the sRGB
@@ -48,6 +51,21 @@ const fail = (message) => errors.push(message);
 const abs = (p) => path.join(ROOT, p);
 const read = (p) => fs.readFileSync(abs(p), 'utf8');
 const exists = (p) => fs.existsSync(abs(p));
+
+/**
+ * Resolves the spec folder from the active root first, then the archive root (`POLICY.md`,
+ * "Archived gates"), so the gate keeps reading its spec artifacts after archival.
+ * @param {string} spec - Spec folder name under `workdocs/ai/specs/`.
+ * @returns {string} First existing root path, preferring `features/` over `.history/`.
+ */
+function resolveSpec(spec) {
+  return (
+    SPEC_ROOTS.map((root) => `${root}/${spec}`).find((p) => fs.existsSync(path.join(ROOT, p))) ??
+    `${SPEC_ROOTS[0]}/${spec}`
+  );
+}
+
+const SPEC = resolveSpec('gantt-visual-alignment');
 
 function listFiles(dir) {
   const out = [];
