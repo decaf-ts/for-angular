@@ -636,6 +636,18 @@ describe('DcfModelBuilderComponent — property reordering', () => {
       expect(toggle!.getAttribute('aria-expanded')).toBe('true');
     });
 
+    it('composes the property disclosure toggle from ngx-decaf-button (C22)', async () => {
+      const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+      fixture.componentInstance.loadExample();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const toggle = fixture.nativeElement.querySelector('button[aria-expanded]') as HTMLButtonElement | null;
+      expect(toggle).toBeTruthy();
+      expect(toggle!.closest('ngx-decaf-button')).toBeTruthy();
+    });
+
     it('reorder keyboard: ArrowUp/ArrowDown on a focused handle moves the item and focus follows (C21)', async () => {
       const fixture = TestBed.createComponent(DcfModelBuilderComponent);
       fixture.componentInstance.loadExample();
