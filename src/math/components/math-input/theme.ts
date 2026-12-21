@@ -2,8 +2,9 @@
  * @module math/components/math-input/theme
  * @description Theme of the math input component.
  * @summary Holds the template class slots consumed by {@link DcfMathInputComponent}. The field
- * look (border, radius, padding, focus ring, error/success/disabled states) comes from the input
- * field's `elementClass`; this theme only adds what a MathLive `<math-field>` needs on top.
+ * look (border, radius, focus ring, error/success/disabled states) comes from the input field's
+ * `elementClass`; the math stylesheet tunes the sizing, typography, padding and toggles for
+ * MathLive's content, and this theme only adds what `<math-field>` needs on top.
  */
 
 import type { InputFieldSize } from '@decaf-ts/for-angular';
@@ -13,9 +14,10 @@ import type { InputFieldSize } from '@decaf-ts/for-angular';
  * @summary Every slot is a plain Tailwind class string; a class that changes between palettes
  * carries its `dark:` counterpart in the same string.
  * @property {string} field - Extra utility classes for `<math-field>`; component SCSS supplies MathLive styling.
- * @property {Readonly<Record<InputFieldSize, string>>} [size] - Content-sized typography and token
- * min-height floor per field size. The field grows with MathLive's content instead of using the
- * input field's fixed `h-*` heights.
+ * @property {Readonly<Record<InputFieldSize, string>>} [size] - Math-specific token min-height
+ * floor per field size. The field grows with MathLive's content; the formula font size, padding
+ * and toggle sizing live in the math stylesheet and are overridable through `--dcf-math-*`
+ * custom properties.
  * @interface IMathInputTheme
  * @memberOf module:math/components/math-input/theme
  */
@@ -52,8 +54,8 @@ export interface IMathfieldElementLike {
 export const mathInputTheme = {
   field: 'block',
   size: {
-    small: 'min-h-[calc(var(--dcf-control-height)-0.5rem)] text-sm leading-5',
-    default: 'min-h-(--dcf-control-height) text-sm leading-5',
-    large: 'min-h-[calc(var(--dcf-control-height)+0.75rem)] text-base leading-6',
+    small: 'min-h-[calc(var(--dcf-control-height)-0.25rem)]',
+    default: 'min-h-[calc(var(--dcf-control-height)+0.25rem)]',
+    large: 'min-h-[calc(var(--dcf-control-height)+0.75rem)]',
   },
 } as const satisfies IMathInputTheme;

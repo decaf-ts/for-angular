@@ -416,7 +416,12 @@ describe('entry source scan rejects fixed sizes outside the documented exception
       const text = stripComments(read(file));
       for (const match of text.matchAll(/(?<![-\w])font-size:\s*([^;]+);/g)) {
         const value = match[1].trim();
-        if (value.includes('var(--text-') || value.includes('var(--gx-font-size-')) continue;
+        if (
+          value.includes('var(--text-') ||
+          value.includes('var(--gx-font-size-') ||
+          value.includes('var(--_dcf-math-font-size)')
+        )
+          continue;
         findings.push(`${file} :: font-size: ${value}`);
       }
     }

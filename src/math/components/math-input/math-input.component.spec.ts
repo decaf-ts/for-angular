@@ -101,10 +101,10 @@ describe('DcfMathInputComponent', () => {
     expect(field.placeholder).toBe('Plain hint');
   });
 
-  it('sizes the field with token min-height floors and no fixed control height for every size', () => {
+  it('sizes the field with math min-height floors and no fixed control height for every size', () => {
     const floors: Record<'small' | 'default' | 'large', string> = {
-      small: 'min-h-[calc(var(--dcf-control-height)-0.5rem)]',
-      default: 'min-h-(--dcf-control-height)',
+      small: 'min-h-[calc(var(--dcf-control-height)-0.25rem)]',
+      default: 'min-h-[calc(var(--dcf-control-height)+0.25rem)]',
       large: 'min-h-[calc(var(--dcf-control-height)+0.75rem)]',
     };
     for (const [size, floor] of Object.entries(floors)) {
@@ -140,7 +140,9 @@ describe('DcfMathInputComponent', () => {
     fixture.componentRef.setInput('size', 'default');
     fixture.componentRef.setInput('theme', { size: { small: override } } as unknown as Partial<IInputFieldTheme>);
     fixture.detectChanges();
-    expect(component.elementClass.split(/\s+/).filter(Boolean)).toContain('min-h-(--dcf-control-height)');
+    expect(component.elementClass.split(/\s+/).filter(Boolean)).toContain(
+      'min-h-[calc(var(--dcf-control-height)+0.25rem)]'
+    );
 
     fixture.componentRef.setInput('size', 'small');
     fixture.detectChanges();
@@ -151,8 +153,45 @@ describe('DcfMathInputComponent', () => {
     fixture.componentRef.setInput('theme', undefined);
     fixture.detectChanges();
     const restored = component.elementClass.split(/\s+/).filter(Boolean);
-    expect(restored).toContain('min-h-[calc(var(--dcf-control-height)-0.5rem)]');
+    expect(restored).toContain('min-h-[calc(var(--dcf-control-height)-0.25rem)]');
     expect(restored).not.toContain(override);
+  });
+
+  it('tunes formula typography, padding and toggles through overridable math custom properties', () => {
+    const scss = readFileSync(join(process.cwd(), 'src/math/components/math-input/math-input.component.scss'), 'utf8');
+    expect(scss).toMatch(/--_dcf-math-font-size:\s*var\(--dcf-math-font-size-default,\s*var\(--text-base\)\);/);
+    expect(scss).toMatch(/font-size:\s*var\(--_dcf-math-font-size\);/);
+    expect(scss).toMatch(
+      /&\[data-size="small"\]\s*\{\s*--_dcf-math-font-size:\s*var\(--dcf-math-font-size-small,\s*var\(--text-sm\)\);\s*\}/
+    );
+    expect(scss).toMatch(
+      /&\[data-size="large"\]\s*\{\s*--_dcf-math-font-size:\s*var\(--dcf-math-font-size-large,\s*calc\(var\(--text-lg\) \+ 0\.125rem\)\);\s*\}/
+    );
+    expect(scss).toMatch(
+      /padding:\s*var\(--dcf-math-padding-block,\s*calc\(var\(--dcf-control-height\) \* 0\.125\)\)\s+var\(--dcf-math-padding-inline,\s*calc\(var\(--dcf-font-size\) \+ 0\.125rem\)\);/
+    );
+    expect(scss).toMatch(
+      /&::part\(container\)\s*\{\s*padding:\s*0;\s*min-height:\s*0;\s*\}/
+    );
+    expect(scss).toMatch(
+      /--_dcf-math-toggle:\s*var\(\s*--dcf-math-toggle-size,\s*max\(1\.5rem,\s*calc\(var\(--_dcf-math-font-size\) \* 1\.75\)\)\s*\);/
+    );
+    expect(scss).toMatch(
+      /&::part\(virtual-keyboard-toggle\),\s*&::part\(menu-toggle\)\s*\{[^}]*width:\s*var\(--_dcf-math-toggle\);[^}]*height:\s*var\(--_dcf-math-toggle\);[^}]*min-width:\s*var\(--_dcf-math-toggle\);[^}]*min-height:\s*var\(--_dcf-math-toggle\);[^}]*margin-right:\s*var\(--dcf-math-toggle-gap,\s*calc\(var\(--dcf-font-size\) \* 0\.125\)\);/
+    );
+    for (const property of [
+      '--dcf-math-font-size-small',
+      '--dcf-math-font-size-default',
+      '--dcf-math-font-size-large',
+      '--dcf-math-padding-block',
+      '--dcf-math-padding-inline',
+      '--dcf-math-toggle-size',
+      '--dcf-math-toggle-gap',
+    ]) {
+      expect(scss, `${property} is read as an overridable custom property with a default`).toMatch(
+        new RegExp(`var\\(\\s*${property},`)
+      );
+    }
   });
 
   it('keeps no second focus indicator in the math stylesheet', () => {

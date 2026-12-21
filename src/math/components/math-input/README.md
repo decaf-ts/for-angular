@@ -31,11 +31,17 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
 
 - The inherited `value` model is typed `unknown`; its value is a LaTeX string in
   normal use. Input edits update it and emit the inherited `inputEvent`.
-- `size` uses the input field scale and typography, but defaults to `'large'`. The math theme
-  owns the `size` slot: each size sets a token-based `min-height` floor
-  (`small` = `calc(var(--dcf-control-height) - 0.5rem)`, `default` = `var(--dcf-control-height)`,
-  `large` = `calc(var(--dcf-control-height) + 0.75rem)`) and the field grows with MathLive's
-  content instead of using the input field's fixed `h-*` heights.
+- `size` defaults to `'large'`. The math theme owns the `size` slot: each size sets a math-specific
+  `min-height` floor derived from `--dcf-control-height` (`small` = `calc(var(--dcf-control-height)
+  - 0.25rem)`, `default` = `calc(var(--dcf-control-height) + 0.25rem)`, `large` =
+  `calc(var(--dcf-control-height) + 0.75rem)`), and the field grows with MathLive's content
+  instead of using the input field's fixed `h-*` heights.
+- Formula typography, vertical/horizontal padding and the keyboard/menu toggles are owned by the
+  math stylesheet and derived from the global tokens (see
+  [Math sizing custom properties](#math-sizing-custom-properties)). They are not the input
+  field's `text-sm`/`text-base` box: the formula font size steps from `--text-sm` to
+  `calc(var(--text-lg) + 0.125rem)` so integrals, limits, fractions and exponents stay legible
+  inside the field at desktop and narrow widths.
 - `elementClass` combines the input field classes with `mathInputTheme.field` and is
   bound to `<math-field>`. The template theme property is the inherited `theme` slot. Focus is
   the inherited text-field single indicator (`focus:outline-hidden`, `focus:ring-3`,
@@ -44,6 +50,29 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
 - `disabled || readonly` sets MathLive's `readOnly` property.
 - The component declares `schemas: []`; it does not add `CUSTOM_ELEMENTS_SCHEMA`.
 
+### Math sizing custom properties
+
+Every value below is read as `var(--dcf-math-*, <default>)` on the host, so a consumer overrides
+it on `ngx-decaf-math-input` or any ancestor. The defaults follow the global tokens
+(`--dcf-control-height`, `--dcf-font-size`, `--text-*`), which the library updates for narrow /
+touch viewports.
+
+| Custom property | Default | Effect |
+| --- | --- | --- |
+| `--dcf-math-font-size-small` | `var(--text-sm)` (14px desktop / 16px narrow) | Formula font size for `size="small"`. |
+| `--dcf-math-font-size-default` | `var(--text-base)` (16px / 18px) | Formula font size for `size="default"`. |
+| `--dcf-math-font-size-large` | `calc(var(--text-lg) + 0.125rem)` (19px / 21px) | Formula font size for `size="large"`. |
+| `--dcf-math-padding-block` | `calc(var(--dcf-control-height) * 0.125)` (4.5px / 5.5px) | Vertical padding between the border and MathLive's content; replaces the input field's `px-4` with the inline token below. |
+| `--dcf-math-padding-inline` | `calc(var(--dcf-font-size) + 0.125rem)` (16px / 18px) | Horizontal padding of the math field, aligned with the input field text. |
+| `--dcf-math-toggle-size` | `max(1.5rem, calc(formula font size * 1.75))` (24.5/28/33.3px desktop; 28/31.5/36.8px narrow) | Square size of the keyboard and menu toggles; never below the 24px target. |
+| `--dcf-math-toggle-gap` | `calc(var(--dcf-font-size) * 0.125)` (1.75px / 2px) | Gap after each toggle against the field edge. |
+
+```html
+<ngx-decaf-math-input
+  style="--dcf-math-font-size-default: 1.125rem; --dcf-math-padding-block: 0.5rem; --dcf-math-toggle-size: 2rem"
+/>
+```
+
 ### Behavior contracts
 
 - The initial value is pushed through MathLive commands even when the custom
@@ -51,11 +80,18 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
   blank. Later external `value` writes are pushed only when they differ.
 - `placeholder`, `readOnly` and `mathVirtualKeyboardPolicy='manual'` are synchronized
   imperatively after MathLive loads and when the inherited inputs change.
-- SCSS styles MathLive through CSS custom properties (including caret, selection,
-  placeholder, UI font size and line height) and the `menu-toggle` and
-  `virtual-keyboard-toggle` parts. MathLive exposes no input for swapping those icons. The inner
-  `--ui-font-size` reads `var(--text-sm)` for the small/default sizes and `var(--text-base)` for
-  `large`, so the MathLive content follows the derived scale (14/16px desktop, 16/18px narrow/touch).
+- SCSS styles MathLive through CSS custom properties (including caret, selection, placeholder,
+  formula font size, padding, UI menu font size and line height) and the `container`,
+  `content`, `menu-toggle` and `virtual-keyboard-toggle` parts. MathLive exposes no input for
+  swapping the toggle icons. The formula font size is set on the host (`font-size`) from the
+  `--dcf-math-font-size-*` variables; `--ui-font-size` keeps the MathLive menu typography bound to
+  `var(--text-sm)` for small/default and `var(--text-base)` for `large` (14/16px desktop,
+  16/18px narrow/touch).
+- MathLive's shadow stylesheet gives the container a 4px padding and 39px minimum height and
+  forces 60px toggles on coarse pointers. The math stylesheet resets the container padding and
+  minimum height and sets the toggle width/height and min-width/min-height, so the host padding,
+  the theme `min-h` floor and the `--dcf-math-toggle-size` value own the box; fractions, limits
+  and integrals grow the field and stay inside its border.
 - Every colour in `math-input.component.scss` reads a library palette token with no hex
   fallback: `--dcf-color-primary` (caret, selection, part hover), `--dcf-color-gray-5`
   (placeholder and part icons, the muted-text pair of the input field) and
@@ -79,6 +115,14 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
    (`--dcf-color-primary`, `--dcf-color-gray-5`, `--dcf-color-gray-4`). The numbered
    `--color-primary-*` scales are `@theme inline` and emit no runtime variables, so they are
    not usable here.
+6. Keep the math sizing in the `--dcf-math-*` custom properties in `math-input.component.scss`
+   (formula font size, padding, toggle size/gap) with defaults derived from the global tokens;
+   do not shrink the formula back to the UI `text-sm` alone or restore MathLive's 39px container
+   min-height / 60px coarse toggle minimum, and do not remove the `::part(container)` and toggle
+   part rules. Consumers override through those properties, not `className` padding (the math
+   field's own padding rule wins over utilities). Proof:
+   "tunes formula typography, padding and toggles through overridable math custom properties"
+   in the spec.
 
 ## Testing
 
@@ -88,7 +132,9 @@ npm run test:fast -- --include='**/math-input.component.spec.ts' --include='**/m
 
 Spec: `math-input.component.spec.ts` — creation, field render, LaTeX input and two-way
 value, placeholder/disabled sync, translated placeholder keys, inherited theme + `className`
-classes, translated `aria-label`, inherited `IDecafComponent` signals and dark-palette wiring.
+classes, math `min-height` floors and theme override, the overridable math sizing custom
+properties, the single focus indicator and stylesheet, translated `aria-label`, inherited
+`IDecafComponent` signals and dark-palette wiring.
 
 Story contract: `src/stories/math/math-input.stories.spec.ts`. Stories:
 `src/stories/math/math-input.stories.ts`.

@@ -4,10 +4,12 @@
   --ML__static-fonts: true;
 }
 
-// MathLive exposes CSS custom properties and the parts `menu-toggle` and `virtual-keyboard-toggle`,
-// but no input to swap its icons. The tokens below align the field with the input field
-// (`DcfInputFieldComponent`); the border, radius, min-height and padding come from `elementClass`,
-// which also carries the single focus indicator (border + glow).
+// MathLive exposes CSS custom properties and the parts `container`, `content`, `menu-toggle`
+// and `virtual-keyboard-toggle`, but no input to swap its icons. The border, radius, states and
+// the single focus indicator (border + glow) come from the input field `elementClass`; the math
+// field owns the sizing and typography a formula needs. Every math value is read through a
+// `--dcf-math-*` custom property (override it on the host or an ancestor) with a default derived
+// from the global control and font tokens.
 :host {
   display: block;
 }
@@ -27,9 +29,33 @@ math-field {
   --placeholder-opacity: 1;
   --hue: 258; // purple of the primary palette for the remaining MathLive accents
 
+  // Formula typography and box sizing: the formula font size drives MathLive's rendering and
+  // the toggle size, and the vertical padding keeps fractions, limits and exponents off the
+  // border. This padding replaces the input field's `px-4`.
+  --_dcf-math-font-size: var(--dcf-math-font-size-default, var(--text-base));
+  --_dcf-math-toggle: var(
+    --dcf-math-toggle-size,
+    max(1.5rem, calc(var(--_dcf-math-font-size) * 1.75))
+  );
+  font-size: var(--_dcf-math-font-size);
+  padding: var(--dcf-math-padding-block, calc(var(--dcf-control-height) * 0.125))
+    var(--dcf-math-padding-inline, calc(var(--dcf-font-size) + 0.125rem));
+
+  // The host padding owns the spacing and the theme `min-h` owns the height floor; MathLive's
+  // 4px container padding and 39px min-height would otherwise add a second box.
+  &::part(container) {
+    padding: 0;
+    min-height: 0;
+  }
+
   &::part(virtual-keyboard-toggle),
   &::part(menu-toggle) {
     color: var(--dcf-color-gray-5); // gray-500
+    width: var(--_dcf-math-toggle);
+    height: var(--_dcf-math-toggle);
+    min-width: var(--_dcf-math-toggle);
+    min-height: var(--_dcf-math-toggle);
+    margin-right: var(--dcf-math-toggle-gap, calc(var(--dcf-font-size) * 0.125));
   }
 
   &::part(virtual-keyboard-toggle):hover,
@@ -37,9 +63,18 @@ math-field {
     color: var(--dcf-color-primary);
   }
 
-  // Same size variations as the input field (small/default/large read the control token). The
-  // inner font size follows the derived `--text-*` scale; the line height is set here as well
-  // because MathLive lays its content out inside the shadow root and does not always inherit it.
+  // Size steps: the formula font size comes from the `--text-*` scale (desktop / narrow-touch:
+  // small 14/16px, default 16/18px, large 19/21px). MathLive's own menu typography keeps the
+  // `--ui-font-size` bindings below; the line height is set here as well because MathLive lays
+  // its content out inside the shadow root and does not always inherit it.
+  &[data-size="small"] {
+    --_dcf-math-font-size: var(--dcf-math-font-size-small, var(--text-sm));
+  }
+
+  &[data-size="large"] {
+    --_dcf-math-font-size: var(--dcf-math-font-size-large, calc(var(--text-lg) + 0.125rem));
+  }
+
   &[data-size="small"],
   &[data-size="default"] {
     --ui-font-size: var(--text-sm);
