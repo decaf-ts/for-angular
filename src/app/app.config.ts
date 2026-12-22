@@ -3,6 +3,12 @@ import { IonicRouteStrategy } from '@ionic/angular';
 import { GRAPH_ENGINE_CAPABILITY_SOURCE, GraphEngineCapabilityApi } from '../diagrams/components/graph/capabilities';
 import { GRAPH_NODE_CATALOG_SOURCE, GraphNodeCatalogApi } from '../diagrams/components/graph/catalog';
 import { GRAPH_BACKEND_URL } from '../diagrams/components/graph/execution/GraphExecutionService';
+import {
+  GRAPH_CODE_EDITOR_COMPONENT,
+  GRAPH_MODEL_BUILDER_COMPONENT,
+} from '../diagrams/components/graph/components/feature-host/graph-feature-components';
+import { DcfCodeEditorComponent } from '../code-editor/components/code-editor/code-editor.component';
+import { DcfModelBuilderComponent } from '../lib/components/builders/model/model-builder.component';
 import { Environment } from '../environments/environment';
 import { provideDecafAccessRules } from '../lib/directives/visible-when/visible-when.directive';
 import {
@@ -44,6 +50,8 @@ export const appConfig: ApplicationConfig = {
     { provide: GRAPH_NODE_CATALOG_SOURCE, useExisting: GraphNodeCatalogApi },
     { provide: GRAPH_ENGINE_CAPABILITY_SOURCE, useExisting: GraphEngineCapabilityApi },
     { provide: GRAPH_BACKEND_URL, useFactory: graphBackendUrlFromStorage },
+    { provide: GRAPH_CODE_EDITOR_COMPONENT, useValue: DcfCodeEditorComponent },
+    { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
     provideDecafEnvironment(Environment),
     { provide: CPTKN, useValue: provideDecafDynamicComponents() },
     provideDecafPageTransition(),
