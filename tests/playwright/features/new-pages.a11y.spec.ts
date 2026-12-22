@@ -84,7 +84,7 @@ test('charts page: table headers, named inputs, and chart role', async ({ page }
   await expect(page.locator('ngx-decaf-editable-table').getByRole('columnheader')).toHaveCount(5);
   await expect(page.getByLabel('Category 1')).toBeVisible();
   await expect(page.getByLabel('Value 1')).toBeVisible();
-  await expect(page.getByRole('img', { name: /chart/i }).first()).toBeVisible();
+  await expect(page.getByRole('figure', { name: /chart/i }).first()).toBeVisible();
 
   await page.getByLabel('Category 1').focus();
   await page.keyboard.press('Tab');

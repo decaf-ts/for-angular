@@ -7,6 +7,7 @@ import {
   buildApexPieOptions,
   buildApexRadarOptions,
   buildApexRadialOptions,
+  type IApexAccessibilityLabels,
   type IApexPalette,
 } from './apex-options';
 
@@ -386,5 +387,77 @@ describe('palette font sizes', () => {
     expect(buildApexLineOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
     expect(buildApexPieOptions({}, [{ name: 'A', value: 1 }], palette, 300).plotOptions?.pie?.donut?.labels?.name?.fontSize).toBe('14px');
     expect(buildApexRadialOptions({ semi: true }, [{ name: 'A', value: 1 }], palette, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('40px');
+  });
+});
+
+const accessibility: IApexAccessibilityLabels = {
+  description: 'Gráfico de pizza',
+  localeName: 'pt',
+  a11y: {
+    legendItem: '{name}, {state}. Prima Enter ou Espaço para alternar.',
+    visible: 'visível',
+    hidden: 'oculta',
+    zoomedIn: 'Zoom aumentado',
+    zoomedOut: 'Zoom reduzido',
+    zoomReset: 'Zoom redefinido',
+    pannedLeft: 'Deslocado para a esquerda',
+    pannedRight: 'Deslocado para a direita',
+  },
+};
+
+describe('accessibility layer', () => {
+  it('leaves the ApexCharts accessibility layer enabled in every family builder when no localization is given', () => {
+    const builders = [
+      buildApexBarOptions({}, rows, palette, 300),
+      buildApexLineOptions({}, rows, palette, 300),
+      buildApexPieOptions({}, slices, palette, 300),
+      buildApexRadarOptions({}, rows, palette, 300),
+      buildApexRadialOptions({}, slices, palette, 300),
+    ];
+    for (const options of builders) {
+      expect(options.chart?.accessibility).toBeUndefined();
+      expect(options.chart?.accessibility?.enabled).not.toBe(false);
+    }
+  });
+
+  it('passes the description and the Apex locale a11y strings to every family builder', () => {
+    const builders = [
+      buildApexBarOptions({}, rows, palette, 300, undefined, accessibility),
+      buildApexLineOptions({}, rows, palette, 300, undefined, accessibility),
+      buildApexPieOptions({}, slices, palette, 300, 'Total', accessibility),
+      buildApexRadarOptions({}, rows, palette, 300, accessibility),
+      buildApexRadialOptions({}, slices, palette, 300, 'Total', accessibility),
+    ];
+    for (const options of builders) {
+      expect(options.chart?.accessibility).toEqual({ description: accessibility.description });
+      expect(options.chart?.accessibility?.enabled).not.toBe(false);
+      expect(options.chart?.locales).toEqual([{ name: 'pt', options: { a11y: accessibility.a11y } }]);
+      expect(options.chart?.defaultLocale).toBe('pt');
+    }
+  });
+
+  it('forwards the localization through buildApexOptions for every family', () => {
+    for (const type of ['bar', 'line', 'pie', 'radar', 'radial'] as const) {
+      const options = buildApexOptions(
+        type,
+        {},
+        type === 'pie' || type === 'radial' ? slices : rows,
+        palette,
+        300,
+        undefined,
+        'Total',
+        accessibility
+      );
+      expect(options.chart?.accessibility?.description, type).toBe(accessibility.description);
+      expect(options.chart?.defaultLocale, type).toBe('pt');
+      expect(options.chart?.locales?.[0]?.options?.a11y?.legendItem, type).toBe(accessibility.a11y.legendItem);
+    }
+  });
+
+  it('sets only the description when no locale name is supplied', () => {
+    const options = buildApexBarOptions({}, rows, palette, 300, undefined, { ...accessibility, localeName: '' });
+    expect(options.chart?.accessibility).toEqual({ description: accessibility.description });
+    expect(options.chart?.locales).toBeUndefined();
+    expect(options.chart?.defaultLocale).toBeUndefined();
   });
 });

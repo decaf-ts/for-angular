@@ -131,7 +131,7 @@ describe('DcfApexRadialChartComponent', () => {
     component.config.set({ title: 'Hiring pipeline', nameField: 'name', valueField: 'value' });
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Hiring pipeline');
+      expect(fixture.nativeElement.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Hiring pipeline');
     });
   });
 

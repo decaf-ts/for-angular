@@ -133,7 +133,7 @@ describe('DcfApexPieChartComponent', () => {
     component.config.set({ title: 'Traffic', nameField: 'name', valueField: 'value' });
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Traffic');
+      expect(fixture.nativeElement.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Traffic');
     });
   });
 

@@ -154,7 +154,7 @@ describe('DcfApexLineChartComponent', () => {
     component.config.set({ title: 'Revenue', xField: 'x', yField: 'y' });
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Revenue');
+      expect(fixture.nativeElement.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Revenue');
     });
   });
 

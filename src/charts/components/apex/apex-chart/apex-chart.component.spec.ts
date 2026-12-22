@@ -10,16 +10,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Keep the behavioral spec on the charts public API, like the demo page. The direct source path is
 // covered separately; chart row limits use getters so the test builder cannot capture an early value.
-import { DcfApexBarChartComponent, DcfApexChartComponent } from '@decaf-ts/for-angular/charts';
+import { DcfApexBarChartComponent, DcfApexChartComponent, DcfApexPieChartComponent } from '@decaf-ts/for-angular/charts';
+import en from '../../../../lib/i18n/data/en.json';
+import pt from '../../../../lib/i18n/data/pt.json';
 import { apexChartTheme } from './theme';
 
 /** Label settings the chart holds, as ApexCharts completes them with its defaults. */
 interface IApexOptions {
-  chart?: { animations?: { enabled?: boolean } };
+  chart?: {
+    type?: string;
+    animations?: { enabled?: boolean };
+    accessibility?: { enabled?: boolean; description?: string };
+    locales?: { name?: string; options?: { a11y?: Record<string, string> } }[];
+    defaultLocale?: string;
+  };
   legend?: { fontSize?: string };
   yaxis?: { labels?: { style?: { fontSize?: string } } } | { labels?: { style?: { fontSize?: string } } }[];
   xaxis?: {
@@ -246,5 +255,126 @@ describe('DcfApexChartComponent theme slots', () => {
       expect(fixture.nativeElement.querySelector('ngx-decaf-empty-state')).toBeTruthy();
     });
     expectSlotRendered(root, apexChartTheme.emptyText, 'empty text slot');
+  });
+});
+
+describe('DcfApexChartComponent accessibility contract', () => {
+  let fixture: ComponentFixture<DcfApexPieChartComponent>;
+
+  /**
+   * @description The live ApexCharts instance behind the component.
+   * @return {IApexChart} The instance.
+   */
+  function chart(): IApexChart {
+    const instance = (fixture.componentInstance as unknown as IApexChartHolder).chart;
+    if (!instance) throw new Error('No ApexCharts instance was created');
+    return instance;
+  }
+
+  /**
+   * @description The rendered SVG carrying the ApexCharts keyboard application role.
+   * @return {SVGElement | null} The SVG, when ApexCharts' accessibility layer rendered it.
+   */
+  function chartSvg(): SVGElement | null {
+    return fixture.nativeElement.querySelector('svg[role="application"]') as SVGElement | null;
+  }
+
+  /**
+   * @description The rendered accessible name of the first ApexCharts legend button.
+   * @return {string | null} The legend item's `aria-label`.
+   */
+  function firstLegendLabel(): string | null {
+    const item = fixture.nativeElement.querySelector('[role="button"][tabindex="0"]') as HTMLElement | null;
+    return item?.getAttribute('aria-label') ?? null;
+  }
+
+  beforeEach(async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        readonly observe = vi.fn();
+        readonly disconnect = vi.fn();
+      }
+    );
+    // jsdom lays nothing out: the host reports a fixed width.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => ({ width: 1280 }) as DOMRect);
+    // jsdom ships no canvas: answer "unsupported" instead of logging an error per palette lookup.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    // No chart animations: ApexCharts defers each element tween (setTimeout/rAF) past chart.destroy(),
+    // and once jsdom tears window down its SSR requestAnimationFrame fallback calls tick(0) at once,
+    // so the tween never reaches its end and recurses until "Maximum call stack size exceeded".
+    vi.stubGlobal('Apex', { chart: { animations: { enabled: false } } });
+    TestBed.configureTestingModule({
+      imports: [DcfApexPieChartComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    });
+    await TestBed.compileComponents();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', en, true);
+    translate.setTranslation('pt', pt, true);
+    translate.setDefaultLang('en');
+    await firstValueFrom(translate.use('en'));
+    fixture = TestBed.createComponent(DcfApexPieChartComponent);
+    fixture.componentRef.setInput('operation', OperationKeys.READ);
+    fixture.componentRef.setInput('data', [
+      { name: 'Desktop', value: 48 },
+      { name: 'Mobile', value: 33 },
+    ]);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(chart().w.config.chart?.type).toBe('donut'), { timeout: 3000 });
+  });
+
+  afterEach(() => {
+    // destroy the chart while the stubbed globals it reads (Apex, ResizeObserver, canvas) still exist
+    fixture.destroy();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('wraps the chart in a figure named after the translated family and keeps Apex accessibility and keyboard navigation on', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const wrapper = root.querySelector('[role="figure"]') as HTMLElement | null;
+    expect(wrapper).toBeTruthy();
+    expect(wrapper?.getAttribute('aria-label')).toBe('Pie chart');
+    const detailsId = wrapper?.getAttribute('aria-details');
+    expect(detailsId).toBeTruthy();
+    expect(root.querySelector(`[id="${detailsId}"]`)).toBeTruthy();
+
+    expect(chart().w.config.chart?.accessibility?.enabled).not.toBe(false);
+    expect(chart().w.config.chart?.accessibility?.description).toBe('Pie chart');
+    const svg = chartSvg();
+    expect(svg).toBeTruthy();
+    expect(svg?.getAttribute('role')).toBe('application');
+    expect(svg?.getAttribute('tabindex')).toBe('0');
+    const legendItems = root.querySelectorAll('[role="button"][tabindex="0"]');
+    expect(legendItems.length).toBeGreaterThan(0);
+  });
+
+  it('keeps every role="img" free of focusable descendants', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const images = Array.from(root.querySelectorAll('[role="img"]'));
+    for (const image of images) {
+      expect(
+        image.querySelectorAll('[tabindex], [role="button"], [role="application"], button, a[href], input, select, textarea')
+      ).toHaveLength(0);
+    }
+    expect(root.querySelector('[role="figure"] [role="application"]')).toBeTruthy();
+  });
+
+  it('labels the SVG description and legend items from the translated catalogs and updates them on language switch', async () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(chartSvg()?.getAttribute('aria-label')).toBe('Pie chart');
+    expect(chartSvg()?.querySelector('desc')?.textContent).toBe('Pie chart');
+    expect(firstLegendLabel()).toBe('Desktop, visible. Press Enter or Space to toggle.');
+
+    const translate = TestBed.inject(TranslateService);
+    await firstValueFrom(translate.use('pt'));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(root.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Gráfico de pizza'), {
+      timeout: 3000,
+    });
+    await vi.waitFor(() => expect(chartSvg()?.getAttribute('aria-label')).toBe('Gráfico de pizza'), { timeout: 3000 });
+    expect(chartSvg()?.querySelector('desc')?.textContent).toBe('Gráfico de pizza');
+    expect(firstLegendLabel()).toBe('Desktop, visível. Prima Enter ou Espaço para alternar.');
   });
 });

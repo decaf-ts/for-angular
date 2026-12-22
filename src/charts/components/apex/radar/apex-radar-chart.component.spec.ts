@@ -131,7 +131,7 @@ describe('DcfApexRadarChartComponent', () => {
     component.config.set({ title: 'Radar coverage', xField: 'x', yField: 'y' });
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Radar coverage');
+      expect(fixture.nativeElement.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Radar coverage');
     });
   });
 
