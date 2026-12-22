@@ -63,7 +63,7 @@ const meta: Meta<DcfEditableTableComponent> = {
         allowRemove: { control: 'boolean', description: 'Show the per-row remove icon column' },
         readonly: { control: 'boolean', description: 'Render cells read-only and hide mutation controls' },
         disabled: { control: 'boolean', description: 'Disable all cell inputs and row mutation controls' },
-        required: { control: 'boolean', description: 'Suppress inline clear buttons inside compact cells' },
+        required: { control: 'boolean', description: 'Hide the inline clear button in date and time cells' },
         showSearchbar: { control: 'boolean', description: 'Show the inherited searchbar above the table' },
       },
     },

@@ -11,7 +11,7 @@ import { getStoryMeta } from './utils/story-meta';
  * component as the meta target, no host classes, helper-owned shell).
  * @summary Coverage: the args-driven `Default` canvas (label, placeholder, value, rows and the
  * boolean states controllable live), the `Rows` gallery, the `States` gallery (disabled, read
- * only, error, success, required, hint/helperText and the inline clear button) and the closing
+ * only, error, success, required and hint/helperText) and the closing
  * `Dark mode` story — it enters in dark (a story decorator forces `dcf-palette-dark` on mount)
  * and carries the in-canvas theme toggle button. `inputEvent`/`changeEvent`/`blurEvent`/
  * `focusEvent` are wired with `fn()` for the Actions panel. The former per-state stories
@@ -34,7 +34,6 @@ const meta: Meta<DcfTextAreaComponent> = {
       error: false,
       success: false,
       hint: '',
-      clearInput: false,
       inputEvent: fn(),
       changeEvent: fn(),
       blurEvent: fn(),
@@ -85,10 +84,6 @@ const meta: Meta<DcfTextAreaComponent> = {
         control: 'text',
         description: 'Helper text under the field (turns error-colored when `error` is set)',
       },
-      clearInput: {
-        control: 'boolean',
-        description: 'Shows the inline clear button while a value is present',
-      },
     },
   }),
 };
@@ -119,8 +114,8 @@ export const Rows: Story = {
 
 /**
  * Gallery covering the boolean/state surface side by side: disabled, read-only (value branch),
- * error border with an error hint, success border with a `helperText` fallback, the required
- * marker and the inline clear button.
+ * error border with an error hint, success border with a `helperText` fallback and the required
+ * marker.
  */
 export const States: Story = {
   name: 'States',
@@ -132,7 +127,6 @@ export const States: Story = {
         <ngx-decaf-text-area label="Error" placeholder="Invalid value" [error]="true" hint="This field is invalid"></ngx-decaf-text-area>
         <ngx-decaf-text-area label="Success" [value]="'Valid content'" [success]="true" helperText="Looks good"></ngx-decaf-text-area>
         <ngx-decaf-text-area label="Required" placeholder="Required field" [required]="true"></ngx-decaf-text-area>
-        <ngx-decaf-text-area label="Clearable" [value]="'Clear me with the button'" [clearInput]="true"></ngx-decaf-text-area>
       </div>
     `,
   }),

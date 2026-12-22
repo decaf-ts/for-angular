@@ -49,7 +49,7 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective {
   /**
    * @description Template class slots of the text area component.
    * @summary Carries the theme map consumed by the template (read-only branch, per-branch group
-   * wrappers, clear button and icon, hint base and its error/neutral palettes).
+   * wrappers, hint base and its error/neutral palettes).
    *
    * @type {ITextAreaTheme}
    * @memberOf DcfTextAreaComponent

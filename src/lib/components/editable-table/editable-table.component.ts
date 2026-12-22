@@ -168,7 +168,7 @@ export class DcfEditableTableComponent<M extends Model = Model> extends DcfTable
 
   /**
    * @description Default `required` flag forwarded to cell `ngx-decaf-input` instances.
-   * @summary Defaults to `true` so compact cells suppress the inline clear button unless overridden per column.
+   * @summary Defaults to `true` so compact date and time cells suppress the inline clear button unless overridden per column; all other typed cells never render it.
    * @default true
    */
   readonly required = input<boolean>(true);

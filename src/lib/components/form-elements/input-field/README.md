@@ -7,7 +7,9 @@ touching the component internals.
 
 General-purpose text/number input element. Extends `DcfFormFieldDirective`; supports
 the HTML5 input types, validation-state styling (error/success/disabled), reactive
-form binding in both group and standalone modes, inline clear button and hint text.
+form binding in both group and standalone modes, hint text and the inline clear button
+of the browser date and time picker types (`date`, `time`, `datetime-local`, `month`,
+`week`). Typed inputs never render a clear button.
 This is the workhorse input the CRUD field adapter dispatches to for the default
 (text) branch. Registered for dynamic rendering via `@Dynamic()`.
 
@@ -26,7 +28,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   [pattern]="pattern"
   [spellcheck]="false" [autocomplete]="'off'" [inputmode]="'email'"
   [autofocus]="false"
-  [clearInput]="true"          <!-- force the inline clear button even when required -->
+  [clearInput]="true"          <!-- forces the clear button on date/time picker types only; inherited, no effect on typed inputs -->
   [ariaDescribedBy]="'email-help'" <!-- description IDs; combined with the error ID -->
   [hint]="'Used for sign-in'"  <!-- or helperText; translated -->
   [operation]="operation()"    <!-- READ/DELETE or [readonly] -> plain text view -->
@@ -42,9 +44,10 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   suppressed), the strong focus border (`focus:border-primary-500` /
   `dark:focus:border-primary-300`) and the `focus:ring-3` glow width — the ring
   color utility alone renders nothing.
-- Overlays (the clear mark, and the same pattern in password/date/time) live inside
-  `theme.inputWrap`, which contains ONLY the control: anchoring `top-1/2` to the outer
-  `group` makes the icon drop as soon as an error/hint line renders below the input.
+- Overlays (the clear mark of the date and time picker types, and the same pattern in
+  password/date/time) live inside `theme.inputWrap`, which contains ONLY the control:
+  anchoring `top-1/2` to the outer `group` makes the icon drop as soon as an error/hint
+  line renders below the input.
 - Icons are `ngx-decaf-icon` sprite icons (`x`), not `ti ti-*` font glyphs: this app
   does not load the icon webfont, so a glyph span is an invisible zero-size box.
 - While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the message
@@ -68,8 +71,12 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 - `size` accepts `InputFieldSize`: `'small' | 'default' | 'large'`. Its height,
   font size and line height come from the theme: `default` is `--dcf-control-height`,
   `small` 0.5rem less, `large` 0.75rem more (`text-sm`, `text-sm`, `text-base`).
-- Clear button shows only when a value exists, not disabled/readonly, and (`clearInput`
-  or not required); it runs the inherited `handleClearValue`.
+- Clear button: rendered only when the input type is one of the browser picker types in
+  `INPUT_FIELD_CLEAR_BUTTON_TYPES` (`date`, `time`, `datetime-local`, `month`, `week`,
+  compared in lower case), a value exists, the control is not disabled/readonly, and
+  (`clearInput` or not required); it runs the inherited `handleClearValue`. Typed inputs
+  (`text`, `number`, `email`, `tel`, `url`, `search`, ...) never render it: `clearInput` is
+  inherited from the form-field directive and has no effect on them.
 
 ### Behavior contracts
 
@@ -78,8 +85,9 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: the clear X is 18px inside a 28px square `inline-flex` button, so
-  the glyph is exactly centred on the field axis.
+- **Icon roles**: the clear X of the date and time picker types is 18px inside a 28px
+  square `inline-flex` button, so the glyph is exactly centred on the field axis. Typed
+  inputs render no clear icon.
 
 - `type="number"` coercion: `value` receives a number (empty string -> `null`) while
   `inputEvent`/`changeEvent` details keep the RAW string value — the split is
@@ -98,6 +106,10 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 
 ## Gotchas (do not regress)
 - **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
+- **Typed inputs never render the clear button** (TICKET-22-12-2026-08): it is gated by
+  the `clearableType` computed, which only admits `INPUT_FIELD_CLEAR_BUTTON_TYPES`. The
+  inherited `clearInput` input is still accepted and has no effect on those types; do not
+  bring the button back for them.
 
 1. **Event details carry the raw string even for `type="number"`** — consumers
    converting again would double-coerce; the `value` signal is the numeric side.
@@ -114,8 +126,10 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 ## Testing
 
 Spec: `input-field.component.spec.ts` — creation, error/success/disabled classes,
-default type, label rendering, password type acceptance, all four event outputs, and
-the theme contract (readonly, standalone and form-group branches, hint slot). Run:
+default type, label rendering, password type acceptance, all four event outputs, the
+clear button rules (none on typed inputs, kept on date/time picker types) and the theme
+contract (readonly, standalone and form-group branches, clear slots on a date input,
+hint slot). Run:
 
 ```bash
 npm test -- --include="**/input-field.component.spec.ts"

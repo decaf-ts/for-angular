@@ -13,7 +13,7 @@ import { getStoryMeta } from './utils/story-meta';
  * the boolean states controllable live), the `Sizes` gallery (`small`/`default`/`large`), the `Types` gallery
  * (text, email, number with min/max/step, password), the `States` gallery (disabled, read only —
  * including the password dots branch — error, success, required, hint and the inline clear
- * button) and the closing `Dark mode` story — it enters in dark (a story decorator forces
+ * button of the browser date and time picker types) and the closing `Dark mode` story — it enters in dark (a story decorator forces
  * `dcf-palette-dark` on mount) and carries the in-canvas theme toggle button.
  * `inputEvent`/`changeEvent`/`blurEvent`/`focusEvent` are wired with `fn()` for the Actions
  * panel. The former per-state stories (`Disabled`, `WithError`, `ReadOnly`) were absorbed into
@@ -91,7 +91,7 @@ const meta: Meta<DcfInputFieldComponent> = {
       },
       clearInput: {
         control: 'boolean',
-        description: 'Shows the inline clear button while a value is present',
+        description: 'Shows the inline clear button on the browser date and time picker types only; no effect on typed inputs',
       },
     },
   }),
@@ -142,7 +142,7 @@ export const Types: Story = {
 /**
  * Gallery covering the boolean/state surface side by side: disabled, read-only (value branch,
  * including the password dots variant), error border with an error hint, success border, the
- * required marker and the inline clear button.
+ * required marker and the inline clear button on a browser date field.
  */
 export const States: Story = {
   name: 'States',
@@ -155,7 +155,7 @@ export const States: Story = {
         <ngx-decaf-input label="Error" placeholder="Invalid value" [error]="true" hint="This field is invalid"></ngx-decaf-input>
         <ngx-decaf-input label="Success" [value]="'Valid content'" [success]="true"></ngx-decaf-input>
         <ngx-decaf-input label="Required" placeholder="Required field" [required]="true"></ngx-decaf-input>
-        <ngx-decaf-input label="Clearable" [value]="'Clear me with the button'" [clearInput]="true"></ngx-decaf-input>
+        <ngx-decaf-input label="Clearable (date)" type="date" [value]="'2026-12-22'" [clearInput]="true"></ngx-decaf-input>
       </div>
     `,
   }),

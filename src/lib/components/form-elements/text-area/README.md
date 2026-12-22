@@ -6,9 +6,8 @@ touching the component internals.
 ## What it is
 
 Multi-line text input form element built on a native `<textarea>`. Extends
-`DcfFormFieldDirective` (hence `DcfBaseDirective`), with rows/cols sizing, an inline clear
-button, error-aware hint styling, and reactive value sync. Registered with the Decaf engine
-via `@Dynamic()`.
+`DcfFormFieldDirective` (hence `DcfBaseDirective`), with rows/cols sizing, error-aware
+hint styling, and reactive value sync. Registered with the Decaf engine via `@Dynamic()`.
 
 ## Consumer API
 
@@ -28,7 +27,7 @@ via `@Dynamic()`.
   [spellcheck]="false"
   [inputmode]="'text'"
   [autocomplete]="'off'"
-  [clearInput]="true"                  <!-- force the inline clear button -->
+  [clearInput]="true"                  <!-- inherited; no effect (text areas render no clear button) -->
   [hint]="'errors.maxChars'"           <!-- or helperText; styled red when error() -->
   (inputEvent)="onInput($event)"       <!-- per-keystroke { value, event } -->
   (changeEvent)="onChange($event)"     <!-- committed { value, event } -->
@@ -52,8 +51,7 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: the clear X is 18px inside a 28px square `inline-flex` button pinned
-  to the top-right corner (`top-3 right-3`).
+- **Icon roles**: no inline icon renders; a text area has no clear button.
 
 - **Three rendering branches**: READ/DELETE/`readonly` renders the value as
   `whitespace-pre-wrap` text (`'-'` when empty — line breaks preserved); otherwise ONE
@@ -66,9 +64,9 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   `handleChange` (commit) sets `value` and emits `changeEvent`. The internal fallback
   control is kept equal to `value()`/`disabled()` by a constructor effect; a real bound
   control stays caller-owned.
-- **Clear button**: shown when a value is present and the control is editable and either
-  `clearInput` is true or the field is not required. Inherited `handleClearValue` sets
-  `value` to `undefined` and the control to `null`.
+- **No clear button**: text areas never render an inline clear button. `clearInput` is
+  inherited from `DcfFormFieldDirective` and has no effect; the inherited
+  `handleClearValue` still sets `value` to `undefined` and the control to `null`.
 - **Hint / error message**: independent blocks. While `error() && !inCrudField` the
   shared `ngx-decaf-field-error` renders the validation message (never a fallback to the
   hint text) and the neutral `theme.hint` (id `<inputId>-helper`) keeps rendering below it.
@@ -93,14 +91,14 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   subscription → `syncErrorState`) already keeps `error()` fresh; the empty
   block was removed and the full suite stays green with the error border and
   `aria-invalid` flows intact. The effect never writes `success()`; only the caller sets it.
-- **The clear button hides for required fields with a value** unless `clearInput` is set —
-  that condition (`(clearInput() || (!required() && value())) && value()`) is intentional;
-  don't "simplify" it to always show.
+- **No inline clear button** (TICKET-22-12-2026-08): the template renders none, even with
+  `clearInput` set and a value present; `clearInput` is inherited and ignored. Do not
+  reintroduce the former button or its theme slots.
 - **Read-only branch keeps line breaks via `whitespace-pre-wrap`** on `readonlyText`;
   dropping that class loses user formatting in READ/DELETE views.
 - **Theme slots are asserted token-complete** in the spec (`textAreaTheme contract`):
-  `group.form` vs `group.standalone`, clear button/icon, and hint with both palettes must
-  each render on a single element.
+  `group.form` vs `group.standalone` and hint with both palettes must each render on a
+  single element.
 - **The host fills its column by default** — the shared global rule in
   `src/assets/main.no-core.scss` (`@layer base`) makes the host a `display: block` +
   `width: 100%` box, so it fills a flex cell instead of shrink-wrapping; utilities
@@ -111,8 +109,9 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 
 Spec: `text-area.component.spec.ts` — creation, label, input/change → value + events,
 blur/focus forwarding, hint rendering and error palette, disabled `elementClass`,
-`handleClearValue`, rows/cols/autoGrow reflection, and the `textAreaTheme` slot contract
-(readonly, standalone, form-group branches). Run:
+`handleClearValue`, no clear button with a value and `clearInput`, rows/cols/autoGrow
+reflection, and the `textAreaTheme` slot contract (readonly, standalone, form-group
+branches). Run:
 
 ```bash
 npm test -- --include="**/text-area.component.spec.ts"

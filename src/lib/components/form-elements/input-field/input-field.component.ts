@@ -53,7 +53,7 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
   /**
    * @description Template class slots of the input field component.
    * @summary Carries the theme map consumed by the template (read-only branch, per-branch group
-   * wrappers, clear button and icon, hint text).
+   * wrappers, the clear button and icon of the browser date and time picker types, hint text).
    *
    * @type {IInputFieldTheme}
    * @memberOf DcfInputFieldComponent

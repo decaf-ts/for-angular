@@ -53,7 +53,7 @@ export class DcfPasswordFieldComponent extends DcfInputFieldComponent {
   /**
    * @description Template class slots of the password field component.
    * @summary Carries the theme map consumed by the template (read-only branch, per-branch group
-   * wrappers, actions overlay, clear and toggle icon palettes, hint text).
+   * wrappers, actions overlay, toggle icon palette, hint text).
    *
    * @type {IPasswordFieldTheme}
    * @memberOf DcfPasswordFieldComponent

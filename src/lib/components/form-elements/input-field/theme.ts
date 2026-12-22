@@ -2,8 +2,8 @@
  * @module lib/components/form-elements/input-field/theme
  * @description Theme of the input field component.
  * @summary Holds the template class slots consumed by {@link DcfInputFieldComponent}: the
- * read-only branch, the field group wrappers of each editable branch, the clear button with
- * its glyph and the hint text.
+ * read-only branch, the field group wrappers of each editable branch, the clear button of
+ * the browser date and time picker types with its glyph and the hint text.
  */
 
 import { InputFieldSize } from '../../../shared/types';

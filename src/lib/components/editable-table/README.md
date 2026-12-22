@@ -25,7 +25,7 @@ add-row action button (`ngx-decaf-button`) below the table. Registered via `@Dyn
   [(allowRemove)]="allowRemove"       <!-- default true -->
   [(readonly)]="readonly"             <!-- default false; hides add/remove and renders readonly cells -->
   [(disabled)]="disabled"             <!-- default false; disables inputs and add/remove buttons -->
-  [required]="true"                   <!-- default true; suppresses cell clear buttons -->
+  [required]="true"                   <!-- default true; hides the clear button in date and time cells -->
   (cellEditEvent)="onEdit($event)"    <!-- { rowIndex, column, rawValue, value, row } -->
   (rowAddedEvent)="onAdd($event)"     <!-- { rowIndex, row, rows } -->
   (rowRemovedEvent)="onRemove($event)"<!-- { rowIndex, row, rows } -->
@@ -58,8 +58,9 @@ add-row action button (`ngx-decaf-button`) below the table. Registered via `@Dyn
   destroy would overwrite caller state and risk `NG0953` warnings.
 - **`showSearchbar` and `allowOperations` default to `false`**: inline editable tables do not
   show the searchbar or CRUD navigation icons unless explicitly opted in.
-- **`required` defaults to `true`**: keeps `DcfInputFieldComponent`'s inline clear button hidden
-  inside compact `w-32` table cells.
+- **`required` defaults to `true`**: `DcfInputFieldComponent` renders the inline clear
+  button only for browser date and time picker types, so `required` now hides the button
+  only in date and time cells; the default stays `true` for compact `w-32` table cells.
 
 ## Testing
 

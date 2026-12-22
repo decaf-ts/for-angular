@@ -11,8 +11,8 @@ import { getStoryMeta } from './utils/story-meta';
  * component as the meta target, no host classes, helper-owned shell).
  * @summary Coverage: the args-driven `Default` canvas (label, placeholder, value and the boolean
  * states controllable live), the `Sizes` gallery (`small`/`default`/`large`), the `States` gallery (disabled,
- * read only — including the masked dots branch — error, success, required, hint, the inline clear
- * button, a prefilled value with the eye visibility toggle and the `showToggle` opt-out) and the
+ * read only — including the masked dots branch — error, success, required, hint, a prefilled value
+ * with the eye visibility toggle and the `showToggle` opt-out) and the
  * closing `Dark mode` story — it enters in dark (a story decorator forces `dcf-palette-dark` on
  * mount) and carries the in-canvas theme toggle button. `inputEvent`/`changeEvent`/`blurEvent`/
  * `focusEvent` are wired with `fn()` for the Actions panel. The former per-state stories
@@ -34,7 +34,6 @@ const meta: Meta<DcfPasswordFieldComponent> = {
       error: false,
       success: false,
       hint: '',
-      clearInput: false,
       showToggle: true,
       inputEvent: fn(),
       changeEvent: fn(),
@@ -83,10 +82,6 @@ const meta: Meta<DcfPasswordFieldComponent> = {
         control: 'text',
         description: 'Helper text under the field (turns error-colored when `error` is set)',
       },
-      clearInput: {
-        control: 'boolean',
-        description: 'Shows the inline clear button while a value is present',
-      },
       showToggle: {
         control: 'boolean',
         description: 'Shows the eye/eye-off visibility toggle button',
@@ -121,8 +116,8 @@ export const Sizes: Story = {
 
 /**
  * Gallery covering the boolean/state surface side by side: disabled, read-only masked branch,
- * error border with an error hint, success border, the required marker, the inline clear button
- * on a prefilled value, the visibility eye toggle and the `showToggle` opt-out.
+ * error border with an error hint, success border, the required marker, a prefilled value with
+ * the visibility eye toggle and the `showToggle` opt-out.
  */
 export const States: Story = {
   name: 'States',
@@ -134,7 +129,7 @@ export const States: Story = {
         <ngx-decaf-password-field label="Error" placeholder="Invalid value" [error]="true" hint="This field is invalid"></ngx-decaf-password-field>
         <ngx-decaf-password-field label="Success" [value]="'valid-secret'" [success]="true"></ngx-decaf-password-field>
         <ngx-decaf-password-field label="Required" placeholder="Required field" [required]="true"></ngx-decaf-password-field>
-        <ngx-decaf-password-field label="Clearable" [value]="'clear-me'" [clearInput]="true"></ngx-decaf-password-field>
+        <ngx-decaf-password-field label="With toggle" [value]="'prefilled-secret'"></ngx-decaf-password-field>
         <ngx-decaf-password-field label="Without toggle" [value]="'hidden-toggle'" [showToggle]="false"></ngx-decaf-password-field>
       </div>
     `,

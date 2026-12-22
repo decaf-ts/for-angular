@@ -25,7 +25,7 @@ renders it directly without the crud-field wrapper.
   [size]="'small'"                     <!-- inherits InputFieldSize: small | default | large -->
   [showToggle]="true"                  <!-- show/hide button; default true -->
   [autocomplete]="'current-password'"  <!-- override e.g. 'new-password' -->
-  [clearInput]="false"                 <!-- default false here (base default true) -->
+  [clearInput]="false"                 <!-- inherited; no effect (password fields render no clear button) -->
   [readonly]="false"
   [hint]="'Minimum 8 characters'"
   [operation]="operation()"            <!-- READ/DELETE or [readonly] -> masked text view -->
@@ -46,11 +46,12 @@ renders it directly without the crud-field wrapper.
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: the clear X and the show/hide eye are both 18px icons inside the
-  shared actions overlay.
+- **Icon roles**: the show/hide eye is an 18px icon inside the actions overlay; there is
+  no clear X.
 
 - All value/event behavior is inherited from `DcfInputFieldComponent` (`handleInput`,
-  `handleChange`, blur/focus forwarding, inherited `handleClearValue`).
+  `handleChange`, blur/focus forwarding, inherited `handleClearValue`). The password
+  field never renders the clear button of its parent, so `clearInput` has no effect.
 - `size` is inherited from `DcfInputFieldComponent`; it accepts `'small'`, `'default'`
   or `'large'` and defaults to `'default'`.
 - The toggle button is disabled together with the input; `showToggle` removes it
@@ -68,8 +69,10 @@ renders it directly without the crud-field wrapper.
 
 1. **Read-only rendering must stay masked** (spec: "masks value in read-only mode") —
    showing the stored password in READ/DELETE or `readonly` is a security regression.
-2. `readonly`/`clearInput`/`autocomplete` are deliberate overrides of the base
-   defaults; changing the base input defaults silently changes this component too.
+2. `readonly`/`autocomplete` are deliberate overrides of the base defaults; changing the
+   base input defaults silently changes this component too. `clearInput` stays inherited
+   and has no effect: the password field never renders a clear button
+   (TICKET-22-12-2026-08).
 3. The actions overlay (`theme.actionsWrap`) must stay inside `theme.inputWrap`, the
    wrapper that contains only the control. Anchored to the outer `group`, its `top-1/2`
    centres on control + hint, so the eye drops out of vertical centre exactly in the
@@ -89,7 +92,8 @@ renders it directly without the crud-field wrapper.
 
 Spec: `password-field.component.spec.ts` — creation, label, masked default +
 `showPassword=false`, toggle button behavior, typing/inputEvent, changeEvent,
-read-only masking, clear, theme contract (readonly branch, both edit branches, hint).
+read-only masking, `handleClearValue`, no clear button with `clearInput` and a value /
+none without `showToggle`, theme contract (readonly branch, both edit branches, hint).
 Run:
 
 ```bash
