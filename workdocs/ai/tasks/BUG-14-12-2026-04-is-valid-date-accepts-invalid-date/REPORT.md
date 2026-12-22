@@ -207,5 +207,69 @@ Sequential: one implementer run, fix commit (`fix`) then report commit (`docs`);
 ## Tokens
 
 - planner: not available
+- implementer: not available
+
+STATUS: DONE
+
+## Implementer completion
+
+### What changed and why
+
+- `src/lib/services/NgxFormService/NgxFormService.ts`: imported `isValidDate` from
+  `../../shared/helpers` and replaced `seedDate`'s inline `!date || Number.isNaN(date.getTime())`
+  guard with `!date || !isValidDate(date)`, with the comment updated to name
+  `BUG-14-12-2026-04` and the package defect. Behavior for Date values is equivalent (the local
+  helper rejects an Invalid Date and accepts a valid Date); it centralizes the boundary guard on
+  the repository's own tested helper. `seedDate`'s JSDoc already stated that an invalid result
+  yields `undefined`, so it needed no change.
+- `eslint.config.mjs`: appended a second path entry to the existing `no-restricted-imports` rule
+  restricting only the named import `isValidDate` from `@decaf-ts/decorator-validation`, with the
+  message pointing at the local helper and `BUG-14-12-2026-04`. The existing
+  `@decaf-ts/integrations/graph` entry is unchanged.
+
+Documented symbols: `NgxFormService.seedDate` (inline comment updated; JSDoc verified still
+accurate).
+
+### REPRO output before (head `b0e8eaad`, `evidence/pickup-boundary-probe.log`) and after (`evidence/implementer-after-repro.log`), verbatim
+
+Before:
+
+```
+package isValidDate(invalid): true
+formatDate threw: TypeError: Cannot read properties of undefined (reading 'substr')
+```
+
+After:
+
+```
+package isValidDate(invalid): true
+formatDate threw: TypeError: Cannot read properties of undefined (reading 'substr')
+```
+
+The package-level symptom remains `true`, as expected per `## Decision` (external defect in
+`@decaf-ts/decorator-validation`, no fixed release exists; boundary guard delivered instead).
+
+### Gates (implementer, after fix)
+
+1. Scoped unit tests:
+   `npm run test:fast -- --include='lib/services/NgxFormService/NgxFormService.spec.ts' --include='lib/shared/helpers.spec.ts'`
+   — 2 files, 59 tests passed, exit 0, 26.1s (`evidence/implementer-after-vitest.log`).
+2. Typechecks:
+   `npx tsc -p tsconfig.spec.json --noEmit && npx tsc -p tsconfig.lib.json --noEmit --sourceMap`
+   — exit 0 for both, 18.4s (`evidence/implementer-after-tsc.log`).
+3. Lint: `rtk proxy npm run lint` — `All files pass linting.`, exit 0, 12.9s
+   (`evidence/implementer-after-lint.log`).
+4. External/boundary repro at the head — `package isValidDate(invalid): true`, `formatDate threw:
+   TypeError: ...substr`, exit 0, expected external evidence (`evidence/implementer-after-repro.log`).
+
+### Commits
+
+- `DECAF-26 fix(ngx-form-service): guard invalid date seeds against broken package isValidDate`
+  (`src/lib/services/NgxFormService/NgxFormService.ts`, `eslint.config.mjs`).
+- `DECAF-26 docs(task): record BUG-14-12-2026-04 completion report` (this file).
+
+### Deviations and flagged decisions
+
+None.
 
 STATUS: DONE
