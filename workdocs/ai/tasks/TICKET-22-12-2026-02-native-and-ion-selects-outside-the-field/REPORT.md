@@ -151,13 +151,27 @@ required: `raw-select-focus.spec.ts` (slice A) and `ion-select-focus.spec.ts` (s
 
 ## Implementer report
 
-### Slice A (done), slice B (not started: waits for the owner decision and BUG-22-12-2026-13)
+### Slice A (done), slice B (done)
 
 - Commit 7b01ac4c: failing spec `tests/playwright/features/raw-select-focus.spec.ts` (8 failed on the border colour).
 - Commit 2c6dac05: in the four harness pages the field class left the grouped `:focus-visible` outline rule and got the two
   `:focus` rules of the Decision (violet border, 3px ring, transparent outline for forced-colors; dark border step 300). New
   rules sit after the base rule of the class. `/harness/agentic-run` included as planned. Checkbox, button, list item, segment
   and switch keep their outline (checked live on providers and integrations: solid 2px).
+
+### Slice B
+
+- Commit 9e52dc02: failing specs (`ion-select-focus.spec.ts` 6 failed; unit outline test rewritten to the new claim).
+- Fix commit (see git log, `fix(select): show one focus indicator on the ion select`): `ionicTrigger` is `dcf-select focus-within:outline-hidden`;
+  `ionic.scss` focus border is `--dcf-color-primary`, `--dcf-color-danger`, `--dcf-color-success-shade`, and in dark
+  `color-mix(in oklch, primary 50%, white)` with the `outline-color` line removed (dark error/success rules stay after it).
+  JSDoc, README (two bullets) and the styling skill updated. Owner agreed; BUG-22-12-2026-13 closed.
+- `build:lib-css`: `core.css` lost only the `focus-within:outline-primary-shade` utility. `check:lib-css` is clean.
+- Repro `ion` (`evidence/after-ion.log`) ends with `controls outside the pattern: 0`; every `ion-select` line is ok in light and dark,
+  1440 and 390. The text-input reference lines in error/success still fall below 3:1: that is BUG-22-12-2026-14, out of scope.
+  Screenshots: `workdocs/ai/reports/TICKET-22-12-2026-02-native-and-ion-selects-outside-the-field-shots/after-ion/`.
+- Gates: Playwright `ion-select-focus` 6 + `select-focus` 4 + `raw-select-focus` 8 = 18 passed; unit 257 passed; tsc lib/spec clean; lint clean; `check:lib-css` ok.
+- Not run: full suite, library build. Screenshots saved, not opened by me.
 
 ### Repro, last lines
 
