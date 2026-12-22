@@ -281,8 +281,10 @@ with them. No production symbols documented (tests-only delivery).
 
 ## Fix round 1 — planner decision (REVIEW-21-12-2026)
 
-**Fix-round base commit:** `7be48b7d439a73b8b4aab21e059aa1af6b515878` (branch `DECAF-26_newForAngular`,
-worked in place). Task base stays `af499ee9`. Review: `REVIEW-21-12-2026.md` (CHANGES REQUESTED,
+**Fix-round base commit:** `0f96497912d40349e2ff3448ee39528020f4289c` (planner docs commit; the
+baseline gates below were measured at `7be48b7d` before the planner docs commits `46b6d3ba` and
+`0f964979`, whose tree carries the same code; branch `DECAF-26_newForAngular`, worked in place).
+Task base stays `af499ee9`. Review: `REVIEW-21-12-2026.md` (CHANGES REQUESTED,
 findings 1-4). Findings 1 (charts) and 2 (calendar) are out of scope: charts closed under
 `BUG-22-12-2026-01` (`2ec6dfdb`, `7be48b7d`), calendar handled in flight by another ticket
 (`src/calendar/**` edits belong to it and are never staged here).
@@ -422,7 +424,7 @@ create -> view claim active. Existing unit guards: `src/kanban/components/kanban
 - src/assets/core.css
 - workdocs/ai/tasks/TICKET-21-12-2026-07-delete-obsolete-skipped-playwright-specs/REPORT.md
 
-### Fix-round baseline gates (planner, at `7be48b7d` with the stopped implementer's uncommitted edits)
+### Fix-round baseline gates (planner, at `7be48b7d` with the stopped implementer's uncommitted edits; code base `0f964979`)
 
 - `npm run playwright -- --reporter=list tests/playwright/kanban/kanban.board.spec.ts tests/playwright/dashboard-builder.spec.ts`:
   5 passed (2 kanban.board incl. the stacked-layout test, 3 dashboard-builder), 8.5s, exit 0
