@@ -487,8 +487,8 @@ describe('DemoModel submission (ngx-form-service-lean characterization)', () => 
     // the checkbox component submits the changeEvent payload string, not a raw boolean
     form.get('agree')?.setValue('true');
     form.get('tags')?.setValue(['urgent', 'review']);
-    // avatar/document stay untouched: FormControlName writes control values into the native
-    // <input type="file">, which the DOM only accepts as '' — their null baseline is frozen below.
+    // avatar/document stay untouched: the file input no longer binds formControlName (the DOM only
+    // accepts '' on a native file input), but the test does not choose a file — their null baseline is frozen below.
 
     const events = await submitOnce(crudForm);
 

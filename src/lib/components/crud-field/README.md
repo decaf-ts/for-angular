@@ -148,6 +148,8 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
   fields always invalid. Proof: the `validationMessage` describe in
   `src/lib/shared/ValidatorFactory.spec.ts`.
 - Multiple-file dispatch defaults `accept` to `['image/*']`.
+- A single file (`ngx-decaf-file-input`) writes its own control (a `FileList` with `valueType: 'files'`) and
+  its `changeEvent` carries only the name: `handleChildChange` forwards it without writing the control.
 - `type: 'pin'` dispatches `<ngx-decaf-pin>` and forwards the pin prop set (`length`,
   `isCodeHidden`, `onlyNumbers`, `mustConfirmCode`, `reasonText`, `reasonPosition`, `showIcon`)
   plus the base inputs (`name`, `formGroup`, `formControl`, `label`, `value`, `readonly`,

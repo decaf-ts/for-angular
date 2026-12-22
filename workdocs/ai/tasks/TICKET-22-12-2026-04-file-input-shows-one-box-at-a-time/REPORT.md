@@ -183,3 +183,23 @@ BUG-22-12-2026-10, present at base.
 `required`: shared component, changed behaviour, and a live defect that no test sees. Guards: new cases in
 `file-input.component.spec.ts`, `crud-field.component.spec.ts` and `chat-attachment-input.component.spec.ts`, and the new
 `tests/playwright/features/file-input-single-box.spec.ts` for alignment, focus and the browser errors.
+
+## Implementer
+
+**Built (P2):** `ngx-decaf-file-input` shows one box at a time. State is `chosen` (selectionPreview, not `multiple`, value not empty) from the bound control followed through `control.events`, or `value()` without a control. `formControlName` and the `[formGroup]` wrapper are gone (the cause of `InvalidStateError`); touched on blur, blurEvent and disabled-from-control are replaced in the component. Chosen state: row with thumbnail (data image URL) or icon, name, `ngx-decaf-button` Remove at the right edge; focus to Remove after a user choice and to the input after Remove; polite live region; new theme slots `previewRow/Thumb/Icon/Name/Remove`; new keys `component.file_input.*` (en, pt). `chat-attachment-input` passes `[selectionPreview]="false"`. crud-field no longer writes the control from a single-file child event (keeps the `FileList`). `core.css` regenerated (only the 3 new arbitrary-variant rules).
+
+**Extra defect fixed (coordinator report):** a rejected first file showed no error until blur: `setErrors`/`setValue` ran before `markAsDirty`. Dirty now first, on all paths including Remove. Spec first (5a7c1747), fix 35c36fd4.
+
+**Deviations / flagged:** `DECISION FLAGGED FOR REVIEW:` `src/assets/core.css` changed (generated, required by `check:lib-css`). The `READ` branch still prints `value()` (unchanged). On rejection the native input keeps the rejected file name (not cleared). Stories not run in Storybook (not visually verified); the demo page on 8110 was verified. jsdom reproduces `InvalidStateError`, so no case needed Playwright only. The crud-field `FileList` spec already failed at base (the event never fired).
+
+**Gates:** net 12 files 450 passed (base 424, +26 new); `npm run test:app` 68 files 398 passed; Playwright `file-input-single-box` 16 passed (1280/390, light/dark); tsc lib and spec 0; `rtk proxy npm run lint` clean; `check:lib-css` ok. Not run: full library suite, builds, Storybook (reviewer / not allowed).
+
+**Live scenario (8110):** `/features/form-elements`, second "File input": empty input only; choose PNG -> preview only, focus on Remove, no console error; Enter on Remove -> input only, focused; choose again -> preview. Covered by the Playwright spec.
+
+**Screenshots (git-ignored):** `workdocs/ai/reports/TICKET-22-12-2026-04-shots/after-{empty,chosen,removed,chosen-disabled}-{desktop,narrow}-{light,dark}.png`.
+
+**Commits:** 6665f732 test (binding), 6a5897af fix (binding), 904045f4 test (states), 40356803 feat (states), 5a7c1747 test (dirty order), 35c36fd4 fix (dirty order), plus the docs commit.
+
+## Tokens
+
+not available

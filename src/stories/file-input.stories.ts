@@ -10,7 +10,8 @@ import { getStoryMeta } from './utils/story-meta';
  * @description Storybook stories for DcfFileInputComponent in the standard meta pattern (real
  * component as the meta target, no host classes, helper-owned shell).
  * @summary Coverage: the args-driven `Default` canvas (label, accept, `valueType`, `maxFileSize`,
- * `multiple` and the boolean states controllable live), the `Value types` gallery (the
+ * `multiple`, `selectionPreview` and the boolean states controllable live), the `Selected file`
+ * gallery (the chosen state: thumbnail, document icon, disabled, long name), the `Value types` gallery (the
  * `base64`/`files` `valueType` union side by side), the `Constraints` gallery (`accept` filter,
  * `multiple`, `maxFileSize` in megabytes), the `States` gallery (disabled, error, read-only
  * branch, required marker, hint/helperText) and the closing `Dark mode` story — it enters in
@@ -20,6 +21,12 @@ import { getStoryMeta } from './utils/story-meta';
  * absorbed into the `States` gallery. Selecting a real file is the only way to exercise the
  * change/validation flow (no static file fixture can drive a native file picker).
  */
+/** 1x1 PNG data URL: a chosen image previews as a thumbnail. */
+const IMAGE_VALUE =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const DOCUMENT_VALUE = 'data:application/pdf;base64,JVBERi0=';
+const LONG_NAME_VALUE = `https://cdn.example.test/files/${'quarterly-report-'.repeat(6)}final.pdf`;
+
 const meta: Meta<DcfFileInputComponent> = {
   title: 'For Angular/Form Elements/File Input',
   component: DcfFileInputComponent,
@@ -31,6 +38,7 @@ const meta: Meta<DcfFileInputComponent> = {
       valueType: 'base64',
       maxFileSize: 1,
       multiple: false,
+      selectionPreview: true,
       required: false,
       disabled: false,
       readonly: false,
@@ -59,6 +67,11 @@ const meta: Meta<DcfFileInputComponent> = {
       multiple: {
         control: 'boolean',
         description: 'Allows picking more than one file',
+      },
+      selectionPreview: {
+        control: 'boolean',
+        description:
+          'Replaces the native input by a preview row with Remove once a file is chosen; false keeps the native input (ignored with `multiple`)',
       },
       required: {
         control: 'boolean',
@@ -91,6 +104,27 @@ type Story = StoryObj<DcfFileInputComponent>;
  * Default canvas: all content comes from inputs, so the pure args render drives Controls live.
  */
 export const Default: Story = {};
+
+/**
+ * The chosen state: one preview row replaces the input, with a thumbnail for an image data URL,
+ * an icon for any other file, Remove at the right edge, a disabled variant and a long file name
+ * cut with an ellipsis. `selectionPreview` false keeps the native input.
+ */
+export const SelectedFile: Story = {
+  name: 'Selected file',
+  render: () => ({
+    props: { image: IMAGE_VALUE, document: DOCUMENT_VALUE, longName: LONG_NAME_VALUE },
+    template: `
+      <div class="max-w-md space-y-6">
+        <ngx-decaf-file-input label="Image" [value]="image"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Document" [value]="document"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Disabled" [value]="image" [disabled]="true"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Long name" [value]="longName"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Native input kept" [value]="image" [selectionPreview]="false"></ngx-decaf-file-input>
+      </div>
+    `,
+  }),
+};
 
 /**
  * Gallery rendering the `valueType` union side by side: base64 serialization (default) versus
@@ -162,11 +196,13 @@ export const DarkMode: Story = {
       return Story();
     },
   ],
-  render: () =>
-    darkModeTemplate(
+  render: () => ({
+    props: { image: IMAGE_VALUE },
+    ...darkModeTemplate(
       `
       <div class="space-y-6">
         <ngx-decaf-file-input label="Default" hint="Native picker, base64 serialization"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Selected file" [value]="image"></ngx-decaf-file-input>
         <ngx-decaf-file-input label="Images only" [accept]="['image/png', 'image/jpeg']"></ngx-decaf-file-input>
         <ngx-decaf-file-input label="Disabled" [disabled]="true"></ngx-decaf-file-input>
         <ngx-decaf-file-input label="Read only" value="contract.pdf" [readonly]="true"></ngx-decaf-file-input>
@@ -174,6 +210,7 @@ export const DarkMode: Story = {
     `,
       'File Input Theme Colors'
     ),
+  }),
 };
 
 export const ThemeOverride: Story = {

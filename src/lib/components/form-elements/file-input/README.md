@@ -8,8 +8,9 @@ touching the component internals.
 Single-file selection input (native `type="file"` styled through the theme). Extends
 `DcfFormFieldDirective`; validates the selection against `accept` / `maxFileSize` and
 serializes it as a base64 data URL or keeps the native `FileList` per `valueType`.
-This is the single-mode counterpart of `ngx-decaf-file-upload` (which owns drag-drop,
-multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()`.
+It shows one box at a time: the native input while empty, a preview row (thumbnail or
+icon, file name, Remove at the right edge) once a file is chosen. This is the single-mode
+counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grids). Registered for dynamic rendering via `@Dynamic()`.
 
 ## Consumer API
 
@@ -21,7 +22,8 @@ multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()
   [accept]="['image/*', '.pdf']"   <!-- *, mime/*, exact mime, extensions -->
   [maxFileSize]="2"                <!-- MB on input; converted to bytes internally -->
   [valueType]="'base64'"           <!-- 'base64' (default) | 'files' -->
-  [multiple]="false"
+  [multiple]="false"               <!-- true keeps the native input, no preview -->
+  [selectionPreview]="true"        <!-- false keeps the native input after a choice (hidden pickers) -->
   [hint]="'PNG or JPG up to 2MB'"  <!-- or helperText; translated -->
   [operation]="operation()"        <!-- READ/DELETE or [readonly] -> plain text view -->
   (changeEvent)="onFile($event)"/>
@@ -46,6 +48,20 @@ multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()
   its own "No file chosen" text, so the placeholder utilities here mirror the text field
   for parity only.
 
+- **States** — one derived state, `empty` or `chosen`, and only that box is in the DOM (not hidden
+  with CSS). The source is the bound control, followed through `control.events` (choice, Remove,
+  preset, `reset()`, `setValue`); without a control it is `value()`. `undefined`, `null`, `''`,
+  an empty `FileList`/array mean empty. A change made with `{ emitEvent: false }` is not seen.
+  Removing the input also resets the picker, so the same file can be chosen again.
+- **Preview** — thumbnail only for a `data:image/*;base64` value, else an icon. Name: the chosen
+  file, else the last segment of a URL/path, else the translated "Selected file". Disabled keeps the
+  preview with Remove disabled. READ/DELETE/`readonly` keep the text view, no Remove.
+- **Remove** — value and control become `undefined`, the control turns dirty (so `required` shows
+  its error on the input box), `changeEvent` emits `undefined`.
+- **Focus and live region** — after a user choice focus goes to Remove, after Remove to the input;
+  never after a preset, a reset or a value set by code. One polite `role="status"` region, always
+  in the DOM, announces the choice and the removal. With no input, the label has no `for` and the
+  box is a `role="group"` named by the label.
 - Empty selection clears `value` and the control and emits `changeEvent` with
   `value: undefined`.
 - **Focus** — the field keeps ONE focus indicator (text-field pattern,
@@ -71,6 +87,11 @@ multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()
 - Unreadable files log and resolve `undefined` (FileReader wrapper).
 
 ## Gotchas (do not regress)
+- **Never bind `formControlName` to a native file input.** The accessor writes the control value
+  into `input.value`, which the DOM only accepts as `''`: a chosen file, a preset or a value set by
+  code threw `InvalidStateError` (TICKET-22-12-2026-04). The component writes the control itself,
+  marks it touched on blur and follows its disabled state. Mark the control dirty BEFORE setting its
+  value or error: the base directive refreshes the error state on status events only.
 - **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 1. **The `value` signal and the form control intentionally diverge in `files` mode**

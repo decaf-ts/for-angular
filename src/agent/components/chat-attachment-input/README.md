@@ -20,7 +20,7 @@ import { DcfChatAttachmentInputComponent } from "@decaf-ts/for-angular/agent";
 />
 ```
 
-The file picker is rendered through the library `DcfFileInputComponent`; its native input remains within the library component. The trigger uses `DcfButtonComponent` with a plus icon and a translated screen-reader name. The paste hint remains available to assistive technology without taking space in the composer row.
+The file picker is rendered through the library `DcfFileInputComponent`; its native input remains within the library component; it passes `[selectionPreview]="false"` so the input stays in the DOM after a choice (the picker is invisible and clicked from the trigger). The trigger uses `DcfButtonComponent` with a plus icon and a translated screen-reader name. The paste hint remains available to assistive technology without taking space in the composer row.
 
 ## Inputs
 
