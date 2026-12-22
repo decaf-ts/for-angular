@@ -115,6 +115,32 @@ confirms it at the head. The scoped net and the app suite were not run.
 `evidence/contract-spec.patch`). It guards the kept display value, the clearing of fields, cleared rows and disabled
 nested models.
 
+## Resolution
+
+**Commits:** `c82403a7` test(forms): reproduce the reset of a display value; `e2c8dd43` fix(forms): keep the display value on form reset.
+
+**What changed.** `NgxFormService.reset` skips `setValue` for an enabled display control outside a collection row
+(private `keepsValueOnReset`); pristine, untouched, errors and validity are still applied to every control.
+`NgxFormService.markAsField` is called by `NgxRenderingEngine.hydrate` when `formControl` reaches a public property, so
+such a field is still cleared. JSDoc of `reset` and `isDisplayOnly` updated; crud-form and fieldset READMEs and the
+contract table now say a custom field declares `formControl` as an input (preferred) or an initialized public property.
+
+**Contract spec** (`src/lib/engine/contract/form-display-elements-contract.spec.ts`):
+- before the fix: `Tests 2 failed | 31 passed (33)` (status kept `""` instead of `"open"`)
+- after the fix: `Tests 33 passed (33)`
+
+**Gates.** Scoped net: before commit, 9 failed in file-input, crud-field (file READ case) and select specs, all files of
+other sessions' work in progress (file row / ion-select focus), none about reset. At the final head: `npm run test:fast`
+614 files, 8879 passed, 1 skipped, 1 todo; `npm run test:app` 68 files, 398 passed; `tsc --noEmit` lib and spec: no
+errors; `rtk proxy npm run lint`: all files pass.
+
+**Documented symbols:** `NgxFormService.reset`, `keepsValueOnReset`, `markAsField`, `NgxRenderingEngine.isDisplayOnly`.
+
+**DECISION FLAGGED FOR REVIEW:** owner chose to fix here. This diverges from master
+(`src/lib/services/NgxFormService.ts:1110-1126`), which has the same defect; report it to master. Side effect: a field
+that receives `formControl` through a property emits its key for `null`/`undefined` again, as master does.
+
 ## Tokens
 
 - planner: not available
+- implementer: not available
