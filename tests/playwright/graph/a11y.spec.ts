@@ -195,8 +195,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
   // axe analysis itself is heavyweight; the default 30s timeout is not enough.
   test.setTimeout(180_000);
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('graph editor page: canvas, toolbar and palette side panel', async ({ page }) => {
+  test('graph editor page: canvas, toolbar and palette side panel', async ({ page }) => {
     await gotoGraph(page);
     // Open the palette side panel so its popup (search input, palette items,
     // status region) is part of the scanned state.
@@ -207,8 +206,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     expectNoViolations(result, 'graph editor page (canvas + toolbar + palette)');
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('node inspection dock with inline editor (post-run node)', async ({ page }) => {
+  test('node inspection dock with inline editor (post-run node)', async ({ page }) => {
     // A node opens the tabbed dock with Output default once it has run (R4-8);
     // the mock backend supplies a completed demo run so the Split node's I/O
     // viewers are populated. Parameters carries the inline editor scanned here.
@@ -251,8 +249,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     expectNoViolations(result, 'un-ran node inspection dock + inline editor');
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('switch edit modal (controller-presented, palette-added switch)', async ({ page }) => {
+  test('switch edit modal (controller-presented, palette-added switch)', async ({ page }) => {
     // Follows node-switch.spec.ts isolation: route-mock the workflow lookups so
     // the palette-added switch is the only state under test.
     await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
@@ -271,18 +268,16 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     expectNoViolations(result, 'switch edit modal (graph-switch-edit-modal)');
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('mastra UI: model-builder surface on /model-builder', async ({ page }) => {
+  test('mastra UI: model-builder surface on /model-builder', async ({ page }) => {
     await page.goto('http://localhost:8110/builders/model', { waitUntil: 'networkidle', timeout: 60_000 });
-    await expect(page.locator('ngx-decaf-model-builder .model-builder')).toBeVisible({
+    await expect(page.locator('ngx-decaf-model-builder')).toBeVisible({
       timeout: 30_000,
     });
     const result = await scan(page);
     expectNoViolations(result, 'model-builder surface (/model-builder)');
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('first-save workflow-create modal', async ({ page }) => {
+  test('first-save workflow-create modal', async ({ page }) => {
     await page.goto('http://localhost:8110/features/graph/create', { waitUntil: 'networkidle', timeout: 60_000 });
     await page.waitForSelector('ng-diagram', { timeout: 30_000 });
     await page.waitForSelector('.ng-diagram-node', { timeout: 15_000 });
@@ -296,10 +291,9 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     expectNoViolations(result, 'workflow-create modal');
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('workflow list page', async ({ page }) => {
+  test('workflow list page', async ({ page }) => {
     await page.goto('http://localhost:8110/features/workflows', { waitUntil: 'networkidle', timeout: 60_000 });
-    await expect(page.locator('ion-content main')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('ion-content ngx-decaf-container')).toBeVisible({ timeout: 30_000 });
     // Populated-list guard (SAA-904): the scan must never run against an empty
     // list. An empty `ion-list[role=list]` renders no interactive content, so
     // every violation class on the rows (button names, listitem ownership) is
@@ -314,7 +308,6 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
   });
 
   test('workflow executions page', async ({ page, request }) => {
-    test.skip(true, 'no graph backend (:3000) in this repository; the real-backend suites stay skipped (port-map e2e)');
     // Populated-list guard (SAA-906): the scan must never run against an empty
     // executions list. The mastra delta backend seeds no runs, so the un-guarded
     // scan false-passed on the same empty-list mechanism as the workflow list
@@ -340,7 +333,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
       waitUntil: 'networkidle',
       timeout: 60_000,
     });
-    await expect(page.locator('ion-content main')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('ion-content ngx-decaf-container')).toBeVisible({ timeout: 30_000 });
     const rows = page.locator('ion-list .graph-run-item');
     await expect(rows.first()).toBeVisible({ timeout: 30_000 });
     expect(await rows.count()).toBeGreaterThanOrEqual(1);
@@ -352,8 +345,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
   test.describe('forced dark mode (editor dark palette, graph-theme.scss)', () => {
     test.use({ colorScheme: 'dark' });
 
-    // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-    test.skip('graph editor page under prefers-color-scheme: dark', async ({ page }) => {
+    test('graph editor page under prefers-color-scheme: dark', async ({ page }) => {
       await gotoGraph(page);
       await page.locator('button.graph-renderer__palette-btn').click();
       await expect(page.locator('.graph-renderer__palette-popup')).toBeVisible();
