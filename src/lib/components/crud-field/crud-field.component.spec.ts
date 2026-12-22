@@ -508,6 +508,27 @@ describe('DcfCrudFieldComponent', () => {
     expect(child.maxFileSize()).toBe(3 * 1024 * 1024);
   });
 
+  it('single file with valueType files leaves the FileList in the control and emits the name', async () => {
+    const control = new FormControl('');
+    fixture.componentRef.setInput('name', 'document');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('valueType', 'files');
+    fixture.componentRef.setInput('parentForm', new FormGroup({ document: control }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const emitted: unknown[] = [];
+    component.changeEvent.subscribe((detail) => emitted.push(detail));
+
+    const chosen = new File(['x'], 'doc.pdf', { type: 'application/pdf' });
+    const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [chosen], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(emitted).toEqual([expect.objectContaining({ value: 'doc.pdf' })]);
+    expect(control.value).toEqual([chosen]);
+  });
+
   it('delegates single select rendering to DcfSelectComponent when type is select without multiple', async () => {
     const formGroup = new FormGroup({
       contact: new FormControl('morning'),

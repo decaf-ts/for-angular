@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DcfFileInputComponent } from './file-input.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -143,6 +143,92 @@ describe('DcfFileInputComponent', () => {
     expect(fixture.componentInstance.acceptAttribute).toBe('image/png,image/jpeg');
     fixture.componentRef.setInput('accept', undefined);
     expect(fixture.componentInstance.acceptAttribute).toBe('');
+  });
+
+  describe('form binding through a real FormGroup', () => {
+    const dataUrl = 'data:image/png;base64,iVBORw0KGgo=';
+
+    function mountBound(initial: unknown = undefined, inputs: Record<string, unknown> = {}) {
+      const control = new FormControl<unknown>(initial);
+      const group = new FormGroup({ upload: control });
+      const bound = TestBed.createComponent(DcfFileInputComponent);
+      bound.componentRef.setInput('name', 'upload');
+      bound.componentRef.setInput('formControl', control);
+      for (const [key, value] of Object.entries(inputs)) bound.componentRef.setInput(key, value);
+      return { bound, control, group };
+    }
+
+    async function chooseNatively(bound: ComponentFixture<DcfFileInputComponent>, chosen: File) {
+      const spy = vi.spyOn(bound.componentInstance, 'handleChange');
+      const input = bound.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+      Object.defineProperty(input, 'files', { value: [chosen], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      bound.detectChanges();
+      return spy;
+    }
+
+    it('a chosen file sets the data URL, fires changeEvent once and throws nothing', async () => {
+      const { bound, control } = mountBound();
+      bound.detectChanges();
+      const emitted: unknown[] = [];
+      bound.componentInstance.changeEvent.subscribe((detail) => emitted.push(detail));
+
+      const spy = await chooseNatively(bound, file('photo.png', 'image/png'));
+
+      await expect(spy.mock.results[0].value).resolves.toBeUndefined();
+      expect(control.value).toBe(`data:image/png;base64,${btoa('photo.png')}`);
+      expect(emitted.length).toBe(1);
+    });
+
+    it('a value preset before the first render throws nothing', () => {
+      const { bound } = mountBound(dataUrl);
+      expect(() => bound.detectChanges()).not.toThrow();
+    });
+
+    it('a value set by code after the first render throws nothing', () => {
+      const { bound, control } = mountBound();
+      bound.detectChanges();
+      expect(() => control.setValue(dataUrl)).not.toThrow();
+      expect(() => bound.detectChanges()).not.toThrow();
+    });
+
+    it('a rejected file leaves the control value as it was', async () => {
+      const { bound, control } = mountBound(undefined, { accept: 'image/*' });
+      bound.detectChanges();
+      control.setValue(null);
+
+      await chooseNatively(bound, file('notes.txt', 'text/plain'));
+
+      expect(control.value).toBeNull();
+      expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: true });
+    });
+
+    it('blur marks the control touched and emits blurEvent', () => {
+      const { bound, control } = mountBound();
+      bound.detectChanges();
+      const blurred: unknown[] = [];
+      bound.componentInstance.blurEvent.subscribe((e) => blurred.push(e));
+
+      (bound.nativeElement.querySelector('input[type="file"]') as HTMLInputElement).dispatchEvent(new FocusEvent('blur'));
+
+      expect(control.touched).toBe(true);
+      expect(blurred.length).toBe(1);
+    });
+
+    it('control.disable() and enable() reach the native input', () => {
+      const { bound, control } = mountBound();
+      bound.detectChanges();
+      const input = () => bound.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+
+      control.disable();
+      bound.detectChanges();
+      expect(input().disabled).toBe(true);
+
+      control.enable();
+      bound.detectChanges();
+      expect(input().disabled).toBe(false);
+    });
   });
 
   describe('fileInputTheme contract', () => {
