@@ -603,6 +603,145 @@ persists nothing; re-entry does not restore), then pass after the handler + `@ui
   `ng serve`). No full unit suite, no full Playwright in the implementer, no library/app builds,
   no Storybook build, no `npm run docs`.
 
+## Fix round 2 — implementer report
+
+Base `7af332babffc7e820837af7239a9ce2af4661f3d`; four commits, in place on `DECAF-26_newForAngular`.
+
+### Files created / changed / deleted
+
+- Restored to HEAD (uncommitted round-1 scrollable product edits discarded, no content change):
+  `src/kanban/components/kanban-board/theme.ts`,
+  `src/kanban/components/kanban-board/README.md`,
+  `src/kanban/components/kanban-column/README.md`, `src/kanban/README.md`,
+  `src/assets/core.css` (`git diff -- src/kanban src/assets/core.css` empty afterwards).
+- Changed: `tests/playwright/kanban/kanban.board.spec.ts` (revert of `dc9e4fa2`; byte-identical to
+  `git show dc9e4fa2^:tests/playwright/kanban/kanban.board.spec.ts`).
+- Changed: `tests/playwright/dashboard-builder.spec.ts` (restored title
+  `compose a dashboard from the palette and persist it (create -> read)`, persistence + menu
+  re-entry assertions, module header; `loginAndNavigate` gained an optional ready selector).
+- Created: `src/app/handlers/BuilderDashboardHandler.ts`,
+  `src/app/handlers/BuilderDashboardHandler.spec.ts`.
+- Changed: `src/app/models/BuilderDashboardModel.ts` (`@uihandlers` render + submit wiring,
+  module header, `static ngxProviders` and `../dashboard-palette` import kept).
+- Changed: `REPORT.md` (this section and the round-2 Tokens line). Evidence logs created under
+  `evidence/`: `fix2-after-kanban-revert.log`, `fix2-before-dashboard-builder.log`,
+  `fix2-after-playwright.log`, `fix2-after-test-app.log`, `fix2-after-unit-lib.log`,
+  `fix2-after-check-lib-css.log`, `fix2-after-tsc.log`, `fix2-after-tsc-app.log`,
+  `fix2-after-lint.log`.
+- No `src/kanban/**` product change, no `src/builders/**` or `src/lib/**` change, no
+  `src/app/dashboard-palette.ts` change, no seeds, no `src/calendar/**` touch, no deletion of
+  tracked files.
+
+### Commits
+
+- `f712490f` `DECAF-26 test(playwright): restore kanban stacked narrow viewport claim` — revert of
+  `dc9e4fa2` with a new commit.
+- `cde844f1` `DECAF-26 test(playwright): restore dashboard builder save persistence claim` — red
+  test first.
+- `ec5c312d` `DECAF-26 fix(dashboard-builder): persist and restore saved dashboard composition` —
+  handler + `@uihandlers` wiring + unit spec.
+- (this commit) `DECAF-26 docs(report): record ticket 07 fix round 2` — report + Tokens line.
+
+### Proofs (output pasted verbatim from `evidence/fix2-*.log`)
+
+1. Kanban revert (`npm run playwright -- --reporter=list tests/playwright/kanban/kanban.board.spec.ts`,
+   `evidence/fix2-after-kanban-revert.log`):
+
+   ```
+   Running 2 tests using 2 workers
+
+     ✓  1 [chromium] › tests/playwright/kanban/kanban.board.spec.ts:46:1 › narrow viewport stacks the four columns without horizontal overflow (1.8s)
+     ✓  2 [chromium] › tests/playwright/kanban/kanban.board.spec.ts:16:1 › host-controlled loading, error, retry, and read-only states (2.1s)
+
+     2 passed (5.4s)
+   ```
+
+2. Dashboard red proof before the handler
+   (`npm run playwright -- --reporter=list tests/playwright/dashboard-builder.spec.ts`,
+   `evidence/fix2-before-dashboard-builder.log`):
+
+   ```
+   Running 3 tests using 3 workers
+
+     ✓  3 [chromium] › tests/playwright/dashboard-builder.spec.ts:80:1 › read mode renders the saved composition with no editing affordances (2.5s)
+     ✓  1 [chromium] › tests/playwright/dashboard-builder.spec.ts:65:1 › delete confirmation removes a placed component (3.1s)
+     ✘  2 [chromium] › tests/playwright/dashboard-builder.spec.ts:36:1 › compose a dashboard from the palette and persist it (create -> read) (7.5s)
+
+     1) [chromium] › tests/playwright/dashboard-builder.spec.ts:36:1 › compose a dashboard from the palette and persist it (create -> read) 
+
+       Error: expect(locator).toHaveCount(expected) failed
+       Expected: 0
+       Received: 1
+     1 failed
+     2 passed (10.9s)
+   ```
+
+   (Save left the editor open: no handler persisted or switched to view mode.)
+
+3. Final scoped Playwright head (`evidence/fix2-after-playwright.log`):
+
+   ```
+     1 skipped
+     16 passed (12.2s)
+   ```
+
+   Includes `compose a dashboard from the palette and persist it (create -> read)` passing and
+   `narrow viewport stacks the four columns without horizontal overflow` passing; the one skip is
+   the pre-existing `scrum.responsive-a11y.spec.ts:123` control-size gap.
+
+4. `npm run test:app` (`evidence/fix2-after-test-app.log`): `Test Files  68 passed (68)`,
+   `Tests  398 passed (398)` (baseline 67 files / 390 tests + the 8 new handler tests).
+
+5. `npm run test:fast -- --include='**/builder-dashboard.component.spec.ts' --include='**/kanban-*.spec.ts'`
+   (`evidence/fix2-after-unit-lib.log`): `Test Files  5 passed (5)`, `Tests  126 passed (126)`
+   (builder 33 + kanban 93).
+
+6. `npm run check:lib-css` (`evidence/fix2-after-check-lib-css.log`):
+
+   ```
+   ok   src/assets/core.css
+   ok   src/assets/tailwind.consumer.css
+   ok   src/assets/tailwind.theme.css
+   All committed generated CSS matches its sources.
+   ```
+
+7. `rtk proxy npx tsc --noEmit -p tests/playwright/tsconfig.json` (`evidence/fix2-after-tsc.log`)
+   and `rtk proxy npx tsc -p tsconfig.app.json --noEmit` (`evidence/fix2-after-tsc-app.log`): both
+   exit 0, no output.
+
+8. `rtk proxy npm run lint` (`evidence/fix2-after-lint.log`): `All files pass linting.` exit 0.
+
+### Deviations
+
+1. `loginAndNavigate` in `tests/playwright/dashboard-builder.spec.ts` takes an optional ready
+   selector (default `.dcf-builder-dashboard-palette`); the second, restored-entry navigation waits
+   for `.dcf-builder-dashboard-read` because the palette is correctly absent once the composition
+   is restored in view mode.
+2. The branch advanced with another ticket's commits during this round (`21a63464`, calendar
+   `BUG-22-12-2026-02`); they were never staged, touched or reverted here.
+
+### Flagged decisions
+
+- DECISION FLAGGED FOR REVIEW (owner-approved premise, recorded per the plan): keep the
+  documented stacked narrow layout and revert the scrollable test claim vs restoring horizontal
+  scrolling. Owner's binding correction, verbatim: "the master components were other components".
+  Our READMEs/theme and WCAG 1.4.10 Reflow define the contract; master kanban is not a reference.
+- `BuilderDashboardHandler` shape detection also requires writable `placements`/`mode`/`cols`
+  signals plus `saveEvent` and `restoreDocument`; `render` skips an already-captured instance
+  (same object) so a repeated hook neither re-restores nor clobbers edits; a new component
+  instance replaces the static capture and restores the stored document.
+
+### Documented symbols
+
+- `src/app/handlers/BuilderDashboardHandler.ts`: module header, `BuilderDashboardHandler` class,
+  `STORAGE_KEY`, `load`, `save`, `clear`, `render`, `handle`, and the private helper JSDoc of
+  `isDashDocument`/`isBuilder`.
+- `src/app/models/BuilderDashboardModel.ts`: module header and class JSDoc updated for the
+  `@uihandlers` wiring and handler-owned localStorage persistence/restore.
+- `tests/playwright/dashboard-builder.spec.ts`: module header updated (save persistence via
+  `BuilderDashboardHandler`, restore on re-entry; "no save consumer" note removed).
+- `tests/playwright/kanban/kanban.board.spec.ts`: header restored by the revert.
+
 ## Tokens
 
 - planner: not available
