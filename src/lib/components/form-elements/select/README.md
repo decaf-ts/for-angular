@@ -161,6 +161,9 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
 - **Popover skin opt-out**: `resolvedInterfaceOptions` injects `cssClass:
 'dcf-select-popover'` under the caller's `interfaceOptions`; a caller-provided `cssClass`
   replaces it and opts out of the panel skin.
+  The skin marks the checked row (tinted background plus the mark: md shows the radio on every
+  row, iOS shows the check) and outlines the row that has the keyboard focus (2px, primary;
+  lighter step in dark), because Ionic removes the native focus outline of `ion-radio`.
 - **Dark palette**: the custom combobox root carries `#component`, where the base
   directive adds `dcf-palette-dark`. `dark:` utilities inside the panel only apply
   below an element with that class; keep the reference on the custom-select root.

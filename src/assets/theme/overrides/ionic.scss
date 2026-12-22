@@ -705,14 +705,39 @@ ion-popover.dcf-select-popover {
     cursor: pointer;
   }
 
+  ion-item.item-radio-checked {
+    --background: color-mix(in oklch, var(--dcf-color-primary) 10%, white);
+    --background-hover: var(--dcf-color-gray-1);
+    --background-hover-opacity: 1;
+    --background-focused: var(--dcf-color-gray-1);
+    --background-focused-opacity: 1;
+    --color: color-mix(in oklch, var(--dcf-color-primary) 85%, black);
+  }
+
+  /* Ionic removes the native outline of ion-radio: outline the row instead. */
+  ion-item:has(ion-radio:focus-visible) {
+    outline: 2px solid var(--dcf-color-primary);
+    outline-offset: -2px;
+  }
+
   ion-radio {
-    --color: var(--dcf-color-gray-3);
+    --color: var(--dcf-color-gray-5);
     --color-checked: var(--dcf-color-primary);
     --border-width: 1.5px;
   }
 
   ion-radio.radio-checked {
     --color: var(--dcf-color-primary);
+  }
+
+  /* `.md ion-list` is needed: Ionic's md rule `ion-list.sc-ion-select-popover-md
+     ion-radio...::part(container)` hides the mark and must be beaten in specificity. */
+  &.md ion-list ion-radio::part(container) {
+    display: flex;
+  }
+
+  &.md ion-list ion-radio::part(label) {
+    margin-inline-start: 0.5rem;
   }
 }
 
@@ -733,8 +758,26 @@ ion-popover.dcf-select-popover {
     --color: var(--dcf-color-gray-1);
   }
 
+  ion-item.item-radio-checked {
+    --background: color-mix(in srgb, color-mix(in oklch, var(--dcf-color-primary) 30%, black) 20%, transparent);
+    --background-hover: var(--dcf-color-contrast-white);
+    --background-hover-opacity: 0.08;
+    --background-focused: var(--dcf-color-contrast-white);
+    --background-focused-opacity: 0.08;
+    --color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
+  }
+
+  ion-item:has(ion-radio:focus-visible) {
+    outline-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
+  }
+
   ion-radio {
-    --color: var(--dcf-color-gray-6);
+    --color: var(--dcf-color-gray-4);
+    --color-checked: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
+  }
+
+  ion-radio.radio-checked {
+    --color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
   }
 }
 
