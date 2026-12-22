@@ -207,6 +207,17 @@ describe('DcfFileInputComponent', () => {
       expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: true });
     });
 
+    it('shows the error of a rejected first file at once, without waiting for blur', async () => {
+      const { bound, control } = mountBound(undefined, { accept: 'image/*' });
+      bound.detectChanges();
+
+      await chooseNatively(bound, file('notes.txt', 'text/plain'));
+
+      expect(control.dirty).toBe(true);
+      expect(bound.componentInstance.error()).toBe(true);
+      expect(bound.nativeElement.querySelector('ngx-decaf-field-error')).toBeTruthy();
+    });
+
     it('blur marks the control touched and emits blurEvent', () => {
       const { bound, control } = mountBound();
       bound.detectChanges();
