@@ -23,7 +23,7 @@ export const SELECT_SEARCH_THRESHOLD = 6;
  * @property {string} readonlyText - Selected-value text shown in the read-only branch.
  * @property {string} formRow - Control row when the select participates in a reactive FormGroup.
  * @property {string} row - Control row for the standalone (no FormGroup) rendering.
- * @property {string} combo - Positioning wrapper of the trigger, the clear button and the panel.
+ * @property {string} combo - Positioning wrapper of the trigger, the clear button and the panel. It takes the caller's layout classes and never paints a box: it neutralizes border, padding, background, shadow and ring so a bordered `className` only draws on the trigger.
  * @property {string} comboOpen - Stacking raise appended to `combo` while the panel is open.
  * @property {string} trigger - Layout classes appended to the form-field classes of the trigger.
  * @property {string} triggerClearable - Right padding appended to the trigger while the clear button shows.
@@ -95,7 +95,7 @@ export const selectTheme: ISelectTheme = {
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
   formRow: 'relative flex flex-col',
   row: 'relative',
-  combo: 'relative z-20 w-full cursor-pointer',
+  combo: 'relative z-20 w-full cursor-pointer border-0! bg-transparent! p-0! shadow-none! ring-0!',
   comboOpen: 'z-30',
   trigger:
     'relative flex min-h-(--dcf-control-height) py-0! items-center justify-between gap-2 pr-10 text-left forced-colors:border-[ButtonText] forced-colors:text-[ButtonText]',

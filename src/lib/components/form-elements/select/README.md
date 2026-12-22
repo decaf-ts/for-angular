@@ -45,6 +45,7 @@ form control and the rendered control in sync. Registered with the Decaf engine 
   [translatable]="true"                <!-- pipes option text through translate -->
   [compareWith]="fn"                   <!-- option equality for getSelectedOptionLabel -->
   [clearInput]="true"                  <!-- force the inline clear button -->
+  [className]="'w-full min-h-9 rounded-md border px-2'" <!-- caller layout and paint classes -->
   [interface]="'popover'"              <!-- ion branch: 'popover' | 'alert' | 'action-sheet' -->
   (changeEvent)="onChange($event)"     <!-- { value } + native event -->
   (openEvent)="onOpen()"
@@ -171,6 +172,12 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
 The Ionic select exposes the `required` input through `aria-required` without adding Angular required validation.
 
 ## Gotchas (do not regress)
+- **`className` reaches both the wrapper and the trigger** (BUG-22-12-2026-09): the wrapper keeps the
+  caller's layout classes (width, margin, responsive classes) because it anchors the panel and the
+  clear button, while the trigger takes the paint classes (border, background, padding, text). The
+  `combo` wrapper slot neutralizes border, padding, background, shadow and ring, so a bordered
+  `className` draws ONE box on the trigger. Do not drop those neutralizers or move `className` to
+  the trigger only: the panel would open wider than the field and the clear button would leave it.
 - **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 - **The host fills its column by default** (ONE global rule in `src/assets/main.no-core.scss`,
