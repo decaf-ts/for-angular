@@ -1223,6 +1223,14 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
         color: inherit;
         font: inherit;
       }
+      .harness-hierarchy__input:focus {
+        border-color: var(--dcf-color-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
+        outline: 2px solid transparent;
+      }
+      :host-context(.dcf-palette-dark) .harness-hierarchy__input:focus {
+        border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
+      }
       .harness-hierarchy__form-actions {
         display: flex;
         gap: 0.375rem;

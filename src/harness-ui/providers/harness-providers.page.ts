@@ -938,10 +938,17 @@ let nextProvidersId = 0;
         color: var(--dcf-alias-text-primary, CanvasText);
         font: inherit;
       }
-      .harness-ai-input:focus-visible,
       .harness-ai-checkbox:focus-visible {
         outline: 2px solid var(--dcf-alias-border-focus, Highlight);
         outline-offset: 2px;
+      }
+      .harness-ai-input:focus {
+        border-color: var(--dcf-color-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
+        outline: 2px solid transparent;
+      }
+      :host-context(.dcf-palette-dark) .harness-ai-input:focus {
+        border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
       }
       .harness-ai-checkbox {
         width: 24px;

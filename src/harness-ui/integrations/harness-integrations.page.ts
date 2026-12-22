@@ -635,6 +635,14 @@ const RECENT_SYNC: readonly SyncEventRow[] = [
         font: inherit;
         font-size: 12px;
       }
+      .integrations__search:focus {
+        border-color: var(--dcf-color-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
+        outline: 2px solid transparent;
+      }
+      :host-context(.dcf-palette-dark) .integrations__search:focus {
+        border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
+      }
       .integrations__group {
         padding: 6px 8px;
       }
@@ -666,9 +674,7 @@ const RECENT_SYNC: readonly SyncEventRow[] = [
       .integrations__item:focus-visible,
       .integrations__btn:focus-visible,
       .integrations__seg-item:focus-visible,
-      .integrations__switch:focus-visible,
-      .integrations__input:focus-visible,
-      .integrations__search:focus-visible {
+      .integrations__switch:focus-visible {
         outline: 2px solid var(--dcf-alias-border-focus, Highlight);
         outline-offset: 2px;
       }
@@ -909,6 +915,14 @@ const RECENT_SYNC: readonly SyncEventRow[] = [
         color: inherit;
         font: inherit;
         font-size: 12px;
+      }
+      .integrations__input:focus {
+        border-color: var(--dcf-color-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
+        outline: 2px solid transparent;
+      }
+      :host-context(.dcf-palette-dark) .integrations__input:focus {
+        border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
       }
       .integrations__input--inline {
         display: inline-flex;
