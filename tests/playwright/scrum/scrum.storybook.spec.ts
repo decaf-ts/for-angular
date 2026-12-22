@@ -13,6 +13,9 @@ import * as path from 'node:path';
 import { ARTIFACTS } from './helpers';
 
 test.setTimeout(180_000);
+// One static server per file: parallel workers would race to bind the fixed port
+// and one worker's afterAll would kill the server the others are still using.
+test.describe.configure({ mode: 'serial' });
 
 const STORYBOOK_DIR = path.resolve(process.cwd(), 'dist/storybook/for-angular');
 const PORT = 6107;
