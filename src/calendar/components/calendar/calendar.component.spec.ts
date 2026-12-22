@@ -726,19 +726,19 @@ describe('DcfCalendarComponent', () => {
             'bg',
             'bg-transparent',
             'text',
-            'text-gray-400',
-            'dark:text-gray-500',
+            'text-gray-600',
+            'dark:text-gray-400',
           ],
         },
       ];
       for (const state of states) {
         const tokens = dayButton(fixture, state.date).className.split(/\s+/).filter(Boolean);
         const baseColors = tokens.filter((token) =>
-          /^(border-(?:transparent|primary-500)|bg-(?:transparent|primary-500)|text-(?:gray-900|gray-400|white))$/.test(
+          /^(border-(?:transparent|primary-500)|bg-(?:transparent|primary-500)|text-(?:gray-900|gray-600|white))$/.test(
             token
           )
         );
-        const darkColors = tokens.filter((token) => /^dark:text-(?:white|gray-500)$/.test(token));
+        const darkColors = tokens.filter((token) => /^dark:text-(?:white|gray-400)$/.test(token));
         const expected = state.colors.filter((token) => !['border', 'bg', 'text'].includes(token));
         expect([...baseColors, ...darkColors], state.date).toEqual(expected);
       }
