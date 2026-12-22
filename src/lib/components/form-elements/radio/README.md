@@ -84,8 +84,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
   sizes; the `size` input then applies to the label text only.
 - **Form integration**: `formControl`/`formGroup` inputs come from
   `DcfFormFieldDirective`; when a parent FormGroup resolves, the group branch wraps the
-  options in `[formGroup]`. Only the error state syncs from control status events; success
-  comes from the caller's `success` input.
+  options in `[formGroup]`. Error/success states sync from control status events.
 - **Error and helper**: independent blocks (one shared `ng-template` for all four
   branches, each passing its `theme.hint` entry). While `error() && !inCrudField` the
   shared `ngx-decaf-field-error` renders the validation message (never a fallback to the

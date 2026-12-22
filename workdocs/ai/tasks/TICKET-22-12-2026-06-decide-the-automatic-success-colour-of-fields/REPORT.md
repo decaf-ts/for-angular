@@ -1,5 +1,9 @@
 # REPORT - TICKET-22-12-2026-06-decide-the-automatic-success-colour-of-fields
 
+## Status
+
+Implementation discarded by the owner on 2026-12-22 (it stopped computing `success`). Owner intent: keep the `success` state calculation, stop painting it green in CSS. Open.
+
 **Base commit:** `66cc8f3d`
 
 **Route:** ticket. Two production files, no migration, no input or output removed.
@@ -98,89 +102,3 @@ Measured on a copy of `c82403a7` outside the repository:
 
 `required`: shared code and changed behaviour that no test guards. `evidence/tests.patch` adds "success state ownership" to
 `form-field.directive.spec.ts`: five cases, all red before the fix.
-
-## Resolution
-
-**Commits:** `65d78a47` test(form-field): reproduce the automatic success state; `46872bc0` fix(form-field): show the
-success state only when the caller sets it.
-
-**What changed.** `syncErrorState` now only sets `error` (`validateControl(ctrl) && Object.keys(ctrl.errors ?? {}).length
-> 0`) and never writes `success`; the public `success` model is set only by the caller. The ion select binds
-`dcf-select-success` to `success() && !error()` on both branches, so error wins over success as the other fields already
-do. The text-area, radio and select READMEs now describe the ownership (control status gives disabled/error/default;
-success comes only from the caller's `success`; the effect keeps `error()` fresh, not `success()`). JSDoc updated in
-`form-field.directive.ts`: module header, `success` model and `syncErrorState`.
-
-**Changed files:**
-
-- `src/lib/directives/form-field/form-field.directive.spec.ts` (5 new cases, "success state ownership")
-- `src/lib/directives/form-field/form-field.directive.ts`
-- `src/lib/components/form-elements/select/select.component.html`
-- `src/lib/components/form-elements/text-area/README.md`
-- `src/lib/components/form-elements/radio/README.md`
-- `src/lib/components/form-elements/select/README.md`
-
-**Test proof** (`npm run test:fast -- --include='lib/directives/form-field/**/*.spec.ts'`):
-
-- before the fix: `Tests 5 failed | 60 passed (65)`, the 5 failures in `success state ownership`
-- after the fix: `Tests 65 passed (65)`
-
-**Probe proof** (`node <task>/evidence/success-probe.cjs after`, saved as `evidence/after-probe.log`):
-
-- before (`evidence/before-probe.log`): last line `states with the success colour: 12`, both `email invalid error shown`
-- after: last line `states with the success colour: 0`, both `email invalid error shown`
-
-```
-light input rest {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light input changed+left {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light input focused again {"success":false,"error":false,"border":"rgb(91, 46, 204)"}
-light email rest {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light email changed+left {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light email focused again {"success":false,"error":false,"border":"rgb(91, 46, 204)"}
-light textarea rest {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light textarea changed+left {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light textarea focused again {"success":false,"error":false,"border":"rgb(91, 46, 204)"}
-light select rest {"success":false,"error":true,"border":"oklch(0.788551 0.107614 27.326)"}
-light select changed+left {"success":false,"error":false,"border":"oklch(0.872 0.01 258.338)"}
-light select focused again {"success":false,"error":false,"border":"rgb(91, 46, 204)"}
-light email invalid error shown
-dark input rest {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark input changed+left {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark input focused again {"success":false,"error":false,"border":"oklch(0.733012 0.111476 287.201)"}
-dark email rest {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark email changed+left {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark email focused again {"success":false,"error":false,"border":"oklch(0.733012 0.111476 287.201)"}
-dark textarea rest {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark textarea changed+left {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark textarea focused again {"success":false,"error":false,"border":"oklch(0.733012 0.111476 287.201)"}
-dark select rest {"success":false,"error":true,"border":"oklch(0.259698 0.0968299 27.326)"}
-dark select changed+left {"success":false,"error":false,"border":"oklch(0.373 0.034 259.733)"}
-dark select focused again {"success":false,"error":false,"border":"oklch(0.733012 0.111476 287.201)"}
-dark email invalid error shown
-states with the success colour: 0
-```
-
-**Gates:**
-
-- Affected net (56 files): `Tests 2 failed | 1182 passed | 1 todo (1185)`. Both failures belong to the clear-button
-  session's work in progress, not this change: `form-field.directive.spec.ts:993` ("gives every inner action button a
-  resolved focus outline...", expected 1 button per field, received 2) and `password-field.component.spec.ts:114`
-  ("renders only the show/hide button...", expected length 1, received 2). All 5 `success state ownership` cases passed.
-- `rtk proxy npx tsc --noEmit -p tsconfig.lib.json`: exit 0; `-p tsconfig.spec.json`: exit 0.
-- `rtk proxy npm run lint`: `All files pass linting.`, exit 0.
-- Shared code final head: `npm run test:fast`: 614 files, `Tests 8901 passed | 1 skipped | 1 todo (8903)`, exit 0;
-  `npm run test:app`: 68 files, `Tests 398 passed (398)`.
-
-**Documented symbols:** `DcfFormFieldDirective` module header, `DcfFormFieldDirective.success`,
-`DcfFormFieldDirective.syncErrorState`.
-
-**Deviations:** none. No file outside the listed scope changed. READMEs of `text-area` and `select` were clean when
-edited.
-
-**DECISION FLAGGED FOR REVIEW:** none new; the planner's flagged item (`[success]` on `ngx-decaf-crud-field` stays
-unbound, as in master) stands unchanged, per the owner's decision.
-
-## Tokens
-
-- planner: not available
-- implementer: not available

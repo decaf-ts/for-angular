@@ -75,9 +75,8 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   `error` signal is kept fresh outside the template by the `DcfFormFieldDirective`
   control-events effect.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus
-  disabled/error/default derived from control status (e.g. disabled yields
-  `cursor-not-allowed`). Success comes only from the caller's `success` input; the control
-  status never sets it, and error and disabled win over it.
+  disabled/error/success/default derived from control status (e.g. disabled yields
+  `cursor-not-allowed`).
 - **`autoGrow` is declared but has no template effect** — it is an exposed input only; no
   grow behavior is implemented in this component today.
 - **`autofocus` is forwarded to the editable textarea** in the shared editable template
@@ -88,9 +87,9 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 
 - **Do not reintroduce a `getErrors(container)` side-effect block.** The
   `DcfFormFieldDirective` effect (`form-field.directive.ts`, control `events`
-  subscription → `syncErrorState`) already keeps `error()` fresh; the empty
+  subscription → `syncErrorState`) already keeps `error()`/`success()` fresh; the empty
   block was removed and the full suite stays green with the error border and
-  `aria-invalid` flows intact. The effect never writes `success()`; only the caller sets it.
+  `aria-invalid` flows intact.
 - **No inline clear button** (TICKET-22-12-2026-08): the template renders none, even with
   `clearInput` set and a value present; `clearInput` is inherited and ignored. Do not
   reintroduce the former button or its theme slots.
