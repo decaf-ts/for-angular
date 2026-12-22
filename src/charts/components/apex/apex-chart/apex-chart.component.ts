@@ -52,7 +52,7 @@ import { isChartDatasetSource, toChartRows } from '../../echarts/virtual-dataset
 import type { ChartDatasetBinding, VirtualDatasetQuery } from '../../echarts/virtual-dataset';
 import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from '../apex-config';
 import { APEX_FONT_SIZE_FALLBACKS, buildApexOptions } from '../apex-options';
-import type { ApexChartType, IApexPalette } from '../apex-options';
+import type { ApexChartType, IApexAccessibilityLabels, IApexPalette } from '../apex-options';
 import { APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT, apexChartTheme } from './theme';
 
 /**
@@ -124,6 +124,8 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   private readonly loadFailed = signal(false);
   protected readonly chartRows = signal<ChartRow[]>([]);
   private chart?: ApexCharts;
+  /** Apex locale the live chart instance was rendered with; a change rebuilds the instance. */
+  private renderedLocale?: string;
   private readonly chartDestroyed = signal(false);
   /** Observer that re-applies the options when the host width changes. */
   private resizeObserver: ResizeObserver | null = null;
@@ -238,6 +240,11 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     });
 
     effect(() => {
+      this.appLanguage();
+      if (this.started()) untracked(() => void this.renderChart());
+    });
+
+    effect(() => {
       const current = { data: this.data(), dataset: this.dataset(), query: this.datasetQuery() };
       const previous = this.lastDataInputs();
       if (!this.started() || !previous || this.sameDataInputs(current, previous)) return;
@@ -292,6 +299,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     this.resizeObserver = null;
     this.chart?.destroy();
     this.chart = undefined;
+    this.renderedLocale = undefined;
     await super.ngOnDestroy();
   }
 
@@ -349,7 +357,40 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
     void this.renderChart();
   }
 
-  /** Renders the current rows and configuration; the first call creates the ApexCharts instance. */
+  /**
+   * @description Resolves the translated accessibility labels handed to the Apex option builders.
+   * @summary The chart description reuses {@link ariaLabel}; the locale name follows the active
+   * app language, and the `a11y` strings come from the `component.chart.a11y` catalog keys
+   * (English fallback through the translate service). `legend_item` keeps the `{name}`/`{state}`
+   * placeholders ApexCharts replaces itself.
+   * @return {IApexAccessibilityLabels} The accessibility localization input.
+   * @private
+   */
+  private accessibilityLabels(): IApexAccessibilityLabels {
+    const instant = (key: string): string => this.ngxTranslateService.instant(key) as string;
+    return {
+      description: this.ariaLabel(),
+      localeName: this.appLanguage(),
+      a11y: {
+        legendItem: instant('component.chart.a11y.legend_item'),
+        visible: instant('component.chart.a11y.visible'),
+        hidden: instant('component.chart.a11y.hidden'),
+        zoomedIn: instant('component.chart.a11y.zoomed_in'),
+        zoomedOut: instant('component.chart.a11y.zoomed_out'),
+        zoomReset: instant('component.chart.a11y.zoom_reset'),
+        pannedLeft: instant('component.chart.a11y.panned_left'),
+        pannedRight: instant('component.chart.a11y.panned_right'),
+      },
+    };
+  }
+
+  /**
+   * @description Renders the current rows and configuration; the first call creates the ApexCharts instance.
+   * @summary A change of the active language destroys and recreates the instance because ApexCharts
+   * loads the chart locale once when it renders; every other change updates the options in place.
+   * @return {Promise<void>} Resolves after the chart is created or updated.
+   * @private
+   */
   private async renderChart(): Promise<void> {
     const canvas = this.canvas()?.nativeElement;
     if (!canvas || this.chartDestroyed()) return;
@@ -358,6 +399,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
       const { default: Apex } = await import('apexcharts');
       if (token !== this.renderToken || this.chartDestroyed()) return;
       const height = this.height();
+      const accessibility = this.accessibilityLabels();
       const options = buildApexOptions(
         this.chartType,
         this.resolvedConfig(),
@@ -365,15 +407,23 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
         this.palette(),
         typeof height === 'number' ? height : height.endsWith('px') ? Number.parseFloat(height) : '100%',
         this.containerWidth,
-        this.ngxTranslateService.instant('component.chart.total') as string
+        this.ngxTranslateService.instant('component.chart.total') as string,
+        accessibility
       );
       await this.zone.runOutsideAngular(async () => {
+        if (this.chart && this.renderedLocale !== accessibility.localeName) {
+          const previous = this.chart;
+          this.chart = undefined;
+          this.renderedLocale = undefined;
+          await previous.destroy();
+        }
         if (this.chart) {
           await this.chart.updateOptions(options, true);
           return;
         }
         this.chart = new Apex(canvas, options);
         await this.chart.render();
+        this.renderedLocale = accessibility.localeName;
       });
     } catch (error: unknown) {
       this.chartErrorEvent.emit(error);

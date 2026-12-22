@@ -658,6 +658,16 @@
     },
     "chart": {
       "aria_label": "Gráfico de {type}",
+      "a11y": {
+        "legend_item": "{name}, {state}. Prima Enter ou Espaço para alternar.",
+        "visible": "visível",
+        "hidden": "oculta",
+        "zoomed_in": "Zoom aumentado",
+        "zoomed_out": "Zoom reduzido",
+        "zoom_reset": "Zoom redefinido",
+        "panned_left": "Deslocado para a esquerda",
+        "panned_right": "Deslocado para a direita"
+      },
       "empty": "Não há dados para exibir",
       "load_error": "Não foi possível carregar os dados do gráfico.",
       "loading": "Carregando gráfico",

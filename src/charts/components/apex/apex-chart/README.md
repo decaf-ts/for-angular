@@ -63,8 +63,9 @@ every family is its decorated model.
 
 - **Options are pure functions** (`apex-options.ts`): `buildApexBarOptions`, `buildApexLineOptions`, `buildApexPieOptions`,
   `buildApexRadarOptions`, `buildApexRadialOptions` and `buildApexOptions`
-  map a configuration, rows, the resolved palette, the height and the container width onto
-  ApexCharts options. The bar look follows the `bar-chart-one` reference (pill columns rounded at
+  map a configuration, rows, the resolved palette, the height, the container width and an
+  optional `IApexAccessibilityLabels` localization input onto ApexCharts options. The bar look
+  follows the `bar-chart-one` reference (pill columns rounded at
   both ends, legend hidden for a single series and top-left for several, hidden toolbar, light
   grid); the line look follows the `line-chart-one` reference and renders as an area chart
   (`chart.type: 'area'`, the only shape ApexCharts fills under the stroke): a solid 2px line over a
@@ -81,9 +82,19 @@ every family is its decorated model.
   and again from a `ResizeObserver`; every width change goes through the same `updateOptions`
   path as a configuration change, so the chart and its labels follow the container. A width that
   did not change renders nothing. No input was added for this.
-- **Accessible data and palette** are shared with the ECharts components: the canvas carries
-  `role="img"` with the chart title or the translated family as its name, the hidden table
-  repeats the mapped rows, and colors come from the `--dcf-*` tokens.
+- **Accessible data and palette** are shared with the ECharts components: the canvas wrapper
+  carries `role="figure"` with the chart title or the translated family as its name and
+  `aria-details` pointing at the hidden table, the table repeats the mapped rows, and colors
+  come from the `--dcf-*` tokens. ApexCharts' accessibility layer stays enabled: the SVG keeps
+  `role="application"` + `tabindex` for keyboard navigation and legend items keep
+  `role="button"` + `tabindex="0"`. Its accessible labels are translated through the library
+  catalogs: the SVG label and `desc` use the chart name (`chart.accessibility.description`, from
+  `component.chart.aria_label` + `component.chart.type.*` when no title is set) and the legend
+  and keyboard strings come from the `component.chart.a11y.*` keys passed as an Apex locale
+  (`chart.locales` + `chart.defaultLocale`). The component rebuilds the chart when the active
+  language changes so those labels follow the locale. Never reintroduce `role="img"` on the
+  wrapper: `role="img"` forbids the focusable descendants ApexCharts renders, which axe reports as
+  `nested-interactive` (BUG-22-12-2026-01).
 
 ## Gotchas (do not regress)
 
@@ -103,9 +114,13 @@ every family is its decorated model.
 
 `apex-config.spec.ts` (family registry), `apex-families.spec.ts` (every wrapper renders its family, `colors` input),
 `apex-options.spec.ts` (pure mapping, label settings below, at and above the width, unknown width,
-horizontal bars), `apex-chart/apex-chart.component.spec.ts` (real ApexCharts: labels re-applied when
+horizontal bars, the accessibility layer left enabled and the localization input reaching every
+family builder), `apex-chart/apex-chart.component.spec.ts` (real ApexCharts: labels re-applied when
 the host width crosses 480px, no render without a width change, observer disconnected on destroy,
-and the every-slot `apexChartTheme` DOM walk) and `bar/apex-bar-chart.component.spec.ts` (the bar
+the every-slot `apexChartTheme` DOM walk and the accessibility contract: `role="figure"` wrapper
+with translated name, enabled Apex accessibility and keyboard navigation, no focusable descendant
+under any `role="img"`, translated SVG/legend labels in `en` and `pt` updated on language switch)
+and `bar/apex-bar-chart.component.spec.ts` (the bar
 wrapper contract: family, inherited slots, models and registries),
 `line/apex-line-chart.component.spec.ts` (the line wrapper contract: family, inherited slots,
 models, registries and the x-axis categories of a `data` write) and

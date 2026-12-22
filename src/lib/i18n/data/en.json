@@ -658,6 +658,16 @@
     },
     "chart": {
       "aria_label": "{type} chart",
+      "a11y": {
+        "legend_item": "{name}, {state}. Press Enter or Space to toggle.",
+        "visible": "visible",
+        "hidden": "hidden",
+        "zoomed_in": "Zoomed in",
+        "zoomed_out": "Zoomed out",
+        "zoom_reset": "Zoom reset",
+        "panned_left": "Panned left",
+        "panned_right": "Panned right"
+      },
       "empty": "No data to display",
       "load_error": "Chart data could not be loaded.",
       "loading": "Loading chart",

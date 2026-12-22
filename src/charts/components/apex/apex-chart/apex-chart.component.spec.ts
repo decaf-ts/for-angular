@@ -10,12 +10,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import {
+  TranslateModule,
+  TranslateService,
+  provideTranslateParser,
+  provideTranslateService,
+} from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Keep the behavioral spec on the charts public API, like the demo page. The direct source path is
 // covered separately; chart row limits use getters so the test builder cannot capture an early value.
-import { DcfApexBarChartComponent, DcfApexChartComponent, DcfApexPieChartComponent } from '@decaf-ts/for-angular/charts';
+import { I18nParser } from '@decaf-ts/for-angular';
+import {
+  DcfApexBarChartComponent,
+  DcfApexChartComponent,
+  DcfApexPieChartComponent,
+} from '@decaf-ts/for-angular/charts';
 import en from '../../../../lib/i18n/data/en.json';
 import pt from '../../../../lib/i18n/data/pt.json';
 import { apexChartTheme } from './theme';
@@ -305,8 +315,11 @@ describe('DcfApexChartComponent accessibility contract', () => {
     // so the tween never reaches its end and recurses until "Maximum call stack size exceeded".
     vi.stubGlobal('Apex', { chart: { animations: { enabled: false } } });
     TestBed.configureTestingModule({
-      imports: [DcfApexPieChartComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([])],
+      imports: [DcfApexPieChartComponent],
+      providers: [
+        provideRouter([]),
+        provideTranslateService({ fallbackLang: 'en', parser: provideTranslateParser(I18nParser) }),
+      ],
     });
     await TestBed.compileComponents();
     const translate = TestBed.inject(TranslateService);
@@ -355,7 +368,9 @@ describe('DcfApexChartComponent accessibility contract', () => {
     const images = Array.from(root.querySelectorAll('[role="img"]'));
     for (const image of images) {
       expect(
-        image.querySelectorAll('[tabindex], [role="button"], [role="application"], button, a[href], input, select, textarea')
+        image.querySelectorAll(
+          '[tabindex], [role="button"], [role="application"], button, a[href], input, select, textarea'
+        )
       ).toHaveLength(0);
     }
     expect(root.querySelector('[role="figure"] [role="application"]')).toBeTruthy();
@@ -370,9 +385,12 @@ describe('DcfApexChartComponent accessibility contract', () => {
     const translate = TestBed.inject(TranslateService);
     await firstValueFrom(translate.use('pt'));
     fixture.detectChanges();
-    await vi.waitFor(() => expect(root.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Gráfico de pizza'), {
-      timeout: 3000,
-    });
+    await vi.waitFor(
+      () => expect(root.querySelector('[role="figure"]')?.getAttribute('aria-label')).toBe('Gráfico de pizza'),
+      {
+        timeout: 3000,
+      }
+    );
     await vi.waitFor(() => expect(chartSvg()?.getAttribute('aria-label')).toBe('Gráfico de pizza'), { timeout: 3000 });
     expect(chartSvg()?.querySelector('desc')?.textContent).toBe('Gráfico de pizza');
     expect(firstLegendLabel()).toBe('Desktop, visível. Prima Enter ou Espaço para alternar.');

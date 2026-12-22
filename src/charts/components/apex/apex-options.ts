@@ -76,6 +76,65 @@ const APEX_DONUT_VALUE_FONT_SIZE = '24px';
 /** Radial semi gauge display value: documented display exception with no close derived step. */
 const APEX_RADIAL_SEMI_FONT_SIZE = '40px';
 
+/** Screen-reader strings ApexCharts reads from the active locale's `a11y` section. */
+export interface IApexAccessibilityStrings {
+  /** Legend item label template; Apex replaces `{name}` and `{state}`. */
+  readonly legendItem: string;
+  /** Visible state word used by `legendItem`. */
+  readonly visible: string;
+  /** Hidden state word used by `legendItem`. */
+  readonly hidden: string;
+  /** Keyboard zoom-in announcement. */
+  readonly zoomedIn: string;
+  /** Keyboard zoom-out announcement. */
+  readonly zoomedOut: string;
+  /** Keyboard zoom-reset announcement. */
+  readonly zoomReset: string;
+  /** Keyboard pan-left announcement. */
+  readonly pannedLeft: string;
+  /** Keyboard pan-right announcement. */
+  readonly pannedRight: string;
+}
+
+/**
+ * @description Translated accessibility labels consumed by the Apex option builders.
+ * @summary One optional typed seam carries the chart accessible description, the Apex locale
+ * name and the translated `a11y` strings for the labels ApexCharts emits (the SVG label/`desc`
+ * and the legend item labels and keyboard announcements).
+ * @interface IApexAccessibilityLabels
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export interface IApexAccessibilityLabels {
+  /** Chart accessible description, used for the SVG label and `desc`. */
+  readonly description: string;
+  /** Apex locale name (for example `en` or `pt`); empty or absent keeps Apex's default locale data. */
+  readonly localeName?: string;
+  /** Screen-reader strings set on the chart's Apex locale. */
+  readonly a11y: IApexAccessibilityStrings;
+}
+
+/**
+ * @description Maps the accessibility localization onto the ApexCharts `chart` option fields.
+ * @summary Sets the chart accessible description and, when a locale name is given, registers an
+ * Apex locale carrying the translated `a11y` strings as the default locale. ApexCharts merges
+ * the partial locale over its bundled `en` catalog and deep-merges `chart.accessibility` over its
+ * defaults, so accessibility, announcements and keyboard navigation stay enabled.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
+ * @returns the `chart` fields to spread into the family options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+function apexChartLocalization(accessibility?: IApexAccessibilityLabels): Partial<NonNullable<ApexOptions['chart']>> {
+  if (!accessibility) return {};
+  const chart: Partial<NonNullable<ApexOptions['chart']>> = {
+    accessibility: { description: accessibility.description },
+  };
+  if (accessibility.localeName) {
+    chart.locales = [{ name: accessibility.localeName, options: { a11y: { ...accessibility.a11y } } }];
+    chart.defaultLocale = accessibility.localeName;
+  }
+  return chart;
+}
+
 /** Colors and font resolved from the active palette, handed to the builders. */
 export interface IApexPalette {
   /** Series colors in order. */
@@ -159,6 +218,7 @@ function apexLegend(
  * @param height the chart height in pixels.
  * @param containerWidth the content width of the chart container in pixels; it drives the x-axis
  * label settings, and an unknown width keeps the labels horizontal.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
  * @returns the ApexCharts options.
  * @memberOf module:charts/components/apex/apex-options
  */
@@ -167,7 +227,8 @@ export function buildApexBarOptions(
   rows: readonly ChartRow[],
   palette: IApexPalette,
   height: number | string,
-  containerWidth?: number
+  containerWidth?: number,
+  accessibility?: IApexAccessibilityLabels
 ): ApexOptions {
   const xField = config.xField || 'x';
   const yField = config.yField || 'y';
@@ -186,6 +247,7 @@ export function buildApexBarOptions(
       fontFamily: palette.fontFamily,
       foreColor: palette.text,
       background: 'transparent',
+      ...apexChartLocalization(accessibility),
       stacked: config.stack === true,
       toolbar: { show: false },
     },
@@ -238,6 +300,7 @@ export function buildApexBarOptions(
  * @param height the chart height in pixels.
  * @param containerWidth the content width of the chart container in pixels; it drives the x-axis
  * label settings, and an unknown width keeps the labels horizontal.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
  * @returns the ApexCharts options.
  * @memberOf module:charts/components/apex/apex-options
  */
@@ -246,7 +309,8 @@ export function buildApexLineOptions(
   rows: readonly ChartRow[],
   palette: IApexPalette,
   height: number | string,
-  containerWidth?: number
+  containerWidth?: number,
+  accessibility?: IApexAccessibilityLabels
 ): ApexOptions {
   const xField = config.xField || 'x';
   const yField = config.yField || 'y';
@@ -265,6 +329,7 @@ export function buildApexLineOptions(
       fontFamily: palette.fontFamily,
       foreColor: palette.text,
       background: 'transparent',
+      ...apexChartLocalization(accessibility),
       toolbar: { show: false },
     },
     theme: { mode: palette.mode },
@@ -312,6 +377,7 @@ export function buildApexLineOptions(
  * @param palette the resolved palette.
  * @param height the chart height in pixels.
  * @param totalLabel the caption under the total in the donut hole.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
  * @returns the ApexCharts options.
  * @memberOf module:charts/components/apex/apex-options
  */
@@ -320,7 +386,8 @@ export function buildApexPieOptions(
   rows: readonly ChartRow[],
   palette: IApexPalette,
   height: number | string,
-  totalLabel = 'Total'
+  totalLabel = 'Total',
+  accessibility?: IApexAccessibilityLabels
 ): ApexOptions {
   const nameField = config.nameField || 'name';
   const valueField = config.valueField || 'value';
@@ -336,6 +403,7 @@ export function buildApexPieOptions(
       fontFamily: palette.fontFamily,
       foreColor: palette.text,
       background: 'transparent',
+      ...apexChartLocalization(accessibility),
     },
     theme: { mode: palette.mode },
     colors: apexCycleColors(palette.colors, rows.length),
@@ -389,6 +457,7 @@ export function buildApexPieOptions(
  * @param rows the rows to render.
  * @param palette the resolved palette.
  * @param height the chart height in pixels.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
  * @returns the ApexCharts options.
  * @memberOf module:charts/components/apex/apex-options
  */
@@ -396,7 +465,8 @@ export function buildApexRadarOptions(
   config: ApexRadarChartConfig,
   rows: readonly ChartRow[],
   palette: IApexPalette,
-  height: number | string
+  height: number | string,
+  accessibility?: IApexAccessibilityLabels
 ): ApexOptions {
   const xField = config.xField || 'x';
   const yField = config.yField || 'y';
@@ -415,6 +485,7 @@ export function buildApexRadarOptions(
       fontFamily: palette.fontFamily,
       foreColor: palette.text,
       background: 'transparent',
+      ...apexChartLocalization(accessibility),
       toolbar: { show: false },
     },
     theme: { mode: palette.mode },
@@ -452,6 +523,7 @@ export function buildApexRadarOptions(
  * @param palette the resolved palette.
  * @param height the chart height in pixels.
  * @param totalLabel the caption of the total shown in the middle when there are several rings.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
  * @returns the ApexCharts options.
  * @memberOf module:charts/components/apex/apex-options
  */
@@ -460,7 +532,8 @@ export function buildApexRadialOptions(
   rows: readonly ChartRow[],
   palette: IApexPalette,
   height: number | string,
-  totalLabel = 'Total'
+  totalLabel = 'Total',
+  accessibility?: IApexAccessibilityLabels
 ): ApexOptions {
   const nameField = config.nameField || 'name';
   const valueField = config.valueField || 'value';
@@ -475,6 +548,7 @@ export function buildApexRadialOptions(
       fontFamily: palette.fontFamily,
       foreColor: palette.text,
       background: 'transparent',
+      ...apexChartLocalization(accessibility),
       toolbar: { show: false },
     },
     theme: { mode: palette.mode },
@@ -527,6 +601,7 @@ export function buildApexRadialOptions(
  * @param containerWidth the content width of the chart container in pixels; it drives the x-axis
  * label settings of the cartesian families, and an unknown width keeps the labels horizontal.
  * @param totalLabel the translated caption of the total of the pie and radial families.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
  * @returns the ApexCharts options.
  * @memberOf module:charts/components/apex/apex-options
  */
@@ -537,18 +612,19 @@ export function buildApexOptions(
   palette: IApexPalette,
   height: number | string,
   containerWidth?: number,
-  totalLabel?: string
+  totalLabel?: string,
+  accessibility?: IApexAccessibilityLabels
 ): ApexOptions {
   switch (type) {
     case 'line':
-      return buildApexLineOptions(config as LineChartConfig, rows, palette, height, containerWidth);
+      return buildApexLineOptions(config as LineChartConfig, rows, palette, height, containerWidth, accessibility);
     case 'bar':
-      return buildApexBarOptions(config as BarChartConfig, rows, palette, height, containerWidth);
+      return buildApexBarOptions(config as BarChartConfig, rows, palette, height, containerWidth, accessibility);
     case 'pie':
-      return buildApexPieOptions(config as ApexPieChartConfig, rows, palette, height, totalLabel);
+      return buildApexPieOptions(config as ApexPieChartConfig, rows, palette, height, totalLabel, accessibility);
     case 'radar':
-      return buildApexRadarOptions(config as ApexRadarChartConfig, rows, palette, height);
+      return buildApexRadarOptions(config as ApexRadarChartConfig, rows, palette, height, accessibility);
     case 'radial':
-      return buildApexRadialOptions(config as ApexRadialChartConfig, rows, palette, height, totalLabel);
+      return buildApexRadialOptions(config as ApexRadialChartConfig, rows, palette, height, totalLabel, accessibility);
   }
 }
