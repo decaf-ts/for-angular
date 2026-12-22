@@ -79,3 +79,35 @@ At `ac62bfe0` plus uncommitted work of other sessions: crud-field, file-upload a
 ## Regression test
 
 `required`: changed behaviour in a shared component. New cases in `file-input.component.spec.ts` for each value of the table in READ, DELETE and `readonly`, and one in `crud-field.component.spec.ts`.
+
+## Implementer
+
+Owner accepted option 1 (P2) of the flagged decision. Start gate met at head `e566564d`.
+
+### What changed and why
+- `file-input.component.html`: the file row (thumbnail or icon, name) is one `ng-template #fileRow` used by the chosen state and the read view; Remove renders only outside the read view. The read branch shows the row when the value is a data URL or a file object, else the text, else `-`. The read-view label has no `for`; the row has no `aria-describedby` there.
+- `file-input.component.ts`: `readView` and `readFile` computeds; `current` is now protected so the read text follows the control when one is bound.
+- Specs, README, doc comments and a "Read view" story.
+
+### Data shape
+Value alone decides: data URL (image gives thumbnail, other gives icon) or file object gives the row with the translated "Selected file" (or the file name); other text stays text; empty shows `-`.
+
+### Commits
+- `6d5659b3` test: failing specs (7 in file-input, 1 in crud-field)
+- `7bf2285e` fix: shared row in the read view
+- `d6866ca3` docs: README, doc comments, story
+- the REPORT.md commit follows (`Status: in review`)
+
+### Gates
+- Net (8 files): before 348 passed; after 357 passed (+9: 8 new, 1 replaced).
+- `npm run test:app`: 68 files, 398 passed. Both tsc projects clean. `rtk proxy npm run lint`: pass. `npm run check:lib-css`: pass (no CSS regenerated).
+- Live `after-read.cjs` at 1280 and 390, light and dark: `img: 1` for read, delete and readonly; no `data:` text; `scrollW == clientW`; `read-path` and `read-empty` as before; no `for` anywhere. `after-read-*.png` saved under `workdocs/ai/reports/TICKET-22-12-2026-05-shots/` (git-ignored); the desktop-dark image was viewed: row with thumbnail and "Selected file", no Remove.
+
+### Deviations and flagged items
+None. `crud-field/README.md` does not describe the file read view, so it is unchanged. The new thumbnail in the read view reuses `previewThumb`; no new slot, input or text.
+
+### Not verified
+The other three AFTER images were not viewed; the numeric probe covers them.
+
+## Tokens
+not available
