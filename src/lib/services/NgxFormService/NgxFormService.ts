@@ -95,6 +95,34 @@ export class NgxFormService {
   }
 
   /**
+   * @description Tells whether a reset must leave the value of a control untouched.
+   * @summary The user cannot edit a display element, so clearing the form keeps the stored value it shows. A disabled
+   * control and a control inside a collection row are cleared: a cleared row must stay empty to be left out of the data.
+   * @param {FormControl} control - Control being reset
+   * @return {boolean} `true` for an enabled display control outside a collection
+   * @private
+   * @static
+   */
+  private static keepsValueOnReset(control: FormControl): boolean {
+    if (!this.displayOnly.has(control) || control.disabled) return false;
+    for (let parent = control.parent as KeyValue | null; parent; parent = parent['parent'])
+      if (parent[BaseComponentProps.FORM_GROUP_COMPONENT_PROPS]?.['isMultiple']) return false;
+    return true;
+  }
+
+  /**
+   * @description Marks a control as belonging to a field.
+   * @summary Called by the engine when a component without a `formControl` input still receives the control through a
+   * public property: it is a field, not a display element.
+   * @param {AbstractControl} control - Control delivered to the component
+   * @return {void}
+   * @static
+   */
+  static markAsField(control: AbstractControl): void {
+    this.displayOnly.delete(control);
+  }
+
+  /**
    * @description Tells whether a form group has an active display control with no value.
    * @summary Lets the form directive keep emitting `submitEvent` for a form made only of display elements, whose
    * data is empty because those keys are omitted. Hidden and disabled controls do not count.
@@ -998,9 +1026,11 @@ export class NgxFormService {
    * @description Resets a form group or form control.
    * @summary Recursively resets all controls in a form group or a single form control, clearing values,
    * errors, and marking them as pristine and untouched. For FormControls, it sets the value to empty
-   * string (except for checkbox types) and clears validation errors. A control marked as display
-   * is reset to `undefined` instead, so it stays out of the form data. For FormGroups, it recursively
-   * resets all child controls.
+   * string (except for checkbox types) and clears validation errors. An enabled display control
+   * outside a collection row keeps its value, because the user cannot edit it and clearing it would overwrite the
+   * stored model value on the next submit. A display control in a collection row, or a disabled one, is cleared:
+   * it is reset to `undefined`, so it stays out of the form data. Every control is still marked pristine and
+   * untouched, its errors are cleared and its validity updated. For FormGroups, it recursively resets all child controls.
    * @param {FormGroup | FormControl} formGroup - The form group or form control to reset
    * @return {void}
    * @static
@@ -1009,7 +1039,8 @@ export class NgxFormService {
     if (formGroup instanceof FormControl) {
       const control = formGroup as FormControl;
       const { type } = NgxFormService.getPropsFromControl(control);
-      if (!HTML5CheckTypes.includes(type)) control.setValue(this.isEmptyDisplay(control) ? undefined : '');
+      if (!HTML5CheckTypes.includes(type) && !this.keepsValueOnReset(control))
+        control.setValue(this.isEmptyDisplay(control) ? undefined : '');
       control.markAsPristine();
       control.markAsUntouched();
       control.setErrors(null);

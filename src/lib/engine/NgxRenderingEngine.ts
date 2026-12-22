@@ -64,7 +64,7 @@ import {
   Type,
   ViewContainerRef,
 } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { BaseError, CrudOperations, InternalError, OperationKeys } from '@decaf-ts/db-decorators';
 import { type Constructor, Metadata } from '@decaf-ts/decoration';
 import { Model, ModelKeys } from '@decaf-ts/decorator-validation';
@@ -1322,7 +1322,8 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @summary A component that declares a `formControl` input is a field: the engine delivers the control through
    * that input. Any other component (badge, card, chart, section...) only displays, so its control is marked and
    * left out of the form data while it holds no value. A component that cannot be resolved (unregistered tag) is
-   * treated as a field. A custom field must declare `formControl` as an input to be classified as one.
+   * treated as a field. A custom field declares `formControl` as an input (preferred) or as an initialized public property;
+   * a public property also makes it a field, once the component is created (`hydrate` calls `NgxFormService.markAsField`).
    * @param {AngularFieldDef} definition - Child definition (`component` instance, else the registry entry of `tag`)
    * @return {boolean} `true` when the component has no `formControl` input
    * @private
@@ -1420,6 +1421,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       }
       if (NgxRenderingEngine.applyToInstance(instance, key, value)) {
         applied.add(key);
+        if (key === 'formControl' && value) NgxFormService.markAsField(value as AbstractControl);
         continue;
       }
       if (key !== 'events' && key !== 'handlers') unmapped.push(key);

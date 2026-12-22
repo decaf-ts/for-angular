@@ -108,7 +108,8 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
   render the `.dcf-fieldset-component` wrapper, so it has no clip — unchanged behavior.
 - Display-element children (no `formControl` input) keep their control but are omitted from the form data while
   they hold no value, also in collection rows; cloned and reset rows hold `undefined`, so an untouched row is never
-  emitted. A field child must declare `formControl` as an input. Spec:
+  emitted. A field child declares `formControl` as an input (preferred) or an initialized public property. `reset` keeps the
+  value of an enabled display child outside a row and clears rows and disabled ones. Spec:
   `src/lib/engine/contract/form-display-elements-contract.spec.ts`.
 
 ## Gotchas (do not regress)
