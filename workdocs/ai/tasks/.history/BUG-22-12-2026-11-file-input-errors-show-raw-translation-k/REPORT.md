@@ -57,3 +57,18 @@ At `ac62bfe0` plus uncommitted work of other sessions: crud-field 67, file-uploa
 ## Regression test
 
 `required`: no test reads the text on the screen, which is why the raw key shipped. New cases in `file-input.component.spec.ts` and one in `crud-field.component.spec.ts`: message, argument, and no blur needed.
+
+## Implementer
+
+**Changed:** `file-input.component.ts` (error value `component.file_upload.errors.<key>|<argument>`; limit `maxFileSize()/1024/1024`, extension after the last dot or the whole name), `file-input.component.spec.ts`, `crud-field.component.spec.ts` (now uses `I18nParser`, so `{0}` interpolates), `file-input/README.md`. The dirty-order defect was already fixed by TICKET-22-12-2026-04 (35c36fd4): not redone, `alert` is set right after the choice. The `maxSize` spec set the limit to 1 byte (ngOnInit had run); it now sets `1024 * 1024`.
+
+**Failing first:** 5 new cases failed with `* errors.max_size` / `* errors.not_allowed` (commit bd70a93). After the fix: 7 spec files, 278 tests passed; `npm run test:app` 68 files, 398 passed; tsc lib and spec exit 0; lint pass.
+
+**Live (8110), `after-repro.txt`:** every line, `after choice` included, shows `* The maximum allowed file size is 1 MB` or `* Extension txt is not allowed.`, crud-field and bare, 2 runs.
+
+**Not verified:** Portuguese live run, screenshots 1280/390 light/dark (delegate verifies). `check:lib-css` not run (no style change).
+
+**Commits:** bd70a93 test(file-input), 985d027 fix(file-input), docs(file-input) README. REPORT.md is git-ignored, so not committed.
+
+## Tokens
+not available
