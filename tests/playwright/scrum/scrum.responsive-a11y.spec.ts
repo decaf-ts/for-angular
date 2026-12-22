@@ -119,8 +119,7 @@ test('touch targets are at least 24 CSS px (toolbar, selector, assignment rows)'
   expect(undersized, `touch targets under 24 CSS px: ${JSON.stringify(undersized)}`).toEqual([]);
 });
 
-// SKIP(port-map e2e): the model route renders the library checkbox at 20 CSS px (ngx-decaf-checkbox h-5); the hand page's toolbar label supplied the 24 px target.
-test.skip('checkbox labels are at least 24 CSS px on the model route', async ({ page }) => {
+test('checkbox labels are at least 24 CSS px on the model route', async ({ page }) => {
   await openScrum(page);
   const targets = [
     'label[for^="readOnly-"]',
