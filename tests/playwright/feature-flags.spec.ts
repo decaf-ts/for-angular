@@ -200,72 +200,73 @@ test.describe('feature-flags demo — live render decisions', () => {
     await expect(submitted).not.toContainText('flagged-value');
   });
 
-  // SKIP(port-map e2e): upstream keeps a boolean-hidden host in the DOM (Variant B); our contract omits it unless includeHidden (instructions.md Decision on visibility.hidden, AD-024).
-  test.skip('baseline hide keeps its host DOM-hidden but drops the control/value/payload; baseline render removes the host', async ({
+  test('baseline hide reports hidden fields absent from controls/values/payload until the namespace is allowed', async ({
     page,
   }) => {
     await openPage(page);
 
-    // Default: baseline namespace is denied. Variant B resolves
-    // `visibility.hidden === true` for `hiddenRequired`, so it stays in the
-    // render tree (DOM-hide) but does not register a control, value or payload
-    // entry unless `includeHidden` is set.
-    await expect(page.locator('[data-testid="ff-toggle-baseline-denied"] input[type="checkbox"]')).toBeChecked();
+    // Default: baseline namespace is denied, so the hidden and render-gated
+    // fields are absent from the readout and from form participation.
+    await expect(page.locator('input[name="baselineDenied"]')).toBeChecked();
+    const baseline = page.locator('.dcf-ff-badge-baseline');
+    await expect(baseline).toContainText('baseline: alwaysField');
+    await expect(baseline).toContainText('skipped: 1');
+    await expect(baseline).not.toContainText('hiddenRequired');
+    await expect(baseline).not.toContainText('renderRequired');
 
-    const hiddenHost = page.locator('[data-testid="ff-baseline-hiddenRequired"]');
-    await expect(hiddenHost).toHaveCount(1);
-    await expect(hiddenHost).toBeHidden();
-    await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(0);
+    const formState = page.locator('.dcf-ff-badge-form-state');
+    await expect(formState).toContainText('controls: [flagRequired, alwaysField]');
+    await expect(formState).not.toContainText('hiddenRequired');
+    await expect(formState).not.toContainText('renderRequired');
+    await expect(formState).not.toContainText('kept-hidden-value');
+    await expect(formState).toContainText('alwaysField');
+    await expect(formState).toContainText('always-value');
 
-    // @hideFor (DOM-hide): host present, but excluded from form participation.
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText('hiddenRequired');
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('hiddenRequired');
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('kept-hidden-value');
+    await page.getByRole('button', { name: /submit demo form/i }).click();
+    const submitted = page.locator('.dcf-ff-badge-form-submit');
+    await expect(submitted).toBeVisible();
+    await expect(submitted).toContainText('valid=true');
+    await expect(submitted).toContainText('always-value');
+    await expect(submitted).not.toContainText('hiddenRequired');
+    await expect(submitted).not.toContainText('kept-hidden-value');
+    await expect(submitted).not.toContainText('renderRequired');
+    await expect(submitted).not.toContainText('render-removed-value');
 
-    // @renderIf (render gate): removed host, so no control and no value either.
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText('renderRequired');
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('renderRequired');
+    // Allow the baseline namespace: hidden and render-gated fields reappear
+    // in the readout and rejoin the form.
+    await setToggle(page, 'baselineDenied', false);
+    await expect(baseline).toContainText('hiddenRequired');
+    await expect(baseline).toContainText('renderRequired');
+    await expect(baseline).toContainText('skipped: 0');
+    await expect(formState).toContainText('hiddenRequired');
+    await expect(formState).toContainText('renderRequired');
+    await expect(formState).toContainText('kept-hidden-value');
+    await expect(formState).toContainText('render-removed-value');
 
-    // Ungated fields keep participating.
-    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('alwaysField');
-    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText('always-value');
-
-    await page.locator('[data-testid="ff-form-submit"]').click();
-    const payload = page.locator('[data-testid="ff-form-payload"]');
-    await expect(payload).toBeVisible();
-    await expect(payload).not.toContainText('hiddenRequired');
-    await expect(payload).not.toContainText('kept-hidden-value');
-    await expect(payload).not.toContainText('renderRequired');
-
-    // Allow the baseline namespace: hide becomes visible, render reappears, and
-    // both fields rejoin the form.
-    await setToggle(page, 'ff-toggle-baseline-denied', false);
-    await expect(page.locator('[data-testid="ff-baseline-hiddenRequired"]')).toBeVisible();
-    await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('hiddenRequired');
-    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('renderRequired');
-    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText('kept-hidden-value');
-    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText('render-removed-value');
-
-    await page.locator('[data-testid="ff-form-submit"]').click();
-    await expect(payload).toContainText('hiddenRequired');
-    await expect(payload).toContainText('kept-hidden-value');
-    await expect(payload).toContainText('renderRequired');
+    await page.getByRole('button', { name: /submit demo form/i }).click();
+    await expect(submitted).toContainText('hiddenRequired');
+    await expect(submitted).toContainText('kept-hidden-value');
+    await expect(submitted).toContainText('renderRequired');
   });
 
-  // SKIP(port-map e2e): upstream keeps a boolean-hidden host in the DOM (Variant B); our contract omits it unless includeHidden (instructions.md Decision on visibility.hidden, AD-024).
-  test.skip('@hideOn hides the operation field only when the operation is DELETE', async ({ page }) => {
+  test('@hideOn hides the operation field only when the operation is DELETE', async ({ page }) => {
     await openPage(page);
 
-    // Default CREATE: present and visible.
-    await expect(page.locator('[data-testid="ff-toggle-operation"] input[type="checkbox"]')).not.toBeChecked();
-    await expect(page.locator('[data-testid="ff-operation-operationField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-operation-operationField"]')).toBeVisible();
+    const baseline = page.locator('.dcf-ff-badge-baseline');
+    // Default CREATE: operationField is present in the operation readout.
+    await expect(page.locator('input[name="operationDelete"]')).not.toBeChecked();
+    await expect(baseline).toContainText('op(create): operationField');
+    await expect(baseline).toContainText('skipped: 1');
 
-    // DELETE: still present, now hidden (DOM-hide, not render removal).
-    await setToggle(page, 'ff-toggle-operation', true);
-    await expect(page.locator('[data-testid="ff-operation-operationField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-operation-operationField"]')).toBeHidden();
+    // DELETE: operationField is removed from the operation readout.
+    await setToggle(page, 'operationDelete', true);
+    await expect(baseline).toContainText('op(delete): none');
+    await expect(baseline).toContainText('skipped: 2');
+    await expect(baseline).not.toContainText('operationField');
+
+    await setToggle(page, 'operationDelete', false);
+    await expect(baseline).toContainText('op(create): operationField');
+    await expect(baseline).toContainText('skipped: 1');
   });
 
   test('stacked gates are order independent for every a/b combination', async ({ page }) => {

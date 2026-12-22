@@ -200,9 +200,9 @@ async function navigateToFeatureFlags(page: Page): Promise<void> {
   await expect(menuLink).toBeAttached({ timeout: 20000 });
   await menuLink.dispatchEvent('click');
   await page.waitForURL('**/features/feature-flags', { timeout: 20000 });
-  await closeMenu(page);
   await expect(page.locator('.dcf-ff-badge-class')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.dcf-ff-badge-field')).toBeVisible({ timeout: 15000 });
+  await closeMenu(page);
 }
 
 async function openPage(page: Page): Promise<void> {
@@ -210,19 +210,19 @@ async function openPage(page: Page): Promise<void> {
   await navigateToFeatureFlags(page);
 }
 
-function toggle(page: Page, testId: string) {
-  return page.locator(`[data-testid="${testId}"] input[type="checkbox"]`);
+function toggle(page: Page, propName: string) {
+  return page.locator(`input[name="${propName}"]`);
 }
 
-async function setToggle(page: Page, testId: string, checked: boolean): Promise<void> {
-  const box = toggle(page, testId);
+async function setToggle(page: Page, propName: string, checked: boolean): Promise<void> {
+  const box = toggle(page, propName);
   // The switch input is visually hidden (sr-only), so click it programmatically instead of by pointer.
   if ((await box.isChecked()) !== checked) await box.evaluate((el) => (el as HTMLInputElement).click());
 }
 
 async function setFlags(page: Page, toggles: Record<string, boolean>): Promise<void> {
-  for (const [testId, checked] of Object.entries(toggles)) {
-    await setToggle(page, testId, checked);
+  for (const [propName, checked] of Object.entries(toggles)) {
+    await setToggle(page, propName, checked);
   }
 }
 
@@ -232,7 +232,7 @@ const SCENARIOS: PageScenario[] = [
     description: 'Feature Flags -- default landing state, every feature flag on',
     setup: async (page) => {
       await openPage(page);
-      await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(1);
+      await expect(page.locator('.dcf-ff-badge-class')).toContainText('allowed · fields: classField');
     },
   },
   {
@@ -241,18 +241,18 @@ const SCENARIOS: PageScenario[] = [
     setup: async (page) => {
       await openPage(page);
       await setFlags(page, {
-        'ff-toggle-demo-class': false,
-        'ff-toggle-demo-field': false,
-        'ff-toggle-demo-render': false,
-        'ff-toggle-demo-hide-alias': false,
-        'ff-toggle-demo-stack-a': false,
-        'ff-toggle-demo-stack-b': false,
-        'ff-toggle-demo-compose-a': false,
-        'ff-toggle-demo-compose-b': false,
-        'ff-toggle-demo-form-flag': false,
+        demoClass: false,
+        demoField: false,
+        demoRender: false,
+        demoHideAlias: false,
+        demoStackA: false,
+        demoStackB: false,
+        demoComposeA: false,
+        demoComposeB: false,
+        demoFormFlag: false,
       });
-      await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(0);
-      await expect(page.locator('[data-testid="ff-field-flagField"]')).toHaveCount(0);
+      await expect(page.locator('.dcf-ff-badge-class')).toContainText('denied · fields: none');
+      await expect(page.locator('.dcf-ff-badge-field')).not.toContainText('flagField');
     },
   },
   {
@@ -261,11 +261,12 @@ const SCENARIOS: PageScenario[] = [
     setup: async (page) => {
       await openPage(page);
       await setFlags(page, {
-        'ff-toggle-demo-stack-a': true,
-        'ff-toggle-demo-stack-b': false,
+        demoStackA: true,
+        demoStackB: false,
       });
-      await expect(page.locator('[data-testid="ff-stack-forwardStack"]')).toHaveCount(0);
-      await expect(page.locator('[data-testid="ff-stack-reverseStack"]')).toHaveCount(0);
+      const stacked = page.locator('.dcf-ff-badge-stacked');
+      await expect(stacked).not.toContainText('forwardStack');
+      await expect(stacked).not.toContainText('reverseStack');
     },
   },
   {
@@ -274,34 +275,37 @@ const SCENARIOS: PageScenario[] = [
     setup: async (page) => {
       await openPage(page);
       await setFlags(page, {
-        'ff-toggle-demo-compose-a': true,
-        'ff-toggle-demo-compose-b': false,
+        demoComposeA: true,
+        demoComposeB: false,
       });
-      await expect(page.locator('[data-testid="ff-compose-anyField"]')).toHaveCount(1);
-      await expect(page.locator('[data-testid="ff-compose-allField"]')).toHaveCount(0);
+      const composition = page.locator('.dcf-ff-badge-composition');
+      await expect(composition).toContainText('anyField');
+      await expect(composition).not.toContainText('allField');
     },
   },
   {
     id: 'feature-flags-baseline-denied',
-    description:
-      'Feature Flags -- baseline namespace denied, hide present-but-hidden and render absent, form submitted',
+    description: 'Feature Flags -- baseline namespace denied, hidden/render fields absent, form submitted',
     setup: async (page) => {
       await openPage(page);
-      await expect(page.locator('[data-testid="ff-toggle-baseline-denied"] input[type="checkbox"]')).toBeChecked();
-      await expect(page.locator('[data-testid="ff-baseline-hiddenRequired"]')).toBeHidden();
-      await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(0);
-      await page.locator('[data-testid="ff-form-submit"]').click();
-      await expect(page.locator('[data-testid="ff-form-payload"]')).toBeVisible();
+      await expect(page.locator('input[name="baselineDenied"]')).toBeChecked();
+      const baseline = page.locator('.dcf-ff-badge-baseline');
+      await expect(baseline).not.toContainText('hiddenRequired');
+      await expect(baseline).not.toContainText('renderRequired');
+      await expect(baseline).toContainText('skipped: 1');
+      await page.getByRole('button', { name: /submit demo form/i }).click();
+      await expect(page.locator('.dcf-ff-badge-form-submit')).toContainText('valid=true');
     },
   },
   {
     id: 'feature-flags-operation-delete',
-    description: 'Feature Flags -- @hideOn(DELETE) present-but-hidden operation field',
+    description: 'Feature Flags -- @hideOn(DELETE) removes the operation field from the readout',
     setup: async (page) => {
       await openPage(page);
-      await setToggle(page, 'ff-toggle-operation', true);
-      await expect(page.locator('[data-testid="ff-operation-operationField"]')).toHaveCount(1);
-      await expect(page.locator('[data-testid="ff-operation-operationField"]')).toBeHidden();
+      await setToggle(page, 'operationDelete', true);
+      const baseline = page.locator('.dcf-ff-badge-baseline');
+      await expect(baseline).toContainText('op(delete): none');
+      await expect(baseline).not.toContainText('operationField');
     },
   },
   {
@@ -309,9 +313,10 @@ const SCENARIOS: PageScenario[] = [
     description: 'Feature Flags -- evaluation details card with unknown-flag default and PROVIDER_NOT_READY paths',
     setup: async (page) => {
       await openPage(page);
-      await page.locator('[data-testid="ff-section-evaluation"]').scrollIntoViewIfNeeded();
-      await expect(page.locator('[data-testid="ff-eval-not-ready"]')).toContainText('PROVIDER_NOT_READY');
-      await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText('FLAG_NOT_FOUND');
+      const evaluation = page.locator('.dcf-ff-badge-eval');
+      await evaluation.scrollIntoViewIfNeeded();
+      await expect(evaluation).toContainText('notReady=false/PROVIDER_NOT_READY');
+      await expect(evaluation).toContainText('unknown=true/FLAG_NOT_FOUND');
     },
   },
 ];
@@ -402,8 +407,7 @@ test.describe('UI i18n screenshots -- feature-flags', () => {
 
   for (const scenario of SCENARIOS) {
     for (const viewport of VIEWPORTS) {
-      // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-      test.skip(`${scenario.id} [${viewport.name}] -- ${scenario.description}`, async ({ page }) => {
+      test(`${scenario.id} [${viewport.name}] -- ${scenario.description}`, async ({ page }) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
         await scenario.setup(page);
