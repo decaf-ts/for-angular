@@ -418,7 +418,9 @@ describe('DcfPinComponent', () => {
       fixture.componentRef.setInput('error', false);
       fixture.componentRef.setInput('success', true);
       fixture.detectChanges();
-      expectSlotRendered(pinTheme.boxSuccess);
+      expectSlotRendered(pinTheme.boxFilled);
+      const successBoxes = Array.from(fixture.nativeElement.querySelectorAll('input')) as HTMLInputElement[];
+      for (const box of successBoxes) expect(box.className).not.toContain('success');
 
       fixture.componentRef.setInput('success', false);
       fixture.componentRef.setInput('disabled', true);

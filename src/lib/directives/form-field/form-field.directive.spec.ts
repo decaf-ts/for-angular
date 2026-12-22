@@ -720,6 +720,8 @@ describe('DcfFormFieldDirective error messages', () => {
       for (const token of formFieldTheme.success.split(' ')) {
         expect(component.elementClass).toContain(token);
       }
+      expect(formFieldTheme.success).toBe(formFieldTheme.default);
+      expect(formFieldTheme.success).not.toContain('success');
     });
   });
 });

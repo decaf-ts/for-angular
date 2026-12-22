@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { FormControl, FormGroup, RequiredValidator, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -390,6 +392,16 @@ describe('DcfSelectComponent', () => {
     fixture.detectChanges();
     const ionSelect = fixture.nativeElement.querySelector('ion-select');
     expect(ionSelect.classList.contains('dcf-select')).toBe(true);
+  });
+
+  it('keeps the ion-select success class bound but paints no success colour (TICKET-22-12-2026-06)', () => {
+    fixture.componentRef.setInput('native', false);
+    fixture.componentRef.setInput('success', true);
+    fixture.detectChanges();
+    const ionSelect = fixture.nativeElement.querySelector('ion-select') as HTMLElement;
+    expect(ionSelect.classList.contains('dcf-select-success')).toBe(true);
+    const ionic = readFileSync(join(process.cwd(), 'src/assets/theme/overrides/ionic.scss'), 'utf8');
+    expect(ionic).not.toContain('dcf-select-success');
   });
 
   it('flips the disabled state hook class with the disabled input on the ion branch', () => {

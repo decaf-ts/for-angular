@@ -104,7 +104,8 @@ describe('DcfMultiInputComponent', () => {
     fixture.componentRef.setInput('error', false);
     fixture.componentRef.setInput('success', true);
     fixture.detectChanges();
-    expect(component.rowStateClasses).toContain('focus-within:border-success-300');
+    expect(component.rowStateClasses).toContain('focus-within:border-primary-500');
+    expect(component.rowStateClasses).not.toContain('success');
   });
 
   it('paints the reference dark surface from the state entries, never from the base list', () => {
@@ -394,6 +395,7 @@ describe('DcfMultiInputComponent', () => {
     fixture.componentRef.setInput('error', false);
     fixture.componentRef.setInput('success', true);
     fixture.detectChanges();
+    expect(multiInputTheme.rowStates.success).toBe(multiInputTheme.rowStates.default);
     expectState(multiInputTheme.rowStates.success);
 
     fixture.componentRef.setInput('success', false);

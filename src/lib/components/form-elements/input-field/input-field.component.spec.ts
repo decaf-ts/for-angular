@@ -158,10 +158,23 @@ describe('DcfInputFieldComponent', () => {
     expect(component.elementClass).toContain('error-500');
   });
 
-  it('applies success classes when success=true', () => {
+  it('renders success with the default palette when success=true (no colour change)', () => {
     fixture.componentRef.setInput('success', true);
     fixture.detectChanges();
-    expect(component.elementClass).toContain('success-500');
+    expect(component.elementClass).not.toContain('success');
+    for (const token of [
+      'bg-transparent',
+      'text-gray-800',
+      'border-gray-300',
+      'focus:border-primary-500',
+      'focus:ring-primary-500/20',
+      'dark:bg-gray-900',
+      'dark:border-gray-700',
+      'dark:text-white/90',
+      'dark:focus:border-primary-300',
+    ]) {
+      expect(component.elementClass).toContain(token);
+    }
   });
 
   it('keeps a single focus indicator: browser outline suppressed, strong border and ring width rendered', () => {
@@ -183,7 +196,8 @@ describe('DcfInputFieldComponent', () => {
     fixture.componentRef.setInput('success', true);
     fixture.detectChanges();
     expect(component.elementClass).toContain('focus:outline-hidden');
-    expect(component.elementClass).toContain('focus:border-success-300');
+    expect(component.elementClass).toContain('focus:border-primary-500');
+    expect(component.elementClass).not.toContain('success');
   });
 
   it('default type is text', () => {
