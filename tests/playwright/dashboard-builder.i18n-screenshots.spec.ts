@@ -75,47 +75,58 @@ interface PageScenario {
 }
 
 async function login(page: Page): Promise<void> {
-  await page.goto(APP_URL);
-  await page.waitForTimeout(1500);
-  const user = page
-    .locator('[id="username"] input')
-    .or(page.getByRole('textbox', { name: /user/i }))
-    .first();
+  await page.goto(`${APP_URL}login`);
+  const user = page.locator('input[name="username"]');
+  await expect(user).toBeVisible({ timeout: 20000 });
   await user.fill('decaf');
-  const pass = page
-    .locator('[id="password"] input')
-    .or(page.getByRole('textbox', { name: /password/i }))
-    .first();
-  await pass.fill('Passd123-');
+  await page.locator('input[name="password"]').fill('Passd123-');
   await page.getByRole('button', { name: /login/i }).click();
-  await page.waitForTimeout(2500);
+  await page.waitForURL('**/dashboard', { timeout: 20000 });
 }
 
 // The custom-webpack dev-server does no SPA fallback for direct route hits, so
 // we always navigate from "/" and reach dashboard-builder via the app menu.
-// The ion-menu item carries class `dcf-menu-dashboard-builder`; clicking it via
-// evaluate works whether or not the drawer is open (desktop split-pane vs.
-// mobile overlay).
-async function navigateToDashboardBuilder(page: Page): Promise<void> {
-  await page.waitForTimeout(500);
-  await page.evaluate(() => {
-    const el = document.querySelector('a[href$="/builders/dashboard"]');
-    if (!el) throw new Error('dashboard-builder menu item not found');
-    (el as HTMLElement).click();
-  });
-  await page.waitForTimeout(2500);
-  // The mobile drawer stays open after a programmatic item click; close it so
-  // it no longer overlays the page content.
+async function closeMenu(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const menu = document.querySelector('ion-menu') as
       | (HTMLElement & {
+          isOpen?: () => Promise<boolean>;
           close?: () => Promise<void>;
         })
       | null;
-    if (menu?.close) await menu.close();
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    if (!menu || typeof menu.close !== 'function') return;
+
+    if (window.matchMedia('(min-width: 1200px)').matches) {
+      if (typeof menu.isOpen === 'function' && (await menu.isOpen())) await menu.close();
+      return;
+    }
+
+    const visiblyOpen = () => menu.classList.contains('show-menu') && getComputedStyle(menu).display !== 'none';
+    const isOpen = async () => (typeof menu.isOpen === 'function' ? await menu.isOpen() : false) || visiblyOpen();
+
+    let closedStreak = 0;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (await isOpen()) {
+        await menu.close();
+        closedStreak = 0;
+      } else {
+        closedStreak += 1;
+        if (closedStreak >= 8) return;
+      }
+      await sleep(100);
+    }
   });
-  await page.waitForTimeout(500);
-  await expect(page.locator('.ngx-dashboard__palette').first()).toBeVisible();
+}
+
+async function navigateToDashboardBuilder(page: Page): Promise<void> {
+  const menuLink = page.locator('a[href$="/builders/dashboard"]').first();
+  await expect(menuLink).toBeAttached({ timeout: 20000 });
+  await menuLink.dispatchEvent('click');
+  await page.waitForURL('**/builders/dashboard', { timeout: 20000 });
+  await expect(page.locator('.dcf-builder-dashboard-palette').first()).toBeVisible({ timeout: 30000 });
+  await closeMenu(page);
+  await page.mouse.move(900, 400);
 }
 
 const SCENARIOS: PageScenario[] = [
@@ -126,7 +137,7 @@ const SCENARIOS: PageScenario[] = [
       await login(page);
       await navigateToDashboardBuilder(page);
       // Landing state of the route is create mode with an empty canvas.
-      await expect(page.locator('.ngx-dashboard__palette-item')).toHaveCount(3);
+      await expect(page.locator('.dcf-builder-dashboard-palette-item')).toHaveCount(2);
     },
   },
   {
@@ -135,8 +146,8 @@ const SCENARIOS: PageScenario[] = [
     setup: async (page) => {
       await login(page);
       await navigateToDashboardBuilder(page);
-      await page.locator('.ngx-dashboard__palette-item').first().click();
-      await expect(page.locator('.ngx-dashboard__tile')).toHaveCount(1);
+      await page.locator('.dcf-builder-dashboard-palette-item').first().click();
+      await expect(page.locator('.dcf-builder-dashboard-tile')).toHaveCount(1);
     },
   },
   {
@@ -145,9 +156,9 @@ const SCENARIOS: PageScenario[] = [
     setup: async (page) => {
       await login(page);
       await navigateToDashboardBuilder(page);
-      await page.locator('.ngx-dashboard__palette-item').first().click();
-      await page.locator('.ngx-dashboard__tile-delete').first().click();
-      await expect(page.locator('.ngx-dashboard__confirm-card')).toBeVisible();
+      await page.locator('.dcf-builder-dashboard-palette-item').first().click();
+      await page.locator('.dcf-builder-dashboard-tile-delete').first().click();
+      await expect(page.locator('ion-modal')).toContainText('Are you sure you want to remove this component?');
     },
   },
   {
@@ -156,12 +167,11 @@ const SCENARIOS: PageScenario[] = [
     setup: async (page) => {
       await login(page);
       await navigateToDashboardBuilder(page);
-      await page.locator('.ngx-dashboard__palette-item').first().click();
-      // Save the composition; the dashboard switches to read mode.
-      await page.locator('.ngx-dashboard__actions ion-button').click();
-      await expect(page.locator('.ngx-dashboard__palette')).toHaveCount(0);
-      await page.getByRole('button', { name: /read/i }).click();
-      await expect(page.locator('.ngx-dashboard__canvas')).toHaveCount(0);
+      await page.locator('.dcf-builder-dashboard-palette-item').first().click();
+      // Close the editor; the builder switches to view mode.
+      await page.locator('.dcf-builder-dashboard-close').click();
+      await expect(page.locator('.dcf-builder-dashboard-read')).toBeVisible();
+      await expect(page.locator('.dcf-builder-dashboard-palette')).toHaveCount(0);
     },
   },
 ];
@@ -255,8 +265,7 @@ test.describe('UI i18n screenshots -- dashboard-builder', () => {
 
   for (const scenario of SCENARIOS) {
     for (const viewport of VIEWPORTS) {
-      // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-      test.skip(`${scenario.id} [${viewport.name}] -- ${scenario.description}`, async ({ page }) => {
+      test(`${scenario.id} [${viewport.name}] -- ${scenario.description}`, async ({ page }) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
         await scenario.setup(page);
