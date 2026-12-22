@@ -4,7 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { provideRouter } from '@angular/router';
 import { Adapter, pk } from '@decaf-ts/core';
 import { Model, model } from '@decaf-ts/decorator-validation';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateParser } from '@ngx-translate/core';
+import { I18nParser } from '../../i18n/Loader';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Injector, signal } from '@angular/core';
@@ -65,7 +66,7 @@ describe('DcfCrudFieldComponent', () => {
         DcfInputFieldComponent,
         DcfPasswordFieldComponent,
         ReactiveFormsModule,
-        TranslateModule.forRoot(),
+        TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } }),
       ],
       providers: [provideRouter([])],
     }).compileComponents();

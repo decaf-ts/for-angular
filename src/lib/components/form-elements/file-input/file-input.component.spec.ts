@@ -109,7 +109,7 @@ describe('DcfFileInputComponent', () => {
 
     await fixture.componentInstance.handleChange(selectFile(file('notes.txt', 'text/plain')));
 
-    expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: true });
+    expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: 'component.file_upload.errors.not_allowed|txt' });
     expect(control.value).toBe('previous');
     expect(fixture.componentInstance.value()).toBeUndefined();
   });
@@ -117,12 +117,13 @@ describe('DcfFileInputComponent', () => {
   it('sets max_size when selected file exceeds maxFileSize in megabytes', async () => {
     const control = new FormControl('previous');
     setControl(control);
-    fixture.componentRef.setInput('maxFileSize', 1);
+    // The model holds bytes once `ngOnInit` ran.
+    fixture.componentRef.setInput('maxFileSize', 1024 * 1024);
     fixture.detectChanges();
 
     await fixture.componentInstance.handleChange(selectFile(file('large.png', 'image/png', 1024 * 1024 + 1)));
 
-    expect(control.errors).toEqual({ [InputComponentErrors.maxSize]: true });
+    expect(control.errors).toEqual({ [InputComponentErrors.maxSize]: 'component.file_upload.errors.max_size|1' });
     expect(control.value).toBe('previous');
   });
 
@@ -204,7 +205,7 @@ describe('DcfFileInputComponent', () => {
       await chooseNatively(bound, file('notes.txt', 'text/plain'));
 
       expect(control.value).toBeNull();
-      expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: true });
+      expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: 'component.file_upload.errors.not_allowed|txt' });
     });
 
     it('shows the error of a rejected first file at once, without waiting for blur', async () => {

@@ -22,6 +22,7 @@ import { FormResetEvent, StatusChangeEvent, ValueChangeEvent } from '@angular/fo
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
+import { InputComponentErrors } from '../../../shared/constants';
 import { resolveAcceptAttribute, validateFileConstraints } from '../../../shared/helpers';
 
 import { DcfFieldErrorComponent } from '../error-message/error.component';
@@ -255,7 +256,14 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
     if (validation !== true) {
       // Dirty first: the base directive only refreshes the error state on status/touched events.
       this.formControl()?.markAsDirty();
-      this.formControl()?.setErrors({ [validation]: true });
+      // Full key and argument: the directive splits `key|argument` and translates it.
+      const argument =
+        validation === InputComponentErrors.maxSize
+          ? this.maxFileSize() / 1024 / 1024
+          : file.name.includes('.')
+            ? file.name.split('.').pop()
+            : file.name;
+      this.formControl()?.setErrors({ [validation]: `component.file_upload.errors.${validation}|${argument}` });
       return;
     }
     const value = this.valueType() === 'base64' ? await this.readAsDataURL(file) : files;
