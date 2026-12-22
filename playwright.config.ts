@@ -166,6 +166,17 @@ export default defineConfig({
     {
       command: 'npm run start:backend',
       env: {
+        /*
+         * The as-graph package throttles every graph route at 60 req/min
+         * (`BUG-22-12-2026-04`); the preload widens the named limits for the
+         * Playwright-spawned backend only.
+         */
+        NODE_OPTIONS: [
+          process.env['NODE_OPTIONS'],
+          `--require ${join(__dirname, 'tests', 'playwright', 'graph', 'backend-rate-limit.cjs')}`,
+        ]
+          .filter(Boolean)
+          .join(' '),
         GRAPH_BACKEND_PORT: String(graphBackend.port),
         ...(process.env['GRAPH_BINARY_STORE']
           ? {}
