@@ -76,7 +76,7 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   control-events effect.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus
   disabled/error/success/default derived from control status (e.g. disabled yields
-  `cursor-not-allowed`).
+  `cursor-not-allowed`; the success state paints the default palette, no colour change).
 - **`autoGrow` is declared but has no template effect** — it is an exposed input only; no
   grow behavior is implemented in this component today.
 - **`autofocus` is forwarded to the editable textarea** in the shared editable template

@@ -667,11 +667,9 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
       ? this.resolvedTheme().boxDisabled
       : this.mismatch() || this.error()
         ? this.resolvedTheme().boxError
-        : this.success()
-          ? this.resolvedTheme().boxSuccess
-          : value
-            ? this.resolvedTheme().boxFilled
-            : this.resolvedTheme().boxIdle;
+        : value
+          ? this.resolvedTheme().boxFilled
+          : this.resolvedTheme().boxIdle;
     const hidden = this.isCodeHidden() && value ? this.resolvedTheme().codeHidden : '';
     return [this.resolvedTheme().box, this.resolvedTheme().fill[this.fill()], state, hidden].filter(Boolean).join(' ');
   }

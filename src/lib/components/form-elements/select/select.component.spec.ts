@@ -401,7 +401,7 @@ describe('DcfSelectComponent', () => {
     const ionSelect = fixture.nativeElement.querySelector('ion-select') as HTMLElement;
     expect(ionSelect.classList.contains('dcf-select-success')).toBe(true);
     const ionic = readFileSync(join(process.cwd(), 'src/assets/theme/overrides/ionic.scss'), 'utf8');
-    expect(ionic).not.toContain('dcf-select-success');
+    expect(ionic).not.toMatch(/\.dcf-select-success\b/);
   });
 
   it('flips the disabled state hook class with the disabled input on the ion branch', () => {

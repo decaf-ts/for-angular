@@ -138,15 +138,17 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   the control continues to display the host's `value` until the host updates it. The default
   `false` keeps the existing user-driven value update behavior.
 - **Error/success styling**: the combobox trigger carries `elementClass`, which composes the
-  shared `formFieldTheme` base plus default/disabled/error/success state from control status
-  events. The ion branch carries the `dcf-select` hook class plus `dcf-select-error` /
-  `dcf-select-success` / `dcf-select-disabled` state classes bound from the same signals; the
-  visual skin lives in `src/assets/theme/overrides/ionic.scss` (trigger + `.dcf-select-popover`
-  panel), keyed on those classes.
+  shared `formFieldTheme` base plus default/disabled/error state from control status events;
+  the `success` state paints the default palette (no colour change). The ion branch carries
+  the `dcf-select` hook class plus `dcf-select-error` / `dcf-select-success` /
+  `dcf-select-disabled` state classes bound from the same signals; the visual skin lives in
+  `src/assets/theme/overrides/ionic.scss` (trigger + `.dcf-select-popover` panel), keyed on
+  the error and disabled classes (`dcf-select-success` has no skin and paints the default
+  trigger).
 - **Keyboard focus (ion branch)**: the `ion-select` host takes its classes from the `ionicTrigger`
   theme slot — the `dcf-select` hook plus `focus-within:outline-hidden` (a transparent outline
-  that stays visible in forced-colors mode). The indicator is one border colour (primary, danger
-  or success-shade; lighter primary in dark) and a 3px ring, both in `ionic.scss`. Keyboard focus
+  that stays visible in forced-colors mode). The indicator is one border colour (primary or
+  danger; lighter primary in dark) and a 3px ring, both in `ionic.scss`. Keyboard focus
   lands on a button inside the element's shadow root, so `:focus-visible` and
   `:has(:focus-visible)` on the host never match: the indicator shows whenever the control holds
   focus.

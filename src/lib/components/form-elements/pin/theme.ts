@@ -89,8 +89,7 @@ export interface IPinModalProps {
  * @property {string} boxIdle - Empty box state palette.
  * @property {string} boxFilled - Filled box state palette.
  * @property {string} boxDisabled - Disabled box state palette.
- * @property {string} boxError - Error box state palette.
- * @property {string} boxSuccess - Success box state palette.
+ * @property {string} boxError - Error box state palette. The success state paints the normal box palette (filled or idle), giving no colour change.
  * @property {Readonly<Record<PinFill, string>>} fill - Border treatment per fill value.
  * @property {string} codeHidden - Masking utility applied when a filled box hides its digit.
  * @property {string} srOnly - Visually hidden per-box label class.
@@ -113,7 +112,6 @@ export interface IPinTheme {
   readonly boxFilled: string;
   readonly boxDisabled: string;
   readonly boxError: string;
-  readonly boxSuccess: string;
   readonly fill: Readonly<Record<PinFill, string>>;
   readonly codeHidden: string;
   readonly srOnly: string;
@@ -150,8 +148,6 @@ export const pinTheme = {
     'border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed opacity-40 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400',
   boxError:
     'border-error-500 bg-white text-error-600 focus:border-error-300 focus:ring-error-500/20 dark:border-error-500 dark:bg-white/[0.03] dark:text-error-400 dark:focus:border-error-800',
-  boxSuccess:
-    'border-success-500 bg-white text-success-600 focus:border-success-300 focus:ring-success-500/20 dark:border-success-500 dark:bg-white/[0.03] dark:text-success-400 dark:focus:border-success-800',
   fill: {
     outline: 'border',
     solid: 'border-0',

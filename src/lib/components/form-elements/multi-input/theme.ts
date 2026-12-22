@@ -10,6 +10,7 @@
 /**
  * @description Row state palettes of the multi-input surface.
  * @summary Keyed by the resolved row state; exactly one entry is appended to `row` per row.
+ * The success entry carries the default palette, so success gives no colour change.
  * @interface IMultiInputRowStates
  * @memberOf module:lib/components/form-elements/multi-input/theme
  */
@@ -90,7 +91,7 @@ export const multiInputTheme = {
     error:
       'bg-transparent border-error-500 focus-within:border-error-300 focus-within:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus-within:border-error-800',
     success:
-      'bg-transparent border-success-500 focus-within:border-success-300 focus-within:ring-success-500/20 dark:bg-gray-900 dark:text-success-400 dark:border-success-500 dark:focus-within:border-success-800',
+      'bg-transparent text-gray-800 border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus-within:border-primary-300',
   },
   rowInput:
     'h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm leading-5 outline-hidden placeholder:text-gray-500 disabled:cursor-not-allowed dark:placeholder:text-white/50',

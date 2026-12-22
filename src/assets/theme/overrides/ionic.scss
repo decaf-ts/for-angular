@@ -536,8 +536,9 @@ ion-popover.dcf-actions-popover {
    Element Overrides — ion-select trigger (ngx-decaf-select ion branch)
    Skins the ion-select rendered by DcfSelectComponent ([native]="false") to the
    shared form field look (formFieldTheme): rounded-lg card, 1px gray border,
-   text-sm, theme-xs shadow, primary focus ring, error/success/disabled states
-   through the dcf-select-* hook classes bound in the component template.
+   text-sm, theme-xs shadow, primary focus ring, error/disabled states
+   through the dcf-select-* hook classes bound in the component template
+   (the success state carries no skin and paints the default trigger).
    The gray dcf tokens do NOT flip in dark mode (they alias the Tailwind scale
    verbatim), so every dark value is an explicit .dcf-palette-dark/.dark rule.
    ========================================================================== */
@@ -616,14 +617,7 @@ ion-select.dcf-select.dcf-select-error:focus-within {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-danger) 20%, transparent);
 }
 
-ion-select.dcf-select.dcf-select-success {
-  border-color: var(--dcf-color-success);
-}
-
-ion-select.dcf-select.dcf-select-success:focus-within {
-  border-color: var(--dcf-color-success-shade);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-success) 20%, transparent);
-}
+/* dcf-select-success is bound by the template but has no skin: success paints the default trigger. */
 
 ion-select.dcf-select.dcf-select-disabled {
   --color: var(--dcf-color-gray-5);
@@ -650,11 +644,6 @@ ion-select.dcf-select.dcf-select-disabled {
 .dcf-palette-dark ion-select.dcf-select.dcf-select-error,
 .dark ion-select.dcf-select.dcf-select-error {
   border-color: color-mix(in srgb, var(--dcf-color-danger) 80%, white);
-}
-
-.dcf-palette-dark ion-select.dcf-select.dcf-select-success,
-.dark ion-select.dcf-select.dcf-select-success {
-  border-color: color-mix(in srgb, var(--dcf-color-success) 80%, white);
 }
 
 .dcf-palette-dark ion-select.dcf-select.dcf-select-disabled,

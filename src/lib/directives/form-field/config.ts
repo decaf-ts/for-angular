@@ -18,7 +18,7 @@ export type { InputChangeEventDetail, InputInputEventDetail, SelectCustomEvent }
  * @property {string} base - Classes always applied to the form control, regardless of state.
  * @property {string} disabled - State classes appended when the control is disabled.
  * @property {string} error - State classes appended when the control is in the error state.
- * @property {string} success - State classes appended when the control is in the success state.
+ * @property {string} success - State classes appended when the control is in the success state. Paints the default palette so success gives no colour change.
  * @property {string} default - State classes appended when no special state is active.
  * @interface IFormFieldTheme
  * @memberOf module:lib/directives/form-field/config
@@ -45,7 +45,7 @@ export const formFieldTheme: IFormFieldTheme = {
   error:
     'bg-transparent border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800',
   success:
-    'bg-transparent border-success-500 focus:border-success-300 focus:ring-success-500/20 dark:bg-gray-900 dark:text-success-400 dark:border-success-500 dark:focus:border-success-800',
+    'bg-transparent text-gray-800 border-gray-300 focus:border-primary-500 focus:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus:border-primary-300',
   default:
     'bg-transparent text-gray-800 border-gray-300 focus:border-primary-500 focus:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus:border-primary-300',
 };

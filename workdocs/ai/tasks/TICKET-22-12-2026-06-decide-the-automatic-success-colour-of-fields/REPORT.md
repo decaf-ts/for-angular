@@ -102,3 +102,93 @@ Measured on a copy of `c82403a7` outside the repository:
 
 `required`: shared code and changed behaviour that no test guards. `evidence/tests.patch` adds "success state ownership" to
 `form-field.directive.spec.ts`: five cases, all red before the fix.
+
+## Implementer report
+
+Owner final direction: the `success` state keeps being computed; the CSS simply stops painting it green. Success now renders the default (normal) palette with no colour change, including an explicit caller-set `success`.
+
+### Changed
+
+- `src/lib/directives/form-field/config.ts`: `formFieldTheme.success` uses the default state classes (no success border/ring/text colour). JSDoc updated.
+- `src/lib/components/form-elements/input-field/input-field.component.ts`: `elementClass` drops the success colour branch; success falls through to the default palette. JSDoc updated.
+- `src/lib/components/form-elements/multi-input/theme.ts`: `rowStates.success` uses the default palette; interface JSDoc updated. `multi-input.component.ts` `rowStateClasses` JSDoc updated.
+- `src/lib/components/form-elements/pin/theme.ts` and `pin.component.ts`: removed the `boxSuccess` slot and its branch; success renders the normal box palette (filled or idle). Theme JSDoc updated.
+- `src/assets/theme/overrides/ionic.scss`: removed the `ion-select.dcf-select.dcf-select-success` rules (light, focus, dark). The `dcf-select-success` class binding stays in the template and has no skin.
+- `src/assets/core.css`: regenerated with `npm run build:lib-css` (stale after the theme change; `check:lib-css` passes).
+- READMEs updated where they described a green success state: `input-field/README.md`, `select/README.md`, `text-area/README.md`.
+- Specs (failing first, commit `32b0de11`): `form-field.directive.spec.ts`, `input-field.component.spec.ts`, `multi-input.component.spec.ts`, `pin.component.spec.ts`, `select.component.spec.ts` assert the default palette on success and no success skin on the ion branch.
+
+### Flagged decisions
+
+DECISION FLAGGED FOR REVIEW: removed `pinTheme.boxSuccess` from `IPinTheme`/`pinTheme` and the success branch in `DcfPinComponent.boxClasses` vs keeping an unused or fixed success slot — the default style of a pin box depends on whether the box has a value (`boxFilled` vs `boxIdle`), so one static slot cannot express "same as default"; no consumer references `boxSuccess`.
+
+DECISION FLAGGED FOR REVIEW: `src/assets/core.css` regenerated with `npm run build:lib-css` vs leaving it stale — `npm run check:lib-css` failed on the committed bytes after the theme change; the untracked `src/assets/core.css.split` was not touched.
+
+### Proofs (verbatim)
+
+Before (`node <task>/evidence/css-probe.cjs before`, dev server 8110):
+
+```
+light input default=oklch(0.872 0.01 258.338) {"border":"rgb(0, 191, 165)","successClass":["border-success-500","focus:border-success-300","focus:ring-success-500/20","dark:text-success-400","dark:border-success-500","dark:focus:border-success-800"],"error":false} DIFF
+light textarea default=oklch(0.872 0.01 258.338) {"border":"rgb(0, 191, 165)","successClass":["border-success-500","focus:border-success-300","focus:ring-success-500/20","dark:text-success-400","dark:border-success-500","dark:focus:border-success-800"],"error":false} DIFF
+light select default=oklch(0.872 0.01 258.338) {"border":"rgb(0, 191, 165)","successClass":["border-success-500","focus:border-success-300","focus:ring-success-500/20","dark:text-success-400","dark:border-success-500","dark:focus:border-success-800"],"error":false} DIFF
+light ion-select {"plain":"oklch(0.872 0.01 258.338)","success":"rgb(0, 191, 165)"} DIFF
+dark input default=oklch(0.373 0.034 259.733) {"border":"rgb(0, 191, 165)","successClass":["border-success-500","focus:border-success-300","focus:ring-success-500/20","dark:text-success-400","dark:border-success-500","dark:focus:border-success-800"],"error":false} DIFF
+dark textarea default=oklch(0.373 0.034 259.733) {"border":"rgb(0, 191, 165)","successClass":["border-success-500","focus:border-success-300","focus:ring-success-500/20","dark:text-success-400","dark:border-success-500","dark:focus:border-success-800"],"error":false} DIFF
+dark select default=oklch(0.373 0.034 259.733) {"border":"rgb(0, 191, 165)","successClass":["border-success-500","focus:border-success-300","focus:ring-success-500/20","dark:text-success-400","dark:border-success-500","dark:focus:border-success-800"],"error":false} DIFF
+dark ion-select {"plain":"oklch(0.373 0.034 259.733)","success":"color(srgb 0.2 0.799216 0.717647)"} DIFF
+before: computed-style diffs: 8
+```
+
+After (`node <task>/evidence/css-probe.cjs after`, dev server 8110):
+
+```
+light input default=oklch(0.872 0.01 258.338) {"border":"oklch(0.872 0.01 258.338)","successClass":[],"error":false} MATCH
+light textarea default=oklch(0.872 0.01 258.338) {"border":"oklch(0.872 0.01 258.338)","successClass":[],"error":false} MATCH
+light select default=oklch(0.872 0.01 258.338) {"border":"oklch(0.872 0.01 258.338)","successClass":[],"error":false} MATCH
+light ion-select {"plain":"oklch(0.872 0.01 258.338)","success":"oklch(0.872 0.01 258.338)"} MATCH
+dark input default=oklch(0.373 0.034 259.733) {"border":"oklch(0.373 0.034 259.733)","successClass":[],"error":false} MATCH
+dark textarea default=oklch(0.373 0.034 259.733) {"border":"oklch(0.373 0.034 259.733)","successClass":[],"error":false} MATCH
+dark select default=oklch(0.373 0.034 259.733) {"border":"oklch(0.373 0.034 259.733)","successClass":[],"error":false} MATCH
+dark ion-select {"plain":"oklch(0.373 0.034 259.733)","success":"oklch(0.373 0.034 259.733)"} MATCH
+after: computed-style diffs: 0
+```
+
+Existing successful probe (`success-probe.cjs after`): last line `states with the success colour: 0`, `email invalid error shown` in light and dark.
+
+Unit specs before the CSS change (commit `32b0de11`, failing first): `5 failed | 240 passed (247)` — 7 cases:
+`formFieldTheme contract > should swap the state classes from the theme per disabled, error and success inputs`,
+`DcfInputFieldComponent > renders success with the default palette when success=true (no colour change)`,
+`DcfInputFieldComponent > keeps the outline suppressed in the error and success focus states`,
+`DcfPinComponent > pinTheme contract > renders the filled, masked, error, success, disabled and solid-fill box slots`,
+`DcfMultiInputComponent > keeps the outline suppressed and the state borders in the error and success focus states`,
+`DcfMultiInputComponent > covers every row state palette through the component`,
+`DcfSelectComponent > keeps the ion-select success class bound but paints no success colour (TICKET-22-12-2026-06)`.
+
+Unit specs after (`npm run test:fast -- --include='**/form-field.directive.spec.ts' --include='**/input-field.component.spec.ts' --include='**/multi-input.component.spec.ts' --include='**/pin.component.spec.ts' --include='**/select.component.spec.ts'`): `Test Files 5 passed (5)`, `Tests 247 passed (247)`.
+
+Consumer specs (`tokens.spec.ts`, `core-css.spec.ts`, `theme/tokens.spec.ts`): `Test Files 3 passed (3)`, `Tests 74 passed (74)`.
+
+Gates: `npx tsc -p tsconfig.spec.json --noEmit` no output (exit 0); `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` no output (exit 0); `rtk proxy npm run lint` -> `All files pass linting.`; `npm run check:lib-css` -> all three assets `ok`.
+
+### Not verified
+
+- Full Vitest suite and Storybook build were not run (delegated scope: affected specs only).
+- `tests/playwright/features/ion-select-focus.spec.ts` was not run; the ion-select focus ring is covered by the computed-style probe and the select unit spec.
+
+### Screenshots
+
+`workdocs/ai/reports/TICKET-22-12-2026-06-shots/css-after-light.png` and `css-after-dark.png` (git-ignored). Owner check on `http://localhost:8110/features/form-elements`: a valid changed and blurred field (text input, textarea, select) no longer turns green; the ion-select success class has no skin.
+
+### Documented symbols
+
+- `IFormFieldTheme` / `formFieldTheme` (`src/lib/directives/form-field/config.ts`)
+- `DcfInputFieldComponent.elementClass` (`src/lib/components/form-elements/input-field/input-field.component.ts`)
+- `IMultiInputRowStates` / `multiInputTheme` (`src/lib/components/form-elements/multi-input/theme.ts`)
+- `DcfMultiInputComponent.rowStateClasses` (`src/lib/components/form-elements/multi-input/multi-input.component.ts`)
+- `IPinTheme` / `pinTheme` (`src/lib/components/form-elements/pin/theme.ts`)
+
+## Tokens
+
+- planner: not available
+- implementer: not available

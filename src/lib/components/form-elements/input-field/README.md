@@ -6,7 +6,7 @@ touching the component internals.
 ## What it is
 
 General-purpose text/number input element. Extends `DcfFormFieldDirective`; supports
-the HTML5 input types, validation-state styling (error/success/disabled), reactive
+the HTML5 input types, validation-state styling (error/disabled; success paints the default palette), reactive
 form binding in both group and standalone modes, hint text and the inline clear button
 of the browser date and time picker types (`date`, `time`, `datetime-local`, `month`,
 `week`). Typed inputs never render a clear button.
@@ -37,8 +37,8 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   (blurEvent)=".." (focusEvent)=".."/>
 ```
 
-- Validation-state classes: `error` -> error border/ring, `success` -> success
-  border/ring, `disabled` -> muted/opacity, else the neutral focus-primary set
+- Validation-state classes: `error` -> error border/ring, `disabled` -> muted/opacity,
+  `success` -> the default palette (no colour change), else the neutral focus-primary set
   (see the `elementClass` override). Focus contract (single indicator, do not
   regress): the control carries `focus:outline-none` (browser default outline
   suppressed), the strong focus border (`focus:border-primary-500` /

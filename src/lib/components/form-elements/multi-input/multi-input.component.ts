@@ -181,7 +181,7 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
    * @summary The row itself is the bounded surface (border, height, focus ring); the inner
    * input is borderless and fills it, so the state palette — including the `focus-within`
    * border and ring — is appended to `theme.row` instead of the input. Disabled wins over
-   * error and success, exactly like the input-field contract.
+   * error and success, exactly like the input-field contract; success carries the default palette.
    * @return {string} The state classes of one row surface.
    * @memberOf DcfMultiInputComponent
    */

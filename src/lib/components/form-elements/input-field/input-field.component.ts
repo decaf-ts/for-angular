@@ -160,9 +160,10 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
   /**
    * @description Computes CSS class names for styling the input element.
    * @summary Combines layout, border, theme tokens, and dynamic state classes based on disabled,
-   * error, success, or default states. The dark surface lives in each state entry, never in the
-   * base list: a base background competes with the state entry and Tailwind's emitted order
-   * decides the winner (the reference control paints `gray-900`, `gray-800` when disabled).
+   * error, or default states; success paints the default palette (no colour change). The dark
+   * surface lives in each state entry, never in the base list: a base background competes with
+   * the state entry and Tailwind's emitted order decides the winner (the reference control
+   * paints `gray-900`, `gray-800` when disabled).
    */
   override get elementClass(): string {
     let inputClasses = `${this.resolvedTheme().size[this.size()]} w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50 ${this.className()}`;
@@ -171,8 +172,6 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
       inputClasses += ` text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;
     } else if (this.error()) {
       inputClasses += ` bg-transparent border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800`;
-    } else if (this.success()) {
-      inputClasses += ` bg-transparent border-success-500 focus:border-success-300 focus:ring-success-500/20 dark:bg-gray-900 dark:text-success-400 dark:border-success-500 dark:focus:border-success-800`;
     } else {
       inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-primary-500 focus:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus:border-primary-300`;
     }
