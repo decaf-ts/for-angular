@@ -139,3 +139,22 @@ each field type, nested and collection values, wizard pages, the submit event, s
 ## Tokens
 
 - planner: not available
+
+## Resolution
+
+Implemented P2 as decided (`## Decision`), from `evidence/variant-b.patch`, rewritten with JSDoc on every touched symbol
+(`isDisplayOnly`, `displayOnly`, `isEmptyDisplay`, `hasEmptyDisplay`, `addFormControl`, `addControlFromProps`,
+`cloneFormControl`, `getFormData`, `getFormArrayControlsValue`, `reset`, `DcfFormDirective.submit`). The prototype's
+misplaced helper (between the JSDoc of `registerComponent` and its method) was fixed.
+
+- Contract spec `form-display-elements-contract.spec.ts`: before the fix 8 failed, 20 passed; after, 28 passed.
+- Regression net: 85 files, 1568 passed, 5 failed. The 5 failures are in `crud-field.component.spec.ts` and
+  `file-input.component.spec.ts`, files with uncommitted work of another session (file-input); not touched here.
+- `tsc --noEmit` lib and spec: exit 0. `rtk proxy npm run lint`: exit 0.
+- Full `test:fast` and `test:app` NOT run (the tree holds other sessions' uncommitted work); the prototype measured 8825 and 398 passed.
+- Docs: crud-form and fieldset READMEs, one row in `decorators-engine-contract.md`.
+- Commits: `ac62bfe0` test (spec alone), `c4212b94` fix. Deviations: none. BUG-22-12-2026-08 not touched.
+
+## Tokens
+
+- implementer: not available
