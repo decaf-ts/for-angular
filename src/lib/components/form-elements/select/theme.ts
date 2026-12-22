@@ -41,7 +41,7 @@ export const SELECT_SEARCH_THRESHOLD = 6;
  * @property {string} option - Option row classes.
  * @property {string} optionActive - Highlight of the keyboard-active option row.
  * @property {string} optionDisabled - Classes appended to a disabled option row.
- * @property {string} optionSelected - Accent classes appended to a selected option row.
+ * @property {string} optionSelected - Accent classes appended to a selected option row; the dark text uses primary-300, the lowest primary step that keeps 4.5:1 over the hovered and keyboard-active gray-800 row.
  * @property {string} optionUnselected - Text classes appended to an unselected option row.
  * @property {string} optionCheck - Check icon of a selected option row (font glyph classes, kept for the multi-select).
  * @property {string} optionCheckIcon - Classes of the select's `ngx-decaf-icon` check on a selected option row.
@@ -119,7 +119,7 @@ export const selectTheme: ISelectTheme = {
   optionActive: 'bg-gray-100 dark:bg-gray-800 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
   optionDisabled: 'cursor-not-allowed opacity-50',
   optionSelected:
-    'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400 forced-colors:text-[HighlightText]',
+    'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-300 forced-colors:text-[HighlightText]',
   optionUnselected: 'text-gray-800 dark:text-white/90',
   optionCheck: 'ti ti-check text-primary-500 text-sm',
   optionCheckIcon: 'inline-flex text-primary-500 dark:text-primary-400',

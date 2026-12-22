@@ -170,7 +170,9 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
 - **Dark palette**: the custom combobox root carries `#component`, where the base
   directive adds `dcf-palette-dark`. `dark:` utilities inside the panel only apply
   below an element with that class; keep the reference on the custom-select root.
-  The selected option icon also uses `dark:text-primary-400`.
+  The selected option text uses `dark:text-primary-300`, the lowest primary step that keeps
+  4.5:1 on the hovered and keyboard-active gray-800 row (`dark:text-primary-400` measured 3.95:1,
+  BUG-22-12-2026-15). The selected option icon uses `dark:text-primary-400`.
 - **Modal-child/label sanitation**: `parseSelectLabel` rewrites the Ionic shadow-DOM
   `.select-text` from the button `aria-label` after `setValue` or
   `handleModalChildChanges`, only when `type` is SELECT and `translatable` is false.
