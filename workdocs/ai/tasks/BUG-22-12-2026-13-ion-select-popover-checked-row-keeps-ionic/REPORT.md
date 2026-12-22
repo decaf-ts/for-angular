@@ -128,3 +128,48 @@ cannot see Ionic's shadow styles.
 ## Tokens
 
 - planner: not available
+
+## Implementer report
+
+Implemented P2 of `## Decision` with the recommended answers for the three flagged items (radio on every md row; keyboard focus and unchecked radio fixed here; primary step 300 in dark).
+
+### What changed
+
+- `src/assets/theme/overrides/ionic.scss`: in the two popover blocks, a tinted checked row (`ion-item.item-radio-checked`), a 2px row outline for `ion-radio:focus-visible`, unchecked radio gray-5 (dark gray-4), dark checked radio and its `.radio-checked` rule on primary step 300, and `&.md ion-list ion-radio::part(container) { display: flex }` plus a label margin, so md paints the radio. A comment says why `.md ion-list` is in the selector. The `ion-select.dcf-select` rules are untouched.
+- `src/lib/components/form-elements/select/README.md`: popover skin bullet now says md shows the radio, iOS the check, and the focused row is outlined.
+- `tests/playwright/features/select-popover.spec.ts`: the draft spec, 4 tests (light/dark, mark and focus).
+
+### Repro, last line
+
+- md before: `checks below WCAG AA: 36`; after: `checks below WCAG AA: 0`
+- iOS before: `checks below WCAG AA: 26`; after: `checks below WCAG AA: 0`
+- Logs: `evidence/after-md.log`, `evidence/after-ios.log`.
+
+### Gates
+
+- Playwright (reuse-8110 config), select-popover + select-focus: 8 passed (before the fix, 4 failed).
+- `test:fast` select specs + tokens.spec: 2 files, 156 passed.
+- tsc spec: exit 0. `rtk proxy npm run lint`: all files pass.
+- `check:lib-css` not run, no generated CSS touched.
+
+### Commits
+
+- 77fd7827 DECAF-26 test(select): reproduce the unmarked popover row
+- d7e817ce DECAF-26 fix(select): mark the checked and focused rows of the ion popover
+
+### Screenshots (not committed)
+
+`workdocs/ai/reports/BUG-22-12-2026-13-ion-select-popover-checked-row-keeps-ionic-shots/after` and `after-ios`. Opened: after/dark-1440-focus-checked.png (radio, outline, tinted row) and after-ios/light-390-open.png (tinted row, check mark).
+
+### Not verified
+
+- Disabled option and a long option text were not checked: the demo select has neither. The repro and the screenshots cover the three demo rows only.
+- Light md, dark iOS and the other screenshots were measured by the repro, not opened one by one.
+
+### Deviations and flagged decisions
+
+- Added a dark `ion-radio.radio-checked` rule (primary step 300), needed because the light rule of that name would otherwise keep the base primary on the checked radio. No file outside the list changed. The three flagged decisions stand as recommended.
+
+## Tokens
+
+- implementer: not available
