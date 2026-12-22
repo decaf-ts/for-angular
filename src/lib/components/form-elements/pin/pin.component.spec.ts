@@ -414,6 +414,8 @@ describe('DcfPinComponent', () => {
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
       expectSlotRendered(pinTheme.boxError);
+      expect(pinTheme.boxError).toContain('focus:border-error-500');
+      expect(pinTheme.boxError).toContain('dark:focus:border-error-400');
 
       fixture.componentRef.setInput('error', false);
       fixture.componentRef.setInput('success', true);

@@ -691,6 +691,13 @@ describe('DcfFormFieldDirective error messages', () => {
       expect(component.elementClass).toContain('extra-class');
     });
 
+    it('keeps the error focus border at 3:1 contrast (WCAG 1.4.11): resting step, never the faded 300/800', () => {
+      expect(formFieldTheme.error).toContain('focus:border-error-500');
+      expect(formFieldTheme.error).toContain('dark:focus:border-error-400');
+      expect(formFieldTheme.error).not.toContain('focus:border-error-300');
+      expect(formFieldTheme.error).not.toContain('dark:focus:border-error-800');
+    });
+
     it('should carry the AA placeholder palette, never gray-400 or white/30 (owner decision 2026-12-10)', () => {
       expect(formFieldTheme.base).toContain('placeholder:text-gray-500');
       expect(formFieldTheme.base).toContain('dark:placeholder:text-white/50');

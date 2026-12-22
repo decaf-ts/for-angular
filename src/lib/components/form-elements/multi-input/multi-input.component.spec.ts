@@ -99,7 +99,8 @@ describe('DcfMultiInputComponent', () => {
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
     expect(multiInputTheme.row).toContain('focus-within:outline-hidden');
-    expect(component.rowStateClasses).toContain('focus-within:border-error-300');
+    expect(component.rowStateClasses).toContain('focus-within:border-error-500');
+    expect(component.rowStateClasses).toContain('dark:focus-within:border-error-400');
 
     fixture.componentRef.setInput('error', false);
     fixture.componentRef.setInput('success', true);

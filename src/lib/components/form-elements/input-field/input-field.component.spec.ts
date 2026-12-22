@@ -191,7 +191,8 @@ describe('DcfInputFieldComponent', () => {
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
     expect(component.elementClass).toContain('focus:outline-hidden');
-    expect(component.elementClass).toContain('focus:border-error-300');
+    expect(component.elementClass).toContain('focus:border-error-500');
+    expect(component.elementClass).toContain('dark:focus:border-error-400');
     fixture.componentRef.setInput('error', false);
     fixture.componentRef.setInput('success', true);
     fixture.detectChanges();

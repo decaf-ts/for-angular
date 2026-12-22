@@ -200,7 +200,8 @@ describe('DcfMultiSelectComponent', () => {
       expect(component.triggerClasses).toContain('focus:outline-hidden');
       expect(component.triggerClasses).toContain('focus:ring-3');
       expect(component.triggerClasses).toContain('focus:ring-error-500/20');
-      expect(component.triggerClasses).toContain('focus:border-error-300');
+      expect(component.triggerClasses).toContain('focus:border-error-500');
+      expect(component.triggerClasses).toContain('dark:focus:border-error-400');
     });
 
     it('paints the trigger classes on the element that actually receives focus', () => {
