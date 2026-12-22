@@ -14,22 +14,61 @@
   }
 </ng-template>
 
-@if (
-  operation() === OperationKeys.READ ||
-  operation() === OperationKeys.DELETE ||
-  readonly()
-) {
+<!-- The file row, shared by the chosen state and the read view; Remove only outside the read view. -->
+<ng-template #fileRow>
+  @let fileName = previewName() ?? ('component.file_input.selected_file' | translate);
+  <div
+    role="group"
+    data-file-input-preview
+    [class]="resolvedTheme().previewRow"
+    [attr.aria-label]="label() ? (label() | translate) : null"
+    [attr.aria-describedby]="readView() ? null : describedBy()"
+  >
+    @if (thumbnailSrc(); as src) {
+      <ngx-decaf-image
+        [src]="src"
+        alt=""
+        [class]="resolvedTheme().previewThumb"
+      />
+    } @else {
+      <ngx-decaf-icon
+        name="ti-file-text"
+        size="32"
+        [className]="resolvedTheme().previewIcon"
+      />
+    }
+    <span [class]="resolvedTheme().previewName">{{ fileName }}</span>
+    @if (!readView()) {
+      <ngx-decaf-button
+        data-file-input-remove
+        fill="outline"
+        color="secondary"
+        [class]="resolvedTheme().previewRemove"
+        [disabled]="isDisabled()"
+        [ariaLabel]="'component.file_input.remove_named' | translate: { name: fileName }"
+        (clickEvent)="removeFile($event)"
+      >
+        {{ 'component.file_upload.buttons.remove' | translate }}
+      </ngx-decaf-button>
+    }
+  </div>
+</ng-template>
+
+@if (readView()) {
   <div [class]="resolvedTheme().readonlyGroup">
     @if (label()) {
       <ngx-decaf-label
-        [for]="inputId()"
         [label]="label()"
         [className]="className()"
       />
     }
-    <div [class]="resolvedTheme().readonlyText">
-      <span>{{ value() || '-' }}</span>
-    </div>
+    @if (readFile()) {
+      <ng-container [ngTemplateOutlet]="fileRow" />
+    } @else {
+      <div [class]="resolvedTheme().readonlyText">
+        <span>{{ current() || '-' }}</span>
+      </div>
+    }
   </div>
 } @else {
   <div
@@ -46,40 +85,7 @@
     }
     <div [class]="resolvedTheme().inputWrap">
       @if (chosen()) {
-        @let fileName = previewName() ?? ('component.file_input.selected_file' | translate);
-        <div
-          role="group"
-          data-file-input-preview
-          [class]="resolvedTheme().previewRow"
-          [attr.aria-label]="label() ? (label() | translate) : null"
-          [attr.aria-describedby]="describedBy()"
-        >
-          @if (thumbnailSrc(); as src) {
-            <ngx-decaf-image
-              [src]="src"
-              alt=""
-              [class]="resolvedTheme().previewThumb"
-            />
-          } @else {
-            <ngx-decaf-icon
-              name="ti-file-text"
-              size="32"
-              [className]="resolvedTheme().previewIcon"
-            />
-          }
-          <span [class]="resolvedTheme().previewName">{{ fileName }}</span>
-          <ngx-decaf-button
-            data-file-input-remove
-            fill="outline"
-            color="secondary"
-            [class]="resolvedTheme().previewRemove"
-            [disabled]="isDisabled()"
-            [ariaLabel]="'component.file_input.remove_named' | translate: { name: fileName }"
-            (clickEvent)="removeFile($event)"
-          >
-            {{ 'component.file_upload.buttons.remove' | translate }}
-          </ngx-decaf-button>
-        </div>
+        <ng-container [ngTemplateOutlet]="fileRow" />
       } @else {
         <input
           [id]="inputId()"

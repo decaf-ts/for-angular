@@ -132,12 +132,26 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
   readonly selectionPreview = input<boolean>(true);
 
   /** The value that decides the state: the control's, or `value()` when no control is bound. */
-  private readonly current = computed(() => (this.formControl() ? this.controlValue() : this.value()));
+  protected readonly current = computed(() => (this.formControl() ? this.controlValue() : this.value()));
 
   /** `true` in the chosen state: the preview row is rendered and the native input is not. */
   protected readonly chosen = computed(
     () => this.selectionPreview() && !this.multiple() && !isEmptyFile(this.current())
   );
+
+  /** `true` in READ, DELETE and `readonly`: no input, no Remove. */
+  protected readonly readView = computed(
+    () =>
+      this.operation() === this.OperationKeys.READ ||
+      this.operation() === this.OperationKeys.DELETE ||
+      this.readonly()
+  );
+
+  /** `true` when the read view shows the file row: a data URL or a file object; any other text stays text. */
+  protected readonly readFile = computed(() => {
+    const v = this.current();
+    return !isEmptyFile(v) && (typeof v !== 'string' || v.startsWith('data:'));
+  });
 
   /** Data URL of an image value, used as thumbnail; `null` shows the icon instead. */
   protected readonly thumbnailSrc = computed(() => {
