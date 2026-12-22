@@ -1016,6 +1016,15 @@ describe('DcfSelectComponent', () => {
         expect(value, slot).toBe(value.trim());
       }
     });
+
+    it('paints a bordered className on the trigger only: the wrapper drops the box (BUG-22-12-2026-09)', () => {
+      const caller = 'w-44 rounded-md border border-gray-300 bg-white px-2 shadow-theme-xs';
+      fixture.componentRef.setInput('className', caller);
+      fixture.detectChanges();
+      hasClasses(trigger(), caller);
+      // The wrapper keeps the caller width (it anchors the panel and the clear button) and no paint.
+      hasClasses(trigger().parentElement, 'w-44 border-0! bg-transparent! p-0! shadow-none! ring-0!');
+    });
   });
 
   describe.each(['read', 'delete'])('%s view option label', (operation) => {
