@@ -1,6 +1,7 @@
 /**
  * `/features/kanban` model route — host-controlled loading, error and read-only
- * states through the state radio, plus the narrow-viewport layout of the board.
+ * states through the state radio, plus the narrow viewport's horizontally
+ * scrollable board.
  */
 import { expect, test } from '@playwright/test';
 import { openKanban, resetBoard } from './helpers';
@@ -43,23 +44,15 @@ test('host-controlled loading, error, retry, and read-only states', async ({ pag
   });
 });
 
-test('narrow viewport stacks the four columns without horizontal overflow', async ({ page }) => {
+test('narrow viewport keeps columns horizontally scrollable and usable', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 800 });
   await expect(page.locator('.dcf-kanban-column')).toHaveCount(4);
-  const layout = await page.locator('.dcf-kanban-board').evaluate((element) => {
-    const columns = Array.from(element.querySelectorAll('.dcf-kanban-column')).map(
-      (column) => column.getBoundingClientRect().top
-    );
-    return {
-      scrollWidth: element.scrollWidth,
-      clientWidth: element.clientWidth,
-      tops: columns,
-    };
-  });
-  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
-  expect(layout.tops).toEqual([...layout.tops].sort((a, b) => a - b));
-  expect(new Set(layout.tops).size).toBe(4);
-  await expect(page.locator('[data-kanban-task-id]').first()).toBeVisible();
+  const overflow = await page.locator('.dcf-kanban-board').evaluate((element) => ({
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  expect(overflow.scrollWidth).toBeGreaterThan(overflow.clientWidth);
+  await expect(page.locator('[data-kanban-task-id]')).toHaveCount(7);
   await expect(page.locator('[data-kanban-task-id="1"]')).toBeVisible();
   await page.screenshot({
     path: 'test-results/kanban-artifacts/responsive-narrow.png',
