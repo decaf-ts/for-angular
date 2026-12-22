@@ -380,7 +380,8 @@ describe('DcfIMenuComponent', () => {
     ) as HTMLElement;
     expect(marker).toBeTruthy();
     expect(marker.getAttribute('title')).toBe('Section');
-    expect(marker.getAttribute('aria-label')).toBe('Section');
+    // The marker is a role-less decorative div: a name via aria-label is prohibited by ARIA.
+    expect(marker.getAttribute('aria-label')).toBeNull();
     expect(marker.querySelector('ngx-decaf-icon')).toBeTruthy();
 
     const rootDropdownMarker = [
