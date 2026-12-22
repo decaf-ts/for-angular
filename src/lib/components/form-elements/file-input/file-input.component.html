@@ -32,75 +32,38 @@
     </div>
   </div>
 } @else {
-  @if (resolvedFormGroup) {
-    <div
-      [formGroup]="resolvedFormGroup"
-      #container
-      [class]="resolvedTheme().group"
-    >
-      @if (label()) {
-        <ngx-decaf-label
-          [for]="inputId()"
-          [label]="label()"
-          [required]="required()"
-          [className]="className()"
-        />
-      }
-      <div [class]="resolvedTheme().inputWrap">
-        <input
-          [id]="inputId()"
-          [name]="name()"
-          type="file"
-          [accept]="acceptAttribute || null"
-          [multiple]="multiple()"
-          [disabled]="disabled()"
-          [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="describedBy()"
-          [formControlName]="name()"
-          [class]="
-            resolvedTheme().input +
-            (disabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
-            className()
-          "
-          (change)="handleChange($event)"
-        />
+  <div
+    #container
+    [class]="resolvedTheme().group"
+  >
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+    <div [class]="resolvedTheme().inputWrap">
+      <input
+        [id]="inputId()"
+        [name]="name()"
+        type="file"
+        [accept]="acceptAttribute || null"
+        [multiple]="multiple()"
+        [disabled]="isDisabled()"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="describedBy()"
+        [class]="
+          resolvedTheme().input +
+          (isDisabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
+          className()
+        "
+        (change)="handleChange($event)"
+        (blur)="handleBlur($event)"
+      />
 
-        <ng-container [ngTemplateOutlet]="fieldMessages" />
-      </div>
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
-  } @else {
-    <div
-      #container
-      [class]="resolvedTheme().group"
-    >
-      @if (label()) {
-        <ngx-decaf-label
-          [for]="inputId()"
-          [label]="label()"
-          [required]="required()"
-          [className]="className()"
-        />
-      }
-      <div [class]="resolvedTheme().inputWrap">
-        <input
-          [id]="inputId()"
-          [name]="name()"
-          type="file"
-          [accept]="acceptAttribute || null"
-          [multiple]="multiple()"
-          [disabled]="disabled()"
-          [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="describedBy()"
-          [class]="
-            resolvedTheme().input +
-            (disabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
-            className()
-          "
-          (change)="handleChange($event)"
-        />
-
-        <ng-container [ngTemplateOutlet]="fieldMessages" />
-      </div>
-    </div>
-  }
+  </div>
 }

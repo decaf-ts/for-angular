@@ -4,8 +4,8 @@
  * @summary Exposes {@link DcfFileInputComponent}, a file upload control extending {@link DcfFormFieldDirective} that emits change events on file selection.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, OnInit, input, model } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, effect, OnInit, input, model, signal } from '@angular/core';
+import { StatusChangeEvent } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
@@ -36,7 +36,7 @@ import { mergeTheme } from '../../../shared/helpers';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-file-input',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
+  imports: [CommonModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
   templateUrl: './file-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -62,6 +62,26 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
    * @type {Signal<IFileInputTheme>}
    */
   protected readonly resolvedTheme = computed<IFileInputTheme>(() => mergeTheme<IFileInputTheme>(fileInputTheme, this.theme()));
+
+  /** Disabled state of the bound control; the input has no `formControlName` accessor to carry it. */
+  private readonly controlDisabled = signal(false);
+
+  /** `true` when the `disabled` input or the bound control disables the native input. */
+  protected readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
+
+  constructor() {
+    super();
+    effect((onCleanup) => {
+      const ctrl = this.formControl();
+      this.controlDisabled.set(ctrl?.disabled ?? false);
+      if (!ctrl) return;
+      // Limit: a change made with `{ emitEvent: false }` emits no event and is not seen.
+      const sub = ctrl.events.subscribe((event) => {
+        if (event instanceof StatusChangeEvent) this.controlDisabled.set(ctrl.disabled);
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
+  }
 
   /**
    * @description Accepted file MIME types or extensions.
@@ -153,6 +173,17 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
     this.formControl()?.setValue(value);
     this.formControl()?.markAsDirty();
     this.changeEvent.emit({ value: emittedValue, event });
+  }
+
+  /**
+   * @description Marks the control touched and forwards the blur to consumers.
+   * @summary Replaces the touched handling the removed `formControlName` accessor did.
+   * @param {FocusEvent} event The native blur event.
+   * @return {void}
+   */
+  handleBlur(event: FocusEvent): void {
+    this.formControl()?.markAsTouched();
+    this.blurEvent.emit(event);
   }
 
   /**

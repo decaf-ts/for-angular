@@ -577,7 +577,9 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
    * @return {void}
    */
   handleChildChange(event: InputChangeEventDetail | { value: (string | number)[] }): void {
-    this.applyValue(event.value);
+    // The single-file child writes its own control (a `FileList` for `valueType: 'files'`); its event carries only the name.
+    if (this.isFile() && !this.multiple()) this.value.set(event.value);
+    else this.applyValue(event.value);
     this.changeEvent.emit(event);
   }
 
