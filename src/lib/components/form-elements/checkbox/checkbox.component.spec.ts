@@ -172,7 +172,7 @@ describe('DcfCheckboxComponent', () => {
     expect(switchKnob().classList.contains('translate-x-0')).toBe(true);
   });
 
-  it('sizes the switch track and knob from --dcf-control-height (desktop and narrow/pointer coarse)', () => {
+  it('sizes the switch track and knob from --dcf-control-height (desktop and pointer coarse)', () => {
     fixture.componentRef.setInput('switcher', true);
     fixture.detectChanges();
     // Track height is the control token itself; width is twice the knob plus its 0.25rem inset

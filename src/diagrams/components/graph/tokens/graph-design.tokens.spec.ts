@@ -73,19 +73,19 @@ function declarations(block: string): Record<string, string> {
   return vars;
 }
 
-/** Desktop library token declarations with the narrow/touch media overrides applied on top. */
-function libraryTokens(narrow: boolean): Record<string, string> {
+/** Desktop library token declarations with the touch (coarse pointer) media overrides applied on top. */
+function libraryTokens(touch: boolean): Record<string, string> {
   const css = compile(variablesFile);
   const desktop = declarations(firstRootBlock(css));
-  if (!narrow) return desktop;
+  if (!touch) return desktop;
   const media = [
     ...css.matchAll(
-      /@media\s*\(max-width:\s*767\.98px\),\s*\(pointer:\s*coarse\)\s*\{\s*:root\s*\{([^}]*)\}/g
+      /@media\s*\(pointer:\s*coarse\)\s*\{\s*:root\s*\{([^}]*)\}/g
     ),
   ]
     .map((match) => match[1])
     .find((block) => block.includes('--dcf-control-height'));
-  if (!media) throw new Error('Narrow/touch media query not found in variables.scss');
+  if (!media) throw new Error('Touch (pointer: coarse) media query not found in variables.scss');
   return { ...desktop, ...declarations(media) };
 }
 
@@ -219,7 +219,7 @@ describe('graph design foundation tokens — resolve against the library tokens'
     expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(44);
   });
 
-  it('resolves narrow/touch values: 16/18/14px type and 44/56px controls with a 44px touch target', () => {
+  it('resolves touch (coarse pointer) values: 16/18/14px type and 44/56px controls with a 44px touch target', () => {
     const lib = libraryTokens(true);
     const vars = { ...lib, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, lib)])) };
     expect(toPx(declaration(rootBlock, '--gx-font-size-body-sm')!, vars)).toBe(16);

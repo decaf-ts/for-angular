@@ -460,7 +460,7 @@ describe('control size tokens', () => {
   const core = read('src/assets/core.css');
   const themeVars = read('src/tailwind.theme.css');
   const design = read('DESIGN.md');
-  const [desktop, touch] = variables.split('@media (max-width: 767.98px), (pointer: coarse)');
+  const [desktop, touch] = variables.split('@media (pointer: coarse)');
 
   it('C1: declares the desktop base tokens and the five derived text steps', () => {
     expect(desktop).toContain('--dcf-control-height: 2.25rem; /* 36px */');
@@ -481,9 +481,17 @@ describe('control size tokens', () => {
     }
   });
 
-  it('C2: raises both base tokens on narrow or coarse-pointer screens', () => {
+  it('C2: raises both base tokens on coarse-pointer screens only', () => {
     expect(touch).toContain('--dcf-control-height: 2.75rem; /* 44px */');
     expect(touch).toContain('--dcf-font-size: 1rem; /* 16px */');
+  });
+
+  it('C2b: no width media query sets the control height or the font size token', () => {
+    const widthBlocks = [...variables.matchAll(/@media[^{]*\((?:min|max)-width[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g)].map((m) => m[0]);
+    for (const block of widthBlocks) {
+      expect(block).not.toContain('--dcf-control-height');
+      expect(block).not.toContain('--dcf-font-size');
+    }
   });
 
   it('C3: keeps the derived scale unlayered and lets text-2xl stay a Tailwind default', () => {
