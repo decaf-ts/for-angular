@@ -983,11 +983,11 @@ describe('DcfSelectComponent', () => {
       expect(selectTheme.chevronIcon.split(' ')).toContain('z-10');
     });
 
-    it('keeps the focus outline on the ion branch, one of the controls the styling skill excludes', () => {
-      // decaf-angular-styling: the select ionicTrigger KEEPS its outline (focus lands in the shadow root).
-      expect(selectTheme.ionicTrigger).toContain('dcf-select');
-      expect(selectTheme.ionicTrigger).toContain('focus-within:outline-2');
-      expect(selectTheme.ionicTrigger).toContain('focus-within:outline-primary-shade');
+    it('shows one focus indicator on the ion branch: no outline class, the ring and border come from ionic.scss (TICKET-22-12-2026-02)', () => {
+      const tokens = selectTheme.ionicTrigger.split(' ');
+      expect(tokens).toContain('dcf-select');
+      expect(tokens).toContain('focus-within:outline-hidden');
+      expect(tokens.filter((t) => t.includes('outline') && t !== 'focus-within:outline-hidden')).toEqual([]);
     });
 
     it('should render the hint with the theme classes when provided', () => {
