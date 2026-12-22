@@ -315,8 +315,9 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-font-weight-medium: 500;
 }
 
-/* Narrow or touch screens: larger targets, and 16px text so iOS does not zoom on focus */
-@media (max-width: 767.98px), (pointer: coarse) {
+/* Touch screens only (coarse primary pointer): larger targets, and 16px text so iOS does not zoom on focus.
+   A narrow window with a mouse or trackpad keeps the base 36px / 14px. */
+@media (pointer: coarse) {
   :root {
     --dcf-control-height: 2.75rem; /* 44px */
     --dcf-font-size: 1rem; /* 16px */
