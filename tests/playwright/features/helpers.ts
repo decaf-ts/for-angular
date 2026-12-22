@@ -63,6 +63,9 @@ export async function openRoute(page: Page, path: string, ready: string): Promis
   }
   await expect(page.locator(ready).first()).toBeVisible({ timeout: 45_000 });
   await expectNoDevOverlay(page);
+  // Park the pointer away from the collapsed glass sidebar rail: leaving it at
+  // the default (0,0) keeps the rail expanded over the page's left controls.
+  await page.mouse.move(900, 400);
 }
 
 /** Returns a stable-enough signature of the currently rendered ECharts canvas. */

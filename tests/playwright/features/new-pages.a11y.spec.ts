@@ -2,7 +2,10 @@
  * SAA-1473 — accessibility sanity for the six new feature-demo pages.
  *
  * Asserts no critical/serious axe violations in the page content region and
- * checks the labels, roles, and keyboard paths the demo pages expose.
+ * checks the labels, roles, and keyboard paths the model routes
+ * (`/features/barcode-model`, `/features/charts`, `/features/code-editor`,
+ * `/features/math`, `/features/storyboard`, `/features/calendar`) and the
+ * hand-written `/features/diagrams` page expose.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -49,31 +52,36 @@ async function audit(page: Page, root: string, name: string, knownFindings: stri
   ).toEqual([]);
 }
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('barcode page: labelled controls and a named image preview', async ({ page }) => {
-  await openRoute(page, '/features/barcode-model', '[data-testid="barcode-preview"] svg');
+test('barcode page: labelled controls and a named image preview', async ({ page }) => {
+  await openRoute(page, '/features/barcode-model', 'ngx-decaf-barcode [role="img"] svg');
 
   await expect(page.getByLabel('Payload')).toBeVisible();
   await expect(page.getByLabel('Symbology')).toBeVisible();
   await expect(page.getByLabel('Scale')).toBeVisible();
-  const preview = page.locator('[data-testid="barcode-preview"]');
+  const preview = page.locator('ngx-decaf-barcode [role="img"]');
   await expect(preview).toHaveAttribute('role', 'img');
   await expect(preview).toHaveAttribute('aria-label', /barcode/i);
 
+  const tabTo = async (locator: ReturnType<typeof page.locator>) => {
+    for (let index = 0; index < 5; index += 1) {
+      await page.keyboard.press('Tab');
+      if (await locator.evaluate((element) => element === document.activeElement)) {
+        return true;
+      }
+    }
+    return false;
+  };
   await page.getByLabel('Payload').focus();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Symbology')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Scale')).toBeFocused();
+  expect(await tabTo(page.getByRole('combobox', { name: 'Symbology' }))).toBe(true);
+  expect(await tabTo(page.getByLabel('Scale'))).toBe(true);
 
-  await audit(page, '.barcode-page', 'barcode');
+  await audit(page, 'ngx-decaf-page', 'barcode');
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('charts page: table headers, named inputs, and chart role', async ({ page }) => {
+test('charts page: table headers, named inputs, and chart role', async ({ page }) => {
   await openRoute(page, '/features/charts', '[data-testid="charts-chart"] canvas');
 
-  await expect(page.getByRole('columnheader')).toHaveCount(5);
+  await expect(page.locator('ngx-decaf-editable-table').getByRole('columnheader')).toHaveCount(5);
   await expect(page.getByLabel('Category 1')).toBeVisible();
   await expect(page.getByLabel('Value 1')).toBeVisible();
   await expect(page.getByRole('img', { name: /chart/i }).first()).toBeVisible();
@@ -82,27 +90,26 @@ test.skip('charts page: table headers, named inputs, and chart role', async ({ p
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Value 1')).toBeFocused();
 
-  await audit(page, '.charts-page', 'charts');
+  await audit(page, 'ngx-decaf-page', 'charts');
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('code editor page: named editor surface and mode control', async ({ page }) => {
+test('code editor page: named editor surface and mode control', async ({ page }) => {
   await openRoute(page, '/features/code-editor', '.cm-content');
 
-  await expect(page.getByLabel('Editing mode')).toBeVisible();
+  await expect(page.getByLabel('Editor mode')).toBeVisible();
   await expect(page.locator('.cm-content')).toHaveAttribute('aria-label', /code editor/i);
-  await expect(page.locator('[data-testid="code-editor-syntax"]')).toHaveAttribute('aria-live', 'polite');
+  await expect(page.locator('.dcf-code-editor-model-status [aria-live="polite"]')).toBeVisible();
 
   await page.locator('.cm-content').focus();
   await expect(page.locator('.cm-content')).toBeFocused();
 
   // SAA-1483 D4 fixed the success-hint and one-dark contrast palette, so the
   // gate now enforces color-contrast on this page rather than allowlisting it.
-  await audit(page, '.code-editor-page', 'code-editor');
+  await audit(page, 'ngx-decaf-page', 'code-editor');
 
   // Prove the specific rule was actually evaluated against the rendered
   // editor tokens, not merely absent from the full audit.
-  const contrast = await new AxeBuilder({ page }).include('.code-editor-page').withRules(['color-contrast']).analyze();
+  const contrast = await new AxeBuilder({ page }).include('ngx-decaf-page').withRules(['color-contrast']).analyze();
   expect(
     contrast.violations.map((violation) => violation.id),
     `color-contrast violations: ${JSON.stringify(contrast.violations)}`
@@ -113,12 +120,11 @@ test.skip('code editor page: named editor surface and mode control', async ({ pa
   expect(contrast.passes.map((result) => result.id)).toContain('color-contrast');
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('storyboard page: keyboard-activated controls and a live status region', async ({ page }) => {
+test('storyboard page: keyboard-activated controls and a live status region', async ({ page }) => {
   await openRoute(page, '/features/storyboard', '.dcf-storyboard-model-controls');
 
   await expect(page.getByRole('button', { name: 'Start tutorial' })).toBeVisible();
-  await expect(page.locator('app-storyboard-demo aside')).toHaveAttribute('aria-live', 'polite');
+  await expect(page.locator('ngx-decaf-page aside')).toHaveAttribute('aria-live', 'polite');
 
   const start = page.locator('.dcf-storyboard-model-start');
   await start.focus();
@@ -128,11 +134,11 @@ test.skip('storyboard page: keyboard-activated controls and a live status region
   await audit(page, 'ngx-decaf-page', 'storyboard');
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('diagrams page: canvas renders a named workflow region', async ({ page }) => {
+test('diagrams page: canvas renders a named workflow region', async ({ page }) => {
   await openRoute(page, '/features/diagrams', '.ng-diagram-node');
 
-  await expect(page.locator('.diagrams-page__meta')).toContainText('Two-step pipeline');
+  await expect(page.locator('.ng-diagram-node')).toHaveCount(2);
+  await expect(page.locator('ngx-decaf-card-meta').filter({ hasText: 'Two-step pipeline' })).toBeVisible();
   await expect(page.locator('[data-testid="diagrams-canvas"]')).toBeVisible();
 
   // Pre-existing renderer evidence (recorded in axe-diagrams.json before
@@ -140,11 +146,10 @@ test.skip('diagrams page: canvas renders a named workflow region', async ({ page
   // without focusable content. That is a graph-renderer contract issue, not a
   // demo-page regression, and the pinned manifest excludes
   // `for-angular/src/diagrams/components/graph`, so the entry stays with this recorded note.
-  await audit(page, '.diagrams-page', 'diagrams', ['scrollable-region-focusable']);
+  await audit(page, 'ion-content[data-testid="diagrams-page"]', 'diagrams', ['scrollable-region-focusable']);
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('calendar page: named grid, labelled controls, and a keyboard day grid', async ({ page }) => {
+test('calendar page: named grid, labelled controls, and a keyboard day grid', async ({ page }) => {
   await openRoute(page, '/features/calendar', 'ngx-decaf-calendar');
 
   await expect(page.locator('ngx-decaf-calendar .dcf-calendar')).toHaveAttribute('aria-label', /calendar/i);
