@@ -78,6 +78,8 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   palette when `switcher` is false.
 - `inline` arranges options in one horizontal row with a gap; it affects only
   options-group mode and defaults to `false` (vertical list).
+- The single-box `label` hit area is at least 24 CSS px tall (`boxLabel.base` carries
+  `min-h-6 items-center`), meeting WCAG 2.5.8 target size even though the box itself is 20 px.
 
 ## Gotchas (do not regress)
 - **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)

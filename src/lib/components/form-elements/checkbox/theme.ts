@@ -19,7 +19,8 @@
  * @property {string} group - Column wrapper of the switcher and single-box branches.
  * @property {string} optionsGroup - Column wrapper of the options (checkbox group) branch.
  * @property {Readonly<Record<'base' | 'disabled' | 'enabled', string>>} boxLabel - Label row of
- * the box appearance; `base` is always applied and exactly one state entry is appended.
+ * the box appearance; `base` is always applied and exactly one state entry is appended. `base`
+ * enforces the WCAG 2.5.8 minimum 24 CSS px hit area (`min-h-6`, vertically centered).
  * @property {Readonly<Record<'base' | 'disabled' | 'enabled', string>>} switchLabel - Label row
  * of the switch appearance; `base` is always applied and exactly one state entry is appended.
  * @property {string} hiddenInput - Visually hidden native input of the switch appearance.
@@ -98,7 +99,7 @@ export const checkboxTheme = {
   optionsGroup: 'flex flex-col gap-2',
   inlineGroup: 'flex flex-row gap-2',
   boxLabel: {
-    base: 'flex group',
+    base: 'flex min-h-6 items-center group',
     disabled: 'cursor-not-allowed opacity-60',
     enabled: 'cursor-pointer',
   },
