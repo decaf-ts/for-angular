@@ -169,7 +169,7 @@ destroyed; the next host instance resumes the same step.
 - **Sizing and typography**: text reads `var(--text-base)` (bubble title and close), `var(--text-sm)`
   (bubble content) and `var(--text-xs)` (progress, action buttons, spotlight/callout badges and
   hints). The bubble action buttons take the small control formula
-  `min-height: calc(var(--dcf-control-height) - 0.5rem)` (28px desktop / 36px narrow/touch); the
+  `min-height: calc(var(--dcf-control-height) - 0.5rem)` (28px desktop / 36px touch); the
   badge boxes keep 24px (spotlight) and 22px (callout) and the close button stays compact.
 - **Palette rule**: the stylesheet reads the Tailwind gray tokens (`var(--color-gray-*)`) with NO
   hex fallbacks; `#5b2ecc` stays only as the sanctioned `var(--dcf-color-primary, #5b2ecc)`

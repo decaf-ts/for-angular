@@ -11,14 +11,14 @@
  *   padding exception; section rhythm is 24px.
  * - Type is exactly two body sizes plus one label size, aliased to the library's
  *   derived `--text-sm` / `--text-base` / `--text-xs` steps (desktop 14/16/12px,
- *   narrow/touch 16/18/14px).
+ *   touch 16/18/14px).
  * - There is ONE accent (primary/selection/focus). Everything else is a
  *   semantic status (success / warning / danger / info). Per-category colour is
  *   reserved for category encoding (node/port/connection identity), never for
  *   decorative node chrome; a category dot/icon carries that meaning.
  * - One border per surface; depth comes from background contrast and spacing,
  *   not nested outlines.
- * - Density reads the library `--dcf-control-height` (desktop 36px, narrow/touch
+ * - Density reads the library `--dcf-control-height` (desktop 36px, touch
  *   44px); comfortable adds 0.75rem. The 44px touch target stays a graph floor.
  * - A custom property holding `var()` resolves on the element that declares it,
  *   so the `:root` aliases below freeze the library tokens at the root. Every
@@ -115,7 +115,7 @@
   --gx-shadow-overlay: 0 16px 40px rgba(15, 23, 42, 0.4);
 
   /* ---- Density: control heights alias --dcf-control-height --------------- */
-  --gx-control-height: var(--dcf-control-height); /* 36px desktop, 44px narrow/touch */
+  --gx-control-height: var(--dcf-control-height); /* 36px desktop, 44px touch */
   --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem); /* comfortable: 48px / 56px */
   --gx-density-gap: var(--gx-space-2);
   --gx-touch-target: 44px; /* WCAG 2.5.5 minimum */

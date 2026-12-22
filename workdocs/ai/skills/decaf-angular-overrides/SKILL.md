@@ -118,7 +118,7 @@ Keep the `protected readonly host` constructor parameter: the provider's type co
 
 - Control size: set `--dcf-control-height` on `:root` or any container; the subtree resizes.
 - Font size: set `--dcf-font-size` on `:root` only; `--text-xs`..`--text-xl` re-derive. A consumer `@theme` override of `--text-*` loses to the library's unlayered `:root` values; a scoped font change must set `--text-*` on that scope.
-- Repeat `@media (max-width: 767.98px), (pointer: coarse)` in the override, or the touch size (44px / 16px) is lost.
+- Repeat `@media (pointer: coarse)` in the override, or the touch size (44px / 16px) is lost.
 
 ## Rules
 

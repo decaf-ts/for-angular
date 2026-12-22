@@ -91,7 +91,7 @@ Tailwind slots, plus `codeEditorSyntaxTokens`: the three One Dark syntax familie
 field. The `elementClass` getter joins active host slots with the caller's `className`.
 The stylesheet reaches CodeMirror's generated elements under the stable
 `dcf-code-editor-host` hook because the component uses `ViewEncapsulation.None`. The
-`.cm-editor` text reads `var(--text-sm)` (14px desktop / 16px narrow/touch) and the formula
+`.cm-editor` text reads `var(--text-sm)` (14px desktop / 16px touch) and the formula
 editor's minimum height is `calc(var(--dcf-control-height) - 0.5rem)` (28px / 36px), aligned
 between `codeEditorTheme.hostFormula` and the stylesheet; the code-mode 160px defaults stay.
 Focus uses the shared text-field pattern with one indicator: the host wrapper draws

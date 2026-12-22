@@ -89,7 +89,7 @@ math-field {
     color: var(--dcf-color-primary);
   }
 
-  // Size steps: the formula font size comes from the `--text-*` scale (desktop / narrow-touch:
+  // Size steps: the formula font size comes from the `--text-*` scale (desktop / touch:
   // small 14/16px, default 16/18px, large 19/21px). MathLive's own menu typography keeps the
   // `--ui-font-size` bindings below; the line height is set here as well because MathLive lays
   // its content out inside the shadow root and does not always inherit it.

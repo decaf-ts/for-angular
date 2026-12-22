@@ -123,3 +123,32 @@ The full unit suite was not run by the planner. The last recorded run is 613 fil
 
 `required`: shared code with consumers outside the task. Guards: C2 and the new width check in `src/lib/tokens.spec.ts`, the
 touch case in `graph-design.tokens.spec.ts`, and the new `control-size-tokens.spec.ts` for the three screens.
+
+## Implementation (implementer)
+
+Three commits on `DECAF-26_newForAngular`: `2a840fd4` test(tokens) (failing checks), `ac836381` fix(theme) (one query), and the docs commit (hash in the final report). `variables.scss` now uses `@media (pointer: coarse)` only; base 36px/14px unchanged.
+
+### Reference Map
+- Target and analog: `src/assets/theme/variables.scss:318-324` (the rule changed, no component built).
+- Skills read: `decaf-angular-styling`, `decaf-angular-overrides`, `decaf-angular-testing`. Gaps: none.
+
+### Failing run (commit 1, before the CSS change)
+`test:fast` on `tokens.spec.ts` + `graph-design.tokens.spec.ts`: 3 failed, 99 passed. Failures: C2 (split string absent), C2b (width query sets the tokens), graph touch case (query not found). Playwright `control-size-tokens`: 2 failed (fine at 767 and 390: got 2.75rem), 3 passed (fine 1280, touch 390, touch 1280). Exactly the expected set.
+
+### Passing run (after)
+- tokens + graph tokens + checkbox specs: 3 files, 145 passed. Size net: 22 files, 864 passed (base 862 + C2b + new case), 64 s.
+- Playwright `control-size-tokens scrum.responsive-a11y scrum.axe kanban.board`: 18 passed (5 new + 13 base).
+- `check:lib-css` ok; tsc lib 0; tsc spec 0; `rtk proxy npm run lint` pass.
+- `probe.cjs`: only `edge-fine-767` and `narrow-fine-390` changed (now 36/14); `rules` still 3; overflow 0.
+
+### Docs
+All places in the Blast radius table updated. README/HowToUse sizing lines identical (`diff` empty); README diff is 2 lines. `instructions.md` edited on disk only (git-ignored). Gate greps: 767.98px gone everywhere; remaining "below 768px" hits are `src/harness-ui` shell layout text, and the graph `OD11 ... narrow/coarse-pointer` scss comments belong to the flagged 640px graph rules, both left alone.
+
+### Not verified
+Dark screenshots: the page was loaded with `colorScheme: dark` but the app theme may not follow the media query, so I did not confirm they are dark. No keyboard walk. Hybrid (touch laptop) devices not emulated. Full unit suite not run (reviewer's).
+
+### Screenshots (git-ignored)
+`workdocs/ai/reports/TICKET-22-12-2026-03-shots/{before,after}-{fine-1280,fine-390,touch-390}-{light,dark}.png`; script `evidence/shots.cjs`.
+
+## Tokens
+not available

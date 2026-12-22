@@ -37,7 +37,7 @@
  * text classes per rendering branch (each branch carries its own margin).
  * @property {Readonly<Record<'knobBase' | 'trackBase' | 'trackDisabled', string>>} switch -
  * Static switch appearance classes: track base, disabled track and knob base. Track height, width
- * and knob diameter derive from `--dcf-control-height` (36px desktop, 44px narrow or coarse), so
+ * and knob diameter derive from `--dcf-control-height` (36px desktop, 44px touch (pointer coarse)), so
  * the switch tracks the same control-size token as inputs and buttons.
  * @property {Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>} switchTrack -
  * Active track palette per `color` input and checked state.

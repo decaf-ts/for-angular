@@ -122,7 +122,7 @@ So `dark:` utilities react to the service with no component code.
 
 Defined in `src/assets/theme/variables.scss`; contract in `DESIGN.md` (Layout, Typography).
 
-- `--dcf-control-height`: 36px; 44px under `@media (max-width: 767.98px), (pointer: coarse)`. Every single-line field and button box reads it.
+- `--dcf-control-height`: 36px; 44px (touch only, a narrow window with a mouse keeps 36px) under `@media (pointer: coarse)`. Every single-line field and button box reads it.
 - `--dcf-font-size`: 14px; 16px under the same query. `--text-xs`..`--text-xl` derive from it (unlayered `:root`); `text-2xl` and up stay Tailwind defaults.
 - Sizes: `small` = `calc(var(--dcf-control-height)-0.5rem)`, `large` = `calc(var(--dcf-control-height)+0.75rem)`, written in the component's `theme.ts` class string. Never add derived root variables for them.
 - Write rem; px only in comments. No new fixed control height (`h-10`, `!h-10`, `min-h-[40px]`) or fixed font size in a component: use the token or a `text-*` step.

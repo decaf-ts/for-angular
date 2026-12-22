@@ -89,7 +89,7 @@ actions). Implements `IDecafComponent` and is registered with `@Dynamic()` under
   `addRow`. The control-owned slots `label`, `input`, `saveButton` and `removeButton` were
   removed; `ngx-decaf-input` and `ngx-decaf-button` themes own the appearance. Every field box is
   `--dcf-control-height` tall and every round action is a `--dcf-control-height` square (36px
-  desktop, 44px coarse/narrow); no `.dcf-touch-target` class is used.
+  desktop, 44px touch); no `.dcf-touch-target` class is used.
 - **i18n**: labels, placeholders, aria-label values and announcements resolve from
   `component.add_properties.*` keys in both `en` and `pt` catalogs. Parameters use single braces
   (`{name}`).

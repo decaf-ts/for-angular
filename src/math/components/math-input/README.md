@@ -59,12 +59,12 @@ touch viewports.
 
 | Custom property | Default | Effect |
 | --- | --- | --- |
-| `--dcf-math-font-size-small` | `var(--text-sm)` (14px desktop / 16px narrow) | Formula font size for `size="small"`. |
+| `--dcf-math-font-size-small` | `var(--text-sm)` (14px desktop / 16px touch) | Formula font size for `size="small"`. |
 | `--dcf-math-font-size-default` | `var(--text-base)` (16px / 18px) | Formula font size for `size="default"`. |
 | `--dcf-math-font-size-large` | `calc(var(--text-lg) + 0.125rem)` (19px / 21px) | Formula font size for `size="large"`. |
 | `--dcf-math-padding-block` | `calc(var(--dcf-control-height) * 0.125)` (4.5px / 5.5px) | Vertical padding between the border and MathLive's content; replaces the input field's `px-4` with the inline token below. |
 | `--dcf-math-padding-inline` | `calc(var(--dcf-font-size) + 0.125rem)` (16px / 18px) | Horizontal padding of the math field, aligned with the input field text. |
-| `--dcf-math-toggle-size` | `max(1.5rem, calc(formula font size * 1.75))` (24.5/28/33.3px desktop; 28/31.5/36.8px narrow) | Square size of the keyboard and menu toggles; never below the 24px target. |
+| `--dcf-math-toggle-size` | `max(1.5rem, calc(formula font size * 1.75))` (24.5/28/33.3px desktop; 28/31.5/36.8px touch) | Square size of the keyboard and menu toggles; never below the 24px target. |
 | `--dcf-math-toggle-gap` | `calc(var(--dcf-font-size) * 0.125)` (1.75px / 2px) | Gap after each toggle against the field edge. |
 
 ```html
@@ -99,7 +99,7 @@ touch viewports.
   swapping the toggle icons. The formula font size is set on the host (`font-size`) from the
   `--dcf-math-font-size-*` variables; `--ui-font-size` keeps the MathLive menu typography bound to
   `var(--text-sm)` for small/default and `var(--text-base)` for `large` (14/16px desktop,
-  16/18px narrow/touch).
+  16/18px touch).
 - MathLive's shadow stylesheet gives the container a 4px padding and 39px minimum height and
   forces 60px toggles on coarse pointers. The math stylesheet resets the container padding and
   minimum height, sets the toggle width/height and min-width/min-height, and makes the host a
