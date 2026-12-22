@@ -55,3 +55,7 @@ graph routes follow the 600/60s `default` budget and `resolve`/`methods`/`engine
 `GET /graph/node-types` still answers 200.
 
 The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same change that completes it; in a team-mode session the orchestrator's closing commit does it, after the reviewer approves.
+
+## Resolution
+
+Not a bug (owner, 2026-12-22): the throttler limits are package defaults configurable through `GraphExecutionModule.forRoot` options (`catalogueOptions.resolveRateLimit`, `catalogueOptions.methodsRateLimit`, `engineOptions.rateLimit`). The Playwright preload `tests/playwright/graph/backend-rate-limit.cjs` supplies that configuration for the test backend. Closed without a package change.
