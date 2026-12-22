@@ -349,6 +349,45 @@ describe('ValidatorFactory', () => {
     });
   });
 
+  describe('file input type through the generic type validator', () => {
+    const DATA_URL = 'data:text/plain;base64,aGVsbG8=';
+
+    beforeAll(() => {
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        // 'angular' flavour already registered by another suite sharing this worker
+      }
+    });
+
+    const typeValidator = () => ValidatorFactory.spawn(field({ type: HTML5InputTypes.FILE }), ValidationKeys.TYPE);
+
+    it('translates file to the string expected type and keeps the view side', () => {
+      const engine = NgxRenderingEngine.get();
+      expect(engine.translate(HTML5InputTypes.FILE, false)).toBe('string');
+      expect(engine.translate(HTML5InputTypes.FILE)).toBe('file');
+    });
+
+    it.each<{ name: string; value: () => unknown }>([
+      { name: 'a data URL', value: () => DATA_URL },
+      { name: 'a JSON string of data URLs', value: () => JSON.stringify([DATA_URL, DATA_URL]) },
+      { name: 'a FileList-like object', value: () => ({ length: 1, 0: new File(['a'], 'a.txt'), item: () => null }) },
+      { name: 'an array of File', value: () => [new File(['a'], 'a.txt')] },
+    ])('accepts $name', ({ value }) => {
+      expect(typeValidator()(new FormControl(value()))).toBeNull();
+    });
+
+    it('skips undefined and null', () => {
+      expect(typeValidator()(new FormControl(undefined))).toBeNull();
+      expect(typeValidator()(new FormControl(null))).toBeNull();
+    });
+
+    it('still reports required on an empty file field', () => {
+      const required = ValidatorFactory.spawn(field({ type: HTML5InputTypes.FILE, required: true }), ValidationKeys.REQUIRED);
+      expect(required(new FormControl(''))).toEqual({ [ValidationKeys.REQUIRED]: true });
+    });
+  });
+
   describe('pattern-backed validators addressed by their own key', () => {
     it('validates email addresses through the email key', () => {
       const validator = ValidatorFactory.spawn(
@@ -711,6 +750,7 @@ describe('ValidatorFactory', () => {
         { type: 'checkbox', value: 'true' },
         { type: 'select', value: 'a' },
         { type: 'textarea', value: 'some text' },
+        { type: 'file', value: 'data:text/plain;base64,aGVsbG8=' },
       ])('keeps a $type field valid with a validationMessage set', ({ type, value }) => {
         const validator = ValidatorFactory.spawn(field({ type, validationMessage: MESSAGE }), ValidationKeys.TYPE);
 
