@@ -90,6 +90,12 @@ export default tseslint.config(
           message:
             'Use @decaf-ts/integrations/graph/shared instead. The bare export pulls in the execution engine (backend-only).',
         },
+        {
+          name: '@decaf-ts/decorator-validation',
+          importNames: ['isValidDate'],
+          message:
+            'BUG-14-12-2026-04: the package isValidDate accepts an Invalid Date. Use isValidDate from src/lib/shared/helpers instead until the upstream fix is published.',
+        },
       ],
     },
   },

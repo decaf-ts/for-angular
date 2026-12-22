@@ -19,7 +19,7 @@ import {
 import { ValidatorFactory } from '../../shared/ValidatorFactory';
 
 import { BaseComponentProps } from '../../shared/constants';
-import { asLength, cleanSpaces, dateFromString, isDefinitionVisibilityHidden } from '../../shared/helpers';
+import { asLength, cleanSpaces, dateFromString, isDefinitionVisibilityHidden, isValidDate } from '../../shared/helpers';
 import type { IFormComponentProperties } from '../../shared/interfaces';
 import type { FieldUpdateMode, FormParent, FormParentGroup, KeyValue } from '../../shared/types';
 
@@ -888,8 +888,9 @@ export class NgxFormService {
     } else {
       return raw;
     }
-    // isValidDate() from decorator-validation passes an Invalid Date (Number.isNaN on a Date object is always false), so check getTime() here.
-    if (!date || Number.isNaN(date.getTime())) return undefined;
+    // BUG-14-12-2026-04: the package isValidDate accepts an Invalid Date (!Number.isNaN(date)),
+    // so validate with the repository's own helper at this boundary.
+    if (!date || !isValidDate(date)) return undefined;
     return formatDate(date, pattern);
   }
 
