@@ -108,8 +108,7 @@ test.describe('GraphForeachLoopNode — single loop discipline (G4-R2)', () => {
     await gotoGraph(page);
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('an empty Foreach loop contributes exactly one ghost and one item/loop edge pair', async ({ page }) => {
+  test('an empty Foreach loop contributes exactly one ghost and one item/loop edge pair', async ({ page }) => {
     // The demo loop already holds a body, so it renders no ghost (F1). A
     // palette-added empty `core.loop.foreach` is the case that owns a ghost.
     const before = edgeLabelCounts(await edgeLabels(page));
@@ -125,8 +124,7 @@ test.describe('GraphForeachLoopNode — single loop discipline (G4-R2)', () => {
     expect(after.loop).toBe(before.loop + 1);
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('adding the first body node replaces the ghost with the canonical loop chain', async ({ page }) => {
+  test('adding the first body node replaces the ghost with the canonical loop chain', async ({ page }) => {
     await addEmptyForeach(page);
     const edgesBefore = await getEdgeCount(page);
     const labelsBefore = await edgeLabels(page);
@@ -167,15 +165,13 @@ test.describe('GraphForeachLoopNode — R2-3(5) ghost affordance lifecycle', () 
     await addEmptyForeach(page);
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('keeps the ghost visible while the loop holds no body node', async ({ page }) => {
+  test('keeps the ghost visible while the loop holds no body node', async ({ page }) => {
     const ghost = getGhostArticle(page);
     await expect(ghost).toBeVisible();
     await expect(ghost).not.toHaveClass(/graph-ghost-node--muted/);
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('retires the ghost once the loop holds a body node', async ({ page }) => {
+  test('retires the ghost once the loop holds a body node', async ({ page }) => {
     // Add a real loop body through the ghost's own add-node anchor.
     await page.locator('.graph-ghost-node').first().click();
     await expect(page.locator('.graph-renderer__palette-list')).toBeVisible({ timeout: 10000 });

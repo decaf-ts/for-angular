@@ -149,8 +149,7 @@ for (const viewport of VIEWPORTS) {
   test.describe(`docked run console at ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
-    // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-    test.skip('lowered bar stays in viewport and raised controls paint above the inspector dock', async ({ page }) => {
+    test('lowered bar stays in viewport and raised controls paint above the inspector dock', async ({ page }) => {
       test.setTimeout(180_000);
       await gotoWorkflow(page);
 
