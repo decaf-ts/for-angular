@@ -249,6 +249,8 @@ export abstract class DcfFormDirective
    * @param {string} [eventName] - Optional override event name.
    * @param {string} [componentName] - Optional override component name.
    * @return {Promise<boolean | void>} Resolution status of the submission.
+   * @summary Emits the submit event when the form data is not empty, or when it is empty only because display
+   * elements without a value were omitted (`NgxFormService.hasEmptyDisplay`).
    */
   override async submit(event?: SubmitEvent, eventName?: string, componentName?: string): Promise<boolean | void> {
     if (event) {
@@ -287,7 +289,7 @@ export abstract class DcfFormDirective
 
     this.changeDetectorRef.detectChanges();
     const data = NgxFormService.getFormData(formGroup, this.model() as Model);
-    if (Object.keys(data).length > 0) {
+    if (Object.keys(data).length > 0 || NgxFormService.hasEmptyDisplay(formGroup)) {
       return this.submitEventEmit(data, componentName, eventName, this.handlers());
     }
   }

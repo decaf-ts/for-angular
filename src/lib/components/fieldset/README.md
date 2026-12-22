@@ -106,6 +106,10 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
   clips horizontally with `overflow-x: clip` plus `0.25rem` inline padding; the item list keeps
   its own vertical scroll (`overflow-y: auto`). The read branch (`multiple` true) does not
   render the `.dcf-fieldset-component` wrapper, so it has no clip — unchanged behavior.
+- Display-element children (no `formControl` input) keep their control but are omitted from the form data while
+  they hold no value, also in collection rows; cloned and reset rows hold `undefined`, so an untouched row is never
+  emitted. A field child must declare `formControl` as an input. Spec:
+  `src/lib/engine/contract/form-display-elements-contract.spec.ts`.
 
 ## Gotchas (do not regress)
 

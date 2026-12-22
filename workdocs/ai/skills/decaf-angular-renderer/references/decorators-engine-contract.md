@@ -61,6 +61,7 @@ For list and table rows, `NgxRenderingEngine.toItemDefinition` is only decoratio
 | Default page selects active route view and forwards its tag, model and globals to independent renderer. View props override page defaults; CRUD view model selects renderer repository. | `views-route-contract.spec.ts`, `route-data-precedence-contract.spec.ts` |
 | Route data write order: caller `data` < generated (`model`/`views`) < `page` inputs (default-page routes only). | `route-data-precedence-contract.spec.ts` |
 | Route views accept `views: { list, crud }` and top-level `list`/`crud` shorthands. Shorthands win by key; nested props merge. Transformer emits only merged `views` data key. | `route-data-precedence-contract.spec.ts`, `views-route-contract.spec.ts` |
+| A display element (component without a `formControl` input: badge, card, chart, section...) keeps its control but its key is omitted from `getFormData`, in rows and disabled arrays too, while the value is `null`/`undefined`; `''`, `false`, `0` and typed values are still sent. An unregistered tag and a direct `addControlFromProps` call mean field; a field sharing the control removes the mark; cloned and reset marked controls hold `undefined`. A custom field must declare `formControl` as an input. | `form-display-elements-contract.spec.ts` |
 
 ## 5. Spec tips learned while writing these
 

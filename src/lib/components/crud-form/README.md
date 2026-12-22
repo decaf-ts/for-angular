@@ -146,6 +146,11 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
   It uses `NgxRenderingEngine.createHostComponent` for component creation.
 - Back button: with handlers -> emits `ActionRoles.cancel`; without -> resets the group
   via `NgxFormService.reset`.
+- Display elements (components without a `formControl` input, e.g. badge, card, chart) keep their control, so a
+  stored value still loads and shows, but `getFormData` omits the key while the value is `null` or `undefined`
+  (rows and disabled arrays included; `''`, `false`, `0` are still sent). A form with only display elements still
+  emits `submitEvent`. A custom field must declare `formControl` as an input, or it is treated as display.
+  Spec: `src/lib/engine/contract/form-display-elements-contract.spec.ts`.
 
 ## Gotchas (do not regress)
 

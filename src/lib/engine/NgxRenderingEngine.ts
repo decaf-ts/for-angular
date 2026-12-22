@@ -885,7 +885,8 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
           {
             ...inputs,
             ...(session.parentProps ?? {}),
-          } as IFormComponentProperties
+          } as IFormComponentProperties,
+          NgxRenderingEngine.isDisplayOnly(child as AngularFieldDef)
         );
       }
       prepared.push(child);
@@ -1314,6 +1315,23 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    */
   override async initialize(): Promise<void> {
     this.initialized = true;
+  }
+
+  /**
+   * @description Tells whether a child is a display element rather than a field.
+   * @summary A component that declares a `formControl` input is a field: the engine delivers the control through
+   * that input. Any other component (badge, card, chart, section...) only displays, so its control is marked and
+   * left out of the form data while it holds no value. A component that cannot be resolved (unregistered tag) is
+   * treated as a field. A custom field must declare `formControl` as an input to be classified as one.
+   * @param {AngularFieldDef} definition - Child definition (`component` instance, else the registry entry of `tag`)
+   * @return {boolean} `true` when the component has no `formControl` input
+   * @private
+   * @static
+   */
+  private static isDisplayOnly(definition: AngularFieldDef): boolean {
+    const type = (definition.component ?? NgxRenderingEngine._components.get(definition.tag))?.constructor;
+    const inputs = type ? reflectComponentType(type as Type<unknown>)?.inputs : undefined;
+    return !!inputs && !inputs.some(({ propName }) => propName === 'formControl');
   }
 
   /**

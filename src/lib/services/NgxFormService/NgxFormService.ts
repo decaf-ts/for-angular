@@ -73,6 +73,45 @@ export class NgxFormService {
   private static controls: WeakMap<AbstractControl, FieldProperties> = new WeakMap<AbstractControl, FieldProperties>();
 
   /**
+   * @description Controls created for display elements (badge, card, chart...), which declare no `formControl` input.
+   * @summary A marked control still exists, so a stored value can be loaded into it and shown, but it is left out of
+   * the form data while its value is `null` or `undefined`. A field that shares the control removes the mark.
+   * @type {WeakSet<AbstractControl>}
+   * @private
+   * @static
+   */
+  private static readonly displayOnly = new WeakSet<AbstractControl>();
+
+  /**
+   * @description Tells whether a control belongs to a display element and holds no value.
+   * @summary Only `null` and `undefined` count as no value; `''`, `false` and `0` are values.
+   * @param {AbstractControl} control - Control to inspect
+   * @return {boolean} `true` when the control is marked as display and its value is `null` or `undefined`
+   * @private
+   * @static
+   */
+  private static isEmptyDisplay(control: AbstractControl): boolean {
+    return this.displayOnly.has(control) && control.value == null;
+  }
+
+  /**
+   * @description Tells whether a form group has an active display control with no value.
+   * @summary Lets the form directive keep emitting `submitEvent` for a form made only of display elements, whose
+   * data is empty because those keys are omitted. Hidden and disabled controls do not count.
+   * @param {FormGroup} formGroup - Group to inspect
+   * @return {boolean} `true` when at least one active, visible display control holds no value
+   * @static
+   */
+  static hasEmptyDisplay(formGroup: FormGroup): boolean {
+    return Object.values(formGroup.controls).some(
+      (control) =>
+        this.isEmptyDisplay(control) &&
+        (control.enabled || formGroup.disabled) &&
+        !this.resolvesHidden(this.getPropsFromControl(control as FormControl))
+    );
+  }
+
+  /**
    * @description Resolves whether a field must be excluded from form participation.
    * @summary A field kept in the render tree with `props.visibility.hidden === true` (or an ancestor/class
    * hidden root) does not register a control, validate, or submit unless the explicit `includeHidden`
@@ -225,7 +264,9 @@ export class NgxFormService {
    * @summary Creates a deep copy of a FormControl, FormGroup, or FormArray, preserving
    * validators but resetting values and state. This is useful for creating new instances
    * of form controls with the same validation rules, particularly in dynamic FormArrays
-   * where new groups need to be added with identical structure.
+   * where new groups need to be added with identical structure. A control marked as display clones
+   * to a marked control holding `undefined` (not `null`, which the row filter counts as content), so an
+   * untouched cloned row is never emitted.
    * @param {AbstractControl} control - The control to clone (FormControl, FormGroup, or FormArray)
    * @return {AbstractControl} A new instance of the control with the same validators
    * @throws {Error} If the control type is not supported
@@ -240,7 +281,9 @@ export class NgxFormService {
     };
     if (control instanceof FormControl) {
       const meta = this.controls.get(control);
-      const cloned = new FormControl('', validators);
+      const display = this.displayOnly.has(control);
+      const cloned = new FormControl({ value: display ? undefined : '', disabled: false }, validators);
+      if (display) this.displayOnly.add(cloned);
       if (meta && (isDefinitionVisibilityHidden(meta as KeyValue) || (meta as KeyValue)['includeHidden'] === true)) {
         this.register(cloned, meta);
       }
@@ -330,6 +373,8 @@ export class NgxFormService {
    * @param {IFormComponentProperties} componentProps - The component properties defining the control configuration
    * @param {Partial<IFormComponentProperties>} [parentProps={}] - Properties from the parent component for context
    * @param {number} [index=0] - The index for multiple controls in FormArrays
+   * @param {boolean} [displayOnly=false] - Marks the created control as a display element's; a field that shares
+   * an already marked control removes the mark, in either order
    * @return {FormParent} The updated form parent (FormGroup or FormArray)
    * @private
    * @static
@@ -338,7 +383,8 @@ export class NgxFormService {
     formGroup: FormParent,
     componentProps: IFormComponentProperties,
     parentProps: Partial<IFormComponentProperties> = {},
-    index: number = 0
+    index: number = 0,
+    displayOnly: boolean = false
   ): FormParent {
     if (this.resolvesHidden(componentProps, parentProps)) return formGroup;
     const isIncludedHidden =
@@ -362,6 +408,7 @@ export class NgxFormService {
     if (!parentGroup.get(controlName)) {
       const control = NgxFormService.fromProps(registeredProps, componentProps.updateMode || 'change');
       NgxFormService.register(control, registeredProps);
+      if (displayOnly) this.displayOnly.add(control);
       if (parentGroup instanceof FormGroup) {
         parentGroup.addControl(controlName, control);
       }
@@ -387,6 +434,7 @@ export class NgxFormService {
     if (isNested) componentProps['formGroup'] = rootGroup as FormGroup;
     else delete (componentProps as KeyValue)['formGroup'];
     componentProps['formControl'] = parentGroup.get(controlName) as FormControl;
+    if (!displayOnly && componentProps['formControl']) this.displayOnly.delete(componentProps['formControl'] as FormControl);
     return parentGroup as FormParent;
   }
 
@@ -418,12 +466,19 @@ export class NgxFormService {
    *     NFS->>NFS: addFormControl(form, props, parentProps)
    *   end
    *   NFS-->>C: Return form/control
+   * @param {FormParent} form - Form or array to add the control to
+   * @param {IFormComponentProperties} props - Component properties defining the control
+   * @param {IFormComponentProperties} [parentProps] - Properties of the parent component
+   * @param {boolean} [displayOnly=false] - `true` when the child is a display element (no `formControl` input); the
+   * control is still created, but its key is omitted from `getFormData` while the value is `null` or `undefined`.
+   * Direct callers keep the default and get a field.
    * @static
    */
   static addControlFromProps(
     form: FormParent,
     props: IFormComponentProperties,
-    parentProps?: IFormComponentProperties
+    parentProps?: IFormComponentProperties,
+    displayOnly: boolean = false
   ): FormParent {
     const parentPages = asLength(parentProps?.pages as number | IPagedComponentProperties[] | undefined);
 
@@ -441,7 +496,7 @@ export class NgxFormService {
       }
       form = group as FormGroup;
     }
-    if (props.path) form = this.addFormControl(form, props, parentProps);
+    if (props.path) form = this.addFormControl(form, props, parentProps, 0, displayOnly);
     return form;
   }
 
@@ -505,6 +560,8 @@ export class NgxFormService {
    *   end
    *   NFS->>NFS: enableAllGroupControls(formGroup)
    *   NFS-->>C: Return processed data object
+   * Controls marked as display elements are skipped while their value is `null` or `undefined`, also inside
+   * collection rows and disabled arrays; typed values, `''`, `false` and `0` are still emitted.
    * @static
    */
   static getFormData(formGroup: FormGroup, model?: Model): Record<string, unknown> {
@@ -513,7 +570,7 @@ export class NgxFormService {
     for (const key in formGroup.controls) {
       const control = formGroup.controls[key];
       const props = NgxFormService.getPropsFromControl(control as FormControl | FormArray);
-      if (NgxFormService.resolvesHidden(props)) continue;
+      if (NgxFormService.resolvesHidden(props) || NgxFormService.isEmptyDisplay(control)) continue;
       if (!(control instanceof FormControl)) {
         if (control.disabled) {
           if (control instanceof FormGroup) {
@@ -641,13 +698,16 @@ export class NgxFormService {
   }
 
   /** @description Returns values from non-empty controls in a form array.
+   * Empty display controls are dropped from each row group.
    * @param {FormArray} formArray - Array whose control values should be collected.
    * @return {unknown} Array of values excluding controls with no value.
    */
   private static getFormArrayControlsValue(formArray: FormArray): unknown {
     return formArray.controls
       .map((c) => {
-        return this.controlHasValue(c) ? c.value : undefined;
+        if (!this.controlHasValue(c)) return undefined;
+        if (!(c instanceof FormGroup)) return c.value;
+        return Object.fromEntries(Object.entries(c.value).filter(([key]) => !this.isEmptyDisplay(c.controls[key])));
       })
       .filter((v) => v !== undefined);
   }
@@ -938,7 +998,8 @@ export class NgxFormService {
    * @description Resets a form group or form control.
    * @summary Recursively resets all controls in a form group or a single form control, clearing values,
    * errors, and marking them as pristine and untouched. For FormControls, it sets the value to empty
-   * string (except for checkbox types) and clears validation errors. For FormGroups, it recursively
+   * string (except for checkbox types) and clears validation errors. A control marked as display
+   * is reset to `undefined` instead, so it stays out of the form data. For FormGroups, it recursively
    * resets all child controls.
    * @param {FormGroup | FormControl} formGroup - The form group or form control to reset
    * @return {void}
@@ -948,7 +1009,7 @@ export class NgxFormService {
     if (formGroup instanceof FormControl) {
       const control = formGroup as FormControl;
       const { type } = NgxFormService.getPropsFromControl(control);
-      if (!HTML5CheckTypes.includes(type)) control.setValue('');
+      if (!HTML5CheckTypes.includes(type)) control.setValue(this.isEmptyDisplay(control) ? undefined : '');
       control.markAsPristine();
       control.markAsUntouched();
       control.setErrors(null);
