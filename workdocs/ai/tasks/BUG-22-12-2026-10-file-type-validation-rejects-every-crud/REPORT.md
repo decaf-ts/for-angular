@@ -56,3 +56,25 @@ At `ac62bfe0` plus uncommitted work of other sessions: 7 files, 327 passed (Vali
 ## Regression test
 
 `required`: shared code and a live defect that no test sees. New cases in `src/lib/shared/ValidatorFactory.spec.ts`: a `file` field accepts a data URL, a JSON list, a `FileList` and a `File[]`, and stays required when empty.
+
+## Implementation
+
+Start gate held: TICKET-22-12-2026-04 landed at `4be758de`; the engine and spec code was re-read at that head.
+
+**Changed and why.** `NgxRenderingEngine.translate(key, false)` now maps `file` to `string`, beside `week` and `time`, so the generic type validator expects the string a file value is (data URL or JSON string of data URLs). Doc comment updated. The view-side `translate('file')` still returns `file`.
+
+**Files.** `src/lib/engine/NgxRenderingEngine.ts`, `src/lib/shared/ValidatorFactory.spec.ts`. No file outside the list.
+
+**Commits.**
+- `b27d7a52` DECAF-26 test(validation): reproduce file field rejected by the type validator
+- `2f6952f2` DECAF-26 fix(validation): map the file input type to string for the type validator
+
+**Failing test first.** Before the fix: 6 failed (translate, data URL, JSON string, FileList-like, File[] and the `it.each` file row), 574 passed in the net of 33 files. Skip of undefined/null and `required` on an empty file passed before and after.
+
+**After.** Net of 33 files: 580 passed, 1 todo, 0 failed. `npm run test:app`: 68 files, 398 passed. tsc lib and spec: exit 0. Lint (`rtk proxy npm run lint`): exit 0. `evidence/after-repro.txt`: every line `VALID`, `errors: null`, two runs (crud single, bare single, crud multiple).
+
+**Deviations.** None. **Flagged decisions.** None.
+
+## Tokens
+
+not available
