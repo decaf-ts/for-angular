@@ -35,7 +35,11 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
   `changeEvent` carry `file.name`.
 - Validation failure (`validateFileConstraints`) sets the control error
   (`not_allowed` / `max_size`), leaves the control value untouched, and surfaces
-  through the inherited `getErrors()`/`errorMessage` mechanism.
+  through the inherited `getErrors()`/`errorMessage` mechanism. The error VALUE is
+  `component.file_upload.errors.<key>|<argument>` (limit in MB, or the extension after the last dot,
+  the whole name when it has none), which the directive translates: the user reads
+  `The maximum allowed file size is 1 MB`, never `errors.max_size`. Do not set it back to `true`
+  and do not regress the dirty-before-error order.
 
 ### Behavior contracts
 
