@@ -42,8 +42,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     expect(inputs).not.toContain('code');
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('renders the code field as an IDE-like CodeMirror editor (DECAF-50 r2)', async ({ page }) => {
+  test('renders the code field as an IDE-like CodeMirror editor (DECAF-50 r2)', async ({ page }) => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
@@ -58,8 +57,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await inspection.locator('.graph-node-inspection__close').click();
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('split view prefills the code field with the split code (G4-R1)', async ({ page }) => {
+  test('split view prefills the code field with the split code (G4-R1)', async ({ page }) => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
