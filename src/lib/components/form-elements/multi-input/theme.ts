@@ -89,7 +89,7 @@ export const multiInputTheme = {
     disabled:
       'text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700',
     error:
-      'bg-transparent border-error-500 focus-within:border-error-300 focus-within:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus-within:border-error-800',
+      'bg-transparent border-error-500 focus-within:border-error-500 focus-within:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus-within:border-error-400',
     success:
       'bg-transparent text-gray-800 border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus-within:border-primary-300',
   },

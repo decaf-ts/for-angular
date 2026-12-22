@@ -108,7 +108,7 @@ export const multiSelectTheme: IMultiSelectTheme = {
     disabled:
       'bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700',
     error:
-      'border-error-500 focus:outline-hidden focus:border-error-300 focus:ring-3 focus:ring-error-500/20 dark:bg-gray-900 dark:border-error-500',
+      'border-error-500 focus:outline-hidden focus:border-error-500 focus:ring-3 focus:ring-error-500/20 dark:bg-gray-900 dark:border-error-500 dark:focus:border-error-400',
     default:
       'border-gray-300 bg-transparent cursor-pointer focus:outline-hidden focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-primary-300',
   },

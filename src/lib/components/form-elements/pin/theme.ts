@@ -147,7 +147,7 @@ export const pinTheme = {
   boxDisabled:
     'border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed opacity-40 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400',
   boxError:
-    'border-error-500 bg-white text-error-600 focus:border-error-300 focus:ring-error-500/20 dark:border-error-500 dark:bg-white/[0.03] dark:text-error-400 dark:focus:border-error-800',
+    'border-error-500 bg-white text-error-600 focus:border-error-500 focus:ring-error-500/20 dark:border-error-500 dark:bg-white/[0.03] dark:text-error-400 dark:focus:border-error-400',
   fill: {
     outline: 'border',
     solid: 'border-0',
