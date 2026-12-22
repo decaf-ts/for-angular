@@ -142,10 +142,11 @@ function buildFormArray(groups: number, keys: string[]): FormArray {
  * @summary `ngx-decaf-empty-state` is the cheap registered tag the layout spec also uses;
  * `props.name` is what the read-mode value mapping reads from each data entry.
  * @param {string} name - Data key this child renders.
+ * @param {KeyValue} [props] - Extra child-declared props merged over the defaults.
  * @return {KeyValue} The child definition.
  */
-function child(name: string): KeyValue {
-  return { tag: 'ngx-decaf-empty-state', props: { name, row: 1, title: name } };
+function child(name: string, props: KeyValue = {}): KeyValue {
+  return { tag: 'ngx-decaf-empty-state', props: { name, row: 1, title: name, ...props } };
 }
 
 /**
@@ -386,7 +387,7 @@ describe('DcfFieldsetComponent (fieldset checks)', () => {
       operation: OperationKeys.CREATE,
       parentForm: buildFormArray(1, ['name']),
       multiple: false,
-      children: [child('name'), child('email')],
+      children: [child('name'), child('email', { multiple: true })],
     });
 
     const rendered = layouts();
@@ -397,7 +398,33 @@ describe('DcfFieldsetComponent (fieldset checks)', () => {
     expect(layout?.parentForm()).toBe(component.formGroup);
     expect(layout?.operation()).toBe(OperationKeys.CREATE);
     expect(layoutChildren[0]?.['props']?.['activeFormGroupIndex']).toBe(0);
-    expect(layoutChildren[0]?.['props']?.['multiple']).toBe(false);
+    expect(layoutChildren[0]?.['props']?.['arrayItem']).toBe(false);
+    expect(layoutChildren[0]?.['props']).not.toHaveProperty('multiple');
+    expect(layoutChildren[1]?.['props']?.['arrayItem']).toBe(false);
+    expect(layoutChildren[1]?.['props']?.['multiple']).toBe(true);
+  });
+
+  it('C4b: multiple mode passes arrayItem and preserves declared child multiple', async () => {
+    const formArray = buildFormArray(2, ['name']);
+    await createFieldset({
+      operation: OperationKeys.CREATE,
+      parentForm: formArray,
+      multiple: true,
+      required: true,
+      session: renderSession(),
+      children: [child('name'), child('email', { multiple: true })],
+    });
+
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(renderedChildren()[0]?.['props']?.['formGroup']).toBe(formArray.at(0));
+    });
+    const children = renderedChildren();
+    expect(children[0]?.['props']?.['arrayItem']).toBe(true);
+    expect(children[0]?.['props']).not.toHaveProperty('multiple');
+    expect(children[1]?.['props']?.['arrayItem']).toBe(true);
+    expect(children[1]?.['props']?.['multiple']).toBe(true);
   });
 
   it('rapid re-activation renders once with the latest active group and one child-list assignment', async () => {

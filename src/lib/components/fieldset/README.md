@@ -70,7 +70,10 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
   set `isUniqueError` (rendered as positional `not_unique` interpolation). Update saves
   in place without growing the array (active group re-points at the trailing empty
   group); create appends a group bounded by `max`. Each active child receives its
-  `activeFormGroupIndex`, selected `formGroup`, named `formControl` and current `value`.
+  `activeFormGroupIndex`, the `arrayItem` collection marker (`this.multiple()`), the selected
+  `formGroup`, named `formControl` and current `value`. The child's declared `props.multiple`
+  (value multiplicity: multi-select / multi-upload) is never overwritten — the array-item
+  context travels only as `arrayItem` (BUG-22-12-2026-06).
   Activation tears down the old layout, builds copied child definitions with these bindings
   synchronously, and assigns the list once; it does not render the original list and then
   re-render it after a 10 ms timer. Input child definitions remain unchanged.
@@ -116,7 +119,9 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
    unsaved (fresh rows must not hit the confirm modal or DELETE event).
 4. **Do not override the base `getActivePage(page)`** — signature divergence; the
    fieldset keeps its own `activatePage()`, which copies child metadata once to wire
-   `activeFormGroupIndex`, `formGroup`, `formControl` and `value`. Re-activation synchronously
+   `activeFormGroupIndex`, `arrayItem`, `formGroup`, `formControl` and `value`. It must never
+   write `multiple` into child props: `multiple` belongs to the child field's declared value
+   multiplicity (BUG-22-12-2026-06). Re-activation synchronously
    tears down the prior layout before binding the new group.
 5. `not_unique` interpolation is positional `{ '0': value }` (I18nParser convention),
    not `{ value }`.

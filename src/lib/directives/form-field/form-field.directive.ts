@@ -123,17 +123,19 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
 
   /**
    * @description Resolves the applicable reactive FormGroup instance for the input.
-   * @summary Evaluates whether multi-entry mode is enabled to return activeFormGroup or the parent of the attached form control.
+   * @summary When the field is rendered as an array item ({@link resolvedArrayItem}), returns
+   * {@link activeFormGroup}; otherwise returns the parent of the attached form control or the
+   * explicit {@link formGroup} input.
    */
   get resolvedFormGroup(): FormGroup | null | undefined {
-    return this.multiple()
+    return this.resolvedArrayItem()
       ? this.activeFormGroup
       : ((this.formControl()?.parent as FormGroup) ??
           (this.formGroup() instanceof FormGroup ? (this.formGroup() as FormGroup) : null));
   }
   /**
    * @description Index of the active sub-form group within multi-entry form structures.
-   * @summary Controls which index in a FormArray should be bound when `multiple` is true.
+   * @summary Controls which index in a FormArray should be bound when the field is an array item ({@link resolvedArrayItem}).
    */
   activeFormGroupIndex = input(0);
 
@@ -366,10 +368,28 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   override hidden = model<boolean | CrudOperationKeys[]>(false);
 
   /**
-   * @description Whether the field operates in multi-entry or array mode.
-   * @summary When true, coordinates with FormArray and activeFormGroupIndex.
+   * @description Whether the field accepts multiple values.
+   * @summary Value-multiplicity input consumed by field components: select renders a
+   * multi-select and file renders a file-upload when true. It is also the legacy fallback for
+   * the array-item marker ({@link arrayItem}): a direct caller passing `multiple: true` on
+   * the base field directive keeps the FormArray active-group behaviour.
    */
   multiple = input(false);
+
+  /**
+   * @description Whether the field is rendered as an item of a parent array collection (fieldset).
+   * @summary Array-item context marker supplied by the fieldset activation layer. It selects
+   * the FormArray active-group paths ({@link resolvedFormGroup}, the constructor effect and
+   * {@link activeFormGroup}) and never changes the field's declared `multiple` value
+   * multiplicity. When unset, the marker falls back to {@link multiple}.
+   */
+  arrayItem = input<boolean | undefined>(undefined);
+
+  /**
+   * @description Effective array-item marker.
+   * @summary `arrayItem()` when declared, otherwise the legacy `multiple()` fallback.
+   */
+  protected readonly resolvedArrayItem = computed<boolean>(() => this.arrayItem() ?? this.multiple());
 
   /**
    * @description Wizard or multi-page form step index to which this field belongs.
@@ -511,7 +531,7 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
     super();
     effect(() => {
       this.activeFormGroupIndex(); // reactive tracking; re-runs when index changes
-      if (this.multiple() && this.formGroup() instanceof FormArray) {
+      if (this.resolvedArrayItem() && this.formGroup() instanceof FormArray) {
         this.formGroup.set(this.activeFormGroup);
         if (this.activeFormGroup) this.formControl.set(this.formGroup()!.get(this.controlLookupPath()) as FormControl);
         else this.formControl.set(undefined);
@@ -557,7 +577,7 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   get activeFormGroup(): FormGroup | undefined {
     if (!this.formGroup()) return this.formControl()?.parent as FormGroup | undefined;
 
-    if (this.multiple()) {
+    if (this.resolvedArrayItem()) {
       if (this.formGroup() instanceof FormArray)
         return (this.formGroup() as FormArray).at(this.activeFormGroupIndex()) as FormGroup;
       return this.formGroup() as FormGroup;

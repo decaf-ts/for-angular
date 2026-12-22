@@ -25,7 +25,7 @@ Usually rendered by the engine rather than by hand; direct use looks like:
   [parentForm]="group"         <!-- or explicit parent FormGroup/FormControl -->
   [options]="options"          <!-- radio/select/checkbox choices: CrudFormFieldOptions = array | sync/async resolver | model-class resolver -->
   [optionsMapper]="mapper"     <!-- option rows: (option) => InputOption or key map {text: 'name', value: 'id'}; default {} -->
-  [multiple]="false"           <!-- select -> multi-select, file -> file-upload -->
+  [multiple]="false"           <!-- value multiplicity: select -> multi-select, file -> file-upload; fieldset array-item context arrives as [arrayItem], never as multiple -->
   [switcher]="false"          <!-- checkbox -> toggle-switch appearance; default false keeps the box -->
   [length]="4"                 <!-- pin boxes; default 4 -->
   [isCodeHidden]="true"        <!-- pin masking; default true -->
@@ -160,8 +160,11 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
 1. **Control lookup must stay `path() || name()`** (`controlLookupPath`): nested fields
    under different child models can share the leaf `name`; a short-name lookup binds
    them all to the wrong control.
-2. `multiple` is overloaded: select + multiple -> multi-select; file + multiple ->
-   file-upload. Adding new type dispatches must respect both.
+2. `multiple` is the field's value multiplicity: select + multiple -> multi-select; file +
+   multiple -> file-upload. Adding new type dispatches must respect both. A fieldset renders a
+   child as an array item through the base directive's `arrayItem` marker, never by
+   overwriting the declared `multiple` (BUG-22-12-2026-06; regression spec
+   `crud-field-multiple-fieldset.spec.ts`).
 3. The wrapper renders only a visually hidden (sr-only) label — the visible label
    belongs to the delegated child element.
 4. **Error and helper render independently**: two separate `@if` blocks — the helper stays

@@ -19,9 +19,10 @@
  * 2. `getActivePage` signature divergence (plan assumption, L-011): upstream overrode a
  *    no-arg `getActivePage()`; the local `DcfFormDirective.getActivePage(page)` filters
  *    children by `props.page`, an incompatible signature. The fieldset keeps its own
- *    `activatePage()` (wiring `activeFormGroupIndex`, `formGroup`, `formControl` and `value`
- *    into one mapped child list) instead of overriding the base signature. Child metadata
- *    is copied because inputs are signals, then assigned once.
+ *    `activatePage()` (wiring `activeFormGroupIndex`, `formGroup`, `formControl`, `value` and
+ *    the `arrayItem` context marker into one mapped child list) instead of overriding the base
+ *    signature. Child metadata is copied because inputs are signals, then assigned once; the
+ *    child's declared `multiple` (value multiplicity) is never overwritten.
  * 3. `getMapper` diverges to satisfy AC 6/AC 18: upstream guarded the `title` assignment on
  *    an EMPTY mapper and broke the key loop as soon as the mapper held two entries, so with
  *    the index registered first (or the ngOnInit pk merge) the second key never reached
@@ -1077,9 +1078,10 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
 
   /**
    * @description Activates the form area and wires the active group into the children.
-   * @summary Opens the fieldset and maps the child metadata with the active group index and
-   * multiple flag so the inner layout renders the active group, and re-resolves that group
-   * when editing multiple entries. Kept local
+   * @summary Opens the fieldset and maps the child metadata with the active group index,
+   * the selected group/control/value bindings and the `arrayItem` context marker so the inner
+   * layout renders the active group, and re-resolves that group when editing multiple entries.
+   * Each child's declared `props.multiple` (value multiplicity) is preserved untouched. Kept local
    * instead of overriding the base `getActivePage(page)` signature (MIGRATION NOTES 2).
    *
    * @return {UIModelMetadata[]} The child metadata list backing the active page.
@@ -1121,7 +1123,7 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
               }
             : {}),
           activeFormGroupIndex: this.activeFormGroupIndex,
-          multiple: this.multiple(),
+          arrayItem: this.multiple(),
         },
       })) as UIModelMetadata[];
   }
