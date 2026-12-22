@@ -36,7 +36,7 @@
   }
 }
 
-<!-- Shared body of both wrappers: one textarea, its clear button and the message lines.
+<!-- Shared body of both wrappers: one textarea and the message lines.
      `formControlName` cannot live here (a shared ng-template resolves its parent
      ControlContainer at the DECLARATION site, NG01050); the textarea binds the standalone
      `[formControl]` directive to the component-resolved control instead. -->
@@ -67,26 +67,6 @@
     [attr.aria-describedby]="describedBy()"
   ></textarea>
   <!-- eslint-enable @angular-eslint/template/no-autofocus -->
-
-  @if (
-    (clearInput() || (!required() && value())) &&
-    value() &&
-    !disabled() &&
-    !readonly()
-  ) {
-    <button
-      type="button"
-      (click)="handleClearValue($event)"
-      [class]="resolvedTheme().clearButton"
-      [attr.aria-label]="'component.text_area.clear' | translate"
-    >
-      <ngx-decaf-icon
-        name="x"
-        [size]="18"
-        [class]="resolvedTheme().clearIcon"
-      />
-    </button>
-  }
 
   @if (error() && !inCrudField) {
     <ngx-decaf-field-error

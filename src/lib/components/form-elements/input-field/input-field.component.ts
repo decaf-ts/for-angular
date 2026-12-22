@@ -16,7 +16,7 @@ import { DcfIconComponent } from '../../icon/icon.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IInputFieldTheme } from './theme';
-import { inputFieldTheme } from './theme';
+import { INPUT_FIELD_CLEAR_BUTTON_TYPES, inputFieldTheme } from './theme';
 import { mergeTheme } from '../../../shared/helpers';
 
 /**
@@ -108,6 +108,19 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
       if (resolved) return resolved as FormControl;
     }
     return this.internalControl;
+  });
+
+  /**
+   * @description Whether the configured input type renders the inline clear button.
+   * @summary `true` for the browser picker types listed in
+   * {@link INPUT_FIELD_CLEAR_BUTTON_TYPES}, compared in lower case as `crud-field` does;
+   * every other type never renders the button.
+   * @type {Signal<boolean>}
+   * @memberOf DcfInputFieldComponent
+   */
+  protected readonly clearableType = computed<boolean>(() => {
+    const type = String(this.type() ?? '').toLowerCase();
+    return (INPUT_FIELD_CLEAR_BUTTON_TYPES as readonly string[]).includes(type);
   });
 
   /**

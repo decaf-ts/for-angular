@@ -93,11 +93,6 @@ export class DcfPasswordFieldComponent extends DcfInputFieldComponent {
   override readonly = input(false);
 
   /**
-   * @description Whether to display an inline clear button when a value is present.
-   */
-  override clearInput = input<boolean>(false);
-
-  /**
    * @description Toggles between masked password and plain text.
    */
   togglePasswordVisibility(): void {

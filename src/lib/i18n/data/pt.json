@@ -1405,17 +1405,11 @@
     "range": {
       "aria_label": "Valor do intervalo"
     },
-    "text_area": {
-      "clear": "Limpar campo"
-    },
     "date_picker": {
       "clear": "Limpar data"
     },
     "time_picker": {
       "clear": "Limpar hora"
-    },
-    "password_field": {
-      "clear": "Limpar senha"
     },
     "pin": {
       "intro": "Introduza o seu PIN",

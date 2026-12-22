@@ -40,6 +40,23 @@ export interface IInputFieldTheme {
 }
 
 /**
+ * @description Input types that keep the inline clear button.
+ * @summary Browser date and time pickers are unreliable to clear by hand, so `input-field`
+ * keeps the clear button for these five types only; every other type never renders it. The
+ * component compares the configured type in lower case against this list.
+ * @const INPUT_FIELD_CLEAR_BUTTON_TYPES
+ * @type {readonly string[]}
+ * @memberOf module:lib/components/form-elements/input-field/theme
+ */
+export const INPUT_FIELD_CLEAR_BUTTON_TYPES = [
+  'date',
+  'time',
+  'datetime-local',
+  'month',
+  'week',
+] as const;
+
+/**
  * @description Theme of the input field component.
  * @summary Written with `as const satisfies`: the `group` map keys on a closed union, so the
  * compiler forces every member to be covered while the literal class strings survive.

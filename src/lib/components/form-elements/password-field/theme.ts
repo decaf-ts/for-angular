@@ -3,7 +3,7 @@
  * @description Theme of the password field component.
  * @summary Holds the template class slots consumed by {@link DcfPasswordFieldComponent}: the
  * read-only branch, the field group wrappers of each editable branch, the inline actions
- * wrapper, the clear and toggle icon palettes and the hint text.
+ * wrapper, the toggle icon palette and the hint text.
  */
 
 /**
@@ -18,8 +18,7 @@
  * form group. Never a row flex — a flex container placed the messages beside the input.
  * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
  * overlay anchors to the control box only, so an error/hint line below never shifts the icon.
- * @property {string} actionsWrap - Overlay wrapper holding the clear and toggle icons.
- * @property {string} clearIcon - Class string forwarded to the clear icon (`className` input).
+ * @property {string} actionsWrap - Overlay wrapper holding the show/hide toggle icon.
  * @property {string} toggleIcon - Class string forwarded to the show/hide toggle icon
  * (`className` input), including its disabled state.
  * @property {string} hint - Helper/hint text classes below the field.
@@ -32,7 +31,6 @@ export interface IPasswordFieldTheme {
   readonly group: Readonly<Record<'form' | 'standalone', string>>;
   readonly inputWrap: string;
   readonly actionsWrap: string;
-  readonly clearIcon: string;
   readonly toggleIcon: string;
   readonly hint: string;
 }
@@ -54,8 +52,6 @@ export const passwordFieldTheme = {
   },
   inputWrap: 'relative flex w-full',
   actionsWrap: 'absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1',
-  clearIcon:
-    'text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   toggleIcon:
     'text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint disabled:opacity-40',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
