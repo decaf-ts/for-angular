@@ -1,7 +1,7 @@
 .graph-breadcrumbs {
-  /* a11y: breadcrumbs sit on the (always light) page background, so the
-     color is fixed to an AA-compliant gray in both modes (axe
-     color-contrast on .graph-breadcrumbs__step). */
+  /* a11y: breadcrumbs sit on the page background. Light mode uses an
+     AA-compliant gray on the light surface; dark mode switches to a light
+     gray token (see the :host-context(.dcf-palette-dark) block below). */
   --color: #5d6470;
   align-items: center;
   font-size: 0.8rem;
@@ -12,6 +12,19 @@
      var(--ion-color-step-600, #677483), which fails AA on the #f5f5f5 app
      background; a light-DOM rule targeting the host element wins. */
   --color: #5d6470;
+}
+
+:host-context(.dcf-palette-dark) {
+  .graph-breadcrumbs,
+  .graph-breadcrumbs ion-breadcrumb {
+    /* gray-400 over the gray-900 dark surface (~6.7:1). */
+    --color: var(--dcf-color-gray-4, #9ca3af);
+  }
+
+  .graph-breadcrumbs__name {
+    /* gray-100 over the gray-900 dark surface; --ion-color-dark is dark-on-dark here. */
+    color: var(--dcf-color-gray-1, #f3f4f6);
+  }
 }
 
 .graph-breadcrumbs__current {

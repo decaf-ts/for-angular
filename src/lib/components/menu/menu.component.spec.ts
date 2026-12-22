@@ -607,7 +607,8 @@ describe('DcfMenuComponent', () => {
     ) as HTMLElement;
     expect(rootDropdownMarker).toBeTruthy();
     expect(rootDropdownMarker.getAttribute('title')).toBe('Root dropdown');
-    expect(rootDropdownMarker.getAttribute('aria-label')).toBe('Root dropdown');
+    // The marker is a role-less decorative div: a name via aria-label is prohibited by ARIA.
+    expect(rootDropdownMarker.getAttribute('aria-label')).toBeNull();
     const markerIcon = fixture.debugElement.query(
       By.css('.dcf-menu-separator-collapsed[title="Root dropdown"] ngx-decaf-icon')
     );
@@ -1339,7 +1340,8 @@ describe('DcfMenuComponent', () => {
       expectSlotRendered(menuTheme.separatorCollapsedMarker, dropdownFixture.nativeElement);
       const dropdownMarker = dropdownFixture.nativeElement.querySelector('.dcf-menu-separator-collapsed');
       expect(dropdownMarker?.getAttribute('title')).toBe('Root dropdown');
-      expect(dropdownMarker?.getAttribute('aria-label')).toBe('Root dropdown');
+      // The marker is a role-less decorative div: a name via aria-label is prohibited by ARIA.
+      expect(dropdownMarker?.getAttribute('aria-label')).toBeNull();
     });
 
     it('renders the collapse control slots while matching, and every interactive slot carries the a11y focus ring', () => {

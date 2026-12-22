@@ -92,7 +92,8 @@ The header toggle reaches the menu via `NgxMenuService.register`
   3-state cycle — collapsed rail → expanded unpinned → pinned → collapsed
   (`toggleCollapse`). Collapsed mode hides labels/chevrons via collapsed-hidden classes +
   group-hover reveal variants. Depth-0 groups render the `...` dots marker and put their
-  translated label in `title`/`aria-label`; their children stay as clickable icon rows. Depth-0
+  translated label in `title` (never `aria-label`: the marker is a role-less decorative div);
+  their children stay as clickable icon rows. Depth-0
   leaves and nested dropdowns keep their icons.
 - **Navigation auto-collapse**: at desktop width, an expanded unpinned rail collapses on
   `NavigationEnd` (covers history back/forward too); pinned or below-breakpoint menus are
