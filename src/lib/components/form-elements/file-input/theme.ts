@@ -24,8 +24,8 @@
  * @property {string} inputDisabled - Classes appended to the input when `disabled`: the shared
  * disabled surface (`gray-100` in light, `gray-800` in dark) and the non-interactive cursor.
  * @property {string} hint - Helper/hint text classes below the field.
- * @property {string} previewRow - Row shown instead of the native input once a file is chosen
- * (thumbnail or icon, name, Remove); at least one control height tall.
+ * @property {string} previewRow - Row shown instead of the native input once a file is chosen, and in the read view
+ * (thumbnail or icon, name, Remove outside the read view); at least one control height tall.
  * @property {string} previewThumb - Thumbnail box (`ngx-decaf-image` host) of an image data URL.
  * @property {string} previewIcon - Icon shown for any other file.
  * @property {string} previewName - File name, cut with an ellipsis, never wrapping.

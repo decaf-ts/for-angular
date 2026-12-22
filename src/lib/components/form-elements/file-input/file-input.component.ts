@@ -86,7 +86,8 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
   /**
    * @description Template class slots of the file input component.
    * @summary Carries the theme map consumed by the template (read-only branch, group and input
-   * wrappers, native file input base and disabled state, hint text).
+   * wrappers, native file input base and disabled state, hint text, file row shared by the chosen
+   * state and the read view).
    *
    * @type {IFileInputTheme}
    * @memberOf DcfFileInputComponent

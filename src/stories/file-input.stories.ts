@@ -127,6 +127,25 @@ export const SelectedFile: Story = {
 };
 
 /**
+ * The read view (READ, DELETE and `readonly`): the same row as the chosen state without Remove,
+ * for an image data URL and for a document; a path stays text and an empty value shows `-`.
+ */
+export const ReadView: Story = {
+  name: 'Read view',
+  render: () => ({
+    props: { image: IMAGE_VALUE, document: DOCUMENT_VALUE },
+    template: `
+      <div class="max-w-md space-y-6">
+        <ngx-decaf-file-input label="Image" [value]="image" [readonly]="true"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Document" [value]="document" operation="read"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Path" value="/files/contract.pdf" [readonly]="true"></ngx-decaf-file-input>
+        <ngx-decaf-file-input label="Empty" [readonly]="true"></ngx-decaf-file-input>
+      </div>
+    `,
+  }),
+};
+
+/**
  * Gallery rendering the `valueType` union side by side: base64 serialization (default) versus
  * the native `FileList` control value.
  */

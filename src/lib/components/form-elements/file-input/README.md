@@ -25,7 +25,7 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
   [multiple]="false"               <!-- true keeps the native input, no preview -->
   [selectionPreview]="true"        <!-- false keeps the native input after a choice (hidden pickers) -->
   [hint]="'PNG or JPG up to 2MB'"  <!-- or helperText; translated -->
-  [operation]="operation()"        <!-- READ/DELETE or [readonly] -> plain text view -->
+  [operation]="operation()"        <!-- READ/DELETE or [readonly] -> file row without Remove (text for a path, - when empty) -->
   (changeEvent)="onFile($event)"/>
 ```
 
@@ -59,7 +59,7 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
   Removing the input also resets the picker, so the same file can be chosen again.
 - **Preview** — thumbnail only for a `data:image/*;base64` value, else an icon. Name: the chosen
   file, else the last segment of a URL/path, else the translated "Selected file". Disabled keeps the
-  preview with Remove disabled. READ/DELETE/`readonly` keep the text view, no Remove.
+  preview with Remove disabled. READ/DELETE/`readonly` show the same row for a data URL or a file object, with no Remove, input or focus move (`selectionPreview` and `multiple` do not change it); any other text stays text.
 - **Remove** — value and control become `undefined`, the control turns dirty (so `required` shows
   its error on the input box), `changeEvent` emits `undefined`.
 - **Focus and live region** — after a user choice focus goes to Remove, after Remove to the input;
@@ -87,7 +87,7 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
   `aria-describedby` pair (owner decision).
 - `maxFileSize` MB->bytes conversion is guarded by `initialized()` (never converts
   twice); `0`/`undefined` skips the size check.
-- READ/DELETE operations and `readonly` render label + `value() || '-'`.
+- READ/DELETE operations and `readonly` render the label (no `for`) plus the file row for a data URL or a file object, else the text or `-`. The value comes from the control when bound, else `value()`.
 - Unreadable files log and resolve `undefined` (FileReader wrapper).
 
 ## Gotchas (do not regress)
