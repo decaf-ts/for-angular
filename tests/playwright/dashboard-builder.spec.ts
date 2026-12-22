@@ -2,10 +2,11 @@
  * @module tests/playwright/dashboard-builder.spec
  * @description End-to-end tests for the dashboard builder model route
  * (`/builders/dashboard`, `BuilderDashboardModel`).
- * @summary Covers the palette composition, per-component delete confirmation
- * through the confirm modal, and view mode without editing affordances. The
- * model route has no save consumer, so Save emits only; view mode is entered
- * through the editor Close button. Requires the dev server on port 8110.
+ * @summary Covers the palette composition, save persistence to localStorage
+ * through `BuilderDashboardHandler`, the saved composition restored on route
+ * re-entry in view mode, per-component delete confirmation through the confirm
+ * modal, and view mode without editing affordances. Requires the dev server on
+ * port 8110.
  */
 
 import { expect, test } from '@playwright/test';
@@ -13,7 +14,10 @@ import { expect, test } from '@playwright/test';
 const baseUrl = 'http://localhost:8110/';
 const route = '/builders/dashboard';
 
-async function loginAndNavigate(page: import('@playwright/test').Page) {
+async function loginAndNavigate(
+  page: import('@playwright/test').Page,
+  ready: string = '.dcf-builder-dashboard-palette'
+) {
   await page.goto(`${baseUrl}login`);
   const user = page.locator('input[name="username"]');
   await expect(user).toBeVisible({ timeout: 20000 });
@@ -26,7 +30,7 @@ async function loginAndNavigate(page: import('@playwright/test').Page) {
   await menuLink.dispatchEvent('click');
   await page.waitForURL('**/builders/dashboard', { timeout: 20000 });
   await page.mouse.move(900, 400);
-  await expect(page.locator('.dcf-builder-dashboard-palette')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(ready)).toBeVisible({ timeout: 30000 });
 }
 
 test('compose a dashboard from the palette and persist it (create -> read)', async ({ page }) => {
@@ -40,13 +44,22 @@ test('compose a dashboard from the palette and persist it (create -> read)', asy
   await page.locator('.dcf-builder-dashboard-palette-item').first().click();
   await expect(page.locator('.dcf-builder-dashboard-tile')).toHaveCount(1);
 
-  // Save emits the composition; Close switches to view mode where the editing
-  // affordances are gone (the model route has no save consumer).
+  // Save persists the composition through BuilderDashboardHandler and switches
+  // to view mode where the editing affordances are gone.
   await page.getByRole('button', { name: /save dashboard/i }).click();
-  await page.locator('.dcf-builder-dashboard-close').click();
+  await expect(page.locator('.dcf-builder-dashboard-palette')).toHaveCount(0);
+  await expect(page.locator('.dcf-builder-dashboard-read')).toBeVisible();
+  await expect(page.locator('.dcf-builder-dashboard-tile-delete')).toHaveCount(0);
+  const stored = await page.evaluate(() => localStorage.getItem('dashboard-builder:composition'));
+  expect(stored).not.toBeNull();
+  const saved = JSON.parse(stored as string);
+  expect(saved.placements).toHaveLength(1);
+
+  // Re-entering the route restores the saved composition in view mode.
+  await loginAndNavigate(page, '.dcf-builder-dashboard-read');
   await expect(page.locator('.dcf-builder-dashboard-read')).toBeVisible();
   await expect(page.locator('.dcf-builder-dashboard-palette')).toHaveCount(0);
-  await expect(page.locator('.dcf-builder-dashboard-tile-delete')).toHaveCount(0);
+  await expect(page.locator('.dcf-builder-dashboard-read ngx-decaf-card')).toHaveCount(1);
 });
 
 test('delete confirmation removes a placed component', async ({ page }) => {
