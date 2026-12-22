@@ -86,14 +86,13 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
     }
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('double-click opens the editable workflow-input CRUD in the split-view center (D3/G3-10)', async ({
+  test('double-click opens the editable workflow-input CRUD in the split-view center (D3/G3-10)', async ({
     page,
   }) => {
     await openNodeEditor(page, 'input-count');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Count');
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('count');
     // CENTER pane: the editable workflow-input form (never the edit modal).
     const crud = inspection.locator('.graph-node-inspection__pane--crud');
     await expect(crud.locator('app-graph-workflow-input-editor')).toBeVisible();

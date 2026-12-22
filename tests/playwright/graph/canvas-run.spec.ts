@@ -417,8 +417,7 @@ function nodeOf(document: WorkflowDocumentLike, nodeId: string) {
 }
 
 test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => {
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('editor, persistence and engine share one canonical document', async ({ page }) => {
+  test('editor, persistence and engine share one canonical document', async ({ page }) => {
     test.setTimeout(180_000);
     const server = new MockGraphServer();
     await installMockBackend(page, server);
@@ -607,8 +606,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       'Hello'
     );
     // The added node's stored result carries the edited literal as its input.
-    const addedNode = getNodeArticle(page, ADDED);
-    await addedNode.dblclick({ force: true });
+    await openNodeEditor(page, ADDED);
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     // Post-run node dock: Output is the default tab with the run viewers.
@@ -629,8 +627,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     expect(runHash, `saved document hash ${savedHash} must equal run document hash`).toBe(savedHash);
   });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('renders EVERY streamed log record in the run console (R4-2)', async ({ page }) => {
+  test('renders EVERY streamed log record in the run console (R4-2)', async ({ page }) => {
     test.setTimeout(120_000);
     const server = new MockGraphServer();
     // A known set spanning the modelled severities plus one the frontend does

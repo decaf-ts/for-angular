@@ -27,21 +27,21 @@ const FACES: FaceExpectation[] = [
     id: 'SplitTextCodeNode',
     title: 'Split',
     accent: '#0d9488',
-    sprite: 'assets/tabler-sprite.svg#tabler-tool',
+    sprite: 'assets/icons-sprites.svg#tabler-tool',
     description: 'Splits the input text by newlines into an array.',
   },
   {
     id: 'GraphForeachLoopNode',
     title: 'Foreach',
     accent: '#eab308',
-    sprite: 'assets/tabler-sprite.svg#tabler-repeat',
+    sprite: 'assets/icons-sprites.svg#tabler-repeat',
     description: '',
   },
   {
     id: 'ResultLogNode',
     title: 'Log Results',
     accent: '#0d9488',
-    sprite: 'assets/tabler-sprite.svg#tabler-tool',
+    sprite: 'assets/icons-sprites.svg#tabler-tool',
     description: '',
   },
 ];
@@ -71,8 +71,7 @@ test.describe('Graph node face (D7/G3-24..25)', () => {
       }
     });
 
-    // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-    test.skip(`${face.id} renders its catalogue icon as a sprite <use>`, async ({ page }) => {
+    test(`${face.id} renders its catalogue icon as a sprite <use>`, async ({ page }) => {
       const rendered = await getNodeFace(page, face.id);
       expect(rendered.spriteHref).toBe(face.sprite);
       expect(rendered.imageSrc).toBeNull();

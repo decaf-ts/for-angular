@@ -8,11 +8,11 @@
  * actually ran (and that it did not throw into the console/error overlay).
  *
  * Covered play stories:
- * - `graph-canvas-sticky-note--sticky-note` — add-note + persisted note text
- * - `graph-nodes-node-pin--pin-unpin` — pin/unpin round-trip
- * - `graph-nodes-node-pin--pinning-unsupported` — gated (no toggle)
- * - `graph-nodes-node-run-from-node--run-from-node` — test-step / run-from
- * - `graph-nodes-node-run-from-node--retry-from-failed` — retry from failed
+ * - `libraries-diagrams-canvas-sticky-note--sticky-note` — add-note + persisted note text
+ * - `libraries-diagrams-nodes-node-pin--pin-unpin` — pin/unpin round-trip
+ * - `libraries-diagrams-nodes-node-pin--pinning-unsupported` — gated (no toggle)
+ * - `libraries-diagrams-nodes-node-run-from-node--run-from-node` — test-step / run-from
+ * - `libraries-diagrams-nodes-node-run-from-node--retry-from-failed` — retry from failed
  *
  * RUN REQUIREMENTS: build Storybook first (`npm run storybook:build`). No dev
  * server or graph backend is needed; the static build is served from this spec.
@@ -31,11 +31,11 @@ const PORT = 6117;
 const STORYBOOK_URL = `http://127.0.0.1:${PORT}`;
 
 const PLAY_STORIES = {
-  stickyNote: 'graph-canvas-sticky-note--sticky-note',
-  pinUnpin: 'graph-nodes-node-pin--pin-unpin',
-  pinningUnsupported: 'graph-nodes-node-pin--pinning-unsupported',
-  runFromNode: 'graph-nodes-node-run-from-node--run-from-node',
-  retryFromFailed: 'graph-nodes-node-run-from-node--retry-from-failed',
+  stickyNote: 'libraries-diagrams-canvas-sticky-note--sticky-note',
+  pinUnpin: 'libraries-diagrams-nodes-node-pin--pin-unpin',
+  pinningUnsupported: 'libraries-diagrams-nodes-node-pin--pinning-unsupported',
+  runFromNode: 'libraries-diagrams-nodes-node-run-from-node--run-from-node',
+  retryFromFailed: 'libraries-diagrams-nodes-node-run-from-node--retry-from-failed',
 } as const;
 
 let server: ChildProcess | null = null;
@@ -153,8 +153,7 @@ test.describe('graph Storybook Play', () => {
   // the port and leave sibling workers with a refused connection).
   test.describe.configure({ mode: 'serial' });
 
-  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('index contains every graph Play story', async () => {
+  test('index contains every graph Play story', async () => {
     const response = await httpGet(`${STORYBOOK_URL}/index.json`);
     expect(response.status).toBe(200);
     const index = JSON.parse(response.body) as { entries: Record<string, unknown> };
@@ -163,8 +162,7 @@ test.describe('graph Storybook Play', () => {
     }
   });
 
-  // SKIP(port-map e2e): needs the static Storybook index (dist/storybook); see port-map e2e skips.
-  test.skip('sticky-note Play adds and persists a note', async ({ page }) => {
+  test('sticky-note Play adds and persists a note', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.stickyNote);
     // Pre-seeded note + the one added by the play interaction.
     await expect(page.locator('.graph-annotation')).toHaveCount(2);
@@ -175,7 +173,7 @@ test.describe('graph Storybook Play', () => {
     expect(errors, `console errors: ${errors.join('\n')}`).toEqual([]);
   });
 
-  test.skip('pin/unpin Play completes the round-trip', async ({ page }) => {
+  test('pin/unpin Play completes the round-trip', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.pinUnpin);
     // The play toggles pin then unpin, so the final state is unpinned.
     const toggle = page.locator('button[data-node-pin-toggle]');
@@ -185,7 +183,7 @@ test.describe('graph Storybook Play', () => {
     expect(errors, `console errors: ${errors.join('\n')}`).toEqual([]);
   });
 
-  test.skip('pinning-unsupported Play leaves no pin control', async ({ page }) => {
+  test('pinning-unsupported Play leaves no pin control', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.pinningUnsupported);
     await expect(page.locator('button[data-node-pin-toggle]')).toHaveCount(0);
     await page.screenshot({
@@ -195,7 +193,7 @@ test.describe('graph Storybook Play', () => {
     expect(errors, `console errors: ${errors.join('\n')}`).toEqual([]);
   });
 
-  test.skip('run-from-node Play exercises Test step and Run from node', async ({ page }) => {
+  test('run-from-node Play exercises Test step and Run from node', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.runFromNode);
     await expect(page.getByRole('button', { name: /run from node/i }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /test step/i }).first()).toBeVisible();
@@ -203,7 +201,7 @@ test.describe('graph Storybook Play', () => {
     expect(errors, `console errors: ${errors.join('\n')}`).toEqual([]);
   });
 
-  test.skip('retry-from-failed Play exercises Retry from failed node', async ({ page }) => {
+  test('retry-from-failed Play exercises Retry from failed node', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.retryFromFailed);
     await expect(page.getByRole('button', { name: /retry from failed node/i }).first()).toBeVisible();
     await page.screenshot({
