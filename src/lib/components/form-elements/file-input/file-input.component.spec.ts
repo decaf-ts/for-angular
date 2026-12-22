@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DcfFileInputComponent } from './file-input.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import axe from 'axe-core';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { InputComponentErrors } from '../../../shared/constants';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
@@ -228,6 +229,271 @@ describe('DcfFileInputComponent', () => {
       control.enable();
       bound.detectChanges();
       expect(input().disabled).toBe(false);
+    });
+  });
+
+  describe('one box at a time', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const pdf = 'data:application/pdf;base64,JVBERi0=';
+    type Fx = ComponentFixture<DcfFileInputComponent>;
+
+    beforeEach(() => {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', {
+        component: {
+          file_upload: { buttons: { remove: 'Remove file' } },
+          file_input: {
+            remove_named: 'Remove file {name}',
+            chosen: 'File chosen: {name}',
+            removed: 'File removed',
+            selected_file: 'Selected file',
+          },
+        },
+      });
+      translate.use('en');
+    });
+
+    function mount(inputs: Record<string, unknown> = {}, initial?: unknown, validators = false) {
+      const control = new FormControl<unknown>(initial, validators ? { validators: Validators.required } : {});
+      const group = new FormGroup({ upload: control });
+      const f = TestBed.createComponent(DcfFileInputComponent);
+      f.componentRef.setInput('name', 'upload');
+      f.componentRef.setInput('formControl', control);
+      for (const [key, value] of Object.entries(inputs)) f.componentRef.setInput(key, value);
+      f.detectChanges();
+      return { f, control, group };
+    }
+
+    function mountBare(inputs: Record<string, unknown> = {}) {
+      const f = TestBed.createComponent(DcfFileInputComponent);
+      f.componentRef.setInput('name', 'upload');
+      for (const [key, value] of Object.entries(inputs)) f.componentRef.setInput(key, value);
+      f.detectChanges();
+      return f;
+    }
+
+    const settle = async (f: Fx) => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      f.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      f.detectChanges();
+    };
+    const q = (f: Fx, selector: string) => f.nativeElement.querySelector(selector) as HTMLElement | null;
+    const inputOf = (f: Fx) => q(f, 'input[type="file"]') as HTMLInputElement | null;
+    const removeOf = (f: Fx) => q(f, '[data-file-input-remove] button') as HTMLButtonElement | null;
+    const state = (f: Fx) => ({ input: !!inputOf(f), preview: !!q(f, '[data-file-input-preview]') });
+    const ONLY_INPUT = { input: true, preview: false };
+    const ONLY_PREVIEW = { input: false, preview: true };
+
+    async function choose(f: Fx, chosen: File) {
+      const input = inputOf(f)!;
+      Object.defineProperty(input, 'files', { value: [chosen], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      await settle(f);
+    }
+
+    async function remove(f: Fx) {
+      removeOf(f)!.click();
+      await settle(f);
+    }
+
+    it('with a control: empty shows the input, a choice shows the preview, Remove brings the input back', async () => {
+      const { f } = mount();
+      expect(state(f)).toEqual(ONLY_INPUT);
+      await choose(f, file('photo.png', 'image/png'));
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+      await remove(f);
+      expect(state(f)).toEqual(ONLY_INPUT);
+    });
+
+    it('without a control the same three states follow value()', async () => {
+      const f = mountBare();
+      expect(state(f)).toEqual(ONLY_INPUT);
+      await choose(f, file('photo.png', 'image/png'));
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+      await remove(f);
+      expect(state(f)).toEqual(ONLY_INPUT);
+    });
+
+    it('follows a preset value, reset, null and a value set by code', () => {
+      const { f, control } = mount({}, png);
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+      control.reset();
+      f.detectChanges();
+      expect(state(f)).toEqual(ONLY_INPUT);
+      control.setValue(png);
+      f.detectChanges();
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+      control.setValue(null);
+      f.detectChanges();
+      expect(state(f)).toEqual(ONLY_INPUT);
+      control.setValue('');
+      f.detectChanges();
+      expect(state(f)).toEqual(ONLY_INPUT);
+    });
+
+    it('Remove sets the control to undefined, marks it dirty, emits once and shows the required error on the input box', async () => {
+      const { f, control } = mount({}, png, true);
+      const emitted: { value: unknown }[] = [];
+      f.componentInstance.changeEvent.subscribe((detail) => emitted.push(detail as { value: unknown }));
+
+      await remove(f);
+
+      expect(control.value).toBeUndefined();
+      expect(control.dirty).toBe(true);
+      expect(emitted.length).toBe(1);
+      expect(emitted[0].value).toBeUndefined();
+      expect(state(f)).toEqual(ONLY_INPUT);
+      expect(q(f, 'ngx-decaf-field-error')).toBeTruthy();
+      expect(inputOf(f)!.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('lets the same file be chosen again after Remove', async () => {
+      const { f } = mount();
+      const same = file('photo.png', 'image/png');
+      await choose(f, same);
+      await remove(f);
+      expect(inputOf(f)!.value).toBe('');
+      await choose(f, same);
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+    });
+
+    it('shows a thumbnail with an empty alt for an image data URL', () => {
+      const { f } = mount({}, png);
+      const img = q(f, '[data-file-input-preview] img') as HTMLImageElement;
+      expect(img).toBeTruthy();
+      expect(img.getAttribute('alt')).toBe('');
+      expect(img.getAttribute('src')).toBe(png);
+      expect(q(f, '[data-file-input-preview]')!.textContent).toContain('Selected file');
+    });
+
+    it('shows an icon and a name for a PDF, a plain image URL and valueType files', () => {
+      const pdfBox = mount({}, pdf).f;
+      expect(q(pdfBox, '[data-file-input-preview] img')).toBeNull();
+      expect(q(pdfBox, '[data-file-input-preview] ngx-decaf-icon')).toBeTruthy();
+      expect(q(pdfBox, '[data-file-input-preview]')!.textContent).toContain('Selected file');
+
+      const url = mount({}, 'https://cdn.example.test/assets/logo.png?v=2').f;
+      expect(q(url, '[data-file-input-preview] img')).toBeNull();
+      expect(q(url, '[data-file-input-preview] ngx-decaf-icon')).toBeTruthy();
+      expect(q(url, '[data-file-input-preview]')!.textContent).toContain('logo.png');
+
+      const list = mount({ valueType: 'files' }, [file('report.docx', 'application/msword')]).f;
+      expect(q(list, '[data-file-input-preview] img')).toBeNull();
+      expect(q(list, '[data-file-input-preview]')!.textContent).toContain('report.docx');
+    });
+
+    it('keeps the preview with a disabled Remove when the field is disabled', () => {
+      const { f } = mount({ disabled: true }, png);
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+      expect(removeOf(f)!.disabled).toBe(true);
+    });
+
+    it('keeps the read text and offers no Remove in READ, DELETE and readonly', () => {
+      for (const inputs of [{ operation: 'read' }, { operation: 'delete' }, { readonly: true }]) {
+        const { f } = mount({ ...inputs, value: png }, png);
+        expect(state(f)).toEqual({ input: false, preview: false });
+        expect(removeOf(f)).toBeNull();
+        expect(f.nativeElement.textContent).toContain(png);
+      }
+    });
+
+    it('keeps the native input after a choice when multiple or selectionPreview is false', async () => {
+      for (const inputs of [{ multiple: true }, { selectionPreview: false }]) {
+        const { f } = mount(inputs);
+        await choose(f, file('photo.png', 'image/png'));
+        expect(state(f)).toEqual(ONLY_INPUT);
+      }
+    });
+
+    it('never points for or aria-describedby at a missing id and keeps error and helper in both states', async () => {
+      const { f, control } = mount({ label: 'Logo', hint: 'PNG only' }, undefined, true);
+      control.markAsTouched();
+      f.detectChanges();
+      const check = () => {
+        const root = f.nativeElement as HTMLElement;
+        for (const el of Array.from(root.querySelectorAll('[for], [aria-describedby]'))) {
+          const ids = [el.getAttribute('for'), ...(el.getAttribute('aria-describedby') ?? '').split(' ')].filter(Boolean);
+          for (const id of ids) expect(root.querySelector(`[id="${id}"]`), `missing #${id}`).toBeTruthy();
+        }
+        expect(root.textContent).toContain('PNG only');
+      };
+      expect(q(f, 'ngx-decaf-field-error')).toBeTruthy();
+      check();
+      await choose(f, file('photo.png', 'image/png'));
+      expect(state(f)).toEqual(ONLY_PREVIEW);
+      expect(q(f, 'label')!.getAttribute('for')).toBeNull();
+      expect(q(f, '[data-file-input-preview]')!.getAttribute('role')).toBe('group');
+      check();
+    });
+
+    it('moves focus to Remove after a choice and to the input after Remove, never on a preset or a reset', async () => {
+      const preset = mount({}, png);
+      await settle(preset.f);
+      expect(document.activeElement).not.toBe(removeOf(preset.f));
+      preset.control.reset();
+      await settle(preset.f);
+      expect(document.activeElement).not.toBe(inputOf(preset.f));
+
+      const { f } = mount();
+      await choose(f, file('photo.png', 'image/png'));
+      expect(document.activeElement).toBe(removeOf(f));
+      await remove(f);
+      expect(document.activeElement).toBe(inputOf(f));
+    });
+
+    it('has a polite live region before the first change and announces the choice and the removal', async () => {
+      const { f } = mount();
+      const live = q(f, '[role="status"]');
+      expect(live).toBeTruthy();
+      expect(live!.getAttribute('aria-live')).toBe('polite');
+      await choose(f, file('photo.png', 'image/png'));
+      expect(live!.textContent).toContain('File chosen: photo.png');
+      await remove(f);
+      expect(live!.textContent).toContain('File removed');
+    });
+
+    it('gives Remove an accessible name that starts with the translated label and adds the file name', async () => {
+      const { f } = mount();
+      await choose(f, file('photo.png', 'image/png'));
+      expect(removeOf(f)!.getAttribute('aria-label')).toBe('Remove file photo.png');
+    });
+
+    it('renders every preview slot in the chosen state and accepts a theme override', async () => {
+      const { f } = mount({}, png);
+      for (const slot of ['previewRow', 'previewThumb', 'previewName', 'previewRemove'] as const) {
+        const classes = (fileInputTheme as unknown as Record<string, string>)[slot];
+        expect(classes, `slot ${slot} missing`).toBeTruthy();
+        const tokens = classes.split(' ').filter(Boolean);
+        const all = Array.from(f.nativeElement.querySelectorAll('*')) as HTMLElement[];
+        expect(
+          all.some((el) => tokens.every((t) => el.classList.contains(t))),
+          `slot ${slot} not rendered`
+        ).toBe(true);
+      }
+      expectThemeOverrideRendered(f);
+
+      const pdfBox = mount({}, pdf).f;
+      const iconTokens = (fileInputTheme as unknown as Record<string, string>)['previewIcon'].split(' ').filter(Boolean);
+      expect(
+        (Array.from(pdfBox.nativeElement.querySelectorAll('*')) as HTMLElement[]).some((el) =>
+          iconTokens.every((t) => el.classList.contains(t))
+        )
+      ).toBe(true);
+    });
+
+    it('passes axe in the empty and the chosen state', async () => {
+      const run = async (f: Fx) => {
+        const results = await axe.run(f.nativeElement as HTMLElement, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+          rules: { 'color-contrast': { enabled: false } },
+        });
+        expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+      };
+      const { f } = mount({ label: 'Logo' });
+      await run(f);
+      await choose(f, file('photo.png', 'image/png'));
+      await run(f);
     });
   });
 

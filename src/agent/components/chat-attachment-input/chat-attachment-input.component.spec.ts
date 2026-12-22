@@ -357,6 +357,25 @@ describe('DcfChatAttachmentInputComponent', () => {
     expect(triggerOf(fixture).disabled).toBe(true);
   });
 
+  it('with multiple false, two choices in a row emit twice and leave no preview box', () => {
+    const fixture = mount();
+    fixture.componentRef.setInput('multiple', false);
+    fixture.detectChanges();
+    const accepted: unknown[] = [];
+    fixture.componentInstance.filesSelectedEvent.subscribe((files) => accepted.push(files));
+
+    for (const name of ['a.txt', 'b.txt']) {
+      const input = fileInputOf(fixture);
+      Object.defineProperty(input, 'files', { configurable: true, value: [makeFile(name, 'text/plain')] });
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    }
+
+    expect(accepted.length).toBe(2);
+    expect(fixture.nativeElement.querySelector('[data-file-input-preview]')).toBeNull();
+    expect(fileInputOf(fixture)).toBeTruthy();
+  });
+
   it('clears the native input value after a change so the same file can be reselected', () => {
     const fixture = mount();
     const input = fileInputOf(fixture);
