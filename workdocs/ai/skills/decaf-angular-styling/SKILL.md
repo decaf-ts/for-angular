@@ -109,6 +109,10 @@ So `dark:` utilities react to the service with no component code.
   controls" (`decaf-angular-component`); inside a control prefer `-hit` so the host box keeps its size. A
   standalone icon action is `ngx-decaf-button` `shape="round"` (square of `--dcf-control-height`, 44px on
   coarse pointers) and takes no touch-target class. The `src/agent` icon buttons are pending, not a model.
+- **Checkbox label hit area:** the box label row is at least 24 px high (`min-h-6 items-center` in
+  `checkbox/theme.ts`), the WCAG 2.5.8 minimum; keep the target on the label, not the 20 px box.
+- **Collapsed menu separator:** the collapsed separator marker (`menu-list.component.html`) carries
+  `title` but no `aria-label`; do not treat `title` alone as a compliant accessible name.
 - **Reduced motion is global:** `src/assets/theme/utils/a11y.scss` carries a
   `prefers-reduced-motion: reduce` guard collapsing all animation/transition durations. New
   component animations are covered automatically — do NOT add per-component guards, and do not
