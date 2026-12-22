@@ -66,3 +66,96 @@ required: new `src/lib/components/crud-field/crud-field-multiple-fieldset.spec.t
 ## Tokens
 
 - planner: not available
+- implementer: not available (no token counts exposed by this harness)
+
+## Implementer report
+
+### What changed and why
+
+Implemented P2 from `## Decision`:
+
+- `src/lib/directives/form-field/form-field.directive.ts` — added the dedicated
+  `arrayItem = input<boolean | undefined>(undefined)` context input and the effective marker
+  `resolvedArrayItem = computed(() => this.arrayItem() ?? this.multiple())`. The three
+  array-item paths (`resolvedFormGroup`, the constructor effect and `activeFormGroup`) now
+  read `resolvedArrayItem()`, so legacy direct callers passing `multiple: true` keep the
+  FormArray active-group behaviour. `multiple` remains the field's value-multiplicity input.
+- `src/lib/components/fieldset/fieldset.component.ts` — `activatePage()` now writes
+  `arrayItem: this.multiple()` instead of `multiple: this.multiple()` into child props; child
+  declared `multiple` is preserved in both directions. JSDoc of `activatePage()` and the
+  module header MIGRATION NOTES item 2 updated.
+- `src/lib/components/crud-field/crud-field.component.html` — unchanged (lines 98 and 140
+  keep reading the declared `multiple()`), as decided.
+- `src/lib/components/crud-field/crud-field-multiple-fieldset.spec.ts` — new regression spec
+  (local `@model()` fixtures, referenced by `.name`): array fieldset with `market` (select
+  `multiple: false`), `tags` (select `multiple: true`), `doc` (file, no `multiple`), `docs`
+  (file `multiple: true`); plus the converse single-mode fieldset with a declared
+  `multiple: true` select. Asserted tags are literal element tags.
+- `src/lib/components/fieldset/fieldset.component.spec.ts` — C4 now asserts `arrayItem === false`
+  and that declared child props (`multiple: true`) are preserved / absent otherwise; new C4b
+  asserts multiple mode passes `arrayItem === true` and preserves declared `multiple`.
+- `src/lib/components/fieldset/README.md` — behavior contract and gotcha 4 updated
+  (`arrayItem` activation binding; declared child `multiple` never overwritten).
+- `src/lib/components/crud-field/README.md` — consumer API `[multiple]` note and gotcha 2
+  updated (`multiple` is value multiplicity; array-item marker travels as `arrayItem`).
+
+### Commits
+
+1. `746c7fe` `DECAF-26 test(crud-field): reproduce multi-select in array fieldset` — failing spec alone.
+2. `540ab44` `DECAF-26 fix(fieldset): separate array-item marker from field multiple` — fix, fieldset spec update, READMEs.
+
+### Repro proof (before/after, verbatim; ANSI colour escapes stripped)
+
+Before (base + new spec, `evidence/before-implementer-repro.log`):
+
+```text
+ FAIL  for-angular-app  src/lib/components/crud-field/crud-field-multiple-fieldset.spec.ts > crud-field inside a fieldset keeps its declared multiple intent > renders single select/file when declared single and multi when declared multiple inside an array fieldset
+AssertionError: expected 'ngx-decaf-multi-select' to be 'ngx-decaf-select' // Object.is equality
+
+Expected: "ngx-decaf-select"
+Received: "ngx-decaf-multi-select"
+
+ FAIL  for-angular-app  src/lib/components/crud-field/crud-field-multiple-fieldset.spec.ts > crud-field inside a fieldset keeps its declared multiple intent > keeps a declared multiple: true select as multi-select inside a single-mode fieldset
+AssertionError: expected 'ngx-decaf-select' to be 'ngx-decaf-multi-select' // Object.is equality
+
+Expected: "ngx-decaf-multi-select"
+Received: "ngx-decaf-select"
+```
+
+After (fix head, scoped gate, `evidence/after-repro.log`):
+
+```text
+ ✓  for-angular-app  src/lib/components/crud-field/crud-field-multiple-fieldset.spec.ts (2 tests) 223ms
+ ✓  for-angular-app  src/lib/components/fieldset/fieldset.component.spec.ts (60 tests) 2388ms
+ Test Files  6 passed (6)
+      Tests  190 passed (190)
+```
+
+### Gates
+
+- `npm run test:fast -- --include='lib/components/crud-field/**/*.spec.ts' --include='lib/components/fieldset/**/*.spec.ts' --include='lib/directives/form-field/**/*.spec.ts' --include='lib/engine/contract/multiple-fieldset-nesting-contract.spec.ts'` → 6 files, 190 tests passed (5.25s); output saved to `evidence/after-repro.log`.
+- `rtk proxy npx tsc --noEmit -p tsconfig.lib.json` → exit 0.
+- `rtk proxy npx tsc --noEmit -p tsconfig.spec.json` → exit 0.
+- `rtk proxy npm run lint` → exit 0, `All files pass linting.`
+- `git status --short` → only the task paths (plus ignored evidence logs).
+
+### Documented symbols
+
+- `DcfFormFieldDirective.arrayItem` (new input, JSDoc added)
+- `DcfFormFieldDirective.resolvedArrayItem` (new protected computed, JSDoc added)
+- `DcfFormFieldDirective.multiple` (JSDoc reworded to value multiplicity + legacy fallback)
+- `DcfFormFieldDirective.resolvedFormGroup`, `activeFormGroupIndex`, `activeFormGroup` (JSDoc updated)
+- `DcfFieldsetComponent.activatePage` (JSDoc updated) and module header MIGRATION NOTES item 2
+
+### Deviations / flagged decisions
+
+- None in implementation. Process note: `graphify update .` before commit (global AGENTS rule) was skipped because the task hard rules limit writes/commits to the task paths; `graphify-out/` is untouched.
+
+### Frontend report
+
+- **Reference Map:** target `src/lib/components/fieldset/fieldset.component.ts:1088-1127` (`activatePage` props spread), `src/lib/directives/form-field/form-field.directive.ts:128-133,512-519,557-567` (array-item paths); analog single-select branch `src/lib/components/crud-field/crud-field.component.html:119-137` and single-file branch `:163-183`; existing spec analog `src/lib/components/fieldset/fieldset.component.spec.ts:384-479`; repository skills applied: `decaf-angular-component`, `decaf-angular-testing`; no visual/styling change.
+- **Deviations from the analog:** none (no template/UI change; crud-field template untouched).
+- **Quality checklist:** decoration `verified` (no visual change); states `verified` (no UI state change; render dispatch proven by spec); accessibility `not checked` (no DOM/markup/ARIA change; rendered control tags unchanged in kind, only correct single/multi variant restored).
+- **Visual verification:** `not visually verified - check` owner live-check (dev server 8110 is stopped by owner rule): markets fieldset `marketId` renders single select (`ngx-decaf-select`); a field declared `multiple: true` still renders `ngx-decaf-multi-select`; single-file vs multi-file fields inside a fieldset render `ngx-decaf-file-input` vs `ngx-decaf-file-upload`; and the converse declared `multiple: true` child inside a single-mode fieldset renders multi-select. No screenshots committed.
+- **Kit findings:** none.
+- **Flagged decisions:** none.
