@@ -27,7 +27,7 @@ export type { InputChangeEventDetail, InputInputEventDetail, SelectCustomEvent }
 /**
  * @description Abstract base directive for Decaf Angular form field components.
  * @summary Extends {@link DcfBaseDirective} to provide reactive form control integration,
- * validation tracking (error and success states), multi-entry FormArray coordination,
+ * error state tracking, multi-entry FormArray coordination,
  * label bindings, error formatting with translation, and CRUD lifecycle operations.
  * @class DcfFormFieldDirective
  * @example
@@ -41,7 +41,7 @@ export type { InputChangeEventDetail, InputInputEventDetail, SelectCustomEvent }
  *   participant Template as UI Template
  *   Control->>Directive: StatusChangeEvent / TouchedChangeEvent
  *   Directive->>Directive: syncErrorState(ctrl)
- *   Directive->>Template: Update error and success model signals
+ *   Directive->>Template: Update the error model signal
  *   Template->>Directive: handleClearValue(event)
  *   Directive->>Control: setValue(undefined)
  */
@@ -164,8 +164,8 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   formControl = model<FormControl | undefined>();
 
   /**
-   * @description Boolean model signal indicating whether the form control is valid and touched/dirty.
-   * @summary Reflects valid validation state for styling success indicators.
+   * @description Boolean model signal that paints the success state; only the caller sets it.
+   * @summary The control status never changes it, and the error and disabled states win over it.
    */
   success = model(false);
 
@@ -551,23 +551,13 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   }
 
   /**
-   * @description Synchronizes component error and success signals with the FormControl state.
-   * @summary Validates the control and updates error and success signals based on dirty/touched status and existing validation errors.
+   * @description Synchronizes the component error signal with the FormControl state.
+   * @summary Sets the error signal from the touched/dirty status and the existing validation errors. The success signal belongs to the caller.
    * @param {AbstractControl} ctrl The form control whose state is being evaluated.
    * @return {void} Does not return a value.
    */
   private syncErrorState(ctrl: AbstractControl): void {
-    const invalid = this.validateControl(ctrl);
-    if (invalid && Object.keys(ctrl.errors ?? {}).length) {
-      this.error.set(true);
-      this.success.set(false);
-    } else if (!invalid && !ctrl.pristine) {
-      this.error.set(false);
-      this.success.set(true);
-    } else {
-      this.error.set(false);
-      this.success.set(false);
-    }
+    this.error.set(this.validateControl(ctrl) && Object.keys(ctrl.errors ?? {}).length > 0);
   }
 
   /**

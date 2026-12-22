@@ -138,9 +138,11 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   the control continues to display the host's `value` until the host updates it. The default
   `false` keeps the existing user-driven value update behavior.
 - **Error/success styling**: the combobox trigger carries `elementClass`, which composes the
-  shared `formFieldTheme` base plus default/disabled/error/success state from control status
-  events. The ion branch carries the `dcf-select` hook class plus `dcf-select-error` /
-  `dcf-select-success` / `dcf-select-disabled` state classes bound from the same signals; the
+  shared `formFieldTheme` base plus default/disabled/error state from control status events;
+  success comes only from the caller's `success` input, and error wins over it on both
+  branches. The ion branch carries the `dcf-select` hook class plus `dcf-select-error` /
+  `dcf-select-success` / `dcf-select-disabled` state classes bound from the same signals
+  (`dcf-select-success` is bound to `success() && !error()`); the
   visual skin lives in `src/assets/theme/overrides/ionic.scss` (trigger + `.dcf-select-popover`
   panel), keyed on those classes.
 - **Keyboard focus (ion branch)**: the `ion-select` host takes its classes from the `ionicTrigger`
