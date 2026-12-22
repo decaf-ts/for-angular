@@ -436,9 +436,178 @@ create -> view claim active. Existing unit guards: `src/kanban/components/kanban
 - Dev server `http://localhost:8110/`: HTTP 200 (owner-run; never start/restart/stop it, never
   `ng serve`). No full suite, no library build, no storybook build.
 
+## Fix round 2 — planner decision (premise change + BUG-22-12-2026-03)
+
+**Fix-round 2 base commit:** `7af332babffc7e820837af7239a9ce2af4661f3d` (HEAD when this round
+starts; branch `DECAF-26_newForAngular`, worked in place; task base stays `af499ee9`; round-1
+review base stays `0f964979`). Other-ticket commits in `dc9e4fa2..7af332ba` — calendar
+`b0e8eaad`/`c20caa5b`/`7af332ba` (BUG-22-12-2026-02) — are out of scope and are never touched or
+staged here. `src/calendar/**` belongs to that ticket: never touch it.
+
+### Owner correction (binding, overrides the round-1 planner decision)
+
+Owner sentence, verbatim: "the master components were other components". Master's kanban,
+calendar and dashboard-builder components are NOT valid references. The criteria for this round
+are: our own component contract (README, theme.ts, specs, git log of `src/kanban/**`), the skip
+inventory, and WCAG. Calendar is another ticket (BUG-22-12-2026-02): never touch `src/calendar/**`.
+
+### Finding 3 — kanban narrow viewport (premise reversed: stacking is our contract)
+
+Evidence from our own contract at `7af332ba` / base `af499ee9`:
+
+- `src/kanban/components/kanban-board/theme.ts:44` — board slot carries
+  `max-[640px]:flex-col max-[640px]:overflow-x-visible max-[640px]:overflow-y-visible` (columns
+  stack below 640 px); JSDoc `:11` "mobile stack" and `:36` "narrow-screen column stack".
+- `src/kanban/components/kanban-column/theme.ts:42` — column root carries
+  `max-[640px]:h-auto max-[640px]:w-full max-[640px]:max-w-none max-[640px]:basis-auto`.
+- `src/kanban/components/kanban-board/README.md:119` — "The component styles retain
+  narrow-screen stacking"; `src/kanban/components/kanban-column/README.md:54-56` — "fixed desktop
+  width and fills the available width below 640px"; `src/kanban/README.md:42` — "narrow-screen
+  reflow".
+- History: those classes/docs came in with the entry-point sync `73499f29` (2026-12-10) and are
+  unchanged at `af499ee9`; `git log -S 'max-[640px]:flex-col' -- src/kanban/components/kanban-board/theme.ts`
+  → `73499f29` only. No component spec promises horizontal scrolling; the scrollable claim comes
+  only from the retired hand-written demo page test (`tests/playwright/kanban/kanban.board.spec.ts`
+  at `af499ee9`, skipped, `.dcf-kanban__board` selector).
+- WCAG 1.4.10 Reflow: content at 320 CSS px must not require two-dimensional scrolling; stacking
+  the four columns is the reflow-friendly layout, horizontal scrolling at 420 px is not.
+- `evidence/SKIP-INVENTORY.md:142` took the scrollable claim from the skipped base test; the owner
+  correction supersedes it (the inventory stays as the historical record).
+
+Decision: stacking is intentional and documented in our component contract. Keep the product code
+at HEAD (no `src/kanban` change, no `src/assets/core.css` regeneration). Discard the uncommitted
+round-1 product edits (restore to HEAD, path by path):
+`src/kanban/components/kanban-board/theme.ts`, `src/kanban/components/kanban-board/README.md`,
+`src/kanban/components/kanban-column/README.md`, `src/kanban/README.md`, `src/assets/core.css`.
+Revert `dc9e4fa2c835ccd8ffc6014368c07dd2ec6edbfc` (restored the scrollable test) with a NEW commit
+(never rewrite history) so the stacked narrow test from `c72b9ba7` is back:
+`narrow viewport stacks the four columns without horizontal overflow` — 4 `.dcf-kanban-column`,
+`.dcf-kanban-board` `scrollWidth <= clientWidth + 1`, 4 distinct ascending column tops, cards
+visible (`[data-kanban-task-id]` first and task `1`), `responsive-narrow.png` screenshot and the
+`resetBoard` afterEach kept. No red-first step for this revert: the stacked test passes on HEAD's
+theme and the reverted test is the equivalence proof that the product contract is unchanged.
+
+DECISION FLAGGED FOR REVIEW (owner-approved premise): keep the documented stacked narrow layout
+and revert the scrollable test claim vs restoring horizontal scrolling. Owner's binding
+correction: "the master components were other components" — our READMEs/theme and WCAG 1.4.10
+Reflow define the contract; master kanban is not a reference and the base skipped hand-page test
+does not bind the model route.
+
+### BUG-22-12-2026-03 — dashboard-builder save persistence (fix here and close)
+
+- User-visible promise: the editor renders a Save Dashboard button
+  (`src/builders/dashboard/builder-dashboard.component.html:262-269`,
+  `component.dashboard.save` = "Save Dashboard"); `src/builders/dashboard/README.md`
+  ("Persistence shape") says Save emits the serialized `DashDocument` through `saveEvent` plus
+  `submitEventEmit` and "storage belongs to the consumer (repository/adapter)". The route
+  `BuilderDashboardModel` (`src/app/models/BuilderDashboardModel.ts`) wires NO consumer, so Save
+  is a no-op for the user: no storage, no state change, no feedback; nothing can be read back.
+  So it is a bug to fix in this round, in the demo app only.
+- Fix (demo app; no `src/builders/**` or library changes): add
+  `src/app/handlers/BuilderDashboardHandler.ts` (per `decaf-angular-pages` +
+  `decaf-angular-renderer/references/handler-driven-state.md`) and wire
+  `@uihandlers({ [ComponentEventNames.Render]: BuilderDashboardHandler, [ComponentEventNames.Submit]: BuilderDashboardHandler })`
+  on `BuilderDashboardModel` (`toFieldDefinition` puts class handlers into root props; the
+  handler class defines instance members `render` and `handle` — the `SubmitEvent` key resolves
+  to the `handle` fallback). Handler contract:
+  - `STORAGE_KEY = 'dashboard-builder:composition'`.
+  - `render(component, name, value)`: detect the builder by shape (`placements` writable signal,
+    `mode` + `cols` model signals, `saveEvent`/`restoreDocument`), reset the static capture when
+    a new instance renders, read the stored document (guarded `localStorage` + `JSON.parse`; any
+    failure or a payload whose `placements` is not an array is ignored), and when present restore
+    through public signals: `cols.set(saved.cols)` (positive-integer guard),
+    `placements.set(saved.placements)`, `mode.set('view')`. The view renders `viewModel()` from
+    the live placements mirror; clicking Edit re-materializes GridStack from the same mirror. No
+    saved document: leave edit mode untouched.
+  - `handle(event, data, clazz, role)` (the submit fallback; do NOT call `clazz.submit` — this
+    route has no repository and the handler owns storage): for `OperationKeys.DELETE` remove the
+    key and reset the captured builder (`placements.set([])`, `mode.set('edit')`); for any other
+    role, when `data` is a `DashDocument`-shaped payload (`name` string, `placements` array),
+    write `JSON.stringify(data)` to `localStorage` and set the captured builder
+    `mode.set('view')` (Save -> read surface, palette gone, the original create -> read flow).
+  - Update `BuilderDashboardModel.ts` module header to state the handler owns localStorage
+    persistence and restores the saved composition on route entry.
+  - Unit spec `src/app/handlers/BuilderDashboardHandler.spec.ts` (fake builder with signals +
+    localStorage): restore on render (cols/placements/mode view); no saved document leaves edit;
+    invalid JSON ignored; submit persists and switches to view; DELETE clears; a new instance
+    resets statics.
+  - Playwright `tests/playwright/dashboard-builder.spec.ts`: restore the original test title
+    `compose a dashboard from the palette and persist it (create -> read)` and prove create ->
+    read again: compose one tile, Save -> `.dcf-builder-dashboard-palette` count 0,
+    `.dcf-builder-dashboard-read` visible, `localStorage['dashboard-builder:composition']` holds
+    a `DashDocument` with 1 placement; navigate to the route again through the app menu
+    (`loginAndNavigate`; a direct `page.reload()` 404s — no SPA fallback) and assert the saved
+    composition is rendered again in view mode (`.dcf-builder-dashboard-read ngx-decaf-card`
+    count 1, palette absent, read surface visible). Update the module header (no more "no save
+    consumer"). Keep the delete-confirmation and read-mode tests. Never weaken.
+  - The uncommitted title rename in `tests/playwright/dashboard-builder.spec.ts` is replaced by
+    this restored test.
+- Palette 3 -> 2 entries (`src/app/dashboard-palette.ts`): not part of this bug; no change.
+- Close: after the reviewer approves, the orchestrator moves
+  `workdocs/ai/artifacts/BUG-22-12-2026-03-dashboard-builder-save-persistence-lost.md` to
+  `workdocs/ai/artifacts/.history/` in the closing commit (no bug stays open).
+
+### Finding 4 — implementer completion report
+
+The reconstructed completion report is present in this file (`## Implementer completion report
+(reconstructed by the planner in fix round 1)`): counts deleted 7 / rewritten 69 / left 108,
+left-skip reasons, the ticket commits, proofs with log paths, deviations, flagged decisions and
+documented symbols. Findings 1-2 of REVIEW-21-12-2026 are resolved out of scope (charts
+`2ec6dfdb`/`7be48b7d`; calendar `c20caa5b`, BUG-22-12-2026-02). The round-2 implementer appends
+`## Fix round 2 — implementer report` (created/changed files, commits, proofs, deviations,
+flagged decisions, documented symbols, tokens) and fills the round-2 Tokens line.
+
+### Complexity (fix round 2)
+
+4/10 — demo-app only: one new handler (+ unit spec), one model decorator/import, the restored
+dashboard-builder Playwright test and the kanban test revert; no library, no `src/kanban` product
+change, no public contract, no one-way door. The score reflects the custom Angular handler
+signals + localStorage integration and the red-first persistence proof.
+
+### Regression test (fix round 2)
+
+required: `tests/playwright/dashboard-builder.spec.ts` `compose a dashboard from the palette and
+persist it (create -> read)` is the regression test for BUG-22-12-2026-03 (persistence shipped
+once, lost in route consolidation): it must be committed first and fail on the current code (Save
+persists nothing; re-entry does not restore), then pass after the handler + `@uihandlers` wiring;
+`src/app/handlers/BuilderDashboardHandler.spec.ts` proves the handler contract. The reverted
+`tests/playwright/kanban/kanban.board.spec.ts` stacked narrow test stays active and passing.
+
+### Files to change (fix round 2)
+
+- src/app/handlers/BuilderDashboardHandler.ts
+- src/app/handlers/BuilderDashboardHandler.spec.ts
+- src/app/models/BuilderDashboardModel.ts
+- tests/playwright/dashboard-builder.spec.ts
+- tests/playwright/kanban/kanban.board.spec.ts
+- workdocs/ai/tasks/TICKET-21-12-2026-07-delete-obsolete-skipped-playwright-specs/REPORT.md
+
+### Fix-round 2 baseline gates (planner, at `7af332ba` with the stopped implementer's uncommitted edits)
+
+- `npm run playwright -- --reporter=list tests/playwright/kanban/kanban.board.spec.ts tests/playwright/dashboard-builder.spec.ts`:
+  5 passed, 7.2s, exit 0 (`evidence/fix2-baseline-playwright.log`). At that moment the working
+  tree carried the round-1 scrollable kanban product edits + the `dc9e4fa2` scrollable test; the
+  plan discards those and reverts `dc9e4fa2`, restoring the stacked test against the unchanged
+  HEAD theme (passes as it did at `c72b9ba7`).
+- `rtk proxy npx tsc --noEmit -p tests/playwright/tsconfig.json`: exit 0
+  (`evidence/fix2-baseline-tsc.log`).
+- `rtk proxy npx tsc -p tsconfig.app.json --noEmit`: exit 0
+  (`evidence/fix2-baseline-tsc-app.log`).
+- `rtk proxy npm run lint`: exit 0, `All files pass linting.` (`evidence/fix2-baseline-lint.log`).
+- `npm run test:fast -- --include='**/builder-dashboard.component.spec.ts'`: 1 file, 33 passed
+  (`evidence/fix2-baseline-unit-builder.log`).
+- `npm run test:app`: 67 files, 390 passed, 19.56s (`evidence/fix2-baseline-test-app.log`);
+  includes the `BuilderDashboardModel` consumers `src/app/AppRoutes.spec.ts` and
+  `src/app/models/ngx-providers.spec.ts`.
+- Dev server `http://localhost:8110/`: HTTP 200 (owner-run; never start/restart/stop it, never
+  `ng serve`). No full unit suite, no full Playwright in the implementer, no library/app builds,
+  no Storybook build, no `npm run docs`.
+
 ## Tokens
 
 - planner: not available
 - implementer: not available
 - planner (fix round 1): not available
 - implementer (fix round 1): not available
+- planner (fix round 2): not available
+- implementer (fix round 2): not available
