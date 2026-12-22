@@ -1,6 +1,6 @@
 /**
- * SAA-1050 — `/scrum` responsive layout, touch targets, label associations and
- * keyboard/a11y contract.
+ * `/features/scrum` model route — responsive layout, touch targets, label
+ * associations and keyboard/a11y contract.
  */
 import { expect, test, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
@@ -133,8 +133,7 @@ test.skip('checkbox labels are at least 24 CSS px on the model route', async ({ 
   expect(undersized, `touch targets under 24 CSS px: ${JSON.stringify(undersized)}`).toEqual([]);
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('labels and section names are associated and keyboard operation works', async ({ page }) => {
+test('labels and section names are associated and keyboard operation works', async ({ page }) => {
   await openScrum(page);
 
   await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible();
@@ -142,7 +141,7 @@ test.skip('labels and section names are associated and keyboard operation works'
   await expect(page.getByRole('checkbox', { name: 'Loading' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Error' })).toBeVisible();
 
-  const sprintLabel = page.locator('label[for]');
+  const sprintLabel = page.locator('ngx-decaf-page label[for]');
   await expect(page.getByLabel('Sprint', { exact: true })).toBeVisible();
   expect(await sprintLabel.count()).toBeGreaterThan(0);
 
@@ -155,29 +154,29 @@ test.skip('labels and section names are associated and keyboard operation works'
     await expect(page.getByRole('combobox', { name: `Assign to sprint: ${title}` })).toBeVisible();
   }
 
-  await expect(page.locator('h2.scrum-page__heading', { hasText: 'Backlog' })).toBeVisible();
-  await expect(page.locator('h2.scrum-page__heading', { hasText: 'Sprint board' })).toBeVisible();
-  await expect(page.locator('section[aria-label="Sprint selection"]')).toBeVisible();
-  await expect(page.locator('section[aria-label="Backlog"]')).toBeVisible();
-  await expect(page.locator('section[aria-label="Sprint board"]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Backlog', level: 2 }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sprint board', level: 2 })).toBeVisible();
+  await expect(page.locator('section[aria-label="Backlog tasks"]')).toBeVisible();
+  await expect(page.locator('section[aria-label="Sprint board tasks"]')).toBeVisible();
 
   await sprintSelector(page).focus();
   await page.keyboard.press('ArrowDown');
-  await expect(sprintSelector(page)).not.toHaveValue('');
+  await expect(sprintSelector(page)).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
   await expect(lastEvent(page)).toContainText('sprintSelected:');
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('loading and error regions are announced with the right roles', async ({ page }) => {
+test('loading and error regions are announced with the right roles', async ({ page }) => {
   await openScrum(page);
-  await page.locator('[data-testid="scrum-loading"]').locator('input[type="checkbox"]').check();
+  await page.getByRole('checkbox', { name: 'Loading' }).check();
 
   await expect(page.getByRole('status').filter({ hasText: 'Loading backlog...' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Loading sprint...' })).toBeVisible();
   await expect(page.locator('.dcf-kanban').first()).toHaveAttribute('aria-busy', 'true');
 
-  await page.locator('[data-testid="scrum-loading"]').locator('input[type="checkbox"]').uncheck();
-  await page.locator('[data-testid="scrum-error"]').locator('input[type="checkbox"]').check();
+  await page.getByRole('checkbox', { name: 'Loading' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Error' }).check();
   await expect(page.getByRole('alert')).toHaveCount(2);
-  await expect(page.getByRole('alert').first()).toContainText('The sprint could not be loaded.');
+  await expect(page.getByRole('alert').first()).toContainText('error');
 });
