@@ -940,6 +940,20 @@ describe('DcfSelectComponent', () => {
       expect(first.querySelector('ngx-decaf-icon')).toBeNull();
     });
 
+    it('keeps the selected option dark text at primary-300 so it passes AA on the hover and active row (BUG-22-12-2026-15)', () => {
+      for (const token of selectTheme.optionSelected.split(' ')) {
+        expect(token, token).not.toBe('dark:text-primary-400');
+      }
+      expect(selectTheme.optionSelected.split(' ')).toContain('dark:text-primary-300');
+      manyOptions(4);
+      fixture.componentRef.setInput('value', 1);
+      fixture.detectChanges();
+      open();
+      const selected = rows()[1];
+      expect(selected.classList.contains('dark:text-primary-300')).toBe(true);
+      expect(selected.classList.contains('dark:text-primary-400')).toBe(false);
+    });
+
     it('keeps a single focus indicator on the panel search input: strong border and ring, no outline (TICKET-10-12-2026-02)', () => {
       manyOptions(8);
       fixture.componentRef.setInput('value', 3);
