@@ -52,7 +52,9 @@ the same payload before and after.
 - `NgxFormService.addControlFromProps(form, props, parentProps?, displayOnly = false)`: marks the control it creates.
   A field that shares the control always wins. Direct callers keep today's behaviour.
 - `getFormData` and the disabled-`FormArray` arm leave out a marked control with no value.
-- `cloneFormControl` and `reset` stop writing `''` into a marked control that has no value; a clone keeps the mark.
+- `cloneFormControl` and `reset` write `undefined` instead of `''` into a marked control that has no value; a clone
+  keeps the mark. It must be `undefined`: the row filter counts `null` as content, and `new FormControl(undefined)` holds
+  `null`. The first prototype submitted the untouched trailing row of a collection for that reason; two cases now guard it.
 - `DcfFormDirective.submit` still emits when the data is empty only because display keys were omitted.
 
 Why the control stays (P1 rejected, prototype `variant-a.patch` measured):
@@ -72,8 +74,11 @@ Rejected: P3 (`type` filter, H3) and P4 (explicit marker: edits every consumer m
 
 ### Flagged decisions
 
-- **DECISION FLAGGED FOR REVIEW: a display element with a stored value still sends it on UPDATE vs never sending it** -
-  recommended: keep sending. Never sending it erases the property inside nested models and collections, as measured.
+- **DECISION FLAGGED FOR REVIEW: a display element with a stored value still sends it on UPDATE vs omitting it at the
+  root** - this fix removes only the empty and invented values, so the owner's report is not covered in full. Omitting
+  stored values everywhere erases them inside nested models and collections, as measured. Omitting them at the root only
+  was safe in the measurement because `Model.merge` restored the value, but it depends on an update path that merges.
+  Recommended: keep sending.
 - **DECISION FLAGGED FOR REVIEW: diverge from master vs keep parity** - recommended: diverge and report it upstream.
 - **DECISION FLAGGED FOR REVIEW: `@required` on a display element still makes the form invalid vs ignoring it** -
   recommended: leave as is; it is a model mistake and changing validation is another behaviour.
@@ -107,14 +112,15 @@ Rejected: P3 (`type` filter, H3) and P4 (explicit marker: edits every consumer m
 | `npm run test:app` | 68 files, 398 passed |
 | `rtk proxy npx tsc --noEmit -p tsconfig.lib.json` and `-p tsconfig.spec.json` | exit 0 |
 | `rtk proxy npm run lint` | exit 0 |
-| New contract spec at the base | 8 failed, 18 passed |
+| New contract spec at the base | 8 failed, 20 passed |
 
 ```bash
 npm run test:fast -- --include='lib/services/NgxFormService/**/*.spec.ts' --include='lib/engine/**/*.spec.ts' --include='lib/directives/**/*.spec.ts' --include='lib/components/{crud-form,fieldset,section,crud-wizard,crud-field,layout,table,page,renderer,form-elements,modal,file-upload,list}/**/*.spec.ts'
 ```
 
-Prototype of the chosen fix (`variant-b.patch`): contract spec 26 passed; `npm run test:fast` 0 failures (8804 passed,
-which is the baseline plus 7 planner probes); `npm run test:app` 398 passed; both tsc runs exit 0. Lint was not run on it.
+Prototype of the chosen fix (`variant-b.patch`), measured with the contract spec in place: contract spec 28 passed;
+`npm run test:fast` 614 files, 8825 passed (baseline plus 28), 0 failures; `npm run test:app` 398 passed; both tsc
+projects and lint exit 0.
 
 ## Complexity
 
