@@ -5,8 +5,9 @@
  * input) keeps its control, so a model value it shows still round-trips, but its empty value is not emitted.
  */
 import { Component, EnvironmentInjector, Type, ViewChild, ViewContainerRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { list, model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uimodel, uipageprop } from '@decaf-ts/ui-decorators';
 import { TranslateModule } from '@ngx-translate/core';
@@ -178,6 +179,7 @@ const DISPLAY = ['heading', 'badge', 'flag', 'button', 'submitButton', 'card', '
 describe('display elements in the form data contract', () => {
   let host: RenderHost;
   let results: IDcfRenderResult[];
+  let fixture: ComponentFixture<RenderHost>;
 
   beforeEach(async () => {
     results = [];
@@ -200,7 +202,7 @@ describe('display elements in the form data contract', () => {
       imports: [RenderHost, TranslateModule.forRoot()],
       providers: [...provideTestEngine()],
     }).compileComponents();
-    const fixture = TestBed.createComponent(RenderHost);
+    fixture = TestBed.createComponent(RenderHost);
     fixture.detectChanges();
     host = fixture.componentInstance;
   });
@@ -303,6 +305,48 @@ describe('display elements in the form data contract', () => {
     expect(NgxFormService.getFormData(form)['rows']).toEqual([{ status: 'open', qty: '1' }]);
     rows.disable();
     expect(NgxFormService.getFormData(form)['rows']).toEqual([{ status: 'open', qty: '1' }]);
+  });
+
+  describe('form reset', () => {
+    it('keeps the stored value of a display element and clears every field, also a plain property one', async () => {
+      const source = new DisplayFormFixture({ text: 't', badge: 'active', plain: 'p' });
+      const form = render(source, 'update').formGroup as FormGroup;
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.debugElement.query(By.directive(PlainFieldFixture))).toBeTruthy();
+      });
+      NgxFormService.reset(form);
+      expect(form.pristine && form.untouched).toBe(true);
+      const data = NgxFormService.getFormData(form);
+      expect(data).toMatchObject({ text: '', badge: 'active', plain: '' });
+      expect(Model.merge(source, data as never, DisplayFormFixture)).toMatchObject({ badge: 'active' });
+    });
+
+    it('keeps the display value of a nested model', () => {
+      const form = renderNested();
+      form.get('one')?.setValue({ status: 'open', qty: '1' });
+      NgxFormService.reset(form);
+      expect(NgxFormService.getFormData(form)['one']).toEqual({ status: 'open', qty: '' });
+    });
+
+    it('still leaves a cleared disabled nested model out of the form data', () => {
+      const form = renderNested();
+      form.get('one')?.setValue({ status: 'open', qty: '1' });
+      form.get('one')?.disable();
+      NgxFormService.reset(form);
+      expect(NgxFormService.getFormData(form)).not.toHaveProperty('one');
+    });
+
+    it.each([false, true])('still drops cleared collection rows (disabled: %s)', (disabled) => {
+      const form = renderNested();
+      const rows = form.get('rows') as FormArray;
+      rows.at(0).setValue({ status: 'open', qty: '1' });
+      NgxFormService.addGroupToParent(rows);
+      rows.at(1).setValue({ status: 'closed', qty: '2' });
+      if (disabled) rows.disable();
+      NgxFormService.reset(form);
+      expect(NgxFormService.getFormData(form)).not.toHaveProperty('rows');
+    });
   });
 
   it('keeps wizard page positions when a page has only display elements', () => {
