@@ -1,5 +1,5 @@
 /**
- * Shared helpers for the SAA-1034 `/kanban` browser verification.
+ * Shared helpers for the `/features/kanban` model-route browser verification.
  * Requires the Playwright `webServer` frontend on :8110.
  */
 import { expect, type Page } from '@playwright/test';
@@ -47,50 +47,9 @@ export async function openKanban(page: Page): Promise<void> {
   await expect(page.locator('[data-kanban-task-id]')).toHaveCount(7);
 }
 
-export function lastEvent(page: Page) {
-  return page.locator('[data-testid="kanban-last-event"]');
-}
-
 export async function resetBoard(page: Page): Promise<void> {
   await page.locator('button[aria-label="Reset board"]').click();
   await expect(page.locator('[data-kanban-task-id]')).toHaveCount(7);
-}
-
-/**
- * Performs a real CDK pointer drag from the card's drag handle to the target.
- */
-export async function dragHandleTo(
-  page: Page,
-  cardId: string,
-  target: import('@playwright/test').Locator,
-  options: { targetY?: 'top' | 'middle' | 'bottom'; holdMs?: number } = {}
-): Promise<void> {
-  await page.locator('.dcf-kanban-board').scrollIntoViewIfNeeded();
-  const handle = page.locator(`[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`);
-  const handleBox = await handle.boundingBox();
-  if (!handleBox) {
-    throw new Error(`No drag handle box for ${cardId}`);
-  }
-  const targetBox = await target.boundingBox();
-  if (!targetBox) {
-    throw new Error('No target box for drop');
-  }
-  const startX = handleBox.x + handleBox.width / 2;
-  const startY = handleBox.y + handleBox.height / 2;
-  await page.mouse.move(startX, startY);
-  await page.mouse.down();
-  await page.mouse.move(startX + 12, startY + 12, { steps: 6 });
-  await page.waitForTimeout(120);
-  const y =
-    options.targetY === 'top'
-      ? targetBox.y + 8
-      : options.targetY === 'bottom'
-        ? targetBox.y + targetBox.height - 8
-        : targetBox.y + targetBox.height / 2;
-  await page.mouse.move(targetBox.x + targetBox.width / 2, y, { steps: 20 });
-  await page.waitForTimeout(options.holdMs ?? 200);
-  await page.mouse.up();
-  await page.waitForTimeout(250);
 }
 
 export function column(page: Page, columnId: string) {
@@ -102,6 +61,3 @@ export function dropzone(page: Page, columnId: string) {
   return column(page, columnId).locator('.dcf-kanban-column-dropzone');
 }
 
-export function cardIds(page: Page, columnId: string) {
-  return column(page, columnId).locator('[data-kanban-task-id]');
-}

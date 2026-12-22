@@ -1,9 +1,9 @@
 /**
- * SAA-1034 §3 — real CDK pointer drag/drop, host-controlled states, empty
- * states, and the narrow-viewport layout of the `/kanban` demo route.
+ * `/features/kanban` model route — host-controlled loading, error and read-only
+ * states through the state radio, plus the narrow-viewport layout of the board.
  */
 import { expect, test } from '@playwright/test';
-import { cardIds, column, dragHandleTo, dropzone, lastEvent, openKanban, resetBoard } from './helpers';
+import { openKanban, resetBoard } from './helpers';
 
 // First run also compiles the lazy /kanban route on the dev server.
 test.setTimeout(90_000);
@@ -13,47 +13,54 @@ test.beforeEach(async ({ page }) => {
   await openKanban(page);
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('host-controlled loading, error, retry, and read-only states', async ({ page }) => {
-  await page.locator('[data-testid="kanban-loading"]').locator('input[type="checkbox"]').check();
-  await expect(page.locator('[role="status"]').filter({ hasText: 'Loading tasks...' })).toBeVisible();
-  await expect(page.locator('.dcf-kanban__board')).toHaveCount(0);
-  await page.locator('[data-testid="kanban-loading"]').locator('input[type="checkbox"]').uncheck();
-  await expect(page.locator('.dcf-kanban__board')).toBeVisible();
+test('host-controlled loading, error, retry, and read-only states', async ({ page }) => {
+  await page.locator('label:has(input[value="loading"])').click();
+  await expect(page.locator('input[value="loading"]')).toBeChecked();
+  await expect(page.locator('[role="status"]').filter({ hasText: 'Loading tasks' })).toBeVisible();
+  await expect(page.locator('.dcf-kanban-board')).toHaveCount(0);
+  await expect(page.locator('.dcf-kanban__spinner')).toBeVisible();
+  await expect(page.locator('ngx-decaf-page ngx-decaf-badge').first()).toHaveText('Loading');
 
-  await page.locator('[data-testid="kanban-error"]').locator('input[type="checkbox"]').check();
-  await expect(page.locator('[role="alert"]')).toContainText('The board could not be loaded');
-  await page.locator('[role="alert"] button').click();
-  await expect(page.locator('[role="alert"]')).toHaveCount(0);
-  await expect(lastEvent(page)).toContainText('retryRequested');
+  await resetBoard(page);
+  await expect(page.locator('.dcf-kanban-board')).toBeVisible();
 
-  await page.locator('[data-testid="kanban-readonly"]').locator('input[type="checkbox"]').check();
+  await page.locator('label:has(input[value="error"])').click();
+  await expect(page.locator('input[value="error"]')).toBeChecked();
+  const alert = page.locator('[role="alert"]');
+  await expect(alert).toBeVisible();
+  await expect(alert).toContainText(/error/i);
+  await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await expect(page.locator('ngx-decaf-page ngx-decaf-badge').first()).toHaveText('Error');
+
+  await page.locator('label:has(input[value="read"])').click();
+  await expect(page.locator('input[value="read"]')).toBeChecked();
   await expect(page.locator('.dcf-kanban-card__handle')).toHaveCount(0);
-  await expect(lastEvent(page)).toContainText('retryRequested');
-  const card = page.locator('[data-kanban-task-id="task-1"]');
-  await card.focus();
-  await page.keyboard.press('Space');
-  await expect(lastEvent(page)).toContainText('taskMoveRejected: task-1 readonly');
+  await expect(page.locator('[data-kanban-task-id]')).toHaveCount(7);
+  await expect(page.locator('ngx-decaf-page ngx-decaf-badge').first()).toHaveText('Read-only On');
   await page.screenshot({
     path: 'test-results/kanban-artifacts/readonly.png',
     fullPage: true,
   });
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('narrow viewport keeps columns horizontally scrollable and usable', async ({ page }) => {
+test('narrow viewport stacks the four columns without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 800 });
   await expect(page.locator('.dcf-kanban-column')).toHaveCount(4);
-  const overflow = await page.locator('.dcf-kanban__board').evaluate((element) => ({
-    scrollWidth: element.scrollWidth,
-    clientWidth: element.clientWidth,
-  }));
-  expect(overflow.scrollWidth).toBeGreaterThan(overflow.clientWidth);
-
-  await dragHandleTo(page, 'task-1', page.locator('[data-kanban-task-id="task-2"]'), {
-    targetY: 'bottom',
+  const layout = await page.locator('.dcf-kanban-board').evaluate((element) => {
+    const columns = Array.from(element.querySelectorAll('.dcf-kanban-column')).map(
+      (column) => column.getBoundingClientRect().top
+    );
+    return {
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+      tops: columns,
+    };
   });
-  await expect(lastEvent(page)).toContainText('taskReordered: task-1');
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
+  expect(layout.tops).toEqual([...layout.tops].sort((a, b) => a - b));
+  expect(new Set(layout.tops).size).toBe(4);
+  await expect(page.locator('[data-kanban-task-id]').first()).toBeVisible();
+  await expect(page.locator('[data-kanban-task-id="1"]')).toBeVisible();
   await page.screenshot({
     path: 'test-results/kanban-artifacts/responsive-narrow.png',
     fullPage: true,

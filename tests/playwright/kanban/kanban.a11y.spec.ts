@@ -1,11 +1,11 @@
 /**
- * SAA-1034 §5 — axe-core on Default / ReadOnly / Empty, keyboard focus ring,
- * drop-state styling, and `prefers-reduced-motion: reduce`.
+ * `/features/kanban` model route — axe-core on Default / ReadOnly, keyboard
+ * focus ring, drop-state styling, and `prefers-reduced-motion: reduce`.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
-import { dragHandleTo, dropzone, openKanban, resetBoard } from './helpers';
+import { dropzone, openKanban, resetBoard } from './helpers';
 
 // First run also compiles the lazy /kanban route on the dev server.
 test.setTimeout(90_000);
@@ -75,34 +75,36 @@ test('ReadOnly board has no critical/serious axe violations', async ({ page }) =
   await audit(page, 'readonly');
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('keyboard focus shows a visible ring and the drop state is visibly highlighted', async ({ page }) => {
+test('keyboard focus shows a visible ring and the drop state is visibly highlighted', async ({ page }) => {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  for (let index = 0; index < 40; index += 1) {
+  let focusedId: string | null = null;
+  for (let index = 0; index < 200; index += 1) {
     await page.keyboard.press('Tab');
-    const id = await page.evaluate(
+    focusedId = await page.evaluate(
       () => (document.activeElement as HTMLElement | null)?.dataset['kanbanTaskId'] ?? null
     );
-    if (id) {
+    if (focusedId) {
       break;
     }
   }
+  expect(focusedId).toBeTruthy();
   const styles = await page.evaluate(() => {
     const element = document.activeElement as HTMLElement;
     const computed = getComputedStyle(element);
     return {
       id: element.dataset['kanbanTaskId'],
       focusVisible: element.matches(':focus-visible'),
-      boxShadow: computed.boxShadow,
-      outline: computed.outlineStyle,
+      outlineStyle: computed.outlineStyle,
+      outlineWidth: computed.outlineWidth,
     };
   });
   expect(styles.id).toBeTruthy();
   expect(styles.focusVisible).toBe(true);
-  expect(styles.boxShadow).not.toBe('none');
+  expect(styles.outlineStyle).not.toBe('none');
+  expect(Number.parseFloat(styles.outlineWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: `${ARTIFACTS}/focus-ring.png`, fullPage: true });
 
-  const handle = page.locator('[data-kanban-task-id="task-1"] .dcf-kanban-card__handle');
+  const handle = page.locator('[data-kanban-task-id="1"] .dcf-kanban-card__handle');
   const box = await handle.boundingBox();
   const target = await dropzone(page, 'done').boundingBox();
   if (!box || !target) {
@@ -116,23 +118,22 @@ test.skip('keyboard focus shows a visible ring and the drop state is visibly hig
   await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {
     steps: 20,
   });
-  await page.waitForTimeout(200);
   await expect(page.locator('.cdk-drop-list-receiving, .cdk-drop-list-dragging').first()).toBeVisible();
   await page.screenshot({ path: `${ARTIFACTS}/drop-state.png`, fullPage: true });
   await page.mouse.up();
 });
 
-// SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('prefers-reduced-motion disables transitions and the loading spinner', async ({ page }) => {
+test('prefers-reduced-motion disables transitions and the loading spinner', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const cardTransition = await page
-    .locator('[data-kanban-task-id="task-1"]')
+    .locator('[data-kanban-task-id="1"]')
     .evaluate((element) => getComputedStyle(element).transitionDuration);
   for (const duration of cardTransition.split(',')) {
-    expect(duration.trim()).toBe('0s');
+    const seconds = Number.parseFloat(duration.trim());
+    expect(seconds === 0 || seconds < 0.001, `transition-duration ${duration} is not disabled`).toBe(true);
   }
 
-  await page.locator('[data-testid="kanban-loading"]').locator('input[type="checkbox"]').check();
+  await page.locator('label:has(input[value="loading"])').click();
   const spinner = page.locator('.dcf-kanban__spinner');
   await expect(spinner).toBeVisible();
   const animation = await spinner.evaluate((element) => {
