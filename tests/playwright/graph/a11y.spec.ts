@@ -23,7 +23,7 @@
  * disables are not accepted.
  *
  * RUN REQUIREMENTS: the Playwright `webServer` boots the frontend (:8110) and
- * the graph backend (:3000); no manual infra.
+ * the graph backend on the first free port from :3000; no manual infra.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -34,7 +34,10 @@ const WORKFLOW_ID = 'text-pipeline-workflow';
 const RUN_ID = 'run-a11y-1';
 const SPLIT_NODE = 'SplitTextCodeNode';
 
-/** Real graph backend the Playwright `webServer` boots on :3000 (same base the specs use). */
+/**
+ * Real graph backend the Playwright `webServer` boots on the first free port
+ * from :3000 (same base the specs use).
+ */
 const GRAPH_BACKEND_URL = process.env['GRAPH_BACKEND_URL'] ?? 'http://127.0.0.1:3000';
 /**
  * Seeded, executable fixture workflow the executions-page guard runs (SAA-906):

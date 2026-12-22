@@ -7,7 +7,8 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
  *
  * Unlike every other spec under `tests/playwright/graph` — which route-mocks
  * `POST /graph/runs` and `GET /graph/runs/:runId` — this suite talks to the
- * REAL nest graph module the Playwright `webServer` boots on :3000
+ * REAL nest graph module the Playwright `webServer` boots on the first free
+ * port from :3000
  * (`npm run start:backend`, `GRAPH_BACKEND_URL`). It feeds the exact serialized
  * document the frontend produces (`graphDecoratedWorkflowCompiler` +
  * `hydrateGraphWorkflowDocumentValues`, captured under

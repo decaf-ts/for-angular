@@ -13,7 +13,7 @@
  * re-checks it against the composed page and proves the removed Publish /
  * version-history / side-panel controls are not in the tab order.
  *
- * Requires the Playwright webServer stack (:8110 + :3000). It is skipped from
+ * Requires the Playwright webServer stack (:8110 + first free port from :3000). It is skipped from
  * the Jest lane and only runs under `npm run playwright`.
  */
 import { expect, test, type Page } from '@playwright/test';
