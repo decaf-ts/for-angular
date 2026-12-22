@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DcfFileInputComponent } from './file-input.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
 import axe from 'axe-core';
+import libEn from '../../../i18n/data/en.json';
+import { I18nParser } from '../../../i18n/Loader';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { InputComponentErrors } from '../../../shared/constants';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
@@ -25,7 +27,7 @@ describe('DcfFileInputComponent', () => {
     });
     await TestBed.configureTestingModule({
       providers: [provideRouter([])],
-      imports: [DcfFileInputComponent, TranslateModule.forRoot()],
+      imports: [DcfFileInputComponent, TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } })],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfFileInputComponent);
     fixture.componentRef.setInput('name', 'upload');
@@ -239,17 +241,7 @@ describe('DcfFileInputComponent', () => {
 
     beforeEach(() => {
       const translate = TestBed.inject(TranslateService);
-      translate.setTranslation('en', {
-        component: {
-          file_upload: { buttons: { remove: 'Remove file' } },
-          file_input: {
-            remove_named: 'Remove file {name}',
-            chosen: 'File chosen: {name}',
-            removed: 'File removed',
-            selected_file: 'Selected file',
-          },
-        },
-      });
+      translate.setTranslation('en', libEn, true);
       translate.use('en');
     });
 

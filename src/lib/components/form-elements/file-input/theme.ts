@@ -3,7 +3,7 @@
  * @description Theme of the file input component.
  * @summary Holds the template class slots consumed by {@link DcfFileInputComponent}: the
  * read-only branch, the field group and input wrappers, the native file input base and its
- * disabled state classes, and the hint text.
+ * disabled state classes, the hint text, and the preview row shown once a file is chosen.
  */
 
 /**
@@ -24,6 +24,12 @@
  * @property {string} inputDisabled - Classes appended to the input when `disabled`: the shared
  * disabled surface (`gray-100` in light, `gray-800` in dark) and the non-interactive cursor.
  * @property {string} hint - Helper/hint text classes below the field.
+ * @property {string} previewRow - Row shown instead of the native input once a file is chosen
+ * (thumbnail or icon, name, Remove); at least one control height tall.
+ * @property {string} previewThumb - Thumbnail box (`ngx-decaf-image` host) of an image data URL.
+ * @property {string} previewIcon - Icon shown for any other file.
+ * @property {string} previewName - File name, cut with an ellipsis, never wrapping.
+ * @property {string} previewRemove - Remove button host, pushed to the right edge of the row.
  * @interface IFileInputTheme
  * @memberOf module:lib/components/form-elements/file-input/theme
  */
@@ -36,6 +42,11 @@ export interface IFileInputTheme {
   readonly inputDefault: string;
   readonly inputDisabled: string;
   readonly hint: string;
+  readonly previewRow: string;
+  readonly previewThumb: string;
+  readonly previewIcon: string;
+  readonly previewName: string;
+  readonly previewRemove: string;
 }
 
 /**
@@ -56,4 +67,10 @@ export const fileInputTheme = {
   inputDefault: 'bg-transparent dark:bg-gray-900 ',
   inputDisabled: 'bg-gray-100 dark:bg-gray-800 opacity-50 cursor-not-allowed ',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
+  previewRow:
+    'flex min-h-(--dcf-control-height) items-center gap-3 rounded-lg border border-gray-200 bg-white p-2 dark:border-gray-700 dark:bg-white/[0.03]',
+  previewThumb: 'block size-8 shrink-0 overflow-hidden rounded-md [&>div]:size-full [&_img]:size-full [&_img]:object-cover',
+  previewIcon: 'shrink-0 text-gray-500 dark:text-gray-400',
+  previewName: 'min-w-0 flex-1 truncate text-sm text-gray-700 dark:text-gray-300',
+  previewRemove: 'ml-auto shrink-0',
 } as const satisfies IFileInputTheme;

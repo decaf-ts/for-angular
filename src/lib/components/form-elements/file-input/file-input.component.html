@@ -38,32 +38,74 @@
   >
     @if (label()) {
       <ngx-decaf-label
-        [for]="inputId()"
+        [for]="chosen() ? undefined : inputId()"
         [label]="label()"
         [required]="required()"
         [className]="className()"
       />
     }
     <div [class]="resolvedTheme().inputWrap">
-      <input
-        [id]="inputId()"
-        [name]="name()"
-        type="file"
-        [accept]="acceptAttribute || null"
-        [multiple]="multiple()"
-        [disabled]="isDisabled()"
-        [attr.aria-invalid]="error() ? true : null"
-        [attr.aria-describedby]="describedBy()"
-        [class]="
-          resolvedTheme().input +
-          (isDisabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
-          className()
-        "
-        (change)="handleChange($event)"
-        (blur)="handleBlur($event)"
-      />
+      @if (chosen()) {
+        @let fileName = previewName() ?? ('component.file_input.selected_file' | translate);
+        <div
+          role="group"
+          data-file-input-preview
+          [class]="resolvedTheme().previewRow"
+          [attr.aria-label]="label() ? (label() | translate) : null"
+          [attr.aria-describedby]="describedBy()"
+        >
+          @if (thumbnailSrc(); as src) {
+            <ngx-decaf-image
+              [src]="src"
+              alt=""
+              [class]="resolvedTheme().previewThumb"
+            />
+          } @else {
+            <ngx-decaf-icon
+              name="ti-file-text"
+              size="32"
+              [className]="resolvedTheme().previewIcon"
+            />
+          }
+          <span [class]="resolvedTheme().previewName">{{ fileName }}</span>
+          <ngx-decaf-button
+            data-file-input-remove
+            fill="outline"
+            color="secondary"
+            [class]="resolvedTheme().previewRemove"
+            [disabled]="isDisabled()"
+            [ariaLabel]="'component.file_input.remove_named' | translate: { name: fileName }"
+            (clickEvent)="removeFile($event)"
+          >
+            {{ 'component.file_upload.buttons.remove' | translate }}
+          </ngx-decaf-button>
+        </div>
+      } @else {
+        <input
+          [id]="inputId()"
+          [name]="name()"
+          type="file"
+          [accept]="acceptAttribute || null"
+          [multiple]="multiple()"
+          [disabled]="isDisabled()"
+          [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-describedby]="describedBy()"
+          [class]="
+            resolvedTheme().input +
+            (isDisabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
+            className()
+          "
+          (change)="handleChange($event)"
+          (blur)="handleBlur($event)"
+        />
+      }
 
       <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
+    <div
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+    >{{ announcement() }}</div>
   </div>
 }

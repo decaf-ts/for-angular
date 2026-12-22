@@ -1064,6 +1064,12 @@
       "cancel": "Cancel",
       "step_of": "Step {current} of {total}"
     },
+    "file_input": {
+      "remove_named": "Remove file {name}",
+      "chosen": "File chosen: {name}",
+      "removed": "File removed",
+      "selected_file": "Selected file"
+    },
     "file_upload": {
       "label": "Files",
       "drag_file": "Drag and drop your image here",

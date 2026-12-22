@@ -4,8 +4,21 @@
  * @summary Exposes {@link DcfFileInputComponent}, a file upload control extending {@link DcfFormFieldDirective} that emits change events on file selection.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, OnInit, input, model, signal } from '@angular/core';
-import { StatusChangeEvent } from '@angular/forms';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { FormResetEvent, StatusChangeEvent, ValueChangeEvent } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
@@ -13,6 +26,9 @@ import { resolveAcceptAttribute, validateFileConstraints } from '../../../shared
 
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
+import { DcfButtonComponent } from '../../button/button.component';
+import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfImageComponent } from '../../image/image.component';
 import { fileInputTheme } from './theme';
 import type { IFileInputTheme } from './theme';
 import { mergeTheme } from '../../../shared/helpers';
@@ -33,10 +49,35 @@ import { mergeTheme } from '../../../shared/helpers';
  *   DcfFileInputComponent-->>User: changeEvent.emit({ value, event })
  * @category Decorators
  */
+const DATA_IMAGE = /^data:image\/[a-z0-9.+-]+;base64,/i;
+
+/** `true` for the values that mean no file: nullish, `''`, an empty `FileList` or an empty array. */
+function isEmptyFile(value: unknown): boolean {
+  if (value === null || value === undefined || value === '') return true;
+  const length = (value as { length?: unknown }).length;
+  return typeof value === 'object' && typeof length === 'number' && length === 0;
+}
+
+function safeDecode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-file-input',
-  imports: [CommonModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    DcfLabelComponent,
+    DcfFieldErrorComponent,
+    DcfButtonComponent,
+    DcfIconComponent,
+    DcfImageComponent,
+  ],
   templateUrl: './file-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,21 +104,72 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
    */
   protected readonly resolvedTheme = computed<IFileInputTheme>(() => mergeTheme<IFileInputTheme>(fileInputTheme, this.theme()));
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private announceTimer?: ReturnType<typeof setTimeout>;
+
   /** Disabled state of the bound control; the input has no `formControlName` accessor to carry it. */
   private readonly controlDisabled = signal(false);
+
+  /** Value of the bound control, followed through its events; the state source when a control is bound. */
+  private readonly controlValue = signal<unknown>(undefined);
+
+  /** The file the user chose, tied to the value it produced so a later value set by code wins. */
+  private readonly picked = signal<{ value: unknown; name: string } | undefined>(undefined);
 
   /** `true` when the `disabled` input or the bound control disables the native input. */
   protected readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
 
+  /** Text of the polite live region; always in the DOM so the first announcement is read. */
+  protected readonly announcement = signal('');
+
+  /**
+   * @description Whether to replace the native input by a preview once a file is chosen.
+   * @summary `true` (default) shows one box at a time. Set `false` when the native input must
+   * stay reachable after a choice, for example a picker that clicks it from outside.
+   * `multiple` always keeps the native input.
+   */
+  readonly selectionPreview = input<boolean>(true);
+
+  /** The value that decides the state: the control's, or `value()` when no control is bound. */
+  private readonly current = computed(() => (this.formControl() ? this.controlValue() : this.value()));
+
+  /** `true` in the chosen state: the preview row is rendered and the native input is not. */
+  protected readonly chosen = computed(
+    () => this.selectionPreview() && !this.multiple() && !isEmptyFile(this.current())
+  );
+
+  /** Data URL of an image value, used as thumbnail; `null` shows the icon instead. */
+  protected readonly thumbnailSrc = computed(() => {
+    const v = this.current();
+    return typeof v === 'string' && DATA_IMAGE.test(v) ? v : null;
+  });
+
+  /** Name of the chosen file; `null` when it is unknown (a data URL set by code). */
+  protected readonly previewName = computed<string | null>(() => {
+    const v = this.current();
+    const picked = this.picked();
+    if (picked && picked.value === v) return picked.name;
+    if (typeof v === 'string') {
+      if (v.startsWith('data:')) return null;
+      const last = v.split(/[?#]/)[0].split('/').filter(Boolean).pop();
+      return last ? safeDecode(last) : null;
+    }
+    const first = (v as ArrayLike<{ name?: string }> | undefined)?.[0] ?? (v as { name?: string } | undefined);
+    return first?.name ?? null;
+  });
+
   constructor() {
     super();
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.announceTimer));
     effect((onCleanup) => {
       const ctrl = this.formControl();
       this.controlDisabled.set(ctrl?.disabled ?? false);
+      this.controlValue.set(ctrl?.value);
       if (!ctrl) return;
       // Limit: a change made with `{ emitEvent: false }` emits no event and is not seen.
       const sub = ctrl.events.subscribe((event) => {
         if (event instanceof StatusChangeEvent) this.controlDisabled.set(ctrl.disabled);
+        if (event instanceof ValueChangeEvent || event instanceof FormResetEvent) this.controlValue.set(ctrl.value);
       });
       onCleanup(() => sub.unsubscribe());
     });
@@ -156,9 +248,7 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
     const files = (event.target as HTMLInputElement).files;
     const file = files?.[0];
     if (!file) {
-      this.value.set(undefined);
-      this.formControl()?.setValue(undefined);
-      this.changeEvent.emit({ value: undefined, event });
+      this.clear(event);
       return;
     }
     const validation = validateFileConstraints(file, this.accept(), this.maxFileSize());
@@ -168,11 +258,59 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
       return;
     }
     const value = this.valueType() === 'base64' ? await this.readAsDataURL(file) : files;
+    if (this.isDestroyed) return;
     const emittedValue = this.valueType() === 'base64' ? (value as string) : file.name;
+    this.picked.set({ value, name: file.name });
     this.value.set(emittedValue);
     this.formControl()?.setValue(value);
     this.formControl()?.markAsDirty();
     this.changeEvent.emit({ value: emittedValue, event });
+    if (this.chosen()) this.announce('component.file_input.chosen', { name: file.name }, 'remove');
+  }
+
+  /**
+   * @description Removes the chosen file.
+   * @summary Same outcome as an empty selection: value and control become `undefined`, the
+   * control turns dirty so `required` shows its error, and `changeEvent` emits `undefined`. Focus
+   * goes back to the native input, which is rendered again empty.
+   * @param {Event} event The click event of the Remove button.
+   * @return {void}
+   */
+  protected removeFile(event: Event): void {
+    if (this.isDisabled()) return;
+    this.clear(event);
+    this.announce('component.file_input.removed', {}, 'input');
+  }
+
+  private clear(event: Event): void {
+    this.picked.set(undefined);
+    this.value.set(undefined);
+    const ctrl = this.formControl();
+    // Dirty first: the status event of `setValue` is what refreshes the error state.
+    ctrl?.markAsDirty();
+    ctrl?.setValue(undefined);
+    this.changeEvent.emit({ value: undefined, event });
+  }
+
+  /**
+   * @description Announces a message in the live region and moves focus once the DOM changed.
+   * @summary The text is cleared first and set in a macrotask so a repeated message is read again.
+   * @param {string} key Translation key of the message.
+   * @param {Record<string, string>} params Interpolation parameters.
+   * @param {'remove' | 'input'} focus Element to focus after the next render.
+   * @return {void}
+   */
+  private announce(key: string, params: Record<string, string>, focus: 'remove' | 'input'): void {
+    clearTimeout(this.announceTimer);
+    this.announcement.set('');
+    this.announceTimer = setTimeout(() => this.announcement.set(this.translateService.instant(key, params)), 0);
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>(focus === 'remove' ? '[data-file-input-remove] button' : 'input[type="file"]')
+          ?.focus(),
+      { injector: this.injector }
+    );
   }
 
   /**
