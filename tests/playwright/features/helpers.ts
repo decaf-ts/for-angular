@@ -45,7 +45,10 @@ async function expectNoDevOverlay(page: Page): Promise<void> {
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
 }
 
-/** Navigates to a route and waits for its page-specific ready selector. */
+/**
+ * Navigates to a route, waits for its page-specific ready selector and parks the
+ * pointer away from the collapsed glass sidebar rail.
+ */
 export async function openRoute(page: Page, path: string, ready: string): Promise<void> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
