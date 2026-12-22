@@ -426,9 +426,9 @@ describe('DcfChatMessageEditorComponent', () => {
     const f = mount({ message: MESSAGE });
     expect(f.debugElement.query(By.directive(DcfTextAreaComponent))).not.toBeNull();
     expect(f.debugElement.queryAll(By.directive(DcfButtonComponent))).toHaveLength(2);
-    // save check, cancel x, and the text-area clear mark (a sprite ngx-decaf-icon since the
-    // form-element icons stopped using the unloaded ti-* webfont)
-    expect(f.debugElement.queryAll(By.directive(DcfIconComponent))).toHaveLength(3);
+    // save check and cancel x (a sprite ngx-decaf-icon since the form-element icons stopped
+    // using the unloaded ti-* webfont); the text area renders no clear mark
+    expect(f.debugElement.queryAll(By.directive(DcfIconComponent))).toHaveLength(2);
   });
 
   it('exposes accessible names and states from translated keys and lets inputs override them', () => {
@@ -446,14 +446,7 @@ describe('DcfChatMessageEditorComponent', () => {
       expect(button.className).toContain('focus-visible:outline-2');
       expect(button.className).toContain('min-h-11');
     }
-    const clear = element(f).querySelector('ngx-decaf-text-area button');
-    if (clear) {
-      expect(clear.className).toContain('focus-visible:outline-2');
-      // The clear affordance is a centred 28px square (one icon size per role, 2026-12-10).
-      expect(clear.className).toContain('size-7');
-      expect(clear.className).toContain('inline-flex');
-      expect(clear.className).toContain('p-0');
-    }
+    expect(element(f).querySelector('ngx-decaf-text-area button')).toBeNull();
     // Text-like field indicator (TICKET-10-12-2026-01): strong focus border + ring glow;
     // focus:outline-hidden keeps a transparent outline for forced-colors only.
     const textarea = textareaOf(f);

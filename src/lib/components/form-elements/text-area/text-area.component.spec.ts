@@ -104,6 +104,16 @@ describe('DcfTextAreaComponent', () => {
     expect(component.value()).toBeUndefined();
   });
 
+  it.each([false, true])(
+    'renders no clear button when optional with a value and clearInput is %s',
+    (clearInput) => {
+      fixture.componentRef.setInput('value', 'some text');
+      fixture.componentRef.setInput('clearInput', clearInput);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button')).toBeNull();
+    }
+  );
+
   it('reflects cols, rows, and autoGrow inputs', () => {
     fixture.componentRef.setInput('cols', 10);
     fixture.componentRef.setInput('rows', 5);
@@ -169,21 +179,17 @@ describe('DcfTextAreaComponent', () => {
       expectSlotRendered(textAreaTheme.readonlyText);
     });
 
-    it('renders the standalone branch slots: group wrapper, clear button and icon', () => {
+    it('renders the standalone branch slots: group wrapper', () => {
       fixture.componentRef.setInput('value', 'some text');
       fixture.detectChanges();
       expectSlotRendered(textAreaTheme.group.standalone);
-      expectSlotRendered(textAreaTheme.clearButton);
-      expectSlotRendered(textAreaTheme.clearIcon);
     });
 
-    it('renders the form-group branch slots: group wrapper, clear button and icon', () => {
+    it('renders the form-group branch slots: group wrapper', () => {
       fixture.componentRef.setInput('formGroup', new FormGroup({ bio: new FormControl('') }));
       fixture.componentRef.setInput('value', 'some text');
       fixture.detectChanges();
       expectSlotRendered(textAreaTheme.group.form);
-      expectSlotRendered(textAreaTheme.clearButton);
-      expectSlotRendered(textAreaTheme.clearIcon);
     });
 
     it('keeps the neutral hint slot visible next to the shared error when invalid', () => {

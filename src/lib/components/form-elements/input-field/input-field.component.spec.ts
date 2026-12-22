@@ -231,6 +231,75 @@ describe('DcfInputFieldComponent', () => {
     expect(component.type()).toBe('password');
   });
 
+  describe('clear button', () => {
+    const clearButton = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('button') as HTMLButtonElement | null;
+
+    it.each(['text', 'number', 'email', 'tel', 'url', 'search'])(
+      'renders no clear button for typed input "%s", optional with a value or with clearInput',
+      (type) => {
+        fixture.componentRef.setInput('type', type);
+        fixture.componentRef.setInput('value', type === 'number' ? 7 : 'some text');
+        fixture.detectChanges();
+        expect(clearButton()).toBeNull();
+
+        fixture.componentRef.setInput('clearInput', true);
+        fixture.detectChanges();
+        expect(clearButton()).toBeNull();
+      }
+    );
+
+    it.each(['date', 'time', 'datetime-local', 'month', 'week'])(
+      'renders the clear button for browser picker "%s" when optional or with clearInput, not when required without it',
+      (type) => {
+        fixture.componentRef.setInput('type', type);
+        fixture.componentRef.setInput('value', '2026-12-22');
+        fixture.detectChanges();
+        expect(clearButton()).toBeTruthy();
+
+        fixture.componentRef.setInput('required', true);
+        fixture.detectChanges();
+        expect(clearButton()).toBeNull();
+
+        fixture.componentRef.setInput('clearInput', true);
+        fixture.detectChanges();
+        expect(clearButton()).toBeTruthy();
+      }
+    );
+
+    it('matches the clearable types case-insensitively', () => {
+      fixture.componentRef.setInput('type', 'DATE');
+      fixture.componentRef.setInput('value', '2026-12-22');
+      fixture.detectChanges();
+      expect(clearButton()).toBeTruthy();
+    });
+
+    it('keeps the clear button hidden for a date input when empty or disabled', () => {
+      fixture.componentRef.setInput('type', 'date');
+      fixture.detectChanges();
+      expect(clearButton()).toBeNull();
+
+      fixture.componentRef.setInput('value', '2026-12-22');
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(clearButton()).toBeNull();
+    });
+
+    it('clears the value and the control when the clear button of a date input is clicked', () => {
+      const control = new FormControl('2026-12-22');
+      fixture.componentRef.setInput('type', 'date');
+      fixture.componentRef.setInput('formControl', control);
+      fixture.componentRef.setInput('value', '2026-12-22');
+      fixture.detectChanges();
+      const button = clearButton() as HTMLButtonElement;
+      expect(button).toBeTruthy();
+      button.click();
+      fixture.detectChanges();
+      expect(component.value()).toBeUndefined();
+      expect(control.value).toBeNull();
+    });
+  });
+
   it('emits inputEvent on input event', () => {
     let emittedValue: string | number | Array<string | number> | null | undefined;
     component.inputEvent.subscribe((e) => {
@@ -307,7 +376,8 @@ describe('DcfInputFieldComponent', () => {
     });
 
     it('renders the standalone branch slots: group wrapper, clear button and icon', () => {
-      fixture.componentRef.setInput('value', 'some text');
+      fixture.componentRef.setInput('type', 'date');
+      fixture.componentRef.setInput('value', '2026-12-22');
       fixture.detectChanges();
       expectSlotRendered(inputFieldTheme.group.standalone);
       expectSlotRendered(inputFieldTheme.inputWrap);
@@ -316,8 +386,9 @@ describe('DcfInputFieldComponent', () => {
     });
 
     it('renders the form-group branch slots: group wrapper, clear button and icon', () => {
+      fixture.componentRef.setInput('type', 'date');
       fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
-      fixture.componentRef.setInput('value', 'some text');
+      fixture.componentRef.setInput('value', '2026-12-22');
       fixture.detectChanges();
       expectSlotRendered(inputFieldTheme.group.form);
       expectSlotRendered(inputFieldTheme.inputWrap);
@@ -326,7 +397,8 @@ describe('DcfInputFieldComponent', () => {
     });
 
     it('renders the AA placeholder palette and a centered clear button around an 18px glyph', () => {
-      fixture.componentRef.setInput('value', 'some text');
+      fixture.componentRef.setInput('type', 'date');
+      fixture.componentRef.setInput('value', '2026-12-22');
       fixture.detectChanges();
 
       const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;

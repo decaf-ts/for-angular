@@ -106,6 +106,19 @@ describe('DcfPasswordFieldComponent', () => {
     expect(component.value()).toBeUndefined();
   });
 
+  it('renders only the show/hide button with clearInput and a value, and none without showToggle', () => {
+    fixture.componentRef.setInput('value', 'Secret123!');
+    fixture.componentRef.setInput('clearInput', true);
+    fixture.detectChanges();
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].getAttribute('aria-label')).toBe('common.show_password');
+
+    fixture.componentRef.setInput('showToggle', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('button')).toHaveLength(0);
+  });
+
   describe('passwordFieldTheme contract', () => {
     /**
      * @description Finds the rendered element carrying every class token of a theme slot.
@@ -141,24 +154,20 @@ describe('DcfPasswordFieldComponent', () => {
       expectSlotRendered(passwordFieldTheme.readonlyText);
     });
 
-    it('renders the standalone branch slots: group wrapper, actions wrapper and icons', () => {
+    it('renders the standalone branch slots: group wrapper, actions wrapper and toggle icon', () => {
       fixture.componentRef.setInput('value', 'Secret123!');
-      fixture.componentRef.setInput('clearInput', true);
       fixture.detectChanges();
       expectSlotRendered(passwordFieldTheme.group.standalone);
       expectSlotRendered(passwordFieldTheme.actionsWrap);
-      expectSlotRendered(passwordFieldTheme.clearIcon);
       expectSlotRendered(passwordFieldTheme.toggleIcon);
     });
 
-    it('renders the form-group branch slots: group wrapper, actions wrapper and icons', () => {
+    it('renders the form-group branch slots: group wrapper, actions wrapper and toggle icon', () => {
       fixture.componentRef.setInput('formGroup', new FormGroup({ password: new FormControl('') }));
       fixture.componentRef.setInput('value', 'Secret123!');
-      fixture.componentRef.setInput('clearInput', true);
       fixture.detectChanges();
       expectSlotRendered(passwordFieldTheme.group.form);
       expectSlotRendered(passwordFieldTheme.actionsWrap);
-      expectSlotRendered(passwordFieldTheme.clearIcon);
       expectSlotRendered(passwordFieldTheme.toggleIcon);
     });
 

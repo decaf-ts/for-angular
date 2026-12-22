@@ -28,7 +28,6 @@ import { DcfMultiInputComponent } from '../../components/form-elements/multi-inp
 import { DcfRangeComponent } from '../../components/form-elements/range/range.component';
 import { DcfCrudFieldComponent } from '../../components/crud-field/crud-field.component';
 import { inputFieldTheme } from '../../components/form-elements/input-field/theme';
-import { textAreaTheme } from '../../components/form-elements/text-area/theme';
 import { datePickerTheme } from '../../components/form-elements/date-picker/theme';
 import { timePickerTheme } from '../../components/form-elements/time-picker/theme';
 import { selectTheme } from '../../components/form-elements/select/theme';
@@ -79,7 +78,7 @@ const FIELD_COMPONENTS = [
   standalone: true,
   imports: [...FIELD_COMPONENTS],
   template: `
-    <ngx-decaf-input name="name" label="Name" [value]="'value'" [clearInput]="true" />
+    <ngx-decaf-input name="name" label="Name" type="date" [value]="'2026-11-12'" [clearInput]="true" />
     <ngx-decaf-select
       name="select"
       label="Select"
@@ -985,7 +984,6 @@ describe('form-field focus', () => {
     fixture.detectChanges();
     const actionSelectors = [
       'ngx-decaf-input button',
-      'ngx-decaf-text-area button',
       'ngx-decaf-date-picker button',
       'ngx-decaf-time-picker button',
       'ngx-decaf-select button',
@@ -994,16 +992,14 @@ describe('form-field focus', () => {
     ];
     const controls = actionSelectors.flatMap((selector) => {
       const buttons = Array.from(fixture.nativeElement.querySelectorAll(selector)) as HTMLButtonElement[];
-      expect(buttons.length, selector).toBe(selector === 'ngx-decaf-password-field button' ? 2 : 1);
+      expect(buttons.length, selector).toBe(1);
       return buttons;
     });
     const actionClasses = [
       inputFieldTheme.clearButton,
-      textAreaTheme.clearButton,
       datePickerTheme.clearButton,
       timePickerTheme.clearButton,
       selectTheme.clearButton,
-      passwordFieldTheme.clearIcon,
       passwordFieldTheme.toggleIcon,
       multiSelectTheme.chevronButton,
     ];
