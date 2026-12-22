@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -46,6 +47,29 @@ const expectedMissing = !readdirSync(join(homedir(), '.cache', 'ms-playwright'))
 );
 const chromiumPath = expectedMissing ? cachedChromium() : undefined;
 
+/**
+ * Selects the graph backend port: the first free port from 3000, or an existing
+ * as-graph backend only when `/graph/health/live` answers 2xx with CORS allowed
+ * for the dev-server origin (see `tests/playwright/graph/backend-port.cjs`).
+ * Playwright rejects an async config factory, so the probe runs as a synchronous
+ * child process. The main runner publishes the chosen origin in
+ * `GRAPH_BACKEND_URL`; workers inherit it and skip the scan.
+ *
+ * @returns The selected port and whether it is a verified, reusable backend.
+ */
+function selectGraphBackend(): { port: number; reuse: boolean } {
+  const inherited = process.env['GRAPH_BACKEND_URL'];
+  const match = inherited ? /^http:\/\/127\.0\.0\.1:(\d+)$/.exec(inherited) : null;
+  if (match) return { port: Number(match[1]), reuse: true };
+  const helper = join(__dirname, 'tests', 'playwright', 'graph', 'backend-port.cjs');
+  const output = execFileSync(process.execPath, [helper], { encoding: 'utf8', timeout: 60_000 });
+  return JSON.parse(output) as { port: number; reuse: boolean };
+}
+
+const graphBackend = selectGraphBackend();
+const graphBackendUrl = `http://127.0.0.1:${graphBackend.port}`;
+process.env['GRAPH_BACKEND_URL'] = graphBackendUrl;
+
 export default defineConfig({
   testDir: './tests/playwright',
   /* The per-engine and gantt lanes have their own config (real graph backend / static Storybook). */
@@ -64,6 +88,17 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: 'http://localhost:8110',
+
+    /* Hands the selected graph backend origin to the app at browser bootstrap. */
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:8110',
+          localStorage: [{ name: 'dcf.graph-backend-url', value: graphBackendUrl }],
+        },
+      ],
+    },
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -122,12 +157,22 @@ export default defineConfig({
     // },
   ],
 
-  /* Same stack as upstream: graph backend (:3000) plus the app dev server (:8110). */
+  /*
+   * Same stack as upstream, but the graph backend runs on the first free port
+   * from 3000 (a foreign listener on :3000 is skipped) plus the app dev server
+   * on :8110.
+   */
   webServer: [
     {
       command: 'npm run start:backend',
-      port: 3000,
-      reuseExistingServer: !process.env['CI'],
+      env: {
+        GRAPH_BACKEND_PORT: String(graphBackend.port),
+        ...(process.env['GRAPH_BINARY_STORE']
+          ? {}
+          : { GRAPH_BINARY_STORE: 'memory', BLOBS__MEMORY__SOURCE_ID: 'playwright-graph-backend' }),
+      },
+      url: `${graphBackendUrl}/graph/health/live`,
+      reuseExistingServer: graphBackend.reuse,
       timeout: 120_000,
       stdout: 'pipe',
       stderr: 'pipe',

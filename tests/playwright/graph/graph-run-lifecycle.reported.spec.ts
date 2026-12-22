@@ -19,8 +19,11 @@
  *   STEP-8  an invalid graph gates Start (banner, disabled, no run submitted)
  *
  * RUN REQUIREMENTS: the Playwright `webServer` boots the frontend (:8110) and
- * the graph backend (:3000). Every run endpoint is mocked through `page.route`
- * so the assertions are deterministic; no live engine execution is claimed.
+ * starts the graph backend on the first free port from 3000 (a foreign
+ * listener on :3000 is skipped; an existing backend is reused only when it
+ * passes the health/CORS identity probe), and the app receives that origin at
+ * bootstrap. Every run endpoint is mocked through `page.route` so the
+ * assertions are deterministic; no live engine execution is claimed.
  */
 import type { Page, Route } from '@playwright/test';
 import { gotoGraph, getNodeArticle } from './helpers';

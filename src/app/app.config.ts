@@ -2,6 +2,7 @@ import { ApplicationConfig, provideAppInitializer, provideZoneChangeDetection } 
 import { IonicRouteStrategy } from '@ionic/angular';
 import { GRAPH_ENGINE_CAPABILITY_SOURCE, GraphEngineCapabilityApi } from '../diagrams/components/graph/capabilities';
 import { GRAPH_NODE_CATALOG_SOURCE, GraphNodeCatalogApi } from '../diagrams/components/graph/catalog';
+import { GRAPH_BACKEND_URL } from '../diagrams/components/graph/execution/GraphExecutionService';
 import { Environment } from '../environments/environment';
 import { provideDecafAccessRules } from '../lib/directives/visible-when/visible-when.directive';
 import {
@@ -21,10 +22,28 @@ import { AppMenuFooterComponent } from './components/menu-footer/app-menu-footer
 import { appAccessRules, appMenuFilter } from './pages/access/access';
 import { seedRamData } from './ram/seed';
 
+/**
+ * Resolves the graph backend origin at app bootstrap. Reads the
+ * `dcf.graph-backend-url` localStorage key (seeded by the Playwright
+ * configuration for the selected backend port) and falls back to the library's
+ * development default `http://localhost:3000` when the key is absent or
+ * storage is unavailable.
+ *
+ * @returns The graph backend origin to use for this page load.
+ */
+function graphBackendUrlFromStorage(): string {
+  try {
+    return localStorage.getItem('dcf.graph-backend-url') || 'http://localhost:3000';
+  } catch {
+    return 'http://localhost:3000';
+  }
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     { provide: GRAPH_NODE_CATALOG_SOURCE, useExisting: GraphNodeCatalogApi },
     { provide: GRAPH_ENGINE_CAPABILITY_SOURCE, useExisting: GraphEngineCapabilityApi },
+    { provide: GRAPH_BACKEND_URL, useFactory: graphBackendUrlFromStorage },
     provideDecafEnvironment(Environment),
     { provide: CPTKN, useValue: provideDecafDynamicComponents() },
     provideDecafPageTransition(),
