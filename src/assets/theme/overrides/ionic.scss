@@ -603,7 +603,7 @@ ion-select.dcf-select::part(placeholder) {
 }
 
 ion-select.dcf-select:focus-within {
-  border-color: color-mix(in srgb, var(--dcf-color-primary) 55%, white);
+  border-color: var(--dcf-color-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
 }
 
@@ -612,7 +612,7 @@ ion-select.dcf-select.dcf-select-error {
 }
 
 ion-select.dcf-select.dcf-select-error:focus-within {
-  border-color: color-mix(in srgb, var(--dcf-color-danger) 60%, white);
+  border-color: var(--dcf-color-danger);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-danger) 20%, transparent);
 }
 
@@ -621,7 +621,7 @@ ion-select.dcf-select.dcf-select-success {
 }
 
 ion-select.dcf-select.dcf-select-success:focus-within {
-  border-color: color-mix(in srgb, var(--dcf-color-success) 60%, white);
+  border-color: var(--dcf-color-success-shade);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-success) 20%, transparent);
 }
 
@@ -644,8 +644,7 @@ ion-select.dcf-select.dcf-select-disabled {
 
 .dcf-palette-dark ion-select.dcf-select:focus-within,
 .dark ion-select.dcf-select:focus-within {
-  border-color: color-mix(in srgb, var(--dcf-color-primary) 65%, black);
-  outline-color: var(--dcf-color-primary-tint);
+  border-color: color-mix(in oklch, var(--dcf-color-primary) 50%, white);
 }
 
 .dcf-palette-dark ion-select.dcf-select.dcf-select-error,

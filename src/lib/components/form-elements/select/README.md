@@ -23,9 +23,9 @@ form control and the rendered control in sync. Registered with the Decaf engine 
   This needs no ionicons asset from the consuming app. The `chevronIcon` slot carries `z-10`:
   Ionic paints the `ion-select` host as a positioned element with `z-index: 2`, so without it
   the opaque dark surface covers the chevron (BUG-10-12-2026-03). Focus uses `:focus-within`
-  because the real focus lands on a button inside the element's shadow root; per
-  `decaf-angular-styling` the ionic trigger KEEPS its outline (it is one of the controls whose
-  outline is the indicator), alongside the 3 px primary/20 ring from `ionic.scss`.
+  because the real focus lands on a button inside the element's shadow root. Like the
+  text field, the ionic trigger shows one indicator: the border colour and the 3 px ring from
+  `ionic.scss`, with `focus-within:outline-hidden` (TICKET-22-12-2026-02).
 
 ## Consumer API
 
@@ -144,10 +144,11 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   visual skin lives in `src/assets/theme/overrides/ionic.scss` (trigger + `.dcf-select-popover`
   panel), keyed on those classes.
 - **Keyboard focus (ion branch)**: the `ion-select` host takes its classes from the `ionicTrigger`
-  theme slot — the `dcf-select` hook plus a 2px `focus-within` outline (`primary-shade`;
-  `primary-tint` in dark, set next to the other ion overrides in `ionic.scss`). Keyboard focus
+  theme slot — the `dcf-select` hook plus `focus-within:outline-hidden` (a transparent outline
+  that stays visible in forced-colors mode). The indicator is one border colour (primary, danger
+  or success-shade; lighter primary in dark) and a 3px ring, both in `ionic.scss`. Keyboard focus
   lands on a button inside the element's shadow root, so `:focus-visible` and
-  `:has(:focus-visible)` on the host never match: the outline shows whenever the control holds
+  `:has(:focus-visible)` on the host never match: the indicator shows whenever the control holds
   focus.
 - **Error message contract**: while `error()` is set, the message renders through the shared
   `ngx-decaf-field-error` (`role="alert"`, `id="name()-error"`, same as crud-field) and the

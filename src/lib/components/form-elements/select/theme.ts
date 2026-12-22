@@ -27,7 +27,7 @@ export const SELECT_SEARCH_THRESHOLD = 6;
  * @property {string} comboOpen - Stacking raise appended to `combo` while the panel is open.
  * @property {string} trigger - Layout classes appended to the form-field classes of the trigger.
  * @property {string} triggerClearable - Right padding appended to the trigger while the clear button shows.
- * @property {string} ionicTrigger - Classes of the `ion-select` trigger of the Ionic branch: the `dcf-select` marker read by the stylesheet overrides and the focus outline. Keyboard focus lands on a button inside the element's shadow root, so the host outlines on `focus-within` — per `decaf-angular-styling`, the ionicTrigger is one of the controls that KEEP their outline.
+ * @property {string} ionicTrigger - Classes of the `ion-select` trigger of the Ionic branch: the `dcf-select` marker read by the stylesheet overrides and `focus-within:outline-hidden`. Keyboard focus lands on a button inside the element's shadow root, so the host reacts on `focus-within`; like the text field it shows one indicator (border colour and 3px ring from `ionic.scss`) and a transparent outline for forced-colors mode.
  * @property {string} triggerText - Selected label inside the trigger.
  * @property {string} placeholder - Placeholder text inside the trigger.
  * @property {string} chevronOpen - Rotation applied to the chevron while the panel is open.
@@ -100,7 +100,7 @@ export const selectTheme: ISelectTheme = {
   trigger:
     'relative flex min-h-(--dcf-control-height) py-0! items-center justify-between gap-2 pr-10 text-left forced-colors:border-[ButtonText] forced-colors:text-[ButtonText]',
   triggerClearable: 'pr-[4.5rem]',
-  ionicTrigger: 'dcf-select focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-shade',
+  ionicTrigger: 'dcf-select focus-within:outline-hidden',
   triggerText: 'min-w-0 flex-1 truncate',
   placeholder: 'min-w-0 flex-1 truncate text-gray-500 dark:text-white/50 select-none',
   chevronOpen: 'rotate-180',
