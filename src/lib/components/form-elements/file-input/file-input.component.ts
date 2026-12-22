@@ -253,8 +253,9 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
     }
     const validation = validateFileConstraints(file, this.accept(), this.maxFileSize());
     if (validation !== true) {
-      this.formControl()?.setErrors({ [validation]: true });
+      // Dirty first: the base directive only refreshes the error state on status/touched events.
       this.formControl()?.markAsDirty();
+      this.formControl()?.setErrors({ [validation]: true });
       return;
     }
     const value = this.valueType() === 'base64' ? await this.readAsDataURL(file) : files;
@@ -262,8 +263,8 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
     const emittedValue = this.valueType() === 'base64' ? (value as string) : file.name;
     this.picked.set({ value, name: file.name });
     this.value.set(emittedValue);
-    this.formControl()?.setValue(value);
     this.formControl()?.markAsDirty();
+    this.formControl()?.setValue(value);
     this.changeEvent.emit({ value: emittedValue, event });
     if (this.chosen()) this.announce('component.file_input.chosen', { name: file.name }, 'remove');
   }
