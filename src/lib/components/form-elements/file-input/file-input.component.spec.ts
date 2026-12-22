@@ -425,13 +425,104 @@ describe('DcfFileInputComponent', () => {
       expect(removeOf(f)!.disabled).toBe(true);
     });
 
-    it('keeps the read text and offers no Remove in READ, DELETE and readonly', () => {
-      for (const inputs of [{ operation: 'read' }, { operation: 'delete' }, { readonly: true }]) {
-        const { f } = mount({ ...inputs, value: png }, png);
-        expect(state(f)).toEqual({ input: false, preview: false });
-        expect(removeOf(f)).toBeNull();
-        expect(f.nativeElement.textContent).toContain(png);
+    const READ_VIEWS = [{ operation: 'read' }, { operation: 'delete' }, { readonly: true }];
+    const noRemove = (f: Fx) => {
+      expect(removeOf(f)).toBeNull();
+      expect(inputOf(f)).toBeNull();
+    };
+
+    it('keeps plain text for a path, a URL or a name and `-` for an empty value in READ, DELETE and readonly', () => {
+      for (const inputs of READ_VIEWS) {
+        for (const text of ['/files/a.pdf', 'https://x.test/a.pdf', 'contract.pdf']) {
+          const f = mountBare({ ...inputs, value: text });
+          expect(q(f, '[data-file-input-preview]')).toBeNull();
+          expect(f.nativeElement.textContent).toContain(text);
+          noRemove(f);
+        }
+        const empty = mountBare({ ...inputs });
+        expect(q(empty, '[data-file-input-preview]')).toBeNull();
+        expect(empty.nativeElement.textContent.trim()).toBe('-');
       }
+    });
+
+    it('shows the row with a thumbnail and a name, never the base64 text, for an image data URL in READ, DELETE and readonly', () => {
+      for (const inputs of READ_VIEWS) {
+        const f = mountBare({ ...inputs, value: png, label: 'Logo' });
+        expect(q(f, '[data-file-input-preview] img')).toBeTruthy();
+        expect(q(f, '[data-file-input-preview]')!.textContent).toContain(libEn.component.file_input.selected_file);
+        expect(f.nativeElement.textContent).not.toContain('base64');
+        expect(f.nativeElement.textContent).not.toContain(png);
+        noRemove(f);
+      }
+    });
+
+    it('shows the row with the icon and the selected file text for another data URL', () => {
+      for (const inputs of READ_VIEWS) {
+        const f = mountBare({ ...inputs, value: pdf });
+        const row = q(f, '[data-file-input-preview]')!;
+        expect(row.querySelector('img')).toBeNull();
+        expect(row.querySelector('ngx-decaf-icon')).toBeTruthy();
+        expect(row.textContent).toContain(libEn.component.file_input.selected_file);
+        expect(f.nativeElement.textContent).not.toContain('base64');
+        noRemove(f);
+      }
+    });
+
+    it('shows the row with the file name for a FileList value', () => {
+      const list = [new File(['x'], 'report.pdf', { type: 'application/pdf' })] as unknown as FileList;
+      const f = mountBare({ operation: 'read', value: list });
+      expect(q(f, '[data-file-input-preview]')!.textContent).toContain('report.pdf');
+      noRemove(f);
+    });
+
+    it('reads the value from the control when one is bound', () => {
+      const { f, control } = mount({ readonly: true }, png);
+      expect(q(f, '[data-file-input-preview] img')).toBeTruthy();
+      control.setValue('/files/a.pdf');
+      f.detectChanges();
+      expect(q(f, '[data-file-input-preview]')).toBeNull();
+      expect(f.nativeElement.textContent).toContain('/files/a.pdf');
+    });
+
+    it('is not changed by selectionPreview or multiple', () => {
+      for (const inputs of [{ selectionPreview: false }, { multiple: true }]) {
+        const f = mountBare({ operation: 'read', value: png, ...inputs });
+        expect(q(f, '[data-file-input-preview] img')).toBeTruthy();
+        noRemove(f);
+      }
+    });
+
+    it('moves no focus in the read view', () => {
+      const before = document.activeElement;
+      mountBare({ operation: 'read', value: png });
+      expect(document.activeElement).toBe(before);
+    });
+
+    it('never points for or aria-describedby at a missing id in the read view', () => {
+      for (const value of [png, '/files/a.pdf', undefined]) {
+        const f = mountBare({ operation: 'read', value, label: 'Logo', hint: 'PNG only' });
+        const root = f.nativeElement as HTMLElement;
+        for (const el of Array.from(root.querySelectorAll('[for], [aria-describedby]'))) {
+          const ids = [el.getAttribute('for'), ...(el.getAttribute('aria-describedby') ?? '').split(' ')].filter(Boolean);
+          for (const id of ids) expect(root.querySelector(`[id="${id}"]`), `missing #${id}`).toBeTruthy();
+        }
+      }
+    });
+
+    it('carries the theme slots of the row in the read view and passes axe', async () => {
+      const f = mountBare({ operation: 'read', value: png, label: 'Logo' });
+      const row = q(f, '[data-file-input-preview]')!;
+      for (const slot of [fileInputTheme.previewRow, fileInputTheme.previewThumb, fileInputTheme.previewName]) {
+        const tokens = slot.split(' ').filter(Boolean);
+        const all = [row, ...Array.from(row.querySelectorAll('*'))] as HTMLElement[];
+        expect(all.some((el) => tokens.every((t) => el.classList.contains(t))), slot).toBe(true);
+      }
+      expect(q(f, 'ngx-decaf-label')).toBeTruthy();
+      const results = await axe.run(f.nativeElement as HTMLElement, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+        rules: { 'color-contrast': { enabled: false } },
+      });
+      expect(results.violations.map((v) => v.id)).toEqual([]);
     });
 
     it('keeps the native input after a choice when multiple or selectionPreview is false', async () => {

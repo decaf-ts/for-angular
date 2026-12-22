@@ -447,6 +447,21 @@ describe('DcfCrudFieldComponent', () => {
     expect(fixture.nativeElement.querySelector('ngx-decaf-file-upload')).toBeNull();
   });
 
+  it('shows the file row, not the base64 text, for a READ crud-field of type file', async () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    fixture.componentRef.setInput('name', 'document');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('operation', 'read');
+    fixture.componentRef.setInput('value', png);
+    fixture.componentRef.setInput('label', 'Attachments');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-file-input-preview]')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).not.toContain('base64');
+  });
+
   it('shows the readable file rejection message from its own instance, right after the choice', async () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', libEn, true);
