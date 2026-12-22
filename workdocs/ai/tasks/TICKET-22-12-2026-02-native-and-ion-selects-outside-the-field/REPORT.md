@@ -147,3 +147,42 @@ required: `raw-select-focus.spec.ts` (slice A) and `ion-select-focus.spec.ts` (s
 ## Tokens
 
 - planner: not available
+- implementer (slice A): not available
+
+## Implementer report
+
+### Slice A (done), slice B (not started: waits for the owner decision and BUG-22-12-2026-13)
+
+- Commit 7b01ac4c: failing spec `tests/playwright/features/raw-select-focus.spec.ts` (8 failed on the border colour).
+- Commit 2c6dac05: in the four harness pages the field class left the grouped `:focus-visible` outline rule and got the two
+  `:focus` rules of the Decision (violet border, 3px ring, transparent outline for forced-colors; dark border step 300). New
+  rules sit after the base rule of the class. `/harness/agentic-run` included as planned. Checkbox, button, list item, segment
+  and switch keep their outline (checked live on providers and integrations: solid 2px).
+
+### Repro, last lines
+
+Before (`evidence/before-repro-2.log`):
+
+```
+   outline, no ring, focus border below 3:1
+controls outside the pattern: 28
+```
+
+After (`evidence/after-harness.log`):
+
+```
+   ok
+controls outside the pattern: 0
+```
+
+Screenshots: `workdocs/ai/reports/TICKET-22-12-2026-02-native-and-ion-selects-outside-the-field-shots/after/` (opened: dark providers, one violet border and ring).
+
+### Gates
+
+- Playwright `raw-select-focus.spec.ts` against 8110: 8 passed.
+- Unit specs (9 files): 257 passed. tsc lib and spec: clean. `rtk proxy npm run lint`: all files pass.
+- Not run (slice B or not mine): `check:lib-css`, ion-select specs, full suite, library build.
+
+### Deviations and flagged decisions
+
+None. `## Tokens` for the implementer: not available.
