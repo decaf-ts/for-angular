@@ -10,19 +10,28 @@
  * `DcfBuilderDashboardComponent`'s `@Dynamic()` and registers `ngx-decaf-builder-dashboard`. The
  * remaining side-effect import (`dashboard-palette`) is not a component registration: it fills the
  * `@dashcomponent()` palette catalog the builder reads through `DcfDashboardCatalogService`.
+ * `@uihandlers` wires {@link BuilderDashboardHandler}, which owns the builder's localStorage
+ * persistence (save stores the composition, DELETE clears it) and restores the saved composition
+ * on route entry in view mode.
  */
 import { DcfBuilderDashboardComponent } from '../../builders/dashboard/builder-dashboard.component';
 import '../dashboard-palette';
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import { uimodel } from '@decaf-ts/ui-decorators';
+import { ComponentEventNames, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
+import { BuilderDashboardHandler } from '../handlers/BuilderDashboardHandler';
 
 /**
  * Root model for the dashboard-builder route.
  * @uimodel tag selects `ngx-decaf-builder-dashboard`; the decorated `operation: 'create'` mirrors
  * `ModelBuilderPageModel` and keeps the lazy-route contract `data.operation ===
  * getDecoratedOperation(model)` true (the route's `operation: CREATE` matches it).
+ * `@uihandlers` maps the builder render and submit events to {@link BuilderDashboardHandler}.
  */
 @uimodel('ngx-decaf-builder-dashboard', { operation: 'create' })
+@uihandlers({
+  [ComponentEventNames.Render]: BuilderDashboardHandler,
+  [ComponentEventNames.Submit]: BuilderDashboardHandler,
+})
 @model()
 export class BuilderDashboardModel extends Model {
   static ngxProviders = [DcfBuilderDashboardComponent];
