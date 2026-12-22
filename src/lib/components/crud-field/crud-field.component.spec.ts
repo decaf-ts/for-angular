@@ -9,6 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Injector, signal } from '@angular/core';
 import { vi } from 'vitest';
+import libEn from '../../i18n/data/en.json';
 import { NgxRenderingEngine, RamAdapter, RamFlavour } from '../../engine';
 import { getModelAndRepository } from '../../engine/helpers';
 import type { IDcfRenderSession } from '../../engine/interfaces';
@@ -443,6 +444,29 @@ describe('DcfCrudFieldComponent', () => {
     expect(component.isFile()).toBe(true);
     expect(fixture.nativeElement.querySelector('ngx-decaf-file-input')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('ngx-decaf-file-upload')).toBeNull();
+  });
+
+  it('shows the readable file rejection message from its own instance, right after the choice', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', libEn, true);
+    await firstValueFrom(translate.use('en'));
+    const formGroup = new FormGroup({ document: new FormControl('') });
+    fixture.componentRef.setInput('name', 'document');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('maxFileSize', 2);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+    const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' });
+    Object.defineProperty(input, 'files', { value: [big], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.querySelector('ngx-decaf-field-error')?.textContent ?? '';
+    expect(text).toContain(libEn.component.file_upload.errors.max_size.replace('{0}', '2'));
   });
 
   it('delegates multiple file rendering to DcfFileUploadComponent when type is file with multiple', async () => {

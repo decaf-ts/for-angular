@@ -300,6 +300,38 @@ describe('DcfFileInputComponent', () => {
       await settle(f);
     }
 
+    describe('rejection message', () => {
+      const text = (f: Fx) => q(f, 'ngx-decaf-field-error')?.textContent ?? '';
+      const msg = (key: string, arg: string | number) =>
+        (libEn.component.file_upload.errors as Record<string, string>)[key].replace('{0}', String(arg));
+
+      it('shows the max_size text with the limit in MB, right after the choice', async () => {
+        const { f } = mount({ maxFileSize: 2 });
+        await choose(f, file('large.png', 'image/png', 2 * 1024 * 1024 + 1));
+        expect(text(f)).toContain(msg('max_size', 2));
+      });
+
+      it('shows the not_allowed text with the extension after the last dot', async () => {
+        const { f } = mount({ accept: 'image/*' });
+        await choose(f, file('notes.v2.txt', 'text/plain'));
+        expect(text(f)).toContain(msg('not_allowed', 'txt'));
+      });
+
+      it('uses the whole name as extension when there is no dot', async () => {
+        const { f } = mount({ accept: 'image/*' });
+        await choose(f, file('README', 'text/plain'));
+        expect(text(f)).toContain(msg('not_allowed', 'README'));
+      });
+
+      it('clears the message when a valid file follows', async () => {
+        const { f } = mount({ accept: 'image/*' });
+        await choose(f, file('notes.txt', 'text/plain'));
+        expect(text(f)).toContain(msg('not_allowed', 'txt'));
+        await choose(f, file('photo.png', 'image/png'));
+        expect(text(f)).not.toContain('not allowed');
+      });
+    });
+
     it('with a control: empty shows the input, a choice shows the preview, Remove brings the input back', async () => {
       const { f } = mount();
       expect(state(f)).toEqual(ONLY_INPUT);
