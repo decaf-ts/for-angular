@@ -431,11 +431,11 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
   /**
    * @description Translates a field type between the model side and the view side.
    * @summary Delegates to `RenderingEngine.translate`, except on the model side (`toView = false`)
-   * for the `month`, `week` and `time` HTML input types: `month` maps to `date`, so the generic type
-   * validation expects the `Date` the parser produces (BUG-14-12-2026-05), while `week` and `time`
-   * map to `string`, so the generic type validation expects the strings the parser produces
-   * (BUG-14-12-2026-06).
-   * TEMPORARY (BUG-14-12-2026-05, BUG-14-12-2026-06): move the `month`/`week`/`time` mappings to
+   * for the `month`, `week`, `time` and `file` HTML input types: `month` maps to `date`, so the generic
+   * type validation expects the `Date` the parser produces (BUG-14-12-2026-05), while `week`, `time` and
+   * `file` map to `string`, so the generic type validation expects the strings the parser produces
+   * (BUG-14-12-2026-06, BUG-22-12-2026-10: a file value is a data URL or a JSON string of them).
+   * TEMPORARY (BUG-14-12-2026-05, BUG-14-12-2026-06, BUG-22-12-2026-10): move the `month`/`week`/`time`/`file` mappings to
    * `@decaf-ts/ui-decorators` as soon as this branch is merged into main; then revert this override
    * to the package call (delete it).
    * @param {string} key - The type to translate.
@@ -445,7 +445,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
   override translate(key: string, toView: boolean = true): string {
     if (!toView) {
       if (key === HTML5InputTypes.MONTH) return super.translate(HTML5InputTypes.DATE, false);
-      if (key === HTML5InputTypes.WEEK || key === HTML5InputTypes.TIME)
+      if (key === HTML5InputTypes.WEEK || key === HTML5InputTypes.TIME || key === HTML5InputTypes.FILE)
         return super.translate(HTML5InputTypes.TEXT, false);
     }
     return super.translate(key, toView);
