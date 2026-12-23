@@ -1,3 +1,4 @@
+import './setup';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { CategoryModel } from '../app/models/CategoryModel';

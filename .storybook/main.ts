@@ -56,6 +56,7 @@ const config: StorybookConfig = {
       resolve: {
         // Same mapping as the tsconfig `paths`: Vite does not read them.
         alias: [
+          { find: /^pdf-parse$/, replacement: fileURLToPath(new URL('./stubs/pdf-parse.ts', import.meta.url)) },
           { find: /^src\//, replacement: src('') },
           { find: /^@decaf-ts\/for-angular$/, replacement: src('lib/public-apis.ts') },
           { find: /^@decaf-ts\/for-angular\/([a-z-]+)$/, replacement: src('$1/public-api.ts') },

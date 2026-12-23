@@ -63,7 +63,7 @@ const preview: Preview = {
         importProvidersFrom(
           TranslateModule.forRoot({
             // Without this, ngx-translate probes the browser locale (e.g. en-US.json) and shows raw keys.
-            defaultLanguage: 'en',
+            fallbackLang: 'en',
             // {0}-style placeholders are resolved by the library's sf()-based parser.
             parser: {
               provide: TranslateParser,

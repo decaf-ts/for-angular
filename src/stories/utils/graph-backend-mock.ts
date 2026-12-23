@@ -5,7 +5,7 @@ import {
   makeEnvironmentProviders,
   provideEnvironmentInitializer,
 } from '@angular/core';
-import { basicWorkflowFixturesById } from '@decaf-ts/as-graph/workflows';
+import { basicWorkflowFixturesById } from './graph-workflow-fixtures';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import {
   GRAPH_BACKEND_URL,
