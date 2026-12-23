@@ -10,10 +10,10 @@ import type { TerminalApprovalTone } from '../../types';
 
 /**
  * @description Rows of the approval choice list.
- * @typedef TerminalApprovalChoice
+ * @typedef TerminalApprovalRow
  * @memberOf module:terminal/components/terminal-approval/theme
  */
-export type TerminalApprovalChoice = 'allow' | 'always' | 'mode' | 'deny' | 'instead';
+export type TerminalApprovalRow = 'allow' | 'always' | 'choices' | 'deny' | 'instead';
 
 /**
  * @description Class slots rendered by the terminal approval card.
@@ -31,11 +31,11 @@ export type TerminalApprovalChoice = 'allow' | 'always' | 'mode' | 'deny' | 'ins
  * @property {string} number - Muted ordinal.
  * @property {string} optionLabel - Bold label.
  * @property {string} optionDescription - Inline muted description.
- * @property {string} select - Inline mode picker wrapper (positioning context of the panel).
- * @property {string} trigger - Mode picker trigger: icon, label and chevron.
- * @property {string} panel - Mode picker panel, opening upward.
- * @property {string} modeItem - Mode picker item row layout.
- * @property {Record<TerminalApprovalTone, string>} tone - Text colour per mode tone.
+ * @property {string} select - Inline choice picker wrapper (positioning context of the panel).
+ * @property {string} trigger - Choice picker trigger: icon, label and chevron.
+ * @property {string} panel - Choice picker panel, opening upward.
+ * @property {string} choiceItem - Choice picker item row layout.
+ * @property {Record<TerminalApprovalTone, string>} tone - Text colour per choice tone.
  * @property {string} field - Borderless inline kit input of the free-text row.
  * @property {string} footer - Footer row: hint left, action right.
  * @property {string} hint - Muted hint with icon.
@@ -61,7 +61,7 @@ export interface ITerminalApprovalTheme {
   readonly select: string;
   readonly trigger: string;
   readonly panel: string;
-  readonly modeItem: string;
+  readonly choiceItem: string;
   readonly tone: Readonly<Record<TerminalApprovalTone, string>>;
   readonly field: string;
   readonly footer: string;
@@ -98,7 +98,7 @@ export const terminalApprovalTheme = {
     'terminal-approval__trigger inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-primary-400',
   panel:
     'absolute z-40 left-0 bottom-full mb-1 min-w-max overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800',
-  modeItem: 'flex items-center gap-2',
+  choiceItem: 'flex items-center gap-2',
   tone: {
     default: 'text-gray-900 dark:text-white',
     primary: 'text-primary-600 dark:text-primary-300',

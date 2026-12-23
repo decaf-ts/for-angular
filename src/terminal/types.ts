@@ -102,21 +102,23 @@ export interface TerminalApprovalPayload {
   arguments?: TerminalApprovalArguments;
   /** Why approval is required. */
   reason?: string;
-  /** Operation modes offered by the "Allow and switch to" row; the row is hidden when empty or absent. */
-  modes?: TerminalApprovalMode[];
-  /** `value` of the mode preselected in the "Allow and switch to" row. */
-  defaultMode?: string;
+  /** Operation choices offered by the "Allow and switch to" row; the row is hidden when empty or absent. */
+  choices?: TerminalApprovalChoice[];
+  /** `value` of the choice preselected in the third row. */
+  defaultChoice?: string;
+  /** Replaces the default row label ("Allow and switch to") so the consumer owns the wording. */
+  choicesLabel?: string;
 }
 
 /**
- * @description One operation mode offered by an approval
- * @interface TerminalApprovalMode
+ * @description One choice offered by the third row of an approval
+ * @interface TerminalApprovalChoice
  * @category Terminal
  */
-export interface TerminalApprovalMode {
-  /** Value returned in {@link TerminalApprovalDecision.mode}. */
+export interface TerminalApprovalChoice {
+  /** Value returned in {@link TerminalApprovalDecision.choice}. */
   value: string;
-  /** Label shown in the mode selector. */
+  /** Label shown in the choice selector. */
   label: string;
   /** Optional kit icon name (Tabler, e.g. `shield`, `alert-circle`); no icon when absent. */
   icon?: string;
@@ -125,7 +127,7 @@ export interface TerminalApprovalMode {
 }
 
 /**
- * @description Tone of an approval mode in the selector
+ * @description Tone of an approval choice in the selector
  * @typedef {'default' | 'primary' | 'warning' | 'danger'} TerminalApprovalTone
  * @category Terminal
  */
@@ -141,8 +143,8 @@ export interface TerminalApprovalDecision {
   approved: boolean;
   /** Set when the user chose "Always allow this command". */
   always?: boolean;
-  /** Chosen mode `value` when the user chose "Allow and switch to". */
-  mode?: string;
+  /** Chosen choice `value` when the user picked the choices row. */
+  choice?: string;
   /** Free-text instruction when the user typed an alternative; sent with `approved: false`. */
   instead?: string;
 }

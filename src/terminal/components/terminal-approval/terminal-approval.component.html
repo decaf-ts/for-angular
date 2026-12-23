@@ -149,19 +149,19 @@
       </span>
     </div>
 
-    @if (modes().length) {
+    @if (choices().length) {
       <div
         role="radio"
         tabindex="0"
         [ngClass]="[
           resolvedTheme().option,
-          choice() === 'mode' ? resolvedTheme().optionSelected : '',
+          choice() === 'choices' ? resolvedTheme().optionSelected : '',
         ]"
-        [attr.aria-checked]="choice() === 'mode'"
+        [attr.aria-checked]="choice() === 'choices'"
         data-terminal-approval-option
-        (click)="select('mode')"
-        (keydown.enter)="handleRowKey($event, 'mode')"
-        (keydown.space)="handleRowKey($event, 'mode')"
+        (click)="select('choices')"
+        (keydown.enter)="handleRowKey($event, 'choices')"
+        (keydown.space)="handleRowKey($event, 'choices')"
       >
         <span
           [class]="resolvedTheme().number"
@@ -171,30 +171,31 @@
         </span>
         <span [class]="resolvedTheme().optionLabel">
           {{
-            'agent.terminal.approval.switchTo'
-              | translateFallback: 'Allow and switch to'
+            choicesLabel() ||
+              ('agent.terminal.approval.switchTo'
+                | translateFallback: 'Allow and switch to')
           }}
         </span>
         <div [class]="resolvedTheme().select">
           <ngx-decaf-button
             [unstyled]="true"
             [className]="
-              resolvedTheme().trigger + ' ' + toneClass(currentMode())
+              resolvedTheme().trigger + ' ' + toneClass(currentChoice())
             "
-            [ariaExpanded]="modeOpen()"
+            [ariaExpanded]="choicesOpen()"
             ariaHasPopup="menu"
             [disabled]="disabled()"
-            data-terminal-approval-mode
-            (clickEvent)="toggleMode($event)"
+            data-terminal-approval-choices
+            (clickEvent)="toggleChoices($event)"
           >
-            @if (currentMode()?.icon) {
+            @if (currentChoice()?.icon) {
               <ngx-decaf-icon
-                [name]="currentMode()!.icon!"
+                [name]="currentChoice()!.icon!"
                 size="small"
                 aria-hidden="true"
               />
             }
-            <span>{{ currentMode()?.label }}</span>
+            <span>{{ currentChoice()?.label }}</span>
             <ngx-decaf-icon
               name="chevron-down"
               size="small"
@@ -202,30 +203,29 @@
             />
           </ngx-decaf-button>
           <ngx-decaf-dropdown
-            [isOpen]="modeOpen()"
+            [isOpen]="choicesOpen()"
             [baseClassName]="resolvedTheme().panel"
             [ariaLabel]="
-              'agent.terminal.approval.modes'
-                | translateFallback: 'Operation mode'
+              'agent.terminal.approval.choices' | translateFallback: 'Choices'
             "
-            (closeEvent)="modeOpen.set(false)"
+            (closeEvent)="choicesOpen.set(false)"
           >
-            @for (mode of modes(); track mode.value) {
+            @for (choice of choices(); track choice.value) {
               <ngx-decaf-dropdown-item
-                [checked]="mode.value === selectedMode()"
-                [className]="toneClass(mode)"
-                (clickEvent)="chooseMode(mode.value)"
+                [checked]="choice.value === selectedChoice()"
+                [className]="toneClass(choice)"
+                (clickEvent)="chooseChoice(choice.value)"
               >
-                <span [class]="resolvedTheme().modeItem">
-                  @if (mode.icon) {
+                <span [class]="resolvedTheme().choiceItem">
+                  @if (choice.icon) {
                     <ngx-decaf-icon
-                      [name]="mode.icon"
+                      [name]="choice.icon"
                       size="small"
                       aria-hidden="true"
                     />
                   }
-                  <span>{{ mode.label }}</span>
-                  @if (mode.value === selectedMode()) {
+                  <span>{{ choice.label }}</span>
+                  @if (choice.value === selectedChoice()) {
                     <ngx-decaf-icon
                       class="ml-auto"
                       name="check"
@@ -242,7 +242,7 @@
           {{
             'agent.terminal.approval.switchHint'
               | translateFallback
-                : 'New sessions in this project will also use this mode.'
+                : 'Also applies to new sessions in this project.'
           }}
         </span>
       </div>

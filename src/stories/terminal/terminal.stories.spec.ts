@@ -1,6 +1,14 @@
 import { TerminalSurfaceComponent } from '@decaf-ts/for-angular/terminal';
 
-import stories, { Approval, DarkMode, Default, Empty, MultiAndSecret, Question, QueueSelection } from './terminal.stories';
+import stories, {
+  Approval,
+  DarkMode,
+  Default,
+  Empty,
+  MultiAndSecret,
+  Question,
+  QueueSelection,
+} from './terminal.stories';
 
 function argsOf(story: unknown): any {
   return ((story as { args?: any })?.args ?? {}) as any;

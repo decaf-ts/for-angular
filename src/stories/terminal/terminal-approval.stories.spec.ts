@@ -6,7 +6,7 @@ import stories, {
   Disabled,
   LongContent,
   NoArguments,
-  OperationModes,
+  OperationChoices,
 } from './terminal-approval.stories';
 
 function argsOf(story: unknown): any {
@@ -19,7 +19,7 @@ describe('terminal-approval.stories — Storybook contract', () => {
     expect(stories.component).toBe(TerminalApprovalComponent);
     expect(Default).toBeDefined();
     expect(NoArguments).toBeDefined();
-    expect(OperationModes).toBeDefined();
+    expect(OperationChoices).toBeDefined();
     expect(Disabled).toBeDefined();
     expect(LongContent).toBeDefined();
     expect(DarkMode).toBeDefined();
@@ -36,8 +36,8 @@ describe('terminal-approval.stories — Storybook contract', () => {
 
   it('wires the per-story args and interactions', () => {
     expect(argsOf(NoArguments).payload).toEqual({ toolName: 'shell.exec' });
-    expect(argsOf(OperationModes).payload.modes).toHaveLength(4);
-    expect(argsOf(OperationModes).payload.defaultMode).toBe('plan');
+    expect(argsOf(OperationChoices).payload.choices).toHaveLength(4);
+    expect(argsOf(OperationChoices).payload.defaultChoice).toBe('plan');
     expect(argsOf(Disabled)).toEqual({ disabled: true });
     expect(argsOf(LongContent).payload.arguments.files).toHaveLength(2);
     expect(typeof (Default as any).play).toBe('function');

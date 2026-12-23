@@ -21,8 +21,8 @@ import {
 } from '@decaf-ts/for-angular';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue, mergeTheme } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import type { TerminalApprovalDecision, TerminalApprovalMode, TerminalApprovalPayload } from '../../types';
-import type { TerminalApprovalChoice } from './theme';
+import type { TerminalApprovalDecision, TerminalApprovalChoice, TerminalApprovalPayload } from '../../types';
+import type { TerminalApprovalRow } from './theme';
 import type { ITerminalApprovalTheme } from './theme';
 import { terminalApprovalTheme } from './theme';
 
@@ -130,68 +130,71 @@ export class TerminalApprovalComponent implements IDecafComponent {
   readonly elementClass = computed(() => `${this.resolvedTheme().root} ${this.className()}`.trim());
 
   /** Rows of the choice list. */
-  readonly choice = signal<TerminalApprovalChoice>('deny');
+  readonly choice = signal<TerminalApprovalRow>('deny');
 
   /** Free-text instruction typed in the last row. */
   readonly instead = signal('');
 
-  /** Mode picked in the "Allow and switch to" row. */
-  readonly selectedMode = signal('');
+  /** Choice picked in the "Allow and switch to" row. */
+  readonly selectedChoice = signal('');
 
-  /** Modes offered by the payload. */
-  readonly modes = computed(() => this.payload()?.modes ?? []);
+  /** Label of the choices row: the payload `choicesLabel` or the i18n default. */
+  readonly choicesLabel = computed(() => this.payload()?.choicesLabel ?? '');
 
-  /** Whether the mode picker panel is open. */
-  readonly modeOpen = signal(false);
+  /** Choices offered by the payload. */
+  readonly choices = computed(() => this.payload()?.choices ?? []);
 
-  /** Mode currently picked. */
-  readonly currentMode = computed<TerminalApprovalMode | undefined>(
-    () => this.modes().find((mode) => mode.value === this.selectedMode()) ?? this.modes()[0]
+  /** Whether the choice picker panel is open. */
+  readonly choicesOpen = signal(false);
+
+  /** Choice currently picked. */
+  readonly currentChoice = computed<TerminalApprovalChoice | undefined>(
+    () => this.choices().find((choice) => choice.value === this.selectedChoice()) ?? this.choices()[0]
   );
 
   /**
-   * @description Text colour classes of a mode's tone
-   * @param {TerminalApprovalMode | undefined} mode - the mode.
-   * @returns {string} the theme tone classes (`default` when the mode has no tone).
+   * @description Text colour classes of a choice's tone
+   * @param {TerminalApprovalChoice | undefined} choice - the choice.
+   * @returns {string} the theme tone classes (`default` when the choice has no tone).
    */
-  toneClass(mode: TerminalApprovalMode | undefined): string {
-    return this.resolvedTheme().tone[mode?.tone ?? 'default'];
+  toneClass(choice: TerminalApprovalChoice | undefined): string {
+    return this.resolvedTheme().tone[choice?.tone ?? 'default'];
   }
 
   /**
-   * @description Toggle the mode picker panel without selecting the row
+   * @description Toggle the choice picker panel without selecting the row
    * @param {Event} event - the trigger click.
    * @returns {void}
    */
-  toggleMode(event?: Event): void {
+  toggleChoices(event?: Event): void {
     event?.stopPropagation();
     if (this.disabled()) return;
-    this.select('mode');
-    this.modeOpen.update((open) => !open);
+    this.select('choices');
+    this.choicesOpen.update((open) => !open);
   }
 
   /**
-   * @description Pick a mode, close the panel and select the row
-   * @param {string} value - the mode value.
+   * @description Pick a choice, close the panel and select the row
+   * @param {string} value - the choice value.
    * @returns {void}
    */
-  chooseMode(value: string): void {
-    this.setMode(value);
-    this.modeOpen.set(false);
+  chooseChoice(value: string): void {
+    this.setChoice(value);
+    this.choicesOpen.set(false);
   }
 
   /** Number of the free-text row (it follows the visible rows). */
-  readonly insteadNumber = computed(() => (this.modes().length ? 5 : 4));
+  readonly insteadNumber = computed(() => (this.choices().length ? 5 : 4));
 
   /** Number of the deny row. */
-  readonly denyNumber = computed(() => (this.modes().length ? 4 : 3));
+  readonly denyNumber = computed(() => (this.choices().length ? 4 : 3));
 
   constructor() {
     effect(() => {
       const payload = this.payload();
       this.choice.set('deny');
       this.instead.set('');
-      this.selectedMode.set(payload?.defaultMode ?? payload?.modes?.[0]?.value ?? '');
+      this.selectedChoice.set(payload?.defaultChoice ?? payload?.choices?.[0]?.value ?? '');
     });
     effect(() => {
       const enabled = this.enableDarkMode();
@@ -216,22 +219,22 @@ export class TerminalApprovalComponent implements IDecafComponent {
 
   /**
    * @description Select a row of the choice list
-   * @param {TerminalApprovalChoice} choice - the row.
+   * @param {TerminalApprovalRow} choice - the row.
    * @returns {void}
    */
-  select(choice: TerminalApprovalChoice): void {
+  select(choice: TerminalApprovalRow): void {
     if (this.disabled()) return;
     this.choice.set(choice);
   }
 
   /**
-   * @description Store the mode of the "Allow and switch to" row and select that row
-   * @param {unknown} value - the mode value.
+   * @description Store the choice of the choices row and select that row
+   * @param {unknown} value - the choice value.
    * @returns {void}
    */
-  setMode(value: unknown): void {
-    this.selectedMode.set(String(value ?? ''));
-    this.select('mode');
+  setChoice(value: unknown): void {
+    this.selectedChoice.set(String(value ?? ''));
+    this.select('choices');
   }
 
   /**
@@ -247,10 +250,10 @@ export class TerminalApprovalComponent implements IDecafComponent {
   /**
    * @description Keyboard handling of a row: Space selects, Enter selects and confirms
    * @param {Event} event - the keydown event.
-   * @param {TerminalApprovalChoice} choice - the row.
+   * @param {TerminalApprovalRow} choice - the row.
    * @returns {void}
    */
-  handleRowKey(event: Event, choice: TerminalApprovalChoice): void {
+  handleRowKey(event: Event, choice: TerminalApprovalRow): void {
     if (event.target !== event.currentTarget) return;
     event.preventDefault();
     this.select(choice);
@@ -285,7 +288,7 @@ export class TerminalApprovalComponent implements IDecafComponent {
 
   /**
    * @description Emit the decision of the selected row
-   * @summary `allow` → `{approved:true}`; `always` → `+always`; `mode` → `+mode`; `deny` → `{approved:false}`;
+   * @summary `allow` → `{approved:true}`; `always` → `+always`; `choices` → `+choice`; `deny` → `{approved:false}`;
    * `instead` → `{approved:false, instead}` (plain deny when the text is blank).
    * @returns {void}
    */
@@ -296,8 +299,8 @@ export class TerminalApprovalComponent implements IDecafComponent {
         return this.decideEvent.emit({ approved: true });
       case 'always':
         return this.decideEvent.emit({ approved: true, always: true });
-      case 'mode':
-        return this.decideEvent.emit({ approved: true, mode: this.selectedMode() });
+      case 'choices':
+        return this.decideEvent.emit({ approved: true, choice: this.selectedChoice() });
       case 'instead': {
         const text = this.instead().trim();
         return this.decideEvent.emit(text ? { approved: false, instead: text } : { approved: false });

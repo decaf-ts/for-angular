@@ -3,7 +3,7 @@ import { isSignal, signal, type WritableSignal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgxMediaService } from '@decaf-ts/for-angular';
-import type { TerminalApprovalDecision, TerminalApprovalMode, TerminalApprovalPayload } from '../../types';
+import type { TerminalApprovalDecision, TerminalApprovalChoice, TerminalApprovalPayload } from '../../types';
 import { TerminalApprovalComponent } from './terminal-approval.component';
 import { terminalApprovalTheme } from './theme';
 
@@ -67,15 +67,15 @@ function confirmButton(fixture: ComponentFixture<TerminalApprovalComponent>): HT
   return button(fixture, 'Confirm');
 }
 
-function modeTrigger(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement {
-  return element(fixture).querySelector('[data-terminal-approval-mode] button') as HTMLButtonElement;
+function choicesTrigger(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement {
+  return element(fixture).querySelector('[data-terminal-approval-choices] button') as HTMLButtonElement;
 }
 
-function modeItems(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement[] {
+function choicesItems(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement[] {
   return Array.from(element(fixture).querySelectorAll('[role="menuitemradio"]')) as HTMLButtonElement[];
 }
 
-const MODES: TerminalApprovalMode[] = [
+const CHOICES: TerminalApprovalChoice[] = [
   { value: 'auto', label: 'Auto edit', icon: 'edit', tone: 'primary' },
   { value: 'plan', label: 'Plan mode' },
   { value: 'yolo', label: 'Bypass', tone: 'warning' },
@@ -114,8 +114,8 @@ describe('TerminalApprovalComponent', () => {
   });
 
   it('renders every current theme slot, and no removed one', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
-    modeTrigger(fixture).click();
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
+    choicesTrigger(fixture).click();
     fixture.detectChanges();
     insteadRow(fixture).click();
     type(insteadInput(fixture), 'x');
@@ -131,7 +131,7 @@ describe('TerminalApprovalComponent', () => {
         'field',
         'footer',
         'hint',
-        'modeItem',
+        'choiceItem',
         'number',
         'option',
         'optionDescription',
@@ -157,17 +157,17 @@ describe('TerminalApprovalComponent', () => {
     expectSlotRendered(fixture, terminalApprovalTheme.optionSelected);
   });
 
-  it('applies the tone slot of each mode to its trigger and menu item', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+  it('applies the tone slot of each choice to its trigger and menu item', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
     const tone = (name: keyof typeof terminalApprovalTheme.tone): string[] =>
       terminalApprovalTheme.tone[name].split(/\s+/);
     const has = (node: Element, tokens: string[]): boolean => tokens.every((token) => node.classList.contains(token));
 
-    modeTrigger(fixture).click();
+    choicesTrigger(fixture).click();
     fixture.detectChanges();
 
-    expect(has(modeTrigger(fixture), tone('primary'))).toBe(true);
-    const items = modeItems(fixture);
+    expect(has(choicesTrigger(fixture), tone('primary'))).toBe(true);
+    const items = choicesItems(fixture);
     expect(items).toHaveLength(4);
     expect(has(items[0], tone('primary'))).toBe(true);
     expect(has(items[1], tone('default'))).toBe(true);
@@ -229,7 +229,7 @@ describe('TerminalApprovalComponent', () => {
     expect(card(fixture).textContent).not.toContain('Command execution requires approval');
   });
 
-  it('renders the numbered rows without modes: Allow, Always allow, Deny, free text', () => {
+  it('renders the numbered rows without choices: Allow, Always allow, Deny, free text', () => {
     const fixture = mount({ payload: PAYLOAD });
     const labels = options(fixture).map((row) =>
       row.querySelector(`.${terminalApprovalTheme.optionLabel.split(' ')[0]}`)?.textContent?.trim()
@@ -243,12 +243,12 @@ describe('TerminalApprovalComponent', () => {
     ]);
     expect(insteadRow(fixture).querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('4.');
     expect(insteadInput(fixture).placeholder).toBe('Tell the model what to do instead…');
-    expect(element(fixture).querySelector('[data-terminal-approval-mode]')).toBeNull();
+    expect(element(fixture).querySelector('[data-terminal-approval-choices]')).toBeNull();
     expect(element(fixture).querySelector('ngx-decaf-dropdown')).toBeNull();
   });
 
-  it('renders the "Allow and switch to" row with the mode dropdown when modes exist', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+  it('renders the "Allow and switch to" row with the choices dropdown when choices exist', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
 
     expect(options(fixture)).toHaveLength(4);
     expect(options(fixture)[2].textContent).toContain('Allow and switch to');
@@ -260,32 +260,32 @@ describe('TerminalApprovalComponent', () => {
     ]);
     expect(insteadRow(fixture).querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('5.');
     expect(element(fixture).querySelector('ngx-decaf-dropdown')).not.toBeNull();
-    expect(modeTrigger(fixture).textContent).toContain('Auto edit');
-    expect(modeTrigger(fixture).getAttribute('aria-haspopup')).toBe('menu');
-    expect(modeTrigger(fixture).getAttribute('aria-expanded')).toBe('false');
-    expect(modeItems(fixture)).toHaveLength(0);
+    expect(choicesTrigger(fixture).textContent).toContain('Auto edit');
+    expect(choicesTrigger(fixture).getAttribute('aria-haspopup')).toBe('menu');
+    expect(choicesTrigger(fixture).getAttribute('aria-expanded')).toBe('false');
+    expect(choicesItems(fixture)).toHaveLength(0);
   });
 
-  it('opens the mode menu without selecting nothing else, then picks a mode and selects its row', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES, defaultMode: 'plan' } });
-    expect(modeTrigger(fixture).textContent).toContain('Plan mode');
+  it('opens the choices menu without selecting nothing else, then picks a choice and selects its row', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES, defaultChoice: 'plan' } });
+    expect(choicesTrigger(fixture).textContent).toContain('Plan mode');
 
-    modeTrigger(fixture).click();
+    choicesTrigger(fixture).click();
     fixture.detectChanges();
-    expect(modeTrigger(fixture).getAttribute('aria-expanded')).toBe('true');
-    expect(fixture.componentInstance.choice()).toBe('mode');
-    expect(modeItems(fixture).map((item) => item.getAttribute('aria-checked'))).toEqual([
+    expect(choicesTrigger(fixture).getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.componentInstance.choice()).toBe('choices');
+    expect(choicesItems(fixture).map((item) => item.getAttribute('aria-checked'))).toEqual([
       'false',
       'true',
       'false',
       'false',
     ]);
 
-    modeItems(fixture)[2].click();
+    choicesItems(fixture)[2].click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.selectedMode()).toBe('yolo');
-    expect(fixture.componentInstance.modeOpen()).toBe(false);
-    expect(modeTrigger(fixture).textContent).toContain('Bypass');
+    expect(fixture.componentInstance.selectedChoice()).toBe('yolo');
+    expect(fixture.componentInstance.choicesOpen()).toBe(false);
+    expect(choicesTrigger(fixture).textContent).toContain('Bypass');
     expect(options(fixture)[2].getAttribute('aria-checked')).toBe('true');
   });
 
@@ -304,7 +304,7 @@ describe('TerminalApprovalComponent', () => {
   });
 
   it('C12: every row is at least one control tall', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
     const minHeight = 'min-h-(--dcf-control-height)';
 
     expect(terminalApprovalTheme.option.split(/\s+/)).toContain(minHeight);
@@ -323,7 +323,7 @@ describe('TerminalApprovalComponent', () => {
   });
 
   it('maps every choice to its decision on Confirm', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
     const decisions: TerminalApprovalDecision[] = [];
     fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
 
@@ -332,9 +332,9 @@ describe('TerminalApprovalComponent', () => {
     confirmButton(fixture).click();
     options(fixture)[1].click();
     confirmButton(fixture).click();
-    modeTrigger(fixture).click();
+    choicesTrigger(fixture).click();
     fixture.detectChanges();
-    modeItems(fixture)[3].click();
+    choicesItems(fixture)[3].click();
     fixture.detectChanges();
     confirmButton(fixture).click();
     insteadRow(fixture).click();
@@ -345,7 +345,7 @@ describe('TerminalApprovalComponent', () => {
       { approved: false },
       { approved: true },
       { approved: true, always: true },
-      { approved: true, mode: 'lock' },
+      { approved: true, choice: 'lock' },
       { approved: false, instead: 'use pnpm' },
     ]);
   });
@@ -417,7 +417,7 @@ describe('TerminalApprovalComponent', () => {
   });
 
   it('blocks every emission and selection while disabled', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES }, disabled: true });
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES }, disabled: true });
     const decisions: TerminalApprovalDecision[] = [];
     let cancellations = 0;
     fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
@@ -431,22 +431,22 @@ describe('TerminalApprovalComponent', () => {
     expect(decisions).toEqual([]);
     expect(cancellations).toBe(0);
     expect(confirmButton(fixture).disabled).toBe(true);
-    expect(modeTrigger(fixture).disabled).toBe(true);
+    expect(choicesTrigger(fixture).disabled).toBe(true);
     expect(insteadInput(fixture).disabled).toBe(true);
   });
 
-  it('resets the choice, free text and mode when the payload changes', () => {
-    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES, defaultMode: 'lock' } });
-    expect(fixture.componentInstance.selectedMode()).toBe('lock');
+  it('resets the choice, free text and choice when the payload changes', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES, defaultChoice: 'lock' } });
+    expect(fixture.componentInstance.selectedChoice()).toBe('lock');
     options(fixture)[0].click();
     type(insteadInput(fixture), 'text');
 
-    fixture.componentRef.setInput('payload', { ...PAYLOAD, modes: MODES });
+    fixture.componentRef.setInput('payload', { ...PAYLOAD, choices: CHOICES });
     fixture.detectChanges();
 
     expect(fixture.componentInstance.choice()).toBe('deny');
     expect(fixture.componentInstance.instead()).toBe('');
-    expect(fixture.componentInstance.selectedMode()).toBe('auto');
+    expect(fixture.componentInstance.selectedChoice()).toBe('auto');
   });
 
   it('exposes the IDecafComponent surface', () => {
@@ -487,5 +487,16 @@ describe('TerminalApprovalComponent', () => {
     for (const token of terminalApprovalTheme.root.split(/\s+/).filter(Boolean)) {
       expect(host.classList.contains(token), token).toBe(true);
     }
+  });
+
+  it('choicesLabel replaces the default row-3 label and is optional', () => {
+    const custom = mount({ payload: { ...PAYLOAD, choices: CHOICES, choicesLabel: 'Allow and use' } });
+    expect(element(custom).textContent).toContain('Allow and use');
+    expect(element(custom).textContent).not.toContain('Allow and switch to');
+    const standard = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
+    expect(element(standard).textContent).toContain('Allow and switch to');
+    const none = mount({ payload: { ...PAYLOAD, choicesLabel: 'Allow and use' } });
+    expect(element(none).querySelector('[data-terminal-approval-choices]')).toBeNull();
+    expect(element(none).textContent).not.toContain('Allow and use');
   });
 });
