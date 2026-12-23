@@ -37,8 +37,7 @@ class ThemeRegressionHostComponent {
 
 @Component({
   imports: [DcfTextComponent],
-  template: `<ngx-decaf-text
-    [theme]="{ base: 'theme-plain-base', color: { primary: 'theme-plain-color' } }"
+  template: `<ngx-decaf-text [theme]="{ base: 'theme-plain-base', color: { primary: 'theme-plain-color' } }"
     >Plain partial</ngx-decaf-text
   >`,
   standalone: true,
@@ -127,10 +126,11 @@ describe('theme regression', () => {
     it('keeps terminal approval default theme classes', async () => {
       await TestBed.configureTestingModule({
         imports: [TerminalApprovalComponent, TranslateModule.forRoot()],
+        providers: [provideRouter([])],
       }).compileComponents();
       const fixture = TestBed.createComponent(TerminalApprovalComponent);
       fixture.detectChanges();
-      expect(typeof (fixture.componentInstance as unknown as { theme: unknown }).theme).toBe('object');
+      expect(typeof (fixture.componentInstance as unknown as { theme: unknown }).theme).toBe('function');
       const root = fixture.nativeElement.querySelector('[data-terminal-approval]') as HTMLElement;
       expect(root).toBeTruthy();
       for (const token of terminalApprovalTheme.root.split(/\s+/).filter(Boolean)) {

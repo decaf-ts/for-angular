@@ -108,3 +108,7 @@ Title "Permission required", muted status line, monospace block (`$ command`, or
 New OPTIONAL fields (backward compatible): `TerminalApprovalPayload.modes: TerminalApprovalMode[]` (`{ value, label }`), `TerminalApprovalPayload.defaultMode`, and on `TerminalApprovalDecision`: `always`, `mode`, `instead`. Mapping: Allow `{approved:true}`; Always `{approved:true, always:true}`; Mode `{approved:true, mode}`; Deny `{approved:false}`; free text `{approved:false, instead}`. `ngx-decaf-terminal-surface` forwards the decision untouched. The harness that produces `modes` and applies `mode`/`always`/`instead` is outside this repository.
 
 Mode picker (row 3): `TerminalApprovalMode` also takes optional `icon` (kit Tabler icon name, e.g. `shield`, `alert-circle`) and `tone` (`'default' | 'primary' | 'warning' | 'danger'`, colours from the theme tokens). The trigger shows icon + label + chevron in the tone; the panel is a kit `ngx-decaf-dropdown` opening upward, one `ngx-decaf-dropdown-item` per mode (icon + label in tone, check on the selected one).
+
+## Theme override
+
+`theme` is an optional `Partial<ITerminalApprovalTheme>` input merged over `terminalApprovalTheme` with `mergeTheme` (one level: an object slot keeps its sibling keys); the template reads the merged `resolvedTheme()`. Absent, the rendered classes are identical to the default theme. Proof: the `theme input overrides one slot` case in the spec.

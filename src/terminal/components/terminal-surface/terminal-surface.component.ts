@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
 import { AgentTranslateFallbackPipe, DcfButtonComponent, DcfEmptyStateComponent } from '@decaf-ts/for-angular';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue, mergeTheme } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { TerminalApprovalComponent } from '../terminal-approval/terminal-approval.component';
 import { TerminalQuestionComponent } from '../terminal-question/terminal-question.component';
@@ -56,8 +56,13 @@ import { terminalSurfaceTheme } from './theme';
   standalone: true,
 })
 export class TerminalSurfaceComponent implements IDecafComponent {
-  /** Theme slots of the terminal surface. */
-  readonly theme: ITerminalSurfaceTheme = terminalSurfaceTheme;
+  /** Partial theme override merged over the default terminalSurfaceTheme. */
+  readonly theme = input<Partial<ITerminalSurfaceTheme>>();
+
+  /** Effective theme: the default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ITerminalSurfaceTheme>(() =>
+    mergeTheme<ITerminalSurfaceTheme>(terminalSurfaceTheme, this.theme())
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 
@@ -137,7 +142,7 @@ export class TerminalSurfaceComponent implements IDecafComponent {
   });
 
   /** Root theme classes joined with caller classes. */
-  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+  readonly elementClass = computed(() => `${this.resolvedTheme().root} ${this.className()}`.trim());
 
   constructor() {
     effect(() => {

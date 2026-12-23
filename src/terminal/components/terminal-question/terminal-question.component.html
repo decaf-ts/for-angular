@@ -10,38 +10,57 @@
 >
   @for (question of questions(); track $index; let index = $index) {
     <fieldset
-      [class]="theme.group"
+      [class]="resolvedTheme().group"
       data-terminal-question-group
     >
-      <legend class="sr-only">{{ question.header || question.question }}</legend>
+      <legend class="sr-only">
+        {{ question.header || question.question }}
+      </legend>
 
-      <div [class]="theme.header">
+      <div [class]="resolvedTheme().header">
         @if (question.header) {
           <ngx-decaf-badge
             color="medium"
             fill="outline"
             shape="rounded"
-            >{{ question.header }}</ngx-decaf-badge
           >
+            {{ question.header }}
+          </ngx-decaf-badge>
         }
-        <p [class]="theme.prompt">{{ question.question }}</p>
+        <p [class]="resolvedTheme().prompt">{{ question.question }}</p>
       </div>
 
       <div
-        [class]="theme.options"
+        [class]="resolvedTheme().options"
         role="group"
+        tabindex="-1"
         [attr.aria-label]="question.question"
         (keydown.arrowdown)="handleArrow($event, 1)"
         (keydown.arrowup)="handleArrow($event, -1)"
       >
-        @for (option of question.options ?? []; track option.label; let n = $index) {
+        @for (
+          option of question.options ?? [];
+          track option.label;
+          let n = $index
+        ) {
           @if (isMulti(question)) {
             <div
-              [ngClass]="[theme.option, isSelected(index, option.label) ? theme.optionSelected : '']"
+              [ngClass]="[
+                resolvedTheme().option,
+                isSelected(index, option.label)
+                  ? resolvedTheme().optionSelected
+                  : '',
+              ]"
+              role="presentation"
               data-terminal-question-option
               (click)="handleRowClick($event, index, option.label)"
             >
-              <span [class]="theme.number" aria-hidden="true">{{ n + 1 }}.</span>
+              <span
+                [class]="resolvedTheme().number"
+                aria-hidden="true"
+              >
+                {{ n + 1 }}.
+              </span>
               <ngx-decaf-checkbox
                 [name]="questionName(index) + '-' + n"
                 [label]="option.label"
@@ -50,7 +69,9 @@
                 (changeEvent)="toggle(index, option.label, true)"
               />
               @if (option.description) {
-                <span [class]="theme.optionDescription">{{ option.description }}</span>
+                <span [class]="resolvedTheme().optionDescription">
+                  {{ option.description }}
+                </span>
               }
             </div>
           } @else {
@@ -58,36 +79,56 @@
               class="block"
               [unstyled]="true"
               [className]="
-                theme.option +
+                resolvedTheme().option +
                 ' ' +
-                (isSelected(index, option.label) ? theme.optionSelected : '')
+                (isSelected(index, option.label)
+                  ? resolvedTheme().optionSelected
+                  : '')
               "
               [ariaPressed]="isSelected(index, option.label)"
               [disabled]="disabled()"
               data-terminal-question-option
               (clickEvent)="handleSingleClick(index, option.label)"
             >
-              <span [class]="theme.number" aria-hidden="true">{{ n + 1 }}.</span>
-              <span [class]="theme.optionLabel">{{ option.label }}</span>
+              <span
+                [class]="resolvedTheme().number"
+                aria-hidden="true"
+              >
+                {{ n + 1 }}.
+              </span>
+              <span [class]="resolvedTheme().optionLabel">
+                {{ option.label }}
+              </span>
               @if (option.description) {
-                <span [class]="theme.optionDescription">{{ option.description }}</span>
+                <span [class]="resolvedTheme().optionDescription">
+                  {{ option.description }}
+                </span>
               }
             </ngx-decaf-button>
           }
         }
 
         <div
-          [class]="theme.option"
+          [class]="resolvedTheme().option"
+          role="presentation"
           data-terminal-question-input
           (click)="focusField($event)"
           (keydown.enter)="handleEnter($event)"
         >
-          <span [class]="theme.number" aria-hidden="true">{{ (question.options?.length ?? 0) + 1 }}.</span>
+          <span
+            [class]="resolvedTheme().number"
+            aria-hidden="true"
+          >
+            {{ (question.options?.length ?? 0) + 1 }}.
+          </span>
           @if (question.secret) {
             <ngx-decaf-password-field
-              [class]="theme.field"
+              [class]="resolvedTheme().field"
               [name]="questionId(index, 'custom')"
-              [placeholder]="'agent.terminal.question.answerPlaceholder' | translateFallback: 'Enter your answer…'"
+              [placeholder]="
+                'agent.terminal.question.answerPlaceholder'
+                  | translateFallback: 'Enter your answer…'
+              "
               [autocomplete]="'new-password'"
               [value]="customAt(index)"
               [disabled]="disabled()"
@@ -95,9 +136,12 @@
             />
           } @else {
             <ngx-decaf-input
-              [class]="theme.field"
+              [class]="resolvedTheme().field"
               [name]="questionId(index, 'custom')"
-              [placeholder]="'agent.terminal.question.answerPlaceholder' | translateFallback: 'Enter your answer…'"
+              [placeholder]="
+                'agent.terminal.question.answerPlaceholder'
+                  | translateFallback: 'Enter your answer…'
+              "
               [autocomplete]="'off'"
               [value]="customAt(index)"
               [disabled]="disabled()"
@@ -111,7 +155,7 @@
 
   @if (invalid()) {
     <p
-      [class]="theme.error"
+      [class]="resolvedTheme().error"
       role="alert"
       data-terminal-question-error
     >
@@ -122,16 +166,21 @@
     </p>
   }
 
-  <div [class]="theme.footer">
-    <p [class]="theme.hint">
-      <ngx-decaf-icon name="info-circle" size="small" aria-hidden="true" />
+  <div [class]="resolvedTheme().footer">
+    <p [class]="resolvedTheme().hint">
+      <ngx-decaf-icon
+        name="info-circle"
+        size="small"
+        aria-hidden="true"
+      />
       {{
         'agent.terminal.question.navHint'
-          | translateFallback: 'Use Tab / arrow keys to choose, then Enter or Space to select'
+          | translateFallback
+            : 'Use Tab / arrow keys to choose, then Enter or Space to select'
       }}
     </p>
     <div
-      [class]="theme.actions"
+      [class]="resolvedTheme().actions"
       role="group"
       [attr.aria-label]="
         'agent.terminal.question.actions'
@@ -152,9 +201,7 @@
         type="submit"
         [disabled]="disabled() || !questions().length"
       >
-        {{
-          'agent.terminal.question.submit' | translateFallback: 'Submit'
-        }}
+        {{ 'agent.terminal.question.submit' | translateFallback: 'Submit' }}
       </ngx-decaf-button>
     </div>
   </div>

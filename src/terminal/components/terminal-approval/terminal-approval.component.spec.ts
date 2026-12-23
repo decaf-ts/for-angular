@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { isSignal, signal, type WritableSignal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { NgxMediaService } from '@decaf-ts/for-angular';
-import type { TerminalApprovalDecision, TerminalApprovalPayload } from '../../types';
+import type { TerminalApprovalDecision, TerminalApprovalMode, TerminalApprovalPayload } from '../../types';
 import { TerminalApprovalComponent } from './terminal-approval.component';
 import { terminalApprovalTheme } from './theme';
 
@@ -38,9 +40,47 @@ function button(fixture: ComponentFixture<TerminalApprovalComponent>, label: str
   return match as HTMLButtonElement;
 }
 
+/** Block rows (command or tool name, description, reason). */
 function rows(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLElement[] {
   return Array.from(element(fixture).querySelectorAll('[data-terminal-approval-row]')) as HTMLElement[];
 }
+
+/** Radio rows of the choice list (the free-text row is separate). */
+function options(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLElement[] {
+  return Array.from(element(fixture).querySelectorAll('[data-terminal-approval-option]')) as HTMLElement[];
+}
+
+function insteadRow(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLElement {
+  return element(fixture).querySelector('[data-terminal-approval-input]') as HTMLElement;
+}
+
+function insteadInput(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLInputElement {
+  return insteadRow(fixture).querySelector('input') as HTMLInputElement;
+}
+
+function type(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function confirmButton(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement {
+  return button(fixture, 'Confirm');
+}
+
+function modeTrigger(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement {
+  return element(fixture).querySelector('[data-terminal-approval-mode] button') as HTMLButtonElement;
+}
+
+function modeItems(fixture: ComponentFixture<TerminalApprovalComponent>): HTMLButtonElement[] {
+  return Array.from(element(fixture).querySelectorAll('[role="menuitemradio"]')) as HTMLButtonElement[];
+}
+
+const MODES: TerminalApprovalMode[] = [
+  { value: 'auto', label: 'Auto edit', icon: 'edit', tone: 'primary' },
+  { value: 'plan', label: 'Plan mode' },
+  { value: 'yolo', label: 'Bypass', tone: 'warning' },
+  { value: 'lock', label: 'Locked', tone: 'danger' },
+];
 
 function expectSlotRendered(fixture: ComponentFixture<TerminalApprovalComponent>, classes: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
@@ -54,8 +94,9 @@ describe('TerminalApprovalComponent', () => {
   beforeEach(() => {
     mediaDark = signal(false);
     TestBed.configureTestingModule({
-      imports: [TerminalApprovalComponent],
+      imports: [TerminalApprovalComponent, TranslateModule.forRoot()],
       providers: [
+        provideRouter([]),
         {
           provide: NgxMediaService,
           useValue: {
@@ -72,21 +113,82 @@ describe('TerminalApprovalComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders every theme slot with the payload present', () => {
+  it('renders every current theme slot, and no removed one', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+    modeTrigger(fixture).click();
+    fixture.detectChanges();
+    insteadRow(fixture).click();
+    type(insteadInput(fixture), 'x');
+    fixture.detectChanges();
+
+    expect(Object.keys(terminalApprovalTheme).sort()).toEqual(
+      [
+        'actions',
+        'arguments',
+        'block',
+        'blockLine',
+        'blockMuted',
+        'field',
+        'footer',
+        'hint',
+        'modeItem',
+        'number',
+        'option',
+        'optionDescription',
+        'optionLabel',
+        'optionSelected',
+        'options',
+        'panel',
+        'prompt',
+        'root',
+        'select',
+        'status',
+        'title',
+        'tone',
+        'trigger',
+      ].sort()
+    );
+    expect(Object.keys(terminalApprovalTheme.tone).sort()).toEqual(['danger', 'default', 'primary', 'warning']);
+
+    for (const [slot, classes] of Object.entries(terminalApprovalTheme)) {
+      if (slot === 'tone') continue;
+      expectSlotRendered(fixture, classes as string);
+    }
+    expectSlotRendered(fixture, terminalApprovalTheme.optionSelected);
+  });
+
+  it('applies the tone slot of each mode to its trigger and menu item', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+    const tone = (name: keyof typeof terminalApprovalTheme.tone): string[] =>
+      terminalApprovalTheme.tone[name].split(/\s+/);
+    const has = (node: Element, tokens: string[]): boolean => tokens.every((token) => node.classList.contains(token));
+
+    modeTrigger(fixture).click();
+    fixture.detectChanges();
+
+    expect(has(modeTrigger(fixture), tone('primary'))).toBe(true);
+    const items = modeItems(fixture);
+    expect(items).toHaveLength(4);
+    expect(has(items[0], tone('primary'))).toBe(true);
+    expect(has(items[1], tone('default'))).toBe(true);
+    expect(has(items[2], tone('warning'))).toBe(true);
+    expect(has(items[3], tone('danger'))).toBe(true);
+    expect(has(items[2], tone('danger'))).toBe(false);
+  });
+
+  it('renders the title, status line and the command block with the $ prefix', () => {
     const fixture = mount({ payload: PAYLOAD });
 
-    for (const classes of Object.values(terminalApprovalTheme)) {
-      expectSlotRendered(fixture, classes);
-    }
-
-    expect(card(fixture)).not.toBeNull();
-    expect(rows(fixture)).toHaveLength(5);
-    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent?.trim()).toBe(
-      'npm run test:fast'
-    );
+    expect(card(fixture).querySelector('h3')?.textContent?.trim()).toBe('Permission required');
+    expect(card(fixture).getAttribute('aria-label')).toBe('Permission required');
+    expect(card(fixture).querySelector('[role="status"]')?.textContent?.trim()).toBe('Awaiting approval');
+    const command = element(fixture).querySelector('[data-terminal-approval-command]') as HTMLElement;
+    expect(command.textContent?.trim()).toBe('$ npm run test:fast');
+    expect(command.querySelector('span')?.textContent).toBe('$ ');
     expect(element(fixture).querySelector('[data-terminal-approval-arguments]')?.textContent?.trim()).toBe(
       JSON.stringify(PAYLOAD.arguments, null, 2)
     );
+    expect(rows(fixture)).toHaveLength(3);
   });
 
   it('falls back to "Unknown tool" and gates the optional rows', () => {
@@ -101,19 +203,17 @@ describe('TerminalApprovalComponent', () => {
   it('renders the description, reason and command rows only when their value exists', () => {
     const fixture = mount({ payload: { toolName: 'shell.exec' } });
     expect(rows(fixture)).toHaveLength(1);
+    expect(card(fixture).textContent).toContain('shell.exec');
 
-    fixture.componentRef.setInput('payload', {
-      toolName: 'shell.exec',
-      toolDescription: 'Run a shell command',
-    });
+    fixture.componentRef.setInput('payload', { toolName: 'shell.exec', toolDescription: 'Run a shell command' });
     fixture.detectChanges();
     expect(rows(fixture)).toHaveLength(2);
     expect(card(fixture).textContent).toContain('Run a shell command');
 
     fixture.componentRef.setInput('payload', { toolName: 'shell.exec', arguments: { command: 'ls' } });
     fixture.detectChanges();
-    expect(rows(fixture)).toHaveLength(3);
-    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent?.trim()).toBe('ls');
+    expect(rows(fixture)).toHaveLength(1);
+    expect(element(fixture).querySelector('[data-terminal-approval-command]')?.textContent?.trim()).toBe('$ ls');
     expect(element(fixture).querySelector('[data-terminal-approval-arguments]')).not.toBeNull();
 
     fixture.componentRef.setInput('payload', { toolName: 'shell.exec', arguments: {} });
@@ -129,70 +229,224 @@ describe('TerminalApprovalComponent', () => {
     expect(card(fixture).textContent).not.toContain('Command execution requires approval');
   });
 
-  it('emits the allow decision exactly once', () => {
+  it('renders the numbered rows without modes: Allow, Always allow, Deny, free text', () => {
     const fixture = mount({ payload: PAYLOAD });
-    const decisions: TerminalApprovalDecision[] = [];
-    fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
+    const labels = options(fixture).map((row) =>
+      row.querySelector(`.${terminalApprovalTheme.optionLabel.split(' ')[0]}`)?.textContent?.trim()
+    );
 
-    button(fixture, 'Allow once').click();
-
-    expect(decisions).toEqual([{ approved: true }]);
+    expect(labels).toEqual(['Allow', 'Always allow this command', 'Deny']);
+    expect(options(fixture).map((row) => row.querySelector('[aria-hidden="true"]')?.textContent?.trim())).toEqual([
+      '1.',
+      '2.',
+      '3.',
+    ]);
+    expect(insteadRow(fixture).querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('4.');
+    expect(insteadInput(fixture).placeholder).toBe('Tell the model what to do instead…');
+    expect(element(fixture).querySelector('[data-terminal-approval-mode]')).toBeNull();
+    expect(element(fixture).querySelector('ngx-decaf-dropdown')).toBeNull();
   });
 
-  it('emits the reject decision exactly once', () => {
+  it('renders the "Allow and switch to" row with the mode dropdown when modes exist', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+
+    expect(options(fixture)).toHaveLength(4);
+    expect(options(fixture)[2].textContent).toContain('Allow and switch to');
+    expect(options(fixture).map((row) => row.querySelector('[aria-hidden="true"]')?.textContent?.trim())).toEqual([
+      '1.',
+      '2.',
+      '3.',
+      '4.',
+    ]);
+    expect(insteadRow(fixture).querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe('5.');
+    expect(element(fixture).querySelector('ngx-decaf-dropdown')).not.toBeNull();
+    expect(modeTrigger(fixture).textContent).toContain('Auto edit');
+    expect(modeTrigger(fixture).getAttribute('aria-haspopup')).toBe('menu');
+    expect(modeTrigger(fixture).getAttribute('aria-expanded')).toBe('false');
+    expect(modeItems(fixture)).toHaveLength(0);
+  });
+
+  it('opens the mode menu without selecting nothing else, then picks a mode and selects its row', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES, defaultMode: 'plan' } });
+    expect(modeTrigger(fixture).textContent).toContain('Plan mode');
+
+    modeTrigger(fixture).click();
+    fixture.detectChanges();
+    expect(modeTrigger(fixture).getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.componentInstance.choice()).toBe('mode');
+    expect(modeItems(fixture).map((item) => item.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+      'false',
+      'false',
+    ]);
+
+    modeItems(fixture)[2].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedMode()).toBe('yolo');
+    expect(fixture.componentInstance.modeOpen()).toBe(false);
+    expect(modeTrigger(fixture).textContent).toContain('Bypass');
+    expect(options(fixture)[2].getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('selects Deny by default and marks only the selected row', () => {
+    const fixture = mount({ payload: PAYLOAD });
+    const selected = terminalApprovalTheme.optionSelected.split(/\s+/);
+    const isMarked = (row: HTMLElement): boolean => selected.every((token) => row.classList.contains(token));
+
+    expect(options(fixture).map((row) => row.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
+    expect(options(fixture).map(isMarked)).toEqual([false, false, true]);
+
+    options(fixture)[1].click();
+    fixture.detectChanges();
+    expect(options(fixture).map((row) => row.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+    expect(options(fixture).map(isMarked)).toEqual([false, true, false]);
+  });
+
+  it('C12: every row is at least one control tall', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+    const minHeight = 'min-h-(--dcf-control-height)';
+
+    expect(terminalApprovalTheme.option.split(/\s+/)).toContain(minHeight);
+    for (const row of [...options(fixture), insteadRow(fixture)]) {
+      expect(row.classList.contains(minHeight)).toBe(true);
+    }
+  });
+
+  it('has a single Confirm action: no Allow once, Reject or Cancel button', () => {
+    const fixture = mount({ payload: PAYLOAD });
+    const actions = element(fixture).querySelector('[role="group"][aria-label="Approval actions"]') as HTMLElement;
+
+    expect(Array.from(actions.querySelectorAll('button')).map((node) => node.textContent?.trim())).toEqual(['Confirm']);
+    expect(actions.classList.contains('justify-end')).toBe(true);
+    for (const label of ['Allow once', 'Reject', 'Cancel']) expect(button(fixture, label)).toBeUndefined();
+  });
+
+  it('maps every choice to its decision on Confirm', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES } });
+    const decisions: TerminalApprovalDecision[] = [];
+    fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
+
+    confirmButton(fixture).click();
+    options(fixture)[0].click();
+    confirmButton(fixture).click();
+    options(fixture)[1].click();
+    confirmButton(fixture).click();
+    modeTrigger(fixture).click();
+    fixture.detectChanges();
+    modeItems(fixture)[3].click();
+    fixture.detectChanges();
+    confirmButton(fixture).click();
+    insteadRow(fixture).click();
+    type(insteadInput(fixture), '  use pnpm  ');
+    confirmButton(fixture).click();
+
+    expect(decisions).toEqual([
+      { approved: false },
+      { approved: true },
+      { approved: true, always: true },
+      { approved: true, mode: 'lock' },
+      { approved: false, instead: 'use pnpm' },
+    ]);
+  });
+
+  it('emits a plain deny when the free-text row is selected but blank', () => {
     const fixture = mount({ payload: PAYLOAD });
     const decisions: TerminalApprovalDecision[] = [];
     fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
 
-    button(fixture, 'Reject').click();
+    type(insteadInput(fixture), '   ');
+    expect(fixture.componentInstance.choice()).toBe('instead');
+    confirmButton(fixture).click();
 
     expect(decisions).toEqual([{ approved: false }]);
   });
 
-  it('emits cancel once from the button and once from Escape', () => {
+  it('confirms with Enter on a row and on the free-text input; Space only selects', () => {
+    const fixture = mount({ payload: PAYLOAD });
+    const decisions: TerminalApprovalDecision[] = [];
+    fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
+    const key = (target: HTMLElement, name: string): void => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+    };
+
+    key(options(fixture)[0], ' ');
+    expect(fixture.componentInstance.choice()).toBe('allow');
+    expect(decisions).toEqual([]);
+
+    key(options(fixture)[1], 'Enter');
+    expect(decisions).toEqual([{ approved: true, always: true }]);
+
+    type(insteadInput(fixture), 'other');
+    key(insteadInput(fixture), 'Enter');
+    expect(decisions).toEqual([
+      { approved: true, always: true },
+      { approved: false, instead: 'other' },
+    ]);
+  });
+
+  it('moves focus between rows with the arrow keys and focuses the input on row click', () => {
+    const fixture = mount({ payload: PAYLOAD });
+    const press = (target: HTMLElement, key: string): void => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    };
+    const [allow, always, deny] = options(fixture);
+
+    allow.focus();
+    press(allow, 'ArrowDown');
+    expect(document.activeElement).toBe(always);
+    press(always, 'ArrowUp');
+    expect(document.activeElement).toBe(allow);
+    deny.focus();
+    press(deny, 'ArrowDown');
+    expect(document.activeElement).toBe(insteadInput(fixture));
+
+    deny.focus();
+    insteadRow(fixture).click();
+    expect(document.activeElement).toBe(insteadInput(fixture));
+  });
+
+  it('emits cancel from Escape only', () => {
     const fixture = mount({ payload: PAYLOAD });
     let cancellations = 0;
     fixture.componentInstance.cancelEvent.subscribe(() => (cancellations += 1));
 
-    button(fixture, 'Cancel').click();
-    expect(cancellations).toBe(1);
-
     card(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(cancellations).toBe(2);
+
+    expect(cancellations).toBe(1);
   });
 
-  it('blocks every emission while disabled', () => {
-    const fixture = mount({ payload: PAYLOAD, disabled: true });
+  it('blocks every emission and selection while disabled', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES }, disabled: true });
     const decisions: TerminalApprovalDecision[] = [];
     let cancellations = 0;
     fixture.componentInstance.decideEvent.subscribe((decision) => decisions.push(decision));
     fixture.componentInstance.cancelEvent.subscribe(() => (cancellations += 1));
 
-    for (const label of ['Reject', 'Allow once', 'Cancel']) {
-      button(fixture, label).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    }
+    options(fixture)[0].click();
+    expect(fixture.componentInstance.choice()).toBe('deny');
+    confirmButton(fixture).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     card(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
     expect(decisions).toEqual([]);
     expect(cancellations).toBe(0);
-    expect(button(fixture, 'Allow once').disabled).toBe(true);
+    expect(confirmButton(fixture).disabled).toBe(true);
+    expect(modeTrigger(fixture).disabled).toBe(true);
+    expect(insteadInput(fixture).disabled).toBe(true);
   });
 
-  it('C12: sizes the decision buttons from --dcf-control-height', () => {
-    const fixture = mount({ payload: PAYLOAD });
-    for (const label of ['Reject', 'Allow once', 'Cancel']) {
-      expect(button(fixture, label).classList.contains('h-(--dcf-control-height)')).toBe(true);
-    }
-  });
+  it('resets the choice, free text and mode when the payload changes', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, modes: MODES, defaultMode: 'lock' } });
+    expect(fixture.componentInstance.selectedMode()).toBe('lock');
+    options(fixture)[0].click();
+    type(insteadInput(fixture), 'text');
 
-  it('C14: sets the chip and term micro labels on the smallest derived scale step', () => {
-    const fixture = mount({ payload: PAYLOAD });
-    expect(terminalApprovalTheme.chip).toContain('text-xs');
-    expect(terminalApprovalTheme.chip).not.toContain('text-[11px]');
-    expect(terminalApprovalTheme.term).toContain('text-xs');
-    expect(terminalApprovalTheme.term).not.toContain('text-[11px]');
-    expectSlotRendered(fixture, terminalApprovalTheme.chip);
-    expectSlotRendered(fixture, terminalApprovalTheme.term);
+    fixture.componentRef.setInput('payload', { ...PAYLOAD, modes: MODES });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.choice()).toBe('deny');
+    expect(fixture.componentInstance.instead()).toBe('');
+    expect(fixture.componentInstance.selectedMode()).toBe('auto');
   });
 
   it('exposes the IDecafComponent surface', () => {
@@ -220,5 +474,18 @@ describe('TerminalApprovalComponent', () => {
     fixture.componentRef.setInput('enableDarkMode', false);
     fixture.detectChanges();
     expect(element(fixture).classList.contains('dcf-palette-dark')).toBe(false);
+  });
+
+  it('theme input overrides one slot and keeps every other slot at its default', () => {
+    const fixture = mount({ theme: { root: 'theme-override-root' } });
+    const host = card(fixture);
+    expect(host.classList.contains('theme-override-root')).toBe(true);
+    expect(host.classList.contains(terminalApprovalTheme.root.split(' ')[0])).toBe(false);
+    fixture.componentRef.setInput('theme', undefined);
+    fixture.detectChanges();
+    expect(host.classList.contains('theme-override-root')).toBe(false);
+    for (const token of terminalApprovalTheme.root.split(/\s+/).filter(Boolean)) {
+      expect(host.classList.contains(token), token).toBe(true);
+    }
   });
 });

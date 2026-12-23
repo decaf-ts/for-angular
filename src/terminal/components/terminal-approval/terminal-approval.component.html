@@ -7,23 +7,42 @@
   data-terminal-approval
   (keydown.escape)="onCancel()"
 >
-  <h3 [class]="theme.title">
-    {{ 'agent.terminal.approval.title' | translateFallback: 'Permission required' }}
+  <h3 [class]="resolvedTheme().title">
+    {{
+      'agent.terminal.approval.title' | translateFallback: 'Permission required'
+    }}
   </h3>
-  <p [class]="theme.status" role="status">
-    <ngx-decaf-icon name="info-circle" size="small" aria-hidden="true" />
-    {{ 'agent.terminal.approval.pending' | translateFallback: 'Awaiting approval' }}
+  <p
+    [class]="resolvedTheme().status"
+    role="status"
+  >
+    <ngx-decaf-icon
+      name="info-circle"
+      size="small"
+      aria-hidden="true"
+    />
+    {{
+      'agent.terminal.approval.pending' | translateFallback: 'Awaiting approval'
+    }}
   </p>
 
-  <div [class]="theme.block" data-terminal-approval-block>
+  <div
+    [class]="resolvedTheme().block"
+    data-terminal-approval-block
+  >
     @if (command()) {
-      <p [class]="theme.blockLine" data-terminal-approval-row>
-        <code data-terminal-approval-command
-          ><span [class]="theme.prompt">$ </span>{{ command() }}</code
-        >
+      <p
+        [class]="resolvedTheme().blockLine"
+        data-terminal-approval-row
+      >
+        <!-- prettier-ignore -->
+        <code data-terminal-approval-command><span [class]="resolvedTheme().prompt">{{ '$ ' }}</span>{{ command() }}</code>
       </p>
     } @else {
-      <p [class]="theme.blockLine" data-terminal-approval-row>
+      <p
+        [class]="resolvedTheme().blockLine"
+        data-terminal-approval-row
+      >
         {{
           toolName() ||
             ('agent.terminal.approval.unknownTool'
@@ -32,14 +51,24 @@
       </p>
     }
     @if (toolDescription()) {
-      <p [class]="theme.blockMuted" data-terminal-approval-row>{{ toolDescription() }}</p>
+      <p
+        [class]="resolvedTheme().blockMuted"
+        data-terminal-approval-row
+      >
+        {{ toolDescription() }}
+      </p>
     }
     @if (requestReason()) {
-      <p [class]="theme.blockMuted" data-terminal-approval-row>{{ requestReason() }}</p>
+      <p
+        [class]="resolvedTheme().blockMuted"
+        data-terminal-approval-row
+      >
+        {{ requestReason() }}
+      </p>
     }
     @if (hasArguments()) {
       <pre
-        [class]="theme.arguments"
+        [class]="resolvedTheme().arguments"
         data-terminal-approval-arguments
         tabindex="0"
         >{{ argumentsText() }}</pre>
@@ -47,68 +76,111 @@
   </div>
 
   <div
-    [class]="theme.options"
+    [class]="resolvedTheme().options"
     role="radiogroup"
-    [attr.aria-label]="'agent.terminal.approval.options' | translateFallback: 'Decision'"
+    tabindex="-1"
+    [attr.aria-label]="
+      'agent.terminal.approval.options' | translateFallback: 'Decision'
+    "
     (keydown.arrowdown)="handleArrow($event, 1)"
     (keydown.arrowup)="handleArrow($event, -1)"
   >
     <div
       role="radio"
       tabindex="0"
-      [ngClass]="[theme.option, choice() === 'allow' ? theme.optionSelected : '']"
+      [ngClass]="[
+        resolvedTheme().option,
+        choice() === 'allow' ? resolvedTheme().optionSelected : '',
+      ]"
       [attr.aria-checked]="choice() === 'allow'"
       data-terminal-approval-option
       (click)="select('allow')"
       (keydown.enter)="handleRowKey($event, 'allow')"
       (keydown.space)="handleRowKey($event, 'allow')"
     >
-      <span [class]="theme.number" aria-hidden="true">1.</span>
-      <span [class]="theme.optionLabel">{{ 'agent.terminal.approval.allow' | translateFallback: 'Allow' }}</span>
-      <span [class]="theme.optionDescription">{{
-        'agent.terminal.approval.allowHint' | translateFallback: 'Allow only this time'
-      }}</span>
+      <span
+        [class]="resolvedTheme().number"
+        aria-hidden="true"
+      >
+        1.
+      </span>
+      <span [class]="resolvedTheme().optionLabel">
+        {{ 'agent.terminal.approval.allow' | translateFallback: 'Allow' }}
+      </span>
+      <span [class]="resolvedTheme().optionDescription">
+        {{
+          'agent.terminal.approval.allowHint'
+            | translateFallback: 'Allow only this time'
+        }}
+      </span>
     </div>
 
     <div
       role="radio"
       tabindex="0"
-      [ngClass]="[theme.option, choice() === 'always' ? theme.optionSelected : '']"
+      [ngClass]="[
+        resolvedTheme().option,
+        choice() === 'always' ? resolvedTheme().optionSelected : '',
+      ]"
       [attr.aria-checked]="choice() === 'always'"
       data-terminal-approval-option
       (click)="select('always')"
       (keydown.enter)="handleRowKey($event, 'always')"
       (keydown.space)="handleRowKey($event, 'always')"
     >
-      <span [class]="theme.number" aria-hidden="true">2.</span>
-      <span [class]="theme.optionLabel">{{
-        'agent.terminal.approval.always' | translateFallback: 'Always allow this command'
-      }}</span>
-      <span [class]="theme.optionDescription">{{
-        'agent.terminal.approval.alwaysHint'
-          | translateFallback: 'Do not ask again for matching commands in this project'
-      }}</span>
+      <span
+        [class]="resolvedTheme().number"
+        aria-hidden="true"
+      >
+        2.
+      </span>
+      <span [class]="resolvedTheme().optionLabel">
+        {{
+          'agent.terminal.approval.always'
+            | translateFallback: 'Always allow this command'
+        }}
+      </span>
+      <span [class]="resolvedTheme().optionDescription">
+        {{
+          'agent.terminal.approval.alwaysHint'
+            | translateFallback
+              : 'Do not ask again for matching commands in this project'
+        }}
+      </span>
     </div>
 
     @if (modes().length) {
       <div
         role="radio"
         tabindex="0"
-        [ngClass]="[theme.option, choice() === 'mode' ? theme.optionSelected : '']"
+        [ngClass]="[
+          resolvedTheme().option,
+          choice() === 'mode' ? resolvedTheme().optionSelected : '',
+        ]"
         [attr.aria-checked]="choice() === 'mode'"
         data-terminal-approval-option
         (click)="select('mode')"
         (keydown.enter)="handleRowKey($event, 'mode')"
         (keydown.space)="handleRowKey($event, 'mode')"
       >
-        <span [class]="theme.number" aria-hidden="true">3.</span>
-        <span [class]="theme.optionLabel">{{
-          'agent.terminal.approval.switchTo' | translateFallback: 'Allow and switch to'
-        }}</span>
-        <div [class]="theme.select">
+        <span
+          [class]="resolvedTheme().number"
+          aria-hidden="true"
+        >
+          3.
+        </span>
+        <span [class]="resolvedTheme().optionLabel">
+          {{
+            'agent.terminal.approval.switchTo'
+              | translateFallback: 'Allow and switch to'
+          }}
+        </span>
+        <div [class]="resolvedTheme().select">
           <ngx-decaf-button
             [unstyled]="true"
-            [className]="theme.trigger + ' ' + toneClass(currentMode())"
+            [className]="
+              resolvedTheme().trigger + ' ' + toneClass(currentMode())
+            "
             [ariaExpanded]="modeOpen()"
             ariaHasPopup="menu"
             [disabled]="disabled()"
@@ -116,15 +188,26 @@
             (clickEvent)="toggleMode($event)"
           >
             @if (currentMode()?.icon) {
-              <ngx-decaf-icon [name]="currentMode()!.icon!" size="small" aria-hidden="true" />
+              <ngx-decaf-icon
+                [name]="currentMode()!.icon!"
+                size="small"
+                aria-hidden="true"
+              />
             }
             <span>{{ currentMode()?.label }}</span>
-            <ngx-decaf-icon name="chevron-down" size="small" aria-hidden="true" />
+            <ngx-decaf-icon
+              name="chevron-down"
+              size="small"
+              aria-hidden="true"
+            />
           </ngx-decaf-button>
           <ngx-decaf-dropdown
             [isOpen]="modeOpen()"
-            [baseClassName]="theme.panel"
-            [ariaLabel]="'agent.terminal.approval.modes' | translateFallback: 'Operation mode'"
+            [baseClassName]="resolvedTheme().panel"
+            [ariaLabel]="
+              'agent.terminal.approval.modes'
+                | translateFallback: 'Operation mode'
+            "
             (closeEvent)="modeOpen.set(false)"
           >
             @for (mode of modes(); track mode.value) {
@@ -133,54 +216,91 @@
                 [className]="toneClass(mode)"
                 (clickEvent)="chooseMode(mode.value)"
               >
-                <span [class]="theme.modeItem">
+                <span [class]="resolvedTheme().modeItem">
                   @if (mode.icon) {
-                    <ngx-decaf-icon [name]="mode.icon" size="small" aria-hidden="true" />
+                    <ngx-decaf-icon
+                      [name]="mode.icon"
+                      size="small"
+                      aria-hidden="true"
+                    />
                   }
                   <span>{{ mode.label }}</span>
                   @if (mode.value === selectedMode()) {
-                    <ngx-decaf-icon class="ml-auto" name="check" size="small" aria-hidden="true" />
+                    <ngx-decaf-icon
+                      class="ml-auto"
+                      name="check"
+                      size="small"
+                      aria-hidden="true"
+                    />
                   }
                 </span>
               </ngx-decaf-dropdown-item>
             }
           </ngx-decaf-dropdown>
         </div>
-        <span [class]="theme.optionDescription">{{
-          'agent.terminal.approval.switchHint'
-            | translateFallback: 'New sessions in this project will also use this mode.'
-        }}</span>
+        <span [class]="resolvedTheme().optionDescription">
+          {{
+            'agent.terminal.approval.switchHint'
+              | translateFallback
+                : 'New sessions in this project will also use this mode.'
+          }}
+        </span>
       </div>
     }
 
     <div
       role="radio"
       tabindex="0"
-      [ngClass]="[theme.option, choice() === 'deny' ? theme.optionSelected : '']"
+      [ngClass]="[
+        resolvedTheme().option,
+        choice() === 'deny' ? resolvedTheme().optionSelected : '',
+      ]"
       [attr.aria-checked]="choice() === 'deny'"
       data-terminal-approval-option
       (click)="select('deny')"
       (keydown.enter)="handleRowKey($event, 'deny')"
       (keydown.space)="handleRowKey($event, 'deny')"
     >
-      <span [class]="theme.number" aria-hidden="true">{{ denyNumber() }}.</span>
-      <span [class]="theme.optionLabel">{{ 'agent.terminal.approval.deny' | translateFallback: 'Deny' }}</span>
-      <span [class]="theme.optionDescription">{{
-        'agent.terminal.approval.denyHint' | translateFallback: 'Reject it for now'
-      }}</span>
+      <span
+        [class]="resolvedTheme().number"
+        aria-hidden="true"
+      >
+        {{ denyNumber() }}.
+      </span>
+      <span [class]="resolvedTheme().optionLabel">
+        {{ 'agent.terminal.approval.deny' | translateFallback: 'Deny' }}
+      </span>
+      <span [class]="resolvedTheme().optionDescription">
+        {{
+          'agent.terminal.approval.denyHint'
+            | translateFallback: 'Reject it for now'
+        }}
+      </span>
     </div>
 
     <div
-      [ngClass]="[theme.option, choice() === 'instead' ? theme.optionSelected : '']"
+      [ngClass]="[
+        resolvedTheme().option,
+        choice() === 'instead' ? resolvedTheme().optionSelected : '',
+      ]"
+      role="presentation"
       data-terminal-approval-input
       (click)="focusField($event)"
       (keydown.enter)="handleEnter($event)"
     >
-      <span [class]="theme.number" aria-hidden="true">{{ insteadNumber() }}.</span>
+      <span
+        [class]="resolvedTheme().number"
+        aria-hidden="true"
+      >
+        {{ insteadNumber() }}.
+      </span>
       <ngx-decaf-input
-        [class]="theme.field"
+        [class]="resolvedTheme().field"
         [name]="uid() + '-instead'"
-        [placeholder]="'agent.terminal.approval.insteadPlaceholder' | translateFallback: 'Tell the model what to do instead…'"
+        [placeholder]="
+          'agent.terminal.approval.insteadPlaceholder'
+            | translateFallback: 'Tell the model what to do instead…'
+        "
         [autocomplete]="'off'"
         [value]="instead()"
         [disabled]="disabled()"
@@ -189,18 +309,26 @@
     </div>
   </div>
 
-  <div [class]="theme.footer">
-    <p [class]="theme.hint">
-      <ngx-decaf-icon name="info-circle" size="small" aria-hidden="true" />
+  <div [class]="resolvedTheme().footer">
+    <p [class]="resolvedTheme().hint">
+      <ngx-decaf-icon
+        name="info-circle"
+        size="small"
+        aria-hidden="true"
+      />
       {{
         'agent.terminal.approval.navHint'
-          | translateFallback: 'Use Tab / arrow keys to choose, then press Enter to confirm'
+          | translateFallback
+            : 'Use Tab / arrow keys to choose, then press Enter to confirm'
       }}
     </p>
     <div
-      [class]="theme.actions"
+      [class]="resolvedTheme().actions"
       role="group"
-      [attr.aria-label]="'agent.terminal.approval.actions' | translateFallback: 'Approval actions'"
+      [attr.aria-label]="
+        'agent.terminal.approval.actions'
+          | translateFallback: 'Approval actions'
+      "
     >
       <ngx-decaf-button
         color="primary"

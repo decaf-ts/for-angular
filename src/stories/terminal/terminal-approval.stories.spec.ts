@@ -1,6 +1,13 @@
 import { TerminalApprovalComponent } from '@decaf-ts/for-angular/terminal';
 
-import stories, { DarkMode, Default, Disabled, LongContent, NoArguments } from './terminal-approval.stories';
+import stories, {
+  DarkMode,
+  Default,
+  Disabled,
+  LongContent,
+  NoArguments,
+  OperationModes,
+} from './terminal-approval.stories';
 
 function argsOf(story: unknown): any {
   return ((story as { args?: any })?.args ?? {}) as any;
@@ -12,6 +19,7 @@ describe('terminal-approval.stories — Storybook contract', () => {
     expect(stories.component).toBe(TerminalApprovalComponent);
     expect(Default).toBeDefined();
     expect(NoArguments).toBeDefined();
+    expect(OperationModes).toBeDefined();
     expect(Disabled).toBeDefined();
     expect(LongContent).toBeDefined();
     expect(DarkMode).toBeDefined();
@@ -28,6 +36,8 @@ describe('terminal-approval.stories — Storybook contract', () => {
 
   it('wires the per-story args and interactions', () => {
     expect(argsOf(NoArguments).payload).toEqual({ toolName: 'shell.exec' });
+    expect(argsOf(OperationModes).payload.modes).toHaveLength(4);
+    expect(argsOf(OperationModes).payload.defaultMode).toBe('plan');
     expect(argsOf(Disabled)).toEqual({ disabled: true });
     expect(argsOf(LongContent).payload.arguments.files).toHaveLength(2);
     expect(typeof (Default as any).play).toBe('function');

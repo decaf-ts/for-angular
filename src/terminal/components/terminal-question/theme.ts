@@ -57,7 +57,8 @@ export const terminalQuestionTheme = {
   group: 'terminal-question__group m-0 flex min-w-0 flex-col gap-2 border-0 p-0',
   header: 'terminal-question__header flex flex-wrap items-center gap-2',
   prompt: 'terminal-question__prompt m-0 font-semibold text-gray-900 dark:text-white',
-  options: 'terminal-question__options flex max-h-[calc(var(--dcf-control-height)*4+0.75rem)] flex-col gap-0.5 overflow-y-auto',
+  options:
+    'terminal-question__options flex max-h-[calc(var(--dcf-control-height)*4+0.75rem)] flex-col gap-0.5 overflow-y-auto',
   option:
     'terminal-question__option flex w-full min-w-0 cursor-pointer items-center gap-2 min-h-(--dcf-control-height) rounded-sm px-2 py-1 text-left text-gray-900 transition-colors hover:text-primary-600 focus-visible:bg-primary-50 focus-within:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500 motion-reduce:transition-none dark:text-white dark:hover:text-primary-300 dark:focus-visible:bg-primary-500/15 dark:focus-within:bg-primary-500/15 dark:focus-visible:outline-primary-400',
   optionSelected: 'font-semibold text-primary-600! dark:text-primary-300!',

@@ -80,8 +80,7 @@ export const terminalSurfaceTheme = {
   item: 'terminal-surface__item flex min-h-(--dcf-control-height) w-full min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-sm border border-transparent bg-transparent px-2.5 py-2 text-left text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:text-white dark:hover:bg-white/[0.05] dark:focus-visible:outline-primary-400',
   itemActive:
     'terminal-surface__item terminal-surface__item--active flex min-h-(--dcf-control-height) w-full min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-sm border border-primary-500 bg-primary-50 px-2.5 py-2 text-left text-gray-900 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:border-primary-400 dark:bg-primary-500/10 dark:text-white dark:hover:bg-primary-500/10 dark:focus-visible:outline-primary-400',
-  itemKind:
-    'terminal-surface__item-kind uppercase tracking-[0.04em] text-gray-500 dark:text-gray-400',
+  itemKind: 'terminal-surface__item-kind uppercase tracking-[0.04em] text-gray-500 dark:text-gray-400',
   itemLabel:
     'terminal-surface__item-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-gray-900 dark:text-white',
   detail: 'terminal-surface__detail flex min-w-0 flex-col',

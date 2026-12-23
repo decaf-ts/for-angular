@@ -57,8 +57,8 @@ type Story = StoryObj<TerminalQuestionComponent>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getAllByRole('radio')[0]);
-    await userEvent.click(canvas.getByRole('button', { name: 'Submit answer' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Staging/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /^Submit/ }));
     await waitFor(() => expect(answeredEvent).toHaveBeenCalledWith({ answers: [{ selected: ['Staging'] }] }));
   },
 };

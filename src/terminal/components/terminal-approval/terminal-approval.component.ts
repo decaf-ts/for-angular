@@ -1,5 +1,16 @@
 import { NgClass } from '@angular/common';
-import { Component, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import {
   AgentTranslateFallbackPipe,
   DcfButtonComponent,
@@ -8,7 +19,7 @@ import {
   DcfDropdownItemComponent,
   DcfInputFieldComponent,
 } from '@decaf-ts/for-angular';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue, mergeTheme } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalApprovalDecision, TerminalApprovalMode, TerminalApprovalPayload } from '../../types';
 import type { TerminalApprovalChoice } from './theme';
@@ -39,12 +50,25 @@ import { terminalApprovalTheme } from './theme';
   selector: 'ngx-decaf-terminal-approval',
   templateUrl: './terminal-approval.component.html',
   styleUrl: './terminal-approval.component.scss',
-  imports: [NgClass, AgentTranslateFallbackPipe, DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent, DcfDropdownComponent, DcfDropdownItemComponent],
+  imports: [
+    NgClass,
+    AgentTranslateFallbackPipe,
+    DcfButtonComponent,
+    DcfIconComponent,
+    DcfInputFieldComponent,
+    DcfDropdownComponent,
+    DcfDropdownItemComponent,
+  ],
   standalone: true,
 })
 export class TerminalApprovalComponent implements IDecafComponent {
-  /** Theme slots of the approval card. */
-  readonly theme: ITerminalApprovalTheme = terminalApprovalTheme;
+  /** Partial theme override merged over the default terminalApprovalTheme. */
+  readonly theme = input<Partial<ITerminalApprovalTheme>>();
+
+  /** Effective theme: the default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ITerminalApprovalTheme>(() =>
+    mergeTheme<ITerminalApprovalTheme>(terminalApprovalTheme, this.theme())
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 
@@ -103,7 +127,7 @@ export class TerminalApprovalComponent implements IDecafComponent {
   readonly argumentsText = computed(() => this.stringify(this.payload()?.arguments));
 
   /** Root theme classes joined with caller classes. */
-  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+  readonly elementClass = computed(() => `${this.resolvedTheme().root} ${this.className()}`.trim());
 
   /** Rows of the choice list. */
   readonly choice = signal<TerminalApprovalChoice>('deny');
@@ -122,7 +146,7 @@ export class TerminalApprovalComponent implements IDecafComponent {
 
   /** Mode currently picked. */
   readonly currentMode = computed<TerminalApprovalMode | undefined>(
-    () => this.modes().find((mode) => mode.value === this.selectedMode()) ?? this.modes()[0],
+    () => this.modes().find((mode) => mode.value === this.selectedMode()) ?? this.modes()[0]
   );
 
   /**
@@ -131,7 +155,7 @@ export class TerminalApprovalComponent implements IDecafComponent {
    * @returns {string} the theme tone classes (`default` when the mode has no tone).
    */
   toneClass(mode: TerminalApprovalMode | undefined): string {
-    return this.theme.tone[mode?.tone ?? 'default'];
+    return this.resolvedTheme().tone[mode?.tone ?? 'default'];
   }
 
   /**
@@ -318,5 +342,4 @@ export class TerminalApprovalComponent implements IDecafComponent {
   focusField(event: Event): void {
     (event.currentTarget as HTMLElement).querySelector<HTMLElement>('input')?.focus();
   }
-
 }

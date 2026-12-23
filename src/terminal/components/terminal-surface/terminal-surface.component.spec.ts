@@ -14,6 +14,8 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { isSignal, signal, type WritableSignal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { NgxMediaService } from '@decaf-ts/for-angular';
 
 import { TerminalSurfaceComponent } from '@decaf-ts/for-angular/terminal';
@@ -105,8 +107,8 @@ function expectSlotRendered(fixture: ComponentFixture<TerminalSurfaceComponent>,
   expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
 }
 
-function railItems(fixture: ComponentFixture<TerminalSurfaceComponent>): HTMLButtonElement[] {
-  return Array.from(root(fixture).querySelectorAll('[data-terminal-surface-item]')) as HTMLButtonElement[];
+function railItems(fixture: ComponentFixture<TerminalSurfaceComponent>): HTMLElement[] {
+  return Array.from(root(fixture).querySelectorAll('[data-terminal-surface-item]')) as HTMLElement[];
 }
 
 function button(fixture: ComponentFixture<TerminalSurfaceComponent>, label: string): HTMLButtonElement {
@@ -125,8 +127,9 @@ describe('TerminalSurfaceComponent', () => {
   beforeEach(() => {
     mediaDark = signal(false);
     TestBed.configureTestingModule({
-      imports: [TerminalSurfaceComponent],
+      imports: [TerminalSurfaceComponent, TranslateModule.forRoot()],
       providers: [
+        provideRouter([]),
         {
           provide: NgxMediaService,
           useValue: {
@@ -153,10 +156,11 @@ describe('TerminalSurfaceComponent', () => {
     expect(fixture.componentInstance.pending()).toEqual([]);
     expect(fixture.componentInstance.pendingCount()).toBe(0);
 
-    const empty = root(fixture).querySelector('.terminal-surface__empty');
+    const empty = root(fixture).querySelector('ngx-decaf-empty-state');
     expect(empty).not.toBeNull();
     expect(normalize(empty?.textContent)).toContain('No pending questions or approvals.');
-    expect(root(fixture).querySelector('.terminal-surface__list')).toBeNull();
+    expect(normalize(empty?.textContent)).toContain('When the agent needs input, the prompt appears here.');
+    expect(root(fixture).querySelector(`.${terminalSurfaceTheme.list.split(' ')[0]}`)).toBeNull();
   });
 
   it('treats a non-array payload as empty without throwing', () => {
@@ -164,7 +168,7 @@ describe('TerminalSurfaceComponent', () => {
 
     expect(fixture.componentInstance.pending()).toEqual([]);
     expect(fixture.componentInstance.pendingCount()).toBe(0);
-    expect(root(fixture).querySelector('.terminal-surface__empty')).not.toBeNull();
+    expect(root(fixture).querySelector('ngx-decaf-empty-state')).not.toBeNull();
   });
 
   it('still filters settled interactions out of a real array', () => {
@@ -179,13 +183,13 @@ describe('TerminalSurfaceComponent', () => {
 
     expect(fixture.componentInstance.pending()).toEqual([pending]);
     expect(fixture.componentInstance.pendingCount()).toBe(1);
-    expect(root(fixture).querySelector('.terminal-surface__empty')).toBeNull();
+    expect(root(fixture).querySelector('ngx-decaf-empty-state')).toBeNull();
   });
 
   it('renders every theme slot through the DOM', () => {
     const fixture = mount({ interactions: [question(), approval()], activeId: 'q-1' });
-    expect(terminalSurfaceTheme.itemKind).toContain('text-xs');
-    expect(terminalSurfaceTheme.itemKind).not.toContain('text-[11px]');
+    // no fixed font size: the kind label inherits the kit text scale
+    expect(terminalSurfaceTheme.itemKind).not.toMatch(/text-\[\d+px\]/);
 
     expectSlotRendered(fixture, terminalSurfaceTheme.root);
     expectSlotRendered(fixture, terminalSurfaceTheme.header);
@@ -208,10 +212,8 @@ describe('TerminalSurfaceComponent', () => {
 
     const empty = mount({ interactions: [] });
 
-    expectSlotRendered(empty, terminalSurfaceTheme.empty);
-    expectSlotRendered(empty, terminalSurfaceTheme.emptyTitle);
-    expectSlotRendered(empty, terminalSurfaceTheme.emptyHint);
     expectSlotRendered(empty, terminalSurfaceTheme.selectPrompt);
+    expect(root(empty).querySelector('ngx-decaf-empty-state')).not.toBeNull();
 
     expect(
       [
@@ -229,13 +231,26 @@ describe('TerminalSurfaceComponent', () => {
         'itemActive',
         'itemKind',
         'itemLabel',
-        'empty',
-        'emptyTitle',
-        'emptyHint',
         'detail',
         'selectPrompt',
       ].sort()
     ).toEqual(Object.keys(terminalSurfaceTheme).sort());
+  });
+
+  it('renders rail items as kit unstyled buttons with aria-pressed and a minimum height', () => {
+    const fixture = mount({ interactions: [question(), approval()], activeId: 'a-1' });
+    const inner = railItems(fixture).map((host) => host.querySelector('button') as HTMLButtonElement);
+
+    expect(railItems(fixture).every((host) => host.tagName === 'NGX-DECAF-BUTTON')).toBe(true);
+    expect(inner.map((node) => node.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    const minHeight = 'min-h-(--dcf-control-height)';
+    expect(terminalSurfaceTheme.item.split(/\s+/)).toContain(minHeight);
+    expect(terminalSurfaceTheme.itemActive.split(/\s+/)).toContain(minHeight);
+    expect(inner.every((node) => node.classList.contains(minHeight))).toBe(true);
+    expect(terminalSurfaceTheme.itemActive.split(/\s+/).every((token) => inner[1].classList.contains(token))).toBe(
+      true
+    );
+    expect(terminalSurfaceTheme.item.split(/\s+/).every((token) => inner[0].classList.contains(token))).toBe(true);
   });
 
   it('exposes the IDecafComponent surface', () => {
@@ -250,7 +265,7 @@ describe('TerminalSurfaceComponent', () => {
     expect(isSignal(instance.enableDarkMode)).toBe(true);
     expect(instance.uid()).toMatch(/^dcf-terminal-surface-/);
     expect(instance.enableDarkMode()).toBe(true);
-    expect(root(fixture).querySelector('.terminal-surface')?.classList.contains('caller-class')).toBe(true);
+    expect(root(fixture).querySelector('[data-terminal-surface]')?.classList.contains('caller-class')).toBe(true);
   });
 
   it('follows the media service dark palette and honours enableDarkMode', () => {
@@ -311,7 +326,7 @@ describe('TerminalSurfaceComponent', () => {
     const selections: string[] = [];
     fixture.componentInstance.selectEvent.subscribe((id) => selections.push(id));
 
-    railItems(fixture)[1].click();
+    (railItems(fixture)[1].querySelector('button') as HTMLButtonElement).click();
 
     expect(selections).toEqual(['a-1']);
   });
@@ -321,8 +336,7 @@ describe('TerminalSurfaceComponent', () => {
     const answers: TerminalAnswerSubmission[] = [];
     fixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
 
-    const option = root(fixture).querySelector('input[type="radio"]') as HTMLInputElement;
-    option.dispatchEvent(new Event('change'));
+    (root(fixture).querySelector('[data-terminal-question-option] button') as HTMLButtonElement).click();
     submitQuestion(fixture);
 
     expect(answers).toEqual([{ id: 'q-1', answer: { answers: [{ selected: ['Staging'] }] } }]);
@@ -333,9 +347,10 @@ describe('TerminalSurfaceComponent', () => {
     const answers: TerminalAnswerSubmission[] = [];
     fixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
 
-    button(fixture, 'Allow once').click();
+    button(fixture, 'Confirm').click();
+    // the default row is Deny
 
-    expect(answers).toEqual([{ id: 'a-1', answer: { approved: true } }]);
+    expect(answers).toEqual([{ id: 'a-1', answer: { approved: false } }]);
   });
 
   it('emits a cancellation for the active interaction', () => {
@@ -343,7 +358,9 @@ describe('TerminalSurfaceComponent', () => {
     const cancellations: TerminalCancelRequest[] = [];
     fixture.componentInstance.cancelEvent.subscribe((request) => cancellations.push(request));
 
-    button(fixture, 'Cancel').click();
+    fixture.nativeElement
+      .querySelector('[data-terminal-approval]')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
     expect(cancellations).toEqual([{ id: 'a-1' }]);
   });
@@ -355,8 +372,10 @@ describe('TerminalSurfaceComponent', () => {
     approvalFixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
     approvalFixture.componentInstance.cancelEvent.subscribe((request) => cancellations.push(request));
 
-    button(approvalFixture, 'Allow once').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    button(approvalFixture, 'Cancel').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    button(approvalFixture, 'Confirm').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    root(approvalFixture)
+      .querySelector('[data-terminal-approval]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
     expect(answers).toEqual([]);
     expect(cancellations).toEqual([]);
@@ -364,11 +383,25 @@ describe('TerminalSurfaceComponent', () => {
     const questionFixture = mount({ interactions: [question()], disabled: true });
     questionFixture.componentInstance.answerEvent.subscribe((submission) => answers.push(submission));
 
-    const option = root(questionFixture).querySelector('input[type="radio"]') as HTMLInputElement;
-    option.dispatchEvent(new Event('change'));
+    (root(questionFixture).querySelector('[data-terminal-question-option] button') as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
     submitQuestion(questionFixture);
 
     expect(answers).toEqual([]);
-    expect(button(questionFixture, 'Submit answer').disabled).toBe(true);
+    expect(button(questionFixture, 'Submit').disabled).toBe(true);
+  });
+
+  it('theme input overrides one slot and keeps every other slot at its default', () => {
+    const fixture = mount({ theme: { root: 'theme-override-root' } });
+    const host = root(fixture).querySelector('[data-terminal-surface]') as HTMLElement;
+    expect(host.classList.contains('theme-override-root')).toBe(true);
+    expect(host.classList.contains(terminalSurfaceTheme.root.split(' ')[0])).toBe(false);
+    fixture.componentRef.setInput('theme', undefined);
+    fixture.detectChanges();
+    expect(host.classList.contains('theme-override-root')).toBe(false);
+    for (const token of terminalSurfaceTheme.root.split(/\s+/).filter(Boolean)) {
+      expect(host.classList.contains(token), token).toBe(true);
+    }
   });
 });

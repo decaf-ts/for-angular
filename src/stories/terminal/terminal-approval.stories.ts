@@ -10,7 +10,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @description Storybook stories for `TerminalApprovalComponent` (`ngx-decaf-terminal-approval`).
  * @summary Covers the approval card with a shell command and arguments (`Default`, driven by the
  * `fn()` spies for `decideEvent` and `cancelEvent`), the tool-only payload without arguments
- * (`NoArguments`), the disabled state, a large arguments block (`LongContent`) and the closing
+ * (`NoArguments`), the "Allow and switch to" row with its mode dropdown (`OperationModes`), the disabled state, a large arguments block (`LongContent`) and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 const decideEvent = fn();
@@ -70,10 +70,27 @@ type Story = StoryObj<TerminalApprovalComponent>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Allow once' }));
+    await userEvent.click(canvas.getAllByRole('radio')[0]);
+    await userEvent.click(canvas.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(decideEvent).toHaveBeenCalledWith({ approved: true }));
-    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+    await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(cancelEvent).toHaveBeenCalled());
+  },
+};
+
+export const OperationModes: Story = {
+  name: 'Operation modes',
+  args: {
+    payload: {
+      ...PAYLOAD,
+      defaultMode: 'plan',
+      modes: [
+        { value: 'auto', label: 'Auto edit', icon: 'edit', tone: 'primary' },
+        { value: 'plan', label: 'Plan mode', icon: 'list' },
+        { value: 'bypass', label: 'Bypass permissions', icon: 'alert-triangle', tone: 'warning' },
+        { value: 'lock', label: 'Read only', icon: 'lock', tone: 'danger' },
+      ],
+    },
   },
 };
 

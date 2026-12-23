@@ -103,3 +103,7 @@ regressions, the pending filter, the active resolution, the label fallbacks, the
 ## Kit composition (2026-12-23)
 
 Empty rail uses `ngx-decaf-empty-state`; rail items are `ngx-decaf-button` with `[unstyled]` (colors from the theme). The theme sets no font-size.
+
+## Theme override
+
+`theme` is an optional `Partial<ITerminalSurfaceTheme>` input merged over `terminalSurfaceTheme` with `mergeTheme` (one level: an object slot keeps its sibling keys); the template reads the merged `resolvedTheme()`. Absent, the rendered classes are identical to the default theme. Proof: the `theme input overrides one slot` case in the spec.

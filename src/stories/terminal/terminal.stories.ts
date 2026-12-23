@@ -113,7 +113,7 @@ type Story = StoryObj<TerminalSurfaceComponent>;
 /** The surface driven by Controls, with the rail selection wired through the `select` spy. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
-    const item = canvasElement.querySelector('[data-terminal-surface-item]') as HTMLButtonElement | null;
+    const item = canvasElement.querySelector('[data-terminal-surface-item] button') as HTMLButtonElement | null;
     expect(item).not.toBeNull();
     await userEvent.click(item as HTMLButtonElement);
     await waitFor(() => expect(selectEvent).toHaveBeenCalledWith('i-1'));

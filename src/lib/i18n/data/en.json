@@ -2906,34 +2906,37 @@
         "detailLabel": "Active interaction",
         "selectPrompt": "Select an interaction to respond."
       },
+      "emulator": {
+        "label": "Terminal",
+        "unavailable": "Terminal emulator unavailable."
+      },
       "question": {
         "form": "Agent question",
-        "multiHint": "Select all that apply.",
-        "singleHint": "Select one option.",
-        "custom": "Other (type your answer)",
-        "secretPlaceholder": "Enter a secret value",
-        "answerPlaceholder": "Type your answer",
-        "answer": "Your answer",
+        "answerPlaceholder": "Enter your answer…",
         "required": "Select an option or type an answer.",
+        "navHint": "Use Tab / arrow keys to choose, then Enter or Space to select",
         "actions": "Question actions",
-        "submit": "Submit answer",
-        "cancel": "Cancel"
+        "dismiss": "Dismiss",
+        "submit": "Submit"
       },
       "approval": {
-        "title": "Approval required",
-        "subtitle": "The agent is waiting for your decision before it continues.",
-        "pending": "Awaiting decision",
-        "tool": "Tool",
+        "title": "Permission required",
+        "pending": "Awaiting approval",
         "unknownTool": "Unknown tool",
-        "description": "Description",
-        "reason": "Reason",
-        "command": "Command",
-        "arguments": "Arguments",
-        "denyHint": "Deny is the default. Allow only if you trust this action.",
         "actions": "Approval actions",
-        "reject": "Reject",
-        "allowOnce": "Allow once",
-        "cancel": "Cancel"
+        "options": "Decision",
+        "modes": "Operation mode",
+        "allow": "Allow",
+        "allowHint": "Allow only this time",
+        "always": "Always allow this command",
+        "alwaysHint": "Do not ask again for matching commands in this project",
+        "switchTo": "Allow and switch to",
+        "switchHint": "New sessions in this project will also use this mode.",
+        "deny": "Deny",
+        "denyHint": "Reject it for now",
+        "confirm": "Confirm",
+        "insteadPlaceholder": "Tell the model what to do instead…",
+        "navHint": "Use Tab / arrow keys to choose, then press Enter to confirm"
       }
     },
     "chat": {

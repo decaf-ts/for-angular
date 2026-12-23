@@ -1,60 +1,93 @@
 <section
   [class]="elementClass()"
-  [attr.aria-label]="title() || ('agent.terminal.surface.title' | translateFallback: 'Terminal')"
+  [attr.aria-label]="
+    title() || ('agent.terminal.surface.title' | translateFallback: 'Terminal')
+  "
   data-terminal-surface
 >
-  <header [class]="theme.header">
-    <div [class]="theme.heading">
-      <h2 [class]="theme.title">
-        {{ title() || ("agent.terminal.surface.title" | translateFallback: "Terminal") }}
+  <header [class]="resolvedTheme().header">
+    <div [class]="resolvedTheme().heading">
+      <h2 [class]="resolvedTheme().title">
+        {{
+          title() ||
+            ('agent.terminal.surface.title' | translateFallback: 'Terminal')
+        }}
       </h2>
-      <p [class]="theme.count" role="status" aria-live="polite">
-        <span [class]="theme.countValue">{{ pendingCount() }}</span>
+      <p
+        [class]="resolvedTheme().count"
+        role="status"
+        aria-live="polite"
+      >
+        <span [class]="resolvedTheme().countValue">{{ pendingCount() }}</span>
         {{
           (pendingCount() === 1
-            ? "agent.terminal.surface.pendingOne"
-            : "agent.terminal.surface.pendingMany"
-          ) | translateFallback: (pendingCount() === 1 ? "pending interaction" : "pending interactions")
+            ? 'agent.terminal.surface.pendingOne'
+            : 'agent.terminal.surface.pendingMany'
+          )
+            | translateFallback
+              : (pendingCount() === 1
+                  ? 'pending interaction'
+                  : 'pending interactions')
         }}
       </p>
     </div>
   </header>
 
-  <div [class]="theme.body">
+  <div [class]="resolvedTheme().body">
     <nav
-      [class]="theme.rail"
-      [attr.aria-label]="'agent.terminal.surface.listLabel' | translateFallback: 'Pending interactions'"
+      [class]="resolvedTheme().rail"
+      [attr.aria-label]="
+        'agent.terminal.surface.listLabel'
+          | translateFallback: 'Pending interactions'
+      "
     >
       @if (pendingCount() === 0) {
         <ngx-decaf-empty-state
           [showIcon]="false"
-          [title]="'agent.terminal.surface.empty' | translateFallback: 'No pending questions or approvals.'"
+          [title]="
+            'agent.terminal.surface.empty'
+              | translateFallback: 'No pending questions or approvals.'
+          "
           [subtitle]="
             'agent.terminal.surface.emptyHint'
-              | translateFallback: 'When the agent needs input, the prompt appears here.'
+              | translateFallback
+                : 'When the agent needs input, the prompt appears here.'
           "
         />
       } @else {
-        <ul [class]="theme.list" role="list">
+        <ul
+          [class]="resolvedTheme().list"
+          role="list"
+        >
           @for (interaction of pending(); track interaction.id) {
-            <li [class]="theme.listItem">
+            <li [class]="resolvedTheme().listItem">
               <ngx-decaf-button
                 class="block"
                 [unstyled]="true"
-                [className]="active()?.id === interaction.id ? theme.itemActive : theme.item"
+                [className]="
+                  active()?.id === interaction.id
+                    ? resolvedTheme().itemActive
+                    : resolvedTheme().item
+                "
                 [ariaPressed]="active()?.id === interaction.id"
                 (clickEvent)="onSelect(interaction.id)"
                 data-terminal-surface-item
               >
-                <span [class]="theme.itemKind">
+                <span [class]="resolvedTheme().itemKind">
                   {{
-                    (interaction.kind === "approval"
-                      ? "agent.terminal.surface.approval"
-                      : "agent.terminal.surface.question"
-                    ) | translateFallback: (interaction.kind === "approval" ? "Approval" : "Question")
+                    (interaction.kind === 'approval'
+                      ? 'agent.terminal.surface.approval'
+                      : 'agent.terminal.surface.question'
+                    )
+                      | translateFallback
+                        : (interaction.kind === 'approval'
+                            ? 'Approval'
+                            : 'Question')
                   }}
                 </span>
-                <span [class]="theme.itemLabel">{{ label(interaction) }}</span>
+                <span [class]="resolvedTheme().itemLabel">
+                  {{ label(interaction) }}
+                </span>
               </ngx-decaf-button>
             </li>
           }
@@ -63,13 +96,16 @@
     </nav>
 
     <div
-      [class]="theme.detail"
+      [class]="resolvedTheme().detail"
       role="region"
-      [attr.aria-label]="'agent.terminal.surface.detailLabel' | translateFallback: 'Active interaction'"
+      [attr.aria-label]="
+        'agent.terminal.surface.detailLabel'
+          | translateFallback: 'Active interaction'
+      "
       data-terminal-surface-detail
     >
       @if (active(); as current) {
-        @if (current.kind === "question") {
+        @if (current.kind === 'question') {
           <ngx-decaf-terminal-question
             [questions]="activeQuestions()"
             [disabled]="disabled()"
@@ -86,8 +122,11 @@
           />
         }
       } @else {
-        <p [class]="theme.selectPrompt">
-          {{ "agent.terminal.surface.selectPrompt" | translateFallback: "Select an interaction to respond." }}
+        <p [class]="resolvedTheme().selectPrompt">
+          {{
+            'agent.terminal.surface.selectPrompt'
+              | translateFallback: 'Select an interaction to respond.'
+          }}
         </p>
       }
     </div>

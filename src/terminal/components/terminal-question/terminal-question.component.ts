@@ -13,13 +13,14 @@ import {
 } from '@angular/core';
 import {
   AgentTranslateFallbackPipe,
+  DcfBadgeComponent,
   DcfButtonComponent,
   DcfCheckboxComponent,
   DcfIconComponent,
   DcfInputFieldComponent,
   DcfPasswordFieldComponent,
 } from '@decaf-ts/for-angular';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue, mergeTheme } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResult } from '../../types';
 import type { ITerminalQuestionTheme } from './theme';
@@ -54,18 +55,23 @@ import { terminalQuestionTheme } from './theme';
   imports: [
     CommonModule,
     AgentTranslateFallbackPipe,
+    DcfBadgeComponent,
     DcfButtonComponent,
     DcfCheckboxComponent,
     DcfIconComponent,
-  DcfIconComponent,
     DcfInputFieldComponent,
     DcfPasswordFieldComponent,
   ],
   standalone: true,
 })
 export class TerminalQuestionComponent implements IDecafComponent {
-  /** Theme slots of the question form. */
-  readonly theme: ITerminalQuestionTheme = terminalQuestionTheme;
+  /** Partial theme override merged over the default terminalQuestionTheme. */
+  readonly theme = input<Partial<ITerminalQuestionTheme>>();
+
+  /** Effective theme: the default merged with the `theme` override. */
+  protected readonly resolvedTheme = computed<ITerminalQuestionTheme>(() =>
+    mergeTheme<ITerminalQuestionTheme>(terminalQuestionTheme, this.theme())
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
 
@@ -103,7 +109,7 @@ export class TerminalQuestionComponent implements IDecafComponent {
   readonly invalid = signal(false);
 
   /** Root theme classes joined with caller classes. */
-  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+  readonly elementClass = computed(() => `${this.resolvedTheme().root} ${this.className()}`.trim());
 
   constructor() {
     effect(() => {
@@ -263,9 +269,7 @@ export class TerminalQuestionComponent implements IDecafComponent {
    */
   handleArrow(event: Event, step: number): void {
     const list = event.currentTarget as HTMLElement;
-    const stops = Array.from(
-      list.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'),
-    );
+    const stops = Array.from(list.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'));
     const at = stops.indexOf(document.activeElement as HTMLElement);
     const next = stops[at + step];
     if (!next || at < 0) return;
@@ -318,5 +322,4 @@ export class TerminalQuestionComponent implements IDecafComponent {
   focusField(event: Event): void {
     (event.currentTarget as HTMLElement).querySelector<HTMLElement>('input')?.focus();
   }
-
 }

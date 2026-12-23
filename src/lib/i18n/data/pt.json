@@ -2906,34 +2906,37 @@
         "detailLabel": "Interação ativa",
         "selectPrompt": "Selecione uma interação para responder."
       },
+      "emulator": {
+        "label": "Terminal",
+        "unavailable": "Emulador de terminal indisponível."
+      },
       "question": {
         "form": "Pergunta do agente",
-        "multiHint": "Selecione todas as opções aplicáveis.",
-        "singleHint": "Selecione uma opção.",
-        "custom": "Outra (escreva a sua resposta)",
-        "secretPlaceholder": "Introduza um valor secreto",
-        "answerPlaceholder": "Escreva a sua resposta",
-        "answer": "A sua resposta",
+        "answerPlaceholder": "Escreva a sua resposta…",
         "required": "Selecione uma opção ou escreva uma resposta.",
+        "navHint": "Use Tab / setas para escolher e Enter ou Espaço para selecionar",
         "actions": "Ações da pergunta",
-        "submit": "Submeter resposta",
-        "cancel": "Cancelar"
+        "dismiss": "Dispensar",
+        "submit": "Submeter"
       },
       "approval": {
-        "title": "Aprovação necessária",
-        "subtitle": "O agente aguarda a sua decisão antes de continuar.",
-        "pending": "Aguarda decisão",
-        "tool": "Ferramenta",
+        "title": "Permissão necessária",
+        "pending": "Aguarda aprovação",
         "unknownTool": "Ferramenta desconhecida",
-        "description": "Descrição",
-        "reason": "Motivo",
-        "command": "Comando",
-        "arguments": "Argumentos",
-        "denyHint": "Recusar é o padrão. Permita apenas se confia nesta ação.",
         "actions": "Ações de aprovação",
-        "reject": "Recusar",
-        "allowOnce": "Permitir uma vez",
-        "cancel": "Cancelar"
+        "options": "Decisão",
+        "modes": "Modo de operação",
+        "allow": "Permitir",
+        "allowHint": "Permitir apenas desta vez",
+        "always": "Permitir sempre este comando",
+        "alwaysHint": "Não perguntar novamente por comandos equivalentes neste projeto",
+        "switchTo": "Permitir e mudar para",
+        "switchHint": "As novas sessões neste projeto também usarão este modo.",
+        "deny": "Recusar",
+        "denyHint": "Recusar por agora",
+        "confirm": "Confirmar",
+        "insteadPlaceholder": "Diga ao modelo o que fazer em alternativa…",
+        "navHint": "Use Tab / setas para escolher e prima Enter para confirmar"
       }
     },
     "chat": {

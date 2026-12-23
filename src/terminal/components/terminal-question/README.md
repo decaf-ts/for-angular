@@ -109,3 +109,7 @@ Built on kit components imported from `@decaf-ts/for-angular`: numbered clickabl
 ## Layout (owner reference, 2026-12-23)
 
 Per question: a card with a header row (outlined `ngx-decaf-badge` with `header`, then the question text), a flat option list (max height about four rows, `overflow-y` auto; each row `n.` + bold label + inline description), and as LAST row the borderless free-text answer (number n+1, placeholder "Enter your answer…", always present, Enter submits). One footer for the form: info icon with the Tab/arrow hint on the left, Dismiss (outline) then Submit (solid) on the right. Arrow up/down move focus between rows; Enter/Space select. Pager is not implemented (paging comes later).
+
+## Theme override
+
+`theme` is an optional `Partial<ITerminalQuestionTheme>` input merged over `terminalQuestionTheme` with `mergeTheme` (one level: an object slot keeps its sibling keys); the template reads the merged `resolvedTheme()`. Absent, the rendered classes are identical to the default theme. Proof: the `theme input overrides one slot` case in the spec.
