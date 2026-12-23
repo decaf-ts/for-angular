@@ -718,15 +718,8 @@ ion-popover.dcf-select-popover {
     --color: var(--dcf-color-primary);
   }
 
-  /* `.md ion-list` is needed: Ionic's md rule `ion-list.sc-ion-select-popover-md
-     ion-radio...::part(container)` hides the mark and must be beaten in specificity. */
-  &.md ion-list ion-radio::part(container) {
-    display: flex;
-  }
-
-  &.md ion-list ion-radio::part(label) {
-    margin-inline-start: 0.5rem;
-  }
+  /* The ion-select popover (md) shows no radio mark: Ionic hides the radio container and the
+     selected row is told apart by its highlight. Do not force the container visible. */
 }
 
 .dcf-palette-dark ion-popover.dcf-select-popover,
