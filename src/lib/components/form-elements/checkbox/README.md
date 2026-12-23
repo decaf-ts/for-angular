@@ -70,10 +70,11 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   `role="switch"` (WCAG 4.1.2), its track carries `shrink-0` so narrow viewports (320px) never
   compress the pill (WCAG 1.4.10), and all `blue`/`gray` x `on`/`off` track and knob combinations
   maintain >= 3:1 non-text contrast in light and dark palettes (BUG-08-12-2026-03). The switch
-  sizes follow `--dcf-control-height` (36px desktop, 44px touch (pointer coarse)): the track is
-  `h-(--dcf-control-height) w-[calc(2*var(--dcf-control-height)-0.5rem)]` and the knob is
-  `size-[calc(var(--dcf-control-height)-0.5rem)]` inset `0.25rem` (`left-1 top-1`), so its box
-  matches the inputs and the knob keeps equal horizontal gaps at both token values; its label uses
+  scales with `--dcf-control-height` as fixed fractions of it, never a fixed size and never the full control
+  height: the track is `h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*11/9)]` and
+  the knob is `size-[calc(var(--dcf-control-height)*5/9)]` inset `calc(var(--dcf-control-height)/18)`
+  (24x44px, knob 20px, inset 2px at the 36px base; any new token value scales all of them), and the knob keeps
+  equal horizontal gaps because the width is 2 knobs plus 2 insets; its label uses
   `text-sm` (derived from `--dcf-font-size`). The `color` input also selects the `boxChecked`
   palette when `switcher` is false.
 - `inline` arranges options in one horizontal row with a gap; it affects only

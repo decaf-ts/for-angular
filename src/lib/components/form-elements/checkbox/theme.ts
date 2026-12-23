@@ -36,9 +36,10 @@
  * @property {Readonly<Record<'options' | 'single' | 'switcher', string>>} hint - Helper/hint
  * text classes per rendering branch (each branch carries its own margin).
  * @property {Readonly<Record<'knobBase' | 'trackBase' | 'trackDisabled', string>>} switch -
- * Static switch appearance classes: track base, disabled track and knob base. Track height, width
- * and knob diameter derive from `--dcf-control-height` (36px desktop, 44px touch (pointer coarse)), so
- * the switch tracks the same control-size token as inputs and buttons.
+ * Static switch appearance classes: track base, disabled track and knob base. Track height, width,
+ * knob diameter and inset are fixed fractions of `--dcf-control-height` (2/3, 11/9, 5/9 and 1/18), so the
+ * switch scales with the same control-size token as inputs and buttons without ever matching its full
+ * height (24x44px at the 36px base).
  * @property {Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>} switchTrack -
  * Active track palette per `color` input and checked state.
  * @property {Readonly<Record<'on' | 'off', string>>} switchKnob - Knob position classes keyed
@@ -130,10 +131,10 @@ export const checkboxTheme = {
   },
   switch: {
     trackBase:
-      'block shrink-0 transition duration-150 ease-linear h-(--dcf-control-height) w-[calc(2*var(--dcf-control-height)-0.5rem)] rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-shade dark:peer-focus-visible:outline-primary-tint',
+      'block shrink-0 transition duration-150 ease-linear h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*11/9)] rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-shade dark:peer-focus-visible:outline-primary-tint',
     trackDisabled: 'bg-gray-100 pointer-events-none dark:bg-gray-800',
     knobBase:
-      'absolute left-1 top-1 size-[calc(var(--dcf-control-height)-0.5rem)] rounded-full shadow-theme-sm duration-150 ease-linear transform',
+      'absolute left-[calc(var(--dcf-control-height)/18)] top-[calc(var(--dcf-control-height)/18)] size-[calc(var(--dcf-control-height)*5/9)] rounded-full shadow-theme-sm duration-150 ease-linear transform',
   },
   switchTrack: {
     blue: {

@@ -172,22 +172,22 @@ describe('DcfCheckboxComponent', () => {
     expect(switchKnob().classList.contains('translate-x-0')).toBe(true);
   });
 
-  it('sizes the switch track and knob from --dcf-control-height (desktop and pointer coarse)', () => {
+  it('sizes the switch track and knob as fractions of --dcf-control-height (desktop and pointer coarse)', () => {
     fixture.componentRef.setInput('switcher', true);
     fixture.detectChanges();
-    // Track height is the control token itself; width is twice the knob plus its 0.25rem inset
-    // (2 * (H - 0.5rem) + 0.5rem = 2H - 0.5rem), so `translate-x-full` seats the knob with equal
-    // 0.25rem gaps at 36px and 44px. No fixed height/width pins remain on the switch.
-    expect(checkboxTheme.switch.trackBase).toContain('h-(--dcf-control-height)');
-    expect(checkboxTheme.switch.trackBase).toContain('w-[calc(2*var(--dcf-control-height)-0.5rem)]');
-    expect(checkboxTheme.switch.trackBase).not.toMatch(/\bh-6\b|\bw-11\b/);
-    expect(checkboxTheme.switch.knobBase).toContain('size-[calc(var(--dcf-control-height)-0.5rem)]');
-    expect(checkboxTheme.switch.knobBase).toContain('left-1');
-    expect(checkboxTheme.switch.knobBase).toContain('top-1');
+    // Every dimension is a fraction of the control token C, never a fixed size: track 2C/3 high and
+    // 11C/9 wide, knob 5C/9 inset C/18 (24x44px, knob 20px, inset 2px at 36px). Width = 2 * knob +
+    // 2 * inset, so `translate-x-full` seats the knob with equal gaps at any token value.
+    expect(checkboxTheme.switch.trackBase).toContain('h-[calc(var(--dcf-control-height)*2/3)]');
+    expect(checkboxTheme.switch.trackBase).toContain('w-[calc(var(--dcf-control-height)*11/9)]');
+    expect(checkboxTheme.switch.trackBase).not.toMatch(/\bh-6\b|\bw-11\b|h-\(--dcf-control-height\)/);
+    expect(checkboxTheme.switch.knobBase).toContain('size-[calc(var(--dcf-control-height)*5/9)]');
+    expect(checkboxTheme.switch.knobBase).toContain('left-[calc(var(--dcf-control-height)/18)]');
+    expect(checkboxTheme.switch.knobBase).toContain('top-[calc(var(--dcf-control-height)/18)]');
     expect(checkboxTheme.switch.knobBase).not.toMatch(/\bh-5\b|\bw-5\b/);
-    expect(switchTrack().classList.contains('h-(--dcf-control-height)')).toBe(true);
-    expect(switchTrack().classList.contains('w-[calc(2*var(--dcf-control-height)-0.5rem)]')).toBe(true);
-    expect(switchKnob().classList.contains('size-[calc(var(--dcf-control-height)-0.5rem)]')).toBe(true);
+    expect(switchTrack().classList.contains('h-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
+    expect(switchTrack().classList.contains('w-[calc(var(--dcf-control-height)*11/9)]')).toBe(true);
+    expect(switchKnob().classList.contains('size-[calc(var(--dcf-control-height)*5/9)]')).toBe(true);
     // Label text follows the derived font scale (text-sm = var(--dcf-font-size)); no fixed px size.
     expect(checkboxTheme.switchLabel.base).toContain('text-sm');
   });
