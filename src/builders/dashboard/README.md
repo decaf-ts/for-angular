@@ -48,7 +48,7 @@ shared ui-decorators registry (`dashComponents()`), deduplicated by tag. There i
 
 ### Behavior contracts
 
-- **Sizing and typography**: the floating edit button reads `--dcf-control-height` (36px desktop / 44px touch; its label carries `whitespace-nowrap` so the zero-width label never wraps the box) and the dashboard text uses the derived `text-sm` / `text-xs` steps instead of the fixed `text-theme-*` utilities. The tile delete chip is `T*2/3` (24px at 36px).
+- **Sizing and typography**: the floating edit button reads `--dcf-control-height` (36px desktop / 42px touch; its label carries `whitespace-nowrap` so the zero-width label never wraps the box) and the dashboard text uses the derived `text-sm` / `text-xs` steps instead of the fixed `text-theme-*` utilities. The tile delete chip is `T*2/3` (24px at 36px).
 
 - **Insertion footprint**: every widget enters as **1 column wide**; the **height** comes from
   the catalog `defaultSize.rows` (1 row when absent). `defaultSize.cols` is not applied on

@@ -48,7 +48,7 @@ to `changeEvent` from its render hook.
 
 ## Behavior contracts
 
-- The raw preset and field inputs read `h-(--dcf-control-height)` with no vertical padding (36px desktop / 44px touch). The stepper chevrons are `T*4/9` by `T*2/3` (16 x 24px at 36px); the inline `everyToggle` text button stays a compact exception.
+- The raw preset and field inputs read `h-(--dcf-control-height)` with no vertical padding (36px desktop / 42px touch). The stepper chevrons are `T*4/9` by `T*2/3` (16 x 24px at 36px); the inline `everyToggle` text button stays a compact exception.
 
 - **Presets** overwrite the relevant raw fields: every-minutes (`*/N * * * *`), stepped hour
   (`0 */N * * *`, half hours allowed), daily-at (`0 H * * *`), weekday selection

@@ -138,6 +138,8 @@ The app shell has a fixed 56px top bar, a lateral menu that collapses to a 42px 
 
 Single-line fields and buttons share `--dcf-control-height` (36px; 42px on a coarse pointer, never by window width; the touch value is read from `--dcf-size-touch`, the single touch token, so `.dcf-touch-target` and the graph `--gx-touch-target` follow it, each falling back to 44px if the token is missing): `small` is 0.5rem less, `large` 0.75rem more, computed in each component's class string rather than in derived root variables. List rows are 0.5rem taller than a control; action and select popover items match it; the `ion-select` trigger and terminal controls match the control height.
 
+Sub-elements derive from the control height T as fractions through calc (checkbox/radio box `T*5/9`, text beside a control `T*7/18`, i.e. 14px at 36px, chevrons and clear/close buttons likewise), with `max(...)` floors where a minimum is needed. Touch minimums (`--gx-touch-target`, `.dcf-touch-target`) are floors, never proportional.
+
 Resize contract: `--dcf-control-height` may be overridden on `:root` or on any ancestor element (components read the variable directly, so the subtree resizes). `--dcf-font-size` resolves at `:root`: overriding it there re-derives `text-xs` to `text-xl`; a scoped `--dcf-font-size` does not re-derive them because custom properties resolve `var()` where they are declared, so a scoped font change overrides `--text-*` on that scope instead. A consumer `@theme` override of `--text-*` loses to the unlayered `:root` declarations; use the `--dcf-*` tokens or override `--text-*` at the scope.
 
 Responsive breakpoints: `xs` 480px, `sm` 640px, `md` 992px, `lg` 1024px, `xl` 1200px, `2xl` 1536px.

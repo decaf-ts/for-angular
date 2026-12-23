@@ -167,6 +167,9 @@ template })` — the template is the story, no class.
     row (title + theme toggle) above the content, no background, border, rounding or padding.
     Give the component height with the smallest wrapper (`w-full h-[calc(100vh-6rem)]`) so it fills
     the canvas; the helper wrapper is already `w-full h-full flex flex-col gap-4`.
+- **`frame: false` paints no surface.** Under an OS dark preference the palette goes dark on the white
+  canvas (white-on-white text) for a component with no own background. Use the framed default for
+  those; the terminal stories (`src/stories/terminal/`) use the framed template with the theme toggle.
 - **No double frame, ever.** A framed card around a component that paints its own card/surface
   (own background, border or radius) is a defect: switch that story to `frame: false`. A surface
   story must show exactly one card — the component's own.

@@ -47,7 +47,7 @@ Exported helpers: `normalizeFormats`, `toZxingFormats`, `fromZxingFormat`, `isWi
 
 ## Behavior contracts
 
-- Controls follow `--dcf-control-height` (36px desktop / 44px touch): the toolbar icon button is `size-(--dcf-control-height)`, the toolbar and modal buttons use `min-h-(--dcf-control-height)`, and the manual-entry input uses `h-(--dcf-control-height) text-sm`; no button carries `.dcf-touch-target`.
+- Controls follow `--dcf-control-height` (36px desktop / 42px touch): the toolbar icon button is `size-(--dcf-control-height)`, the toolbar and modal buttons use `min-h-(--dcf-control-height)`, and the manual-entry input uses `h-(--dcf-control-height) text-sm`; no button carries `.dcf-touch-target`.
 
 - `zxing-scanner` renders with the converted formats and `previewFitMode="cover"`; a named spinner
   (`scanner.loading`) shows until `permissionResponse` is true.

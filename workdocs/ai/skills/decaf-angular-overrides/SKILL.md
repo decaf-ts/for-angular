@@ -116,7 +116,7 @@ Keep the `protected readonly host` constructor parameter: the provider's type co
 
 ## 5. Sizing tokens (CSS)
 
-- Control size: set `--dcf-control-height` on `:root` or any container; the subtree resizes.
+- Control size: set `--dcf-control-height` on `:root` or any container; the subtree resizes, including sub-elements (checkbox box, chevrons, clear buttons, close buttons) that derive as fractions of it. Touch minimums are floors over it.
 - Font size: set `--dcf-font-size` on `:root` only; `--text-xs`..`--text-xl` re-derive. A consumer `@theme` override of `--text-*` loses to the library's unlayered `:root` values; a scoped font change must set `--text-*` on that scope.
 - Repeat `@media (pointer: coarse)` in the override, or the touch size (42px / 16px; the 42px is the `--dcf-size-touch` token, override that one token to move every touch size, never redefine it per library) is lost.
 

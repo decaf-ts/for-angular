@@ -125,9 +125,11 @@ Defined in `src/assets/theme/variables.scss`; contract in `DESIGN.md` (Layout, T
 - `--dcf-control-height`: 36px; `var(--dcf-size-touch, 44px)` = 42px (touch only, a narrow window with a mouse keeps 36px) under `@media (pointer: coarse)`. Every single-line field and button box reads it.
 - `--dcf-font-size`: 14px; 16px under the same query. `--text-xs`..`--text-xl` derive from it (unlayered `:root`); `text-2xl` and up stay Tailwind defaults.
 - Sizes: `small` = `calc(var(--dcf-control-height)-0.5rem)`, `large` = `calc(var(--dcf-control-height)+0.75rem)`, written in the component's `theme.ts` class string. Never add derived root variables for them.
+- Sub-elements derive from T = `--dcf-control-height` as fractions through calc utilities in `theme.ts` (`size-[calc(var(--dcf-control-height)*5/9)]`, floors `max(1.5rem, ...)`) or plain calc in `.scss`. Text beside a control is `text-[length:calc(var(--dcf-control-height)*7/18)]` (14px at 36px). Touch minimums (`--gx-touch-target`, `.dcf-touch-target`) are floors, `max(var(--gx-touch-target, 44px), T)`, never proportional. Exempt: side menu, storyboard tutorial close, graph canvas geometry and node template actions, `.graph-annotation__delete`, raw `ion-*` groups in the graph.
+- Terminal entry: `theme.ts` carries no size or font utilities; rows use `min-h-(--dcf-control-height)`.
 - Write rem; px only in comments. No new fixed control height (`h-10`, `!h-10`, `min-h-[40px]`) or fixed font size in a component: use the token or a `text-*` step.
 - Round buttons ignore `size` (square of the control height). Theme/lang toggles follow the token.
-- Stay compact (not the token): inline icon affordances inside a control (clear, chevron) and the select panel filter input.
+- Inline icon affordances (clear buttons, chevrons, select panel filter, alert/toast close, stepper, tile delete) are fractions of T, not fixed sizes.
 - Not yet covered: side menu styling (`--text-theme-xs` / `--text-theme-sm` stay fixed); harness plugins (gen-ui, harness-ui, files, slots, agent).
 - Consumer overrides: see `decaf-angular-overrides` (Sizing tokens).
 

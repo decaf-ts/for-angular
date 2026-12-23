@@ -99,7 +99,7 @@ Use `@uionrender` to capture the rendered button before updating its state from 
    invalid value from rendering metadata; browsers treat invalid native button types as `submit`,
    which could submit an enclosing form.
 4. `buttonTheme.color.danger` must stay an alias of `color.error` (spec asserts identity).
-5. The `small` size (28px on desktop, 36px on touch) is below the 44px WCAG 2.5.5 Target Size (Enhanced)
+5. The `small` size (28px on desktop, 34px on touch) is below the 44px WCAG 2.5.5 Target Size (Enhanced)
    target.
 
 ## Testing

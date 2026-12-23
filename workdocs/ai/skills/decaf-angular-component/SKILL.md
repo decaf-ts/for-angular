@@ -87,7 +87,7 @@ The component exposes the public input `readonly theme = input<Partial<I<X>Theme
 - Barrel: `theme.ts` is exported by path from the top-level folder `index.ts` only if consumers need the types; otherwise it stays internal.
 - Testing: no separate `theme.spec.ts`. The theme is tested inside the component's own spec, through the DOM: one parameterized test walks every member of each shared union the theme keys on (e.g. `ElementColor` x `ElementFill`), renders the component and asserts the element carries the class read from the theme constant (`<name>Theme.color[c][f]`), never a hardcoded string. Also assert aliases sharing an entry (e.g. `danger` and `error`) and that every slot (`size`, `shape`, `expand`, ...) resolves for each of its keys. Reference: `button.component.spec.ts`.
 
-Control sizes in `theme.ts`: box height from `--dcf-control-height` (`small` -0.5rem, `large` +0.75rem in the class string), text from `text-*` steps; no fixed heights or font sizes. Rules: `decaf-angular-styling` (Control size and font tokens).
+Control sizes in `theme.ts`: box height from `--dcf-control-height` (`small` -0.5rem, `large` +0.75rem in the class string), text from `text-*` steps or `T*7/18` beside a control; sub-elements (icons, boxes, chevrons) as `calc(var(--dcf-control-height)*a/b)` fractions with `max(...)` floors; no fixed heights or font sizes. Rules: `decaf-angular-styling` (Control size and font tokens).
 
 ## Secondary entry points (plugins)
 
