@@ -32,6 +32,7 @@ import type { SelectOption } from '../../../shared/types';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfOverlayPanelDirective } from '../../../directives/overlay-panel/overlay-panel.directive';
 import { getNgxSelectOptionsModal } from '../../modal/modal.component';
 import type { ISelectTheme } from './theme';
 import { SELECT_SEARCH_THRESHOLD, selectTheme } from './theme';
@@ -75,6 +76,7 @@ import { mergeTheme } from '../../../shared/helpers';
     DcfLabelComponent,
     DcfFieldErrorComponent,
     DcfIconComponent,
+    DcfOverlayPanelDirective,
   ],
   templateUrl: './select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

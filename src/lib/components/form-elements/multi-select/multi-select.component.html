@@ -142,7 +142,13 @@
           </div>
         </div>
         @if (isOpen()) {
-          <div [class]="resolvedTheme().dropdown">
+          <div
+            [class]="resolvedTheme().dropdown"
+            [dcfOverlayPanel]="true"
+            [overlayAnchor]="comboboxEl"
+            overlayAlign="auto"
+            overlayPlacement="auto"
+          >
             @if (searchable()) {
               <div [class]="resolvedTheme().search">
                 <input

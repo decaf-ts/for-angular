@@ -80,6 +80,10 @@
       <div
         [class]="resolvedTheme().dropdown"
         [ngClass]="resolvedTheme().dropdownGap"
+        [dcfOverlayPanel]="true"
+        [overlayAnchor]="comboboxEl"
+        overlayAlign="auto"
+        overlayPlacement="auto"
       >
         @if (searchable()) {
           <div [class]="resolvedTheme().search">

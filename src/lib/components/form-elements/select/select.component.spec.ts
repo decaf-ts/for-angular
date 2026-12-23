@@ -1160,4 +1160,45 @@ describe('DcfSelectComponent', () => {
   it('DcfSelectComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
+
+  describe('top-layer panel', () => {
+    const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+    afterEach(() => {
+      delete proto['showPopover'];
+      delete proto['hidePopover'];
+    });
+    const panel = (): HTMLElement => fixture.nativeElement.querySelector('[role="listbox"]').parentElement;
+
+    it('promotes the open panel to the top layer, anchored to the trigger', () => {
+      const showPopover = vi.fn();
+      proto['showPopover'] = showPopover;
+      proto['hidePopover'] = vi.fn();
+      component.toggleDropdown();
+      fixture.detectChanges();
+      expect(showPopover).toHaveBeenCalled();
+      expect(panel().getAttribute('popover')).toBe('manual');
+      expect(panel().style.position).toBe('fixed');
+      expect(panel().contains(fixture.nativeElement.querySelector('[role="option"]'))).toBe(true);
+    });
+
+    it('falls back to the in-flow panel without the Popover API', () => {
+      component.toggleDropdown();
+      fixture.detectChanges();
+      expect(component.isOpen()).toBe(true);
+      expect(panel().hasAttribute('popover')).toBe(false);
+      expect(panel().getAttribute('style')).toBeNull();
+    });
+
+    it('removes the popover state when the panel closes', () => {
+      proto['showPopover'] = vi.fn();
+      const hidePopover = vi.fn();
+      proto['hidePopover'] = hidePopover;
+      component.toggleDropdown();
+      fixture.detectChanges();
+      component.toggleDropdown();
+      fixture.detectChanges();
+      expect(hidePopover).toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('[role="listbox"]')).toBeNull();
+    });
+  });
 });

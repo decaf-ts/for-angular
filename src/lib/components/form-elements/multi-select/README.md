@@ -127,7 +127,10 @@ for dynamic rendering via `@Dynamic()`.
    `handleChildSelection` exists because the Ionic-shaped `changeEvent` cannot express
    arrays; widening it back would desync the adapter.
 2. The trigger/panel is a custom dropdown (not an Ionic overlay) — keyboard handling
-   (Enter/Space/Escape) is part of the contract, spec-covered.
+   (Enter/Space/Escape) is part of the contract, spec-covered. The open panel is shown in the
+   browser top layer through `[dcfOverlayPanel]` anchored to the combobox trigger (same width,
+   flips above when short of room), so ancestor `overflow`/`ion-card` cannot clip it; its
+   `absolute` classes stay as the no-Popover-API fallback. Spec: "top-layer panel".
 3. **Do not remove the open-state `z-30` on `dropdownWrap`** — without it the panel's
    `z-40` is trapped in its own `z-20` stacking context and the next field paints
    over the open dropdown.

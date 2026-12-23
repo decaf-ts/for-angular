@@ -29,6 +29,7 @@ import { multiSelectTheme } from './theme';
 import { DcfLabelComponent } from '../label/label.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfOverlayPanelDirective } from '../../../directives/overlay-panel/overlay-panel.directive';
 import { mergeTheme } from '../../../shared/helpers';
 import type { InputSignal } from '@angular/core';
 
@@ -59,6 +60,7 @@ import type { InputSignal } from '@angular/core';
     DcfLabelComponent,
     DcfFieldErrorComponent,
     DcfIconComponent,
+    DcfOverlayPanelDirective,
   ],
   templateUrl: './multi-select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

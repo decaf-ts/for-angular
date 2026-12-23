@@ -107,7 +107,7 @@ export const selectTheme: ISelectTheme = {
   chevronIcon:
     'pointer-events-none absolute right-3 top-1/2 z-10 inline-flex shrink-0 -translate-y-1/2 text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
   dropdown:
-    'absolute left-0 z-40 w-full bg-white rounded-lg shadow-lg border border-gray-200 top-full dark:bg-gray-900 dark:border-gray-700 forced-colors:border-[CanvasText]',
+    'absolute left-0 z-40 w-max min-w-full max-w-[calc(100vw-1rem)] bg-white rounded-lg shadow-lg border border-gray-200 top-full dark:bg-gray-900 dark:border-gray-700 forced-colors:border-[CanvasText]',
   dropdownGap: 'mt-1',
   search: 'border-b border-gray-200 p-2 dark:border-gray-700',
   searchInput:

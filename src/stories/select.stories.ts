@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { IonCard, IonCardContent, IonContent } from '@ionic/angular';
 import { fn } from 'storybook/test';
 import { DcfSelectComponent } from '../lib/components/form-elements/select/select.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
@@ -42,7 +43,7 @@ const openFirst = ({ canvasElement }: { canvasElement: HTMLElement }): void => {
  * @summary Coverage: the args-driven `Default` canvas (label, placeholder, value, options and the
  * boolean states controllable live), the `Open` and `Searchable` stories (the custom combobox panel
  * open, with and without the search box, via a `play` click), `Scroll` (40 options, `max-h-60`
- * scrolling) the `States` gallery (disabled, read only — the static
+ * scrolling), `No clipping` (the top-layer panel inside overflow:hidden, ion-card and ion-content), the `States` gallery (disabled, read only — the static
  * selected-label branch — error, success, required, hint/helperText and the prefilled value with
  * its clear button), the `Edge cases` gallery (empty options, a disabled option and long option
  * labels), the `Ionic (native=false)` gallery (the ion-select branch states: default, prefilled,
@@ -58,7 +59,7 @@ const openFirst = ({ canvasElement }: { canvasElement: HTMLElement }): void => {
 const meta: Meta<DcfSelectComponent> = {
   title: 'For Angular/Form Elements/Select',
   component: DcfSelectComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([DcfThemeToggleButtonComponent, IonCard, IonCardContent, IonContent], [], {
     args: {
       theme: undefined,
       label: 'Select Options',
@@ -198,6 +199,38 @@ export const Searchable: Story = {
     template: `
       <div class="min-h-80 max-w-md">
         <ngx-decaf-select label="Searchable" placeholder="Choose an option" [options]="options"></ngx-decaf-select>
+      </div>
+    `,
+  }),
+  play: openFirst,
+};
+
+/**
+ * Top-layer panel: the open panel (`[dcfOverlayPanel]`) is not clipped by an `overflow: hidden`
+ * box, an `ion-card` or a short `ion-content`; the last box sits near the bottom so the panel
+ * flips above. Opened by a `play` click on the first combobox.
+ */
+export const NoClipping: Story = {
+  name: 'No clipping (overflow, ion-card, ion-content)',
+  render: () => ({
+    props: { options: selectOptions },
+    template: `
+      <div class="max-w-md space-y-4">
+        <div class="h-24 overflow-hidden rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+          <ngx-decaf-select label="Inside overflow:hidden" placeholder="Choose an option" [options]="options"></ngx-decaf-select>
+        </div>
+        <ion-card class="m-0">
+          <ion-card-content>
+            <ngx-decaf-select label="Inside ion-card" placeholder="Choose an option" [options]="options"></ngx-decaf-select>
+          </ion-card-content>
+        </ion-card>
+        <div class="h-40 rounded-lg border border-gray-200 dark:border-gray-700">
+          <ion-content class="h-full">
+            <div class="p-3">
+              <ngx-decaf-select label="Inside ion-content" placeholder="Choose an option" [options]="options"></ngx-decaf-select>
+            </div>
+          </ion-content>
+        </div>
       </div>
     `,
   }),

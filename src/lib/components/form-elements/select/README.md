@@ -216,8 +216,10 @@ The Ionic select exposes the `required` input through `aria-required` without ad
   panel/option/chevron theme slots are declared here and inherited by
   `DcfMultiSelectComponent` (its only override is `initialActiveIndex`). Change them with the
   multi-select spec running.
-- **The panel is `absolute`**: an ancestor with `overflow: hidden/auto` clips it. The wrapper
-  only raises its stacking; verify new hosts (cards inside scroll containers) in the browser.
+- **The panel is in the browser top layer** (`[dcfOverlayPanel]`, anchored to the combobox
+  trigger, same width, flips above when it does not fit): ancestor `overflow`, `ion-card` and
+  `ion-content` no longer clip it. It keeps its `absolute` classes as the no-Popover-API
+  fallback; do not remove them. Outside click / Escape stay with this component.
 - **Option rows track by `$index`**, not by value — replacing the options array re-renders
   the whole list.
 - **`open()`/`close()`** delegate to the ion-select when the `#component` host element exposes
