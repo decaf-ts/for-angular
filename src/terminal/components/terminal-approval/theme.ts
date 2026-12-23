@@ -106,7 +106,7 @@ export const terminalApprovalTheme = {
     danger: 'text-error-600 dark:text-error-400',
   },
   field:
-    'terminal-approval__field min-w-0 flex-1 [&_input]:border-0 [&_input]:bg-transparent [&_input]:px-0 [&_input]:shadow-none [&_input]:ring-0 [&_input]:focus:ring-0 [&_input]:focus:border-0',
+    'terminal-approval__field min-w-0 flex-1 [&_input]:border-0 [&_input]:bg-transparent! [&_input]:px-0 [&_input]:shadow-none [&_input]:ring-0 [&_input]:focus:ring-0 [&_input]:focus:border-0',
   footer: 'terminal-approval__footer flex flex-wrap items-center justify-between gap-2',
   hint: 'terminal-approval__hint m-0 flex items-center gap-1.5 text-gray-500 dark:text-gray-400',
   actions: 'terminal-approval__actions flex flex-wrap justify-end gap-2',

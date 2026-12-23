@@ -112,3 +112,7 @@ Choices picker (row 3): `TerminalApprovalChoice` also takes optional `icon` (kit
 ## Theme override
 
 `theme` is an optional `Partial<ITerminalApprovalTheme>` input merged over `terminalApprovalTheme` with `mergeTheme` (one level: an object slot keeps its sibling keys); the template reads the merged `resolvedTheme()`. Absent, the rendered classes are identical to the default theme. Proof: the `theme input overrides one slot` case in the spec.
+
+## Free-text input fill
+
+The `field` slot uses `[&_input]:bg-transparent!`. Keep the `!`: a host with an unlayered global field rule (the harness paints every `input.border`) otherwise fills the input and it shows as a box inside the row.
