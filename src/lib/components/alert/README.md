@@ -69,6 +69,7 @@ renders the values verbatim. Literal strings without a matching key render uncha
 - Role: `role="alert"` for `danger` and `warning` (`ALERT_ASSERTIVE_COLORS` in `theme.ts`), `role="status"`
   otherwise.
 - Close button accessible name: translated `component.alert.close` (en and pt).
+- Close button box is `max(1.5rem, T*8/9)` (32px at the 36px control height); the `-mx-1.5` margins and `p-1.5` padding stay fixed spacing.
 - Close button has a visible focus ring (`focus-visible:ring-2`); every class lives in `theme.ts` with `dark:` variants.
 
 ## Differences from the toast

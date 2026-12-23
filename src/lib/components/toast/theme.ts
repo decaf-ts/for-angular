@@ -75,9 +75,9 @@ export const toastTheme: IToastTheme = {
   },
   close: {
     baseline:
-      'toast-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
+      'toast-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] !w-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
     stacked:
-      'toast-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
+      'toast-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] !w-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
   },
   icon: {
     success:
