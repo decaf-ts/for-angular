@@ -108,6 +108,8 @@ export interface TerminalApprovalPayload {
   defaultChoice?: string;
   /** Replaces the default row label ("Allow and switch to") so the consumer owns the wording. */
   choicesLabel?: string;
+  /** Hides the "Always allow this command" row, for a host that cannot remember the decision; shown when absent. */
+  disableAlways?: boolean;
 }
 
 /**

@@ -144,6 +144,12 @@ export class TerminalApprovalComponent implements IDecafComponent {
   /** Choices offered by the payload. */
   readonly choices = computed(() => this.payload()?.choices ?? []);
 
+  /** Whether the "Always allow this command" row is offered: hidden only by the payload `disableAlways`. */
+  readonly alwaysAllowed = computed(() => !this.payload()?.disableAlways);
+
+  /** Number of the choices row. */
+  readonly choicesNumber = computed(() => (this.alwaysAllowed() ? 3 : 2));
+
   /** Whether the choice picker panel is open. */
   readonly choicesOpen = signal(false);
 
@@ -183,11 +189,11 @@ export class TerminalApprovalComponent implements IDecafComponent {
     this.choicesOpen.set(false);
   }
 
-  /** Number of the free-text row (it follows the visible rows). */
-  readonly insteadNumber = computed(() => (this.choices().length ? 5 : 4));
+  /** Number of the deny row (it follows the visible rows). */
+  readonly denyNumber = computed(() => this.choicesNumber() + (this.choices().length ? 1 : 0));
 
-  /** Number of the deny row. */
-  readonly denyNumber = computed(() => (this.choices().length ? 4 : 3));
+  /** Number of the free-text row. */
+  readonly insteadNumber = computed(() => this.denyNumber() + 1);
 
   constructor() {
     effect(() => {

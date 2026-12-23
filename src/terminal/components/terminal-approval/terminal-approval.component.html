@@ -115,39 +115,41 @@
       </span>
     </div>
 
-    <div
-      role="radio"
-      tabindex="0"
-      [ngClass]="[
-        resolvedTheme().option,
-        choice() === 'always' ? resolvedTheme().optionSelected : '',
-      ]"
-      [attr.aria-checked]="choice() === 'always'"
-      data-terminal-approval-option
-      (click)="select('always')"
-      (keydown.enter)="handleRowKey($event, 'always')"
-      (keydown.space)="handleRowKey($event, 'always')"
-    >
-      <span
-        [class]="resolvedTheme().number"
-        aria-hidden="true"
+    @if (alwaysAllowed()) {
+      <div
+        role="radio"
+        tabindex="0"
+        [ngClass]="[
+          resolvedTheme().option,
+          choice() === 'always' ? resolvedTheme().optionSelected : '',
+        ]"
+        [attr.aria-checked]="choice() === 'always'"
+        data-terminal-approval-option
+        (click)="select('always')"
+        (keydown.enter)="handleRowKey($event, 'always')"
+        (keydown.space)="handleRowKey($event, 'always')"
       >
-        2.
-      </span>
-      <span [class]="resolvedTheme().optionLabel">
-        {{
-          'agent.terminal.approval.always'
-            | translateFallback: 'Always allow this command'
-        }}
-      </span>
-      <span [class]="resolvedTheme().optionDescription">
-        {{
-          'agent.terminal.approval.alwaysHint'
-            | translateFallback
-              : 'Do not ask again for matching commands in this project'
-        }}
-      </span>
-    </div>
+        <span
+          [class]="resolvedTheme().number"
+          aria-hidden="true"
+        >
+          2.
+        </span>
+        <span [class]="resolvedTheme().optionLabel">
+          {{
+            'agent.terminal.approval.always'
+              | translateFallback: 'Always allow this command'
+          }}
+        </span>
+        <span [class]="resolvedTheme().optionDescription">
+          {{
+            'agent.terminal.approval.alwaysHint'
+              | translateFallback
+                : 'Do not ask again for matching commands in this project'
+          }}
+        </span>
+      </div>
+    }
 
     @if (choices().length) {
       <div
@@ -167,7 +169,7 @@
           [class]="resolvedTheme().number"
           aria-hidden="true"
         >
-          3.
+          {{ choicesNumber() }}.
         </span>
         <span [class]="resolvedTheme().optionLabel">
           {{

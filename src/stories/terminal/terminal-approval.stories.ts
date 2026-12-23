@@ -10,7 +10,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @description Storybook stories for `TerminalApprovalComponent` (`ngx-decaf-terminal-approval`).
  * @summary Covers the approval card with a shell command and arguments (`Default`, driven by the
  * `fn()` spies for `decideEvent` and `cancelEvent`), the tool-only payload without arguments
- * (`NoArguments`), the "Allow and switch to" row with its choices dropdown (`OperationChoices`), the disabled state, a large arguments block (`LongContent`) and the closing
+ * (`NoArguments`), the "Allow and switch to" row with its choices dropdown (`OperationChoices`), the card without the "Always allow" row (`WithoutAlways`), the disabled state, a large arguments block (`LongContent`) and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle.
  */
 const decideEvent = fn();
@@ -92,6 +92,11 @@ export const OperationChoices: Story = {
       ],
     },
   },
+};
+
+export const WithoutAlways: Story = {
+  name: 'Without always allow',
+  args: { payload: { ...PAYLOAD, disableAlways: true } },
 };
 
 export const NoArguments: Story = {

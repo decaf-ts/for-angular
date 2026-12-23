@@ -489,6 +489,23 @@ describe('TerminalApprovalComponent', () => {
     }
   });
 
+  it('disableAlways hides the always row and renumbers the rows below it', () => {
+    const numbers = (fixture: ComponentFixture<TerminalApprovalComponent>) =>
+      [...options(fixture), insteadRow(fixture)].map((row) =>
+        row.querySelector(`.${terminalApprovalTheme.number.split(' ')[0]}`)?.textContent?.trim()
+      );
+    const plain = mount({ payload: { ...PAYLOAD, disableAlways: true } });
+    expect(options(plain)).toHaveLength(2);
+    expect(element(plain).textContent).not.toContain('Always allow');
+    expect(numbers(plain)).toEqual(['1.', '2.', '3.']);
+
+    const withChoices = mount({ payload: { ...PAYLOAD, choices: CHOICES, disableAlways: true } });
+    expect(numbers(withChoices)).toEqual(['1.', '2.', '3.', '4.']);
+
+    const standard = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
+    expect(numbers(standard)).toEqual(['1.', '2.', '3.', '4.', '5.']);
+  });
+
   it('choicesLabel replaces the default row-3 label and is optional', () => {
     const custom = mount({ payload: { ...PAYLOAD, choices: CHOICES, choicesLabel: 'Allow and use' } });
     expect(element(custom).textContent).toContain('Allow and use');
