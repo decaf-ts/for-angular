@@ -36,6 +36,7 @@ const meta: Meta<DcfSearchbarComponent> = {
       animated: true,
       showCancelButton: 'never',
       showClearButton: 'focus',
+      disableClear: false,
       buttonCancelText: 'Cancel',
       queryKeys: 'name',
       showShortcutBadge: false,
@@ -50,6 +51,10 @@ const meta: Meta<DcfSearchbarComponent> = {
         control: 'inline-radio',
         options: ['always', 'focus', 'never'],
         description: 'When the cancel button is visible',
+      },
+      disableClear: {
+        control: 'boolean',
+        description: 'Never renders the clear button; wins over the typed text',
       },
       showClearButton: {
         control: 'inline-radio',
@@ -124,6 +129,29 @@ export const ClearModes: Story = {
       </div>
     `,
   }),
+};
+
+/**
+ * `disableClear`: with text typed the clear button sits at the start of the shell (search icon shifts after it);
+ * with `disableClear` it never renders.
+ */
+export const DisableClear: Story = {
+  name: 'Disable clear',
+  render: () => ({
+    template: `
+      <div class="max-w-xl space-y-4">
+        <ngx-decaf-searchbar></ngx-decaf-searchbar>
+        <ngx-decaf-searchbar [disableClear]="true"></ngx-decaf-searchbar>
+      </div>
+    `,
+  }),
+  // The searchbar has no value input: type into each visible input so the clear state shows.
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelectorAll('input').forEach((input) => {
+      input.value = 'term';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  },
 };
 
 /**

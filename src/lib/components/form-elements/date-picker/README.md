@@ -24,6 +24,7 @@ Registered for dynamic rendering via `@Dynamic()`.
   [defaultDate]="date"       <!-- string | Date | array; falls back to value() -->
   [hint]="'ISO format'"      <!-- or helperText -->
   [clearInput]="true"        <!-- force the clear button even when required -->
+  [disableClear]="true"              <!-- never render the clear button; wins over clearInput -->
   [operation]="operation()"  <!-- READ/DELETE or [readonly] -> plain text view -->
   (dateChangeEvent)="onDate($event)"   <!-- { selectedDates, dateStr, instance } -->
   (changeEvent)="onChange($event)"/>    <!-- standard field contract -->
@@ -49,7 +50,7 @@ Registered for dynamic rendering via `@Dynamic()`.
   stays centred when an error/hint line below grows the field.
 - The calendar is created with `static: true` and `monthSelectorType: 'static'`.
 - Clear button shows only when a value exists, the field is not disabled/readonly, and
-  (`clearInput` or not required); it runs the inherited `handleClearValue` plus
+  (`clearInput` or not required) and `disableClear` is false; it runs the inherited `handleClearValue` plus
   `flatpickr.clear()`.
 
 ### Behavior contracts
@@ -59,7 +60,8 @@ Registered for dynamic rendering via `@Dynamic()`.
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: calendar and clear X are 18px; the clear button is a 28px square.
+- **Icon roles**: Calendar and clear X are 18px; the clear X is centred in the start strip.
+- **Clear button position (do not regress): a full-height strip at the START of the control, separated from the value by a 1px divider (field border color, light and dark); width `max(2rem, T*8/9)` with T = `--dcf-control-height`, and the control reserves `pl-[strip + 0.75rem]` only while it shows. The end side (calendar icon) carries no clear reservation. `disableClear` (boolean, default `false`, inherited from `DcfFormFieldDirective`) never renders it and wins over `clearInput`, the value and the required state.**
 
 - READ/DELETE operations and `readonly` render label + `value() || '-'` text — no
   input, no Flatpickr.

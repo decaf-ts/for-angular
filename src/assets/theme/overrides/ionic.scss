@@ -555,7 +555,7 @@ ion-select.dcf-select {
   --highlight-color-invalid: transparent;
   --highlight-color-valid: transparent;
   --padding-start: 1rem;
-  --padding-end: calc(2rem + max(1.5rem, var(--dcf-control-height) * 7 / 9) + 0.75rem);
+  --padding-end: 2.5rem;
   --padding-top: 0;
   --padding-bottom: 0;
 
@@ -574,7 +574,12 @@ ion-select.dcf-select {
     box-shadow 150ms ease;
 }
 
-/* Reserve room for the overlay chevron and clear action, then hide Ionic's sprite icon. Ionic 9 shadow layout:
+/* The clear button sits at the START edge (strip of max(2rem, T*8/9) plus 0.75rem): reserve it only while it shows. */
+ion-select.dcf-select.dcf-select-clearable {
+  --padding-start: calc(max(2rem, var(--dcf-control-height) * 8 / 9) + 0.75rem);
+}
+
+/* Reserve room for the overlay chevron, then hide Ionic's sprite icon. Ionic 9 shadow layout:
    label.select-wrapper (flex space-between) > select-start | select-control >
    native-wrapper (text + hidden button + icon) | select-end. The space-between
    spreads the SLOT containers, not text vs icon, so the control and the
@@ -740,7 +745,11 @@ ion-popover.dcf-select-popover {
   }
 
   ion-item.item-radio-checked {
-    --background: color-mix(in srgb, color-mix(in oklch, var(--dcf-color-primary) 30%, black) 20%, transparent);
+    --background: color-mix(
+      in srgb,
+      color-mix(in oklch, var(--dcf-color-primary) 30%, black) 20%,
+      transparent
+    );
     --background-hover: var(--dcf-color-contrast-white);
     --background-hover-opacity: 0.08;
     --background-focused: var(--dcf-color-contrast-white);

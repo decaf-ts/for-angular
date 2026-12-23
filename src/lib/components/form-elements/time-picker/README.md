@@ -47,7 +47,8 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: clock and clear X are 18px; the clear button is a 28px square.
+- **Icon roles**: Clock and clear X are 18px; the clear X is centred in the start strip.
+- **Clear button position (do not regress): a full-height strip at the START of the control, separated from the value by a 1px divider (field border color, light and dark); width `max(2rem, T*8/9)` with T = `--dcf-control-height`, and the control reserves `pl-[strip + 0.75rem]` only while it shows. The end side (clock icon) carries no clear reservation. `disableClear` (boolean, default `false`, inherited from `DcfFormFieldDirective`) never renders it and wins over `clearInput`, the value and the required state.**
 
 - **Flatpickr init happens in `ngAfterViewInit`**, on the `#timeInput` element; it is
   skipped silently when the element is absent. The initial `defaultDate` is `defaultTime()`

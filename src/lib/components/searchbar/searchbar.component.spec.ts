@@ -376,6 +376,20 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     expect(values).toEqual(['ab', undefined]);
   });
 
+  it('disableClear never renders the clear button while the input has text; false keeps it', async () => {
+    const root = await createSearchbar();
+    type('ab');
+    fixture.detectChanges();
+    expect(wrapperEl().querySelectorAll('button').length).toBe(1);
+    fixture.componentRef.setInput('disableClear', true);
+    fixture.detectChanges();
+    expect(root.querySelector('.dcf-searchbar-shell button')).toBeNull();
+    expect(root.querySelector('.dcf-searchbar-shell input')?.className).not.toContain('8/9');
+    fixture.componentRef.setInput('disableClear', false);
+    fixture.detectChanges();
+    expect(root.querySelector('.dcf-searchbar-shell button')).toBeTruthy();
+  });
+
   it('C6: clicking the clear button resets currentValue to undefined, empties the input, emits undefined immediately and cancels a pending debounce emission', async () => {
     vi.useFakeTimers();
     await createSearchbar({ debounce: 300 });
@@ -646,6 +660,7 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
         root.querySelector('[class*="pointer-events-none"][class*="right-2\\.5"]'),
         searchbarTheme.shortcutBadge
       );
+      assertClassTokens(root.querySelector('.dcf-searchbar-shell input'), searchbarTheme.inputBadge);
     });
 
     it('should render the clear button classes from the theme when the input has text', async () => {
@@ -653,9 +668,21 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
       component.inputValue.set('term');
       fixture.detectChanges();
       assertClassTokens(root.querySelector('.dcf-searchbar-shell button'), searchbarTheme.clearButton);
-      expect(searchbarTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))]');
-      expect(searchbarTheme.clearButton).not.toContain('size-6');
-      expect(searchbarTheme.input).toContain('pr-[calc(0.375rem+max(1.5rem,var(--dcf-control-height)*2/3)+1.125rem)]');
+      for (const token of [
+        'left-px',
+        'inset-y-px',
+        'w-[max(2rem,calc(var(--dcf-control-height)*8/9))]',
+        'border-r',
+        'border-gray-200',
+        'dark:border-gray-700',
+      ])
+        expect(searchbarTheme.clearButton.split(' ')).toContain(token);
+      expect(searchbarTheme.clearButton).not.toContain('right-1.5');
+      // The strip pushes the icon and the value start while it shows; the old end reservation is gone.
+      assertClassTokens(root.querySelector('.dcf-searchbar-shell ngx-decaf-icon'), searchbarTheme.iconClearable);
+      assertClassTokens(root.querySelector('.dcf-searchbar-shell input'), searchbarTheme.inputClearable);
+      expect(searchbarTheme.input).toContain('pr-3');
+      expect(searchbarTheme.input).not.toContain('pr-[calc');
       expect(searchbarTheme.shortcutBadge).toContain('text-[length:calc(var(--dcf-control-height)/3)]');
       expect(searchbarTheme.shortcutBadge).not.toContain('text-xs');
     });
@@ -671,4 +698,4 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     await createSearchbar();
     expectThemeOverrideRendered(fixture);
   });
-})
+});

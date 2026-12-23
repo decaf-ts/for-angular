@@ -106,7 +106,9 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<ISearchbarTheme>}
    */
-  protected readonly resolvedTheme = computed<ISearchbarTheme>(() => mergeTheme<ISearchbarTheme>(searchbarTheme, this.theme()));
+  protected readonly resolvedTheme = computed<ISearchbarTheme>(() =>
+    mergeTheme<ISearchbarTheme>(searchbarTheme, this.theme())
+  );
 
   /**
    * @description Reference to the component's own visible input element.
@@ -299,6 +301,19 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
    * @memberOf DcfSearchbarComponent
    */
   readonly showClearButton = input<'always' | 'focus' | 'never'>('focus');
+
+  /**
+   * @description Hides the clear button for good.
+   * @summary `true` never renders the clear button, whatever the input text. `false` (default) keeps the
+   * current rule: the button shows while the input has text.
+   * @type {InputSignal<boolean>}
+   * @default false
+   * @memberOf DcfSearchbarComponent
+   */
+  readonly disableClear = input<boolean>(false);
+
+  /** @description Whether the clear button renders: not disabled by {@link disableClear} and the input has text. */
+  protected readonly showClear = computed<boolean>(() => !this.disableClear() && this.inputValue().length > 0);
 
   /**
    * @description Whether to enable spellcheck on the searchbar input.

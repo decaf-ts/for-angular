@@ -152,6 +152,7 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
   /** Whether the inline clear button shows. */
   protected readonly showClear = computed(
     () =>
+      !this.disableClear() &&
       this.clearableType() &&
       (this.clearInput() || (!this.required() && !!this.value())) &&
       !!this.value() &&

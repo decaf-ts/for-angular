@@ -254,6 +254,7 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
   /** @description Whether the clear button renders: a value, editable, and `clearInput` or not required. */
   showClear(): boolean {
     return Boolean(
+      !this.disableClear() &&
       (this.clearInput() || (!this.required() && this.shownValue())) &&
       this.shownValue() &&
       !this.disabled() &&

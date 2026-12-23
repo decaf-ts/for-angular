@@ -22,8 +22,8 @@ import { InputFieldSize } from '../../../shared/types';
  * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
  * overlay anchors to the control box only, so an error/hint line below never shifts the icon.
  * @property {Readonly<Record<InputFieldSize, string>>} size - Height, font size and line-height classes per field size.
- * @property {string} clearButton - Inline clear button overlaid on the input.
- * @property {string} controlClearable - Right padding appended to the input while the clear button shows: 1rem at the base control height, growing only with the button's growth beyond its 28px base.
+ * @property {string} clearButton - Inline clear button: a full-height strip at the START of the control, separated from the value by a 1px divider (field border color, light and dark); its width is a fraction of `--dcf-control-height` with a 2rem floor.
+ * @property {string} controlClearable - Start padding appended to the control while the clear button shows: the strip width plus 0.75rem, so the value never overlaps the button.
  * @property {string} clearIcon - Class string of the clear icon (`className` input).
  * @property {string} hint - Helper/hint text classes below the field.
  * @interface IInputFieldTheme
@@ -74,8 +74,8 @@ export const inputFieldTheme = {
     large: 'h-[calc(var(--dcf-control-height)+0.75rem)] text-base leading-6',
   },
   clearButton:
-    'absolute right-3 top-1/2 inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))] -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  controlClearable: 'pr-[calc(1rem+max(0px,calc(var(--dcf-control-height)*7/9)-1.75rem))]',
+    'absolute inset-y-px left-px z-10 inline-flex w-[max(2rem,calc(var(--dcf-control-height)*8/9))] cursor-pointer items-center justify-center rounded-l-[calc(0.5rem-1px)] border-r border-gray-300 p-0 text-primary-shade hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-shade dark:border-gray-700 dark:text-primary-tint dark:hover:text-primary-tint dark:focus-visible:outline-primary-tint',
+  controlClearable: 'pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]',
   clearIcon: 'leading-none',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies IInputFieldTheme;

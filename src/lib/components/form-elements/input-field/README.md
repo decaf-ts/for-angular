@@ -29,6 +29,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   [spellcheck]="false" [autocomplete]="'off'" [inputmode]="'email'"
   [autofocus]="false"
   [clearInput]="true"          <!-- forces the clear button on date/time picker types only; inherited, no effect on typed inputs -->
+  [disableClear]="true"              <!-- never render the clear button; wins over clearInput -->
   [ariaDescribedBy]="'email-help'" <!-- description IDs; combined with the error ID -->
   [hint]="'Used for sign-in'"  <!-- or helperText; translated -->
   [operation]="operation()"    <!-- READ/DELETE or [readonly] -> plain text view -->
@@ -74,7 +75,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 - Clear button: rendered only when the input type is one of the browser picker types in
   `INPUT_FIELD_CLEAR_BUTTON_TYPES` (`date`, `time`, `datetime-local`, `month`, `week`,
   compared in lower case), a value exists, the control is not disabled/readonly, and
-  (`clearInput` or not required); it runs the inherited `handleClearValue`. Typed inputs
+  (`clearInput` or not required) and `disableClear` is false; it runs the inherited `handleClearValue`. Typed inputs
   (`text`, `number`, `email`, `tel`, `url`, `search`, ...) never render it: `clearInput` is
   inherited from the form-field directive and has no effect on them.
 
@@ -85,9 +86,9 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: the clear X of the date and time picker types is 18px inside a 28px
-  square `inline-flex` button, so the glyph is exactly centred on the field axis. Typed
+- **Icon roles**: the clear X of the date and time picker types is 18px centred in the start strip. Typed
   inputs render no clear icon.
+- **Clear button position (do not regress): a full-height strip at the START of the control, separated from the value by a 1px divider (field border color, light and dark); width `max(2rem, T*8/9)` with T = `--dcf-control-height`, and the control reserves `pl-[strip + 0.75rem]` only while it shows. The end side (nothing) carries no clear reservation. `disableClear` (boolean, default `false`, inherited from `DcfFormFieldDirective`) never renders it and wins over `clearInput`, the value and the required state.**
 
 - `type="number"` coercion: `value` receives a number (empty string -> `null`) while
   `inputEvent`/`changeEvent` details keep the RAW string value — the split is

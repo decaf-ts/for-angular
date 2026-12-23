@@ -107,6 +107,7 @@ export const States: Story = {
         <ngx-decaf-time-picker label="With helper text" placeholder="Pick a time" helperText="Useful explanation"></ngx-decaf-time-picker>
         <ngx-decaf-time-picker label="Default time" [defaultTime]="'14:30'"></ngx-decaf-time-picker>
         <ngx-decaf-time-picker label="Clearable" [value]="'18:00'" [clearInput]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="disableClear" [value]="'18:00'" [clearInput]="true" [disableClear]="true"></ngx-decaf-time-picker>
       </div>
     `,
   }),

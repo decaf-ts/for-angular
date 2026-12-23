@@ -19,6 +19,7 @@ event emission. Extends `DcfBaseDirective`. First-party Tailwind shell — the u
   [model]="User"                       <!-- or [name]="'User'"; drives search_by placeholder -->
   [showCancelButton]="'never'"         <!-- 'always' | 'focus' | 'never' -->
   [showClearButton]="'focus'"          <!-- 'always' | 'focus' | 'never' -->
+  [disableClear]="false"               <!-- true never renders the clear button -->
   [size]="'default'"                 <!-- small | default (default) | large -->
   [showShortcutBadge]="false"          <!-- ⌘K badge + shortcut focus -->
   [emitEventToWindow]="true"           <!-- also dispatch searchbarEvent window events -->
@@ -45,6 +46,7 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
+- **Clear button position (do not regress)**: a full-height strip at the START of the shell with a 1px divider (field border color, light and dark), width `max(2rem, T*8/9)`; while it shows the search icon and the value shift right (`iconClearable` / `inputClearable` theme slots) and the old end-side reservation is gone (`inputBadge` reserves end room only for the shortcut badge). `disableClear` (boolean, default `false`) never renders it. It appears while the input has text (`showClearButton` is declared but not read by the template).
 - **Icon roles**: leading find icon and clear X are both 18px, so the glyph pairs with
   the base input text (`--dcf-font-size`, 14px / 16px on coarse pointers).
 

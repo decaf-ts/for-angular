@@ -76,6 +76,7 @@ const meta: Meta<DcfSelectComponent> = {
       success: false,
       hint: '',
       clearInput: false,
+      disableClear: false,
       changeEvent: fn(),
       blurEvent: fn(),
       focusEvent: fn(),
@@ -136,6 +137,10 @@ const meta: Meta<DcfSelectComponent> = {
       hint: {
         control: 'text',
         description: 'Helper text under the field (turns error-colored when `error` is set)',
+      },
+      disableClear: {
+        control: 'boolean',
+        description: 'Never renders the clear button; wins over `clearInput`, the value and the required state',
       },
       clearInput: {
         control: 'boolean',
@@ -339,6 +344,26 @@ export const IonicBranch: Story = {
         <ngx-decaf-select label="Success" [native]="false" [options]="options" [value]="'1'" [success]="true"></ngx-decaf-select>
         <ngx-decaf-select label="Disabled" placeholder="Cannot be edited" [native]="false" [options]="options" [disabled]="true"></ngx-decaf-select>
         <ngx-decaf-select label="With helper text" placeholder="Pick one" [native]="false" [options]="options" helperText="Useful explanation"></ngx-decaf-select>
+        <ngx-decaf-select label="Clearable (start, with divider)" [native]="false" [options]="options" [value]="'3'" [clearInput]="true"></ngx-decaf-select>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * `disableClear` on both branches: the custom panel and the ion-select never render the clear button, even with
+ * `clearInput` and a value; the first row of each pair shows the button at the start with its divider.
+ */
+export const DisableClear: Story = {
+  name: 'Disable clear',
+  render: () => ({
+    props: { options: selectOptions },
+    template: `
+      <div class="max-w-md space-y-4 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+        <ngx-decaf-select label="Custom, clear shown" [options]="options" [value]="'3'" [clearInput]="true"></ngx-decaf-select>
+        <ngx-decaf-select label="Custom, disableClear" [options]="options" [value]="'3'" [clearInput]="true" [disableClear]="true"></ngx-decaf-select>
+        <ngx-decaf-select label="Ionic, clear shown" [native]="false" [options]="options" [value]="'3'" [clearInput]="true"></ngx-decaf-select>
+        <ngx-decaf-select label="Ionic, disableClear" [native]="false" [options]="options" [value]="'3'" [clearInput]="true" [disableClear]="true"></ngx-decaf-select>
       </div>
     `,
   }),

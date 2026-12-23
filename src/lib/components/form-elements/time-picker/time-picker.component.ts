@@ -104,6 +104,7 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective implements Aft
   /** Whether the inline clear button shows. */
   protected readonly showClear = computed(
     () =>
+      !this.disableClear() &&
       (this.clearInput() || (!this.required() && !!this.value())) &&
       !!this.value() &&
       !this.disabled() &&

@@ -452,6 +452,12 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   clearInput = input<boolean>(false);
 
   /**
+   * @description Hides the inline clear button for good. Wins over `clearInput`, the value and the required state;
+   * `false` (default) keeps the current rules.
+   */
+  disableClear = input<boolean>(false);
+
+  /**
    * @description Whether the field starts empty during form initialization.
    */
   startEmpty = input<boolean>(true);

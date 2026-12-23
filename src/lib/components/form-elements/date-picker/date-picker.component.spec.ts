@@ -281,15 +281,21 @@ describe('DcfDatePickerComponent', () => {
       expectSlotRendered(datePickerTheme.readonlyText);
     });
 
-    it('sizes the clear button from the control height token (7/9, 24px floor)', () => {
-      expect(datePickerTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))]');
-      expect(datePickerTheme.clearButton).not.toContain('size-7');
+    it('places the clear button at the START as a full-height strip sized from the control height token (8/9, 2rem floor) with a divider', () => {
+      for (const token of [
+        'left-px',
+        'inset-y-px',
+        'w-[max(2rem,calc(var(--dcf-control-height)*8/9))]',
+        'border-r',
+        'border-gray-300',
+        'dark:border-gray-700',
+      ])
+        expect(datePickerTheme.clearButton.split(' ')).toContain(token);
+      expect(datePickerTheme.clearButton).not.toMatch(/(^| )(right-|size-|top-1\/2)/);
     });
 
-    it('reserves right padding for the grown clear button only while it shows (1rem at the base height)', () => {
-      expect(datePickerTheme.controlClearable).toBe(
-        'pr-[calc(1rem+max(0px,calc(var(--dcf-control-height)*7/9)-1.75rem))]'
-      );
+    it('reserves start padding for the clear strip only while it shows', () => {
+      expect(datePickerTheme.controlClearable).toBe('pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]');
       const input = (): HTMLInputElement =>
         fixture.nativeElement.querySelector('input:not([type="hidden"])') as HTMLInputElement;
       fixture.detectChanges();
@@ -298,6 +304,21 @@ describe('DcfDatePickerComponent', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('button[aria-label]')).toBeTruthy();
       expect(input().classList.contains(datePickerTheme.controlClearable)).toBe(true);
+    });
+
+    it('disableClear never renders the clear button, beating clearInput and a value', () => {
+      fixture.componentRef.setInput('value', '2024-06-15');
+      fixture.componentRef.setInput('clearInput', true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button[aria-label]')).toBeTruthy();
+      fixture.componentRef.setInput('disableClear', true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button[aria-label]')).toBeNull();
+      const input = fixture.nativeElement.querySelector('input:not([type="hidden"])') as HTMLInputElement;
+      expect(input.classList.contains(datePickerTheme.controlClearable)).toBe(false);
+      fixture.componentRef.setInput('disableClear', false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button[aria-label]')).toBeTruthy();
     });
 
     it('renders the standalone branch slots: group wrapper, clear button, icons and hint', () => {

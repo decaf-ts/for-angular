@@ -308,7 +308,7 @@ describe('DcfCrudFieldComponent', () => {
     const radioField = fixture.nativeElement.querySelector('ngx-decaf-radio');
     expect(radioField).toBeTruthy();
     const track = Array.from(radioField.querySelectorAll('div') as NodeListOf<HTMLDivElement>).find(
-      (d) => d.classList.contains('h-(--dcf-control-height)') && d.classList.contains('rounded-full')
+      (d) => d.classList.contains('h-[calc(var(--dcf-control-height)*2/3)]') && d.classList.contains('rounded-full')
     );
     expect(track).toBeTruthy();
   });
@@ -1431,4 +1431,4 @@ describe('DcfCrudFieldComponent', () => {
   it('DcfCrudFieldComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

@@ -45,6 +45,7 @@ form control and the rendered control in sync. Registered with the Decaf engine 
   [translatable]="true"                <!-- pipes option text through translate -->
   [compareWith]="fn"                   <!-- option equality for getSelectedOptionLabel -->
   [clearInput]="true"                  <!-- force the inline clear button -->
+  [disableClear]="true"              <!-- never render the clear button; wins over clearInput -->
   [className]="'w-full min-h-9 rounded-md border px-2'" <!-- caller layout and paint classes -->
   [interface]="'popover'"              <!-- ion branch: 'popover' | 'alert' | 'action-sheet' -->
   (changeEvent)="onChange($event)"     <!-- { value } + native event -->
@@ -75,8 +76,8 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
   `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
   are exempt and keep their own muted color.
-- **Icon roles**: trailing chevron and clear X are 18px (`size="small"`); the clear
-  button is a 28px square so the glyph is centred.
+- **Icon roles**: trailing chevron and clear X are 18px (`size="small"`); the clear X is centred in the start strip.
+- **Clear button position (do not regress): a full-height strip at the START of the control, separated from the value by a 1px divider (field border color, light and dark); width `max(2rem, T*8/9)` with T = `--dcf-control-height`, and the control reserves `pl-[strip + 0.75rem]` only while it shows. The end side (the chevron stays at the end) carries no clear reservation. `disableClear` (boolean, default `false`, inherited from `DcfFormFieldDirective`) never renders it and wins over `clearInput`, the value and the required state. The ion-select branch gets `dcf-select-clearable` (start padding in `ionic.scss`) while it shows; its end padding is the chevron only.**
 
 - **Combobox contract (born compliant, same as multi-select)**: the trigger carries
   `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls` (only while
@@ -128,7 +129,7 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   changes flow through `handleSelect` (combobox) / `handleIonChange` (ion), which set `value`,
   sync `formControl` (marking it dirty) and emit `changeEvent`.
 - **Clear button (both branches)**: rendered when a value is present, the control is editable,
-  and either `clearInput` is true or the field is not required. Calls `handleClearValue` (value →
+  and either `clearInput` is true or the field is not required, and `disableClear` is false. Calls `handleClearValue` (value →
   `undefined`, bound standalone or group control → `null`, marked dirty). The ion branch emits
   `changeEvent` with an empty value after clearing so controlled hosts can accept the clear.
   `handleClearValue` stops the click before it can open the select or trigger modal interception.

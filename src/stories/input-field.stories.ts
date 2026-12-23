@@ -37,6 +37,7 @@ const meta: Meta<DcfInputFieldComponent> = {
       success: false,
       hint: '',
       clearInput: false,
+      disableClear: false,
       inputEvent: fn(),
       changeEvent: fn(),
       blurEvent: fn(),
@@ -89,9 +90,14 @@ const meta: Meta<DcfInputFieldComponent> = {
         control: 'text',
         description: 'Helper text under the field (turns error-colored when `error` is set)',
       },
+      disableClear: {
+        control: 'boolean',
+        description: 'Never renders the clear button; wins over `clearInput`, the value and the required state',
+      },
       clearInput: {
         control: 'boolean',
-        description: 'Shows the inline clear button on the browser date and time picker types only; no effect on typed inputs',
+        description:
+          'Shows the inline clear button on the browser date and time picker types only; no effect on typed inputs',
       },
     },
   }),
@@ -156,6 +162,22 @@ export const States: Story = {
         <ngx-decaf-input label="Success" [value]="'Valid content'" [success]="true"></ngx-decaf-input>
         <ngx-decaf-input label="Required" placeholder="Required field" [required]="true"></ngx-decaf-input>
         <ngx-decaf-input label="Clearable (date)" type="date" [value]="'2026-12-22'" [clearInput]="true"></ngx-decaf-input>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * `disableClear`: the clear button sits at the start of the field with a divider; with `disableClear` it never
+ * renders, even with `clearInput` and a value.
+ */
+export const DisableClear: Story = {
+  name: 'Disable clear',
+  render: () => ({
+    template: `
+      <div class="max-w-md space-y-4 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+        <ngx-decaf-input label="Clear shown (start, with divider)" type="date" [value]="'2026-12-22'" [clearInput]="true"></ngx-decaf-input>
+        <ngx-decaf-input label="disableClear" type="date" [value]="'2026-12-22'" [clearInput]="true" [disableClear]="true"></ngx-decaf-input>
       </div>
     `,
   }),

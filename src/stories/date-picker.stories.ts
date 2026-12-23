@@ -142,6 +142,7 @@ export const States: Story = {
         <ngx-decaf-date-picker label="Required" placeholder="Required field" [required]="true"></ngx-decaf-date-picker>
         <ngx-decaf-date-picker label="With helper text" placeholder="Pick a date" helperText="Useful explanation"></ngx-decaf-date-picker>
         <ngx-decaf-date-picker label="Clearable" [value]="'2026-09-29'" [clearInput]="true"></ngx-decaf-date-picker>
+        <ngx-decaf-date-picker label="disableClear" [value]="'2026-09-29'" [clearInput]="true" [disableClear]="true"></ngx-decaf-date-picker>
       </div>
     `,
   }),

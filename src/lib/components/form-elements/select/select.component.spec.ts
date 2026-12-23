@@ -174,6 +174,20 @@ describe('DcfSelectComponent', () => {
     expect(fixture.nativeElement.querySelector('button')).toBeTruthy();
   });
 
+  it('disableClear never renders the clear button, beating clearInput and a value', () => {
+    fixture.componentRef.setInput('value', 'br');
+    fixture.componentRef.setInput('clearInput', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button')).toBeTruthy();
+    fixture.componentRef.setInput('disableClear', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+    expect(component.showClear()).toBe(false);
+    fixture.componentRef.setInput('disableClear', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('button')).toBeTruthy();
+  });
+
   it('clears value when handleClearValue is called', () => {
     fixture.componentRef.setInput('value', 'br');
     fixture.detectChanges();
@@ -371,10 +385,12 @@ describe('DcfSelectComponent', () => {
     expect(ionSelect.classList.contains('dcf-select')).toBe(true);
     expect(selectTheme.clearButton).toContain('absolute');
     expect(selectTheme.chevronIcon).toContain('absolute');
-    expect(selectTheme.clearButton).toContain('right-8');
-    expect(selectTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))]');
-    expect(selectTheme.clearButton).not.toContain('size-7');
-    expect(selectTheme.triggerClearable).toBe('pr-[calc(2rem+max(1.5rem,var(--dcf-control-height)*7/9)+0.75rem)]');
+    expect(selectTheme.clearButton).toContain('left-px');
+    expect(selectTheme.clearButton).toContain('w-[max(2rem,calc(var(--dcf-control-height)*8/9))]');
+    expect(selectTheme.clearButton).toContain('border-r');
+    expect(selectTheme.clearButton).not.toContain('right-8');
+    expect(selectTheme.triggerClearable).toBe('pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]');
+    expect(ionSelect.classList.contains('dcf-select-clearable')).toBe(true);
     expect(selectTheme.chevronIcon).toContain('right-3');
     expect(clear.parentElement).toBe(wrapper);
     expect(chevron.parentElement).toBe(wrapper);

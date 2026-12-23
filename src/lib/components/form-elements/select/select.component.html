@@ -236,6 +236,7 @@
           <ion-select
             #component
             [class]="resolvedTheme().ionicTrigger"
+            [class.dcf-select-clearable]="showClear()"
             [attr.aria-required]="required()"
             [id]="inputId()"
             [class.dcf-select-error]="error()"
@@ -324,6 +325,7 @@
           <ion-select
             #component
             [class]="resolvedTheme().ionicTrigger"
+            [class.dcf-select-clearable]="showClear()"
             [attr.aria-required]="required()"
             [id]="inputId()"
             [class.dcf-select-error]="error()"

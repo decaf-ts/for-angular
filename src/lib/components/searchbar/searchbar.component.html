@@ -1,14 +1,25 @@
 <div class="dcf-searchbar-component {{ elementClass }}">
-  <div [class]="resolvedTheme().shell + ' ' + resolvedTheme().size[size()].shell">
+  <div
+    [class]="resolvedTheme().shell + ' ' + resolvedTheme().size[size()].shell"
+  >
     <ngx-decaf-icon
       [name]="resolvedSearchIcon()"
       [size]="18"
-      [class]="resolvedTheme().icon"
+      [class]="
+        resolvedTheme().icon +
+        (showClear() ? ' ' + resolvedTheme().iconClearable : '')
+      "
       aria-hidden="true"
     />
     <input
       #visibleInput
-      [class]="resolvedTheme().input + ' ' + resolvedTheme().size[size()].input"
+      [class]="
+        resolvedTheme().input +
+        ' ' +
+        resolvedTheme().size[size()].input +
+        (showClear() ? ' ' + resolvedTheme().inputClearable : '') +
+        (showShortcutBadge() ? ' ' + resolvedTheme().inputBadge : '')
+      "
       [type]="type() ?? 'search'"
       [placeholder]="
         translatable() && placeholder()
@@ -37,7 +48,7 @@
         <span>K</span>
       </div>
     }
-    @if (inputValue().length > 0) {
+    @if (showClear()) {
       <button
         type="button"
         (click)="handleClear()"
