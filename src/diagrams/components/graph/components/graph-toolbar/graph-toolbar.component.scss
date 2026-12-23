@@ -298,23 +298,23 @@
   .graph-float-btn,
   .graph-float-btn--icon,
   .graph-float-btn--save-menu {
-    min-width: var(--gx-touch-target, 44px);
-    width: var(--gx-touch-target, 44px);
-    height: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .graph-float-btn--canvas,
   .graph-float-btn--run,
   .graph-float-btn--edit {
     width: auto;
-    min-width: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .graph-float-zoom-level {
-    min-width: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .graph-float-menu__item {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }

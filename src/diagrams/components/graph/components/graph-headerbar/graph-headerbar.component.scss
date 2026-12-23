@@ -195,8 +195,8 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: calc(var(--gx-control-height) * 4 / 9);
+  height: calc(var(--gx-control-height) * 4 / 9);
   padding: 0;
   border: 0;
   border-radius: dcf.$dcf-radius-full;
@@ -462,23 +462,23 @@ a {
   .dcf-tab,
   .dcf-add-tag,
   .dcf-tag-editor-save {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .dcf-btn-icon,
   .dcf-btn-ghost {
-    min-width: var(--gx-touch-target, 44px);
-    width: var(--gx-touch-target, 44px);
-    height: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .dcf-tag-pill-remove {
-    width: var(--gx-touch-target, 44px);
-    height: var(--gx-touch-target, 44px);
+    width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .dcf-actions-dropdown-item {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }
 
