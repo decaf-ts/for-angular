@@ -59,7 +59,7 @@ const openFirst = ({ canvasElement }: { canvasElement: HTMLElement }): void => {
 const meta: Meta<DcfSelectComponent> = {
   title: 'For Angular/Form Elements/Select',
   component: DcfSelectComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent, IonCard, IonCardContent, IonContent], [], {
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     args: {
       theme: undefined,
       label: 'Select Options',
@@ -214,6 +214,7 @@ export const NoClipping: Story = {
   name: 'No clipping (overflow, ion-card, ion-content)',
   render: () => ({
     props: { options: selectOptions },
+    moduleMetadata: { imports: [IonCard, IonCardContent, IonContent] },
     template: `
       <div class="max-w-md space-y-4">
         <div class="h-24 overflow-hidden rounded-lg border border-gray-200 p-3 dark:border-gray-700">
