@@ -31,3 +31,7 @@ A consumer cannot resize the harness controls with the documented `:root` overri
 Start with the token files (`variables.css`, `tokens.css`) so the scale derives from the two tokens, then replace the `min-h-9` selectors, then the pinned slots by bucket as in the survey. Decide first whether to converge the `src/ui/agent` copy or keep it.
 
 The agent that resolves this MUST move this file to `<bugs-history-dir>` in the same change that completes it; in a team-mode session the orchestrator's closing commit does it, after the reviewer approves.
+
+## Resolution (2026-12-23)
+
+Closed by the owner. This ticket described work in the harness repository and belongs there, not here; the harness already derives its text scale from `--dcf-font-size`. Not tracked in this repository.
