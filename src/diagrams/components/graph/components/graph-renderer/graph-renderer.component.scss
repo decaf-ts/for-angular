@@ -110,8 +110,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: var(--gx-space-6);
-  height: var(--gx-space-6);
+  width: calc(var(--gx-control-height) * 8 / 9);
+  height: calc(var(--gx-control-height) * 8 / 9);
   padding: 0;
   border-radius: var(--gx-radius-pill);
   border: var(--gx-border-surface);
@@ -247,8 +247,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: var(--gx-space-6);
-  height: var(--gx-space-6);
+  width: calc(var(--gx-control-height) * 8 / 9);
+  height: calc(var(--gx-control-height) * 8 / 9);
   padding: 0;
   border-radius: var(--gx-radius-pill);
   border: var(--gx-border-surface);
@@ -764,8 +764,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--gx-touch-target);
-  min-height: var(--gx-touch-target);
+  min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   border: 0;
   background: transparent;
   color: #94a3b8;
@@ -796,7 +796,7 @@
 
 .graph-renderer__palette-search-input {
   width: 100%;
-  padding: var(--gx-space-1) calc(var(--gx-touch-target) + var(--gx-space-2)) var(--gx-space-1)
+  padding: var(--gx-space-1) calc(max(var(--gx-touch-target, 44px), calc(var(--gx-control-height) * 2 / 3)) + var(--gx-space-2)) var(--gx-space-1)
     var(--gx-space-2);
   border-radius: var(--gx-radius-sm);
   border: var(--gx-border-width) solid rgba(148, 163, 184, 0.35);
@@ -817,8 +817,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--gx-touch-target);
-  min-height: var(--gx-touch-target);
+  min-width: max(var(--gx-touch-target, 44px), calc(var(--gx-control-height) * 2 / 3));
+  min-height: max(var(--gx-touch-target, 44px), calc(var(--gx-control-height) * 2 / 3));
   border: 0;
   background: transparent;
   color: #94a3b8;
@@ -848,7 +848,7 @@
   align-items: center;
   gap: var(--gx-space-2);
   width: 100%;
-  min-height: var(--gx-touch-target);
+  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   padding: var(--gx-space-2) var(--gx-space-2);
   border: 0;
   border-radius: var(--gx-radius-sm);
@@ -921,8 +921,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--gx-touch-target);
-  min-height: var(--gx-touch-target);
+  min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   padding: 0 var(--gx-space-1);
   border: 0;
   border-radius: var(--gx-radius-sm);
@@ -1010,8 +1010,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--gx-touch-target);
-  min-height: var(--gx-touch-target);
+  min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   border: 0;
   border-radius: var(--gx-radius-sm);
   background: transparent;
@@ -1040,7 +1040,7 @@
   align-items: center;
   width: calc(100% - var(--gx-space-2));
   margin: 0 var(--gx-space-1);
-  min-height: var(--gx-touch-target);
+  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   padding: var(--gx-space-2) var(--gx-space-3);
   border: 0;
   border-radius: var(--gx-radius-sm);
@@ -1483,7 +1483,7 @@
 .graph-renderer__field-place::after {
   content: "";
   position: absolute;
-  inset: calc((var(--gx-touch-target, 44px) - 100%) / -2);
+  inset: calc((max(var(--gx-touch-target, 44px), var(--gx-control-height)) - 100%) / -2);
 }
 
 @media (max-width: 640px), (pointer: coarse) {
@@ -1494,7 +1494,7 @@
   .graph-renderer__palette-show-all,
   .graph-renderer__note-btn,
   .graph-renderer__palette-btn {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   /* The palette now sits below the wrapped toolbar; cap the popup so it still

@@ -86,7 +86,7 @@
   --ngd-minimap-viewport-stroke-width: 1;
 
   --ngd-nav-button-color: var(--dcf-color-neutral-shade);
-  --ngd-nav-button-size: 1.25rem;
+  --ngd-nav-button-size: calc(var(--dcf-control-height) * 5 / 9);
   --ngd-nav-button-border-radius: var(--dcf-radius-sm);
   --ngd-nav-button-padding: 0.6875rem;
   --ngd-nav-button-background-color-hover: rgba(var(--dcf-color-text-primary-rgb), 0.05);
