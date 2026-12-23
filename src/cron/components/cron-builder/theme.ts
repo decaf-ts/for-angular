@@ -248,7 +248,7 @@ export const cronBuilderTheme = {
     'w-full rounded-lg border border-gray-300 bg-white px-3 h-(--dcf-control-height) text-sm text-gray-800 focus:border-primary-500 focus:ring-primary focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200',
   stepper: 'flex flex-col justify-center gap-0.5',
   stepperButton:
-    'flex h-4 w-6 cursor-pointer items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200',
+    'flex h-[calc(var(--dcf-control-height)*4/9)] w-[calc(var(--dcf-control-height)*2/3)] cursor-pointer items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200',
   presetHint: 'text-xs text-gray-500 dark:text-gray-400',
   fieldsGrid: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5',
   fieldLabel: 'text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400',
