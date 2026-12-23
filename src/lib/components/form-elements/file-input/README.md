@@ -60,7 +60,7 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
 - **Preview** — thumbnail only for a `data:image/*;base64` value, else an icon. Name: the chosen
   file, else the last segment of a URL/path, else the translated "Selected file". Disabled keeps the
   preview with Remove disabled. READ/DELETE/`readonly` show the same row for a data URL or a file object, with no Remove, input or focus move (`selectionPreview` and `multiple` do not change it); any other text stays text.
-- **Remove** — value and control become `undefined`, the control turns dirty (so `required` shows
+- **Remove** — a `light` outline, `small` `ngx-decaf-button`; its height (T*7/9), side padding (T/3) and text (T*7/18) come from `--dcf-control-height` through the `previewRemoveButton` slot (appended with `!` utilities), so it sits inside the row (which has `py-0.5`, thumbnail T*7/9). Value and control become `undefined`, the control turns dirty (so `required` shows
   its error on the input box), `changeEvent` emits `undefined`.
 - **Focus and live region** — after a user choice focus goes to Remove, after Remove to the input;
   never after a preset, a reset or a value set by code. One polite `role="status"` region, always
@@ -73,6 +73,7 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
   strong border `focus:border-primary-500` / `dark:focus:border-primary-300` and the
   `focus:ring-3 focus:ring-primary-500/20` glow. Do not reintroduce a `focus-visible`
   outline next to the border (double indicator).
+- **Dark picker** — the native `file:` button uses `dark:file:bg-white/[0.06]`, `dark:file:border-gray-600`, `dark:file:text-gray-200` (plus a `dark:hover:` step so the light hover does not win) and the input sets `dark:[color-scheme:dark]` so the native "No file chosen" text and scrollbars follow the palette. Do not regress.
 - **Surface** — the base `input` slot carries no background; the template appends
   `inputDefault` (`bg-transparent dark:bg-gray-900`) or `inputDisabled`
   (`bg-gray-100 dark:bg-gray-800`) so the state always wins. This matches the text-input

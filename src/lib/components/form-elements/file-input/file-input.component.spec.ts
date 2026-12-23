@@ -27,7 +27,10 @@ describe('DcfFileInputComponent', () => {
     });
     await TestBed.configureTestingModule({
       providers: [provideRouter([])],
-      imports: [DcfFileInputComponent, TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } })],
+      imports: [
+        DcfFileInputComponent,
+        TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } }),
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfFileInputComponent);
     fixture.componentRef.setInput('name', 'upload');
@@ -109,7 +112,9 @@ describe('DcfFileInputComponent', () => {
 
     await fixture.componentInstance.handleChange(selectFile(file('notes.txt', 'text/plain')));
 
-    expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: 'component.file_upload.errors.not_allowed|txt' });
+    expect(control.errors).toEqual({
+      [InputComponentErrors.notAllowed]: 'component.file_upload.errors.not_allowed|txt',
+    });
     expect(control.value).toBe('previous');
     expect(fixture.componentInstance.value()).toBeUndefined();
   });
@@ -205,7 +210,9 @@ describe('DcfFileInputComponent', () => {
       await chooseNatively(bound, file('notes.txt', 'text/plain'));
 
       expect(control.value).toBeNull();
-      expect(control.errors).toEqual({ [InputComponentErrors.notAllowed]: 'component.file_upload.errors.not_allowed|txt' });
+      expect(control.errors).toEqual({
+        [InputComponentErrors.notAllowed]: 'component.file_upload.errors.not_allowed|txt',
+      });
     });
 
     it('shows the error of a rejected first file at once, without waiting for blur', async () => {
@@ -225,7 +232,9 @@ describe('DcfFileInputComponent', () => {
       const blurred: unknown[] = [];
       bound.componentInstance.blurEvent.subscribe((e) => blurred.push(e));
 
-      (bound.nativeElement.querySelector('input[type="file"]') as HTMLInputElement).dispatchEvent(new FocusEvent('blur'));
+      (bound.nativeElement.querySelector('input[type="file"]') as HTMLInputElement).dispatchEvent(
+        new FocusEvent('blur')
+      );
 
       expect(control.touched).toBe(true);
       expect(blurred.length).toBe(1);
@@ -503,7 +512,9 @@ describe('DcfFileInputComponent', () => {
         const f = mountBare({ operation: 'read', value, label: 'Logo', hint: 'PNG only' });
         const root = f.nativeElement as HTMLElement;
         for (const el of Array.from(root.querySelectorAll('[for], [aria-describedby]'))) {
-          const ids = [el.getAttribute('for'), ...(el.getAttribute('aria-describedby') ?? '').split(' ')].filter(Boolean);
+          const ids = [el.getAttribute('for'), ...(el.getAttribute('aria-describedby') ?? '').split(' ')].filter(
+            Boolean
+          );
           for (const id of ids) expect(root.querySelector(`[id="${id}"]`), `missing #${id}`).toBeTruthy();
         }
       }
@@ -515,7 +526,10 @@ describe('DcfFileInputComponent', () => {
       for (const slot of [fileInputTheme.previewRow, fileInputTheme.previewThumb, fileInputTheme.previewName]) {
         const tokens = slot.split(' ').filter(Boolean);
         const all = [row, ...Array.from(row.querySelectorAll('*'))] as HTMLElement[];
-        expect(all.some((el) => tokens.every((t) => el.classList.contains(t))), slot).toBe(true);
+        expect(
+          all.some((el) => tokens.every((t) => el.classList.contains(t))),
+          slot
+        ).toBe(true);
       }
       expect(q(f, 'ngx-decaf-label')).toBeTruthy();
       const results = await axe.run(f.nativeElement as HTMLElement, {
@@ -540,7 +554,9 @@ describe('DcfFileInputComponent', () => {
       const check = () => {
         const root = f.nativeElement as HTMLElement;
         for (const el of Array.from(root.querySelectorAll('[for], [aria-describedby]'))) {
-          const ids = [el.getAttribute('for'), ...(el.getAttribute('aria-describedby') ?? '').split(' ')].filter(Boolean);
+          const ids = [el.getAttribute('for'), ...(el.getAttribute('aria-describedby') ?? '').split(' ')].filter(
+            Boolean
+          );
           for (const id of ids) expect(root.querySelector(`[id="${id}"]`), `missing #${id}`).toBeTruthy();
         }
         expect(root.textContent).toContain('PNG only');
@@ -588,7 +604,13 @@ describe('DcfFileInputComponent', () => {
 
     it('renders every preview slot in the chosen state and accepts a theme override', async () => {
       const { f } = mount({}, png);
-      for (const slot of ['previewRow', 'previewThumb', 'previewName', 'previewRemove'] as const) {
+      for (const slot of [
+        'previewRow',
+        'previewThumb',
+        'previewName',
+        'previewRemove',
+        'previewRemoveButton',
+      ] as const) {
         const classes = (fileInputTheme as unknown as Record<string, string>)[slot];
         expect(classes, `slot ${slot} missing`).toBeTruthy();
         const tokens = classes.split(' ').filter(Boolean);
@@ -601,7 +623,9 @@ describe('DcfFileInputComponent', () => {
       expectThemeOverrideRendered(f);
 
       const pdfBox = mount({}, pdf).f;
-      const iconTokens = (fileInputTheme as unknown as Record<string, string>)['previewIcon'].split(' ').filter(Boolean);
+      const iconTokens = (fileInputTheme as unknown as Record<string, string>)['previewIcon']
+        .split(' ')
+        .filter(Boolean);
       expect(
         (Array.from(pdfBox.nativeElement.querySelectorAll('*')) as HTMLElement[]).some((el) =>
           iconTokens.every((t) => el.classList.contains(t))
@@ -615,7 +639,9 @@ describe('DcfFileInputComponent', () => {
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
           rules: { 'color-contrast': { enabled: false } },
         });
-        expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+        expect(
+          results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)
+        ).toEqual([]);
       };
       const { f } = mount({ label: 'Logo' });
       await run(f);

@@ -8,7 +8,10 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
+    <p
+      [class]="resolvedTheme().hint"
+      [attr.id]="helperDomId()"
+    >
       {{ hint() || helperText() | translate }}
     </p>
   }
@@ -16,7 +19,8 @@
 
 <!-- The file row, shared by the chosen state and the read view; Remove only outside the read view. -->
 <ng-template #fileRow>
-  @let fileName = previewName() ?? ('component.file_input.selected_file' | translate);
+  @let fileName =
+    previewName() ?? ('component.file_input.selected_file' | translate);
   <div
     role="group"
     data-file-input-preview
@@ -42,10 +46,14 @@
       <ngx-decaf-button
         data-file-input-remove
         fill="outline"
-        color="secondary"
+        color="light"
+        size="small"
+        [className]="resolvedTheme().previewRemoveButton"
         [class]="resolvedTheme().previewRemove"
         [disabled]="isDisabled()"
-        [ariaLabel]="'component.file_input.remove_named' | translate: { name: fileName }"
+        [ariaLabel]="
+          'component.file_input.remove_named' | translate: { name: fileName }
+        "
         (clickEvent)="removeFile($event)"
       >
         {{ 'component.file_upload.buttons.remove' | translate }}
@@ -98,7 +106,9 @@
           [attr.aria-describedby]="describedBy()"
           [class]="
             resolvedTheme().input +
-            (isDisabled() ? resolvedTheme().inputDisabled : resolvedTheme().inputDefault) +
+            (isDisabled()
+              ? resolvedTheme().inputDisabled
+              : resolvedTheme().inputDefault) +
             className()
           "
           (change)="handleChange($event)"
@@ -112,6 +122,8 @@
       class="sr-only"
       role="status"
       aria-live="polite"
-    >{{ announcement() }}</div>
+    >
+      {{ announcement() }}
+    </div>
   </div>
 }

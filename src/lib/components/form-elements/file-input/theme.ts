@@ -30,6 +30,8 @@
  * @property {string} previewIcon - Icon shown for any other file.
  * @property {string} previewName - File name, cut with an ellipsis, never wrapping.
  * @property {string} previewRemove - Remove button host, pushed to the right edge of the row.
+ * @property {string} previewRemoveButton - Classes appended to the inner Remove button: height and text derived from
+ * `--dcf-control-height` (7/9 and 7/18 of it) so the button sits inside the row padding.
  * @interface IFileInputTheme
  * @memberOf module:lib/components/form-elements/file-input/theme
  */
@@ -47,6 +49,7 @@ export interface IFileInputTheme {
   readonly previewIcon: string;
   readonly previewName: string;
   readonly previewRemove: string;
+  readonly previewRemoveButton: string;
 }
 
 /**
@@ -63,14 +66,17 @@ export const fileInputTheme = {
   group: 'w-full',
   inputWrap: 'relative',
   input:
-    'focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:focus:border-primary-300 h-(--dcf-control-height) w-full overflow-hidden rounded-lg border border-gray-300 text-sm text-gray-500 shadow-theme-xs transition-colors file:mr-5 file:border-collapse file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:h-full file:py-0 file:pl-3.5 file:pr-3 file:text-sm file:text-gray-700 placeholder:text-gray-500 hover:file:bg-gray-100 focus:file:ring-primary-300 dark:border-gray-700 dark:text-gray-400 dark:text-white/90 dark:file:border-gray-800 dark:file:bg-white/[0.03] dark:file:text-gray-400 dark:placeholder:text-white/50 ',
+    'focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:focus:border-primary-300 h-(--dcf-control-height) w-full overflow-hidden rounded-lg border border-gray-300 text-sm text-gray-500 shadow-theme-xs transition-colors file:mr-5 file:border-collapse file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:h-full file:py-0 file:pl-3.5 file:pr-3 file:text-sm file:text-gray-700 placeholder:text-gray-500 hover:file:bg-gray-100 focus:file:ring-primary-300 dark:border-gray-700 dark:[color-scheme:dark] dark:text-gray-400 dark:file:border-gray-600 dark:file:bg-white/[0.06] dark:file:text-gray-200 dark:hover:file:bg-white/[0.12] dark:placeholder:text-white/50 ',
   inputDefault: 'bg-transparent dark:bg-gray-900 ',
   inputDisabled: 'bg-gray-100 dark:bg-gray-800 opacity-50 cursor-not-allowed ',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
   previewRow:
-    'flex min-h-(--dcf-control-height) items-center gap-3 rounded-lg border border-gray-200 bg-white p-2 dark:border-gray-700 dark:bg-white/[0.03]',
-  previewThumb: 'block size-8 shrink-0 overflow-hidden rounded-md [&>div]:size-full [&_img]:size-full [&_img]:object-cover',
+    'flex min-h-(--dcf-control-height) items-center gap-3 rounded-lg border border-gray-200 bg-white px-2 py-0.5 dark:border-gray-700 dark:bg-white/[0.03]',
+  previewThumb:
+    'block size-[calc(var(--dcf-control-height)*7/9)] shrink-0 overflow-hidden rounded-md [&>div]:size-full [&_img]:size-full [&_img]:object-cover',
   previewIcon: 'shrink-0 text-gray-500 dark:text-gray-400',
   previewName: 'min-w-0 flex-1 truncate text-sm text-gray-700 dark:text-gray-300',
   previewRemove: 'ml-auto shrink-0',
+  previewRemoveButton:
+    'h-[calc(var(--dcf-control-height)*7/9)]! px-[calc(var(--dcf-control-height)/3)]! text-[length:calc(var(--dcf-control-height)*7/18)]!',
 } as const satisfies IFileInputTheme;
