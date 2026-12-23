@@ -22,6 +22,7 @@ const AUTO_SAVE_ENABLED = signal(false);
 const SAVING = signal(false);
 const CAN_UPDATE = signal(true);
 const CAN_RUN = signal(true);
+const CAN_TEST_STEP = signal(true);
 const ENGINE_LABEL = signal('Local');
 
 const CANVAS_SCALE = signal(1);
@@ -39,6 +40,7 @@ const SAVE_MOCK = { saving: SAVING };
 const CAPABILITIES_MOCK = {
   canUpdateWorkflow: CAN_UPDATE,
   canRunWorkflow: CAN_RUN,
+  canTestStep: CAN_TEST_STEP,
   engineLabel: ENGINE_LABEL,
   load: () => Promise.resolve(),
 };
@@ -78,12 +80,14 @@ function withToolbarState(state: {
   saving?: boolean;
   canUpdate?: boolean;
   canRun?: boolean;
+  canTestStep?: boolean;
   engineLabel?: string;
 }): void {
   AUTO_SAVE_ENABLED.set(state.autoSave ?? false);
   SAVING.set(state.saving ?? false);
   CAN_UPDATE.set(state.canUpdate ?? true);
   CAN_RUN.set(state.canRun ?? true);
+  CAN_TEST_STEP.set(state.canTestStep ?? true);
   ENGINE_LABEL.set(state.engineLabel ?? 'Local');
 }
 
@@ -131,7 +135,12 @@ export const autoSaveEnabled: Story = toolbarStory({ autoSave: true });
 
 export const saving: Story = toolbarStory({ saving: true });
 
-export const engineUnsupported: Story = toolbarStory({ canUpdate: false, canRun: false, engineLabel: 'Dagster' });
+export const engineUnsupported: Story = toolbarStory({
+  canUpdate: false,
+  canRun: false,
+  canTestStep: false,
+  engineLabel: 'Dagster',
+});
 
 /** P4-10 (UI7): the explicit canvas zoom + expand/collapse-all cluster. */
 export const canvasControls: Story = toolbarStory({}, { scale: 1.5 });

@@ -83,7 +83,9 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective implements Aft
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<ITimePickerTheme>}
    */
-  protected readonly resolvedTheme = computed<ITimePickerTheme>(() => mergeTheme<ITimePickerTheme>(timePickerTheme, this.theme()));
+  protected readonly resolvedTheme = computed<ITimePickerTheme>(() =>
+    mergeTheme<ITimePickerTheme>(timePickerTheme, this.theme())
+  );
 
   /**
    * @description Initial default time value.
@@ -99,6 +101,15 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective implements Aft
    * IDs. Order is always: caller ids, then `<inputId>-error` while `error()` is set and the error element renders, then
    * `<inputId>-helper` LAST, matching the text input reference. Attribute omitted when empty.
    */
+  /** Whether the inline clear button shows. */
+  protected readonly showClear = computed(
+    () =>
+      (this.clearInput() || (!this.required() && !!this.value())) &&
+      !!this.value() &&
+      !this.disabled() &&
+      !this.readonly()
+  );
+
   protected readonly describedBy = computed(() => {
     const helperId = this.helperDomId();
     const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);

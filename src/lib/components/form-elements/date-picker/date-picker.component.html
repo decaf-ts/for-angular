@@ -8,7 +8,10 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
+    <p
+      [class]="resolvedTheme().hint"
+      [attr.id]="helperDomId()"
+    >
       {{ hint() || helperText() | translate }}
     </p>
   }
@@ -51,7 +54,11 @@
           #dateInput
           [id]="inputId()"
           [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-          [ngClass]="[elementClass, resolvedTheme().control]"
+          [ngClass]="[
+            elementClass,
+            resolvedTheme().control,
+            showClear() ? resolvedTheme().controlClearable : '',
+          ]"
           [formControlName]="name()"
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
@@ -59,12 +66,7 @@
           [attr.aria-describedby]="describedBy()"
         />
 
-        @if (
-          (clearInput() || (!required() && value())) &&
-          value() &&
-          !disabled() &&
-          !readonly()
-        ) {
+        @if (showClear()) {
           <button
             type="button"
             (click)="handleClearValue($event)"
@@ -109,7 +111,11 @@
           [id]="inputId()"
           [name]="name()"
           [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-          [ngClass]="[elementClass, resolvedTheme().control]"
+          [ngClass]="[
+            elementClass,
+            resolvedTheme().control,
+            showClear() ? resolvedTheme().controlClearable : '',
+          ]"
           [disabled]="disabled()"
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
@@ -117,12 +123,7 @@
           [attr.aria-describedby]="describedBy()"
         />
 
-        @if (
-          (clearInput() || (!required() && value())) &&
-          value() &&
-          !disabled() &&
-          !readonly()
-        ) {
+        @if (showClear()) {
           <button
             type="button"
             (click)="handleClearValue($event)"

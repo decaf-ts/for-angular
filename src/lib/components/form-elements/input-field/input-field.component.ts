@@ -70,7 +70,9 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<IInputFieldTheme>}
    */
-  protected readonly resolvedTheme = computed<IInputFieldTheme>(() => mergeTheme<IInputFieldTheme>(inputFieldTheme, this.theme()));
+  protected readonly resolvedTheme = computed<IInputFieldTheme>(() =>
+    mergeTheme<IInputFieldTheme>(inputFieldTheme, this.theme())
+  );
 
   /**
    * @description Internal fallback control of the no-form branch.
@@ -147,6 +149,16 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
    * input, and the id is moved out of the caller position to the end so the order is the
    * same wrapped and unwrapped. Attribute omitted when empty.
    */
+  /** Whether the inline clear button shows. */
+  protected readonly showClear = computed(
+    () =>
+      this.clearableType() &&
+      (this.clearInput() || (!this.required() && !!this.value())) &&
+      !!this.value() &&
+      !this.disabled() &&
+      !this.readonly()
+  );
+
   protected readonly describedBy = computed(() => {
     const helperId = this.helperDomId();
     const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);

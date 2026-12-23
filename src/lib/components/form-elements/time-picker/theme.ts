@@ -20,6 +20,7 @@
  * @property {string} control - Height classes appended to the input on both editable branches,
  * following `--dcf-control-height`.
  * @property {string} clearButton - Inline clear button overlaid on the input.
+ * @property {string} controlClearable - Right padding appended to the input while the clear button shows: 1rem at the base control height, growing only with the button's growth beyond its 28px base.
  * @property {string} clearIcon - Class string of the clear icon (`className` input).
  * @property {string} iconWrap - Absolutely positioned wrapper of the clock icon.
  * @property {string} icon - Class string of the clock icon (`className` input).
@@ -34,6 +35,7 @@ export interface ITimePickerTheme {
   readonly inputWrap: string;
   readonly control: string;
   readonly clearButton: string;
+  readonly controlClearable: string;
   readonly clearIcon: string;
   readonly iconWrap: string;
   readonly icon: string;
@@ -59,6 +61,7 @@ export const timePickerTheme = {
   control: 'h-(--dcf-control-height) py-0!',
   clearButton:
     'absolute right-9 top-1/2 inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))] -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  controlClearable: 'pr-[calc(1rem+max(0px,calc(var(--dcf-control-height)*7/9)-1.75rem))]',
   clearIcon: 'leading-none',
   iconWrap:
     'absolute inline-flex items-center text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400',

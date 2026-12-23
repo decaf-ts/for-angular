@@ -90,7 +90,9 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<IDatePickerTheme>}
    */
-  protected readonly resolvedTheme = computed<IDatePickerTheme>(() => mergeTheme<IDatePickerTheme>(datePickerTheme, this.theme()));
+  protected readonly resolvedTheme = computed<IDatePickerTheme>(() =>
+    mergeTheme<IDatePickerTheme>(datePickerTheme, this.theme())
+  );
 
   /**
    * @description Flatpickr calendar selection mode.
@@ -106,6 +108,15 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
    * IDs. Order is always: caller ids, then `<inputId>-error` while `error()` is set and the error element renders, then
    * `<inputId>-helper` LAST, matching the text input reference. Attribute omitted when empty.
    */
+  /** Whether the inline clear button shows. */
+  protected readonly showClear = computed(
+    () =>
+      (this.clearInput() || (!this.required() && !!this.value())) &&
+      !!this.value() &&
+      !this.disabled() &&
+      !this.readonly()
+  );
+
   protected readonly describedBy = computed(() => {
     const helperId = this.helperDomId();
     const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
@@ -184,6 +195,7 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
       this.helperText();
       this.ariaDescribedBy();
       this.flatpickrReady();
+      this.showClear();
       this.syncVisibleInputAttributes();
     });
   }
@@ -327,6 +339,8 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     visible.disabled = this.disabled();
     visible.readOnly = this.readonly();
     visible.required = this.required() ?? false;
+    // Flatpickr copies the classes once at creation: keep the clear-button padding in step.
+    visible.classList.toggle(this.resolvedTheme().controlClearable, this.showClear());
 
     // Same description list as the hidden original: caller ids, the rendered error id and the
     // helper id last (the helper is an independent block and stays visible in error).

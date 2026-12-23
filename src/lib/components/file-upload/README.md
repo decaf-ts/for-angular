@@ -54,6 +54,7 @@ text token in dark mode.
 - Preview: `previewHandler` wins over everything; images open the lightbox modal with
   validated `data:image/*;base64` markup; XML opens an inline modal showing the
   base64-decoded, HTML-escaped content as text in a `<pre>`.
+- The remove button follows the control height (5/9) and its `ti-x` icon a third of it (`removeIconSize` theme slot, a CSS length fed to the icon `size`): 12px at the base 36px.
 - `ngOnDestroy` resets local state only — the parent form control is never touched.
 - READ mode: no drop area; empty shows the translated message, refreshing a skeleton,
   and stored files render one `ngx-decaf-list-item` row per entry (click to preview).

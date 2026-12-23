@@ -286,6 +286,20 @@ describe('DcfDatePickerComponent', () => {
       expect(datePickerTheme.clearButton).not.toContain('size-7');
     });
 
+    it('reserves right padding for the grown clear button only while it shows (1rem at the base height)', () => {
+      expect(datePickerTheme.controlClearable).toBe(
+        'pr-[calc(1rem+max(0px,calc(var(--dcf-control-height)*7/9)-1.75rem))]'
+      );
+      const input = (): HTMLInputElement =>
+        fixture.nativeElement.querySelector('input:not([type="hidden"])') as HTMLInputElement;
+      fixture.detectChanges();
+      expect(input().classList.contains(datePickerTheme.controlClearable)).toBe(false);
+      fixture.componentRef.setInput('value', '2024-06-15');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button[aria-label]')).toBeTruthy();
+      expect(input().classList.contains(datePickerTheme.controlClearable)).toBe(true);
+    });
+
     it('renders the standalone branch slots: group wrapper, clear button, icons and hint', () => {
       fixture.componentRef.setInput('value', '2024-06-15');
       fixture.componentRef.setInput('hint', 'Pick a date');
@@ -318,4 +332,4 @@ describe('DcfDatePickerComponent', () => {
   it('DcfDatePickerComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

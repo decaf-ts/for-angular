@@ -972,6 +972,10 @@ describe('DcfFileUploadComponent (file-upload checks)', () => {
       expectSlotRendered(fileUploadTheme.removeButton);
       expect(fileUploadTheme.removeButton).toContain('h-[calc(var(--dcf-control-height)*5/9)]');
       expect(fileUploadTheme.removeButton).toContain('w-[calc(var(--dcf-control-height)*5/9)]');
+      expect(fileUploadTheme.removeIconSize).toBe('calc(var(--dcf-control-height)/3)');
+      const removeIcon = (fixture.nativeElement.querySelector('button[aria-label] svg') as SVGElement | null)?.style;
+      expect(removeIcon?.width).toBe('calc(var(--dcf-control-height)/3)');
+      expect(removeIcon?.height).toBe('calc(var(--dcf-control-height)/3)');
       expect(fileUploadTheme.fileName).toContain('text-[length:calc(var(--dcf-control-height)*7/18)]');
       expect(fileUploadTheme.fileSize).toContain('text-[length:calc(var(--dcf-control-height)/3)]');
       const cardName = elementWithClasses(fileUploadTheme.fileName);
@@ -1051,4 +1055,4 @@ describe('DcfFileUploadComponent (file-upload checks)', () => {
     const fixture = await createFileUpload();
     expectThemeOverrideRendered(fixture);
   });
-})
+});

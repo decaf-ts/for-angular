@@ -4,6 +4,8 @@ import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
 import { IonApp, provideIonicAngular } from '@ionic/angular';
 import { TranslateLoader, TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
 import { applicationConfig, moduleMetadata, type IStory, type Preview } from '@storybook/angular-vite';
+import { addIcons } from 'ionicons';
+import { checkmark, close, createOutline } from 'ionicons/icons';
 import { take } from 'rxjs';
 import { Environment } from '../src/environments/environment';
 import { provideDecafDynamicComponents } from '../src/lib/shared/dynamic-components';
@@ -15,6 +17,10 @@ import { I18nLoaderFactory, I18nParser, provideDecafI18nLoader } from '../src/li
 // Side-effect import: loading the barrel decorates every @Dynamic component, registering
 // them on the NgxRenderingEngine registry so ngx-decaf-layout/renderer resolve inside stories.
 import '../src/lib/components/index';
+
+// The app serves ionicons SVGs from /svg (angular.json assets); Storybook does not, so the icons
+// that app components name directly (graph breadcrumbs) are registered here.
+addIcons({ checkmark, close, createOutline });
 
 const preview: Preview = {
   tags: ['autodocs'],
