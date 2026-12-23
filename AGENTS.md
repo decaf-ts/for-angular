@@ -73,6 +73,16 @@ Durable project decisions go in `instructions.md` under Decisions.
   `npm run coverage`, scoped suites `npm run test:components` / `test:services` / `test:graph`,
   e2e `npm run playwright` (dev server up via `npm start`), builds `npm run build:lib` /
   `npm run build:prod`, docs `npm run docs`.
+- **Control sizing** (owner rules 2026-12-21 to 2026-12-23; full detail in the `decaf-angular-styling` skill and `DESIGN.md`):
+  - ONE size token, `--dcf-control-height` (T: 36px; 42px on `pointer: coarse`). Every control and every sub-element
+    derives from it as a fraction in its `theme.ts` (Tailwind calc, e.g. `size-[calc(var(--dcf-control-height)*5/9)]`) or
+    in its `.scss`; no fixed control heights or sizes. At T=36 each value must equal the previous pixel value.
+  - Text beside a control follows the height: `calc(var(--dcf-control-height)*7/18)` (14px at T=36); never a `text-sm`
+    or fixed font size in a control theme. Interactive rows use `min-h-(--dcf-control-height)`.
+  - ONE touch token, `--dcf-size-touch` (42px), is a fixed floor, never proportional. Other consumers (`--gx-touch-target`,
+    coarse control height) inherit it with a fallback to the old 44px; nobody redefines it.
+  - Storybook: `darkModeTemplate(..., { frame: false })` paints no surface; under an OS dark preference the palette goes
+    dark on a white canvas (white-on-white text). Use the framed default unless the component paints its own background.
 - **Test and build economy** (owner rule 2026-12-12):
   - Run specs with `npm run test:fast` (`bin/vite-runner.mjs`: same suite as `test:all`, with as many Vitest workers as
     memory allows), never plain `npm run test:all`. Scoped run: ONE call with every affected spec,

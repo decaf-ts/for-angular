@@ -2,6 +2,11 @@
 author: claude/sonnet-5.5
 session: unknown
 date: 2026-12-23
+resolved_by: "claude/sonnet-5.5"
+resolved_session: "unknown"
+resolved_at: "2026-12-23"
+resolution: "wontfix"
+resolution_note: "owner keeps instructions.md ignored on purpose (personal use); sizing rules moved to AGENTS.md, variables.scss and dark-mode.ts"
 ---
 
 # TICKET-23-12-2026-04: Decide whether workdocs/ai/project/instructions.md stays gitignored

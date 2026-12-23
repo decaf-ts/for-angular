@@ -119,7 +119,11 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   /* Control height and base font size: the library-wide sizing tokens.
      Override --dcf-control-height on :root or any ancestor (controls read it directly);
      override --dcf-font-size on :root (the --text-* steps below compute it at :root, so a
-     scoped font change overrides --text-* on that scope instead). */
+     scoped font change overrides --text-* on that scope instead).
+     Components derive every control and sub-element size from --dcf-control-height as a fraction
+     (e.g. calc(var(--dcf-control-height) * 5 / 9)) and the text beside a control as
+     calc(var(--dcf-control-height) * 7 / 18); never a fixed px control size. Touch minimums use the
+     single token --dcf-size-touch below as a floor (max(...)), never as a proportional size. */
   --dcf-control-height: 2.25rem; /* 36px */
   --dcf-font-size: 0.875rem; /* 14px */
 

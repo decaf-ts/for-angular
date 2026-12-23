@@ -16,7 +16,9 @@ export interface DarkModeTemplateOptions {
  *
  * With `options.frame === false` it renders no card at all — only a slim header row (title and
  * theme toggle) above the template, which fills the canvas (`w-full h-full flex flex-col gap-4`).
- * Use that for components that are themselves a full surface.
+ * Use that for components that are themselves a full surface. It paints NO background: under an OS dark
+ * preference the palette turns dark on a white canvas (white text on white), so never use it for a
+ * component that has no background of its own (the terminal cards were hit by this).
  *
  * @param template - Story markup rendered inside the frame.
  * @param title - Heading shown above the toggle button.
