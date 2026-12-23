@@ -206,14 +206,14 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
   searchEl = viewChild<ElementRef<HTMLInputElement>>('searchEl');
 
   /** @description Whether the panel renders its search box: more than {@link SELECT_SEARCH_THRESHOLD} options. */
-  readonly searchable = computed(() => (this.options()?.length ?? 0) > SELECT_SEARCH_THRESHOLD);
+  readonly searchable = computed(() => (this.resolvedOptions()?.length ?? 0) > SELECT_SEARCH_THRESHOLD);
 
   /**
    * @description Options matching the search term (case-insensitive on the rendered text).
    * @summary The full option list while the term is empty.
    */
   readonly visibleOptions = computed(() => {
-    const options = this.options() ?? [];
+    const options = this.resolvedOptions() ?? [];
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) return options;
     return options.filter((option) => this.optionLabel(option.text).toLowerCase().includes(term));
@@ -228,7 +228,7 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
   readonly selectedOption = computed(() => {
     const shown = this.shownValue();
     if (shown == null) return undefined;
-    return (this.options() ?? []).find((option) => this.compareValues(option.value, shown));
+    return (this.resolvedOptions() ?? []).find((option) => this.compareValues(option.value, shown));
   });
 
   /** @description Id of the keyboard-active option row, referenced by `aria-activedescendant`. */
@@ -244,7 +244,9 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
 
   /** @description Classes of the chevron `ngx-decaf-icon`, rotated while the panel is open. */
   get chevronIconClasses(): string {
-    return this.isOpen() ? `${this.resolvedTheme().chevronIcon} ${this.resolvedTheme().chevronOpen}` : this.resolvedTheme().chevronIcon;
+    return this.isOpen()
+      ? `${this.resolvedTheme().chevronIcon} ${this.resolvedTheme().chevronOpen}`
+      : this.resolvedTheme().chevronIcon;
   }
 
   /** @description Whether the clear button renders: a value, editable, and `clearInput` or not required. */
@@ -330,7 +332,7 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
    */
   readonly resolvedInterface = computed<SelectInterface | 'modal'>(() => {
     const requested = this.interface();
-    const count = (this.options() ?? []).length;
+    const count = (this.resolvedOptions() ?? []).length;
     if (count > 10 && requested === SelectFieldInterfaces.POPOVER) return SelectFieldInterfaces.MODAL;
     if (count <= 1) return SelectFieldInterfaces.POPOVER;
     return requested;
@@ -524,7 +526,7 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
    * @return {void}
    */
   override handleSelect(optionValue: unknown, event?: Event): void {
-    const option = (this.options() ?? []).find((candidate) => candidate.value === optionValue);
+    const option = (this.resolvedOptions() ?? []).find((candidate) => candidate.value === optionValue);
     if (this.disabled() || option?.disabled) return;
     if (!this.controlled()) {
       this.value.set(optionValue as string);
@@ -639,7 +641,7 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
     event.stopImmediatePropagation();
     const modal = await getNgxSelectOptionsModal(
       this.label() || this.name(),
-      (this.options() ?? []) as SelectOption[],
+      (this.resolvedOptions() ?? []) as SelectOption[],
       { translatable: this.translatable() } as unknown as Parameters<typeof getNgxSelectOptionsModal>[2],
       this.name()
     );

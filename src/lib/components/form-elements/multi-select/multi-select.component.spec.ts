@@ -597,7 +597,15 @@ describe('DcfMultiSelectComponent', () => {
     });
   });
 
+  it('inherits the generic label for a blank empty option', () => {
+    fixture.componentRef.setInput('options', [{ value: '', text: '' }, ...options]);
+    component.selectedOptions.set(['']);
+    fixture.detectChanges();
+    expect(component.selectedValuesText).toEqual(['No selection']);
+    expect(component.resolvedOptions()).toHaveLength(3);
+  });
+
   it('DcfMultiSelectComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

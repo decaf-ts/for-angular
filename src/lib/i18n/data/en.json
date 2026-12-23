@@ -1400,6 +1400,7 @@
     "select": {
       "clear": "Clear field",
       "search": "Search options",
+      "no_selection": "No selection",
       "no_results": "No results found"
     },
     "range": {

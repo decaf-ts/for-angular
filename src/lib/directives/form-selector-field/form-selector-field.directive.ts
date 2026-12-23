@@ -4,11 +4,17 @@
  * @summary Extends {@link DcfFormFieldDirective} to provide shared selection capabilities across
  * select, checkbox, and radio controls (options mapping, comparator resolution, value equality, and label resolution).
  */
-import { Directive, input, model } from '@angular/core';
+import { computed, Directive, inject, input, model } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+import { EMPTY } from 'rxjs';
 import { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import type { SelectCompareFn } from '@ionic/core';
 import { CheckboxOption, SelectOption } from '../../shared/types';
 import { DcfFormFieldDirective } from '../form-field/form-field.directive';
+
+/** i18n key of the generic label of an empty-value option that has no label. */
+export const NO_SELECTION_KEY = 'component.select.no_selection';
 
 /**
  * @description Abstract base directive for selector form controls (select, checkbox, radio).
@@ -30,6 +36,26 @@ export abstract class DcfFormSelectorFieldDirective extends DcfFormFieldDirectiv
    * @description Array of options available for selection.
    */
   options = model<(SelectOption | CheckboxOption)[] | undefined>();
+
+  private readonly selectorLangChange = toSignal(inject(TranslateService, { optional: true })?.onLangChange ?? EMPTY);
+
+  /**
+   * @description Options as every consumer must read them: an option with an empty value (`''`, `null`
+   * or `undefined`) and a blank label gets the generic, already translated `component.select.no_selection` label.
+   * @summary Never mutates {@link options}; options that carry a label, and lists without an empty option, pass through
+   * untouched (the component does not create an empty option).
+   */
+  readonly resolvedOptions = computed<(SelectOption | CheckboxOption)[]>(() => {
+    this.selectorLangChange();
+    const options = this.options() ?? [];
+    if (!options.some((o) => this.isBlankEmptyOption(o))) return options;
+    const label = String(this.translateService.instant(NO_SELECTION_KEY));
+    return options.map((o) => (this.isBlankEmptyOption(o) ? { ...o, text: label } : o));
+  });
+
+  private isBlankEmptyOption(option: { text?: unknown; value?: unknown }): boolean {
+    return (option.value == null || option.value === '') && !String(option.text ?? '').trim();
+  }
 
   /**
    * @description Custom comparator function or property name to determine option equality.

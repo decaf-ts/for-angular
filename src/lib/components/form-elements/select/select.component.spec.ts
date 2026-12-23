@@ -10,6 +10,8 @@ import { formFieldTheme } from '../../../directives/form-field/config';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import type { InputChangeEventDetail } from '../../../directives/form-field/form-field.directive';
+import libEn from '../../../i18n/data/en.json';
+import libPt from '../../../i18n/data/pt.json';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
 describe('DcfSelectComponent', () => {
@@ -629,6 +631,74 @@ describe('DcfSelectComponent', () => {
     });
   });
 
+  describe('generic label of a blank empty option', () => {
+    const setOptions = (opts: { value: unknown; text?: string }[], value?: unknown): void => {
+      TestBed.inject(TranslateService).setTranslation(
+        'en',
+        { component: { select: { no_selection: 'No selection' } } },
+        true
+      );
+      TestBed.inject(TranslateService).use('en');
+      fixture.componentRef.setInput('options', opts);
+      if (value !== undefined) fixture.componentRef.setInput('value', value);
+      fixture.detectChanges();
+    };
+
+    it('shows the generic label on the trigger and the panel row for blank labels', () => {
+      setOptions(
+        [
+          { value: '', text: '  ' },
+          { value: 'us', text: 'United States' },
+        ],
+        ''
+      );
+      expect(trigger().textContent).toContain('No selection');
+      open();
+      expect(rows()[0].textContent).toContain('No selection');
+    });
+
+    it('also covers null/undefined values and a missing text', () => {
+      setOptions([{ value: null }, { value: undefined, text: '' }, { value: 'us', text: 'US' }]);
+      open();
+      expect(
+        rows()
+          .slice(0, 2)
+          .map((r) => r.textContent?.trim())
+      ).toEqual(['No selection', 'No selection']);
+    });
+
+    it('filters by the generic label', () => {
+      setOptions([{ value: '', text: '' }, ...Array.from({ length: 12 }, (_, i) => ({ value: i, text: `Opt ${i}` }))]);
+      open();
+      const input = search() as HTMLInputElement;
+      input.value = 'no sel';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(1);
+    });
+
+    it('keeps a consumer label and the consumer array untouched', () => {
+      const opts = [
+        { value: '', text: 'Anything' },
+        { value: '', text: '' },
+      ];
+      setOptions(opts);
+      expect(component.resolvedOptions()[0]).toBe(opts[0]);
+      expect(component.resolvedOptions()[1].text).toBe('No selection');
+      expect(opts[1].text).toBe('');
+    });
+
+    it('does not add an empty option to a list without one', () => {
+      expect(component.resolvedOptions()).toBe(component.options());
+      expect(component.resolvedOptions()).toHaveLength(2);
+    });
+
+    it('ships the i18n key in en and pt', () => {
+      expect(libEn.component.select.no_selection).toBe('No selection');
+      expect(libPt.component.select.no_selection).toBe('Nenhum selecionado');
+    });
+  });
+
   describe('search', () => {
     it('renders no search box with 6 options or fewer', () => {
       manyOptions(6);
@@ -1090,4 +1160,4 @@ describe('DcfSelectComponent', () => {
   it('DcfSelectComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

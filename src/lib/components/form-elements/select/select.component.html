@@ -177,7 +177,10 @@
     />
   }
   @if (hint() || helperText()) {
-    <p [class]="resolvedTheme().hint" [attr.id]="helperDomId()">
+    <p
+      [class]="resolvedTheme().hint"
+      [attr.id]="helperDomId()"
+    >
       {{ hint() || helperText() | translate }}
     </p>
   }
@@ -251,7 +254,7 @@
             (click)="handleSelectClick($event)"
             (ionDismiss)="handleIonDismiss()"
           >
-            @for (option of options(); track $index) {
+            @for (option of resolvedOptions(); track $index) {
               @if (resolvedInterface() !== SelectFieldInterfaces.MODAL) {
                 <ion-select-option
                   [value]="option.value"
@@ -339,7 +342,7 @@
             (click)="handleSelectClick($event)"
             (ionDismiss)="handleIonDismiss()"
           >
-            @for (option of options(); track $index) {
+            @for (option of resolvedOptions(); track $index) {
               @if (resolvedInterface() !== SelectFieldInterfaces.MODAL) {
                 <ion-select-option
                   [value]="option.value"

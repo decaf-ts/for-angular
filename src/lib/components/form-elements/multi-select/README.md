@@ -35,6 +35,8 @@ for dynamic rendering via `@Dynamic()`.
 
 ### Behavior contracts
 
+- **Generic empty label**: inherited from the select; read `resolvedOptions()` (never `options()`) so a blank-label empty-value
+  option renders `component.select.no_selection` in chips and rows.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and

@@ -1400,6 +1400,7 @@
     "select": {
       "clear": "Limpar campo",
       "search": "Pesquisar opções",
+      "no_selection": "Nenhum selecionado",
       "no_results": "Nenhum resultado encontrado"
     },
     "range": {

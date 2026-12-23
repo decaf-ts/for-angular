@@ -64,6 +64,12 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
 
 ### Behavior contracts
 
+- **Blank empty option gets a generic label**: an option whose value is empty (`''`, `null`,
+  `undefined`) and whose `text` is blank (empty, whitespace, missing) is shown as
+  `component.select.no_selection` ("No selection" / "Nenhum selecionado"). Done once in
+  `resolvedOptions` (`DcfFormSelectorFieldDirective`, never mutates `options`); the trigger, panel rows,
+  search filter, ion-select options and modal read `resolvedOptions()`, not `options()`. A consumer label is never
+  overridden and the component never adds an empty option to a list that has none.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
