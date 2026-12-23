@@ -180,7 +180,7 @@
 @media (max-width: 640px), (pointer: coarse) {
   .graph-switch-edit-modal__drag-handle,
   .graph-switch-edit-modal__remove {
-    min-width: var(--gx-touch-target, 44px);
-    min-height: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }

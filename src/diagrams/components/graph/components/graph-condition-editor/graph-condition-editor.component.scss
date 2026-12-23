@@ -231,7 +231,7 @@
   .condition-editor__port-btn,
   .condition-editor__convert-btn,
   .condition-editor__preview-btn {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
     height: auto;
   }
 }

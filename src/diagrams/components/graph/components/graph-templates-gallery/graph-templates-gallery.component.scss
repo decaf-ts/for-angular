@@ -165,7 +165,7 @@
   .dcf-templates-close,
   .dcf-templates-card-action,
   .dcf-templates-import {
-    min-width: var(--gx-touch-target, 44px);
-    min-height: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }
