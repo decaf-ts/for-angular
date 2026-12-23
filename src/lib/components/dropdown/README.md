@@ -27,6 +27,8 @@ Panel (`ngx-decaf-dropdown`):
 - `isOpen` — input; renders nothing when false.
 - `id` — optional id rendered on the `role="menu"` panel; lets a trigger point
   `aria-controls` at it and identifies that trigger as this dropdown's own toggle.
+- `anchor` — optional `HTMLElement` / `ElementRef` of the trigger. When null, the host's previous
+  element sibling is used, else its parent element.
 - `closeEvent` — output; emitted on outside `mousedown`.
 - `ariaLabel` / `ariaLabelledBy` — optional accessible name for the `role="menu"` panel.
 - `baseClassName` — default positioning/skin (`absolute z-40 right-0 mt-2 rounded-xl
@@ -46,6 +48,12 @@ Item (`ngx-decaf-dropdown-item`):
   keeps plain `role="menuitem"` with no `aria-checked`.
 
 ### Behavior contracts
+
+- The open panel is shown in the top layer by `[dcfOverlayPanel]`
+  (`directives/overlay-panel`), so containers cannot clip it. The panel's CSS (`right-0 mt-2`, or
+  a `baseClassName` such as `left-0 bottom-full`) still decides the preferred side, edge and gap;
+  it flips when it does not fit and follows the anchor on scroll and resize. Without the Popover
+  API the CSS positioning alone applies.
 
 - Outside-click: a document `mousedown` listener closes when the click is outside the
   panel and outside this dropdown's own toggle. The own toggle is identified from the element

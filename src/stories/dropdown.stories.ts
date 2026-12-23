@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { IonCard, IonContent } from '@ionic/angular';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfCardComponent } from '../lib/components/card/card.component';
@@ -27,7 +28,9 @@ import { getStoryMeta } from './utils/story-meta';
  * pattern bans story-local component classes): the route now points at the standalone
  * `DcfCardComponent`, already imported into the story module, so the route item still navigates
  * without a "cannot match any route" error. Deliberate omissions: none — every declared input
- * and output of both components is exercised.
+ * and output of both components is exercised. `Clipping containers` opens the menu inside an
+ * `overflow:hidden` box and inside `ion-card` in a scrolling `ion-content`, proving the top-layer
+ * panel is not clipped, flips near the bottom and follows its trigger.
  */
 const meta: Meta<DcfDropdownComponent> = {
   title: 'For Angular/Dropdown',
@@ -317,6 +320,50 @@ export const PanelPlacement: Story = {
         </div>
       </div>
     `,
+  }),
+};
+
+/**
+ * @description Menus inside clipping containers.
+ * @summary Open each menu: the panel is not cut by the `overflow:hidden` box, the `ion-card` or the
+ * `ion-content` scroll area. Scroll the content area: the panel follows its trigger and flips
+ * above it when there is no room below.
+ */
+export const ClippingContainers: Story = {
+  name: 'Clipping containers',
+  render: () => ({
+    props: { closeEvent: fn(), first: signal(false), second: signal(false) },
+    template: `
+      <div class="flex flex-col gap-4 p-4">
+        <div id="clip-box" class="relative h-16 w-72 overflow-hidden rounded-lg border border-dashed border-gray-400 p-2">
+          <div class="relative inline-block">
+            <button type="button" id="clip-box-trigger" class="dropdown-toggle cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" (click)="first.set(!first())">Overflow hidden</button>
+            <ngx-decaf-dropdown [isOpen]="first()" ariaLabel="Overflow hidden" baseClassName="absolute z-40 left-0 top-full mt-2 min-w-48 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800" (closeEvent)="closeEvent($event); first.set(false)">
+              <ngx-decaf-dropdown-item>Profile</ngx-decaf-dropdown-item>
+              <ngx-decaf-dropdown-item>Billing</ngx-decaf-dropdown-item>
+              <ngx-decaf-dropdown-item>Sign out</ngx-decaf-dropdown-item>
+            </ngx-decaf-dropdown>
+          </div>
+        </div>
+        <div class="relative h-96 w-full">
+          <ion-content>
+            <div class="h-72"></div>
+            <ion-card class="overflow-hidden">
+              <div class="relative inline-block p-2">
+                <button type="button" id="clip-card-trigger" class="dropdown-toggle cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200" (click)="second.set(!second())">Inside ion-card</button>
+                <ngx-decaf-dropdown [isOpen]="second()" ariaLabel="Inside ion-card" baseClassName="absolute z-40 left-0 top-full mt-2 min-w-48 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800" (closeEvent)="closeEvent($event); second.set(false)">
+                  <ngx-decaf-dropdown-item>Profile</ngx-decaf-dropdown-item>
+                  <ngx-decaf-dropdown-item>Billing</ngx-decaf-dropdown-item>
+                  <ngx-decaf-dropdown-item>Sign out</ngx-decaf-dropdown-item>
+                </ngx-decaf-dropdown>
+              </div>
+            </ion-card>
+            <div class="h-96"></div>
+          </ion-content>
+        </div>
+      </div>
+    `,
+    moduleMetadata: { imports: [IonContent, IonCard] },
   }),
 };
 

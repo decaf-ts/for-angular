@@ -112,6 +112,36 @@ describe('DcfDropdownComponent', () => {
     expect(div.className).toContain('extra-class');
   });
 
+  it('promotes the panel to the top layer against the anchor input, else the host neighbour', () => {
+    const prototype = HTMLElement.prototype as unknown as Record<string, unknown>;
+    prototype['showPopover'] = vi.fn();
+    prototype['hidePopover'] = vi.fn();
+    const trigger = document.createElement('button');
+    const spy = vi.spyOn(trigger, 'getBoundingClientRect');
+    const neighbour = document.createElement('button');
+    (fixture.nativeElement as HTMLElement).before(neighbour);
+    const neighbourSpy = vi.spyOn(neighbour, 'getBoundingClientRect');
+    try {
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(neighbourSpy).toHaveBeenCalled();
+      const panel = fixture.nativeElement.querySelector('[role="menu"]') as HTMLElement;
+      expect(panel.getAttribute('popover')).toBe('manual');
+
+      fixture.componentRef.setInput('anchor', trigger);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(spy).toHaveBeenCalled();
+    } finally {
+      fixture.componentRef.setInput('isOpen', false);
+      fixture.detectChanges();
+      delete prototype['showPopover'];
+      delete prototype['hidePopover'];
+      neighbour.remove();
+    }
+  });
+
   it('exposes the id input on the menu panel and omits it by default', () => {
     fixture.componentRef.setInput('isOpen', true);
     fixture.detectChanges();
@@ -504,4 +534,4 @@ describe('DcfDropdownItemComponent', () => {
   it('DcfDropdownComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

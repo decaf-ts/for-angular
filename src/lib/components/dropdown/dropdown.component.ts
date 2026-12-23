@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DcfBaseDirective } from '../../directives/base/base.directive';
+import { DcfOverlayPanelDirective } from '../../directives/overlay-panel/overlay-panel.directive';
 import { mergeTheme } from '../../shared/helpers';
 import type { IDropdownTheme } from './theme';
 import { dropdownTheme } from './theme';
@@ -21,7 +22,7 @@ import { dropdownTheme } from './theme';
 @Component({
   selector: 'ngx-decaf-dropdown',
   standalone: true,
-  imports: [],
+  imports: [DcfOverlayPanelDirective],
   templateUrl: './dropdown.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,7 +31,9 @@ export class DcfDropdownComponent extends DcfBaseDirective {
   override readonly theme = input<Partial<IDropdownTheme>>();
 
   /** @description Effective theme map: component default merged with the `theme` override. */
-  protected override readonly resolvedTheme = computed<IDropdownTheme>(() => mergeTheme<IDropdownTheme>(dropdownTheme, this.theme()));
+  protected override readonly resolvedTheme = computed<IDropdownTheme>(() =>
+    mergeTheme<IDropdownTheme>(dropdownTheme, this.theme())
+  );
 
   private static readonly MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';
   private readonly hostElement = inject(ElementRef<HTMLElement>);
@@ -49,6 +52,11 @@ export class DcfDropdownComponent extends DcfBaseDirective {
   id = input<string | undefined>(undefined);
   ariaLabel = input<string | undefined>(undefined);
   ariaLabelledBy = input<string | undefined>(undefined);
+  /**
+   * @description Trigger the panel is positioned against.
+   * @summary When null, the host's previous element sibling is used, else its parent element.
+   */
+  anchor = input<HTMLElement | ElementRef<HTMLElement> | null>(null);
   closeEvent = output<void>();
 
   private dropdownEl = viewChild<ElementRef<HTMLDivElement>>('dropdownRef');
@@ -97,6 +105,12 @@ export class DcfDropdownComponent extends DcfBaseDirective {
         document.removeEventListener('keydown', escapeHandler);
       });
     });
+  }
+
+  /** @description Explicit `anchor`, else the previous element sibling, else the parent element. */
+  protected get resolvedAnchor(): HTMLElement | ElementRef<HTMLElement> | null {
+    const host: HTMLElement = this.hostElement.nativeElement;
+    return this.anchor() ?? (host.previousElementSibling as HTMLElement | null) ?? host.parentElement;
   }
 
   /** @description Handles menu keyboard navigation and item selection. */

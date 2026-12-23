@@ -13,6 +13,7 @@ export * from './form-selector-field/form-selector-field.directive';
 export * from './grid/grid.directive';
 export * from './list/list.directive';
 export * from './model/model.directive';
+export * from './overlay-panel/overlay-panel.directive';
 export * from './page/page.directive';
 export * from './parent-component/parent-component.directive';
 export * from './renderable-component/renderable-component.directive';

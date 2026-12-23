@@ -7,6 +7,11 @@
     [attr.aria-label]="ariaLabel() || null"
     [attr.aria-labelledby]="ariaLabelledBy() || null"
     [class]="elementClass"
+    [dcfOverlayPanel]="true"
+    [overlayAnchor]="resolvedAnchor"
+    overlayAlign="auto"
+    overlayPlacement="auto"
+    [overlayMatchWidth]="false"
     (keydown)="handleMenuKeydown($event)"
     (click)="handleMenuClick($event)"
   >
