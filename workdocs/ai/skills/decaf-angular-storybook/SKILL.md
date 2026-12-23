@@ -260,6 +260,7 @@ template })` — the template is the story, no class.
   bound two-way (`[(collapsed)]="collapsed"`) and story buttons write them with
   `(click)="collapsed.set(true); fixed.set(false)"` (semicolon-chained sets, no `if`).
 - After editing a stories file, Storybook HMR takes ~10s to rebuild — reload and wait before
+- **Never add Ionic standalone components (`IonCard`, `IonContent`, ...) to the shared meta imports** (`getStoryMeta([...])`): it emptied the displayed text of prefilled `ion-select` fields in the Ionic gallery (2026-12-23, `select.stories.ts`). Scope them to the one story that needs them with `moduleMetadata: { imports: [...] }` in its `render`.
   measuring/asserting anything, or you probe a stale bundle.
 
 ## Page stories use `views`

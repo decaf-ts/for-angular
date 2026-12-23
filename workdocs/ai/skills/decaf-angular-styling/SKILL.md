@@ -144,6 +144,7 @@ Defined in `src/assets/theme/variables.scss`; contract in `DESIGN.md` (Layout, T
 ## Gotchas recovered from LESSONS (apply)
 
 - **`position: fixed` inside an Ionic `.ion-page` anchors to the page, not the viewport**, and the app header paints above `z-50`. A full-viewport surface goes in the top layer (`popover="manual"` + `showPopover()`, as `ngx-decaf-offcanvas` `fullscreen` does); moving the node to `body` loses ancestor CSS variables. Body-appended overlays paint below a top-layer surface.
+- **The `ion-select` options popover (`.dcf-select-popover` in `ionic.scss`) shows plain rows, no radio marks** (Ionic md hides the radio container; owner rule 2026-12-23). Never force `ion-radio::part(container)` visible there; the selected row is told apart by its highlight.
 - When a base class string sets `hover:*` (surface, border), every state variant (selected, in range, range end,
   active) must set its own `hover:` and `dark:hover:` classes, or the base hover repaints it: the hovered end day of
   a calendar range became white text on light gray. Check each state with the pointer over it.
