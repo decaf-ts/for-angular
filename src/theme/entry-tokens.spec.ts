@@ -154,9 +154,9 @@ describe('entry typography follows the derived scale', () => {
       new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(scss)?.[1] ?? '';
     expect(block('.dcf-storyboard-tutorial__bubble-title')).toMatch(/font-size:\s*var\(--text-base\);/);
     expect(block('.dcf-storyboard-tutorial__bubble-close')).toMatch(/font-size:\s*var\(--text-base\);/);
-    expect(
-      block('.dcf-storyboard-tutorial__bubble-button.dcf-storyboard-tutorial__bubble-close')
-    ).toMatch(/font-size:\s*var\(--text-base\);/);
+    expect(block('.dcf-storyboard-tutorial__bubble-button.dcf-storyboard-tutorial__bubble-close')).toMatch(
+      /font-size:\s*var\(--text-base\);/
+    );
     expect(block('.dcf-storyboard-tutorial__bubble-content')).toMatch(/font-size:\s*var\(--text-sm\);/);
     for (const selector of [
       '.dcf-storyboard-tutorial__bubble-progress',
@@ -187,7 +187,9 @@ describe('entry typography follows the derived scale', () => {
 
   it('math input binds --ui-font-size to var(--text-sm)/var(--text-base) and drops the stale comment', () => {
     const scss = read('src/math/components/math-input/math-input.component.scss');
-    expect(scss).toMatch(/&\[data-size="small"\],\s*&\[data-size="default"\]\s*\{[^}]*--ui-font-size:\s*var\(--text-sm\);/);
+    expect(scss).toMatch(
+      /&\[data-size="small"\],\s*&\[data-size="default"\]\s*\{[^}]*--ui-font-size:\s*var\(--text-sm\);/
+    );
     expect(scss).toMatch(/&\[data-size="large"\]\s*\{[^}]*--ui-font-size:\s*var\(--text-base\);/);
     expect(scss).not.toContain('small h-9, default h-11, large h-14');
     expect(scss).not.toContain('--ui-font-size: 0.875rem');
@@ -208,10 +210,16 @@ describe('entry typography follows the derived scale', () => {
     const bare: IApexPalette = { ...palette, fontSizes: undefined };
 
     expect(buildApexBarOptions({}, rows, palette, 300).legend?.fontSize).toBe(sizes.sm);
-    expect((buildApexBarOptions({}, rows, palette, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style?.fontSize).toBe(sizes.xs);
+    expect(
+      (buildApexBarOptions({}, rows, palette, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels
+        ?.style?.fontSize
+    ).toBe(sizes.xs);
     expect(buildApexBarOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe(sizes.xs);
     expect(buildApexBarOptions({ horizontal: true }, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe(sizes.xs);
-    expect((buildApexLineOptions({}, rows, palette, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style?.fontSize).toBe(sizes.xs);
+    expect(
+      (buildApexLineOptions({}, rows, palette, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels
+        ?.style?.fontSize
+    ).toBe(sizes.xs);
     expect(buildApexLineOptions({}, rows, palette, 300).xaxis?.labels?.style?.fontSize).toBe(sizes.xs);
     const pie = buildApexPieOptions({}, rows, palette, 300);
     expect(pie.plotOptions?.pie?.donut?.labels?.name?.fontSize).toBe(sizes.sm);
@@ -227,13 +235,20 @@ describe('entry typography follows the derived scale', () => {
     expect(semi?.value?.fontSize).toBe('40px');
 
     expect(buildApexBarOptions({}, rows, bare, 300).legend?.fontSize).toBe('14px');
-    expect((buildApexBarOptions({}, rows, bare, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style?.fontSize).toBe('12px');
+    expect(
+      (buildApexBarOptions({}, rows, bare, 300).yaxis as { labels?: { style?: { fontSize?: string } } }).labels?.style
+        ?.fontSize
+    ).toBe('12px');
     expect(buildApexBarOptions({}, rows, bare, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
     expect(buildApexBarOptions({ horizontal: true }, rows, bare, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
     expect(buildApexLineOptions({}, rows, bare, 300).xaxis?.labels?.style?.fontSize).toBe('12px');
     expect(buildApexPieOptions({}, rows, bare, 300).plotOptions?.pie?.donut?.labels?.value?.fontSize).toBe('24px');
-    expect(buildApexRadialOptions({}, rows, bare, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('16px');
-    expect(buildApexRadialOptions({ semi: true }, rows, bare, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe('40px');
+    expect(buildApexRadialOptions({}, rows, bare, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize).toBe(
+      '16px'
+    );
+    expect(
+      buildApexRadialOptions({ semi: true }, rows, bare, 300).plotOptions?.radialBar?.dataLabels?.value?.fontSize
+    ).toBe('40px');
 
     const source = read('src/charts/components/apex/apex-options.ts');
     expect(source).not.toMatch(/fontSize:\s*'\d+px'/);
@@ -290,9 +305,11 @@ describe('graph foundation tokens bind to the library tokens', () => {
       const scss = read(`src/diagrams/components/graph/components/${file}`);
       expect(scss, file).toMatch(/var\(--gx-(font-size-|control-height)/);
       const scope = file.includes('graph-renderer')
-        ? /\.graph-renderer\s*\{([^}]*)\}/.exec(scss)?.[1] ?? ''
-        : /:host\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '';
-      expect(scope, file).toContain('--gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));');
+        ? (/\.graph-renderer\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '')
+        : (/:host\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '');
+      expect(scope, file).toContain(
+        '--gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));'
+      );
       expect(scope, file).toContain('--gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);');
       expect(scope, file).toContain('--gx-font-size-body-sm: var(--text-sm);');
       expect(scope, file).toContain('--gx-font-size-body: var(--text-base);');
@@ -387,8 +404,7 @@ describe('entry source scan rejects fixed sizes outside the documented exception
       if (entry.name.endsWith('.spec.ts')) return [];
       return extensions.some((extension) => entry.name.endsWith(extension)) ? [full] : [];
     });
-  const sourceFiles = (extensions: readonly string[]): string[] =>
-    roots.flatMap((dir) => walk(dir, extensions)).sort();
+  const sourceFiles = (extensions: readonly string[]): string[] => roots.flatMap((dir) => walk(dir, extensions)).sort();
   const stripComments = (text: string): string =>
     text
       .split('\n')
@@ -428,27 +444,27 @@ describe('entry source scan rejects fixed sizes outside the documented exception
     // Exceptions: 19 icon-glyph/port/badge-geometry literals across the graph components and the
     // vendor timeline reset in gantt (font-size: 0 !important hides the vendor pill text).
     expect(findings.sort()).toEqual([
-    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.5rem',
-    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.7rem',
-    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 1rem',
-    'src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss :: font-size: 1.25rem',
-    'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: font-size: 1.1rem',
-    'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
-    'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
-    'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: font-size: 1.4rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.5rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.6rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.85rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.8rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.1rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.3rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1rem',
-    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: font-size: 0.8rem',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: font-size: 1rem',
-    'src/gantt/components/gantt/gantt.component.scss :: font-size: 0 !important',
-  ]);
+      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.5rem',
+      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.7rem',
+      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 1rem',
+      'src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss :: font-size: 1.25rem',
+      'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: font-size: 1.1rem',
+      'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
+      'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
+      'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: font-size: 1.4rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.5rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.6rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.85rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.8rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.1rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.3rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1rem',
+      'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: font-size: 0.8rem',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: font-size: 1rem',
+      'src/gantt/components/gantt/gantt.component.scss :: font-size: 0 !important',
+    ]);
   });
 
   it('rejects fixed control-height declarations outside canvas/media/node/edge/port/badge geometry exceptions', () => {
@@ -465,49 +481,43 @@ describe('entry source scan rejects fixed sizes outside the documented exception
     }
     // Exceptions: canvas/media/node/edge/port/badge/icon geometry and header/toolbar layout heights.
     expect(findings.sort()).toEqual([
-    'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: height: 1rem',
-    'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 1.5rem',
-    'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 56px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 14px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 16px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 16px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 1px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 22px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 65px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 64px',
-    'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 65px',
-    'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: height: 1.15rem',
-    'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
-    'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 0.45rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.25rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
-    'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 2.4rem',
-    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 14px',
-    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 18px',
-    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 18px',
-    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 20px',
-    'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: min-height: 24px',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 0.85rem',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 1rem',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 3rem',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 110px',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 220px',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 240px',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
-    'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 96px',
-    'src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component.scss :: height: 3px',
-    'src/diagrams/components/graph/components/graph-templates-gallery/graph-templates-gallery.component.scss :: height: 18px',
-    'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 1.4rem',
-    'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 14px',
-    'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
-    'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
-    'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
-    'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
-    'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 1.5rem',
-    'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 22px',
-  ]);
+      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: height: 1rem',
+      'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 1.5rem',
+      'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 56px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 14px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 16px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 1px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 22px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 65px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 64px',
+      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 65px',
+      'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
+      'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 0.45rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.25rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
+      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 2.4rem',
+      'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 14px',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 0.85rem',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 1rem',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 3rem',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 110px',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 220px',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 240px',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
+      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 96px',
+      'src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component.scss :: height: 3px',
+      'src/diagrams/components/graph/components/graph-templates-gallery/graph-templates-gallery.component.scss :: height: 18px',
+      'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 1.4rem',
+      'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 14px',
+      'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
+      'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
+      'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
+      'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
+      'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 1.5rem',
+      'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 22px',
+    ]);
   });
 });

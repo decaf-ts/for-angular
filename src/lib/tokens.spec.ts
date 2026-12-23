@@ -473,7 +473,9 @@ describe('control size tokens', () => {
       '--text-xl: calc(var(--dcf-font-size) + 0.4375rem); /* 21px */',
     ];
     for (const step of steps) expect(desktop).toContain(step);
-    const declarations = [...desktop.matchAll(/--text-(?:xs|sm|base|lg|xl):\s*([^;]+);/g)].map((match) => match[1].trim());
+    const declarations = [...desktop.matchAll(/--text-(?:xs|sm|base|lg|xl):\s*([^;]+);/g)].map((match) =>
+      match[1].trim()
+    );
     expect(declarations).toHaveLength(5);
     for (const value of declarations) {
       expect(value).toContain('--dcf-font-size');
@@ -487,7 +489,9 @@ describe('control size tokens', () => {
   });
 
   it('C2b: no width media query sets the control height or the font size token', () => {
-    const widthBlocks = [...variables.matchAll(/@media[^{]*\((?:min|max)-width[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g)].map((m) => m[0]);
+    const widthBlocks = [
+      ...variables.matchAll(/@media[^{]*\((?:min|max)-width[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g),
+    ].map((m) => m[0]);
     for (const block of widthBlocks) {
       expect(block).not.toContain('--dcf-control-height');
       expect(block).not.toContain('--dcf-font-size');
@@ -556,7 +560,9 @@ describe('control size tokens', () => {
 
   it('C11: drives Ionic list rows, popover items and the select trigger from the control token', () => {
     const ionic = read('src/assets/theme/overrides/ionic.scss');
-    expect(ionic).toMatch(/ion-item\.dcf-list-item\s*\{[\s\S]*?--min-height:\s*calc\(var\(--dcf-control-height\) \+ 0\.5rem\);/);
+    expect(ionic).toMatch(
+      /ion-item\.dcf-list-item\s*\{[\s\S]*?--min-height:\s*calc\(var\(--dcf-control-height\) \+ 0\.5rem\);/
+    );
     expect(ionic).toMatch(/ion-popover\.dcf-actions-popover[\s\S]*?--min-height:\s*var\(--dcf-control-height\);/);
     expect(ionic).toMatch(/ion-popover\.dcf-select-popover[\s\S]*?--min-height:\s*var\(--dcf-control-height\);/);
     const selectBlock = /ion-select\.dcf-select\s*\{[\s\S]*?\n\}/.exec(ionic)?.[0] ?? '';
@@ -585,24 +591,24 @@ describe('control size tokens', () => {
         .join('\n');
       for (const match of text.matchAll(/(?<![-\w])font-size:\s*([^;]+);/g)) {
         const value = match[1].trim();
-        if (!value.includes('var(--text-')) literalFontSizes.push(`${file}: font-size: ${value}`);
+        if (!value.includes('var(--text-') && !value.startsWith('calc(var(--dcf-control-height)'))
+          literalFontSizes.push(`${file}: font-size: ${value}`);
       }
       for (const match of text.matchAll(/text-\[\d+(?:\.\d+)?(?:px|rem)\]/g)) {
         fixedTextUtilities.push(`${file}: ${match[0]}`);
       }
     }
-    // filter.component.scss keeps the literal 1.25rem ion-icon glyph size (an icon, not text).
-    expect(literalFontSizes).toEqual(['src/lib/components/filter/filter.component.scss: font-size: 1.25rem']);
+    // Fractions of the control height (filter icon glyph, pagination text) are derived, not fixed.
+    expect(literalFontSizes).toEqual([]);
     expect(fixedTextUtilities).toEqual([]);
     expect(progressTheme.innerLabel).toContain('text-xs');
     expect(progressTheme.innerLabel).not.toContain('text-[10px]');
-    expect(read('src/terminal/components/terminal-approval/theme.ts')).toContain(
-      'terminal-approval__chip ml-auto whitespace-nowrap rounded-full border border-warning-500 px-2 py-0.5 text-xs uppercase'
-    );
-    expect(read('src/terminal/components/terminal-approval/theme.ts')).toContain('terminal-approval__term text-xs uppercase');
-    expect(read('src/terminal/components/terminal-surface/theme.ts')).toContain(
-      'terminal-surface__item-kind font-[inherit] text-xs uppercase'
-    );
+    // Terminal themes carry no size or font utilities: the kit components own them.
+    for (const theme of ['terminal-approval', 'terminal-question', 'terminal-surface']) {
+      expect(read(`src/terminal/components/${theme}/theme.ts`)).not.toMatch(
+        /(?<![-\w])text-(?:xs|sm|base|lg|xl)(?![-\w])/
+      );
+    }
     expect(read('src/assets/theme/overrides/apexcharts.scss')).toMatch(
       /\.apexcharts-tooltip-title\s*\{[^}]*font-size: var\(--text-xs\) !important;/
     );

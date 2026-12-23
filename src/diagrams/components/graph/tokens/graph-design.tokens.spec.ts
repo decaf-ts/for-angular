@@ -60,7 +60,9 @@ function escape(value: string): string {
 
 function firstRootBlock(css: string): string {
   const blocks = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((match) => match[1]);
-  return blocks.find((block) => block.includes('--gx-space-0') || block.includes('--dcf-control-height')) ?? blocks[0] ?? '';
+  return (
+    blocks.find((block) => block.includes('--gx-space-0') || block.includes('--dcf-control-height')) ?? blocks[0] ?? ''
+  );
 }
 
 function declaration(block: string, token: string): string | undefined {
@@ -78,11 +80,7 @@ function libraryTokens(touch: boolean): Record<string, string> {
   const css = compile(variablesFile);
   const desktop = declarations(firstRootBlock(css));
   if (!touch) return desktop;
-  const media = [
-    ...css.matchAll(
-      /@media\s*\(pointer:\s*coarse\)\s*\{\s*:root\s*\{([^}]*)\}/g
-    ),
-  ]
+  const media = [...css.matchAll(/@media\s*\(pointer:\s*coarse\)\s*\{\s*:root\s*\{([^}]*)\}/g)]
     .map((match) => match[1])
     .find((block) => block.includes('--dcf-control-height'));
   if (!media) throw new Error('Touch (pointer: coarse) media query not found in variables.scss');
@@ -236,7 +234,10 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
   const rootBlock = firstRootBlock(css);
   const desktop = libraryTokens(false);
   const graphVars = declarations(rootBlock);
-  const resolvedDesktop = { ...desktop, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, desktop)])) };
+  const resolvedDesktop = {
+    ...desktop,
+    ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, desktop)])),
+  };
 
   function px(value: number): string {
     return `${value}px`;
@@ -281,7 +282,9 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
     expect(declaration(rootBlock, '--gx-radius-xl')).toBe(px(borders.radiusExtraLarge));
     expect(declaration(rootBlock, '--gx-radius-pill')).toBe(px(borders.radiusPill));
     expect(toPx(declaration(rootBlock, '--gx-control-height')!, resolvedDesktop)).toBe(density.compactControlHeight);
-    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, resolvedDesktop)).toBe(density.comfortableControlHeight);
+    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, resolvedDesktop)).toBe(
+      density.comfortableControlHeight
+    );
     expect(toPx(declaration(rootBlock, '--gx-touch-target')!, resolvedDesktop)).toBe(density.touchTarget);
   });
 
@@ -293,7 +296,9 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
     expect(css).toContain(motion.reducedMotionQuery);
     expect(declaration(rootBlock, '--gx-focus-ring-width')).toBe(px(focus.ringWidth));
     expect(declaration(rootBlock, '--gx-focus-ring-offset')).toBe(px(focus.ringOffset));
-    expect(declaration(rootBlock, '--gx-touch-target')).toBe(px(focus.minTouchTarget));
+    // The graph floor inherits the library touch token; 42px is the fallback-free value of `--dcf-size-touch`.
+    expect(declaration(rootBlock, '--gx-touch-target')).toBe('var(--dcf-size-touch, 44px)');
+    expect(focus.minTouchTarget).toBe(42);
     expect(declaration(rootBlock, '--gx-focus-ring-color')).toBe('var(--gx-accent)');
   });
 
@@ -450,9 +455,7 @@ describe('graph text fields draw one focus indicator', () => {
     expect(matches(css, '.gx-field-focus:focus-visible')).toBe(true);
     const block = ruleBlock(css, '.gx-field-focus:focus-visible');
     expect(block).toContain('border-color: var(--gx-focus-ring-color)');
-    expect(block).toContain(
-      'box-shadow: 0 0 0 var(--gx-focus-field-glow-width) var(--gx-focus-field-glow-color)'
-    );
+    expect(block).toContain('box-shadow: 0 0 0 var(--gx-focus-field-glow-width) var(--gx-focus-field-glow-color)');
     expect(block).toContain('outline: 2px solid transparent');
     expect(block).toContain('outline-offset: 2px');
     expect(block).not.toMatch(/outline\s*:[^;]*solid\s+var\(--gx-focus-ring-color\)/);
@@ -467,17 +470,11 @@ describe('graph text fields draw one focus indicator', () => {
     expect(declaration(rootBlock, '--gx-accent-lifted')).toBe('#a78bfa');
     const focus = GRAPH_DESIGN_TOKEN_VALUES.focus as unknown as Record<string, unknown>;
     expect(focus['fieldGlowWidth']).toBe(3);
-    expect(focus['fieldGlowColor']).toBe(
-      'color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent)'
-    );
+    expect(focus['fieldGlowColor']).toBe('color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent)');
     const accent = GRAPH_DESIGN_TOKEN_VALUES.accent as unknown as Record<string, unknown>;
     expect(accent['lifted']).toBe('#a78bfa');
-    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['focusFieldGlowWidth']).toBe(
-      '--gx-focus-field-glow-width'
-    );
-    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['focusFieldGlowColor']).toBe(
-      '--gx-focus-field-glow-color'
-    );
+    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['focusFieldGlowWidth']).toBe('--gx-focus-field-glow-width');
+    expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['focusFieldGlowColor']).toBe('--gx-focus-field-glow-color');
     expect(GRAPH_DESIGN_TOKEN_VALUES.cssVariables['accentLifted']).toBe('--gx-accent-lifted');
   });
 
@@ -551,10 +548,7 @@ describe('graph text fields draw one focus indicator', () => {
   });
 
   it('marks every workflow input editor text-like control and leaves the checkbox outline-only', () => {
-    for (const tag of [
-      ...htmlTags(workflowEditorHtml, 'input'),
-      ...htmlTags(workflowEditorHtml, 'textarea'),
-    ]) {
+    for (const tag of [...htmlTags(workflowEditorHtml, 'input'), ...htmlTags(workflowEditorHtml, 'textarea')]) {
       if (/type="checkbox"/.test(tag)) {
         expect(tag).not.toContain('gx-field-focus');
       } else {
