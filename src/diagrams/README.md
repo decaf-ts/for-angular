@@ -179,7 +179,7 @@ Component styles are encapsulation-scoped, but the host app must load
 demo app loads it from `src/app.scss`). The design-foundation sizing and typography tokens
 (`graph-design.tokens.scss`) alias the library tokens: `--gx-font-size-body-sm/body/label` read
 `--text-sm/--text-base/--text-xs`, `--gx-control-height` reads `--dcf-control-height`
-(`--gx-control-height-lg` adds 0.75rem) and `--gx-touch-target` inherits `--dcf-size-touch` (42px, fallback `44px`); graph component
+(`--gx-control-height-lg` adds 0.75rem) and `--gx-touch-target` inherits `--dcf-size-touch` (42px, fallback `44px`). The touch rules apply it as a floor, `max(var(--gx-touch-target, 44px), var(--gx-control-height))`, so a taller control token wins; controls with no token base derive from it (tag remove `T*4/9`). Graph node, edge and port geometry and the node-template action buttons stay fixed canvas geometry; graph component
 stylesheets read the `--gx-*` tokens instead of fixed text sizes and control heights. Each graph
 component host re-declares those aliases from the library tokens (`:host`, or the `.graph-renderer`
 root scope), so a scoped `--dcf-control-height` / `--text-*` override on any ancestor resolves

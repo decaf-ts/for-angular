@@ -93,6 +93,7 @@ helper calls `destroyHostComponent` 50 ms after `didDismissEvent`.
   list plus the legacy `cssClass`) — adding a new input requires extending both, or
   `create({ newInput })` silently drops it (the closed type makes an unknown key a compile error).
 - **Auto-destroy is deferred 50 ms after dismiss** so the exit animation finishes.
+- **Close button box** is `max(1.5rem, T*8/9)` (32px at the 36px control height); margins and padding stay fixed spacing.
 - **Stacking band**: the fixed container is `z-index: 50000`, above Ionic overlays (`20000 + n`, which
   painted over a lower toast, BUG-14-12-2026-03) and above the loading spinner (`40000`). Do not
   lower it into either band.

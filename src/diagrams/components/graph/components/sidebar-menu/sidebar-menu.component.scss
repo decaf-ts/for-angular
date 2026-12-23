@@ -184,8 +184,8 @@ button {
 @media (max-width: 640px), (pointer: coarse) {
   .dcf-sidebar-icon-btn,
   .dcf-sidebar-nav-btn {
-    width: var(--gx-touch-target, 44px);
-    min-width: var(--gx-touch-target, 44px);
-    height: var(--gx-touch-target, 44px);
+    width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }

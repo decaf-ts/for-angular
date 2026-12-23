@@ -107,8 +107,8 @@ export const alertTheme: IAlertTheme = {
     stacked: 'alert-buttons-end flex items-center gap-2 mt-3',
   },
   close: {
-    baseline: `alert-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-8 !w-8 ${closeFocus}`,
-    stacked: `alert-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-8 !w-8 ${closeFocus}`,
+    baseline: `alert-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] !w-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] ${closeFocus}`,
+    stacked: `alert-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] !w-[max(1.5rem,calc(var(--dcf-control-height)*8/9))] ${closeFocus}`,
   },
   animation: {
     enter: 'dcf-alert-enter',

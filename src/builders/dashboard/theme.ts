@@ -365,7 +365,7 @@ export const builderDashboardTheme = {
     'dcf-builder-dashboard-tile-icon flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400',
   tileLabel: 'dcf-builder-dashboard-tile-label min-w-0 truncate',
   tileDelete:
-    'dcf-builder-dashboard-tile-delete absolute top-1.5 right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-md bg-white/85 text-gray-400 shadow-theme-xs hover:bg-error-50 hover:text-error-600 dark:bg-gray-900/70 dark:text-gray-500 dark:hover:bg-error-500/[0.15] dark:hover:text-error-400',
+    'dcf-builder-dashboard-tile-delete absolute top-1.5 right-1.5 flex size-[calc(var(--dcf-control-height)*2/3)] cursor-pointer items-center justify-center rounded-md bg-white/85 text-gray-400 shadow-theme-xs hover:bg-error-50 hover:text-error-600 dark:bg-gray-900/70 dark:text-gray-500 dark:hover:bg-error-500/[0.15] dark:hover:text-error-400',
   actions: 'dcf-builder-dashboard-actions mt-4 flex justify-end gap-2',
   closeButton: 'dcf-builder-dashboard-close',
   editButton:

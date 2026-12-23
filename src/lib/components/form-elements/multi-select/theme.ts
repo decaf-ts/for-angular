@@ -113,7 +113,7 @@ export const multiSelectTheme: IMultiSelectTheme = {
       'border-gray-300 bg-transparent cursor-pointer focus:outline-hidden focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-primary-300',
   },
   chipsWrap: 'flex flex-wrap flex-auto items-center gap-1.5',
-  chip: 'group flex items-center justify-center rounded-md bg-primary-50 py-0.5 pl-2 pr-1 text-xs text-primary-500 dark:bg-primary-500/15 dark:text-primary-300',
+  chip: 'group flex min-h-[calc(var(--dcf-control-height)*5/9)] items-center justify-center rounded-md bg-primary-50 py-0.5 pl-2 pr-1 text-xs text-primary-500 dark:bg-primary-500/15 dark:text-primary-300',
   chipText: 'flex-initial max-w-full',
   chipRemoveWrap: 'flex flex-row-reverse flex-auto',
   chipRemove:

@@ -87,6 +87,6 @@
 @media (max-width: 640px), (pointer: coarse) {
   .graph-node-inline-editor__cancel,
   .graph-node-inline-editor__save {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }

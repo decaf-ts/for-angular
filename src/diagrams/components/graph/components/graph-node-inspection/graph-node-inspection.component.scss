@@ -128,8 +128,8 @@
 
 .graph-node-inspection__close {
   flex-shrink: 0;
-  width: var(--gx-space-6);
-  height: var(--gx-space-6);
+  width: calc(var(--gx-control-height) * 8 / 9);
+  height: calc(var(--gx-control-height) * 8 / 9);
   border: 0;
   border-radius: var(--gx-radius-pill);
   background: transparent;
@@ -691,11 +691,11 @@
   .graph-node-inspection__disable,
   .graph-node-inspection__delete,
   .graph-node-inspection__retry {
-    min-width: var(--gx-touch-target, 44px);
-    min-height: var(--gx-touch-target, 44px);
+    min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 
   .graph-node-inspection__tab {
-    min-height: var(--gx-touch-target, 44px);
+    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }
