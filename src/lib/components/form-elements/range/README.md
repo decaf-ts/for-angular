@@ -25,7 +25,7 @@ uses the library's primary and neutral Tailwind tokens for its track and thumb.
 | `min`            | `number`                    | `0`       | Native inclusive lower bound.                               |
 | `max`            | `number`                    | `100`     | Native inclusive upper bound.                               |
 | `step`           | `number`                    | `1`       | Native value increment.                                     |
-| `size`           | `small \| default \| large` | `default` | Track height: `h-1`, `h-2`, or `h-3`.                       |
+| `size`           | `small \| default \| large` | `default` | Track height: T/9, T*2/9 or T/3 (T = `--dcf-control-height`).                      |
 | `label`          | `string`                    | inherited | Translation key or literal label associated with the input. |
 | `disabled`       | `boolean`                   | `false`   | Sets native disabled semantics and muted styling.           |
 | `className`      | `string`                    | inherited | Additional classes on the native input.                     |

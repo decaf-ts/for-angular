@@ -171,10 +171,10 @@ describe('graph design foundation tokens — SCSS', () => {
     expect(rootBlock).not.toMatch(/--gx-font-size-[\w-]+:\s*\d/);
   });
 
-  it('aliases the control heights to the library control token and keeps the 44px touch target', () => {
+  it('aliases the control heights to the library control token and inherits the library touch token (fallback 44px)', () => {
     expect(declaration(rootBlock, '--gx-control-height')).toBe('var(--dcf-control-height)');
     expect(declaration(rootBlock, '--gx-control-height-lg')).toBe('calc(var(--dcf-control-height) + 0.75rem)');
-    expect(declaration(rootBlock, '--gx-touch-target')).toBe('44px');
+    expect(declaration(rootBlock, '--gx-touch-target')).toBe('var(--dcf-size-touch, 44px)');
     expect(rootBlock).not.toMatch(/--gx-control-height(?:-lg)?:\s*\d/);
     expect(css).not.toMatch(/@media\s*\(max-width:\s*640px\)/);
   });
@@ -208,7 +208,7 @@ describe('graph design foundation tokens — resolve against the library tokens'
   const rootBlock = firstRootBlock(css);
   const graphVars = declarations(rootBlock);
 
-  it('resolves desktop values: 14/16/12px type and 36/48px controls with a 44px touch target', () => {
+  it('resolves desktop values: 14/16/12px type and 36/48px controls with a 42px touch target', () => {
     const lib = libraryTokens(false);
     const vars = { ...lib, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, lib)])) };
     expect(toPx(declaration(rootBlock, '--gx-font-size-body-sm')!, vars)).toBe(14);
@@ -216,18 +216,18 @@ describe('graph design foundation tokens — resolve against the library tokens'
     expect(toPx(declaration(rootBlock, '--gx-font-size-label')!, vars)).toBe(12);
     expect(toPx(declaration(rootBlock, '--gx-control-height')!, vars)).toBe(36);
     expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, vars)).toBe(48);
-    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(44);
+    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(42);
   });
 
-  it('resolves touch (coarse pointer) values: 16/18/14px type and 44/56px controls with a 44px touch target', () => {
+  it('resolves touch (coarse pointer) values: 16/18/14px type and 42/54px controls with a 42px touch target', () => {
     const lib = libraryTokens(true);
     const vars = { ...lib, ...Object.fromEntries(Object.entries(graphVars).map(([k, v]) => [k, expandVars(v, lib)])) };
     expect(toPx(declaration(rootBlock, '--gx-font-size-body-sm')!, vars)).toBe(16);
     expect(toPx(declaration(rootBlock, '--gx-font-size-body')!, vars)).toBe(18);
     expect(toPx(declaration(rootBlock, '--gx-font-size-label')!, vars)).toBe(14);
-    expect(toPx(declaration(rootBlock, '--gx-control-height')!, vars)).toBe(44);
-    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, vars)).toBe(56);
-    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(44);
+    expect(toPx(declaration(rootBlock, '--gx-control-height')!, vars)).toBe(42);
+    expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, vars)).toBe(54);
+    expect(toPx(declaration(rootBlock, '--gx-touch-target')!, vars)).toBe(42);
   });
 });
 
@@ -258,7 +258,7 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
     expect(GRAPH_DESIGN_TOKEN_VALUES.typography.label).toBe(12);
     expect(GRAPH_DESIGN_TOKEN_VALUES.density.compactControlHeight).toBe(36);
     expect(GRAPH_DESIGN_TOKEN_VALUES.density.comfortableControlHeight).toBe(48);
-    expect(GRAPH_DESIGN_TOKEN_VALUES.density.touchTarget).toBe(44);
+    expect(GRAPH_DESIGN_TOKEN_VALUES.density.touchTarget).toBe(42);
   });
 
   it('typography, accent, border and density values agree', () => {
@@ -326,12 +326,12 @@ describe('graph design foundation tokens — a11y primitives', () => {
     expect(block).not.toContain('display: none');
   });
 
-  it('ships the 44px touch-target primitive', () => {
+  it('ships the touch-target primitive', () => {
     expect(matches(css, '.gx-touch-target')).toBe(true);
     const block = ruleBlock(css, '.gx-touch-target');
     expect(block).toContain('min-width: var(--gx-touch-target)');
     expect(block).toContain('min-height: var(--gx-touch-target)');
-    expect(declaration(rootBlock, '--gx-touch-target')).toBe('44px');
+    expect(declaration(rootBlock, '--gx-touch-target')).toBe('var(--dcf-size-touch, 44px)');
   });
 
   it('ties the focus-ring colour to the single accent', () => {

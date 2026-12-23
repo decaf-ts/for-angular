@@ -77,7 +77,7 @@ spacing:
   sidebar-width-expanded: 240px
   touch-target: 42px
   control-height: 2.25rem
-  control-height-touch: 2.75rem
+  control-height-touch: 2.625rem
 motion:
   slide-top:
     duration: 250ms
@@ -136,7 +136,7 @@ Inter is the single typeface for interface text, loaded through `--dcf-font-fami
 
 The app shell has a fixed 56px top bar, a lateral menu that collapses to a 42px icon rail and expands to 240px, and page content padded 40px horizontally and 32px vertically. Component spacing follows the `xsmall` to `2xlarge` scale, a 4px-based rhythm aligned with Tailwind spacing (`p-2` to `p-20`). Interactive controls keep a 42px minimum touch target even when the visible icon is smaller.
 
-Single-line fields and buttons share `--dcf-control-height` (36px; 44px on a coarse pointer, never by window width): `small` is 0.5rem less, `large` 0.75rem more, computed in each component's class string rather than in derived root variables. List rows are 0.5rem taller than a control; action and select popover items match it; the `ion-select` trigger and terminal controls match the control height.
+Single-line fields and buttons share `--dcf-control-height` (36px; 42px on a coarse pointer, never by window width; the touch value is read from `--dcf-size-touch`, the single touch token, so `.dcf-touch-target` and the graph `--gx-touch-target` follow it, each falling back to 44px if the token is missing): `small` is 0.5rem less, `large` 0.75rem more, computed in each component's class string rather than in derived root variables. List rows are 0.5rem taller than a control; action and select popover items match it; the `ion-select` trigger and terminal controls match the control height.
 
 Resize contract: `--dcf-control-height` may be overridden on `:root` or on any ancestor element (components read the variable directly, so the subtree resizes). `--dcf-font-size` resolves at `:root`: overriding it there re-derives `text-xs` to `text-xl`; a scoped `--dcf-font-size` does not re-derive them because custom properties resolve `var()` where they are declared, so a scoped font change overrides `--text-*` on that scope instead. A consumer `@theme` override of `--text-*` loses to the unlayered `:root` declarations; use the `--dcf-*` tokens or override `--text-*` at the scope.
 

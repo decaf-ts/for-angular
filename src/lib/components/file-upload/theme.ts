@@ -132,9 +132,9 @@ export const fileUploadTheme: IFileUploadTheme = {
     'flex h-[110px] cursor-pointer flex-col items-center rounded-lg bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500',
   thumbImage: 'min-h-0 max-h-full max-w-full flex-1 rounded-lg object-contain',
   removeButton:
-    'flex h-5 w-5 shrink-0 self-end items-center justify-center rounded-full bg-error-500 text-white transition hover:bg-error-600',
-  fileName: 'mt-2 truncate text-center text-sm font-medium text-gray-800 dark:text-white/90',
-  fileSize: 'mt-0.5 text-center text-xs text-gray-400 dark:text-gray-500',
+    'flex h-[calc(var(--dcf-control-height)*5/9)] w-[calc(var(--dcf-control-height)*5/9)] shrink-0 self-end items-center justify-center rounded-full bg-error-500 text-white transition hover:bg-error-600',
+  fileName: 'mt-2 truncate text-center text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-800 dark:text-white/90',
+  fileSize: 'mt-0.5 text-center text-[length:calc(var(--dcf-control-height)/3)] text-gray-400 dark:text-gray-500',
   addTile:
     'flex h-[180px] w-[150px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 transition hover:border-primary-500 dark:border-gray-700 dark:hover:border-primary-500',
   addTileIcon:

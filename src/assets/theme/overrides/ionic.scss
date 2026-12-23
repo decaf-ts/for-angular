@@ -555,7 +555,7 @@ ion-select.dcf-select {
   --highlight-color-invalid: transparent;
   --highlight-color-valid: transparent;
   --padding-start: 1rem;
-  --padding-end: 4.5rem;
+  --padding-end: calc(2rem + max(1.5rem, var(--dcf-control-height) * 7 / 9) + 0.75rem);
   --padding-top: 0;
   --padding-bottom: 0;
 

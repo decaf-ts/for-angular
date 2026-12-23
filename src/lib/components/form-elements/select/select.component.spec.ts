@@ -370,6 +370,9 @@ describe('DcfSelectComponent', () => {
     expect(selectTheme.clearButton).toContain('absolute');
     expect(selectTheme.chevronIcon).toContain('absolute');
     expect(selectTheme.clearButton).toContain('right-8');
+    expect(selectTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))]');
+    expect(selectTheme.clearButton).not.toContain('size-7');
+    expect(selectTheme.triggerClearable).toBe('pr-[calc(2rem+max(1.5rem,var(--dcf-control-height)*7/9)+0.75rem)]');
     expect(selectTheme.chevronIcon).toContain('right-3');
     expect(clear.parentElement).toBe(wrapper);
     expect(chevron.parentElement).toBe(wrapper);
@@ -928,6 +931,11 @@ describe('DcfSelectComponent', () => {
       }
       hasClasses((search() as HTMLElement).parentElement, selectTheme.search);
       hasClasses(search(), selectTheme.searchInput);
+      // Panel filter derives from --dcf-control-height (8/9 min height, 7/18 font), no fixed class.
+      expect(search()!.classList.contains('min-h-[calc(var(--dcf-control-height)*8/9)]')).toBe(true);
+      expect(search()!.classList.contains('text-[length:calc(var(--dcf-control-height)*7/18)]')).toBe(true);
+      expect(search()!.classList.contains('min-h-8')).toBe(false);
+      expect(search()!.classList.contains('text-sm')).toBe(false);
       const [first, , , selected] = rows();
       for (const token of selectTheme.option.split(' ')) expect(first.className).toContain(token);
       hasClasses(selected, selectTheme.optionActive);

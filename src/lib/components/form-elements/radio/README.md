@@ -109,6 +109,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
   apply `base` + exactly one size (`sm`/`md`) + exactly one state entry. The spec asserts
   token-complete rendering (`radioTheme contract` describe block) — removing a state entry
   fails the suite.
+- **Sizes derive from `--dcf-control-height`**: circle 4/9 (sm) and 5/9 (md), dot 1/6 and 5/18, label text 1/3 and 7/18.
 - **Checked ring only on checked state**: unchecked uses `hover:ring-*` classes; the active
   `ring-3 ring-primary-500/20` must not leak into the unchecked slot (explicitly asserted).
 - **The radio SCSS hooks (`.radio-input`/`.radio-control`/`.radio-dot`) apply to the default

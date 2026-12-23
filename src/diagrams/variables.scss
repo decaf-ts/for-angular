@@ -206,7 +206,6 @@ $dcf-size-button-height: var(--dcf-control-height);
 $dcf-size-field-height: var(--dcf-control-height);
 $dcf-size-avatar: 40px;
 $dcf-size-icon: 20px;
-$dcf-size-touch: var(--gx-touch-target, 44px);
 
 /* ==========================================================================
     Forms
@@ -362,7 +361,7 @@ $dcf-dark-border-strong: 1px solid $dcf-dark-color-outline-shade;
 @mixin dcf-button-base() {
   @include dcf-focusable();
   height: var(--dcf-size-button-height);
-  min-width: var(--dcf-size-touch);
+  min-width: var(--dcf-size-touch, 44px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -535,7 +534,6 @@ $dcf-dark-border-strong: 1px solid $dcf-dark-color-outline-shade;
   --dcf-size-field-height: #{$dcf-size-field-height};
   --dcf-size-avatar: #{$dcf-size-avatar};
   --dcf-size-icon: #{$dcf-size-icon};
-  --dcf-size-touch: #{$dcf-size-touch};
 
   --dcf-border-alt: #{$dcf-border-alt};
   --dcf-border-default: #{$dcf-border-default};

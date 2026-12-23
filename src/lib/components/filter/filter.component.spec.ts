@@ -928,6 +928,15 @@ describe('DcfFilterComponent (filter checks)', () => {
       expectSlotRendered(filterTheme.searchIcon);
     });
 
+    it('derives the filter box and input height from --dcf-control-height', async () => {
+      await createModelFilter();
+      // jsdom does not resolve var(): the computed value keeps the token reference, never a fixed px
+      const box = fixture.nativeElement.querySelector('.dcf-filter') as HTMLElement;
+      const input = box.querySelector('input') as HTMLElement;
+      expect(getComputedStyle(box).height).toContain('--dcf-control-height');
+      expect(getComputedStyle(input).minHeight).toContain('--dcf-control-height');
+    });
+
     it('keeps the grid wrapper present with the dcf-hidden class from the theme-adjacent binding', async () => {
       await createModelFilter();
       const wrap = fixture.nativeElement.querySelector('.dcf-filter-component');

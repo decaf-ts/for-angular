@@ -653,6 +653,11 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
       component.inputValue.set('term');
       fixture.detectChanges();
       assertClassTokens(root.querySelector('.dcf-searchbar-shell button'), searchbarTheme.clearButton);
+      expect(searchbarTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))]');
+      expect(searchbarTheme.clearButton).not.toContain('size-6');
+      expect(searchbarTheme.input).toContain('pr-[calc(0.375rem+max(1.5rem,var(--dcf-control-height)*2/3)+1.125rem)]');
+      expect(searchbarTheme.shortcutBadge).toContain('text-[length:calc(var(--dcf-control-height)/3)]');
+      expect(searchbarTheme.shortcutBadge).not.toContain('text-xs');
     });
 
     it('should render the cancel row and button classes from the theme when the cancel action is always shown', async () => {

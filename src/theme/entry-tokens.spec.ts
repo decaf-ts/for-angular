@@ -242,14 +242,14 @@ describe('entry typography follows the derived scale', () => {
 });
 
 describe('graph foundation tokens bind to the library tokens', () => {
-  it('declares the library token aliases and keeps the 44px touch target', () => {
+  it('declares the library token aliases and inherits the library touch token', () => {
     const scss = read('src/diagrams/components/graph/tokens/graph-design.tokens.scss');
     expect(scss).toContain('--gx-font-size-body-sm: var(--text-sm);');
     expect(scss).toContain('--gx-font-size-body: var(--text-base);');
     expect(scss).toContain('--gx-font-size-label: var(--text-xs);');
     expect(scss).toContain('--gx-control-height: var(--dcf-control-height);');
     expect(scss).toContain('--gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);');
-    expect(scss).toContain('--gx-touch-target: 44px;');
+    expect(scss).toContain('--gx-touch-target: var(--dcf-size-touch, 44px);');
     expect(scss).not.toContain('@media (max-width: 640px)');
     expect(scss).not.toMatch(/--gx-font-size-[\w-]+:\s*\d/);
     expect(scss).not.toMatch(/--gx-control-height(?:-lg)?:\s*\d/);
@@ -260,7 +260,7 @@ describe('graph foundation tokens bind to the library tokens', () => {
     expect(GRAPH_DESIGN_TOKEN_VALUES.density).toMatchObject({
       compactControlHeight: 36,
       comfortableControlHeight: 48,
-      touchTarget: 44,
+      touchTarget: 42,
     });
   });
 
@@ -305,7 +305,7 @@ describe('graph foundation tokens bind to the library tokens', () => {
     expect(scss).toMatch(
       /\[data-gx-density="comfortable"\],\s*\.gx-density--comfortable\s*\{[^}]*--gx-density-control-height:\s*calc\(var\(--dcf-control-height\) \+ 0\.75rem\);/
     );
-    expect(scss).toContain('--gx-touch-target: 44px;');
+    expect(scss).toContain('--gx-touch-target: var(--dcf-size-touch, 44px);');
   });
 
   it('graph Ionic fields read the control token height instead of the Ionic 44px default', () => {

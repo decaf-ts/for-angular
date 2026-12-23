@@ -47,13 +47,13 @@ export interface IRangeTheme {
  */
 export const rangeTheme = {
   size: {
-    small: 'h-1',
-    default: 'h-2',
-    large: 'h-3',
+    small: 'h-[calc(var(--dcf-control-height)/9)]',
+    default: 'h-[calc(var(--dcf-control-height)*2/9)]',
+    large: 'h-[calc(var(--dcf-control-height)/3)]',
   },
   disabled: 'cursor-not-allowed bg-gray-100 opacity-60 dark:bg-gray-800',
   focus:
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  feedback: 'mt-1 text-sm tabular-nums text-gray-500 dark:text-gray-400',
-  label: 'text-sm font-medium text-gray-700 dark:text-gray-300',
+  feedback: 'mt-1 text-[length:calc(var(--dcf-control-height)*7/18)] tabular-nums text-gray-500 dark:text-gray-400',
+  label: 'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-700 dark:text-gray-300',
 } as const satisfies IRangeTheme;

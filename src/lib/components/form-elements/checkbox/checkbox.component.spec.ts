@@ -51,7 +51,7 @@ describe('DcfCheckboxComponent', () => {
     const input = fixture.nativeElement.querySelector('input[type="checkbox"]') as HTMLInputElement;
     expect(component.checked()).toBe(true);
     expect(input.checked).toBe(true);
-    expect(fixture.nativeElement.querySelector('.w-5 input + svg, .w-5 svg')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[class*="h-[calc"] input + svg, [class*="h-[calc"] svg')).toBeTruthy();
   });
 
   it('renders a label value containing markup as text', () => {
@@ -74,7 +74,7 @@ describe('DcfCheckboxComponent', () => {
   it('renders indeterminate state with minus icon', () => {
     fixture.componentRef.setInput('indeterminate', true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.w-5 input + svg, .w-5 svg')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[class*="h-[calc"] input + svg, [class*="h-[calc"] svg')).toBeTruthy();
   });
 
   it('renders checked and disabled together', () => {
@@ -360,6 +360,23 @@ describe('DcfCheckboxComponent', () => {
       expectSlotRendered(checkboxTheme.boxWrap);
       expectSlotRendered(checkboxTheme.boxInput);
       expectSlotRendered(checkboxTheme.optionText);
+    });
+
+    it('derives box, mark and label text size from --dcf-control-height', () => {
+      const box = 'w-[calc(var(--dcf-control-height)*5/9)] h-[calc(var(--dcf-control-height)*5/9)]';
+      const mark = 'w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)]';
+      expect(checkboxTheme.boxWrap).toContain(box);
+      expect(checkboxTheme.boxInput).toContain(box);
+      for (const color of ['blue', 'gray'] as const) {
+        expect(checkboxTheme.checkIcon[color]).toContain(mark);
+        expect(checkboxTheme.minusIcon[color]).toContain(mark);
+      }
+      expect(checkboxTheme.optionText).toContain('text-[length:calc(var(--dcf-control-height)*7/18)]');
+      expect(checkboxTheme.boxLabel.base).toContain('min-h-6');
+      const fixed = /\b(w|h)-(3|5)\b|\btext-sm\b/;
+      for (const slot of [checkboxTheme.boxWrap, checkboxTheme.boxInput, checkboxTheme.optionText, checkboxTheme.checkIcon.blue, checkboxTheme.minusIcon.gray]) {
+        expect(slot).not.toMatch(fixed);
+      }
     });
 
     it('renders the box label disabled state and the disabled input opacity', () => {

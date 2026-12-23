@@ -81,6 +81,11 @@ describe('DcfTimePickerComponent', () => {
       expectSlotRendered(timePickerTheme.readonlyText);
     });
 
+    it('sizes the clear button from the control height token (7/9, 24px floor)', () => {
+      expect(timePickerTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))]');
+      expect(timePickerTheme.clearButton).not.toContain('size-7');
+    });
+
     it('renders the standalone branch slots: group wrapper, clear button, icons and hint', () => {
       fixture.componentRef.setInput('value', '14:30');
       fixture.componentRef.setInput('hint', 'Pick a time');

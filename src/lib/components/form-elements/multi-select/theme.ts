@@ -120,9 +120,9 @@ export const multiSelectTheme: IMultiSelectTheme = {
     'inline-flex items-center justify-center pl-1.5 text-primary-500 cursor-pointer hover:text-primary-600 dark:text-primary-300 dark:hover:text-primary-200 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   chipRemoveIcon: 'text-xs leading-none',
   placeholder: 'flex items-center text-sm text-gray-500 dark:text-white/50 select-none',
-  chevronWrap: 'flex items-center pl-1 w-7',
+  chevronWrap: 'flex items-center pl-1 w-[calc(var(--dcf-control-height)*7/9)]',
   chevronButton:
-    'flex h-6 w-6 items-center justify-center rounded-md text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',
+    'flex h-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] w-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] items-center justify-center rounded-md text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',
   chevron: 'text-base text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
   chevronOpen: selectTheme.chevronOpen,
   dropdown: `${selectTheme.dropdown} overflow-y-auto max-h-60`,

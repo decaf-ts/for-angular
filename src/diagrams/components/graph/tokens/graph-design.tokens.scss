@@ -118,7 +118,7 @@
   --gx-control-height: var(--dcf-control-height); /* 36px desktop, 44px touch */
   --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem); /* comfortable: 48px / 56px */
   --gx-density-gap: var(--gx-space-2);
-  --gx-touch-target: 44px; /* WCAG 2.5.5 minimum */
+  --gx-touch-target: var(--dcf-size-touch, 44px); /* inherits the library touch token (42px) */
 
   /* ---- Motion ----------------------------------------------------------- */
   --gx-motion-fast: 120ms;

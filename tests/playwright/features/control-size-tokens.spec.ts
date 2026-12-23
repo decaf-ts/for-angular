@@ -17,8 +17,8 @@ for (const { name, width, touch } of CASES) {
   test.describe(name, () => {
     test.use({ viewport: { width, height: 900 }, hasTouch: touch });
 
-    test(`tokens and real control sizes are ${touch ? '44px/16px' : '36px/14px'}`, async ({ page }) => {
-      const control = touch ? 44 : 36;
+    test(`tokens and real control sizes are ${touch ? '42px/16px' : '36px/14px'}`, async ({ page }) => {
+      const control = touch ? 42 : 36;
       const font = touch ? 16 : 14;
       await page.goto(ROUTE);
       await page.locator('ngx-decaf-input input').first().waitFor({ timeout: 60_000 });
@@ -38,7 +38,7 @@ for (const { name, width, touch } of CASES) {
         };
       });
       expect(result.coarse).toBe(touch);
-      expect(result.height).toBe(touch ? '2.75rem' : '2.25rem');
+      expect(result.height).toBe(touch ? '42px' : '2.25rem');
       expect(result.size).toBe(touch ? '1rem' : '0.875rem');
       expect(result.input).toBe(control);
       expect(result.inputFont).toBe(`${font}px`);

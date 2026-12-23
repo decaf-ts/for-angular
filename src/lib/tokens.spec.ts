@@ -482,7 +482,7 @@ describe('control size tokens', () => {
   });
 
   it('C2: raises both base tokens on coarse-pointer screens only', () => {
-    expect(touch).toContain('--dcf-control-height: 2.75rem; /* 44px */');
+    expect(touch).toContain('--dcf-control-height: var(--dcf-size-touch, 44px);');
     expect(touch).toContain('--dcf-font-size: 1rem; /* 16px */');
   });
 
@@ -509,7 +509,7 @@ describe('control size tokens', () => {
 
   it('documents the tokens, derived scale and override contract in DESIGN.md', () => {
     expect(design).toContain('control-height: 2.25rem');
-    expect(design).toContain('control-height-touch: 2.75rem');
+    expect(design).toContain('control-height-touch: 2.625rem');
     expect(design).toContain('--dcf-control-height');
     expect(design).toContain('--dcf-font-size');
     expect(design).toContain('--text-xs');

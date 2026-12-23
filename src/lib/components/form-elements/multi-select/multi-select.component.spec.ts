@@ -222,6 +222,19 @@ describe('DcfMultiSelectComponent', () => {
       expect(combobox.getAttribute('tabindex')).toBe('-1');
     });
 
+    it('derives the chevron wrap and button size from --dcf-control-height', () => {
+      expect(multiSelectTheme.chevronWrap).toContain('w-[calc(var(--dcf-control-height)*7/9)]');
+      expect(multiSelectTheme.chevronWrap.split(' ')).not.toContain('w-7');
+      const box = 'max(1.5rem,calc(var(--dcf-control-height)*2/3))';
+      expect(multiSelectTheme.chevronButton).toContain(`h-[${box}]`);
+      expect(multiSelectTheme.chevronButton).toContain(`w-[${box}]`);
+      expect(multiSelectTheme.chevronButton.split(' ')).not.toContain('h-6');
+      expect(multiSelectTheme.chevronButton.split(' ')).not.toContain('w-6');
+      const btn = fixture.nativeElement.querySelector('button[aria-expanded]') as HTMLElement;
+      for (const t of multiSelectTheme.chevronButton.split(' ')) expect(btn.classList.contains(t), t).toBe(true);
+      expect((btn.parentElement as HTMLElement).className).toContain('w-[calc(var(--dcf-control-height)*7/9)]');
+    });
+
     it('should append the open rotation to the chevron while the dropdown is open', () => {
       component.toggleDropdown();
       expect(component.chevronClasses).toContain(multiSelectTheme.chevron);
@@ -490,6 +503,8 @@ describe('DcfMultiSelectComponent', () => {
       for (const token of multiSelectTheme.searchInput.split(' ')) {
         expect(search.classList.contains(token), token).toBe(true);
       }
+      expect(search.classList.contains('min-h-[calc(var(--dcf-control-height)*8/9)]')).toBe(true);
+      expect(search.classList.contains('text-[length:calc(var(--dcf-control-height)*7/18)]')).toBe(true);
       // While searchable, the search input carries activedescendant and the trigger does not.
       const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
       expect(trigger.getAttribute('aria-activedescendant')).toBeNull();

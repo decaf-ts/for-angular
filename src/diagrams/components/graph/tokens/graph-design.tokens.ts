@@ -183,7 +183,7 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
   density: Object.freeze({
     compactControlHeight: 36,
     comfortableControlHeight: 48,
-    touchTarget: 44,
+    touchTarget: 42,
   }),
   motion: Object.freeze({
     fastMs: 120,
@@ -194,7 +194,7 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
   focus: Object.freeze({
     ringWidth: 2,
     ringOffset: 2,
-    minTouchTarget: 44,
+    minTouchTarget: 42,
     fieldGlowWidth: 3,
     fieldGlowColor: 'color-mix(in srgb, var(--gx-focus-ring-color) 20%, transparent)',
   }),

@@ -14,6 +14,8 @@
  * asserted as numeric-index uniqueness plus at most one ellipsis per class (`button` /
  * `separator`) — never as "at most one `null`", which C2's exact array forbids.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
@@ -548,21 +550,13 @@ describe('DcfPaginationComponent (pagination checks)', () => {
     expect(active).toBeTruthy();
   });
 
-  it('interactive entries use the design token for touch target dimensions', () => {
+  it('interactive entries are as tall as the control height token', () => {
     createPagination({ totalPages: 3, current: 2 });
-    const previous = fixture.nativeElement.style.getPropertyValue('--dcf-size-touch');
-    fixture.nativeElement.style.setProperty('--dcf-size-touch', '44px');
-    try {
-      const page = fixture.nativeElement.querySelector('.dcf-pagination > .button') as HTMLElement;
-      const styles = window.getComputedStyle(page);
-
-      expect(fixture.nativeElement.style.getPropertyValue('--dcf-size-touch')).toBe('44px');
-      expect(styles.minWidth).not.toBe('');
-      expect(styles.height).not.toBe('');
-    } finally {
-      if (previous) fixture.nativeElement.style.setProperty('--dcf-size-touch', previous);
-      else fixture.nativeElement.style.removeProperty('--dcf-size-touch');
-    }
+    const scss = readFileSync(join(process.cwd(), 'src/lib/components/pagination/pagination.component.scss'), 'utf-8');
+    expect(scss).toMatch(/min-width:\s*var\(--dcf-control-height\)/);
+    expect(scss).toMatch(/height:\s*var\(--dcf-control-height\)/);
+    expect(scss).toMatch(/font-size:\s*calc\(var\(--dcf-control-height\)/);
+    expect(scss).not.toContain('--dcf-size-touch');
   });
 
   it('DcfPaginationComponent theme input overrides every theme slot', () => {

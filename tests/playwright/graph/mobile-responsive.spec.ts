@@ -42,7 +42,7 @@ const PHONE_VIEWPORTS = [
 ] as const;
 
 /** Minimum touch target, matching `--gx-touch-target`. */
-const TOUCH_MIN = 44;
+const TOUCH_MIN = 42;
 
 /** Demo workflow + Split node ids used by the keyboard/run mock below. */
 const WORKFLOW_ID = 'text-pipeline-workflow';

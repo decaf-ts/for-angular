@@ -70,7 +70,7 @@ ion-reorder-group {
 
   ngx-decaf-button {
     display: inline-flex;
-    min-width: 2.25rem;
+    min-width: var(--dcf-control-height);
 
     &.dcf-active button {
       font-weight: 700;

@@ -319,7 +319,7 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
    A narrow window with a mouse or trackpad keeps the base 36px / 14px. */
 @media (pointer: coarse) {
   :root {
-    --dcf-control-height: 2.75rem; /* 44px */
+    --dcf-control-height: var(--dcf-size-touch, 44px); /* 42px: the single touch token */
     --dcf-font-size: 1rem; /* 16px */
   }
 }

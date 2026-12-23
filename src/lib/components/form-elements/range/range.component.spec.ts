@@ -72,6 +72,14 @@ describe('DcfRangeComponent', () => {
     });
   });
 
+  it('derives track heights and text sizes from --dcf-control-height', () => {
+    expect(rangeTheme.size.small).toContain('h-[calc(var(--dcf-control-height)/9)]');
+    expect(rangeTheme.size.default).toContain('h-[calc(var(--dcf-control-height)*2/9)]');
+    expect(rangeTheme.size.large).toContain('h-[calc(var(--dcf-control-height)/3)]');
+    expect(rangeTheme.label).toContain('text-[length:calc(var(--dcf-control-height)*7/18)]');
+    expect(rangeTheme.feedback).toContain('text-[length:calc(var(--dcf-control-height)*7/18)]');
+  });
+
   it('renders native disabled semantics and the disabled theme slot', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();

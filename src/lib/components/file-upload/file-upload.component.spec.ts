@@ -970,6 +970,10 @@ describe('DcfFileUploadComponent (file-upload checks)', () => {
       expectSlotRendered(fileUploadTheme.card);
       expectSlotRendered(fileUploadTheme.thumb);
       expectSlotRendered(fileUploadTheme.removeButton);
+      expect(fileUploadTheme.removeButton).toContain('h-[calc(var(--dcf-control-height)*5/9)]');
+      expect(fileUploadTheme.removeButton).toContain('w-[calc(var(--dcf-control-height)*5/9)]');
+      expect(fileUploadTheme.fileName).toContain('text-[length:calc(var(--dcf-control-height)*7/18)]');
+      expect(fileUploadTheme.fileSize).toContain('text-[length:calc(var(--dcf-control-height)/3)]');
       const cardName = elementWithClasses(fileUploadTheme.fileName);
       expect(cardName?.textContent).toContain('kept.png');
       expectSlotRendered(fileUploadTheme.fileSize);

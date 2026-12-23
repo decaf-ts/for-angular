@@ -400,6 +400,11 @@ describe('DcfInputFieldComponent', () => {
       expectSlotRendered(inputFieldTheme.clearIcon);
     });
 
+    it('sizes the clear button from the control height token (7/9, 24px floor)', () => {
+      expect(inputFieldTheme.clearButton).toContain('size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))]');
+      expect(inputFieldTheme.clearButton).not.toContain('size-7');
+    });
+
     it('renders the form-group branch slots: group wrapper, clear button and icon', () => {
       fixture.componentRef.setInput('type', 'date');
       fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));

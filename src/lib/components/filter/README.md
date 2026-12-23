@@ -35,6 +35,11 @@ Extends `DcfBaseDirective`; registered for dynamic rendering via `@Dynamic()`.
 
 ### Behavior contracts
 
+- **Sizes follow `--dcf-control-height` (T)**: the filter box and its input are T high (same as the
+  sort select beside it), the clear/search icon cells are T wide, chips are
+  `max(1.5rem, T*2/3)` (24px WCAG 2.5.8 floor, `--dcf-filter-chip-size`). Overriding the token on
+  `:root` scales all of them; never reintroduce fixed px heights. Spec: `derives the filter box...`.
+
 - **Placeholder palette (owner decision 2026-12-10)**: the search input placeholder is
   `--dcf-color-gray-5` (4.84:1 on white) in light and `contrast-white` at 50% opacity
   (5.26:1 on the dark surface); gray-400 and 30% white fail WCAG 2.2 AA. The disabled

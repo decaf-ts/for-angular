@@ -119,20 +119,20 @@ describe('DcfRadioComponent', () => {
 
     it('renders md layout classes by default', () => {
       fixture.detectChanges();
-      expect(getControl().className).toContain('h-5');
-      expect(getControl().className).toContain('w-5');
+      expect(getControl().className).toContain('h-[calc(var(--dcf-control-height)*5/9)]');
+      expect(getControl().className).toContain('w-[calc(var(--dcf-control-height)*5/9)]');
       expect(getControl().className).toContain('border-2');
-      expect(getLabel().className).toContain('text-sm');
-      expect(getLabel().className).not.toContain('text-xs');
+      expect(getLabel().className).toContain('text-[length:calc(var(--dcf-control-height)*7/18)]');
+      expect(getLabel().className).not.toContain('text-[length:calc(var(--dcf-control-height)/3)]');
     });
 
     it('renders sm layout classes when size is sm', () => {
       fixture.componentRef.setInput('size', 'sm');
       fixture.detectChanges();
-      expect(getControl().className).toContain('h-4');
-      expect(getControl().className).toContain('w-4');
+      expect(getControl().className).toContain('h-[calc(var(--dcf-control-height)*4/9)]');
+      expect(getControl().className).toContain('w-[calc(var(--dcf-control-height)*4/9)]');
       expect(getControl().className).toContain('border');
-      expect(getLabel().className).toContain('text-xs');
+      expect(getLabel().className).toContain('text-[length:calc(var(--dcf-control-height)/3)]');
     });
 
     it('uses tighter spacing for sm and regular spacing for md', () => {

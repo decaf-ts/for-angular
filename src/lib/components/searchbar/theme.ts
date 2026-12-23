@@ -51,11 +51,11 @@ export const searchbarTheme: ISearchbarTheme = {
     'dcf-searchbar-shell relative flex w-full items-center rounded-lg border border-gray-200 bg-white px-3 shadow-theme-xs transition-[border-color,box-shadow] duration-150 focus-within:border-primary-300 focus-within:ring-3 focus-within:ring-primary-500/10 dark:border-gray-700 dark:bg-gray-800 dark:focus-within:border-primary-800',
   icon: 'pointer-events-none absolute left-3 inline-flex size-5 items-center justify-center text-gray-400 dark:text-gray-500',
   input:
-    'h-full w-full appearance-none bg-transparent pl-10 pr-12 text-gray-800 outline-none placeholder:text-gray-500 dark:text-white/90 dark:placeholder:text-white/50',
+    'h-full w-full appearance-none bg-transparent pl-10 pr-[calc(0.375rem+max(1.5rem,var(--dcf-control-height)*2/3)+1.125rem)] text-gray-800 outline-none placeholder:text-gray-500 dark:text-white/90 dark:placeholder:text-white/50',
   shortcutBadge:
-    'pointer-events-none absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400',
+    'pointer-events-none absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-[length:calc(var(--dcf-control-height)/3)] leading-[calc(var(--dcf-control-height)*4/9)] -tracking-[0.2px] text-gray-500 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400',
   clearButton:
-    'absolute right-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-500 hover:text-gray-700 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:text-gray-300',
+    'absolute right-1.5 top-1/2 flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] -translate-y-1/2 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-500 hover:text-gray-700 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400 dark:hover:text-gray-300',
   size: {
     small: { shell: 'h-[calc(var(--dcf-control-height)-0.5rem)]', input: 'text-sm leading-5' },
     default: { shell: 'h-(--dcf-control-height)', input: 'text-sm leading-5' },

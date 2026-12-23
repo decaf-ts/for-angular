@@ -24,14 +24,14 @@
  * @property {Readonly<Record<'base' | 'disabled' | 'enabled', string>>} switchLabel - Label row
  * of the switch appearance; `base` is always applied and exactly one state entry is appended.
  * @property {string} hiddenInput - Visually hidden native input of the switch appearance.
- * @property {string} boxWrap - Positioning wrapper of the native box input and its icon.
+ * @property {string} boxWrap - Positioning wrapper of the native box input and its icon; side = `--dcf-control-height` * 5/9 (20px at the 36px base).
  * @property {string} boxInput - Native box input (appearance-none custom checkbox).
- * @property {Readonly<Record<'blue' | 'gray', string>>} checkIcon - Class string of the check
+ * @property {Readonly<Record<'blue' | 'gray', string>>} checkIcon - Class string (side = `--dcf-control-height` / 3, 12px at the 36px base) of the check
  * sprite overlaid on a checked box, keyed by the `color` input: the gray variant fills the box
  * with a light neutral in dark mode, so its glyph must invert there.
  * @property {Readonly<Record<'blue' | 'gray', string>>} minusIcon - Class string of the minus
  * sprite overlaid on an indeterminate box, keyed by the `color` input.
- * @property {string} optionText - Option/label text beside a box.
+ * @property {string} optionText - Option/label text beside a box; its font size is `--dcf-control-height` * 7/18 (14px at the 36px base).
  * @property {string} requiredMark - Required asterisk appended to the label.
  * @property {Readonly<Record<'options' | 'single' | 'switcher', string>>} hint - Helper/hint
  * text classes per rendering branch (each branch carries its own margin).
@@ -111,18 +111,18 @@ export const checkboxTheme = {
   },
   hiddenInput:
     'peer sr-only focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  boxWrap: 'relative w-5 h-5 flex items-center justify-center',
+  boxWrap: 'relative w-[calc(var(--dcf-control-height)*5/9)] h-[calc(var(--dcf-control-height)*5/9)] shrink-0 flex items-center justify-center',
   boxInput:
-    'w-5 h-5 appearance-none cursor-pointer dark:border-gray-400 border border-gray-500 checked:border-transparent rounded-md disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint focus:ring-2',
+    'w-[calc(var(--dcf-control-height)*5/9)] h-[calc(var(--dcf-control-height)*5/9)] appearance-none cursor-pointer dark:border-gray-400 border border-gray-500 checked:border-transparent rounded-md disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint focus:ring-2',
   checkIcon: {
-    blue: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
-    gray: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
+    blue: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white',
+    gray: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
   },
   minusIcon: {
-    blue: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
-    gray: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
+    blue: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white',
+    gray: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
   },
-  optionText: 'text-sm font-medium text-gray-800 dark:text-gray-200',
+  optionText: 'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-800 dark:text-gray-200',
   requiredMark: 'text-error-500 ml-0.5',
   hint: {
     options: 'text-xs text-gray-500 dark:text-gray-400',

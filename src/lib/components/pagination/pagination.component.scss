@@ -20,8 +20,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: var(--dcf-size-touch);
-    height: var(--dcf-size-touch);
+    min-width: var(--dcf-control-height);
+    height: var(--dcf-control-height);
+    font-size: calc(var(--dcf-control-height) * 7 / 18);
     padding: 0 0.5rem;
     border-radius: 0.5rem;
     font-weight: 500;

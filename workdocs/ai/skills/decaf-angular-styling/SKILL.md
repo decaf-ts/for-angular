@@ -107,7 +107,7 @@ So `dark:` utilities react to the service with no component code.
   the hit area) — utilities in `src/assets/theme/utils/a11y.scss`. Never size an interactive
   control by its icon alone. They apply only to raw natives allowed by "Library controls, never raw
   controls" (`decaf-angular-component`); inside a control prefer `-hit` so the host box keeps its size. A
-  standalone icon action is `ngx-decaf-button` `shape="round"` (square of `--dcf-control-height`, 44px on
+  standalone icon action is `ngx-decaf-button` `shape="round"` (square of `--dcf-control-height`, 42px on
   coarse pointers) and takes no touch-target class. The `src/agent` icon buttons are pending, not a model.
 - **Checkbox label hit area:** the box label row is at least 24 px high (`min-h-6 items-center` in
   `checkbox/theme.ts`), the WCAG 2.5.8 minimum; keep the target on the label, not the 20 px box.
@@ -122,7 +122,7 @@ So `dark:` utilities react to the service with no component code.
 
 Defined in `src/assets/theme/variables.scss`; contract in `DESIGN.md` (Layout, Typography).
 
-- `--dcf-control-height`: 36px; 44px (touch only, a narrow window with a mouse keeps 36px) under `@media (pointer: coarse)`. Every single-line field and button box reads it.
+- `--dcf-control-height`: 36px; `var(--dcf-size-touch, 44px)` = 42px (touch only, a narrow window with a mouse keeps 36px) under `@media (pointer: coarse)`. Every single-line field and button box reads it.
 - `--dcf-font-size`: 14px; 16px under the same query. `--text-xs`..`--text-xl` derive from it (unlayered `:root`); `text-2xl` and up stay Tailwind defaults.
 - Sizes: `small` = `calc(var(--dcf-control-height)-0.5rem)`, `large` = `calc(var(--dcf-control-height)+0.75rem)`, written in the component's `theme.ts` class string. Never add derived root variables for them.
 - Write rem; px only in comments. No new fixed control height (`h-10`, `!h-10`, `min-h-[40px]`) or fixed font size in a component: use the token or a `text-*` step.

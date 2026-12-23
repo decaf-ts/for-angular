@@ -80,7 +80,10 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
 - `inline` arranges options in one horizontal row with a gap; it affects only
   options-group mode and defaults to `false` (vertical list).
 - The single-box `label` hit area is at least 24 CSS px tall (`boxLabel.base` carries
-  `min-h-6 items-center`), meeting WCAG 2.5.8 target size even though the box itself is 20 px.
+  `min-h-6 items-center`), meeting WCAG 2.5.8 target size even though the box itself is 20 px at the base.
+- Box (`boxWrap`, `boxInput`), marks (`checkIcon`, `minusIcon`) and option/label text (`optionText`) derive
+  from `--dcf-control-height` (T): box `T*5/9`, mark `T/3`, font `T*7/18` (20px / 12px / 14px at T=36px), so
+  overriding T scales them. The radio checkbox mode reuses these slots and scales with them.
 
 ## Gotchas (do not regress)
 - **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)

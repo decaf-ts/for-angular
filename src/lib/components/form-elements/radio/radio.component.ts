@@ -128,8 +128,8 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
 
   /**
    * @description Controls the layout and text size of the radio options.
-   * @summary `'md'` renders the default control and text sizes (`h-5 w-5` control, `text-sm` label);
-   * `'sm'` renders the compact variant (`h-4 w-4` control, `text-xs` label). Defaults to `'md'`.
+   * @summary `'md'` renders the default control and text sizes (control 5/9 of `--dcf-control-height`, label 7/18);
+   * `'sm'` renders the compact variant (control 4/9, label 1/3). Defaults to `'md'`.
    * In the `'checkbox'` and `'switcher'` modes the drawn control keeps the checkbox component's
    * own sizes and the `size` input applies to the label text only.
    */

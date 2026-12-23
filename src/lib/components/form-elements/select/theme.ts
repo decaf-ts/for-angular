@@ -99,7 +99,7 @@ export const selectTheme: ISelectTheme = {
   comboOpen: 'z-30',
   trigger:
     'relative flex min-h-(--dcf-control-height) py-0! items-center justify-between gap-2 pr-10 text-left forced-colors:border-[ButtonText] forced-colors:text-[ButtonText]',
-  triggerClearable: 'pr-[4.5rem]',
+  triggerClearable: 'pr-[calc(2rem+max(1.5rem,var(--dcf-control-height)*7/9)+0.75rem)]',
   ionicTrigger: 'dcf-select focus-within:outline-hidden',
   triggerText: 'min-w-0 flex-1 truncate',
   placeholder: 'min-w-0 flex-1 truncate text-gray-500 dark:text-white/50 select-none',
@@ -111,7 +111,7 @@ export const selectTheme: ISelectTheme = {
   dropdownGap: 'mt-1',
   search: 'border-b border-gray-200 p-2 dark:border-gray-700',
   searchInput:
-    'min-h-8 w-full rounded-md border border-gray-300 bg-transparent px-3 py-1.5 text-sm text-gray-800 placeholder:text-gray-500 focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:border-gray-700 dark:text-white/90 dark:placeholder:text-white/50 dark:focus:border-primary-300',
+    'min-h-[calc(var(--dcf-control-height)*8/9)] w-full rounded-md border border-gray-300 bg-transparent px-3 py-1.5 text-[length:calc(var(--dcf-control-height)*7/18)] text-gray-800 placeholder:text-gray-500 focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:border-gray-700 dark:text-white/90 dark:placeholder:text-white/50 dark:focus:border-primary-300',
   list: 'flex max-h-60 flex-col overflow-y-auto py-1',
   empty: 'cursor-default px-3 py-2 text-sm text-gray-500 dark:text-gray-400',
   option:
@@ -124,7 +124,7 @@ export const selectTheme: ISelectTheme = {
   optionCheck: 'ti ti-check text-primary-500 text-sm',
   optionCheckIcon: 'inline-flex text-primary-500 dark:text-primary-400',
   clearButton:
-    'absolute right-8 top-1/2 z-10 inline-flex size-7 -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+    'absolute right-8 top-1/2 z-10 inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*7/9))] -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   clearIcon: 'inline-flex leading-none',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 };
