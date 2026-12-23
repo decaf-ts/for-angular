@@ -115,7 +115,7 @@ export const selectTheme: ISelectTheme = {
   list: 'flex max-h-60 flex-col overflow-y-auto py-1',
   empty: 'cursor-default px-3 py-2 text-sm text-gray-500 dark:text-gray-400',
   option:
-    'w-full cursor-pointer px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-between',
+    'min-h-(--dcf-control-height) w-full cursor-pointer px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-between',
   optionActive: 'bg-gray-100 dark:bg-gray-800 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
   optionDisabled: 'cursor-not-allowed opacity-50',
   optionSelected:

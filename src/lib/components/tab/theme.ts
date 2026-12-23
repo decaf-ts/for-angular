@@ -52,9 +52,9 @@ export const tabTheme: ITabTheme = {
   tab: (position, mode) => {
     const shape =
       mode === 'toggle'
-        ? 'rounded-md px-4 py-2'
+        ? 'min-h-(--dcf-control-height) rounded-md px-4 py-2'
         : mode === 'button'
-          ? 'rounded-lg border px-4 py-2'
+          ? 'min-h-(--dcf-control-height) rounded-lg border px-4 py-2'
           : position === 'left'
             ? 'border-r-2 px-4 py-3'
             : 'border-b-2 px-4 py-3';
