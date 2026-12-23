@@ -26,3 +26,7 @@ Any question with more than two answers (the ask-user-question tool) cannot reac
 Read the payload and decision types in the terminal entry point of this repository, then `TerminalQuestionsService` and the ask-user-question tool in the harness repository. Map the tool's options to `choices`, set `defaultChoice`, and read `decision.choice` when resolving. Add a backend spec for the round trip.
 
 The agent that resolves this MUST move this file to `<bugs-history-dir>` in the same change that completes it; in a team-mode session the orchestrator's closing commit does it, after the reviewer approves.
+
+## Resolution (2026-12-23)
+
+Closed as wontfix by the owner. The harness never sent or read `modes`, `defaultMode` or `mode` (its own approval contract has only `approved` and `reason`, and it does not use the library `terminal-approval`), so the contract rename broke no consumer and the harness has nothing to adopt. Nothing is blocked.
