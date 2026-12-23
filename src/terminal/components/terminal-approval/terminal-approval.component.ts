@@ -1,8 +1,17 @@
-import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
+import { NgClass } from '@angular/common';
+import { Component, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+  AgentTranslateFallbackPipe,
+  DcfButtonComponent,
+  DcfIconComponent,
+  DcfDropdownComponent,
+  DcfDropdownItemComponent,
+  DcfInputFieldComponent,
+} from '@decaf-ts/for-angular';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import type { TerminalApprovalDecision, TerminalApprovalPayload } from '../../types';
+import type { TerminalApprovalDecision, TerminalApprovalMode, TerminalApprovalPayload } from '../../types';
+import type { TerminalApprovalChoice } from './theme';
 import type { ITerminalApprovalTheme } from './theme';
 import { terminalApprovalTheme } from './theme';
 
@@ -30,7 +39,7 @@ import { terminalApprovalTheme } from './theme';
   selector: 'ngx-decaf-terminal-approval',
   templateUrl: './terminal-approval.component.html',
   styleUrl: './terminal-approval.component.scss',
-  imports: [AgentTranslateFallbackPipe],
+  imports: [NgClass, AgentTranslateFallbackPipe, DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent, DcfDropdownComponent, DcfDropdownItemComponent],
   standalone: true,
 })
 export class TerminalApprovalComponent implements IDecafComponent {
@@ -96,7 +105,70 @@ export class TerminalApprovalComponent implements IDecafComponent {
   /** Root theme classes joined with caller classes. */
   readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
+  /** Rows of the choice list. */
+  readonly choice = signal<TerminalApprovalChoice>('deny');
+
+  /** Free-text instruction typed in the last row. */
+  readonly instead = signal('');
+
+  /** Mode picked in the "Allow and switch to" row. */
+  readonly selectedMode = signal('');
+
+  /** Modes offered by the payload. */
+  readonly modes = computed(() => this.payload()?.modes ?? []);
+
+  /** Whether the mode picker panel is open. */
+  readonly modeOpen = signal(false);
+
+  /** Mode currently picked. */
+  readonly currentMode = computed<TerminalApprovalMode | undefined>(
+    () => this.modes().find((mode) => mode.value === this.selectedMode()) ?? this.modes()[0],
+  );
+
+  /**
+   * @description Text colour classes of a mode's tone
+   * @param {TerminalApprovalMode | undefined} mode - the mode.
+   * @returns {string} the theme tone classes (`default` when the mode has no tone).
+   */
+  toneClass(mode: TerminalApprovalMode | undefined): string {
+    return this.theme.tone[mode?.tone ?? 'default'];
+  }
+
+  /**
+   * @description Toggle the mode picker panel without selecting the row
+   * @param {Event} event - the trigger click.
+   * @returns {void}
+   */
+  toggleMode(event?: Event): void {
+    event?.stopPropagation();
+    if (this.disabled()) return;
+    this.select('mode');
+    this.modeOpen.update((open) => !open);
+  }
+
+  /**
+   * @description Pick a mode, close the panel and select the row
+   * @param {string} value - the mode value.
+   * @returns {void}
+   */
+  chooseMode(value: string): void {
+    this.setMode(value);
+    this.modeOpen.set(false);
+  }
+
+  /** Number of the free-text row (it follows the visible rows). */
+  readonly insteadNumber = computed(() => (this.modes().length ? 5 : 4));
+
+  /** Number of the deny row. */
+  readonly denyNumber = computed(() => (this.modes().length ? 4 : 3));
+
   constructor() {
+    effect(() => {
+      const payload = this.payload();
+      this.choice.set('deny');
+      this.instead.set('');
+      this.selectedMode.set(payload?.defaultMode ?? payload?.modes?.[0]?.value ?? '');
+    });
     effect(() => {
       const enabled = this.enableDarkMode();
       const isDark = enabled && this.mediaService.isDarkModeSignal();
@@ -115,6 +187,99 @@ export class TerminalApprovalComponent implements IDecafComponent {
       return JSON.stringify(value, null, 2) ?? String(value);
     } catch {
       return String(value);
+    }
+  }
+
+  /**
+   * @description Select a row of the choice list
+   * @param {TerminalApprovalChoice} choice - the row.
+   * @returns {void}
+   */
+  select(choice: TerminalApprovalChoice): void {
+    if (this.disabled()) return;
+    this.choice.set(choice);
+  }
+
+  /**
+   * @description Store the mode of the "Allow and switch to" row and select that row
+   * @param {unknown} value - the mode value.
+   * @returns {void}
+   */
+  setMode(value: unknown): void {
+    this.selectedMode.set(String(value ?? ''));
+    this.select('mode');
+  }
+
+  /**
+   * @description Store the free-text instruction and select its row
+   * @param {unknown} value - the typed text.
+   * @returns {void}
+   */
+  setInstead(value: unknown): void {
+    this.instead.set(String(value ?? ''));
+    this.select('instead');
+  }
+
+  /**
+   * @description Keyboard handling of a row: Space selects, Enter selects and confirms
+   * @param {Event} event - the keydown event.
+   * @param {TerminalApprovalChoice} choice - the row.
+   * @returns {void}
+   */
+  handleRowKey(event: Event, choice: TerminalApprovalChoice): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    this.select(choice);
+    if ((event as KeyboardEvent).key === 'Enter') this.confirm();
+  }
+
+  /**
+   * @description Arrow-key navigation between rows
+   * @param {Event} event - the keydown event.
+   * @param {number} step - `1` for the next row, `-1` for the previous one.
+   * @returns {void}
+   */
+  handleArrow(event: Event, step: number): void {
+    const list = event.currentTarget as HTMLElement;
+    if ((event.target as HTMLElement).tagName === 'SELECT') return;
+    const stops = Array.from(list.querySelectorAll<HTMLElement>('[role="radio"], input:not([disabled])'));
+    const next = stops[stops.indexOf(document.activeElement as HTMLElement) + step];
+    if (!next || stops.indexOf(document.activeElement as HTMLElement) < 0) return;
+    event.preventDefault();
+    next.focus();
+  }
+
+  /**
+   * @description Enter pressed in the free-text row: select it and confirm
+   * @param {Event} event - the keydown event.
+   * @returns {void}
+   */
+  handleEnter(event: Event): void {
+    event.preventDefault();
+    this.confirm();
+  }
+
+  /**
+   * @description Emit the decision of the selected row
+   * @summary `allow` → `{approved:true}`; `always` → `+always`; `mode` → `+mode`; `deny` → `{approved:false}`;
+   * `instead` → `{approved:false, instead}` (plain deny when the text is blank).
+   * @returns {void}
+   */
+  confirm(): void {
+    if (this.disabled()) return;
+    switch (this.choice()) {
+      case 'allow':
+        return this.decideEvent.emit({ approved: true });
+      case 'always':
+        return this.decideEvent.emit({ approved: true, always: true });
+      case 'mode':
+        return this.decideEvent.emit({ approved: true, mode: this.selectedMode() });
+      case 'instead': {
+        const text = this.instead().trim();
+        return this.decideEvent.emit(text ? { approved: false, instead: text } : { approved: false });
+      }
+      default:
+        return this.decideEvent.emit({ approved: false });
     }
   }
 
@@ -144,4 +309,14 @@ export class TerminalApprovalComponent implements IDecafComponent {
     if (this.disabled()) return;
     this.cancelEvent.emit();
   }
+
+  /**
+   * @description Focus the free-text input when its row is clicked anywhere
+   * @param {Event} event - the click event on the row.
+   * @returns {void}
+   */
+  focusField(event: Event): void {
+    (event.currentTarget as HTMLElement).querySelector<HTMLElement>('input')?.focus();
+  }
+
 }

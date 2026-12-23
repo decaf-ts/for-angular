@@ -26,26 +26,24 @@
       [attr.aria-label]="'agent.terminal.surface.listLabel' | translateFallback: 'Pending interactions'"
     >
       @if (pendingCount() === 0) {
-        <div [class]="theme.empty">
-          <p [class]="theme.emptyTitle">
-            {{ "agent.terminal.surface.empty" | translateFallback: "No pending questions or approvals." }}
-          </p>
-          <p [class]="theme.emptyHint">
-            {{
-              "agent.terminal.surface.emptyHint"
-                | translateFallback: "When the agent needs input, the prompt appears here."
-            }}
-          </p>
-        </div>
+        <ngx-decaf-empty-state
+          [showIcon]="false"
+          [title]="'agent.terminal.surface.empty' | translateFallback: 'No pending questions or approvals.'"
+          [subtitle]="
+            'agent.terminal.surface.emptyHint'
+              | translateFallback: 'When the agent needs input, the prompt appears here.'
+          "
+        />
       } @else {
         <ul [class]="theme.list" role="list">
           @for (interaction of pending(); track interaction.id) {
             <li [class]="theme.listItem">
-              <button
-                type="button"
-                [class]="active()?.id === interaction.id ? theme.itemActive : theme.item"
-                [attr.aria-current]="active()?.id === interaction.id ? 'true' : null"
-                (click)="onSelect(interaction.id)"
+              <ngx-decaf-button
+                class="block"
+                [unstyled]="true"
+                [className]="active()?.id === interaction.id ? theme.itemActive : theme.item"
+                [ariaPressed]="active()?.id === interaction.id"
+                (clickEvent)="onSelect(interaction.id)"
                 data-terminal-surface-item
               >
                 <span [class]="theme.itemKind">
@@ -57,7 +55,7 @@
                   }}
                 </span>
                 <span [class]="theme.itemLabel">{{ label(interaction) }}</span>
-              </button>
+              </ngx-decaf-button>
             </li>
           }
         </ul>

@@ -13,139 +13,123 @@
       [class]="theme.group"
       data-terminal-question-group
     >
-      <legend [class]="theme.legend">
-        {{ question.header || question.question }}
-      </legend>
+      <legend class="sr-only">{{ question.header || question.question }}</legend>
 
-      @if (question.header) {
+      <div [class]="theme.header">
+        @if (question.header) {
+          <ngx-decaf-badge
+            color="medium"
+            fill="outline"
+            shape="rounded"
+            >{{ question.header }}</ngx-decaf-badge
+          >
+        }
         <p [class]="theme.prompt">{{ question.question }}</p>
-      }
+      </div>
 
-      @if (question.options?.length) {
-        <p [class]="theme.hint">
-          {{
-            (isMulti(question)
-              ? 'agent.terminal.question.multiHint'
-              : 'agent.terminal.question.singleHint'
-            )
-              | translateFallback
-                : (isMulti(question)
-                    ? 'Select all that apply.'
-                    : 'Select one option.')
-          }}
-        </p>
-
-        <div [class]="theme.options">
-          @for (option of question.options; track option.label) {
-            <label
-              [class]="theme.option"
+      <div
+        [class]="theme.options"
+        role="group"
+        [attr.aria-label]="question.question"
+        (keydown.arrowdown)="handleArrow($event, 1)"
+        (keydown.arrowup)="handleArrow($event, -1)"
+      >
+        @for (option of question.options ?? []; track option.label; let n = $index) {
+          @if (isMulti(question)) {
+            <div
+              [ngClass]="[theme.option, isSelected(index, option.label) ? theme.optionSelected : '']"
               data-terminal-question-option
+              (click)="handleRowClick($event, index, option.label)"
             >
-              <input
-                [ngClass]="
-                  isMulti(question)
-                    ? [theme.control, theme.controlCheckbox]
-                    : [theme.control, theme.controlRadio]
-                "
-                [type]="isMulti(question) ? 'checkbox' : 'radio'"
-                [name]="questionName(index)"
-                [value]="option.label"
+              <span [class]="theme.number" aria-hidden="true">{{ n + 1 }}.</span>
+              <ngx-decaf-checkbox
+                [name]="questionName(index) + '-' + n"
+                [label]="option.label"
                 [checked]="isSelected(index, option.label)"
                 [disabled]="disabled()"
-                (change)="toggle(index, option.label, isMulti(question))"
+                (changeEvent)="toggle(index, option.label, true)"
               />
-              <span [class]="theme.optionBody">
-                <span [class]="theme.optionLabel">{{ option.label }}</span>
-                @if (option.description) {
-                  <span [class]="theme.optionDescription">
-                    {{ option.description }}
-                  </span>
-                }
-              </span>
-            </label>
+              @if (option.description) {
+                <span [class]="theme.optionDescription">{{ option.description }}</span>
+              }
+            </div>
+          } @else {
+            <ngx-decaf-button
+              class="block"
+              [unstyled]="true"
+              [className]="
+                theme.option +
+                ' ' +
+                (isSelected(index, option.label) ? theme.optionSelected : '')
+              "
+              [ariaPressed]="isSelected(index, option.label)"
+              [disabled]="disabled()"
+              data-terminal-question-option
+              (clickEvent)="handleSingleClick(index, option.label)"
+            >
+              <span [class]="theme.number" aria-hidden="true">{{ n + 1 }}.</span>
+              <span [class]="theme.optionLabel">{{ option.label }}</span>
+              @if (option.description) {
+                <span [class]="theme.optionDescription">{{ option.description }}</span>
+              }
+            </ngx-decaf-button>
+          }
+        }
+
+        <div
+          [class]="theme.option"
+          data-terminal-question-input
+          (click)="focusField($event)"
+          (keydown.enter)="handleEnter($event)"
+        >
+          <span [class]="theme.number" aria-hidden="true">{{ (question.options?.length ?? 0) + 1 }}.</span>
+          @if (question.secret) {
+            <ngx-decaf-password-field
+              [class]="theme.field"
+              [name]="questionId(index, 'custom')"
+              [placeholder]="'agent.terminal.question.answerPlaceholder' | translateFallback: 'Enter your answer…'"
+              [autocomplete]="'new-password'"
+              [value]="customAt(index)"
+              [disabled]="disabled()"
+              (valueChange)="setCustom(index, $any($event))"
+            />
+          } @else {
+            <ngx-decaf-input
+              [class]="theme.field"
+              [name]="questionId(index, 'custom')"
+              [placeholder]="'agent.terminal.question.answerPlaceholder' | translateFallback: 'Enter your answer…'"
+              [autocomplete]="'off'"
+              [value]="customAt(index)"
+              [disabled]="disabled()"
+              (valueChange)="setCustom(index, $any($event))"
+            />
           }
         </div>
-
-        <label
-          [class]="theme.field"
-          [attr.for]="questionId(index, 'custom')"
-        >
-          <span [class]="theme.fieldLabel">
-            {{
-              'agent.terminal.question.custom'
-                | translateFallback: 'Other (type your answer)'
-            }}
-          </span>
-          <input
-            [class]="theme.input"
-            [id]="questionId(index, 'custom')"
-            data-terminal-question-input
-            [type]="question.secret ? 'password' : 'text'"
-            [value]="customAt(index)"
-            [disabled]="disabled()"
-            [attr.autocomplete]="question.secret ? 'new-password' : 'off'"
-            [attr.placeholder]="
-              (question.secret
-                ? 'agent.terminal.question.secretPlaceholder'
-                : 'agent.terminal.question.answerPlaceholder'
-              )
-                | translateFallback
-                  : (question.secret
-                      ? 'Enter a secret value'
-                      : 'Type your answer')
-            "
-            (input)="setCustom(index, $any($event.target).value)"
-          />
-        </label>
-      } @else {
-        <label
-          [class]="theme.field"
-          [attr.for]="questionId(index, 'answer')"
-        >
-          <span [class]="theme.fieldLabel">
-            {{
-              'agent.terminal.question.answer'
-                | translateFallback: 'Your answer'
-            }}
-          </span>
-          <input
-            [class]="theme.input"
-            [id]="questionId(index, 'answer')"
-            data-terminal-question-input
-            [type]="question.secret ? 'password' : 'text'"
-            [value]="customAt(index)"
-            [disabled]="disabled()"
-            [attr.autocomplete]="question.secret ? 'new-password' : 'off'"
-            [attr.placeholder]="
-              (question.secret
-                ? 'agent.terminal.question.secretPlaceholder'
-                : 'agent.terminal.question.answerPlaceholder'
-              )
-                | translateFallback
-                  : (question.secret
-                      ? 'Enter a secret value'
-                      : 'Type your answer')
-            "
-            (input)="setCustom(index, $any($event.target).value)"
-          />
-        </label>
-      }
+      </div>
     </fieldset>
   }
 
+  @if (invalid()) {
+    <p
+      [class]="theme.error"
+      role="alert"
+      data-terminal-question-error
+    >
+      {{
+        'agent.terminal.question.required'
+          | translateFallback: 'Select an option or type an answer.'
+      }}
+    </p>
+  }
+
   <div [class]="theme.footer">
-    @if (invalid()) {
-      <p
-        [class]="theme.error"
-        role="alert"
-        data-terminal-question-error
-      >
-        {{
-          'agent.terminal.question.required'
-            | translateFallback: 'Select an option or type an answer.'
-        }}
-      </p>
-    }
+    <p [class]="theme.hint">
+      <ngx-decaf-icon name="info-circle" size="small" aria-hidden="true" />
+      {{
+        'agent.terminal.question.navHint'
+          | translateFallback: 'Use Tab / arrow keys to choose, then Enter or Space to select'
+      }}
+    </p>
     <div
       [class]="theme.actions"
       role="group"
@@ -154,23 +138,24 @@
           | translateFallback: 'Question actions'
       "
     >
-      <button
+      <ngx-decaf-button
+        color="light"
+        fill="outline"
+        type="button"
+        [disabled]="disabled()"
+        (clickEvent)="onCancel()"
+      >
+        {{ 'agent.terminal.question.dismiss' | translateFallback: 'Dismiss' }}
+      </ngx-decaf-button>
+      <ngx-decaf-button
+        color="primary"
         type="submit"
-        [class]="theme.buttonPrimary"
         [disabled]="disabled() || !questions().length"
       >
         {{
-          'agent.terminal.question.submit' | translateFallback: 'Submit answer'
+          'agent.terminal.question.submit' | translateFallback: 'Submit'
         }}
-      </button>
-      <button
-        type="button"
-        [class]="theme.button"
-        [disabled]="disabled()"
-        (click)="onCancel()"
-      >
-        {{ 'agent.terminal.question.cancel' | translateFallback: 'Cancel' }}
-      </button>
+      </ngx-decaf-button>
     </div>
   </div>
 </form>

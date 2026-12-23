@@ -56,6 +56,13 @@ const meta: Meta<TerminalApprovalComponent> = {
       cancelEvent,
     },
   }),
+  render: (args) => ({
+    ...darkModeTemplate(
+      '<ngx-decaf-terminal-approval [payload]="payload" [reason]="reason" [disabled]="disabled" (decideEvent)="decideEvent($event)" (cancelEvent)="cancelEvent()"></ngx-decaf-terminal-approval>',
+      'Terminal approval'
+    ),
+    props: { ...args },
+  }),
 };
 export default meta;
 type Story = StoryObj<TerminalApprovalComponent>;
@@ -91,8 +98,7 @@ export const DarkMode: Story = {
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-terminal-approval [payload]="payload" [reason]="reason" [disabled]="disabled"></ngx-decaf-terminal-approval>',
-      'Terminal approval',
-      { frame: false }
+      'Terminal approval'
     ),
     props: { ...args },
   }),

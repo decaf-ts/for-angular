@@ -99,3 +99,7 @@ npm run test:fast -- --include='**/terminal-surface.component.spec.ts'
 The spec proves every theme slot through the rendered DOM (`expectSlotRendered`), the DECAF-895
 regressions, the pending filter, the active resolution, the label fallbacks, the `selectEvent`/`answerEvent`/
 `cancelEvent` emissions, the disabled guard, the `IDecafComponent` surface and the dark on/off reaction.
+
+## Kit composition (2026-12-23)
+
+Empty rail uses `ngx-decaf-empty-state`; rail items are `ngx-decaf-button` with `[unstyled]` (colors from the theme). The theme sets no font-size.

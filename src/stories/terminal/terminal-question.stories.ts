@@ -43,6 +43,13 @@ const meta: Meta<TerminalQuestionComponent> = {
       cancelEvent,
     },
   }),
+  render: (args) => ({
+    ...darkModeTemplate(
+      '<ngx-decaf-terminal-question [questions]="questions" [disabled]="disabled" (answeredEvent)="answeredEvent($event)" (cancelEvent)="cancelEvent()"></ngx-decaf-terminal-question>',
+      'Terminal question'
+    ),
+    props: { ...args },
+  }),
 };
 export default meta;
 type Story = StoryObj<TerminalQuestionComponent>;
@@ -95,8 +102,7 @@ export const DarkMode: Story = {
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-terminal-question [questions]="questions" [disabled]="disabled"></ngx-decaf-terminal-question>',
-      'Terminal question',
-      { frame: false }
+      'Terminal question'
     ),
     props: { ...args },
   }),

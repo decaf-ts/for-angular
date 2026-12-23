@@ -33,9 +33,6 @@
  * border and surface, keeping the selected surface on hover.
  * @property {string} itemKind - Approval/question kind chip with the small uppercase muted palette.
  * @property {string} itemLabel - Truncating interaction label with the strong text palette.
- * @property {string} empty - Empty state block with its own padding.
- * @property {string} emptyTitle - Empty state title with the secondary text palette.
- * @property {string} emptyHint - Empty state hint with the small muted palette.
  * @property {string} detail - Detail region column that may shrink.
  * @property {string} selectPrompt - Dashed placeholder shown while no interaction is active.
  * @interface ITerminalSurfaceTheme
@@ -56,9 +53,6 @@ export interface ITerminalSurfaceTheme {
   readonly itemActive: string;
   readonly itemKind: string;
   readonly itemLabel: string;
-  readonly empty: string;
-  readonly emptyTitle: string;
-  readonly emptyHint: string;
   readonly detail: string;
   readonly selectPrompt: string;
 }
@@ -75,25 +69,22 @@ export const terminalSurfaceTheme = {
   root: 'terminal-surface flex flex-col gap-3.5 text-gray-900 dark:text-white',
   header: 'terminal-surface__header flex items-center justify-between gap-3',
   heading: 'terminal-surface__heading flex min-w-0 items-baseline gap-2.5',
-  title: 'terminal-surface__title m-0 text-base font-semibold leading-6 text-gray-900 dark:text-white',
-  count: 'terminal-surface__count m-0 inline-flex items-baseline gap-1 text-xs leading-[18px] text-gray-500 dark:text-gray-400',
+  title: 'terminal-surface__title m-0 font-semibold text-gray-900 dark:text-white',
+  count: 'terminal-surface__count m-0 inline-flex items-baseline gap-1 text-gray-500 dark:text-gray-400',
   countValue:
-    'terminal-surface__count-value m-0 inline-flex items-baseline gap-1 text-xs font-semibold leading-[18px] text-gray-700 dark:text-gray-300',
+    'terminal-surface__count-value m-0 inline-flex items-baseline gap-1 font-semibold text-gray-700 dark:text-gray-300',
   body: 'terminal-surface__body grid grid-cols-[minmax(200px,260px)_minmax(0,1fr)] items-start gap-3.5 max-[720px]:grid-cols-1',
   rail: 'terminal-surface__rail flex min-w-0 flex-col gap-2 rounded-md border border-gray-200 bg-white p-2 max-[720px]:max-h-60 max-[720px]:overflow-y-auto dark:border-gray-700 dark:bg-white/[0.03]',
   list: 'terminal-surface__list m-0 flex list-none flex-col gap-1 p-0',
   listItem: 'terminal-surface__list-item min-w-0',
-  item: 'terminal-surface__item flex w-full min-w-0 cursor-pointer flex-col gap-0.5 rounded-sm border border-transparent bg-transparent px-2.5 py-2 text-left font-[inherit] text-sm leading-[19px] text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:text-white dark:hover:bg-white/[0.05] dark:focus-visible:outline-primary-400',
+  item: 'terminal-surface__item flex min-h-(--dcf-control-height) w-full min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-sm border border-transparent bg-transparent px-2.5 py-2 text-left text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:text-white dark:hover:bg-white/[0.05] dark:focus-visible:outline-primary-400',
   itemActive:
-    'terminal-surface__item terminal-surface__item--active flex w-full min-w-0 cursor-pointer flex-col gap-0.5 rounded-sm border border-primary-500 bg-primary-50 px-2.5 py-2 text-left font-[inherit] text-sm leading-[19px] text-gray-900 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:border-primary-400 dark:bg-primary-500/10 dark:text-white dark:hover:bg-primary-500/10 dark:focus-visible:outline-primary-400',
+    'terminal-surface__item terminal-surface__item--active flex min-h-(--dcf-control-height) w-full min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-sm border border-primary-500 bg-primary-50 px-2.5 py-2 text-left text-gray-900 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 motion-reduce:transition-none dark:border-primary-400 dark:bg-primary-500/10 dark:text-white dark:hover:bg-primary-500/10 dark:focus-visible:outline-primary-400',
   itemKind:
-    'terminal-surface__item-kind font-[inherit] text-xs uppercase leading-4 tracking-[0.04em] text-gray-500 dark:text-gray-400',
+    'terminal-surface__item-kind uppercase tracking-[0.04em] text-gray-500 dark:text-gray-400',
   itemLabel:
-    'terminal-surface__item-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-[inherit] text-sm leading-[19px] text-gray-900 dark:text-white',
-  empty: 'terminal-surface__empty flex flex-col gap-1 px-2 py-2.5',
-  emptyTitle: 'terminal-surface__empty-title m-0 text-sm font-medium leading-[19px] text-gray-700 dark:text-gray-300',
-  emptyHint: 'terminal-surface__empty-hint m-0 text-xs leading-[18px] text-gray-500 dark:text-gray-400',
+    'terminal-surface__item-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-gray-900 dark:text-white',
   detail: 'terminal-surface__detail flex min-w-0 flex-col',
   selectPrompt:
-    'terminal-surface__select-prompt m-0 rounded-md border border-dashed border-gray-300 px-[18px] py-6 text-sm leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400',
+    'terminal-surface__select-prompt m-0 rounded-md border border-dashed border-gray-300 px-[18px] py-6 text-gray-500 dark:border-gray-700 dark:text-gray-400',
 } as const satisfies ITerminalSurfaceTheme;

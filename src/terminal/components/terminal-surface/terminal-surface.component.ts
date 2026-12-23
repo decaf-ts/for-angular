@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
+import { AgentTranslateFallbackPipe, DcfButtonComponent, DcfEmptyStateComponent } from '@decaf-ts/for-angular';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { TerminalApprovalComponent } from '../terminal-approval/terminal-approval.component';
@@ -46,7 +46,13 @@ import { terminalSurfaceTheme } from './theme';
   selector: 'ngx-decaf-terminal-surface',
   templateUrl: './terminal-surface.component.html',
   styleUrl: './terminal-surface.component.scss',
-  imports: [AgentTranslateFallbackPipe, TerminalQuestionComponent, TerminalApprovalComponent],
+  imports: [
+    AgentTranslateFallbackPipe,
+    DcfButtonComponent,
+    DcfEmptyStateComponent,
+    TerminalQuestionComponent,
+    TerminalApprovalComponent,
+  ],
   standalone: true,
 })
 export class TerminalSurfaceComponent implements IDecafComponent {

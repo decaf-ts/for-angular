@@ -96,3 +96,15 @@ npm run test:fast -- --include='**/terminal-approval.component.spec.ts'
 The spec proves every theme slot through the rendered DOM (`expectSlotRendered`), the behavior
 contracts (unknown-tool fallback, gated rows, pretty JSON, the three emissions, Escape, the
 disabled guard), the `IDecafComponent` surface and the dark on/off reaction.
+
+## Kit composition (2026-12-23)
+
+Actions are `ngx-decaf-button`s, right-aligned, order Cancel, Reject (danger outline), Allow once (success); the mark and the pending chip are `ngx-decaf-badge`. The theme sets no font-size or control height.
+
+## Layout and contract (owner reference, 2026-12-23)
+
+Title "Permission required", muted status line, monospace block (`$ command`, or tool name plus description, reason and arguments), then a radiogroup of flat numbered rows: 1 Allow, 2 Always allow this command, 3 Allow and switch to `<ngx-decaf-select>` (only when `payload.modes` is non-empty), Deny, and a last borderless input ("Tell the model what to do instead…"). One solid Confirm button; Enter on a row or in the input confirms, Space selects, arrows move focus. Default selection is Deny. Escape still emits `cancelEvent`.
+
+New OPTIONAL fields (backward compatible): `TerminalApprovalPayload.modes: TerminalApprovalMode[]` (`{ value, label }`), `TerminalApprovalPayload.defaultMode`, and on `TerminalApprovalDecision`: `always`, `mode`, `instead`. Mapping: Allow `{approved:true}`; Always `{approved:true, always:true}`; Mode `{approved:true, mode}`; Deny `{approved:false}`; free text `{approved:false, instead}`. `ngx-decaf-terminal-surface` forwards the decision untouched. The harness that produces `modes` and applies `mode`/`always`/`instead` is outside this repository.
+
+Mode picker (row 3): `TerminalApprovalMode` also takes optional `icon` (kit Tabler icon name, e.g. `shield`, `alert-circle`) and `tone` (`'default' | 'primary' | 'warning' | 'danger'`, colours from the theme tokens). The trigger shows icon + label + chevron in the tone; the panel is a kit `ngx-decaf-dropdown` opening upward, one `ngx-decaf-dropdown-item` per mode (icon + label in tone, check on the selected one).

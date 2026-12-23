@@ -99,6 +99,13 @@ const meta: Meta<TerminalSurfaceComponent> = {
       cancelEvent,
     },
   }),
+  render: (args) => ({
+    ...darkModeTemplate(
+      '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [title]="title" [disabled]="disabled" (selectEvent)="selectEvent($event)" (answerEvent)="answerEvent($event)" (cancelEvent)="cancelEvent($event)"></ngx-decaf-terminal-surface>',
+      'Terminal surface'
+    ),
+    props: { ...args },
+  }),
 };
 export default meta;
 type Story = StoryObj<TerminalSurfaceComponent>;
@@ -147,8 +154,7 @@ export const DarkMode: Story = {
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [disabled]="disabled" />',
-      'Terminal surface',
-      { frame: false }
+      'Terminal surface'
     ),
     props: { ...args, interactions: [APPROVAL] },
   }),

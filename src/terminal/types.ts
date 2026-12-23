@@ -102,7 +102,34 @@ export interface TerminalApprovalPayload {
   arguments?: TerminalApprovalArguments;
   /** Why approval is required. */
   reason?: string;
+  /** Operation modes offered by the "Allow and switch to" row; the row is hidden when empty or absent. */
+  modes?: TerminalApprovalMode[];
+  /** `value` of the mode preselected in the "Allow and switch to" row. */
+  defaultMode?: string;
 }
+
+/**
+ * @description One operation mode offered by an approval
+ * @interface TerminalApprovalMode
+ * @category Terminal
+ */
+export interface TerminalApprovalMode {
+  /** Value returned in {@link TerminalApprovalDecision.mode}. */
+  value: string;
+  /** Label shown in the mode selector. */
+  label: string;
+  /** Optional kit icon name (Tabler, e.g. `shield`, `alert-circle`); no icon when absent. */
+  icon?: string;
+  /** Optional tone of the icon and label; `default` when absent. */
+  tone?: TerminalApprovalTone;
+}
+
+/**
+ * @description Tone of an approval mode in the selector
+ * @typedef {'default' | 'primary' | 'warning' | 'danger'} TerminalApprovalTone
+ * @category Terminal
+ */
+export type TerminalApprovalTone = 'default' | 'primary' | 'warning' | 'danger';
 
 /**
  * @description Decision returned for an approval interaction
@@ -112,6 +139,12 @@ export interface TerminalApprovalPayload {
 export interface TerminalApprovalDecision {
   /** Whether the tool call may proceed. */
   approved: boolean;
+  /** Set when the user chose "Always allow this command". */
+  always?: boolean;
+  /** Chosen mode `value` when the user chose "Allow and switch to". */
+  mode?: string;
+  /** Free-text instruction when the user typed an alternative; sent with `approved: false`. */
+  instead?: string;
 }
 
 /**

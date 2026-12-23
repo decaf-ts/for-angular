@@ -11,7 +11,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular';
+import {
+  AgentTranslateFallbackPipe,
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfIconComponent,
+  DcfInputFieldComponent,
+  DcfPasswordFieldComponent,
+} from '@decaf-ts/for-angular';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResult } from '../../types';
@@ -44,7 +51,16 @@ import { terminalQuestionTheme } from './theme';
   selector: 'ngx-decaf-terminal-question',
   templateUrl: './terminal-question.component.html',
   styleUrl: './terminal-question.component.scss',
-  imports: [CommonModule, AgentTranslateFallbackPipe],
+  imports: [
+    CommonModule,
+    AgentTranslateFallbackPipe,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfIconComponent,
+  DcfIconComponent,
+    DcfInputFieldComponent,
+    DcfPasswordFieldComponent,
+  ],
   standalone: true,
 })
 export class TerminalQuestionComponent implements IDecafComponent {
@@ -212,6 +228,63 @@ export class TerminalQuestionComponent implements IDecafComponent {
   onSubmit(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    this.submit();
+  }
+
+  /**
+   * @description Row click of a multi-select option
+   * @summary Toggles the option unless the click came from the checkbox itself, which toggles on its own.
+   * @param {Event} event - the click event.
+   * @param {number} index - question index.
+   * @param {string} label - option label.
+   * @returns {void}
+   */
+  handleRowClick(event: Event, index: number, label: string): void {
+    if ((event.target as HTMLElement | null)?.closest('ngx-decaf-checkbox')) return;
+    this.toggle(index, label, true);
+  }
+
+  /**
+   * @description Click of a single-select option row
+   * @summary Only selects the option; the user submits explicitly (or types another answer).
+   * @param {number} index - question index.
+   * @param {string} label - option label.
+   * @returns {void}
+   */
+  handleSingleClick(index: number, label: string): void {
+    this.toggle(index, label, false);
+  }
+
+  /**
+   * @description Arrow-key navigation between option rows
+   * @param {Event} event - the keydown event.
+   * @param {number} step - `1` for the next row, `-1` for the previous one.
+   * @returns {void}
+   */
+  handleArrow(event: Event, step: number): void {
+    const list = event.currentTarget as HTMLElement;
+    const stops = Array.from(
+      list.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'),
+    );
+    const at = stops.indexOf(document.activeElement as HTMLElement);
+    const next = stops[at + step];
+    if (!next || at < 0) return;
+    event.preventDefault();
+    next.focus();
+  }
+
+  /**
+   * @description Enter pressed in a free-text answer
+   * @summary Submits the form without relying on native implicit submission.
+   * @param {Event} event - the keydown event.
+   * @returns {void}
+   */
+  handleEnter(event: Event): void {
+    event.preventDefault();
+    this.submit();
+  }
+
+  private submit(): void {
     if (this.disabled()) return;
     const questions = this.questions();
     const answers: TerminalQuestionAnswer[] = [];
@@ -236,4 +309,14 @@ export class TerminalQuestionComponent implements IDecafComponent {
     if (this.disabled()) return;
     this.cancelEvent.emit();
   }
+
+  /**
+   * @description Focus the free-text input when its row is clicked anywhere
+   * @param {Event} event - the click event on the row.
+   * @returns {void}
+   */
+  focusField(event: Event): void {
+    (event.currentTarget as HTMLElement).querySelector<HTMLElement>('input')?.focus();
+  }
+
 }

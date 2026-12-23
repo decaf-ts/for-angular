@@ -101,3 +101,11 @@ The spec proves every theme slot through the rendered DOM (`expectSlotRendered`)
 contracts (single/multi select, custom text, validation, ordered emission, reset, secret input,
 disabled guard), the per-instance ids and group names, the `IDecafComponent` surface and the dark
 on/off reaction.
+
+## Kit composition (2026-12-23)
+
+Built on kit components imported from `@decaf-ts/for-angular`: numbered clickable option rows (single-select: `ngx-decaf-button` unstyled, a click only selects, never submits; multi-select: `ngx-decaf-checkbox` marker, row click toggles), free-text answer `ngx-decaf-input` / `ngx-decaf-password-field` (secret), Enter submits, right-aligned Cancel then Submit `ngx-decaf-button`s. The theme sets no font-size or control height. `data-terminal-question-input` now sits on the wrapper of the kit field, not on a native input.
+
+## Layout (owner reference, 2026-12-23)
+
+Per question: a card with a header row (outlined `ngx-decaf-badge` with `header`, then the question text), a flat option list (max height about four rows, `overflow-y` auto; each row `n.` + bold label + inline description), and as LAST row the borderless free-text answer (number n+1, placeholder "Enter your answer…", always present, Enter submits). One footer for the form: info icon with the Tab/arrow hint on the left, Dismiss (outline) then Submit (solid) on the right. Arrow up/down move focus between rows; Enter/Space select. Pager is not implemented (paging comes later).
