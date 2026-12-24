@@ -401,7 +401,7 @@ describe('entry source scan rejects fixed sizes outside the documented exception
     readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
       const full = `${dir}/${entry.name}`;
       if (entry.isDirectory()) return walk(full, extensions);
-      if (entry.name.endsWith('.spec.ts')) return [];
+      if (entry.name.endsWith('.spec.ts') || entry.name.endsWith('.stories.ts')) return [];
       return extensions.some((extension) => entry.name.endsWith(extension)) ? [full] : [];
     });
   const sourceFiles = (extensions: readonly string[]): string[] => roots.flatMap((dir) => walk(dir, extensions)).sort();
@@ -410,6 +410,12 @@ describe('entry source scan rejects fixed sizes outside the documented exception
       .split('\n')
       .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
       .join('\n');
+
+  it('the source scan skips stories and specs and keeps production files', () => {
+    const files = sourceFiles(['.ts']);
+    expect(files).toContain('src/gantt/components/gantt/gantt.component.ts');
+    expect(files.filter((file) => /\.(stories|spec)\.ts$/.test(file))).toEqual([]);
+  });
 
   it('entry theme sources carry no fixed text utilities and no dcf-touch-target on token controls', () => {
     const fixedUtilities: string[] = [];

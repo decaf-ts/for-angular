@@ -31,6 +31,7 @@
  * as non-initial lazy chunks.
  */
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { execSync } from 'node:child_process';
 
@@ -200,7 +201,7 @@ function initialJsChunkFilesOf(indexHtml: string): string[] {
   return [...files];
 }
 
-/** Visits every `.ts`/`.scss`/`.html` production source file under one root. */
+/** Visits every `.ts`/`.scss`/`.html` source file under one root; stories are not production code. */
 function walkSources(root: string, visit: (file: string) => void): void {
   let entries: fs.Dirent[];
   try {
@@ -214,6 +215,7 @@ function walkSources(root: string, visit: (file: string) => void): void {
       walkSources(full, visit);
       continue;
     }
+    if (entry.name.endsWith('.stories.ts')) continue;
     if (entry.name.endsWith('.ts') || entry.name.endsWith('.scss') || entry.name.endsWith('.html')) {
       visit(full);
     }
@@ -285,6 +287,18 @@ describe('bundle wall (DECAF_50 §4.20 verification bar 1)', () => {
       });
     }
     expect(violations).toEqual([]);
+  });
+
+  test('scanner control: the walk skips stories and keeps production files', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dcf-wall-'));
+    try {
+      for (const name of ['a.ts', 'a.stories.ts']) fs.writeFileSync(path.join(root, name), '');
+      const seen: string[] = [];
+      walkSources(root, (file) => seen.push(path.basename(file)));
+      expect(seen).toEqual(['a.ts']);
+    } finally {
+      fs.rmSync(root, { recursive: true });
+    }
   });
 
   test('runtime bundle wall: the app bundle carries no backend engine/executor/validator/run-store symbols', () => {

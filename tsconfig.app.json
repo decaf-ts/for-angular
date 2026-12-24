@@ -13,5 +13,5 @@
     "src/**/*.d.ts",
     "node_modules/@decaf-ts/**/*.d.ts"
   ],
-  "exclude": ["src/**/*.spec.ts"]
+  "exclude": ["src/**/*.spec.ts", "src/**/*.stories.ts"]
 }
