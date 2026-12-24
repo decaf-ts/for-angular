@@ -27,7 +27,7 @@
     },
     "storybook": {
       "factory": "./src/schemas/storybook/index#storybook",
-      "description": "Create a Storybook story from a component's theme.ts.",
+      "description": "Create a Storybook story beside the component, from its theme.ts.",
       "schema": "./src/schemas/storybook/schema.json"
     },
     "page": {

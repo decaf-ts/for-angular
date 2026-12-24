@@ -7,7 +7,7 @@ import { PACKAGE_NAME } from './helpers';
 
 const collectionPath = path.join(__dirname, '../../dist/lib/tools/collection.json');
 
-function createWorkspaceTree(prefix = 'ngx-decaf'): UnitTestTree {
+function createWorkspaceTree(prefix = 'ngx-decaf', withHelpers = true): UnitTestTree {
   const tree = new UnitTestTree(new HostTree());
   tree.create(
     '/angular.json',
@@ -28,6 +28,11 @@ function createWorkspaceTree(prefix = 'ngx-decaf'): UnitTestTree {
       },
     })
   );
+  if (withHelpers) {
+    for (const file of ['story-meta.ts', 'story-frame.ts', 'dark-mode.ts']) {
+      tree.create(`/src/stories/utils/${file}`, '');
+    }
+  }
   return tree;
 }
 
@@ -124,6 +129,49 @@ describe('component schematic', () => {
     expect(result.exists(specFile)).toBe(false);
   });
 
+  const storyFile = '/src/lib/components/card-x/card-x.stories.ts';
+
+  it('component card-x emits the base story beside the spec', async () => {
+    const tree = createWorkspaceTree('ngx-decaf');
+    const result = await runner.runSchematic('component', { name: 'card-x', project: 'lib' }, tree);
+
+    const content = result.readContent(storyFile);
+    expect(content).toContain("title: 'For Angular/Card X'");
+    expect(content).toContain("import { DcfCardXComponent } from './card-x.component';");
+    expect(content).toContain("parameters: { dcfFrame: 'default' }");
+    expect(content).toContain('export const Default: Story = {};');
+    expect(content).toContain(
+      'export const DarkMode: Story = darkStory(`<ngx-decaf-card-x>CardX</ngx-decaf-card-x>`);'
+    );
+    expect(result.files.filter((file) => file.endsWith('.stories.ts'))).toEqual([storyFile]);
+  });
+
+  it('component --prefix reaches the generated story', async () => {
+    const tree = createWorkspaceTree('ngx-decaf');
+    const result = await runner.runSchematic('component', { name: 'card-x', prefix: 'foo', project: 'lib' }, tree);
+
+    expect(result.readContent('/src/lib/components/card-x/card-x.component.ts')).toContain(
+      "selector: 'foo-card-x'"
+    );
+    const content = result.readContent(storyFile);
+    expect(content).toContain('<foo-card-x>CardX</foo-card-x>');
+    expect(content).not.toContain('ngx-decaf-card-x');
+  });
+
+  it('component writes no story with story false or without the story helpers', async () => {
+    const withHelpers = createWorkspaceTree('ngx-decaf');
+    const off = await runner.runSchematic('component', { name: 'card-x', project: 'lib', story: false }, withHelpers);
+    const consumer = await runner.runSchematic(
+      'component',
+      { name: 'card-x', project: 'lib' },
+      createWorkspaceTree('ngx-decaf', false)
+    );
+    for (const result of [off, consumer]) {
+      expect(result.exists(storyFile)).toBe(false);
+      expect(result.exists('/src/lib/components/card-x/card-x.component.ts')).toBe(true);
+    }
+  });
+
   it('component fails on unknown project and writes nothing', async () => {
     const tree = createWorkspaceTree('ngx-decaf');
     const initialFiles = [...tree.files];
@@ -188,5 +236,6 @@ describe('component schematic', () => {
     expect(props).toContain('path');
     expect(props).toContain('prefix');
     expect(props).toContain('spec');
+    expect(props).toContain('story');
   });
 });

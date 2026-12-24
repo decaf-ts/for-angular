@@ -36,5 +36,5 @@
     "src/storyboard/**/*.ts",
     "src/terminal/**/*.ts"
   ],
-  "exclude": ["**/*.spec.ts"]
+  "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
 }

@@ -1,6 +1,13 @@
 import { normalize, strings } from '@angular-devkit/core';
 import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
-import { SchematicsException } from '@angular-devkit/schematics';
+import {
+  apply,
+  applyTemplates,
+  mergeWith,
+  move,
+  SchematicsException,
+  url,
+} from '@angular-devkit/schematics';
 import * as posix from 'path/posix';
 
 import { parseThemeFile } from './parser';
@@ -66,142 +73,139 @@ export function storybook(options: IStorybookSchema): Rule {
       throw notFound(options.name, themePath);
     }
 
-    const targetStoryPath = normalize(`src/stories/${dasherizedName}.stories.ts`);
-    if (host.exists(targetStoryPath)) {
-      throw new SchematicsException(`resource exists, ${targetStoryPath}`);
+    return writeStory(themePath, project);
+  };
+}
+
+/** Folder of the shared story helpers; `src/` is a path alias of the workspace. */
+const HELPERS = 'src/stories/utils';
+const HELPER_FILES = ['story-meta.ts', 'story-frame.ts', 'dark-mode.ts'];
+
+/**
+ * @description Helper files a generated story imports that are missing from the workspace.
+ * @param {Tree} host - Workspace tree.
+ * @return {string[]} Paths of the missing files, empty when every helper is present.
+ */
+export function missingStoryHelpers(host: Tree): string[] {
+  return HELPER_FILES.map((file) => `${HELPERS}/${file}`).filter((file) => !host.exists(file));
+}
+
+/**
+ * @description Whether the workspace has the helpers a generated story imports.
+ * @param {Tree} host - Workspace tree.
+ * @return {boolean} False in an application that only consumes the library.
+ */
+export function hasStoryHelpers(host: Tree): boolean {
+  return missingStoryHelpers(host).length === 0;
+}
+
+/**
+ * @description Rule writing the story of a component beside its spec.
+ * @summary The story has the common frame and is always the same set: the docs page (built by `autodocs`), `Default`,
+ * one gallery per theme slot that is an input, `Disabled` when the theme has it, and `Dark mode`.
+ * @param {string} themePath - Path of the `theme.ts` of the component.
+ * @param {IResolvedTarget} target - Name and selector prefix of the component.
+ * @return {Rule} The rule that renders and merges the story template.
+ */
+export function writeStory(themePath: string, target: IResolvedTarget): Rule {
+  return (host: Tree, _context: SchematicContext) => {
+    const missing = missingStoryHelpers(host);
+    if (missing.length > 0) {
+      throw new SchematicsException(
+        `Missing Storybook helper files: ${missing.join(', ')}. Add them under "${HELPERS}" before generating a story.`
+      );
     }
 
-    const selector = `${project.prefix}-${dasherizedName}`;
-    const parsed = parseThemeFile(host, themePath, project.name);
+    const dir = posix.dirname(themePath);
+    const storyPath = normalize(`${dir}/${target.name}.stories.ts`);
+    if (host.exists(storyPath)) {
+      throw new SchematicsException(`resource exists, ${storyPath}`);
+    }
 
-    const argTypesLines = parsed.resolvedSlots
-      .map((s) => {
-        const optionsList = s.options.map((o) => `'${o}'`).join(', ');
-        return `    ${s.name}: {\n      options: [${optionsList}],\n      control: { type: 'select' },\n    },`;
-      })
-      .join('\n');
+    const label = strings.classify(target.name);
+    const parsed = parseThemeFile(host, themePath, target.name);
+    const selector = parsed.componentSelector ?? `${target.prefix}-${target.name}`;
+    const { componentClassName, resolvedSlots } = parsed;
+    const slots = resolvedSlots.filter((slot) => slot.name !== 'interaction');
 
-    const todoComments = parsed.unresolvedSlots
-      .map((s) =>
-        s.reason === 'no-input'
-          ? `// TODO: ${s.name} - slot do theme sem input de mesmo nome no componente`
-          : `// TODO: ${s.name} - uniao ${s.typeName} nao resolvida`
+    // Only what has a value in `args` is bound: an undefined binding would erase the default of the input.
+    const initials = resolvedSlots.filter((slot) => slot.initial !== undefined);
+    const bindings = initials.map((slot) => ` [${slot.name}]="${slot.name}"`).join('');
+    const args = initials.map((slot) => `      ${slot.name}: '${slot.initial}',\n`).join('');
+    const item = (attributes: string, text: string): string => `<${selector}${attributes}>${text}</${selector}>`;
+    // A template with no ng-content has nothing to project: `{}` lets the Controls drive every input.
+    const html = host.read(`${dir}/${target.name}.component.html`)?.toString('utf-8');
+    const projects = html === undefined || html.includes('<ng-content');
+
+    const argTypes = resolvedSlots
+      .map(
+        (slot) =>
+          `      ${slot.name}: { control: 'select', options: [${slot.options.map((option) => `'${option}'`).join(', ')}] },\n`
       )
-      .join('\n');
+      .join('');
+    const todos = parsed.unresolvedSlots.map((slot) =>
+      slot.reason === 'no-input'
+        ? `// TODO: ${slot.name} - theme slot with no component input of the same name`
+        : `// TODO: ${slot.name} - union ${slot.typeName} not resolved`
+    );
 
-    // every resolved slot is a declared input, so the Default render binds them all and gives the
-    // projected (ng-content) label a representative value — a pure `{}` default renders an empty
-    // shell for projected-content components.
-    const defaultBindings = parsed.resolvedSlots.map((s) => `[${s.name}]="${s.name}"`).join(' ');
-    const defaultInstance = `<${selector} ${defaultBindings}>${strings.classify(project.name)}</${selector}>`;
-
-    const galleryStories = parsed.resolvedSlots
-      .filter((s) => s.name !== 'interaction')
-      .map((s) => {
-        const classified = strings.classify(s.name);
-        const items = s.options
-          .map((opt) => `        <${selector} ${s.name}="${opt}">${strings.classify(opt)}</${selector}>`)
-          .join('\n');
-        return `/**
- * Gallery rendering every \`${s.name}\` value side by side.
- */
-export const ${classified}: Story = {
-  name: '${classified}',
+    const galleries = slots.map((slot) => {
+      const items = slot.options.map((option) => `      ${item(` ${slot.name}="${option}"`, strings.classify(option))}`);
+      return `export const ${strings.classify(slot.name)}: Story = {
   render: () => ({
-    template: \`
-      <div class="flex flex-wrap items-center gap-3">
-${items}
-      </div>
-    \`,
+    template: \`<div class="flex flex-wrap items-center gap-3">
+${items.join('\n')}
+    </div>\`,
   }),
 };`;
-      })
-      .join('\n\n');
+    });
 
-    const interactionStories = parsed.hasInteraction
-      ? `/**
- * State story for the interaction slot: args-driven so Controls flip it live.
- */
-export const Disabled: Story = {
-  name: 'Disabled',
-  args: {
-    disabled: true,
-  },
+    const sections = slots.map((slot) => {
+      const items = slot.options.map((option) => `      ${item(` ${slot.name}="${option}"`, strings.classify(option))}`);
+      return `    ${strings.classify(slot.name)}: \`\n${items.join('\n')}\n    \`,\n`;
+    });
+    const dark = sections.length > 0 ? `storySections({\n${sections.join('')}  })` : `\`${item('', label)}\``;
+
+    // A projected label has to be in the template, or the state shows an empty component.
+    const disabled = projects
+      ? `export const Disabled: Story = {
+  render: () => ({ template: \`${item(' [disabled]="true"', label)}\` }),
 };`
-      : '';
+      : 'export const Disabled: Story = { args: { disabled: true } };';
 
-    const darkModeStory = `/**
- * Dark mode: the component under the forced dark palette. Enters in dark mode — the story
- * decorator applies \`dcf-palette-dark\` on mount (the same contract the toolbar global uses) —
- * and the frame carries the in-canvas theme toggle button to flip back to light.
- */
-export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: () =>
-    darkModeTemplate(
-      \`
-      <div class="flex flex-wrap items-center gap-3">
-        ${defaultInstance}
-      </div>
-    \`,
-      '${strings.classify(project.name)} Theme Colors'
-    ),
-};`;
+    const defaultStory = projects
+      ? `export const Default: Story = {
+  render: (args) => ({
+    props: args,
+    template: \`${item(bindings, label)}\`,
+  }),
+};`
+      : 'export const Default: Story = {};';
 
-    const parts = [
-      `import type { Meta, StoryObj } from '@storybook/angular-vite';`,
-      `import { ${parsed.componentClassName} } from '${parsed.relativeComponentPath}';`,
-      `import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';`,
-      `import { darkModeTemplate } from './utils/dark-mode';`,
-      `import { getStoryMeta } from './utils/story-meta';`,
-      ``,
-      `/**`,
-      ` * @module stories/${dasherizedName}`,
-      ` * @description Storybook stories for ${parsed.componentClassName} in the standard meta pattern.`,
-      ` * @summary The meta component is the real component; the Default canvas binds every theme`,
-      ` * slot input and one gallery per slot renders all values side by side. The closing`,
-      ` * \`Dark mode\` story enters in dark (a story decorator forces \`dcf-palette-dark\` on mount)`,
-      ` * and carries the in-canvas theme toggle button.`,
-      ` */`,
-      `const meta: Meta<${parsed.componentClassName}> = {`,
-      `  title: '${parsed.title}',`,
-      `  component: ${parsed.componentClassName},`,
-      `  ...getStoryMeta([${parsed.componentClassName}, DcfThemeToggleButtonComponent], [], {`,
-      `    args: {`,
-      `      className: '',`,
-      `    },`,
-      `    argTypes: {`,
-      argTypesLines,
-      `    },`,
-      `  }),`,
-      `};`,
-      `export default meta;`,
-      `type Story = StoryObj<${parsed.componentClassName}>;`,
-      ``,
-      `export const Default: Story = {`,
-      `  render: (args) => ({`,
-      `    props: args,`,
-      `    template: \`${defaultInstance}\`,`,
-      `  }),`,
-      `};`,
-      todoComments ? `\n${todoComments}` : '',
-      galleryStories ? `\n${galleryStories}` : '',
-      interactionStories ? `\n${interactionStories}` : '',
-      `\n${darkModeStory}`,
-      ``,
+    const blocks = [
+      ...(todos.length > 0 ? [todos.join('\n')] : []),
+      ...galleries,
+      ...(parsed.hasInteraction ? [disabled] : []),
     ];
 
-    const content = parts.filter((p) => p !== '').join('\n');
-    host.create(targetStoryPath, content);
-    return host;
+    return mergeWith(
+      apply(url('../storybook/files'), [
+        applyTemplates({
+          ...strings,
+          modulePath: dir.replace(/^src\//, ''),
+          name: target.name,
+          helpers: HELPERS,
+          hasSections: sections.length > 0,
+          componentClassName,
+          title: parsed.title,
+          argTypes,
+          args,
+          defaultStory,
+          blocks,
+          dark,
+        }),
+        move(dir),
+      ])
+    );
   };
 }

@@ -9,6 +9,8 @@ export interface IStorybookSchema {
 export interface IResolvedSlot {
   name: string;
   options: string[];
+  /** Default value of the input, when it is a text literal. */
+  initial?: string;
 }
 
 /** A theme slot that could not be turned into options, with the reason. */
@@ -18,13 +20,19 @@ export interface IUnresolvedSlot {
   reason?: 'no-input';
 }
 
-/** What the parser learned from a component `theme.ts`. */
+/** What the parser learned from a component `theme.ts` and `component.ts`. */
 export interface IParsedThemeResult {
   componentName: string;
   componentClassName: string;
+  componentSelector?: string;
   title: string;
-  relativeComponentPath: string;
   resolvedSlots: IResolvedSlot[];
   unresolvedSlots: IUnresolvedSlot[];
   hasInteraction: boolean;
+}
+
+/** Selector and exported class read from a component file. */
+export interface IComponentDeclaration {
+  selector: string;
+  className: string;
 }

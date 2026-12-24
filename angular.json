@@ -263,7 +263,7 @@
             "include": ["src/**/*.spec.ts", "../tests/**/*.spec.ts"],
             "exclude": ["../tests/playwright/**"],
             "coverageInclude": ["src/**/*.{js,jsx,ts,tsx}"],
-            "coverageExclude": ["src/bin/**", "src/stories/**"]
+            "coverageExclude": ["src/bin/**", "src/stories/**", "**/*.stories.ts"]
           }
         },
         "lint": {

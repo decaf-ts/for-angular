@@ -180,7 +180,7 @@ describe('built cli module', () => {
 
   it('published package declares the optional peers', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(distLib, 'package.json'), 'utf-8'));
-    expect(pkg.peerDependencies['@decaf-ts/cli']).toBe('0.14.1');
+    expect(pkg.peerDependencies['@decaf-ts/cli']).toBe('^0.14.1');
     expect(pkg.peerDependencies['@inquirer/prompts']).toBe('^7.10.1');
     expect(pkg.peerDependenciesMeta['@decaf-ts/cli']).toEqual({ optional: true });
     expect(pkg.peerDependenciesMeta['@inquirer/prompts']).toEqual({ optional: true });
