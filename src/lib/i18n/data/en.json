@@ -12,6 +12,7 @@
   },
   "menu": {
     "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
     "fixed": "Pin sidebar",
     "dashboard": "Dashboard",
     "access": "Access",

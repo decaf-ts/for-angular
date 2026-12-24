@@ -9,6 +9,7 @@
   [class.dcf-collapsable]="collapsible() && !fixed()"
   [class.dcf-collapsed]="collapsed() && !fixed()"
   [class.dcf-fixed]="fixed()"
+  [class.dcf-imenu-no-hover]="!hoverable()"
   class="dcf-imenu"
   [class.dcf-imenu-glass]="glassEffect()"
 >
@@ -26,7 +27,11 @@
     >
       <!-- Header row: brand slot (menuHeader) + sidebar pin button, mirroring the
           TailAdmin sidebar header line -->
-      <div [class]="resolvedTheme().header">
+      <div
+        [class]="resolvedTheme().header"
+        [class.dcf-menu-header-inline]="collapseButtonPosition() === 'inline'"
+        [class.dcf-imenu-no-top-border]="!resolvedBorders().top"
+      >
         <div
           [class]="resolvedTheme().headerBrand"
           [class.justify-start]="!collapsed() || fixed()"
@@ -38,7 +43,7 @@
             (pinned shows the collapse action, rail shows the expand action). -->
         @if (isMatchingBreakpoint() && collapsible() && !fixedOnly()) {
           @let buttonLabel =
-            (fixed() ? 'menu.collapse' : 'menu.fixed') | translate;
+            (fixed() ? 'menu.collapse' : hoverable() ? 'menu.fixed' : 'menu.expand') | translate;
           <button
             type="button"
             [class]="resolvedTheme().collapseButton"
@@ -86,6 +91,7 @@
         <div
           #footerElement
           [class]="hasFooterContent() ? resolvedTheme().footer : ''"
+          [class.dcf-imenu-no-bottom-border]="!resolvedBorders().bottom"
           [attr.hidden]="hasFooterContent() ? null : ''"
         >
           <ng-content select="[menuFooter]" />

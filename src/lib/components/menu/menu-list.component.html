@@ -8,6 +8,8 @@
     @let groupId = menu().getGroupId(item);
     @let leafActive = menu().isLeafActive(item);
     @let dropdownActive = menu().isDropdownActive(item);
+    <!-- The rail shows icons only: an item without one would be a blank row. -->
+    @let icon = item.icon || (menu().collapsed() ? fallbackIcon : '');
 
     <li>
       @if (item.children && item.children.length > 0) {
@@ -73,9 +75,9 @@
               [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
               (click)="menu().toggleItem(item)"
             >
-              @if (item.icon) {
+              @if (icon) {
                 <ngx-decaf-icon
-                  [name]="item.icon"
+                  [name]="icon"
                   [class]="resolvedTheme().itemIcon"
                   [ngClass]="
                     dropdownActive
@@ -158,9 +160,9 @@
           [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
           (click)="menu().onLeafClick(item)"
         >
-          @if (item.icon) {
+          @if (icon) {
             <ngx-decaf-icon
-              [name]="item.icon"
+              [name]="icon"
               [class]="resolvedTheme().itemIcon"
               [ngClass]="
                 leafActive ? resolvedTheme().iconState.active : resolvedTheme().iconState.inactive

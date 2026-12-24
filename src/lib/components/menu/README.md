@@ -94,7 +94,8 @@ The header toggle reaches the menu via `NgxMenuService.register`
   group-hover reveal variants. Depth-0 groups render the `...` dots marker and put their
   translated label in `title` (never `aria-label`: the marker is a role-less decorative div);
   their children stay as clickable icon rows. Depth-0
-  leaves and nested dropdowns keep their icons.
+  leaves and nested dropdowns keep their own icons; any item without an icon (leaf or dropdown)
+  shows `MENU_FALLBACK_ICON` (`ti-file`) in the collapsed rail, and no icon while the menu is open.
 - **Navigation auto-collapse**: at desktop width, an expanded unpinned rail collapses on
   `NavigationEnd` (covers history back/forward too); pinned or below-breakpoint menus are
   untouched; gated off with `collapsible: false`.
@@ -124,6 +125,8 @@ The header toggle reaches the menu via `NgxMenuService.register`
   `detail.collapsed`.
 - **Media handling**: `matchMedia('(min-width: <breakpoint>px)')`; below it
   `collapsed`/`fixed` reset to false and the collapse button disappears.
+- **Borders**: the panel edge, header and footer lines use `border-gray-200 dark:border-gray-800`,
+  matching the shell header bottom border in both palettes.
 - **Framework-agnostic**: zero `ion-*` elements or `@ionic/angular` imports (asserted).
 
 ## Gotchas (do not regress)

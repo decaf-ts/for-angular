@@ -18,6 +18,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NgxMenuService } from '../../services/menu/menu.service';
 import type { IDcfMenuItem } from '../../shared/interfaces';
 import { DcfIMenuComponent } from './imenu.component';
 import { IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY } from './theme';
@@ -37,7 +38,10 @@ class DummyComponent {}
       contentId="test-content"
       [items]="items"
       [(collapsed)]="collapsed"
+      [collapseButtonPosition]="collapseButtonPosition()"
       [autoCloseOnNavigate]="autoClose()"
+      [hoverable]="hoverable()"
+      [borders]="borders()"
     >
       <div menuHeader class="header-slot">Brand Logo</div>
     </ngx-decaf-imenu>
@@ -46,6 +50,9 @@ class DummyComponent {}
 class TestIMenuHostComponent {
   readonly collapsed = signal(false);
   readonly autoClose = signal(true);
+  readonly hoverable = signal(true);
+  readonly collapseButtonPosition = signal<'inline' | 'below'>('inline');
+  readonly borders = signal<'none' | 'top' | 'bottom' | 'all'>('all');
   items: IDcfMenuItem[] = [
     { label: 'Dashboard', url: '/dashboard' },
     { label: 'Admin', icon: 'settings', children: [{ label: 'Users', url: '/admin/users', icon: 'users' }] },
@@ -300,6 +307,77 @@ describe('DcfIMenuComponent', () => {
     }
   });
 
+  it('hoverable false: starts open, the button toggles open and closed only, and hover or focus never expands the rail', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    const fixture = createFixture();
+    fixture.componentInstance.hoverable.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const state = (): boolean[] => [imenu(fixture).collapsed(), imenu(fixture).fixed()];
+    expect(state()).toEqual([false, true]);
+
+    const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('.dcf-menu-collapse-button');
+    button().click();
+    fixture.detectChanges();
+    expect(state()).toEqual([true, false]);
+    expect(button().getAttribute('aria-label')).toBe('menu.expand');
+
+    vi.useFakeTimers();
+    const aside = fixture.nativeElement.querySelector('aside') as HTMLElement;
+    aside.dispatchEvent(new MouseEvent('mouseenter'));
+    aside.dispatchEvent(new FocusEvent('focusin'));
+    vi.advanceTimersByTime(IMENU_HOVER_OPEN_DELAY + 100);
+    expect(state()).toEqual([true, false]);
+    vi.useRealTimers();
+
+    button().click();
+    fixture.detectChanges();
+    expect(state()).toEqual([false, true]);
+  });
+
+  it('an item without an icon shows the fallback icon in the rail only', () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    const fixture = createFixture();
+    fixture.detectChanges();
+    const icon = (): string | undefined =>
+      fixture.debugElement.query(By.css('a[href="/dashboard"] ngx-decaf-icon'))?.componentInstance.name();
+    expect(icon()).toBe('ti-file');
+
+    fixture.componentInstance.collapsed.set(false);
+    fixture.detectChanges();
+    expect(icon()).toBeUndefined();
+  });
+
+  it('hoverable false: a saved closed choice wins over the open start', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    TestBed.inject(NgxMenuService).persistMenuState(true, false);
+    const fixture = TestBed.createComponent(DcfIMenuComponent);
+    fixtures.push(fixture);
+    fixture.componentRef.setInput('contentId', 'test-content');
+    fixture.componentRef.setInput('items', []);
+    fixture.componentRef.setInput('hoverable', false);
+    const service = TestBed.inject(NgxMenuService);
+    // The shell binds both signals two-way; mirror it here.
+    fixture.componentInstance.collapsed.subscribe((value) => service.collapsed.set(value));
+    fixture.componentInstance.fixed.subscribe((value) => service.fixed.set(value));
+    fixture.detectChanges();
+    expect(service.collapsed()).toBe(true);
+    expect(service.fixed()).toBe(false);
+  });
+
   it('C9: a mouseleave to another element debounce-collapses the expanded unpinned rail, while leaving the window entirely keeps it open', () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({
       matches: true,
@@ -432,6 +510,87 @@ describe('DcfIMenuComponent', () => {
     await fixture.whenStable();
     expect(toggleSpy).not.toHaveBeenCalled();
   });
+  it('C40: defaults collapseButtonPosition to inline and marks the header inline', () => {
+    const fixture = createFixture();
+    fixture.detectChanges();
+    const component = imenu(fixture);
+    expect(component.collapseButtonPosition()).toBe('inline');
+    const header = fixture.nativeElement.querySelector('.dcf-menu-header') as HTMLElement;
+    expect(header.classList.contains('dcf-menu-header-inline')).toBe(true);
+  });
+
+  it('C41: collapseButtonPosition below removes the inline header class and keeps the collapse button', () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    const fixture = createFixture();
+    fixture.componentInstance.collapseButtonPosition.set('below');
+    fixture.detectChanges();
+    const header = fixture.nativeElement.querySelector('.dcf-menu-header') as HTMLElement;
+    expect(header.classList.contains('dcf-menu-header-inline')).toBe(false);
+    expect(header.querySelector('.dcf-menu-collapse-button')).toBeTruthy();
+  });
+
+  it.each(['inline', 'below'] as const)(
+    'C42: collapseButtonPosition %s keeps the translated accessible name and title on the collapse button',
+    (position) => {
+      translateService.setTranslation('en', {
+        Dashboard: 'Painel',
+        'menu.fixed': 'Fixar',
+        'menu.collapse': 'Recolher',
+      });
+      translateService.use('en');
+      vi.spyOn(window, 'matchMedia').mockReturnValue({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      } as unknown as MediaQueryList);
+      const fixture = createFixture();
+      fixture.componentInstance.collapseButtonPosition.set(position);
+      fixture.detectChanges();
+      const button = fixture.nativeElement.querySelector('.dcf-menu-collapse-button') as HTMLButtonElement;
+      expect(button).toBeTruthy();
+      expect(button.getAttribute('aria-label')).toBe('Fixar');
+      expect(button.getAttribute('title')).toBe('Fixar');
+    }
+  );
+  it('C44: borders defaults to all and, with the inline collapse button, resolves all to bottom only', () => {
+    const fixture = createFixture();
+    fixture.detectChanges();
+    const component = imenu(fixture);
+    expect(component.borders()).toBe('all');
+    const header = fixture.nativeElement.querySelector('.dcf-menu-header') as HTMLElement;
+    expect(header.classList.contains('dcf-imenu-no-top-border')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.dcf-imenu-no-bottom-border')).toBeNull();
+  });
+
+  it.each([
+    ['inline', 'all', true, false],
+    ['inline', 'top', false, true],
+    ['inline', 'bottom', true, false],
+    ['inline', 'none', true, true],
+    ['below', 'all', false, false],
+    ['below', 'top', false, true],
+    ['below', 'bottom', true, false],
+    ['below', 'none', true, true],
+  ] as const)(
+    'C45: collapseButtonPosition %s with borders %s hides the top line: %s and the bottom line: %s',
+    (position, borders, hideTop, hideBottom) => {
+      const fixture = createFixture();
+      fixture.componentInstance.collapseButtonPosition.set(position);
+      fixture.componentInstance.borders.set(borders);
+      fixture.detectChanges();
+      const header = fixture.nativeElement.querySelector('.dcf-menu-header') as HTMLElement;
+      expect(header.classList.contains('dcf-imenu-no-top-border')).toBe(hideTop);
+      expect(!!fixture.nativeElement.querySelector('.dcf-imenu-no-bottom-border')).toBe(hideBottom);
+    }
+  );
 });
 
 describe('DcfIMenuComponent shipped structural css (package contract)', () => {
@@ -499,6 +658,48 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     expect(drawerBlock).toMatch(/ngx-decaf-imenu > ion-menu aside\s*\{[^}]*width: 100%[\s\S]*?max-width: 100%/);
   });
 
+  it('C47: menuTheme uses the header dark border token (gray-800) on the panel edge, header and footer', () => {
+    const theme = readFileSync(join(process.cwd(), 'src/lib/components/menu/theme.ts'), 'utf-8');
+    expect(theme).not.toContain('dark:border-gray-700');
+    expect(theme).toContain('border-r border-gray-200 dark:border-gray-800');
+    expect(theme).toContain('border-b border-gray-200 px-3 py-4 dark:border-gray-800');
+    expect(theme).toContain('border-t border-gray-200 dark:border-gray-800');
+  });
+
+  it('C46: hides a separator line by colour so the border width (and layout) stays', () => {
+    const scss = readFileSync(join(process.cwd(), 'src/lib/components/imenu/imenu.component.scss'), 'utf-8');
+    expect(scss).toMatch(/\.dcf-menu-header\.dcf-imenu-no-top-border\s*\{[^}]*border-bottom-color: transparent/);
+    expect(scss).toMatch(/\.dcf-menu-footer\.dcf-imenu-no-bottom-border\s*\{[^}]*border-top-color: transparent/);
+  });
+
+  it('C43: ships the inline header rules, the rail swap over the logo place, and the no-hover reveal', () => {
+    expect(stylesheet).toMatch(
+      /ion-split-pane ngx-decaf-imenu ion-menu \.dcf-menu-header\.dcf-menu-header-inline\s*\{[^}]*flex-direction: row/
+    );
+    expect(stylesheet).toMatch(
+      /ion-split-pane ngx-decaf-imenu ion-menu\.dcf-collapsed \.dcf-menu-header\.dcf-menu-header-inline[\s\S]*?\.dcf-menu-collapse-button\s*\{[^}]*position: absolute[\s\S]*?opacity: 0/
+    );
+    expect(stylesheet).toMatch(/\.dcf-menu-collapse-button:focus-visible\s*\{[^}]*opacity: 1/);
+    // The pointer over the rail logo must not reveal the button in the default mode: it comes in
+    // with the opening menu. Hover reveal is allowed only in the no-hover variant.
+    const noHoverAt = stylesheet.indexOf('.dcf-imenu-no-hover');
+    expect(noHoverAt).toBeGreaterThan(-1);
+    expect(stylesheet.indexOf('.dcf-menu-collapse-button:hover')).toBeGreaterThan(noHoverAt);
+    expect(stylesheet).toMatch(/@media \(hover: none\)[\s\S]*?\.dcf-menu-collapse-button\s*\{[^}]*opacity: 1/);
+  });
+
+  it('points the hoverable false button icon left when open and right in the closed rail, leaving the default icon rule alone', () => {
+    const noHoverBlock = stylesheet.slice(stylesheet.indexOf('.dcf-imenu-no-hover'));
+    expect(noHoverBlock).toMatch(/\.dcf-menu-collapse-button ngx-decaf-icon\s*\{[^}]*transform: none/);
+    expect(noHoverBlock).toMatch(
+      /&\.dcf-collapsed \.dcf-menu-collapse-button ngx-decaf-icon\s*\{[^}]*rotate\(180deg\)/
+    );
+    // Default mode keeps its pinned rotation.
+    expect(stylesheet).toMatch(
+      /ion-split-pane ngx-decaf-imenu ion-menu\.dcf-fixed \.dcf-menu-collapse-button ngx-decaf-icon\s*\{[^}]*rotate\(-90deg\)/
+    );
+  });
+
   it('ships the collapsed-rail presentation rules: header column, hidden labels and chevrons, centered icons, nested-list depth caps', () => {
     // The header column layout ships as its own rule: it holds in every desktop state
     // (rail, hover-expanded, pinned), not only while collapsed.
@@ -533,5 +734,4 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
       expect(`${line} [${stylesheet.indexOf(line)}]`).toMatch(/ion-split-pane/);
     }
   });
-
 });

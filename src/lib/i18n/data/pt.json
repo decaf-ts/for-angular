@@ -12,6 +12,7 @@
   },
   "menu": {
     "collapse": "Reduzir barra lateral",
+    "expand": "Expandir barra lateral",
     "fixed": "Fixar barra lateral",
     "dashboard": "Painel",
     "access": "Acesso",

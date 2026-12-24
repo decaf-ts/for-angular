@@ -232,6 +232,16 @@ export const Default: Story = {
 };
 
 export const Collapsed: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Collapsed icon rail: labels and chevrons hidden. Child items without an icon (e.g. the ' +
+          'Menu/Toast children in the route tree) show the fallback `ti-file` (`MENU_FALLBACK_ICON`) ' +
+          'instead of a blank row; items with an icon keep it.',
+      },
+    },
+  },
   args: {
     collapsed: true,
     collapsible: true,

@@ -40,6 +40,12 @@ renders before the projected `slot="end"` content.
 - **Menu toggle** delegates to `NgxMenuService.toggle(menuId())`; with no id registered the
   service toggles the sole registered menu. `DcfMenuComponent` registers itself under its
   instance id and exposes `toggleExpanded` — the button never decides pin state.
+- **Inside a visible `ion-split-pane`** the menu toggle is hidden: at that width the side menu has
+  its own pin button (and hover expansion when the menu is `hoverable`). A split pane with no side
+  menu loses the toggle too.
+- **Shell wiring**: `DcfShellComponent` drives both buttons from the active route operation
+  (`NgxMenuService.operation()` / `modelId()`): any CRUD operation shows the back button and hides
+  the menu button, except `read` without an id, which shows both.
 - **Back button** resolves `backButtonLink` by type: function invoked as-is, string
   navigated via `Router.navigateByUrl`, unset restores the previous history entry via
   `Location.back()`.

@@ -16,7 +16,17 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { OperationKeys, type PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { IonRouterOutlet, IonSplitPane } from '@ionic/angular';
 import { DcfModelDirective } from '../../../directives/model/model.directive';
@@ -92,7 +102,11 @@ export class DcfShellComponent extends DcfModelDirective<ShellModel> {
    * @type {Signal<string>}
    */
   override get elementClass() {
-    return [this.resolvedTheme().shell, this.menuService.visible() ? '' : this.resolvedTheme().shellFull, this.className()]
+    return [
+      this.resolvedTheme().shell,
+      this.menuService.visible() ? '' : this.resolvedTheme().shellFull,
+      this.className(),
+    ]
       .filter(Boolean)
       .join(' ');
   }
@@ -110,6 +124,25 @@ export class DcfShellComponent extends DcfModelDirective<ShellModel> {
    * @type {NgxMenuService}
    */
   protected readonly menuService = inject(NgxMenuService);
+
+  /**
+   * @description Whether the shared header renders the back button.
+   * @summary Mirrors the active route operation: any CRUD operation shows back; a page without
+   * one (the list view) hides it.
+   * @type {ComputedSignal<boolean>}
+   */
+  protected readonly headerShowBackButton = computed<boolean>(() => !!this.menuService.operation());
+
+  /**
+   * @description Whether the shared header renders the mobile menu button.
+   * @summary Matches the former app header rule: shown on a page without an operation and on a
+   * `read` route without an id; hidden on every other active operation.
+   * @type {ComputedSignal<boolean>}
+   */
+  protected readonly headerShowMenuButton = computed<boolean>(() => {
+    const operation = this.menuService.operation();
+    return !operation || (operation === OperationKeys.READ && !this.menuService.modelId());
+  });
 
   protected readonly menuConfig = inject<IDecafMenuConfig | null>(DECAF_MENU_CONFIG, { optional: true });
 

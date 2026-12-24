@@ -678,6 +678,9 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
     } else {
       this.fixed.set(true);
     }
+    // Only an explicit click on the pin/collapse control may persist the state; hover, focus,
+    // navigation, viewport resets and start-up writes never reach this handler.
+    this.menuService.persistMenuState(this.collapsed(), this.fixed());
     this.cdr.markForCheck();
   }
 

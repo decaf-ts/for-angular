@@ -77,15 +77,15 @@ export interface IMenuTheme {
  */
 export const menuTheme: IMenuTheme = {
   panel:
-    'dcf-menu-panel relative flex flex-col h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-300 ease-in-out motion-reduce:transition-none',
-  header: 'dcf-menu-header flex shrink-0 w-full border-b border-gray-200 px-3 py-4 dark:border-gray-700',
+    'dcf-menu-panel relative flex flex-col h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 text-gray-900 dark:text-gray-100 transition-all duration-300 ease-in-out motion-reduce:transition-none',
+  header: 'dcf-menu-header flex shrink-0 w-full border-b border-gray-200 px-3 py-4 dark:border-gray-800',
   headerBrand: 'dcf-menu-header-brand flex-1 min-w-0 flex p-1 justify-center',
   collapseButton:
     'dcf-menu-collapse-button relative flex items-center gap-3 shrink-0 rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
   collapseLabel: 'dcf-menu-collapse-label truncate text-theme-sm font-medium',
   nav: 'dcf-menu-nav flex-1 min-h-0 overflow-y-auto overflow-x-hidden pt-3 pb-3',
   footer:
-    'dcf-menu-footer shrink-0 max-h-[50%] overflow-y-auto overflow-x-hidden border-t border-gray-200 dark:border-gray-700 py-3',
+    'dcf-menu-footer shrink-0 max-h-[50%] overflow-y-auto overflow-x-hidden border-t border-gray-200 dark:border-gray-800 py-3',
   list: 'flex flex-col gap-1 relative',
   separatorSection: 'dcf-menu-separator-section mt-4 first:mt-0',
   separatorCollapsedMarker:
@@ -116,3 +116,11 @@ export const menuTheme: IMenuTheme = {
     inactive: 'text-gray-500 group-hover:text-gray-700 dark:text-gray-400',
   },
 };
+
+/**
+ * @description Icon of an item without one, shown only in the collapsed rail.
+ * @const MENU_FALLBACK_ICON
+ * @type {string}
+ * @memberOf module:lib/components/menu/theme
+ */
+export const MENU_FALLBACK_ICON = 'ti-file';

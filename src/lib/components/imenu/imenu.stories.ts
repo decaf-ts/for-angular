@@ -199,7 +199,13 @@ const meta: Meta<DcfIMenuComponent> = {
         },
       },
       render: (args) => ({
-        props: { ...args, ...menuStateFor(args) },
+        props: {
+          collapseButtonPosition: 'inline',
+          borders: 'all',
+          hoverable: true,
+          ...args,
+          ...menuStateFor(args),
+        },
         template: `
       <div class="flex h-screen bg-gray-50 dark:bg-gray-950">
         <ngx-decaf-imenu
@@ -208,6 +214,9 @@ const meta: Meta<DcfIMenuComponent> = {
           [(fixed)]="fixed"
           [collapsible]="collapsible"
           [breakpoint]="breakpoint"
+          [collapseButtonPosition]="collapseButtonPosition"
+          [borders]="borders"
+          [hoverable]="hoverable"
           [contentId]="contentId"
           [type]="type"
           [glassEffect]="glassEffect"
@@ -382,6 +391,9 @@ export const Drawer: Story = {
   },
   render: (args) => ({
     props: {
+      collapseButtonPosition: 'inline',
+      borders: 'all',
+      hoverable: true,
       ...args,
       ...menuStateFor(args),
       drawerToggle: () => void drawerMenuController.toggle(),
@@ -393,6 +405,9 @@ export const Drawer: Story = {
           [(fixed)]="fixed"
           [collapsible]="collapsible"
           [breakpoint]="breakpoint"
+          [collapseButtonPosition]="collapseButtonPosition"
+          [borders]="borders"
+          [hoverable]="hoverable"
           [contentId]="contentId"
           type="overlay"
           [glassEffect]="glassEffect"
@@ -518,6 +533,196 @@ export const RailSeparatorMarkers: Story = {
     type: 'overlay',
     glassEffect: true,
     items: railPreviewItems,
+  },
+};
+
+export const CollapseButtonInline: Story = {
+  name: 'Collapse button inline',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Default collapse button position (`collapseButtonPosition="inline"`): the icon-only ' +
+          'button shares the logo row when open; in the collapsed rail it sits over the logo place ' +
+          'and is revealed by keyboard focus (the pointer never reveals it in the default hoverable mode).',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-inline-collapse-button-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    collapseButtonPosition: 'inline',
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const CollapseButtonBelow: Story = {
+  name: 'Collapse button below',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Stacked layout (`collapseButtonPosition="below"`): the labelled pin button sits under ' +
+          'the logo in every desktop state, as before the inline default.',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-below-collapse-button-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    collapseButtonPosition: 'below',
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const BordersNone: Story = {
+  name: 'Borders none',
+  parameters: {
+    docs: {
+      description: {
+        story: 'No horizontal separator lines (`borders="none"`); the vertical edge stays.',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-borders-none-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    borders: 'none',
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const BordersTop: Story = {
+  name: 'Borders top',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Only the line under the logo (`borders="top"`, explicit top is kept with inline).',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-borders-top-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    borders: 'top',
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const BordersBottom: Story = {
+  name: 'Borders bottom',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Only the line above the footer (`borders="bottom"`); the inline default fallback.',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-borders-bottom-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    borders: 'bottom',
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const BordersAllBelow: Story = {
+  name: 'Borders all (below)',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Both separator lines (`borders="all"` with `collapseButtonPosition="below"` so the top line is kept).',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-borders-all-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    collapseButtonPosition: 'below',
+    borders: 'all',
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const HoverableFalse: Story = {
+  name: 'Hoverable false',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Two-state mode (`hoverable: false`): only open (pinned, pushing the page) or closed (rail), ' +
+          'no hover or focus expansion, starts open unless a saved choice says closed. The collapse ' +
+          'button icon points left when open and right in the closed rail.',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-hoverable-false-content',
+    collapsed: false,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: true,
+    hoverable: false,
+    type: 'overlay',
+    glassEffect: true,
+    items: imenuItems,
+  },
+};
+
+export const RailFallbackIcon: Story = {
+  name: 'Rail fallback icon',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Collapsed rail with items that declare no icon: each shows the fallback `ti-file` ' +
+          '(`MENU_FALLBACK_ICON`) instead of a blank row; items that declare an icon keep it.',
+      },
+    },
+  },
+  args: {
+    contentId: 'imenu-rail-fallback-icon-content',
+    collapsed: true,
+    collapsible: true,
+    breakpoint: 1200,
+    fixed: false,
+    type: 'overlay',
+    glassEffect: true,
+    items: [
+      { label: 'Dashboard', icon: 'dashboard', url: '/dashboard' },
+      { label: 'Reports', url: '/reports' },
+      { label: 'Library', children: [{ label: 'Documents', url: '/docs' }] },
+    ],
   },
 };
 

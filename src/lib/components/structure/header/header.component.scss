@@ -24,3 +24,9 @@ header.dcf-header ngx-decaf-button {
 header.dcf-header ngx-decaf-searchbar {
   min-width: 0;
 }
+
+// Below the menu breakpoint the imenu is an overlay drawer reached from this header button;
+// at/above it the split pane is visible and the imenu keeps its own pin control.
+:host-context(.split-pane-visible) .dcf-header-menu-toggle {
+  display: none;
+}

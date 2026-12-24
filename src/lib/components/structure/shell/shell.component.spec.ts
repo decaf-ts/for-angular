@@ -11,6 +11,7 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { provideIonicAngular } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -151,6 +152,42 @@ describe('DcfShellComponent', () => {
     expect(header.showLangButton()).toBe('full');
   });
 
+  it('forwards ShellMenu.collapseButtonPosition to the imenu and defaults to inline', async () => {
+    const fixture = await renderShell();
+    const imenu = (): DcfIMenuComponent =>
+      fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    expect(imenu().collapseButtonPosition()).toBe('inline');
+
+    fixture.componentInstance.model.set(new ShellModel({ menu: new ShellMenu({ collapseButtonPosition: 'below' }) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(imenu().collapseButtonPosition()).toBe('below');
+  });
+
+  it('forwards ShellMenu.hoverable to the imenu and defaults to true', async () => {
+    const fixture = await renderShell();
+    const imenu = (): DcfIMenuComponent =>
+      fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    expect(imenu().hoverable()).toBe(true);
+
+    fixture.componentInstance.model.set(new ShellModel({ menu: new ShellMenu({ hoverable: false }) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(imenu().hoverable()).toBe(false);
+  });
+
+  it('forwards ShellMenu.borders to the imenu and defaults to all', async () => {
+    const fixture = await renderShell();
+    const imenu = (): DcfIMenuComponent =>
+      fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    expect(imenu().borders()).toBe('all');
+
+    fixture.componentInstance.model.set(new ShellModel({ menu: new ShellMenu({ borders: 'none' }) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(imenu().borders()).toBe('none');
+  });
+
   it('marks the header as mobile only when ShellHeader.mobileOnly is set', async () => {
     const fixture = await renderShell();
     const header = (): HTMLElement => fixture.nativeElement.querySelector('ngx-decaf-header');
@@ -227,6 +264,48 @@ describe('DcfShellComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('ngx-decaf-imenu')).toBeTruthy();
     expect(el.querySelector('ngx-decaf-header')).toBeNull();
+  });
+
+  it('binds the header back and menu buttons to the active route operation and id', async () => {
+    const menuService = TestBed.inject(NgxMenuService);
+    const fixture = await renderShell();
+    const header = (): DcfHeaderComponent =>
+      fixture.debugElement.query(By.directive(DcfHeaderComponent)).componentInstance as DcfHeaderComponent;
+
+    expect(header().showBackButton()).toBe(false);
+    expect(header().showMenuButton()).toBe(true);
+
+    menuService.operation.set(OperationKeys.READ);
+    menuService.modelId.set('7');
+    fixture.detectChanges();
+    expect(header().showBackButton()).toBe(true);
+    expect(header().showMenuButton()).toBe(false);
+
+    menuService.operation.set(OperationKeys.CREATE);
+    fixture.detectChanges();
+    expect(header().showBackButton()).toBe(true);
+    expect(header().showMenuButton()).toBe(false);
+
+    menuService.operation.set(OperationKeys.UPDATE);
+    fixture.detectChanges();
+    expect(header().showBackButton()).toBe(true);
+    expect(header().showMenuButton()).toBe(false);
+
+    menuService.operation.set(OperationKeys.DELETE);
+    fixture.detectChanges();
+    expect(header().showBackButton()).toBe(true);
+    expect(header().showMenuButton()).toBe(false);
+
+    menuService.operation.set(OperationKeys.READ);
+    menuService.modelId.set('');
+    fixture.detectChanges();
+    expect(header().showBackButton()).toBe(true);
+    expect(header().showMenuButton()).toBe(true);
+
+    menuService.operation.set('');
+    fixture.detectChanges();
+    expect(header().showBackButton()).toBe(false);
+    expect(header().showMenuButton()).toBe(true);
   });
 
   it('C5: bridges NgxMenuService collapsed/fixed state onto the split pane', async () => {

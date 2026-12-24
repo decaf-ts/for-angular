@@ -17,11 +17,16 @@ import type { MenuFilterHandler } from '../../../shared/types';
 
 /**
  * @description Menu/split-pane configuration of the shell.
- * @summary Drives `ion-split-pane [when]`, `ngx-decaf-imenu [glassEffect]` and its optional
- * runtime route filter, which requires a `ShellModel` instance supplied through `[model]`.
+ * @summary Drives `ion-split-pane [when]`, the hosted `ngx-decaf-imenu` options (`glassEffect`,
+ * `fixedOnly`, `hoverable`, `collapseButtonPosition`, `borders`) and its optional runtime route
+ * filter, which requires a `ShellModel` instance supplied through `[model]`.
  * @class ShellMenu
  * @property {string} when - Media query guarding the split-pane desktop pane; below it the menu renders as an overlay drawer.
  * @property {boolean} glassEffect - Whether the imenu panel uses the frosted-glass treatment.
+ * @property {boolean} fixedOnly - Whether the menu stays open on large screens with no pin button.
+ * @property {'inline' | 'below'} collapseButtonPosition - Placement of the desktop collapse button.
+ * @property {boolean} hoverable - Whether hovering or focusing the collapsed rail expands the menu.
+ * @property {'none' | 'top' | 'bottom' | 'all'} borders - Which horizontal separator lines the menu renders.
  * @property {MenuFilterHandler} [filterHandler] - Runtime route filter; serialized repository records cannot carry functions.
  * @memberOf module:lib/components/structure/shell/ShellModel
  */
@@ -42,6 +47,24 @@ export class ShellMenu extends Model {
   /** @description Keeps the menu always open on large screens and hides its pin button. */
   @prop()
   fixedOnly: boolean = false;
+
+  /**
+   * @description Placement of the desktop collapse button: `inline` (default) on the logo row,
+   * `below` stacked under the logo.
+   */
+  @prop()
+  collapseButtonPosition: 'inline' | 'below' = 'inline';
+
+  /** @description Whether hovering the collapsed rail expands the menu; `false` leaves only open and closed. */
+  @prop()
+  hoverable: boolean = true;
+
+  /**
+   * @description Horizontal separator lines rendered by the menu: `top` (under the logo), `bottom`
+   * (above the footer), `all` (default; with inline collapse button resolves to `bottom`), `none`.
+   */
+  @prop()
+  borders: 'none' | 'top' | 'bottom' | 'all' = 'all';
 
   /**
    * @description Optional route filter forwarded to the shell's menu.

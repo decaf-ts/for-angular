@@ -40,3 +40,32 @@ ion-menu.dcf-imenu-glass {
 :host(.dcf-imenu-glass) .dcf-menu-header {
   background: transparent !important;
 }
+
+/* Scrollbars of the scrolling menu regions keep their space (size and shape come from the global
+   rules in assets/main.no-core.scss) but stay transparent until the menu is hovered or holds
+   keyboard focus. Hover-capable pointers only: touch devices keep the native scrollbar, and
+   forced-colors mode keeps it always visible. */
+@media (hover: hover) and (forced-colors: none) {
+  aside:not(:hover, :has(:focus-visible)) .dcf-menu-nav::-webkit-scrollbar-thumb,
+  aside:not(:hover, :has(:focus-visible)) .dcf-menu-footer::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+
+  /* Firefox. Setting scrollbar-color elsewhere would bring back the native bar with arrows. */
+  @supports not selector(::-webkit-scrollbar) {
+    aside:not(:hover, :has(:focus-visible)) .dcf-menu-nav,
+    aside:not(:hover, :has(:focus-visible)) .dcf-menu-footer {
+      scrollbar-color: transparent transparent;
+    }
+  }
+}
+
+/* `borders` hides a separator line by colour, never by removing the border width, so the items
+   and the footer keep their position. */
+:host .dcf-menu-header.dcf-imenu-no-top-border {
+  border-bottom-color: transparent;
+}
+
+:host .dcf-menu-footer.dcf-imenu-no-bottom-border {
+  border-top-color: transparent;
+}

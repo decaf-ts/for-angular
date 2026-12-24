@@ -29,6 +29,7 @@ navigation) is inherited unchanged. Registered via `@Dynamic()`.
   [glassEffect]="false"                <!-- frosted-glass panel (host class dcf-imenu-glass) -->
   [collapsible]="true"
   [breakpoint]="1200"
+  [collapseButtonPosition]="'inline'"   <!-- 'inline' (default) | 'below' -->
   (navigateEvent)="onNavigate($item)"
 >
   <div menuHeader class="p-4 font-bold">App Brand</div>
@@ -88,11 +89,15 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   leaving the window keeps the rail open. Keyboard `focusin` on the collapsed rail expands
   immediately (ignoring pointer clicks so the 3-state pin cycle stays intact), and `focusout`
   leaving the panel collapses it back unless the pointer is hovering over it.
+- **The scrollbar of the item list and of the footer** is transparent until the menu is hovered or
+  holds keyboard focus; its space stays reserved so the icons do not move. Touch devices and
+  forced-colors mode keep it visible. Size and shape come from `assets/main.no-core.scss`.
 - **A completed navigation collapses the hover/focus-expanded rail** even with the pointer still
   over the panel — expansion writes real state, not CSS.
 - **Collapsed rail renders every group** (no `inert`), so all icons stay clickable. Depth-0
   groups render a `...` dots marker carrying the translated group label; their children stay as
-  icon rows. Nested dropdowns keep their own icon.
+  icon rows. Nested dropdowns keep their own icon; any item without an icon shows
+  `MENU_FALLBACK_ICON` (`ti-file`) in the collapsed rail and no icon while the menu is open.
 - **Slots**: `menuHeader` projects into the header brand row; `menuFooter` projects into the
   sticky bottom footer area, falling back to `footer: true` items from the single route/item
   tree whenever `menuFooter` is unprojected or conditionally off (or omitted entirely when empty).
@@ -104,6 +109,22 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   `navigateEvent` + mobile drawer auto-close. In
   `DcfShellComponent`, `provideDecafMenu({ footer: MyFooterComponent })` renders a custom
   component via `ngComponentOutlet` inside `menuFooter`, replacing fallback items.
+- **`hoverable`** (default `true`; shell: `new ShellMenu({ hoverable: false })`): `false` removes the
+  hover and focus expansion. The desktop menu is then only open (pinned, pushing the page) or closed
+  (64px rail, in the flow), switched by the button. It starts open unless a saved choice says closed.
+  Rail items keep their `title` and `aria-label`. The mobile drawer does not change and `fixedOnly` wins.
+  With `hoverable: false` the button icon points left when open and right in the closed rail.
+- **Collapse button position** (`collapseButtonPosition`, default `inline`): `inline` keeps the
+  icon-only button on the logo row when open (pinned or expanded) and, in the 64px rail, places
+  it over the logo's place — the pointer does not reveal it, it fades in as the menu opens; keyboard focus does, and on devices
+  without hover the button stays visible. `below` keeps the stacked labelled button under the
+  logo. The header keeps one height in the rail and when open; `fixedOnly` and the mobile
+  drawer render no button.
+- **Borders** (`borders`, default `all`): `top` is the line under the logo, `bottom` the line above
+  the footer, `all` both, `none` neither; the vertical edge between menu and page always stays.
+  With `collapseButtonPosition = 'inline'`, `all` resolves to `bottom` (the line under the logo
+  would not align with the page header); an explicit `top` is respected. A hidden line turns
+  transparent without removing its width, so items and footer never move.
 - **Outputs**: `navigateEvent: IMenuItem` on leaf click (inherited).
 - **Shipped structural CSS**: the package's `assets/main.scss` carries the split-pane
   pane/drawer/collapsed rules a Tailwind-first consumer needs (no Ionic global stylesheets):
@@ -154,7 +175,7 @@ Story: `src/lib/components/imenu/imenu.stories.ts`.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-imenu [theme]="{ base: 'custom-class' }">…</ngx-decaf-imenu>
+<ngx-decaf-imenu [theme]="{ panel: 'custom-class' }">…</ngx-decaf-imenu>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

@@ -15,17 +15,29 @@ choose to host it around their outlet.
 
 `model` accepts a `ShellModel` instance or registered name; `modelId` can request a repository
 record; `className` adds classes to the content column. The resolved `shellModel()` feeds nested
-menu/header/logo inputs. `NgxMenuService.visible()` controls the menu, while
+menu/header/logo inputs. ShellMenu fields `fixedOnly`, `hoverable` (`true` default), `collapseButtonPosition` (`'inline'` default, `'below'`) and `borders` (`'all'` default, `'all' | 'none' | 'top' | 'bottom'`; inline resolves `all` to `bottom`) forward
+to the hosted `ngx-decaf-imenu` menu. `NgxMenuService.visible()` controls the menu, while
 `NgxMenuService.headerVisible()` controls the header independently. Route `showMenu` and
 `showHeader` flags resolve from the deepest active route that defines each flag; both default to
 visible, and `showHeader` does not depend on `showMenu`.
 
+The header buttons follow `NgxMenuService.operation()` and `modelId()`, read from the active route:
+
+- An operation (`:operation` param or a fixed `data.operation`) shows the back button. The menu
+  button is hidden with it, except on `read` without an id.
+- The menu button shows only below `ShellMenu.when`.
+
 `ShellHeader({ mobileOnly: true })` hides the header while the side menu is always visible
 (`ShellMenu.when`), keeping it on small screens for the menu toggle. Theme and language buttons are
-hidden with it on large screens.
+hidden with it on large screens, and so is the back button.
 
 A `modelId` read pins the inherited operation to `read`. If no repository resolves, the model
 class defaults remain. Async writes stop after destruction.
+
+`NgxMenuService.collapsed()` / `fixed()` persist the explicit user choice (pin cycle and header
+toggle) in `NgxStorage` (`dcf-menu-state`) and restore it after a reload at desktop widths. Hover,
+focus, navigation auto-collapse, below-breakpoint resets and start-up defaults never overwrite the
+saved choice; `fixedOnly` is unaffected.
 
 ## Menu route filter
 
@@ -68,8 +80,8 @@ render as fallback content. The footer component receives no inputs; inject `Ngx
 
 `shellTheme` defines `shell`, `shellFull`, `header`, and `content` slots. The shell spec asserts the
 rendered structure, model updates, visibility bridge, state bridge, and each slot. Route visibility
-resolution lives in `src/lib/services/menu.service.spec.ts`; route shape lives in
-`src/app/shell/app.routes.spec.ts`.
+resolution lives in `src/lib/services/menu/menu.service.spec.ts`; route shape lives in
+`src/app/AppRoutes.spec.ts`.
 
 ## Theme override (`theme` input)
 

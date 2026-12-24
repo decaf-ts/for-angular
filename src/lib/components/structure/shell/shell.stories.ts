@@ -154,6 +154,29 @@ export const CustomModel: Story = {
   }),
 };
 
+export const MenuOptions: Story = {
+  name: 'Menu options',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'ShellMenu options forwarded to the hosted imenu: `hoverable: false` (open/closed only), ' +
+          '`collapseButtonPosition: "below"` (stacked labelled button) and `borders: "top"` (line ' +
+          'under the logo, kept even with the inline default).',
+      },
+    },
+  },
+  args: {
+    shellModel: new ShellModel({
+      menu: { hoverable: false, collapseButtonPosition: 'below', borders: 'top' },
+    }),
+  },
+  render: (args) => ({
+    props: { model: args?.shellModel },
+    template: `<ngx-decaf-shell [model]="model" />`,
+  }),
+};
+
 export const FooterItems: Story = {
   name: 'Footer items',
   decorators: [

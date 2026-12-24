@@ -5,18 +5,19 @@
  * reuses itself through an internal template for child groups. All interaction state (expansion
  * sets, active route tracking, element ids) lives on the owning {@link DcfMenuComponent}, passed
  * through the `menu` input, so the classic menu and the ionic imenu variant share a single tree
- * renderer instead of forking the markup.
+ * renderer instead of forking the markup. An item without an icon falls back to
+ * {@link MENU_FALLBACK_ICON} (`ti-file`) only in the collapsed rail.
  */
 
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, computed} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { IDcfMenuItem } from '../../shared/interfaces';
 import { DcfIconComponent } from '../icon/icon.component';
 import type { DcfMenuComponent } from './menu.component';
 import type { IMenuTheme } from './theme';
-import { menuTheme } from './theme';
+import { MENU_FALLBACK_ICON, menuTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
 
 /**
@@ -64,4 +65,7 @@ export class DcfMenuListComponent {
 
   /** @description Zero-based nesting depth of this level. */
   readonly depth = input<number>(0);
+
+  /** @description Icon used in the collapsed rail by an item that declares none. */
+  protected readonly fallbackIcon = MENU_FALLBACK_ICON;
 }
