@@ -452,7 +452,8 @@ export const slowRoundtrip: Story = {
 export const DarkMode: Story = {
   ...darkStory(
     '<div class="w-full h-[calc(100vh-6rem)]"><ngx-decaf-agent-chat [workflowId]="workflowId" [sessionId]="sessionId" [headerTitleFallback]="headerTitleFallback" [knowledgeSources]="knowledgeSources" [suggestions]="suggestions" [slashCommands]="slashCommands" [models]="models" [defaultModelId]="defaultModelId" /></div>',
-    (args) => args
+    (args) => args,
+    { frame: false }
   ),
   name: 'Dark mode',
 };

@@ -152,6 +152,20 @@ describe('story-meta', () => {
       expect(story.decorators).toHaveLength(1);
     });
 
+    it('draws no card around the dark story of a surface', () => {
+      const story = darkStory('<x-story></x-story>', {}, { frame: false });
+      const html = render(
+        { parameters: { dcfFrame: 'full' } },
+        { name: story.name, parameters: story.parameters },
+        story.render().template
+      );
+      expect(html).not.toContain('data-story-frame');
+      expect(html).not.toMatch(/rounded-2xl|\bborder\b|bg-white|\bp-6\b/);
+      expect(html).toMatch(/<h3[^>]*>Badge \/ Dark mode<\/h3>/);
+      expect(html).toContain('<ngx-decaf-theme-toggle-button');
+      expect(story.decorators).toHaveLength(1);
+    });
+
     it('lets the frame shrink with the window', () => {
       const html = render({ parameters: { dcfFrame: 'default' } }, {});
       expect(html).toContain('min-w-0');

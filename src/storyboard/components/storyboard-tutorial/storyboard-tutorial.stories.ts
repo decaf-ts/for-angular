@@ -1037,7 +1037,8 @@ export const AbortFlow: Story = {
 export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-story-tutorial [scenario]="scenario" [autoStart]="autoStart"></ngx-decaf-story-tutorial>',
-    (args) => ({ ...args })
+    (args) => ({ ...args }),
+    { frame: false }
   ),
   name: 'Dark mode',
   args: { scenario: placementScenario(), autoStart: true },

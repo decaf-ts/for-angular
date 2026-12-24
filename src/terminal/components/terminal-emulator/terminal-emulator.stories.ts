@@ -159,7 +159,8 @@ export const StreamedOutput: Story = {
 export const DarkMode: Story = {
   ...darkStory(
     '<div class="h-72 w-full"><ngx-decaf-terminal-emulator [writable]="writable" [scrollback]="scrollback" [ariaLabel]="ariaLabel" (dataEvent)="dataEvent($event)" (resizeEvent)="resizeEvent($event)"></ngx-decaf-terminal-emulator></div>',
-    (args) => ({ ...args, ariaLabel: 'Build shell' })
+    (args) => ({ ...args, ariaLabel: 'Build shell' }),
+    { frame: false }
   ),
   name: 'Dark mode',
 };

@@ -48,17 +48,42 @@ export function storyFrame(template: string, options: IStoryFrameOptions): strin
 }
 
 /**
+ * Draws a surface full-bleed: a slim header (title and theme button) and no card, so no border, background or
+ * padding around it.
+ *
+ * @param template - Story markup.
+ * @param title - Text of the header.
+ * @returns The markup.
+ */
+export function bareFrame(template: string, title: string): string {
+  return `
+        <div class="w-full h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-gray-900 dark:text-white">${title}</h3>
+            ${THEME_BUTTON}
+          </div>
+          ${template}
+        </div>
+      `;
+}
+
+/**
  * Frames a story, with the component name as title and the story name as subtitle. A template that already has
  * the frame (`darkModeTemplate`) only takes the width.
  *
  * @param fileWidth - Width for the whole story file, from `getStoryMeta`. Storybook replaces the meta
  * `parameters` of a file whose `meta` has a JSDoc comment right above it, so the width comes by argument.
  * @returns The decorator. The `dcfFrame` parameter of one story wins; with no width the story is unchanged.
+ * A story with the `dcfBare` parameter takes {@link bareFrame} instead of the card.
  */
 export function withStoryFrame(fileWidth?: StoryFrameWidth): Decorator<any> {
   return (Story, context) => {
     const story = Story() as { template?: string };
     if (typeof story.template !== 'string') return story;
+    const title = context.title.split('/').pop() ?? context.title;
+    if (context.parameters?.['dcfBare'] === true) {
+      return { ...story, template: bareFrame(story.template, `${title} / ${context.name}`) };
+    }
     const dark = context.parameters?.['dcfDark'] === true;
     const width =
       (context.parameters?.['dcfFrame'] as StoryFrameWidth | undefined) ?? fileWidth ?? (dark ? 'full' : undefined);
@@ -66,7 +91,6 @@ export function withStoryFrame(fileWidth?: StoryFrameWidth): Decorator<any> {
     if (story.template.includes(`${FRAME_ATTRIBUTE}="`)) {
       return { ...story, template: story.template.replace(/data-story-frame="\w+"/, `${FRAME_ATTRIBUTE}="${width}"`) };
     }
-    const title = context.title.split('/').pop() ?? context.title;
     const action = dark ? THEME_BUTTON : '';
     return { ...story, template: storyFrame(story.template, { title, subtitle: context.name, width, action }) };
   };

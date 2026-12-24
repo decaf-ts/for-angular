@@ -1,5 +1,5 @@
 import type { Decorator } from '@storybook/angular-vite';
-import { storyFrame, THEME_BUTTON } from './story-frame';
+import { bareFrame, storyFrame, THEME_BUTTON } from './story-frame';
 
 /** Full-bleed layout options for `darkModeTemplate`. */
 export interface DarkModeTemplateOptions {
@@ -33,19 +33,7 @@ export function darkModeTemplate(
   title = 'Theme Colors',
   options: DarkModeTemplateOptions = {}
 ): { template: string } {
-  if (options.frame === false) {
-    return {
-      template: `
-        <div class="w-full h-full flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-gray-900 dark:text-white">${title}</h3>
-            <ngx-decaf-theme-toggle-button [borders]="true"></ngx-decaf-theme-toggle-button>
-          </div>
-          ${template}
-        </div>
-      `,
-    };
-  }
+  if (options.frame === false) return { template: bareFrame(template, title) };
   return {
     template: storyFrame(template, {
       title,
@@ -73,19 +61,21 @@ export function enterDarkMode(): Decorator {
 }
 
 /**
- * Builds the closing `Dark mode` story: the common frame, entered in dark, with the theme button.
+ * Builds the closing `Dark mode` story: the common frame (or none for a surface), entered in dark, with the theme button.
  *
  * @param template - Story markup, usually the one of `storySections`.
  * @param props - Values the markup reads, or a function that builds them on each render from the story args.
+ * @param options - `frame: false` for a surface component: no card, only the slim header with name and theme button.
  * @returns The story object.
  */
 export function darkStory(
   template: string,
-  props: Record<string, unknown> | ((args: any) => Record<string, unknown>) = {}
+  props: Record<string, unknown> | ((args: any) => Record<string, unknown>) = {},
+  options: Pick<DarkModeTemplateOptions, 'frame'> = {}
 ) {
   return {
     name: 'Dark mode',
-    parameters: { dcfDark: true },
+    parameters: { dcfDark: true, ...(options.frame === false && { dcfBare: true }) },
     decorators: [enterDarkMode()],
     render: (args?: any) => ({ props: typeof props === 'function' ? props(args) : props, template }),
   };
