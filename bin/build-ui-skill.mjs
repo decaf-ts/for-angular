@@ -242,7 +242,8 @@ function extractClassMembers(classDecl, checker, seen) {
   }
 
   for (const member of classDecl.members) {
-    if (!ts.isPropertyDeclaration(member)) continue;
+    // `@Input() set name(value)` declares an input too.
+    if (!ts.isPropertyDeclaration(member) && !ts.isSetAccessorDeclaration(member)) continue;
     const memberName = member.name && ts.isIdentifier(member.name) ? member.name.text : null;
     if (!memberName) continue;
     const initializer = member.initializer ? unwrapExpression(member.initializer) : null;
@@ -285,7 +286,8 @@ function extractClassMembers(classDecl, checker, seen) {
         }
       }
       const publicName = alias || memberName;
-      const type = member.type ? collapseType(member.type.getText()) : unwrapSignalType(checker.typeToString(checker.getTypeAtLocation(member.name)));
+      const declared = ts.isSetAccessorDeclaration(member) ? member.parameters[0]?.type : member.type;
+      const type = declared ? collapseType(declared.getText()) : unwrapSignalType(checker.typeToString(checker.getTypeAtLocation(member.name)));
       const defaultValue = initializer && !ts.isObjectLiteralExpression(initializer) ? cleanText(initializer.getText()) : null;
       result.inputs[publicName] = { type, default: required ? null : defaultValue, required };
       continue;
@@ -880,7 +882,120 @@ export function buildSkill({ rootDir = REPO_ROOT, skillDir = DEFAULT_SKILL_DIR, 
   return summary;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+/** Where the guide examples are compiled from: git-ignored and outside the skill folder. */
+const EXAMPLES_DIR = 'skills/.ui-examples';
+const EXAMPLE_MODULES = [
+  ['CommonModule', '@angular/common', /./],
+  ['FormsModule', '@angular/forms', /./],
+  ['ReactiveFormsModule', '@angular/forms', /./],
+  ['RouterLink', '@angular/router', /routerLink/],
+  ['TranslatePipe', '@ngx-translate/core', /\|\s*translate/],
+  ['DragDropModule', '@angular/cdk/drag-drop', /\scdk|\[cdk|\(cdk/],
+];
+
+/** Names an Angular template reads from its component, so the generated host can declare them. */
+function templateNames(nodes) {
+  const names = new Set();
+  const seen = new Set();
+  const walk = (node) => {
+    if (!node || typeof node !== 'object' || seen.has(node)) return;
+    seen.add(node);
+    if (node.receiver?.constructor?.name === 'ImplicitReceiver' && typeof node.name === 'string') names.add(node.name);
+    for (const [key, value] of Object.entries(node)) if (!/[sS]pan$/.test(key)) walk(value);
+  };
+  walk(nodes);
+  return [...names].sort();
+}
+
+/**
+ * Writes one component per HTML example of the guides, so `check:ui-blocks` compiles them with
+ * strict templates. Names the template reads are declared as `any`: their types are not checked,
+ * while every literal, bare attribute and binding name is. A template file is padded so that a
+ * compiler error reports the line of the guide.
+ * @param {{rootDir?: string, skillDir?: string, outDir?: string}} [options] Options.
+ * @returns {Promise<number>} Number of examples written.
+ */
+export async function writeExamples({ rootDir = REPO_ROOT, skillDir = DEFAULT_SKILL_DIR, outDir = EXAMPLES_DIR } = {}) {
+  const { parseTemplate } = await import('@angular/compiler');
+  const skill = path.resolve(rootDir, skillDir);
+  const out = path.resolve(rootDir, outDir);
+  const api = JSON.parse(fs.readFileSync(path.join(skill, 'api.json'), 'utf8'));
+  const imports = new Map();
+  const classes = [];
+  fs.mkdirSync(out, { recursive: true });
+  for (const guide of readGuides(skill, rootDir)) {
+    for (const match of guide.text.matchAll(/^```html[^\n]*\n([\s\S]*?)^```/gm)) {
+      const line = guide.text.slice(0, match.index).split('\n').length + 1;
+      const html = match[1];
+      const file = `${guide.name}-${line}.html`;
+      fs.writeFileSync(path.join(out, file), '\n'.repeat(line - 1) + html);
+      const used = new Set();
+      for (const [selector, record] of Object.entries(api)) {
+        if (!new RegExp(`<${selector}[\\s/>]`).test(html)) continue;
+        used.add(record.class);
+        imports.set(record.class, record.entry === 'lib' ? '@decaf-ts/for-angular' : `@decaf-ts/for-angular/${record.entry}`);
+      }
+      for (const [, tag] of html.matchAll(/<(ion-[a-z-]+)/g)) {
+        const name = tag.replace(/(^|-)(\w)/g, (_, _dash, letter) => letter.toUpperCase());
+        used.add(name);
+        imports.set(name, '@ionic/angular');
+      }
+      for (const [name, from, pattern] of EXAMPLE_MODULES) {
+        if (!pattern.test(html)) continue;
+        used.add(name);
+        imports.set(name, from);
+      }
+      const fields = templateNames(parseTemplate(html, file).nodes).map((name) => `  ${name}: any;\n`);
+      classes.push(
+        `@Component({ selector: 'ex-${classes.length}', imports: [${[...used].join(', ')}], templateUrl: './${file}' })\n` +
+          `export class Example${classes.length} {\n${fields.join('')}}\n`,
+      );
+    }
+  }
+  if (classes.length === 0) throw new Error('no HTML example found in the guides');
+  const byModule = new Map();
+  for (const [name, from] of imports) byModule.set(from, [...(byModule.get(from) || []), name]);
+  const header = [...byModule].map(([from, names]) => `import { ${names.sort().join(', ')} } from '${from}';\n`);
+  fs.writeFileSync(
+    path.join(out, 'examples.ts'),
+    `// Generated by bin/build-ui-skill.mjs --examples.\n/* eslint-disable */\nimport { Component } from '@angular/core';\n${header.join('')}\n${classes.join('\n')}`,
+  );
+  return classes.length;
+}
+
+/**
+ * Compiles the blocks and the guide examples with strict templates. Only diagnostics of skill files
+ * count: the library sources join the program as dependencies and are gated by their own build.
+ * @param {string} [rootDir] Repository root.
+ * @returns {Promise<string[]>} Formatted diagnostics.
+ */
+export async function compileSkill(rootDir = REPO_ROOT) {
+  const { performCompilation, readConfiguration, formatDiagnostics, EmitFlags } = await import('@angular/compiler-cli');
+  const config = readConfiguration(path.join(rootDir, 'tsconfig.ui-blocks.json'));
+  const stages = [
+    'getTsOptionDiagnostics',
+    'getNgOptionDiagnostics',
+    'getTsSyntacticDiagnostics',
+    'getTsSemanticDiagnostics',
+    'getNgStructuralDiagnostics',
+    'getNgSemanticDiagnostics',
+  ];
+  const { diagnostics } = performCompilation({
+    rootNames: config.rootNames,
+    options: config.options,
+    emitFlags: EmitFlags.DTS,
+    // The default gatherer stops at the first failing stage, which would hide template errors.
+    gatherDiagnostics: (program) => stages.flatMap((stage) => [...program[stage]()]),
+    emitCallback: () => ({ diagnostics: [], emitSkipped: true, emittedFiles: [] }),
+  });
+  const library = path.join(rootDir, 'src') + path.sep;
+  const own = [...config.errors, ...diagnostics].filter(
+    (diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error && !diagnostic.file?.fileName.startsWith(library),
+  );
+  return own.map((diagnostic) => formatDiagnostics([diagnostic]).trim());
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === __filename) {
   const args = process.argv.slice(2);
   let rootDir = REPO_ROOT;
   let skillDir = DEFAULT_SKILL_DIR;
@@ -888,5 +1003,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     if (args[i] === '--root') rootDir = path.resolve(args[++i]);
     else if (args[i] === '--skill') skillDir = args[++i];
   }
-  buildSkill({ rootDir, skillDir });
+  if (args.includes('--check-blocks')) {
+    const examples = await writeExamples({ rootDir, skillDir });
+    const errors = await compileSkill(rootDir);
+    for (const message of errors) console.error(message);
+    console.log(`ui-skill: blocks and ${examples} guide examples compiled, ${errors.length} error(s)`);
+    process.exitCode = errors.length === 0 ? 0 : 1;
+  } else {
+    buildSkill({ rootDir, skillDir });
+  }
 }

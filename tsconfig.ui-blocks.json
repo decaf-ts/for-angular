@@ -28,7 +28,7 @@
       "src/*": ["./src/*"]
     }
   },
-  // Blocks compile with strict templates against the library source. strictNullInputTypes stays off
+  // Blocks and the guide examples (written by `build-ui-skill.mjs --check-blocks`) compile with strict templates against the library source. strictNullInputTypes stays off
   // because the library baseline (layout.component.html) does not satisfy that sub-flag; every
   // input/output binding of the blocks is still type-checked strictly.
   "angularCompilerOptions": {
@@ -37,5 +37,5 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true
   },
-  "include": ["skills/decaf-angular-ui/blocks/**/*.ts"]
+  "include": ["skills/decaf-angular-ui/blocks/**/*.ts", "skills/.ui-examples/examples.ts"]
 }
