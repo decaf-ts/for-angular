@@ -137,8 +137,9 @@ function signalCall(initializer) {
   const expression = unwrapExpression(initializer);
   if (!expression || !ts.isCallExpression(expression)) return null;
   const callee = expression.expression;
-  if (ts.isIdentifier(callee) && ['input', 'model', 'output'].includes(callee.text)) {
-    return { kind: callee.text, required: false, call: expression };
+  if (ts.isIdentifier(callee) && ['input', 'model', 'output', 'ngModel'].includes(callee.text)) {
+    const kind = callee.text === 'ngModel' ? 'model' : callee.text;
+    return { kind, required: false, call: expression };
   }
   if (
     ts.isPropertyAccessExpression(callee) &&

@@ -563,6 +563,38 @@ describe('decaf-angular-ui skill validation', () => {
     ).toBe(true);
   });
 
+  it('the README audit has a row for every README', () => {
+    const reportFile = path.join(ROOT, 'workdocs/ai/reports/component-readme-audit-2026-12-24.md');
+    expect(fs.existsSync(reportFile)).toBe(true);
+    const report = fs.readFileSync(reportFile, 'utf8');
+    const readmes = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          if (['node_modules', '.git', 'app', 'assets'].includes(entry.name)) continue;
+          walk(path.join(dir, entry.name));
+        } else if (entry.name === 'README.md') {
+          readmes.push(path.relative(ROOT, path.join(dir, entry.name)).split(path.sep).join('/'));
+        }
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+    expect(readmes.length).toBeGreaterThan(0);
+    const rows = new Map();
+    for (const line of report.split(/\r?\n/)) {
+      if (!line.startsWith('|')) continue;
+      const cells = line.split('|').map((cell) => cell.trim());
+      if (cells.length < 5) continue;
+      const pathCell = cells[1].replace(/`/g, '');
+      if (!pathCell.endsWith('README.md')) continue;
+      rows.set(pathCell, cells[2]);
+    }
+    for (const readme of readmes) {
+      expect(rows.has(readme), `missing audit row for ${readme}`).toBe(true);
+      expect(['ok', 'fixed', 'created']).toContain(rows.get(readme));
+    }
+  });
+
   it('eval prompts meet the counts and point at the index', () => {
     const { root, skillDir, extracted } = writeValidSkillFixture();
     expect(validateSkill({ rootDir: root, skillDir, extracted }).errors).toEqual([]);
