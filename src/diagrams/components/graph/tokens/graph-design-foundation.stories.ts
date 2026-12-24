@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GRAPH_DESIGN_TOKEN_VALUES } from 'src/diagrams/components/graph/tokens/graph-design.tokens';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 @Component({
   selector: 'story-graph-design-foundation',
@@ -89,9 +89,9 @@ import { getStoryMeta } from '../utils/story-meta';
             <span class="gx-visually-hidden">Add node</span>
           </button>
           <span class="gx-story__meta">
-            Text fields use one indicator — an accent focus border with a soft glow and a transparent
-            forced-colors outline; other controls keep the accent ring. Icon-only controls carry an
-            accessible name and a {{ tokens.density.touchTarget }}px minimum target.
+            Text fields use one indicator — an accent focus border with a soft glow and a transparent forced-colors
+            outline; other controls keep the accent ring. Icon-only controls carry an accessible name and a
+            {{ tokens.density.touchTarget }}px minimum target.
           </span>
         </div>
       </section>
@@ -132,9 +132,6 @@ import { getStoryMeta } from '../utils/story-meta';
       }
 
       .gx-story {
-        max-width: 960px;
-        margin: 0 auto;
-        padding: var(--gx-space-5);
         display: grid;
         gap: var(--gx-space-5);
       }
@@ -362,7 +359,7 @@ class GraphDesignFoundationStoryComponent {
   readonly tokens = GRAPH_DESIGN_TOKEN_VALUES;
 }
 
-const component = getStoryMeta<GraphDesignFoundationStoryComponent>([]);
+const component = getStoryMeta<GraphDesignFoundationStoryComponent>([], [], { parameters: { dcfFrame: 'full' } });
 const meta: Meta<GraphDesignFoundationStoryComponent> = {
   title: 'Libraries/Diagrams/Foundation/Design Tokens',
   component: GraphDesignFoundationStoryComponent,

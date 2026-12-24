@@ -6,7 +6,7 @@
 import { PortDirection, type GraphPortDefinition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphPortFieldComponent } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 function buildPort(overrides: Partial<GraphPortDefinition> = {}): GraphPortDefinition {
   return {
@@ -39,6 +39,7 @@ const meta: Meta<GraphPortFieldComponent> = {
   title: 'Libraries/Diagrams/Port Field',
   component: GraphPortFieldComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: { field: { control: false, table: { disable: true } } },
   }),
 };

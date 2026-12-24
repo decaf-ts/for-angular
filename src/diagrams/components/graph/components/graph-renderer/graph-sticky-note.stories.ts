@@ -9,17 +9,34 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, inject, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { TextPipelineWorkflow } from 'src/app/pages/graph/workflow-root';
+import { Model, model } from '@decaf-ts/decorator-validation';
+import { graph } from '@decaf-ts/as-graph/shared';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
 import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from 'src/diagrams/components/graph/catalog/GraphNodeManifestSnapshot';
 import { GraphRendererComponent } from 'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component';
 import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/document/GraphWorkflowDocumentStore';
 import { graphCanvasAnnotationOf } from 'src/diagrams/components/graph/document/GraphCanvasAnnotations';
 import { GRAPH_DEV_MODE } from 'src/diagrams/components/graph/tokens/graph-configuration.tokens';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const MANIFESTS = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT;
 const byKind = (kind: string) => MANIFESTS.find((manifest) => manifest.kind === kind);
+
+/** The small graph the notes sit on: one code node feeding one log node. */
+@graph('graph-story-sticky-note', {
+  kind: 'workflow',
+  category: 'Workflow',
+  color: '#f59e0b',
+  icon: 'ti-sitemap',
+  metadata: { title: 'Text pipeline', description: 'Splits text into lines and logs the result.' },
+  nodes: [
+    { id: 'SplitTextCodeNode', kind: 'core.utility.code', label: 'Split' },
+    { id: 'ResultLogNode', kind: 'core.flow.log', label: 'Log Results' },
+  ],
+  relations: [{ source: 'SplitTextCodeNode', sourcePort: 'result', target: 'ResultLogNode', targetPort: 'data' }],
+})
+@model()
+class StoryStickyNoteWorkflow extends Model {}
 
 function catalogMock() {
   return {
@@ -60,7 +77,7 @@ class GraphStickyNoteHostComponent implements AfterViewInit {
   @Input() noteCount = 1;
   @Input() noteText = 'Remember to validate the branch conditions before running.';
 
-  readonly graphRoot = TextPipelineWorkflow;
+  readonly graphRoot = StoryStickyNoteWorkflow;
   readonly manifests = MANIFESTS;
   private readonly store = inject(GraphWorkflowDocumentStore);
 
@@ -94,7 +111,7 @@ class GraphStickyNoteHostComponent implements AfterViewInit {
   }
 }
 
-const component = getStoryMeta<GraphStickyNoteHostComponent>([]);
+const component = getStoryMeta<GraphStickyNoteHostComponent>([], [], { parameters: { dcfFrame: 'full' } });
 const meta: Meta<GraphStickyNoteHostComponent> = {
   title: 'Libraries/Diagrams/Canvas/Sticky note',
   component: GraphStickyNoteHostComponent,

@@ -14,7 +14,10 @@ import type {
 } from 'src/diagrams/components/graph/capabilities/GraphEngineCapability';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
-import { GraphNodeInspectionComponent, type GraphInspectionRunState } from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
+import {
+  GraphNodeInspectionComponent,
+  type GraphInspectionRunState,
+} from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
 import { GraphNodePinningService } from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-pinning.service';
 
 const NODE_ID = 'transform';
@@ -171,7 +174,7 @@ class GraphNodePinHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getStoryMeta<GraphNodePinHostComponent>([]);
+const component = getStoryMeta<GraphNodePinHostComponent>([], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodePinHostComponent> = {
   title: 'Libraries/Diagrams/Nodes/Node Pin',
   component: GraphNodePinHostComponent,

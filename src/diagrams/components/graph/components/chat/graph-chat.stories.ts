@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphChatComponent } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * Host wrapper for {@link GraphChatComponent}. The component is currently a
@@ -29,7 +29,7 @@ class GraphChatHostComponent {}
 const meta: Meta<GraphChatHostComponent> = {
   title: 'Libraries/Diagrams/Graph Chat',
   component: GraphChatHostComponent,
-  ...getStoryMeta(),
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'default' } }),
 };
 export default meta;
 type Story = StoryObj<GraphChatHostComponent>;

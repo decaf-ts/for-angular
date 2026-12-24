@@ -16,7 +16,7 @@ import {
   type GraphEngineDescriptor,
   type GraphEngineWorkflowSummary,
 } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const LOCAL_ENGINE: GraphEngineDescriptor = {
   engineId: 'local',
@@ -160,7 +160,7 @@ let currentScenario: Scenario = 'populated';
 const meta: Meta<GraphEnginePickerHostComponent> = {
   title: 'Libraries/Diagrams/Engine Workflow Picker',
   component: GraphEnginePickerHostComponent,
-  ...getStoryMeta(),
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'default' } }),
 };
 export default meta;
 type Story = StoryObj<GraphEnginePickerHostComponent>;

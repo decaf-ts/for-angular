@@ -20,7 +20,7 @@ import { GraphEdgeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
 import { graphExecutionState } from '@decaf-ts/for-angular/diagrams';
 import type { GraphRendererNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const NODE_TYPE = 'demo.node';
 const EDGE_ID = 'edge-1';
@@ -146,7 +146,7 @@ class GraphEdgeTemplateHostComponent implements OnInit, OnDestroy {
 const meta: Meta<GraphEdgeTemplateHostComponent> = {
   title: 'Libraries/Diagrams/Edge Template',
   component: GraphEdgeTemplateHostComponent,
-  ...getStoryMeta(),
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'default' } }),
 };
 export default meta;
 type Story = StoryObj<GraphEdgeTemplateHostComponent>;

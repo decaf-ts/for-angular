@@ -7,7 +7,7 @@ import { PortDirection, type GraphNodeInstance, type GraphParameterDefinition } 
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphNodeEditModalComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CONDITION_PORTS = [
   {

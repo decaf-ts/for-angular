@@ -22,7 +22,7 @@ import { findGraphNodeManifest, loadGraphNodeStoryCatalogue } from '@decaf-ts/fo
 import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from '@decaf-ts/for-angular/diagrams';
 import { graphEngineNodeKindWrapperFeatureOf } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /** Default backend origin used when the Storybook URL carries no `graphBackend` parameter. */
 const DEFAULT_BACKEND_URL = 'http://localhost:3000';

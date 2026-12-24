@@ -17,7 +17,7 @@ import {
 } from '@decaf-ts/for-angular/diagrams';
 import { graphInspection } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CODE_DATA: GraphDemoNodeData = {
   title: 'Code',
@@ -135,7 +135,7 @@ class GraphNodeInspectionHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getStoryMeta([GraphNodeInspectionHostComponent]);
+const component = getStoryMeta([GraphNodeInspectionHostComponent], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodeInspectionHostComponent> = {
   title: 'Libraries/Diagrams/Node Inspection Split View',
   component: GraphNodeInspectionHostComponent,

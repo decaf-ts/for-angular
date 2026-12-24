@@ -23,7 +23,7 @@ const STEPS: GraphBreadcrumbStep[] = [
   standalone: true,
   imports: [CommonModule, GraphBreadcrumbsComponent],
   template: `
-    <div style="width: 720px; padding: 1rem">
+    <div>
       <app-graph-breadcrumbs [steps]="steps" [workflowName]="workflowName" [renamable]="renamable" />
     </div>
   `,

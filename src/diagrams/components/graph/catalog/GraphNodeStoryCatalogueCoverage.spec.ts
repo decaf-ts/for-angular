@@ -13,7 +13,7 @@
 import { vi } from 'vitest';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 
-import * as configStories from 'src/stories/diagrams/graph-node-configs.stories';
+import * as configStories from 'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-configs.stories';
 import {
   AGENT_LIVE_ONLY_KIND_SPECS,
   BOUNDARY_DATA_IO_KIND_SPECS,
@@ -21,7 +21,7 @@ import {
   P4_ENHANCED_KIND_SPECS,
   P4_LIVE_ONLY_KIND_SPECS,
   STORAGE_TRIGGER_COMMS_DEVOPS_LIVE_ONLY_KIND_SPECS,
-} from 'src/stories/diagrams/graph-node-configs.stories';
+} from 'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-configs.stories';
 import { NODE_WORKFLOWS } from 'src/stories/diagrams/graph-node-workflows.stories';
 import {
   findGraphNodeManifest,

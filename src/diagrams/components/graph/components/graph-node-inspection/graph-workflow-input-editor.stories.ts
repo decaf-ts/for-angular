@@ -7,7 +7,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphWorkflowInputEditorComponent } from '@decaf-ts/for-angular/diagrams';
 import type { WorkflowInputFieldDefinition } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 function fieldOf(
   controlName: string,
@@ -31,6 +31,7 @@ const meta: Meta<GraphWorkflowInputEditorComponent> = {
   title: 'Libraries/Diagrams/Workflow Input Editor',
   component: GraphWorkflowInputEditorComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: {
       field: { control: false, table: { disable: true } },
       form: { control: false, table: { disable: true } },

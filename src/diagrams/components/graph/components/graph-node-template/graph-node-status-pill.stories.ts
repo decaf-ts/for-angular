@@ -136,7 +136,7 @@ class GraphNodeStatusHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getStoryMeta<GraphNodeStatusHostComponent>([]);
+const component = getStoryMeta<GraphNodeStatusHostComponent>([], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodeStatusHostComponent> = {
   title: 'Libraries/Diagrams/Nodes/Node Status Pill',
   component: GraphNodeStatusHostComponent,

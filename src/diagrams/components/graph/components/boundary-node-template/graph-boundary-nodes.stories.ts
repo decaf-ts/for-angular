@@ -20,7 +20,7 @@ import {
   provideNgDiagram,
   type ModelAdapter,
 } from 'ng-diagram';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 function boundaryData(role: 'input' | 'output', title: string, property: string): GraphBoundaryNodeData {
   return {
@@ -127,7 +127,7 @@ class GraphBoundaryNodesHostComponent implements OnInit, OnDestroy {
 const meta: Meta<GraphBoundaryNodesHostComponent> = {
   title: 'Libraries/Diagrams/Boundary Nodes',
   component: GraphBoundaryNodesHostComponent,
-  ...getStoryMeta(),
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'default' } }),
 };
 export default meta;
 type Story = StoryObj<GraphBoundaryNodesHostComponent>;

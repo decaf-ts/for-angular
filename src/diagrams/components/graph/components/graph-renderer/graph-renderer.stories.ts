@@ -15,8 +15,8 @@ import { GraphRendererComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphInspectionRunState, GraphRunValidationIssue } from '@decaf-ts/for-angular/diagrams';
 import { GraphWorkflowDocumentStore } from '@decaf-ts/for-angular/diagrams';
 import { GRAPH_DEV_MODE } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
-import { provideGraphBackendMock } from '../utils/graph-backend-mock';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { provideGraphBackendMock } from 'src/stories/utils/graph-backend-mock';
 
 /** Story-local equivalent of the upstream demo workflow, kept independent of app pages. */
 @graph('story-text-pipeline', {
@@ -143,6 +143,7 @@ const meta: Meta<GraphRendererHostComponent> = {
   component: GraphRendererHostComponent,
   ...getStoryMeta([], [provideGraphBackendMock()], {
     parameters: {
+      dcfFrame: 'full',
       docs: {
         description: {
           component:

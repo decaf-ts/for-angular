@@ -7,7 +7,7 @@ import type { GraphRunLogEntry } from '@decaf-ts/as-graph/shared';
 import type { Decorator, Meta, IStory, StoryObj } from '@storybook/angular-vite';
 import { GraphLogsWidgetComponent } from '@decaf-ts/for-angular/diagrams';
 import { graphRunLog, type GraphLogFilterLevel, type GraphRunLogLifecycleKind } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const RUN_ID = 'run-42';
 const WORKFLOW_ID = 'demo-workflow';
@@ -61,7 +61,7 @@ function withLogs(
   };
 }
 
-const component = getStoryMeta([GraphLogsWidgetComponent]);
+const component = getStoryMeta([GraphLogsWidgetComponent], [], { parameters: { dcfFrame: 'full' } });
 const meta: Meta<GraphLogsWidgetComponent> = {
   title: 'Libraries/Diagrams/Run Logs Widget',
   component: GraphLogsWidgetComponent,

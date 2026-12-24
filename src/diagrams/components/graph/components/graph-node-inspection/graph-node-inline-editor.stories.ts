@@ -7,7 +7,7 @@ import { PortDirection, type GraphNodeInstance, type GraphParameterDefinition } 
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphNodeInlineEditorComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CODE_PORTS = [
   {
@@ -52,7 +52,7 @@ const codeInstance: GraphNodeInstance = {
   inputBindings: {},
 };
 
-const component = getStoryMeta([GraphNodeInlineEditorComponent]);
+const component = getStoryMeta([GraphNodeInlineEditorComponent], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodeInlineEditorComponent> = {
   title: 'Libraries/Diagrams/Node Inline Editor',
   component: GraphNodeInlineEditorComponent,

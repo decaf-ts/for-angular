@@ -6,7 +6,7 @@
 import type { SwitchNodeMetadata } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphSwitchEditModalComponent } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
 

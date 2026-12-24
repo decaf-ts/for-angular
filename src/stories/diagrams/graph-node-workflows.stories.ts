@@ -34,7 +34,7 @@ import {
   FLOW_LOOPS_UTILITY_LIVE_ONLY_KIND_SPECS,
   P4_LIVE_ONLY_KIND_SPECS,
   STORAGE_TRIGGER_COMMS_DEVOPS_LIVE_ONLY_KIND_SPECS,
-} from './graph-node-configs.stories';
+} from 'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-configs.stories';
 
 /** Default backend origin used when the Storybook URL carries no `graphBackend` parameter. */
 const DEFAULT_BACKEND_URL = 'http://localhost:3000';

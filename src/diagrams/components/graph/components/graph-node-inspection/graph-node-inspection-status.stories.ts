@@ -15,7 +15,10 @@ import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/docume
 import { graphInspection } from 'src/diagrams/components/graph/execution/GraphInspectionStore';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
-import { GraphNodeInspectionComponent, type GraphInspectionRunState } from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
+import {
+  GraphNodeInspectionComponent,
+  type GraphInspectionRunState,
+} from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
 
 const INSPECTION_DATA: GraphDemoNodeData = {
   title: 'Code',
@@ -116,7 +119,7 @@ class GraphNodeInspectionStatusHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getStoryMeta<GraphNodeInspectionStatusHostComponent>([]);
+const component = getStoryMeta<GraphNodeInspectionStatusHostComponent>([], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodeInspectionStatusHostComponent> = {
   title: 'Libraries/Diagrams/Nodes/Node Inspection Status',
   component: GraphNodeInspectionStatusHostComponent,

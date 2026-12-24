@@ -22,7 +22,7 @@ import { graphExecutionState } from '@decaf-ts/for-angular/diagrams';
 import { graphSelection } from '@decaf-ts/for-angular/diagrams';
 import { graphValidity } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const BASE_PORTS = [
   {
@@ -161,7 +161,7 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getStoryMeta([GraphNodeTemplateHostComponent]);
+const component = getStoryMeta([GraphNodeTemplateHostComponent], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodeTemplateHostComponent> = {
   title: 'Libraries/Diagrams/Node Template',
   component: GraphNodeTemplateHostComponent,

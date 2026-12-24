@@ -1,12 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
-import {
-  GRAPH_WORKFLOW_TEMPLATES,
-  GraphTemplatesGalleryComponent,
-} from '@decaf-ts/for-angular/diagrams';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { GRAPH_WORKFLOW_TEMPLATES, GraphTemplatesGalleryComponent } from '@decaf-ts/for-angular/diagrams';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/diagrams/graph-templates-gallery
@@ -23,7 +19,8 @@ const dismissedEvent = fn();
 const meta: Meta<GraphTemplatesGalleryComponent> = {
   title: 'Libraries/Diagrams/Graph Templates Gallery',
   component: GraphTemplatesGalleryComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'full' },
     argTypes: {
       open: { control: 'boolean' },
       templates: { control: false },
@@ -80,21 +77,8 @@ export const Dismissed: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-graph-templates-gallery [open]="open" [templates]="templates"></ngx-decaf-graph-templates-gallery>',
-      'Graph Templates Gallery Theme Colors'
-    ),
-    props: { ...args },
-  }),
+  ...darkStory(
+    '<ngx-decaf-graph-templates-gallery [open]="open" [templates]="templates"></ngx-decaf-graph-templates-gallery>',
+    (args) => ({ ...args })
+  ),
 };

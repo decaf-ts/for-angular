@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphIoViewerComponent, type GraphIoViewMode, type GraphIoViewerField } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 @Component({
   selector: 'story-graph-io-viewer-host',
@@ -46,6 +46,7 @@ const meta: Meta<GraphIoViewerHostComponent> = {
   title: 'Libraries/Diagrams/IO Viewer',
   component: GraphIoViewerHostComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: {
       value: { control: false, table: { disable: true } },
       error: { control: false, table: { disable: true } },

@@ -10,7 +10,10 @@ import { graphInspection } from 'src/diagrams/components/graph/execution/GraphIn
 import { GraphNodeExecutionService } from 'src/diagrams/components/graph/execution/GraphNodeExecutionService';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
-import { GraphNodeInspectionComponent, type GraphInspectionRunState } from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
+import {
+  GraphNodeInspectionComponent,
+  type GraphInspectionRunState,
+} from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
 
 const NODE_ID = 'transform';
 
@@ -157,7 +160,7 @@ class GraphNodeDebugHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getStoryMeta<GraphNodeDebugHostComponent>([]);
+const component = getStoryMeta<GraphNodeDebugHostComponent>([], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphNodeDebugHostComponent> = {
   title: 'Libraries/Diagrams/Nodes/Node Run From Node',
   component: GraphNodeDebugHostComponent,

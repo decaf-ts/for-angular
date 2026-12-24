@@ -11,7 +11,7 @@ import { GraphAutoSaveService } from '@decaf-ts/for-angular/diagrams';
 import { GraphSaveService } from '@decaf-ts/for-angular/diagrams';
 import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
 import type { GraphValidationIssue } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const ISSUES: GraphValidationIssue[] = [
   { code: 'missing-input', path: 'nodes[0].inputs.value', message: 'Required input is not connected', nodeId: 'log-1' },
@@ -102,7 +102,10 @@ const meta: Meta<GraphToolbarComponent> = {
       { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
       { provide: GraphCanvasControlService, useValue: CANVAS_CONTROLS_MOCK },
     ],
-    { argTypes: { validationIssues: { control: false, table: { disable: true } } } }
+    {
+      parameters: { dcfFrame: 'full' },
+      argTypes: { validationIssues: { control: false, table: { disable: true } } },
+    }
   ),
 };
 export default meta;

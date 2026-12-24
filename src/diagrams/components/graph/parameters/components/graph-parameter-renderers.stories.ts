@@ -21,7 +21,7 @@ import { GraphOptionsParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphResourceLocatorParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphTextParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CONTEXT: GraphParameterFormContext = {
   node: { id: 'code-1', kind: 'core.utility.code', parameters: {}, inputBindings: {} },
@@ -60,7 +60,7 @@ class GraphParameterRendererHostComponent {
   }
 }
 
-const component = getStoryMeta([GraphParameterRendererHostComponent]);
+const component = getStoryMeta([GraphParameterRendererHostComponent], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphParameterRendererHostComponent> = {
   title: 'Libraries/Diagrams/Renderers',
   component: GraphParameterRendererHostComponent,

@@ -16,7 +16,7 @@ import {
 import { GraphGhostNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
 import { ghostNodeStore } from '@decaf-ts/for-angular/diagrams';
 import type { GraphRendererNodeData } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const LOOP_ID = 'loop-1';
 const GHOST_ID = 'ghost-loop-1';
@@ -94,7 +94,7 @@ class GraphGhostNodeHostComponent implements OnInit, OnDestroy {
 const meta: Meta<GraphGhostNodeHostComponent> = {
   title: 'Libraries/Diagrams/Ghost Node Template',
   component: GraphGhostNodeHostComponent,
-  ...getStoryMeta(),
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'default' } }),
 };
 export default meta;
 type Story = StoryObj<GraphGhostNodeHostComponent>;

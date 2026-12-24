@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphHeaderbarComponent } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 type HeaderTab = 'editor' | 'executions' | 'evaluations';
 
@@ -37,7 +37,7 @@ class GraphHeaderbarHostComponent implements AfterViewInit {
 const meta: Meta<GraphHeaderbarHostComponent> = {
   title: 'Libraries/Diagrams/Header Bar',
   component: GraphHeaderbarHostComponent,
-  ...getStoryMeta(),
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'full' } }),
 };
 export default meta;
 type Story = StoryObj<GraphHeaderbarHostComponent>;

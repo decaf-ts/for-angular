@@ -9,7 +9,7 @@ import type { GraphNodeInstance, GraphNodeManifest, GraphParameterDefinition } f
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphParameterFieldComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const MANIFEST = {
   kind: 'demo.node',
@@ -38,7 +38,7 @@ function def(definition: GraphParameterDefinition): GraphParameterDefinition {
   standalone: true,
   imports: [CommonModule, GraphParameterFieldComponent],
   template: `
-    <div style="width: 420px; background: #ffffff; padding: 0.5rem 1rem">
+    <div style="max-width: 420px">
       <app-graph-parameter-field [parameter]="parameter" [value]="value" [disabled]="disabled" [context]="context" />
     </div>
   `,
@@ -50,7 +50,7 @@ class GraphParameterFieldHostComponent {
   @Input() context: GraphParameterFormContext = context();
 }
 
-const component = getStoryMeta([GraphParameterFieldHostComponent]);
+const component = getStoryMeta([GraphParameterFieldHostComponent], [], { parameters: { dcfFrame: 'default' } });
 const meta: Meta<GraphParameterFieldHostComponent> = {
   title: 'Libraries/Diagrams/Parameter Field',
   component: GraphParameterFieldHostComponent,

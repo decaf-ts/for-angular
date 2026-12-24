@@ -12,7 +12,7 @@ import { GraphNodeCatalogService } from '@decaf-ts/for-angular/diagrams';
 import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from '@decaf-ts/for-angular/diagrams';
 import { GraphNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
 import { buildManifestMemberNode, graphPaletteEntriesOf } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const PALETTE = graphPaletteEntriesOf(GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT);
 
@@ -79,7 +79,7 @@ class GraphNodesHostComponent implements OnInit {
   }
 }
 
-const nodeComponent = getStoryMeta([GraphNodesHostComponent]);
+const nodeComponent = getStoryMeta([GraphNodesHostComponent], [], { parameters: { dcfFrame: 'full' } });
 const nodeMeta: Meta<GraphNodesHostComponent> = {
   title: 'Libraries/Diagrams/Node Catalog',
   component: GraphNodesHostComponent,

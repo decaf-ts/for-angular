@@ -6,7 +6,7 @@
 import type { SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphConditionEditorComponent } from '@decaf-ts/for-angular/diagrams';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
 
@@ -14,6 +14,7 @@ const meta: Meta<GraphConditionEditorComponent> = {
   title: 'Libraries/Diagrams/Condition Editor',
   component: GraphConditionEditorComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: { condition: { control: false, table: { disable: true } } },
   }),
 };
