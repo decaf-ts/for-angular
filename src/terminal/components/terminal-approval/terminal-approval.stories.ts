@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { TerminalApprovalComponent } from '@decaf-ts/for-angular/terminal';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/terminal/terminal-approval
@@ -42,7 +41,8 @@ const LONG_ARGUMENTS = {
 const meta: Meta<TerminalApprovalComponent> = {
   title: 'Libraries/Terminal/Approval',
   component: TerminalApprovalComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: {
       payload: { control: 'object' },
       reason: { control: 'text' },
@@ -57,10 +57,8 @@ const meta: Meta<TerminalApprovalComponent> = {
     },
   }),
   render: (args) => ({
-    ...darkModeTemplate(
+    template:
       '<ngx-decaf-terminal-approval [payload]="payload" [reason]="reason" [disabled]="disabled" (decideEvent)="decideEvent($event)" (cancelEvent)="cancelEvent()"></ngx-decaf-terminal-approval>',
-      'Terminal approval'
-    ),
     props: { ...args },
   }),
 };
@@ -115,13 +113,8 @@ export const LongContent: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-terminal-approval [payload]="payload" [reason]="reason" [disabled]="disabled"></ngx-decaf-terminal-approval>',
-      'Terminal approval'
-    ),
-    props: { ...args },
-  }),
+  ...darkStory(
+    '<ngx-decaf-terminal-approval [payload]="payload" [reason]="reason" [disabled]="disabled"></ngx-decaf-terminal-approval>',
+    (args) => ({ ...args })
+  ),
 };

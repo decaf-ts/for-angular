@@ -2,9 +2,8 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { TerminalQuestionComponent } from '@decaf-ts/for-angular/terminal';
 import type { TerminalQuestionItem } from '@decaf-ts/for-angular/terminal';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/terminal/terminal-question
@@ -31,7 +30,8 @@ const QUESTIONS: TerminalQuestionItem[] = [
 const meta: Meta<TerminalQuestionComponent> = {
   title: 'Libraries/Terminal/Question',
   component: TerminalQuestionComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: {
       questions: { control: 'object' },
       disabled: { control: 'boolean' },
@@ -44,10 +44,8 @@ const meta: Meta<TerminalQuestionComponent> = {
     },
   }),
   render: (args) => ({
-    ...darkModeTemplate(
+    template:
       '<ngx-decaf-terminal-question [questions]="questions" [disabled]="disabled" (answeredEvent)="answeredEvent($event)" (cancelEvent)="cancelEvent()"></ngx-decaf-terminal-question>',
-      'Terminal question'
-    ),
     props: { ...args },
   }),
 };
@@ -97,13 +95,8 @@ export const Disabled: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-terminal-question [questions]="questions" [disabled]="disabled"></ngx-decaf-terminal-question>',
-      'Terminal question'
-    ),
-    props: { ...args },
-  }),
+  ...darkStory(
+    '<ngx-decaf-terminal-question [questions]="questions" [disabled]="disabled"></ngx-decaf-terminal-question>',
+    (args) => ({ ...args })
+  ),
 };

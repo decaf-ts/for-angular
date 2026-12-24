@@ -13,9 +13,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { TerminalEmulatorComponent } from '@decaf-ts/for-angular/terminal';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const dataEvent = fn();
 const resizeEvent = fn();
@@ -23,7 +22,8 @@ const resizeEvent = fn();
 const meta: Meta<TerminalEmulatorComponent> = {
   title: 'Libraries/Terminal/Emulator',
   component: TerminalEmulatorComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     args: {
       writable: true,
       scrollback: 1000,
@@ -157,14 +157,8 @@ export const StreamedOutput: Story = {
 
 /** The emulator in dark palette, with the in-canvas theme toggle. */
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<div class="h-72 w-full"><ngx-decaf-terminal-emulator [writable]="writable" [scrollback]="scrollback" [ariaLabel]="ariaLabel" (dataEvent)="dataEvent($event)" (resizeEvent)="resizeEvent($event)"></ngx-decaf-terminal-emulator></div>',
-      'Terminal emulator',
-      { frame: false }
-    ),
-    props: { ...args, ariaLabel: 'Build shell' },
-  }),
+  ...darkStory(
+    '<div class="h-72 w-full"><ngx-decaf-terminal-emulator [writable]="writable" [scrollback]="scrollback" [ariaLabel]="ariaLabel" (dataEvent)="dataEvent($event)" (resizeEvent)="resizeEvent($event)"></ngx-decaf-terminal-emulator></div>',
+    (args) => ({ ...args, ariaLabel: 'Build shell' })
+  ),
 };

@@ -11,9 +11,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const selectEvent = fn();
 const answerEvent = fn();
@@ -82,7 +81,8 @@ const APPROVAL: TerminalInteractionSnapshot = interaction({
 const meta: Meta<TerminalSurfaceComponent> = {
   title: 'Libraries/Terminal/Surface',
   component: TerminalSurfaceComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: {
       interactions: { control: 'object' },
       activeId: { control: 'text' },
@@ -100,10 +100,8 @@ const meta: Meta<TerminalSurfaceComponent> = {
     },
   }),
   render: (args) => ({
-    ...darkModeTemplate(
+    template:
       '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [title]="title" [disabled]="disabled" (selectEvent)="selectEvent($event)" (answerEvent)="answerEvent($event)" (cancelEvent)="cancelEvent($event)"></ngx-decaf-terminal-surface>',
-      'Terminal surface'
-    ),
     props: { ...args },
   }),
 };
@@ -149,13 +147,8 @@ export const Empty: Story = {
 
 /** The surface in dark palette, with the in-canvas theme toggle. */
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [disabled]="disabled" />',
-      'Terminal surface'
-    ),
-    props: { ...args, interactions: [APPROVAL] },
-  }),
+  ...darkStory(
+    '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [disabled]="disabled" />',
+    (args) => ({ ...args, interactions: [APPROVAL] })
+  ),
 };
