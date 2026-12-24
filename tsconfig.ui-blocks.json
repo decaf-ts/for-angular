@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "ignoreDeprecations": "6.0",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "useDefineForClassFields": false,
+    "isolatedModules": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "baseUrl": "./",
+    "types": [],
+    "lib": ["ES2022", "DOM"],
+    "noEmit": true,
+    "paths": {
+      "@decaf-ts/for-angular": ["./src/lib/public-apis.ts"],
+      "@decaf-ts/for-angular/*": ["./src/*/public-api.ts"],
+      "@decaf-ts/core": ["./node_modules/@decaf-ts/core/lib"],
+      "@decaf-ts/core/*": ["./node_modules/@decaf-ts/core/lib/*"],
+      "@decaf-ts/core/ram": ["./node_modules/@decaf-ts/core/lib/ram"],
+      "@decaf-ts/overrides/ui-decorators": ["./node_modules/@decaf-ts/ui-decorators/lib/esm/model/overrides.js"],
+      "src/*": ["./src/*"]
+    }
+  },
+  // Blocks compile with strict templates against the library source. strictNullInputTypes stays off
+  // because the library baseline (layout.component.html) does not satisfy that sub-flag; every
+  // input/output binding of the blocks is still type-checked strictly.
+  "angularCompilerOptions": {
+    "strictTemplates": true,
+    "strictNullInputTypes": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "include": ["skills/decaf-angular-ui/blocks/**/*.ts"]
+}
