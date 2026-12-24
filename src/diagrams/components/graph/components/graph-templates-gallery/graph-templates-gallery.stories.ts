@@ -81,4 +81,5 @@ export const DarkMode: Story = {
     '<ngx-decaf-graph-templates-gallery [open]="open" [templates]="templates"></ngx-decaf-graph-templates-gallery>',
     (args) => ({ ...args })
   ),
+  name: 'Dark mode',
 };

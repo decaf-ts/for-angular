@@ -98,4 +98,5 @@ export const DarkMode: Story = {
   ...darkStory(
     `<ngx-decaf-chat-history [entries]="[{id:'dark-a', title:'Operations review', preview:'Review the release notes.', messageCount:3, visibility:'private'}, {id:'dark-b', title:'Support plan', preview:'Prepare a response.', messageCount:2, visibility:'shared'}]" [activeId]="'dark-a'" />`
   ),
+  name: 'Dark mode',
 };

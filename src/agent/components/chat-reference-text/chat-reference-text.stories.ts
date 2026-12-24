@@ -65,4 +65,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-reference-text text="Compare @src/index.ts with /summarize before editing @src/agent/." />'
   ),
+  name: 'Dark mode',
 };

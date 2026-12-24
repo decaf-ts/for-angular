@@ -134,4 +134,5 @@ export const NoDuplicates: Story = {
  */
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-builder-dashboard />'),
+  name: 'Dark mode',
 };

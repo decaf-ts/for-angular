@@ -38,4 +38,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-thinking-message label="Searching the knowledge base…"></ngx-decaf-chat-thinking-message>'
   ),
+  name: 'Dark mode',
 };

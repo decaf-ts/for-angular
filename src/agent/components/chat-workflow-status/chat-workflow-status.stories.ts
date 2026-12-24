@@ -43,4 +43,5 @@ export const failed: Story = { args: { steps: failedSteps, title: 'Delayed order
 export const empty: Story = { args: { steps: [], title: null } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-workflow-status [steps]="steps" />', (args) => args),
+  name: 'Dark mode',
 };

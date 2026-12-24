@@ -38,4 +38,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-message-actions role="assistant" messageId="message-1" copyText="Example response"></ngx-decaf-chat-message-actions>'
   ),
+  name: 'Dark mode',
 };

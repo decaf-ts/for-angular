@@ -74,4 +74,5 @@ export const ReadOnly: Story = {
 
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-cron-builder [value]="value" [describeCron]="describeCron" />', (args) => args),
+  name: 'Dark mode',
 };

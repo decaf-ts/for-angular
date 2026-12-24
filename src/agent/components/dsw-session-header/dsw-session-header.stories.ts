@@ -121,4 +121,5 @@ export const DarkMode: Story = {
       `,
     { emit: fn() }
   ),
+  name: 'Dark mode',
 };

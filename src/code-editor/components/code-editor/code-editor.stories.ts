@@ -90,5 +90,6 @@ export const DarkMode: Story = {
     '<ngx-decaf-code-editor [mode]="mode" [(code)]="code" [placeholder]="placeholder" [ariaLabel]="ariaLabel" [className]="className" [enableDarkMode]="enableDarkMode" />',
     (args) => ({ ...args })
   ),
+  name: 'Dark mode',
   args: { mode: 'code', code: 'return $input.value * 2;' },
 };

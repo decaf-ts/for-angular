@@ -63,4 +63,5 @@ export const DeleteWithoutConfirmation: Story = { name: 'Delete without confirma
 export const Deleting: Story = { name: 'Deleting', args: { deleting: true } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-history-item [entry]="entry" [active]="true" />', { entry: ENTRY }),
+  name: 'Dark mode',
 };

@@ -1039,5 +1039,6 @@ export const DarkMode: Story = {
     '<ngx-decaf-story-tutorial [scenario]="scenario" [autoStart]="autoStart"></ngx-decaf-story-tutorial>',
     (args) => ({ ...args })
   ),
+  name: 'Dark mode',
   args: { scenario: placementScenario(), autoStart: true },
 };

@@ -205,6 +205,7 @@ export const EditingRadial: Story = {
 
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => chartTemplate('ngx-decaf-apex-pie-chart', args),
   args: { config: { nameField: 'name', valueField: 'value' }, data: devices },
 };

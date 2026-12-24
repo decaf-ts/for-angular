@@ -35,4 +35,5 @@ export const singleVersion: Story = { args: { currentVersion: 1, totalVersions: 
 export const labelledVersions: Story = { args: { currentVersion: 2, totalVersions: 3, versions: versionEntries } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-version-footer [currentVersion]="2" [totalVersions]="4" />'),
+  name: 'Dark mode',
 };

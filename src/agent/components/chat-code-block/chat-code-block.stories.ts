@@ -43,4 +43,5 @@ export const DarkMode: Story = {
   ...darkStory(
     `<ngx-decaf-chat-code-block language="ts" filename="example.ts" code="${typescriptCode.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></ngx-decaf-chat-code-block>`
   ),
+  name: 'Dark mode',
 };

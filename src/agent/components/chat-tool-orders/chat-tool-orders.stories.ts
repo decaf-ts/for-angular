@@ -37,5 +37,6 @@ export const customTitle: Story = { args: { orders: orders.slice(0, 2), title: '
 export const empty: Story = { args: { orders: [], title: null } };
 export const DarkMode: Story = {
   ...darkStory(`<ngx-decaf-chat-tool-orders [orders]="orders" />`, (args) => args),
+  name: 'Dark mode',
   args: { orders },
 };

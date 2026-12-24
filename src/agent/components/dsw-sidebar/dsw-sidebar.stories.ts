@@ -192,4 +192,5 @@ export const DarkMode: Story = {
       `,
     { darkPlugins: PLUGINS }
   ),
+  name: 'Dark mode',
 };

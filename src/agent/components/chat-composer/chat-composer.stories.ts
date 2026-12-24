@@ -115,6 +115,7 @@ export const keepsDraft: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => controlledRender(args),
 };
 export const ToolbarDarkMode: Story = {

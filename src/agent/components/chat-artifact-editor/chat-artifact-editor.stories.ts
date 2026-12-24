@@ -52,4 +52,5 @@ export const imageEditor: Story = {
 export const emptyImage: Story = { args: { kind: 'image', content: '', src: null } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-editor kind="code" content="const total = 1;" language="ts" />'),
+  name: 'Dark mode',
 };

@@ -49,4 +49,5 @@ export const DarkMode: Story = {
   ...darkStory(
     "<ngx-decaf-chat-progress [events]=\"[{ id: 'dark-event', label: 'Building answer', value: 7, total: 10 }]\"></ngx-decaf-chat-progress>"
   ),
+  name: 'Dark mode',
 };

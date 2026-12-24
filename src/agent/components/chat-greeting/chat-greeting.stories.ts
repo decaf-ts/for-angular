@@ -106,4 +106,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-greeting variant="info" title="Use the knowledge base" message="Answers follow the selected documents." icon="file" linkHref="/knowledge" linkLabel="Open knowledge base"></ngx-decaf-chat-greeting>'
   ),
+  name: 'Dark mode',
 };

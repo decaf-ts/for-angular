@@ -96,6 +96,7 @@ export const Empty: Story = {
 
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-curve-editor />', (args) => args),
+  name: 'Dark mode',
   args: {
     lockEndpoints: false,
   },

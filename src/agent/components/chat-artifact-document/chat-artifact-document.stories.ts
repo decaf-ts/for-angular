@@ -54,4 +54,5 @@ export const imageDocument: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-document status="failed" error="The document service timed out." />'),
+  name: 'Dark mode',
 };

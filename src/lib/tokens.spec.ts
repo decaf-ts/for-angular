@@ -578,7 +578,7 @@ describe('control size tokens', () => {
       for (const entry of readdirSync(join(process.cwd(), dir), { withFileTypes: true })) {
         const full = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(full);
-        else if (/\.(scss|css|ts)$/.test(entry.name) && !entry.name.endsWith('.spec.ts')) files.push(full);
+        else if (/\.(scss|css|ts)$/.test(entry.name) && !/\.(spec|stories)\.ts$/.test(entry.name)) files.push(full);
       }
     };
     roots.forEach(walk);

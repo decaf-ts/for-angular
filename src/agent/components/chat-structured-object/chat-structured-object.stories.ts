@@ -68,4 +68,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-structured-object [value]="{ expense: { vendor: \'Acme\', total: 128 }, approved: true }" title="Expense draft"></ngx-decaf-chat-structured-object>'
   ),
+  name: 'Dark mode',
 };

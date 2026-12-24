@@ -151,4 +151,5 @@ export const DarkMode: Story = {
     '<ngx-decaf-terminal-surface [interactions]="interactions" [activeId]="activeId" [disabled]="disabled" />',
     (args) => ({ ...args, interactions: [APPROVAL] })
   ),
+  name: 'Dark mode',
 };

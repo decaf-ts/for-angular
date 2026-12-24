@@ -106,5 +106,6 @@ export const readOnly: Story = { args: { uploadEnabled: false, deleteEnabled: fa
 export const closed: Story = { args: { open: false }, render: (args) => render(args) };
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => render(args),
 };

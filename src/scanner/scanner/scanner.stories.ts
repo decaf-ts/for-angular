@@ -71,4 +71,5 @@ export const Fullscreen: Story = {
 
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-scanner [showClose]="true" />', (args) => args),
+  name: 'Dark mode',
 };

@@ -55,4 +55,5 @@ export const DarkMode: Story = {
     '<ngx-decaf-chat-nested-agent name="Refund sub-agent" status="running" text="Checking refund eligibility" [streaming]="true" />',
     (args) => args
   ),
+  name: 'Dark mode',
 };

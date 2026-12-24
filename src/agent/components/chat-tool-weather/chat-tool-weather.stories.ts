@@ -40,5 +40,6 @@ export const error: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-weather location="Lisbon" [high]="24" [low]="16" />', (args) => args),
+  name: 'Dark mode',
   args: { location: 'Lisbon', high: 24, low: 16 },
 };

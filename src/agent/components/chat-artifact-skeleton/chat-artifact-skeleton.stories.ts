@@ -27,4 +27,5 @@ export const longDocument: Story = { args: { lines: 9 } };
 export const customLabel: Story = { args: { variant: 'inline', label: 'Fetching document…' } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-skeleton variant="full" [lines]="5" />'),
+  name: 'Dark mode',
 };

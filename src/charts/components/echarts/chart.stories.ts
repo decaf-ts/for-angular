@@ -133,5 +133,6 @@ export const CallerClasses: Story = {
 
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => chartTemplate('ngx-decaf-line-chart', args),
 };

@@ -75,4 +75,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-artifact title="Quarterly report" kind="code" [streaming]="true" content="Preparing the report…" />'
   ),
+  name: 'Dark mode',
 };

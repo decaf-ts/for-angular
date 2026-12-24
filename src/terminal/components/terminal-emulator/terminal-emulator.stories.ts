@@ -161,4 +161,5 @@ export const DarkMode: Story = {
     '<div class="h-72 w-full"><ngx-decaf-terminal-emulator [writable]="writable" [scrollback]="scrollback" [ariaLabel]="ariaLabel" (dataEvent)="dataEvent($event)" (resizeEvent)="resizeEvent($event)"></ngx-decaf-terminal-emulator></div>',
     (args) => ({ ...args, ariaLabel: 'Build shell' })
   ),
+  name: 'Dark mode',
 };

@@ -178,4 +178,5 @@ export const DarkMode: Story = {
       `,
     { settingsModels: [SETTINGS_MODEL] }
   ),
+  name: 'Dark mode',
 };

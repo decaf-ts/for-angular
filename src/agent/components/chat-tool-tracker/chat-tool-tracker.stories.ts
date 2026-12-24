@@ -47,4 +47,5 @@ export const Statuses: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-tool-tracker status="shipped" />'),
+  name: 'Dark mode',
 };

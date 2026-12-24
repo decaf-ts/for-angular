@@ -45,5 +45,6 @@ export const DarkMode: Story = {
     ...args,
     content: reasoning,
   })),
+  name: 'Dark mode',
   args: { content: reasoning },
 };

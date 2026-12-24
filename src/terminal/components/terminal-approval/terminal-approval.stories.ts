@@ -117,4 +117,5 @@ export const DarkMode: Story = {
     '<ngx-decaf-terminal-approval [payload]="payload" [reason]="reason" [disabled]="disabled"></ngx-decaf-terminal-approval>',
     (args) => ({ ...args })
   ),
+  name: 'Dark mode',
 };

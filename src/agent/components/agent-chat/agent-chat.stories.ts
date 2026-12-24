@@ -454,4 +454,5 @@ export const DarkMode: Story = {
     '<div class="w-full h-[calc(100vh-6rem)]"><ngx-decaf-agent-chat [workflowId]="workflowId" [sessionId]="sessionId" [headerTitleFallback]="headerTitleFallback" [knowledgeSources]="knowledgeSources" [suggestions]="suggestions" [slashCommands]="slashCommands" [models]="models" [defaultModelId]="defaultModelId" /></div>',
     (args) => args
   ),
+  name: 'Dark mode',
 };

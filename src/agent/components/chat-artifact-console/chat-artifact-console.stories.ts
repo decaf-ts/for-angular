@@ -49,4 +49,5 @@ export const fixedHeight: Story = { args: { resizable: false, showClear: false }
 export const errorsOnly: Story = { args: { rows: ROWS.filter((row) => row.level === 'error') } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-console title="Build output" />'),
+  name: 'Dark mode',
 };

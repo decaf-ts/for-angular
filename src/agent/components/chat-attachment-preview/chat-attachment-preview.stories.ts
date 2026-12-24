@@ -87,5 +87,6 @@ export const empty: Story = {
 
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => controlledRender(args),
 };

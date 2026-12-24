@@ -38,4 +38,5 @@ export const customTools: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-toolbar />'),
+  name: 'Dark mode',
 };

@@ -67,4 +67,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-tool name="queryOrders" state="output-error" error="Service timed out" [toolInput]="{ status: \'delayed\' }" [open]="true" />'
   ),
+  name: 'Dark mode',
 };

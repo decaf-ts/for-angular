@@ -43,4 +43,5 @@ export const Statuses: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-agent-step name="Research agent" status="running" />', (args) => args),
+  name: 'Dark mode',
 };

@@ -99,4 +99,5 @@ export const DarkMode: Story = {
     '<ngx-decaf-terminal-question [questions]="questions" [disabled]="disabled"></ngx-decaf-terminal-question>',
     (args) => ({ ...args })
   ),
+  name: 'Dark mode',
 };

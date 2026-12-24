@@ -47,4 +47,5 @@ export const DarkMode: Story = {
   ...darkStory(
     '<ngx-decaf-chat-header [namespaces]="[\'tenant:acme\', \'role:analyst\']" [historyOpen]="true" [knowledgeOpen]="true" [telemetryOpen]="true" [selectedKnowledgeCount]="2" />'
   ),
+  name: 'Dark mode',
 };

@@ -38,4 +38,5 @@ export const DarkMode: Story = {
   ...darkStory(
     "<ngx-decaf-chat-suggested-actions [suggestions]=\"['Summarise open incidents', 'Find delayed orders']\"></ngx-decaf-chat-suggested-actions>"
   ),
+  name: 'Dark mode',
 };

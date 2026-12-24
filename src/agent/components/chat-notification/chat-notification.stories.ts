@@ -79,4 +79,5 @@ export const DarkMode: Story = {
   ...darkStory(
     `<ngx-decaf-chat-notification [notifications]="[{id: 'dark-info', severity: 'info', title: 'Ready', message: 'Ready for a response.', autoDismissMs: 0}, {id: 'dark-error', severity: 'error', message: 'Connection interrupted.', autoDismissMs: 0}]" />`
   ),
+  name: 'Dark mode',
 };

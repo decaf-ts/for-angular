@@ -84,4 +84,5 @@ export const Fullscreen: Story = {
 
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-camera [facing]="facing" [fullscreen]="false" />', (args) => args),
+  name: 'Dark mode',
 };

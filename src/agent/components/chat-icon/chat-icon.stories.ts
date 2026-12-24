@@ -67,4 +67,5 @@ export const Glyphs: Story = {
 };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-icon name="bot" [size]="24" />'),
+  name: 'Dark mode',
 };

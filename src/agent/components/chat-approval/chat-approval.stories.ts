@@ -39,4 +39,5 @@ export const DarkMode: Story = {
     '<ngx-decaf-chat-approval runId="run-approval-7" toolName="refundOrder" [payload]="payload" />',
     (args) => args
   ),
+  name: 'Dark mode',
 };

@@ -47,5 +47,6 @@ export const singleFile: Story = { args: { multiple: false }, render: (args) => 
 export const disabled: Story = { args: { disabled: true }, render: (args) => render(args) };
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => render(args),
 };

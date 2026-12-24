@@ -35,4 +35,5 @@ export const longDocument: Story = {
 export const withoutToggle: Story = { args: { showToggle: false } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-artifact-diff previous="before" current="after" />'),
+  name: 'Dark mode',
 };

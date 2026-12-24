@@ -69,5 +69,6 @@ export const customCopy: Story = {
 
 export const DarkMode: Story = {
   ...darkStory(''),
+  name: 'Dark mode',
   render: (args) => controlledRender(args),
 };

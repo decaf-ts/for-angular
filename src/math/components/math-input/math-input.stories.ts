@@ -80,5 +80,6 @@ export const CallerClasses: Story = {
 
 export const DarkMode: Story = {
   ...darkStory(`<ngx-decaf-math-input [value]="value" placeholder="Type a formula" />`, (args) => ({ ...args })),
+  name: 'Dark mode',
   args: { value: '\\frac{1}{2} x^{2}' },
 };

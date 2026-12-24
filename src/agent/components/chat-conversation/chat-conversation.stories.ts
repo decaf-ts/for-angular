@@ -36,4 +36,5 @@ export const DarkMode: Story = {
   ...darkStory(
     "<div class=\"w-full h-[calc(100vh-6rem)]\"><ngx-decaf-chat-conversation [messages]=\"[{ id: 'm1', role: 'assistant', content: 'A response in the dark palette.' }]\" /></div>"
   ),
+  name: 'Dark mode',
 };

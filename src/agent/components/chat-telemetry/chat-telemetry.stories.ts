@@ -65,5 +65,6 @@ export const singleRun: Story = { args: { open: true, roundtrips: rows.slice(0, 
 export const empty: Story = { args: { open: true, roundtrips: [] } };
 export const DarkMode: Story = {
   ...darkStory('<ngx-decaf-chat-telemetry [roundtrips]="rows" [open]="true" />', (args) => ({ ...args, rows })),
+  name: 'Dark mode',
   args: { roundtrips: rows },
 };

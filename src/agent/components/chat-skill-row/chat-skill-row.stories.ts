@@ -122,4 +122,5 @@ export const DarkMode: Story = {
       errorText: 'Skill execution failed: timeout after 30s',
     }
   ),
+  name: 'Dark mode',
 };
