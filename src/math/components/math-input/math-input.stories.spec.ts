@@ -1,14 +1,6 @@
 import { DcfMathInputComponent } from '@decaf-ts/for-angular/math';
 
-import stories, {
-  CallerClasses,
-  DarkMode,
-  Default,
-  Disabled,
-  Empty,
-  Sizes,
-  States,
-} from './math-input.stories';
+import stories, { CallerClasses, DarkMode, Default, Disabled, Empty, Sizes, States } from './math-input.stories';
 
 function argsOf(story: unknown): Record<string, unknown> {
   return ((story as { args?: Record<string, unknown> })?.args ?? {}) as Record<string, unknown>;

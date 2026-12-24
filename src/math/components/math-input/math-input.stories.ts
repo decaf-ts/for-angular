@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfMathInputComponent } from '@decaf-ts/for-angular/math';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/math-input
@@ -17,6 +17,7 @@ const meta: Meta<DcfMathInputComponent> = {
   title: 'Libraries/Math/Math Input',
   component: DcfMathInputComponent,
   ...getStoryMeta([DcfMathInputComponent], [], {
+    parameters: { dcfFrame: 'small' },
     args: {
       value: '\\frac{1}{2} x^{2}',
       placeholder: 'Type a formula',
@@ -47,7 +48,7 @@ export const Disabled: Story = {
 export const Sizes: Story = {
   render: (args) => ({
     template: `
-      <div class="flex flex-col gap-4 max-w-md">
+      <div class="flex flex-col gap-4">
         <ngx-decaf-math-input [value]="value" size="small" label="Small" />
         <ngx-decaf-math-input [value]="value" size="default" label="Default" />
         <ngx-decaf-math-input [value]="value" size="large" label="Large" />
@@ -60,7 +61,7 @@ export const Sizes: Story = {
 export const States: Story = {
   render: (args) => ({
     template: `
-      <div class="flex flex-col gap-4 max-w-md">
+      <div class="flex flex-col gap-4">
         <ngx-decaf-math-input [value]="value" label="Error" [error]="true" hint="Invalid formula" />
         <ngx-decaf-math-input [value]="value" label="Success" [success]="true" />
         <ngx-decaf-math-input [value]="value" label="Read-only" [readonly]="true" />
@@ -78,11 +79,6 @@ export const CallerClasses: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    ...darkModeTemplate(`<ngx-decaf-math-input [value]="value" placeholder="Type a formula" />`),
-    props: { ...args },
-  }),
+  ...darkStory(`<ngx-decaf-math-input [value]="value" placeholder="Type a formula" />`, (args) => ({ ...args })),
   args: { value: '\\frac{1}{2} x^{2}' },
 };
