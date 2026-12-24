@@ -9,8 +9,8 @@ import {
   VirtualDataset,
 } from '@decaf-ts/for-angular/charts';
 import type { ChartConfig, VirtualDatasetQuery } from '@decaf-ts/for-angular/charts';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/chart
@@ -33,6 +33,7 @@ const meta: Meta<DcfLineChartComponent> = {
     [DcfChartComponent, DcfLineChartComponent, DcfBarChartComponent, DcfPieChartComponent, DcfScatterChartComponent],
     [],
     {
+      parameters: { dcfFrame: 'full' },
       args: {
         operation: 'READ',
         config: {
@@ -131,18 +132,6 @@ export const CallerClasses: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => {
-    const rendered = chartTemplate('ngx-decaf-line-chart', args);
-    return { ...darkModeTemplate(rendered.template), props: rendered.props };
-  },
+  ...darkStory(''),
+  render: (args) => chartTemplate('ngx-decaf-line-chart', args),
 };

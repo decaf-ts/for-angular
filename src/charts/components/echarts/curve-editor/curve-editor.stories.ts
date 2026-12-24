@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfCurveEditorComponent } from '@decaf-ts/for-angular/charts';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/curve-editor
@@ -18,7 +17,8 @@ import { getStoryMeta } from '../utils/story-meta';
 const meta: Meta<DcfCurveEditorComponent> = {
   title: 'Libraries/Charts/Curve Editor',
   component: DcfCurveEditorComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'full' },
     args: {
       points: [
         { x: 0, y: 0 },
@@ -95,20 +95,7 @@ export const Empty: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => ({
-    ...darkModeTemplate('<ngx-decaf-curve-editor />', 'Curve Editor'),
-    props: args,
-  }),
+  ...darkStory('<ngx-decaf-curve-editor />', (args) => args),
   args: {
     lockEndpoints: false,
   },

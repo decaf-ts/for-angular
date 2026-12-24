@@ -17,7 +17,6 @@ const STAYS_FOR_GOOD = [
 
 /** Stories and areas that did not move yet. The commit that moves them takes them out. */
 const PENDING = [
-  'charts/',
   'code-editor/',
   'cron/',
   'diagrams/',

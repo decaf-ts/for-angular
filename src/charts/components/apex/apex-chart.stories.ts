@@ -13,8 +13,8 @@ import {
   DcfApexTreemapChartComponent,
 } from '@decaf-ts/for-angular/charts';
 import type { ChartConfig } from '@decaf-ts/for-angular/charts';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/apex-chart
@@ -83,6 +83,7 @@ const meta: Meta<DcfApexLineChartComponent> = {
     ],
     [],
     {
+      parameters: { dcfFrame: 'full' },
       args: {
         operation: 'READ',
         config: { xField: 'month', yField: 'sales' } satisfies ChartConfig,
@@ -203,19 +204,7 @@ export const EditingRadial: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
+  ...darkStory(''),
+  render: (args) => chartTemplate('ngx-decaf-apex-pie-chart', args),
   args: { config: { nameField: 'name', valueField: 'value' }, data: devices },
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => {
-    const rendered = chartTemplate('ngx-decaf-apex-pie-chart', args);
-    return { ...darkModeTemplate(rendered.template), props: rendered.props };
-  },
 };
