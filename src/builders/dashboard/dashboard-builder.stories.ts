@@ -9,17 +9,18 @@
  * Rows are always unlimited in this builder generation (`rows` resolves to `0`), so the canvas
  * grows with its widgets and no row-limit story exists. The closing `Dark mode` story enters in
  * dark (a story decorator forces `dcf-palette-dark` on mount); the builder is a full-page surface
- * that fills the canvas, so it renders without the `darkModeTemplate` frame — the toolbar Theme
+ * that fills the canvas, so it renders in the frame of `darkStory` — the toolbar Theme
  * global flips back to light.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { dashcomponent } from '@decaf-ts/ui-decorators';
 import { fn } from 'storybook/test';
-import { DcfCardComponent } from '../../lib/components/card/card.component';
+import { DcfCardComponent } from '@decaf-ts/for-angular';
 import { DcfBuilderDashboardComponent } from '@decaf-ts/for-angular/builders';
 import type { DashDocument } from '@decaf-ts/for-angular/builders';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 // Story-only palette entry; the card remains an ordinary library component.
 dashcomponent('ngx-decaf-card', { label: 'Card', defaultSize: { cols: 2, rows: 1 } })(DcfCardComponent);
@@ -46,6 +47,7 @@ const meta: Meta<DcfBuilderDashboardComponent> = {
   title: 'Libraries/Builders/Dashboard Builder',
   component: DcfBuilderDashboardComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'full' },
     args: {
       operation: OperationKeys.CREATE,
       mode: 'edit',
@@ -128,30 +130,8 @@ export const NoDuplicates: Story = {
  * Dark mode: the full builder canvas (palette, settings, grid, save bar) under the dark palette.
  * Enters in dark — the story decorator applies `dcf-palette-dark` on mount (the same contract the
  * toolbar global uses). The builder is a full-page surface that fills the canvas, so it renders
- * without the `darkModeTemplate` frame; the toolbar Theme global flips back to light.
+ * in the frame of `darkStory`; the toolbar Theme global flips back to light.
  */
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: () => ({
-    template: `
-      <ion-content class="ion-page h-full">
-        <main class="h-full">
-          <ngx-decaf-container>
-            <ngx-decaf-card color="transparent">
-              <ngx-decaf-builder-dashboard />
-            </ngx-decaf-card>
-          </ngx-decaf-container>
-        </main>
-      </ion-content>
-    `,
-  }),
+  ...darkStory('<ngx-decaf-builder-dashboard />'),
 };
