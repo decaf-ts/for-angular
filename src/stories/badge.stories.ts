@@ -21,6 +21,7 @@ const meta: Meta<DcfBadgeComponent> = {
   title: 'For Angular/Badge',
   component: DcfBadgeComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: {
       color: {
         control: 'select',
@@ -204,7 +205,8 @@ export const DarkMode: Story = {
     },
   ],
   render: () =>
-    darkModeTemplate(`
+    darkModeTemplate(
+      `
       <div class="space-y-4">
         @for (fill of ['outline', 'light', 'solid']; track fill) {
           <div>
@@ -238,5 +240,8 @@ export const DarkMode: Story = {
           </div>
         </div>
       </div>
-    `),
+    `,
+      'Badge',
+      { subtitle: 'Dark mode' }
+    ),
 };

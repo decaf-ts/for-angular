@@ -2,7 +2,7 @@
  * @module stories/table.stories
  * @description Storybook stories for the Decaf table component, in the standard meta pattern
  * (real component as the meta target, no host classes, helper-owned `page` shell — the table
- * mounts inside `ion-content > ngx-decaf-container` like a routed data page).
+ * mounts inside `ion-content`, which its infinite mode needs — and `full` story frame).
  * @summary Showcases {@link DcfTableComponent} running over preloaded client-side data
  * (`customSource` with local deterministic fixtures, no repository): the default paginated
  * table, the empty edge case, read-only variants with and without the row actions column,
@@ -145,6 +145,7 @@ const meta: Meta<DcfTableComponent> = {
     [DcfThemeToggleButtonComponent],
     [],
     {
+      parameters: { dcfFrame: 'full' },
       args: {
         theme: undefined,
         customSource: true,
@@ -316,7 +317,8 @@ export const DarkMode: Story = {
         [showSearchbar]="true"
       />
     `,
-      'Table Theme Colors'
+      'Table',
+      { subtitle: 'Dark mode' }
     ).template,
   }),
 };

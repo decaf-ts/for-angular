@@ -46,7 +46,7 @@ const multiInputValue = ['alpha', 'beta'];
  * Layout is a plain grid of labelled sections; no wrapper component is introduced.
  */
 const galleryTemplate = `
-  <div class="p-6 max-w-5xl mx-auto space-y-8">
+  <div class="space-y-8">
     <section class="space-y-4">
       <h3 class="text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Text input (reference)</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -244,6 +244,7 @@ const meta: Meta<DcfInputFieldComponent> = {
     ],
     [],
     {
+      parameters: { dcfFrame: 'default' },
       args: {
         label: 'Text default',
         placeholder: 'Enter text',
@@ -298,7 +299,7 @@ export const DarkMode: Story = {
     },
   ],
   render: () => ({
-    ...darkModeTemplate(galleryTemplate, 'All Form Elements'),
+    ...darkModeTemplate(galleryTemplate, 'Gallery', { subtitle: 'Dark mode' }),
     props: { selectOptions, choiceOptions, multiInputValue },
   }),
 };

@@ -23,6 +23,7 @@ const meta: Meta<DcfInputFieldComponent> = {
   title: 'For Angular/Form Elements/Input Field',
   component: DcfInputFieldComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    parameters: { dcfFrame: 'small' },
     args: {
       theme: undefined,
       label: 'Input Field',
@@ -135,7 +136,7 @@ export const Types: Story = {
   name: 'Types',
   render: () => ({
     template: `
-      <div class="max-w-md space-y-4">
+      <div class="space-y-4">
         <ngx-decaf-input label="Text" type="text" placeholder="Plain text"></ngx-decaf-input>
         <ngx-decaf-input label="Email" type="email" placeholder="name@example.com"></ngx-decaf-input>
         <ngx-decaf-input label="Number" type="number" placeholder="0" [min]="'0'" [max]="'10'" [step]="1"></ngx-decaf-input>
@@ -154,7 +155,7 @@ export const States: Story = {
   name: 'States',
   render: () => ({
     template: `
-      <div class="max-w-md space-y-4 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+      <div class="space-y-4">
         <ngx-decaf-input label="Disabled" placeholder="Cannot be edited" [disabled]="true"></ngx-decaf-input>
         <ngx-decaf-input label="Read only" [value]="'Prefilled read-only content'" [readonly]="true"></ngx-decaf-input>
         <ngx-decaf-input label="Read only password" type="password" [value]="'secret'" [readonly]="true"></ngx-decaf-input>
@@ -175,7 +176,7 @@ export const DisableClear: Story = {
   name: 'Disable clear',
   render: () => ({
     template: `
-      <div class="max-w-md space-y-4 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+      <div class="space-y-4">
         <ngx-decaf-input label="Clear shown (start, with divider)" type="date" [value]="'2026-12-22'" [clearInput]="true"></ngx-decaf-input>
         <ngx-decaf-input label="disableClear" type="date" [value]="'2026-12-22'" [clearInput]="true" [disableClear]="true"></ngx-decaf-input>
       </div>
@@ -216,7 +217,8 @@ export const DarkMode: Story = {
         <ngx-decaf-input label="Read only" [value]="'Prefilled read-only content'" [readonly]="true"></ngx-decaf-input>
       </div>
     `,
-      'Input Field Theme Colors'
+      'Input Field',
+      { subtitle: 'Dark mode' }
     ),
 };
 

@@ -16,3 +16,36 @@
     }
   }
 </style>
+<!-- Docs page: the canvas of Storybook is the frame. The shell takes the height of its content (100vh is for the
+     story page), an ion-content gets a height because it has none of its own, and the story frame gives up its
+     card; the dark mode story keeps it, for its background and theme button. -->
+<style>
+  /* Ionic fixes the body to the window and locks its scroll; the docs page scrolls on the body. */
+  body:has(> #storybook-docs:not([hidden])) {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .sbdocs-preview ion-app {
+    position: relative !important;
+    height: auto !important;
+    contain: none !important;
+    overflow: visible !important;
+  }
+  .sbdocs-preview ion-app:has(ion-content) {
+    height: 36rem !important;
+  }
+  .sbdocs-preview ion-app:has(ion-modal:not(.overlay-hidden)) {
+    height: 100vh !important;
+  }
+  .sbdocs-preview [data-story-frame]:not(:has(ngx-decaf-theme-toggle-button)) {
+    margin-inline: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .sbdocs-preview [data-story-frame]:not(:has(ngx-decaf-theme-toggle-button)) > :first-child {
+    display: none;
+  }
+</style>

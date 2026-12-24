@@ -1,9 +1,10 @@
 import { provideRouter } from '@angular/router';
 import { IonApp, IonContent } from '@ionic/angular';
 import { applicationConfig, componentWrapperDecorator, moduleMetadata, type Meta } from '@storybook/angular-vite';
-import { DcfCardComponent } from 'src/lib/components';
+import { DcfCardComponent, DcfThemeToggleButtonComponent } from 'src/lib/components';
 import { DcfContainerComponent } from '../../lib/components/container/container.component';
-import { COMPONENT_SHELL, PAGE_SHELL } from './contants';
+import { COMPONENT_SHELL, FRAMED_PAGE_SHELL, PAGE_SHELL } from './contants';
+import { withStoryFrame, type StoryFrameWidth } from './story-frame';
 import type { MetaLike, StoryShell } from './types';
 /**
  * Shell handed to every story, mirroring the upstream `getComponentMeta` `type` parameter.
@@ -38,14 +39,20 @@ export function getStoryMeta<T>(
   shell: StoryShell = 'component'
 ): Partial<Meta<T>> {
   const { argTypes: extraArgTypes, ...extraMeta } = extra;
+  const frameWidth = extraMeta.parameters?.['dcfFrame'] as StoryFrameWidth | undefined;
+  const pageShell = frameWidth ? FRAMED_PAGE_SHELL : PAGE_SHELL;
   const decorators: Partial<Meta<T>>['decorators'] = [
     applicationConfig({ providers: [provideRouter([]), ...providers] }),
-    moduleMetadata({ imports: [...imports, IonApp, DcfCardComponent, IonContent, DcfContainerComponent] }),
+    moduleMetadata({
+      imports: [...imports, IonApp, DcfCardComponent, IonContent, DcfContainerComponent, DcfThemeToggleButtonComponent],
+    }),
+    // Before the shell, so the frame is drawn inside it.
+    withStoryFrame(frameWidth),
   ];
   if (shell !== 'none') {
     decorators.push(
       componentWrapperDecorator((story) =>
-        shell === 'page' ? PAGE_SHELL.replace('${story}', story) : COMPONENT_SHELL.replace('${story}', story)
+        shell === 'page' ? pageShell.replace('${story}', story) : COMPONENT_SHELL.replace('${story}', story)
       )
     );
   }
