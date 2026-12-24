@@ -1,5 +1,5 @@
-import type { DemoTask } from './gantt.stories';
-import { DayScale } from './gantt.stories';
+import type { DemoTask } from '../../gantt/components/gantt/gantt.stories';
+import { DayScale } from '../../gantt/components/gantt/gantt.stories';
 import { TODAY_ANCHORED_DAY_ARGS, ganttTodayRange } from './gantt-story-range';
 
 describe('gantt story range', () => {

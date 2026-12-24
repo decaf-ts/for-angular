@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfGanttComponent } from '@decaf-ts/for-angular/gantt';
 import type { GanttConfig } from '@decaf-ts/for-angular/gantt';
-import { getStoryMeta } from '../utils/story-meta';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/gantt-verification
@@ -38,6 +38,7 @@ const meta: Meta<DcfGanttComponent<VerificationTask>> = {
   title: 'Libraries/Gantt/Verification',
   component: DcfGanttComponent,
   ...getStoryMeta([DcfGanttComponent], [], {
+    parameters: { dcfFrame: 'full' },
     args: {
       items: TASKS,
       config: CONFIG,

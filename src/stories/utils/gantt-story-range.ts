@@ -1,5 +1,5 @@
 /**
- * @module stories/gantt/gantt-story-range
+ * @module stories/utils/gantt-story-range
  * @description Deterministic "now" range and fixtures for the day-scale Gantt story.
  * @summary The vendor only renders the today marker when the current date falls inside the visible
  * range, so the day story anchors both its range and its tasks to the day the story loads. Exported

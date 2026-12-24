@@ -14,9 +14,9 @@ import type {
   GanttTaskSelectionEvent,
   GanttViewScale,
 } from '@decaf-ts/for-angular/gantt';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
-import { TODAY_ANCHORED_DAY_ARGS, TODAY_ANCHORED_TASKS } from './gantt-story-range';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { TODAY_ANCHORED_DAY_ARGS, TODAY_ANCHORED_TASKS } from 'src/stories/utils/gantt-story-range';
 
 /**
  * @module stories/gantt
@@ -127,6 +127,7 @@ const meta: Meta<DcfGanttComponent<DemoTask>> = {
   title: 'Libraries/Gantt',
   component: DcfGanttComponent,
   ...getStoryMeta([DcfGanttComponent, DcfGanttBarDirective, DcfGanttTaskDetailDirective, DcfGanttEmptyDirective], [], {
+    parameters: { dcfFrame: 'full' },
     args: {
       items: TASKS,
       config: CONFIG,
@@ -211,7 +212,16 @@ function controlledRender(args: Story['args'], templateContent = '') {
     viewType.set(scale);
   };
   return {
-    props: { ...args, items, selectedId, viewType, viewTypeChange, taskSelectedEvent, taskDateChangedEvent, taskProgressChangedEvent },
+    props: {
+      ...args,
+      items,
+      selectedId,
+      viewType,
+      viewTypeChange,
+      taskSelectedEvent,
+      taskDateChangedEvent,
+      taskProgressChangedEvent,
+    },
     template: `<ngx-decaf-gantt
       [items]="items()" [config]="config" [selectedId]="selectedId()"
       [readonly]="readonlyState" [disabled]="disabled" [loading]="loading" [error]="error"
@@ -370,7 +380,9 @@ export const TaskDetailReadOnly: Story = {
     });
     (bar as unknown as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
     await waitFor(() => {
-      expect(canvasElement.querySelectorAll('.dcf-gantt-detail-fields ngx-decaf-date-picker').length).toBeGreaterThan(0);
+      expect(canvasElement.querySelectorAll('.dcf-gantt-detail-fields ngx-decaf-date-picker').length).toBeGreaterThan(
+        0
+      );
     });
     const fields = canvasElement.querySelector('.dcf-gantt-detail-fields') as HTMLElement;
     expect(fields.querySelectorAll('ngx-decaf-date-picker input, ngx-decaf-input input')).toHaveLength(0);
@@ -407,36 +419,13 @@ export const CallerClasses: Story = {
   render: (args) => controlledRender(args),
 };
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => {
-    const controlled = controlledRender(args);
-    return { ...darkModeTemplate(controlled.template), props: controlled.props };
-  },
+  ...darkStory(''),
+  render: (args) => controlledRender(args),
 };
 
 export const DarkModeTodayMarkerOff: Story = {
+  ...darkStory(''),
+  render: (args) => controlledRender(args),
   name: 'Dark mode - today marker off',
   args: { showTodayMarker: false },
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => {
-    const controlled = controlledRender(args);
-    return { ...darkModeTemplate(controlled.template), props: controlled.props };
-  },
 };
