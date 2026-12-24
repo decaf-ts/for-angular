@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
-import { DcfCronBuilderComponent } from '../../cron/components/cron-builder/cron-builder.component';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { DcfCronBuilderComponent } from './cron-builder.component';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<DcfCronBuilderComponent> = {
   title: 'Libraries/Cron/Cron Builder',
   component: DcfCronBuilderComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     args: {
       cron: '0 9 * * *',
       label: 'Schedule',
@@ -73,10 +73,5 @@ export const ReadOnly: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    props: args,
-    ...darkModeTemplate('<ngx-decaf-cron-builder [value]="value" [describeCron]="describeCron" />', 'Cron builder'),
-  }),
+  ...darkStory('<ngx-decaf-cron-builder [value]="value" [describeCron]="describeCron" />', (args) => args),
 };

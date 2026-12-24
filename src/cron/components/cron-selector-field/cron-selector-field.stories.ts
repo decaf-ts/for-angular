@@ -2,9 +2,8 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DcfCronSelectorFieldComponent } from '@decaf-ts/for-angular/cron';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/cron-selector-field
@@ -34,7 +33,8 @@ function buildFormState(name: string, value = ''): { formGroup: FormGroup; formC
 const meta: Meta<DcfCronSelectorFieldComponent> = {
   title: 'Libraries/Cron/Cron Selector Field',
   component: DcfCronSelectorFieldComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'small' },
     render: (args) => {
       const name = String(args.name || 'cronExpression');
       const state = buildFormState(name, String(args['value'] ?? ''));
@@ -164,7 +164,7 @@ export const States: Story = {
     return {
       props: { ...args, required, optional, readOnly, described },
       template: `
-        <div class="max-w-2xl space-y-6 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+        <div class="space-y-6">
           <div>
             <p class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">Required (builder revealed)</p>
             <ngx-decaf-cron-selector-field
@@ -233,6 +233,7 @@ export const AlwaysOpen: Story = {
  */
 export const DarkMode: Story = {
   name: 'Dark mode',
+  parameters: { dcfDark: true },
   decorators: [enterDarkMode()],
   render: (args) => {
     const required = buildFormState('darkSchedule', '0 9 * * 1-5');
@@ -241,8 +242,7 @@ export const DarkMode: Story = {
 
     return {
       props: { ...args, required, described, readOnly },
-      template: darkModeTemplate(
-        `
+      template: `
         <div class="space-y-6">
           <div>
             <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">required builder</h4>
@@ -275,9 +275,6 @@ export const DarkMode: Story = {
           </div>
         </div>
       `,
-        'Cron Selector Field Theme Colors'
-      ).template,
     };
   },
 };
-

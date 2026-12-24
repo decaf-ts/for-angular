@@ -1,6 +1,13 @@
-import { DcfCronBuilderComponent } from '../../cron/components/cron-builder/cron-builder.component';
+import { DcfCronBuilderComponent } from './cron-builder.component';
 
-import stories, { DarkMode, Default, Disabled, LimitedPresets, MultipleExpressions, ReadOnly } from './cron-builder.stories';
+import stories, {
+  DarkMode,
+  Default,
+  Disabled,
+  LimitedPresets,
+  MultipleExpressions,
+  ReadOnly,
+} from './cron-builder.stories';
 
 function argsOf(story: unknown): any {
   return ((story as { args?: any })?.args ?? {}) as any;
