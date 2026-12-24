@@ -138,8 +138,9 @@ five gantt source files carry no literal color (enforced by the contract gate's 
 
 The axis today marker is a 3 px primary underline under the today tick, switchable with
 `showTodayMarker`; the now line is 1 px primary with a 6 px round dot and a 2 px surface ring, and
-neither renders when the current time falls outside the visible range. The horizontal scrollbar is
-a 6 px thin track with a rounded thumb.
+neither renders when the current time falls outside the visible range. The horizontal scrollbar
+uses the shared global scrollbar look (6 px track, rounded thumb) from `src/assets/main.no-core.scss`;
+the gantt defines no scrollbar styles of its own.
 
 ## States and locale
 

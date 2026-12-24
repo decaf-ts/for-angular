@@ -160,7 +160,9 @@ Motion is short and functional. Entering overlays slide up 50% while fading in o
 
 ## Components
 
-Components consume tokens only: Tailwind utilities in the component's `theme.ts` class map or template, or `var(--dcf-*)` in its stylesheet. Recurring pairs keep both palettes consistent: surface `bg-white dark:bg-white/[0.03]`, border `border-gray-200 dark:border-gray-700`, text `text-gray-900 dark:text-white`, muted text `text-gray-500 dark:text-gray-400`, active brand `bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400`. Solid semantic fills (`bg-primary-500 text-white`) are identical in both palettes.
+Components consume tokens only: Tailwind utilities in the component's `theme.ts` class map or template, or `var(--dcf-*)` in its stylesheet. Recurring pairs keep both palettes consistent: surface `bg-white dark:bg-white/[0.03]`, border `border-gray-200 dark:border-gray-700`, text `text-gray-900 dark:text-white`, muted text `text-gray-500 dark:text-gray-400`, active brand `bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400`. Solid semantic fills (`bg-primary-500 text-white`) are identical in both palettes. The shell header bottom border and the menu borders (the vertical edge, the line under the logo and the line above the footer) use `border-gray-200 dark:border-gray-800` so the menu edges match the header in both palettes.
+
+Scrollbars share one look, set globally in `src/assets/main.no-core.scss`: `--dcf-scrollbar-size` (0.375rem), a rounded thumb from `--dcf-scrollbar-thumb` and `-hover`, a transparent track and no arrow buttons. Never set `scrollbar-width` or `scrollbar-color` in a component outside `@supports not selector(::-webkit-scrollbar)`: in Chromium either one restores the native bar with its arrows. `scrollbar-width: none` is the exception. The imenu's scrolling regions (nav and footer) keep the thumb transparent until the menu is hovered or holds keyboard focus, preserving the gutter so the icons do not shift.
 
 ## Do's and Don'ts
 

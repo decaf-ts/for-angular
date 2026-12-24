@@ -90,25 +90,6 @@
   fill: var(--gantt-color-text-muted);
 }
 
-/* Discreet horizontal scrollbar: one thin track, a rounded thumb. */
-.dcf-gantt .gantt-main-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--gantt-color-gray-500) transparent;
-}
-
-.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar {
-  height: 6px;
-}
-
-.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: var(--gantt-color-gray-500);
-}
-
 .dcf-gantt .gantt-bar-content {
   position: relative; /* anchors the duration tag rendered outside the bar body */
   display: flex;

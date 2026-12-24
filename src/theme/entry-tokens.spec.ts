@@ -521,7 +521,6 @@ describe('entry source scan rejects fixed sizes outside the documented exception
       'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
       'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
       'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
-      'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
       'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 1.5rem',
       'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 22px',
     ]);

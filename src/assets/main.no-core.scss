@@ -80,6 +80,8 @@ ng-diagram-node-resize-adornment {
  * rules themselves never change.
  */
 :root {
+  /* 6px: a 4px thumb plus 1px of gap on each side */
+  --dcf-scrollbar-size: 0.375rem;
   --dcf-scrollbar-thumb: rgba(0, 0, 0, 0.35);
   --dcf-scrollbar-thumb-hover: rgba(0, 0, 0, 0.5);
   --dcf-scrollbar-thumb-firefox: var(--dcf-color-gray-4);
@@ -93,31 +95,48 @@ body.dark {
   --dcf-scrollbar-thumb-firefox: var(--dcf-color-gray-6);
 }
 
-* {
-  /* Firefox: auto | thin | none, then thumb and track */
-  scrollbar-width: thin;
-  scrollbar-color: var(--dcf-scrollbar-thumb-firefox) transparent;
+/*
+ * Chromium ignores every ::-webkit-scrollbar rule on an element whose scrollbar-width or
+ * scrollbar-color is not `auto`, and paints the native bar with its arrow buttons. The standard
+ * properties are therefore set only where ::-webkit-scrollbar does not exist (Firefox).
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dcf-scrollbar-thumb-firefox) transparent;
+  }
 }
 
-/* Chrome, Edge, Safari (WebKit) */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Chrome, Edge, Safari. The second selector of each pair reaches the scroller that ion-content
+   keeps in its shadow root, which the global selector cannot see. */
+::-webkit-scrollbar,
+ion-content::part(scroll)::-webkit-scrollbar {
+  width: var(--dcf-scrollbar-size);
+  height: var(--dcf-scrollbar-size);
 }
 
-::-webkit-scrollbar-track {
+::-webkit-scrollbar-button,
+ion-content::part(scroll)::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner,
+ion-content::part(scroll)::-webkit-scrollbar-track {
   background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb,
+ion-content::part(scroll)::-webkit-scrollbar-thumb {
   background-color: var(--dcf-scrollbar-thumb);
-  border-radius: 8px;
+  border-radius: var(--dcf-scrollbar-size);
   /* the transparent border plus content-box clip leaves a visual gap around the thumb */
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   background-clip: content-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover,
+ion-content::part(scroll)::-webkit-scrollbar-thumb:hover {
   background-color: var(--dcf-scrollbar-thumb-hover);
 }
 
