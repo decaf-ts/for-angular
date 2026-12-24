@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import {
   DcfKanbanBoardComponent,
   DcfKanbanCardDirective,
@@ -9,8 +8,8 @@ import {
   DcfKanbanEmptyDirective,
 } from '@decaf-ts/for-angular/kanban';
 import type { KanbanConfig, TaskMoveEvent, TaskReorderEvent } from '@decaf-ts/for-angular/kanban';
-import { getStoryMeta } from '../utils/story-meta';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
 
 interface Task {
   id: string;
@@ -42,9 +41,10 @@ const meta: Meta<DcfKanbanBoardComponent<Task>> = {
   title: 'Libraries/Kanban',
   component: DcfKanbanBoardComponent,
   ...getStoryMeta(
-    [DcfKanbanBoardComponent, DcfKanbanColumnHeaderDirective, DcfThemeToggleButtonComponent],
+    [DcfKanbanBoardComponent, DcfKanbanColumnHeaderDirective],
     [DcfKanbanCardDirective, DcfKanbanEmptyDirective],
     {
+      parameters: { dcfFrame: 'full' },
       args: {
         items,
         config,
@@ -155,19 +155,7 @@ export const CallerClasses: Story = {
   render: (args) => render(args),
 };
 export const DarkMode: Story = {
-  name: 'Dark mode',
+  ...darkStory(''),
+  render: (args) => render(args),
   args: { enableDarkMode: true },
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => {
-    const controlled = render(args);
-    return { ...darkModeTemplate(controlled.template, 'Kanban theme'), props: controlled.props };
-  },
 };
