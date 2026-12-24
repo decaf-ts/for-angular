@@ -16,10 +16,9 @@ import type {
   TutorialMessageContext,
   TutorialMessageStrategy,
   TutorialStatus,
-} from '../../storyboard/components/storyboard-tutorial/storyboard-tutorial.types';
-import { getStoryMeta } from '../utils/story-meta';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
+} from './storyboard-tutorial.types';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
 
 /**
  * @module stories/storyboard-tutorial
@@ -821,7 +820,7 @@ const MATRIX = `
 const meta: Meta<TutorialStoryHostComponent> = {
   title: 'Libraries/Storyboard/Storyboard Tutorial',
   component: TutorialStoryHostComponent,
-  ...getStoryMeta([DcfStoryboardTutorialComponent, DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([DcfStoryboardTutorialComponent], [], {
     parameters: {
       docs: {
         description: {
@@ -1036,15 +1035,9 @@ export const AbortFlow: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
+  ...darkStory(
+    '<ngx-decaf-story-tutorial [scenario]="scenario" [autoStart]="autoStart"></ngx-decaf-story-tutorial>',
+    (args) => ({ ...args })
+  ),
   args: { scenario: placementScenario(), autoStart: true },
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-story-tutorial [scenario]="scenario" [autoStart]="autoStart"></ngx-decaf-story-tutorial>',
-      'Storyboard tutorial',
-      { frame: false }
-    ),
-    props: { ...args },
-  }),
 };

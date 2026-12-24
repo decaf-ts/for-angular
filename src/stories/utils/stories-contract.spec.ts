@@ -16,7 +16,7 @@ const STAYS_FOR_GOOD = [
 ];
 
 /** Stories and areas that did not move yet. The commit that moves them takes them out. */
-const PENDING = ['diagrams/', 'storyboard/', 'terminal/', 'login.page.stories.ts', 'model.page.stories.ts'];
+const PENDING = ['diagrams/', 'terminal/', 'login.page.stories.ts', 'model.page.stories.ts'];
 
 const STAYS = [...STAYS_FOR_GOOD, ...PENDING];
 
@@ -26,6 +26,7 @@ const NO_FRAME: Record<string, string> = {
   'src/agent/components/agent-chat/agent-chat-fake.stories.ts': 'the chat surface fills the page',
   'src/agent/components/chat-conversation/chat-conversation.stories.ts': 'the transcript fills the page',
   'src/agent/components/dsw-settings-drawer/dsw-settings-drawer.stories.ts': 'it opens over the page',
+  'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.stories.ts': 'it opens over the page',
   'src/lib/components/imenu/imenu.stories.ts': 'a whole application layout with its menu',
   'src/lib/components/menu/menu.stories.ts': 'a whole application layout with its menu',
   'src/lib/components/structure/shell/shell.stories.ts': 'it is the application shell',
