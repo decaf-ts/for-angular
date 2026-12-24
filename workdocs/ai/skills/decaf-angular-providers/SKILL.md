@@ -43,7 +43,7 @@ export const appConfig: ApplicationConfig = {
 | `provideDecafDarkMode(defaultScheme?)` | environment initializer | Adds `has-dark-mode` to the root. `WindowColorSchemes.light` / `.dark` forces the first scheme instead of the OS preference. Without it the app never goes dark. |
 | `provideDecafPageTransition()` | `provideIonicAngular` with the library animation | Use instead of `provideIonicAngular()`, not with it. |
 | `provideDecafModelTransactionHandler(Class)` | `DECAF_MODEL_TRANSACTION_HANDLER` | App-wide submit/read pipeline; the class extends `NgxTransactionHandler`. Override rules: `decaf-angular-overrides`. |
-| Secondary entries | e.g. `provideGenui(...)` from `@decaf-ts/for-angular/gen-ui` | Read the entry README in `node_modules/@decaf-ts/for-angular/<entry>/README.md`. |
+| Secondary entries | providers of a secondary entry | Read the entry README in `node_modules/@decaf-ts/for-angular/<entry>/README.md`. |
 
 Injection tokens the app may read or provide directly: `DB_ADAPTER_PROVIDER_TOKEN`, `CPTKN`, `I18N_CONFIG_TOKEN`,
 `LOCALE_ROOT_TOKEN`, `DECAF_MENU_CONFIG`, `DECAF_MODEL_TRANSACTION_HANDLER`, `ACCESS_RULES`. Prefer the `provide*`

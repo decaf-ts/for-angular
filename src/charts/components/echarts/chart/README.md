@@ -144,10 +144,9 @@ caption and empty text. The class strings are owned here; the wrappers do not re
 
 ## Preset option layer (`../echarts-presets.ts`, `../echarts-sanitize.ts`, `../echarts-theme.ts`, `../echarts-runtime.ts`)
 
-The sibling modules at the `echarts/` area root also own the preset-based option layer the GenUI
-chart node consumes; the `@decaf-ts/for-angular/gen-ui` entry imports it from
-`@decaf-ts/for-angular/charts` instead of keeping its own ECharts bootstrap, presets, sanitizer,
-theme chains and runtime typing.
+The sibling modules at the `echarts/` area root also own the preset-based option layer, exported by
+`@decaf-ts/for-angular/charts` so that a consumer keeps no ECharts bootstrap, presets, sanitizer,
+theme chains and runtime typing of its own.
 
 | Export | Contract |
 | --- | --- |

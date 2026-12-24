@@ -232,10 +232,7 @@ template })` — the template is the story, no class.
   pass the host `Injector`.
 - **A component that moves its host to `<body>`** (storyboard tutorial) is outside `canvasElement`:
   query `canvasElement.ownerDocument.body` in `play`.
-- **No external URLs in stories**: use files from `src/assets`, served at `/assets`. Single
-  exception (owner decision 2026-12-16): `src/stories/gen-ui/genui-map.stories.ts` loads the
-  MapLibre engine build and a public style from pinned CDN URLs, because the map cannot show real
-  tiles without them. No other story may add an external URL.
+- **No external URLs in stories**: use files from `src/assets`, served at `/assets`.
 - Stories that render lists or forms need engine wiring, but GLOBAL pieces (environment, i18n,
   dynamic registry) come from `preview.ts` — only story-specific providers (db adapter, seed) go in
   the helper's `providers` argument. Without the adapter/seed `initialize()` breaks and the list

@@ -12,12 +12,6 @@ component read model.
 The component composes the graph I/O viewer from
 [`/diagrams`](../diagrams) and the artifact editor from
 [`/code-editor`](../code-editor), through their public entry-point specifiers.
-Structured message rendering composes from [`/gen-ui`](../gen-ui):
-`DcfChatMessageComponent` expands `dsh-ui` fences inside text parts through
-`ngx-decaf-genui-fence` (driven by `hasGenui`) and renders a `render_ui` tool
-result carrying a repaired spec under `meta` or `meta.presentationMeta` through
-`ngx-decaf-genui-block` (driven by `presentationSpec`). The `sessionId` input
-scopes every inline GenUI context for action provenance and interaction state.
 
 ## Install
 

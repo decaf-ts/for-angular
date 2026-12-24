@@ -28,12 +28,11 @@ chat surface uses for every transcript entry.
 | `streaming`, `pending` | `false` | Busy state, streaming label and caret. |
 | `avatar` | `default` | Shows or omits the decorative role avatar. |
 | `avatarIcon`, `roleLabel` | `null` | Overrides the icon name or translated role label. |
-| `sessionId` | `''` | GenUI action/provenance scope forwarded to every inline block. |
 | `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component defaults | Decaf component API. |
 
 Public members: the computed values `hasParts`, `showsAttachmentList` and `avatarName`, and the
-helper methods `asText`, `hasGenui`, `asAttachment`, `asTool`, `asReasoning`, `asCode`,
-`hasReferences`, `isSkill`, `genuiContext`, `presentationSpec`, `trackPart` and `stringify` used by
+helper methods `asText`, `asAttachment`, `asTool`, `asReasoning`, `asCode`,
+`hasReferences`, `isSkill`, `trackPart` and `stringify` used by
 the template.
 
 Text, tool, attachment, reasoning and code parts render in input order. Reasoning and code blocks
@@ -87,10 +86,8 @@ cyclic tool payload falls back to its string representation instead of throwing.
   (`bg-white` vs `bg-primary-50`) by compiled order, not markup order. The role entries of
   `bodyState` therefore replace `theme.body` instead of adding to it; only `pending`
   (`opacity-70`) is additive. Same rule for `rolePending`, which replaces `theme.role`.
-- Tool content is serialized with `stringify`, never rendered as HTML; a `render_ui` tool result
-  with a repaired spec goes through `ngx-decaf-genui-block`, not through an inline stand-in.
-- The GenUI fence seam is chosen per text part (`hasGenui`); a plain text part must keep rendering
-  the `p.dcf-chat-message__text` element the spec selects.
+- Tool content is serialized with `stringify`, never rendered as HTML.
+- A plain text part must keep rendering the `p.dcf-chat-message__text` element the spec selects.
 - `themes.state.assistant` and the other hook-only entries carry no utility: they exist only as the
   stable selector contract; style through the mapped slot, never by adding rules to the hook.
 - A skill tool part is delegated to `ngx-decaf-chat-skill-row` and never renders the generic tool
@@ -102,7 +99,7 @@ cyclic tool payload falls back to its string representation instead of throwing.
 npm run test:fast -- --include='**/chat-message.component.spec.ts'
 ```
 
-The spec proves the 25 delivered behavior tests (role classes, avatar modes, projections, part
-rendering, attachment suppression, action chips, streaming/pending busy state, GenUI seams, focus
+The spec proves the delivered behavior tests (role classes, avatar modes, projections, part
+rendering, attachment suppression, action chips, streaming/pending busy state, focus
 indicators), the dark palette reaction, the `elementClass` join and a named `expectSlotRendered`
 walk over the 27 theme slots and every key of the `state`, `bodyState` and `toolState` maps.

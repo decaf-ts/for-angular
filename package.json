@@ -270,8 +270,7 @@
     "@angular-devkit/architect": "^0.2102.31",
     "@tabler/icons-sprite": "^3.47.0",
     "flatpickr": "^4.6.13",
-    "tslib": "^2.3.0",
-    "twitter-text": "3.1.0"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@ai-sdk/angular": "^3.0.166",
@@ -358,7 +357,6 @@
     "@tailwindcss/postcss": "^4.3.3",
     "@types/bwip-js": "^3.2.3",
     "@types/node": "^26.6.12",
-    "@types/twitter-text": "3.1.10",
     "@vitest/coverage-v8": "^4.1.12",
     "@worktile/gantt": "^21.0.0",
     "@xterm/addon-fit": "^0.11.0",

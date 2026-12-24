@@ -82,28 +82,16 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
   ],
   './cron': ['cronstrue', 'cronstrue/i18n'],
   './diagrams': ['@decaf-ts/as-graph/shared', 'ng-diagram'],
-  './files': [],
   './gantt': ['@worktile/gantt', 'date-fns/locale'],
-  './gen-ui': [
-    'twitter-text/dist/configs.js',
-    'twitter-text/dist/extractUrlsWithIndices.js',
-    'twitter-text/dist/parseTweet.js',
-  ],
-  './harness-ui': [],
   './kanban': ['@angular/cdk/drag-drop'],
   './math': ['mathlive'],
-  './primitives': [],
   './scrum': [],
-  './slots': [],
   './storyboard': [],
   './terminal': ['@xterm/addon-fit', '@xterm/xterm'],
 };
 
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
-  './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams', '@decaf-ts/for-angular/gen-ui'],
-  './files': ['@decaf-ts/for-angular/agent'],
-  './gen-ui': ['@decaf-ts/for-angular/charts'],
-  './harness-ui': ['@decaf-ts/for-angular/agent', '@decaf-ts/for-angular/kanban', '@decaf-ts/for-angular/terminal'],
+  './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams'],
   './scrum': ['@decaf-ts/for-angular/kanban'],
   './terminal': [],
 };
@@ -116,14 +104,9 @@ const NON_SCRUM_FEATURE_DIRECTORIES = [
   'diagrams',
   'charts',
   'code-editor',
-  'files',
-  'gen-ui',
-  'harness-ui',
   'math',
   'barcode',
   'cron',
-  'primitives',
-  'slots',
   'storyboard',
   'terminal',
 ];
@@ -155,9 +138,7 @@ const ALL_FEATURE_SPECIFIERS = new Set(Object.values(FEATURE_SPECIFIERS).flat())
 
 // External specifiers allowed for ONE entry only, beyond the core wall — kept
 // out of FEATURE_SPECIFIERS so they never feed the FEATURE_PACKAGES root wall.
-const ENTRY_EXTRA_ALLOWED: Record<string, string[]> = {
-  './harness-ui': ['@decaf-ts/ui-decorators/plugin'],
-};
+const ENTRY_EXTRA_ALLOWED: Record<string, string[]> = {};
 const FEATURE_PACKAGES = new Set(
   [...ALL_FEATURE_SPECIFIERS].map((specifier) =>
     specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]

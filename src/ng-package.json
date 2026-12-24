@@ -19,11 +19,6 @@
       "output": "diagrams/assets"
     },
     {
-      "glob": "*.scss",
-      "input": "harness-ui/theme",
-      "output": "harness-ui/theme"
-    },
-    {
       "glob": "**/README.md",
       "input": ".",
       "output": ".",
@@ -62,7 +57,6 @@
     "@decaf-ts/logging",
     "@decaf-ts/styles",
     "@decaf-ts/transactional-decorators",
-    "@decaf-ts/ui-decorators",
-    "twitter-text"
+    "@decaf-ts/ui-decorators"
   ]
 }

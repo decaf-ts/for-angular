@@ -68,11 +68,8 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
-| `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
-| `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
-| `@decaf-ts/for-angular/harness-ui` | none (Angular surface of `@decaf-ts/harness`) | this README |
 
 The model builder is part of the **root** entry point; import
 `ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
@@ -83,22 +80,6 @@ backlog compose the shared Kanban primitives instead of shipping a second
 drag/drop engine) and **`/agent → /diagrams`** (the chat transcript reuses the
 graph I/O viewer). `/diagrams` receives its code-editor and model-builder
 surfaces through injection tokens, so it does not import those entry points.
-
-### Migrating to 1.2.0
-
-`Primitive*` components and the `Slot*` registry were previously re-exported
-from the root entry point. As of `1.2.0` they live in their own secondary
-entry points and are **no longer exported from `@decaf-ts/for-angular`**.
-Update imports:
-
-```ts
-// before
-import { PrimitiveModelComponent, SlotRegistry } from "@decaf-ts/for-angular";
-
-// after
-import { PrimitiveModelComponent } from "@decaf-ts/for-angular/primitives";
-import { SlotRegistry } from "@decaf-ts/for-angular/slots";
-```
 
 ### Compatibility
 
@@ -129,7 +110,7 @@ manifest peer.
 - [Initial Setup](./workdocs/tutorials/For%20Developers.md#_initial-setup_)
 - [Installation](./workdocs/tutorials/For%20Developers.md#installation)
 - Theming: override a semantic colour through its `--dcf-color-*` base (for example `--dcf-color-danger`); Ionic and the Tailwind scales follow it, and dark text uses a lighter step of the same base.
-- Sizing: `--dcf-control-height` (36px; 44px on touch screens, a coarse primary pointer) sets the height of single-line fields and buttons. `--dcf-font-size` (14px; 16px on touch screens; a narrow window with a mouse keeps 36px / 14px) sets the base of the `text-xs` to `text-xl` scale.
+- Sizing: `--dcf-control-height` (36px; 42px on touch screens, a coarse primary pointer; the touch value is the single `--dcf-size-touch` token) sets the height of single-line fields and buttons. `--dcf-font-size` (14px; 16px on touch screens; a narrow window with a mouse keeps 36px / 14px) sets the base of the `text-xs` to `text-xl` scale.
   - Override either one on `:root` in a stylesheet loaded after the library theme. A plain `:root` override applies to every screen size, so repeat it inside `@media (pointer: coarse)` to keep a different touch value.
   - `--dcf-control-height` can also be set on any ancestor to resize that subtree. A scoped `--dcf-font-size` does not re-derive the text scale; override `--text-*` on that scope instead. An `@theme` override of `--text-*` has no effect.
 - Breaking: the `ngx-decaf-add-properties` theme no longer has the `label`, `input`, `saveButton` and `removeButton` slots. Its fields and actions are `ngx-decaf-input` and `ngx-decaf-button`, which own their appearance.
@@ -403,11 +384,8 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
-| `@decaf-ts/for-angular/primitives` | none | [primitives/README.md](../src/primitives/README.md) |
-| `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
-| `@decaf-ts/for-angular/harness-ui` | none (Angular surface of `@decaf-ts/harness`) | this README |
 
 The model builder is part of the **root** entry point; import
 `ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
@@ -418,22 +396,6 @@ backlog compose the shared Kanban primitives instead of shipping a second
 drag/drop engine) and **`/agent → /diagrams`** (the chat transcript reuses the
 graph I/O viewer). `/diagrams` receives its code-editor and model-builder
 surfaces through injection tokens, so it does not import those entry points.
-
-### Migrating to 1.2.0
-
-`Primitive*` components and the `Slot*` registry were previously re-exported
-from the root entry point. As of `1.2.0` they live in their own secondary
-entry points and are **no longer exported from `@decaf-ts/for-angular`**.
-Update imports:
-
-```ts
-// before
-import { PrimitiveModelComponent, SlotRegistry } from "@decaf-ts/for-angular";
-
-// after
-import { PrimitiveModelComponent } from "@decaf-ts/for-angular/primitives";
-import { SlotRegistry } from "@decaf-ts/for-angular/slots";
-```
 
 ### Compatibility
 
@@ -892,66 +854,6 @@ dock and inline editor, the node/switch editors, the model-builder surface, the 
 modal, and the workflow/executions lists — including a forced dark-mode pass. The P5-01 run records
 **0 axe violations** across 9 desktop and 13 mobile (`@390`/`@320`) surfaces, **≥44×44 touch
 targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet inspector.
-
-## Harness UI (`/harness-ui`)
-
-`@decaf-ts/for-angular/harness-ui` is the Angular surface of the `@decaf-ts/harness` application: standalone, `OnPush` screens plus a typed `HttpClient` client for the harness work-management, AI-plane, Studio, and workflow REST routes. It is an application surface, not a general-purpose widget, so the host must serve the harness API. When the UI and API are on different origins, set `globalThis.HARNESS_API_BASE_URL` (trailing slashes trimmed); otherwise `HARNESS_UI_API_BASE` resolves to same-origin (`""`).
-
-| Export | Selector / role |
-| --- | --- |
-| `HarnessBoardPage` | `ngx-decaf-harness-board-page` — board columns from `GET /board`, `projectId` input, source intake |
-| `HarnessProjectsPage` | `ngx-decaf-harness-projects-page` — project list/create/edit over `/projects`; the create/edit form captures name, key, description, default branch, and visibility |
-| `HarnessProjectSettings` | `ngx-decaf-harness-project-settings` — project settings section |
-| `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection, session attachments, active/archived sessions and the bounded-index tag; **New workspace** dialog (folder path + folder browser/create that defaults to the first allowed root and surfaces `403` policy errors for protected, outside-root, or symlink-escaping paths; title; optional project assignment), explorer with in-harness markdown/code/text/raster-image previews (`GET /workspaces/:id/files/raw` serves raster images only and returns `415` for SVG/other types; SVG is previewed as code/text), and a **New session** link scoped to the selected workspace |
-| `HarnessWorkspaceFilesTab` | `ngx-decaf-harness-workspace-files-tab` — workspace files inspector tab (`workspaceId` input) with an inline file preview using `HarnessFilePreviewComponent` |
-| `HarnessWorkspaceSessionPage` | `ngx-decaf-harness-workspace-session` — workspace session (files, diff, transcript) surface plus a **New session** link when `workspaceId` is set |
-| `HarnessFilePreviewComponent`, `filePreviewKind`, `HarnessFilePreviewKind` | `ngx-decaf-harness-file-preview` — shared in-harness preview for markdown, raster images, code, and plain text; `filePreviewKind(path)` classifies by extension and treats SVG as code rather than an image; markdown links are restricted to `http(s)://`, `mailto:`, `#fragment`, root-relative `/…`, and only `./`/`../` relative paths (protocol-relative and backslash-leading links are rejected) |
-| `HarnessWorkspacePickerComponent` | `ngx-decaf-harness-workspace-picker` — workspace selector control |
-| `HarnessScopedCredentialsComponent` | `ngx-decaf-harness-scoped-credentials` — scoped credential-binding editor |
-| `HarnessScopedIntegrationsComponent` | `ngx-decaf-harness-scoped-integrations` — scoped integration-binding editor |
-| `GraphCanvas` | `ngx-decaf-graph-canvas` — layered task-DAG canvas (`projectId`/`graph`/`height` inputs) |
-| `RunGraphMini` | `ngx-decaf-run-graph-mini` — compact read-only graph summary (`graph`/`projectId`/`label` inputs) |
-| `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`); distinguishes built-in catalog providers (`Catalog · not configured`) from user-configured providers, sets the first configured provider as default when none is selected, and shows a success notice plus inline submit errors |
-| `HarnessProviderManagerComponent` | `ngx-decaf-harness-provider-manager` — presentation-only add/edit/test/set-default/remove surface for custom providers; validates draft fields (id, label, baseUrl, models, defaultModel, credential) and renders inline errors without emitting on invalid input; emits intent outputs with either a raw `apiKey` (accepted once, encrypted server-side; responses expose only `credentialRef` + `hasCredential`) or a credential reference, plus `autoOpen`, `initialDraft`, and `successMessage` inputs |
-| `HarnessRecoveryCardComponent` | `ngx-decaf-harness-recovery-card` — inline auto-resume recovery card: undecided/progress rows, resume/dismiss/acknowledge, policy and crash-loop notes; renders nothing when empty |
-| `HarnessRecoverableGroupComponent` | `ngx-decaf-harness-recoverable-group` — sidebar **Recoverable** group of interrupted sessions; renders nothing when there is nothing to recover |
-| `HarnessSessionActivitiesComponent` | `ngx-decaf-harness-session-activities` — Session panel **Activities** sections from additive `session-activity` contributions; empty/hidden when nothing reports |
-| `HarnessRewindConfirmComponent` | `ngx-decaf-harness-rewind-confirm` — retract-message confirmation dialog for the `rewind` plugin; inert while `open` is `false` |
-| `HarnessMemorySkillsComponent` | `ngx-decaf-harness-memory-skills` — memory-plugin skill list, rename/merge before/after preview, reversible history, and custom-root/evolution settings |
-| `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
-| `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
-| `HarnessCostAttributionPage` | `ngx-decaf-harness-cost-page` — cost attribution rows, provider limits and budget meter (`rows`/`providerLimits`/`guardrails` inputs) |
-| `HarnessProviderLimit`, `HarnessBudgetGuardrails` | usage types — per-provider cap (`id`/`label`/`used`/`limit`/`unit`) and budget guardrails (`perRunCap`/`hardStop`/`askFirst`/`alertAt`/`fallback`) |
-| `HarnessAgentLibrary` | `ngx-decaf-harness-agent-library` — Studio agent library, editor, published versions, and test bench over `/agents` |
-| `HarnessAgentEditor` | `ngx-decaf-harness-agent-editor` — agent profile form (`agent` input, `save`/`publish` outputs) |
-| `HarnessAgentTestBench` | `ngx-decaf-harness-agent-test-bench` — one-shot agent run over `POST /agents/:id/test` (`agent` input) |
-| `HarnessAgenticRunPage` | `ngx-decaf-harness-agentic-run` — live agentic-run transcript and delegation tree |
-| `HarnessAgentHierarchyPage` | `ngx-decaf-harness-agent-hierarchy` — agent hierarchy editor over the hierarchy REST routes |
-| `HarnessWorkflowCanvas` | `ngx-decaf-harness-workflow-canvas` — single mixed-block workflow canvas over `/workflows` (palette, inspector, validate, publish, run, human gate) |
-| `HarnessBlockPalette` | `ngx-decaf-harness-block-palette` — the nine block kinds; emits `add` |
-| `HarnessBlockInspector` | `ngx-decaf-harness-block-inspector` — per-block fields, agent picker, remove (`block`/`agents` inputs, `change`/`remove` outputs) |
-| `BLOCK_KINDS`, `BLOCK_PALETTE`, `deriveBlockMix`, `defaultDocument`, `newBlock`, `blockClassOf`, `isLlmKind` | workflow block taxonomy/constants and the client-side block-mix helpers used by the canvas |
-| `HarnessEvalsPage` | `ngx-decaf-harness-evals-page` — eval suite list/create over `/evals` |
-| `HarnessEvalRunPage` | `ngx-decaf-harness-eval-run-page` — eval run progress and per-case results |
-| `HarnessEvalResultsPage` | `ngx-decaf-harness-eval-results-page` — eval comparison/results |
-| `HarnessPromptEvalPage` | `ngx-decaf-harness-prompt-eval-page` — prompt comparison over `/evals/prompt` |
-| `HarnessIntegrationsPage` | `ngx-decaf-harness-integrations-page` — provider connections, status/field mapping and sync, with scoped credential/integration bindings |
-| `HarnessDecisionsComponent` | `ngx-decaf-harness-decisions` — chat decision cards |
-| `HarnessPlanTableComponent` | `ngx-decaf-harness-plan-table` — plan-step table |
-| `HarnessShellComponent` | `ngx-decaf-harness-shell` — app shell (rail, routed content, command palette) |
-| `HarnessBreadcrumbComponent` | `ngx-decaf-harness-breadcrumb` — destination breadcrumb trail |
-| `HarnessCommandPaletteComponent` | `ngx-decaf-harness-command-palette` — command-palette overlay |
-| `HarnessUiApi`, `HARNESS_UI_API_BASE` | typed REST client and base-URL injection token |
-| `asWorkflowRunEvent` | type guard narrowing an SSE workflow-run frame to `WorkflowRunEvent` |
-| `HarnessSessionGroup`, `HarnessSessionTimestamps` | session-grouping types consumed by `groupSessionsByRecency` (`today`/`yesterday`/`earlier` buckets) |
-| `createHarnessCostClient`, `HarnessCostClientError`, `normalizeCostRow` | typed client for `GET /ai/cost` and `GET /ai/cost/totals`; every returned row is runtime-validated and normalized by `normalizeCostRow` (string `provider`/`model` and valid `createdAt` required, currency→`USD`, non-finite numbers→0, unusable rows dropped) |
-| `normalizeModelProvider` / `normalizeAgentRunner` / `normalizeUsageWidget`, `collectModelProviders` / `collectAgentRunners` / `collectUsageWidgets`, `summarizeCostRows` | AI contribution normalizers, catalog collectors and cost aggregation over the `GET /plugins/ui-contributions` body |
-
-The Providers, Runners and Usage screens are contributed by the `providers`, `runners` and `cost` plugins; enable them on the harness server through the plugin allowlist (`PLUGINS__ENABLED__N`) or the patch overlay. See the `@decaf-ts/harness` README's "AI plane" and "Screens and plugins" sections for provider routing, cost endpoints, and enable/disable semantics.
-
-The Studio and workflow screens are contributed by the harness `studio.agents` and `studio.workflows` plugins. `HarnessUiApi` adds typed methods for both surfaces — `agents`/`agent`/`createAgent`/`updateAgent`/`publishAgent`/`agentVersions`/`testAgent` and `workflows`/`workflow`/`createWorkflow`/`updateWorkflow`/`deleteWorkflow`/`validateWorkflowDocument`/`publishWorkflow`/`workflowVersions`/`runWorkflow`/`workflowRuns`/`workflowRun`/`resumeWorkflowRun`. The canvas re-derives the `deterministic`/`llm`/`mixed` badge locally through `deriveBlockMix` so the header updates before saving. All Studio/workflow strings live under the `harness.studio.*` and `harness.workflow.*` i18n namespaces in both `en` and `pt`; testing helpers (`agentProfileView`, `workflowView`, `workflowRunView`, `blockMix`, `settleFixture`, …) ship from the harness-ui testing module.
-
-`HarnessUiApi` also exposes the workspace onboarding and explorer methods `createWorkspace`, `workspacePickerList`, `workspacePickerCreate`, `workspaceFileMeta`, and `workspaceFileBlob` with the `CreateWorkspaceRequest`, `WorkspaceCreateValue`, `WorkspacePickerEntry`, `WorkspacePickerListing`, and `WorkspaceFileMeta` types; `createFakeHarnessApi` includes their jest mock defaults. `HarnessProviderWriteRequest`, `HarnessProviderUpdateRequest`, and `HarnessProviderDraft` carry the optional raw `apiKey` field alongside `credentialRef`.
 
 ## Coding Principles
 

@@ -56,10 +56,6 @@
               <p [ngClass]="theme.text">
                 <ngx-decaf-chat-reference-text [text]="text.text" />
               </p>
-            } @else if (hasGenui(text.text)) {
-              <div [ngClass]="[theme.text, text.streaming ? theme.textStreaming : '']">
-                <ngx-decaf-genui-fence [text]="text.text" [context]="genuiContext(part)" />
-              </div>
             } @else {
               <p [ngClass]="[theme.text, text.streaming ? theme.textStreaming : '']">
                 {{ text.text }}
@@ -119,9 +115,6 @@
                     <pre [ngClass]="theme.toolJson">{{ stringify(tool.output) }}</pre>
                   }
                 </details>
-              }
-              @if (presentationSpec(tool); as spec) {
-                <ngx-decaf-genui-block [spec]="spec" [context]="genuiContext(part)" />
               }
             </div>
             }

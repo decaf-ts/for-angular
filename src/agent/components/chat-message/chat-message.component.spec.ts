@@ -490,86 +490,12 @@ describe('DcfChatMessageComponent', () => {
     expect(host.querySelector('summary')?.classList.contains('dcf-chat-message__tool-summary')).toBe(true);
   });
 
-  describe('GenUI agent seam', () => {
-    const CALLOUT = {
-      items: [
-        {
-          type: 'callout',
-          title: 'Heads up',
-          content: 'Pipeline is green.',
-        },
-      ],
-    };
-
-    it('renders a dsh-ui fence in a text part through ngx-decaf-genui-fence', () => {
-      const fence = ['```dsh-ui', JSON.stringify(CALLOUT), '```'].join('\n');
-      const fixture = mount({
-        sessionId: 'session-genui',
-        parts: [
-          {
-            id: 'p-genui',
-            kind: 'text',
-            text: `Status:\n${fence}`,
-          },
-        ],
-      });
-      const html = element(fixture);
-
-      const fenceElement = html.querySelector('.dcf-chat-message__text ngx-decaf-genui-fence');
-      expect(fenceElement).not.toBeNull();
-      expect(html.querySelector('ngx-decaf-genui-block')).not.toBeNull();
-      expect(html.querySelector('ngx-decaf-alert')?.textContent).toContain('Pipeline is green.');
-      expect(html.querySelector('.genui-fence__text')?.textContent?.trim()).toBe('Status:');
-      expect(html.querySelector('.dcf-chat-message__text > p')).toBeNull();
+  it('keeps a plain text part as the existing .dcf-chat-message__text <p>', () => {
+    const fixture = mount({
+      parts: [{ id: 'p-plain', kind: 'text', text: 'Just text' }],
     });
+    const html = element(fixture);
 
-    it('renders a tool part carrying meta.presentationMeta through ngx-decaf-genui-block', () => {
-      const fixture = mount({
-        sessionId: 'session-genui',
-        parts: [
-          {
-            id: 'p-tool',
-            kind: 'tool',
-            name: 'render_ui',
-            status: 'succeeded',
-            meta: { presentationMeta: CALLOUT },
-          },
-        ],
-      });
-      const html = element(fixture);
-
-      const block = html.querySelector('.dcf-chat-message__part--tool ngx-decaf-genui-block');
-      expect(block).not.toBeNull();
-      const alert = block?.querySelector('ngx-decaf-alert');
-      expect(alert?.textContent).toContain('Heads up');
-      expect(alert?.textContent).toContain('Pipeline is green.');
-    });
-
-    it('does not invent a block for a tool part without presentationMeta', () => {
-      const fixture = mount({
-        parts: [
-          {
-            id: 'p-tool-plain',
-            kind: 'tool',
-            name: 'lookup',
-            status: 'succeeded',
-            output: { ok: true },
-          },
-        ],
-      });
-
-      expect(element(fixture).querySelector('ngx-decaf-genui-block')).toBeNull();
-    });
-
-    it('keeps a plain text part as the existing .dcf-chat-message__text <p>', () => {
-      const fixture = mount({
-        parts: [{ id: 'p-plain', kind: 'text', text: 'Just text' }],
-      });
-      const html = element(fixture);
-
-      expect(html.querySelector('ngx-decaf-genui-fence')).toBeNull();
-      expect(html.querySelector('ngx-decaf-genui-block')).toBeNull();
-      expect(html.querySelector('p.dcf-chat-message__text')?.textContent?.trim()).toBe('Just text');
-    });
+    expect(html.querySelector('p.dcf-chat-message__text')?.textContent?.trim()).toBe('Just text');
   });
 });

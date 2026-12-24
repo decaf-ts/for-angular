@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-24 - user: "Tá aprovado sim, mas eu vou deletar primeiro as pastas que vão sair aqui do For Angular logo"
 
-**Start**: the stories of `harness-ui`, `gen-ui`, `files`, `slots` and `primitives` were deleted by the owner on 2026-12-24, and the baseline was taken again without them.
+**Start**: the code and the stories of `harness-ui`, `gen-ui`, `files`, `slots` and `primitives` left the repository on 2026-12-24, and the baseline was taken again without them.
 
 ## Problem
 

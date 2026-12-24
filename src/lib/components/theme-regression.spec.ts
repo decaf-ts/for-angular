@@ -14,8 +14,6 @@ import { GLOBAL_CONTEXT_KEYS } from '../engine/types';
 import { NgxRenderingEngine } from '../engine/NgxRenderingEngine';
 import { DcfChatIconComponent } from '../../agent/components/chat-icon/chat-icon.component';
 import { chatIconTheme } from '../../agent/components/chat-icon/theme';
-import { PrimitiveBadgeComponent } from '../../primitives/primitive-badge/primitive-badge.component';
-import { primitiveBadgeTheme } from '../../primitives/primitive-badge/theme';
 import { TerminalApprovalComponent } from '../../terminal/components/terminal-approval/terminal-approval.component';
 import { terminalApprovalTheme } from '../../terminal/components/terminal-approval/theme';
 import { DcfTextComponent } from '../text/text.component';
@@ -105,22 +103,6 @@ describe('theme regression', () => {
         tokens.every((token) => element.classList.contains(token))
       );
       expect(root, 'chat icon root classes rendered').toBeTruthy();
-    });
-
-    it('keeps primitive badge default theme classes', async () => {
-      await TestBed.configureTestingModule({
-        imports: [PrimitiveBadgeComponent, TranslateModule.forRoot()],
-      }).compileComponents();
-      const fixture = TestBed.createComponent(PrimitiveBadgeComponent);
-      fixture.componentRef.setInput('label', 'Status');
-      fixture.componentRef.setInput('value', 'Live');
-      fixture.detectChanges();
-      expect(typeof (fixture.componentInstance as unknown as { theme: unknown }).theme).toBe('object');
-      const root = fixture.nativeElement.querySelector('span[data-tone]') as HTMLElement;
-      expect(root).toBeTruthy();
-      for (const token of primitiveBadgeTheme.root.split(/\s+/).filter(Boolean)) {
-        expect(root.classList.contains(token), token).toBe(true);
-      }
     });
 
     it('keeps terminal approval default theme classes', async () => {
