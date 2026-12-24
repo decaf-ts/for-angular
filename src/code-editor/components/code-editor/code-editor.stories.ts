@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
-import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/code-editor
@@ -21,6 +21,7 @@ const meta: Meta<DcfCodeEditorComponent> = {
   title: 'Libraries/Code Editor',
   component: DcfCodeEditorComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     args: {
       mode: 'code',
       code: 'const value = $input.value;\nif (typeof value !== "number") {\n  throw new Error("value must be a number");\n}\nreturn value * 2;',
@@ -85,14 +86,9 @@ export const CustomHeight: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [enterDarkMode()],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-code-editor [mode]="mode" [(code)]="code" [placeholder]="placeholder" [ariaLabel]="ariaLabel" [className]="className" [enableDarkMode]="enableDarkMode" />',
-      'Code Editor Theme'
-    ),
-    props: { ...args },
-  }),
+  ...darkStory(
+    '<ngx-decaf-code-editor [mode]="mode" [(code)]="code" [placeholder]="placeholder" [ariaLabel]="ariaLabel" [className]="className" [enableDarkMode]="enableDarkMode" />',
+    (args) => ({ ...args })
+  ),
   args: { mode: 'code', code: 'return $input.value * 2;' },
 };
