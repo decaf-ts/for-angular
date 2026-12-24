@@ -73,7 +73,7 @@ slot contract, and `@Dynamic` / public barrel registration. Run:
 npx ng test for-angular-app --no-watch --include='**/editable-table.component.spec.ts'
 ```
 
-Story: `src/stories/editable-table.stories.ts`.
+Story: `src/lib/components/editable-table/editable-table.stories.ts`.
 
 ## Theme override (`theme` input)
 

@@ -114,7 +114,7 @@ selection, `acceptAttribute` joining, theme contract. Run:
 npm test -- --include="**/file-input.component.spec.ts"
 ```
 
-Stories: `src/stories/file-input.stories.ts`.
+Stories: `src/lib/components/form-elements/file-input/file-input.stories.ts`.
 
 ## Theme override (`theme` input)
 

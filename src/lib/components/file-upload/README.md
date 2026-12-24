@@ -86,7 +86,7 @@ contract. Run:
 npm test -- --include="**/file-upload.component.spec.ts"
 ```
 
-Stories: `src/stories/file-upload.stories.ts`.
+Stories: `src/lib/components/file-upload/file-upload.stories.ts`.
 
 ## Theme override (`theme` input)
 

@@ -114,7 +114,7 @@ text contrast ratios are proven in `src/lib/tokens.spec.ts`. Run:
 npm test -- --include="**/button.component.spec.ts"
 ```
 
-Stories: `src/stories/button.stories.ts`.
+Stories: `src/lib/components/button/button.stories.ts`.
 
 ## Theme override (`theme` input)
 

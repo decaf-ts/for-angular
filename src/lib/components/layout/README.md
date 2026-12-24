@@ -147,7 +147,7 @@ Helper specs: `grid.component.spec.ts`, `flex.component.spec.ts`,
 npm test -- --include="**/layout.component.spec.ts" --include="**/layout.decorator.spec.ts"
 ```
 
-Stories: `src/stories/layout.stories.ts` (with `layout-demo.model.ts`). Live replica
+Stories: `src/lib/components/layout/layout.stories.ts` (with `layout-demo.model.ts`). Live replica
 routes (app): `/layout-replica` (flex) and `/layout-replica-grid` (grid) over
 `src/app/layouts/layout-replica.ts`.
 

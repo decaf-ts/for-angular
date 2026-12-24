@@ -3,7 +3,7 @@ import { DcfChatCodeBlockComponent } from '@decaf-ts/for-angular/agent';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
-const typescriptCode = `import { orders } from 'src/stories/agent/data';\n\nexport async function delayedOrders(status: string, limit = 3) {\n  return orders.where({ status }).orderBy('createdAt', 'asc').limit(limit);\n}`;
+const typescriptCode = `import { orders } from './data';\n\nexport async function delayedOrders(status: string, limit = 3) {\n  return orders.where({ status }).orderBy('createdAt', 'asc').limit(limit);\n}`;
 const pythonCode = `def delayed_orders(status: str, limit: int = 3):\n    return orders.where(status=status).order_by('created_at').limit(limit)`;
 const meta: Meta<DcfChatCodeBlockComponent> = {
   title: 'Libraries/Agent/Code Block',

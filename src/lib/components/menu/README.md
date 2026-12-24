@@ -159,7 +159,7 @@ route tree transformation rules). Run:
 npm test -- --include="**/menu.component.spec.ts" --include="**/menu-footer.spec.ts" --include="**/menu.builder.spec.ts"
 ```
 
-Stories: `src/stories/menu.stories.ts`.
+Stories: `src/lib/components/menu/menu.stories.ts`.
 
 ## Theme override (`theme` input)
 

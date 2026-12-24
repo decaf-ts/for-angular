@@ -104,7 +104,7 @@ Run:
 npm test -- --include="**/table.component.spec.ts"
 ```
 
-Story: `src/stories/table.stories.ts`.
+Story: `src/lib/components/table/table.stories.ts`.
 Every data cell is keyboard reachable, has a readable accessible name, and activates the
 same READ fallback as a pointer click with Enter or Space.
 

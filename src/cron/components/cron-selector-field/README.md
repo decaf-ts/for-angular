@@ -70,4 +70,4 @@ and form submit acceptance/blocking with the builder closed. Run:
 npm run test:fast -- --include='**/cron-selector-field.component.spec.ts'
 ```
 
-Stories: `src/stories/cron/cron-selector-field.stories.ts`.
+Stories: `src/cron/components/cron-selector-field/cron-selector-field.stories.ts`.

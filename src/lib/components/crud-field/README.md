@@ -220,7 +220,7 @@ event forwarding, dirty marking and the theme contract. Run:
 npm test -- --include="**/crud-field.component.spec.ts"
 ```
 
-Stories: `src/stories/crud-field.stories.ts`.
+Stories: `src/lib/components/crud-field/crud-field.stories.ts`.
 
 ## Hidden fields
 

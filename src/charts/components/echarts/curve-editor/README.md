@@ -125,5 +125,5 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
   ```bash
   npm run test:fast -- --include='**/charts/**/*.spec.ts'
   ```
-- Story: `src/stories/charts/curve-editor.stories.ts` — Default, Linear, Formula
+- Story: `src/charts/components/echarts/curve-editor/curve-editor.stories.ts` — Default, Linear, Formula
   driven, Unlocked endpoints, Custom ranges, Empty, Dark mode.

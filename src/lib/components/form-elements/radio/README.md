@@ -134,7 +134,7 @@ option ignored, shared native radio name in every mode, single-box branch). Run:
 npm test -- --include="**/radio.component.spec.ts"
 ```
 
-Story: `src/stories/radio.stories.ts`.
+Story: `src/lib/components/form-elements/radio/radio.stories.ts`.
 
 ## Theme override (`theme` input)
 

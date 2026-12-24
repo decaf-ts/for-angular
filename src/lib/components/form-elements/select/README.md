@@ -262,7 +262,7 @@ Run:
 npx ng test for-angular-app --watch=false --include="**/select.component.spec.ts" --include="**/multi-select.component.spec.ts"
 ```
 
-Story: `src/stories/select.stories.ts` — `Default` (args-driven), `Open`, `Searchable`,
+Story: `src/lib/components/form-elements/select/select.stories.ts` — `Default` (args-driven), `Open`, `Searchable`,
 `Scroll`, `States`, `Controlled select`, `Edge cases`, `Ionic (native=false)`, `Ionic
 interfaces`, `Dark mode` and `Dark mode (open)`.
 

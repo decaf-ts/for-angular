@@ -172,5 +172,5 @@ properties, the single focus indicator and stylesheet, translated `aria-label`, 
 `IDecafComponent` signals, dark-palette wiring, the translated close button (both locales) with
 focus return, Escape dismissal, `ngOnDestroy` keyboard teardown and route-navigation close.
 
-Story contract: `src/stories/math/math-input.stories.spec.ts`. Stories:
-`src/stories/math/math-input.stories.ts`.
+Story contract: `src/math/components/math-input/math-input.stories.spec.ts`. Stories:
+`src/math/components/math-input/math-input.stories.ts`.

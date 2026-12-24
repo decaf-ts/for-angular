@@ -100,7 +100,7 @@ inherited `translatable` hydration and translation). Run:
 npm run test:fast -- --include='**/alert.component.spec.ts' --include='**/alert-base-directive.contract.spec.ts'
 ```
 
-Stories: `src/stories/alert.stories.ts` (`For Angular/Alert`; covers the translated/verbatim header and
+Stories: `src/lib/components/alert/alert.stories.ts` (`For Angular/Alert`; covers the translated/verbatim header and
 message contract).
 
 ## Theme override (`theme` input)

@@ -18,7 +18,7 @@ Any request ("create a page", "create a component", "create a form"...) starts b
 | ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
 | `src/lib/`          | Library source, published as `@decaf-ts/for-angular`; `public-apis.ts` is the entry point | Primary work area              |
 | `src/app/`          | Ionic sidemenu test/demo app used to exercise the library                                 | Primary work area              |
-| `src/stories/`      | Storybook stories (`*.stories.ts`)                                                        | Primary work area              |
+| `src/stories/`      | Story helpers and the stories that show no single component; the others sit beside theirs      | Primary work area              |
 | `src/assets/`       | Static app assets                                                                         |                                |
 | `src/environments/` | Angular environment configs (dev/prod)                                                    |                                |
 | `src/theme/`        | Ionic theme variables (SCSS)                                                              |                                |
@@ -64,7 +64,7 @@ Durable project decisions go in `instructions.md` under Decisions.
 - Library components/services/directives are scaffolded under `src/lib/components`, `src/lib/services`, `src/lib/directives` per `angular.json` schematics defaults; component style is SCSS, standalone.
 - Library build uses `@angular/build:ng-packagr` against `ng-package.json`; app build/serve uses the custom esbuild builder (`@angular-builders/custom-esbuild`, extended by `esbuild.config.js`).
 - Tailwind CSS 4 runs through PostCSS (`.postcssrc.json`); global styles are `src/tailwind.scss`, `src/theme/variables.scss`, `src/global.scss`.
-- Storybook (`npm run storybook`, build with `npm run storybook:build`) documents library components; stories live in `src/stories/`.
+- Storybook (`npm run storybook`, build with `npm run storybook:build`) documents library components; a story lives beside its component; `src/stories/` keeps the shared helpers, the story models and the stories that show no single component (`configure`, `form-elements-gallery`, `dashboard.page`, `model-builder.page`).
 - Peer dependencies include the `@decaf-ts/*` family (core, decorators, ui-decorators, for-http, etc.) — treat these as the domain/data layer the library integrates with, not code to reimplement.
 - Formatting via Prettier (`npm run format`, limited to ts, css, json and scss under src and tests), linting via `npm run lint` (ESLint 9 + angular-eslint 21).
 - **Run every check through the `package.json` scripts, never through `ng`/`vitest`/`playwright` directly nor with
@@ -107,7 +107,7 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 | `decaf-angular-pages`              | Create, edit or wire pages under `src/app/pages/**`, routes in `app.routes.ts`, menu entries and page `providers`.                                                                                         |
 | `decaf-angular-renderer`           | Render models or dynamic components through `ngx-decaf-renderer` (definitions, `RenderSession`, globals, operation renderers).                                                                             |
 | `decaf-angular-styling`            | Make any visual change: Tailwind, SCSS/CSS, dark mode, `ionic.scss` overrides.                                                                                                                             |
-| `decaf-angular-storybook`          | Write or update stories under `src/stories/**`, and whenever a component's inputs/outputs/variants change.                                                                                                 |
+| `decaf-angular-storybook`          | Write or update stories (beside their component), and whenever a component's inputs/outputs/variants change.                                                                                                 |
 | `decaf-angular-testing`            | Write or update any `*.spec.ts` and run the end-of-task validation chain before closing a task.                                                                                                            |
 | `decaf-angular-route-access`       | Guard routes with `@uiguard` (keys read by the app guard from `routeConfig`), gate elements with `*visibleWhen` and declare named rules with `provideDecafAccessRules`.                                    |
 | `decaf-angular-providers`         | Configure the library at bootstrap: every `provide*` in `app.config.ts`, injection tokens, factory providers for handlers that need a service, the environment file. |

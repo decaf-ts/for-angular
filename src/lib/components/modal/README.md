@@ -140,7 +140,7 @@ translation per role, alert layout, confirmation code gate, button colors/visibi
 npm test -- --include="**/modal.component.spec.ts"
 ```
 
-Stories: `src/stories/modal.stories.ts`.
+Stories: `src/lib/components/modal/modal.stories.ts`.
 
 ## Theme override (`theme` input)
 

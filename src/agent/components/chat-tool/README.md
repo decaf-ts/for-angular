@@ -36,5 +36,5 @@ Import `DcfChatToolComponent` from `@decaf-ts/for-angular/agent`.
 
 `chat-tool.component.spec.ts` preserves the 12 upstream behavior tests and adds the eight generic
 component checks for signals, theme slots, computed styles, dark palette, library controls,
-translated names, focus, and target size. `src/stories/agent/chat-tool.stories.ts` ports all six
+translated names, focus, and target size. `src/agent/components/chat-tool/chat-tool.stories.ts` ports all six
 upstream stories and includes state and dark mode coverage.

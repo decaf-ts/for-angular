@@ -85,7 +85,7 @@ both gradient stops (`primary-500` is `#5b2ecc`, 7.77:1 on white; `primary-700` 
 `progress.component.spec.ts` covers range semantics, naming, percent placement, sizes, gradient,
 palette parsing and precedence, hex versus class application, indeterminate behaviour, signal and
 `IDecafComponent` contracts, every theme slot and size key, dark-mode reaction, and the public
-barrel export. The canonical story set is in `src/stories/progress.stories.ts`.
+barrel export. The canonical story set is in `src/lib/components/progress/progress.stories.ts`.
 
 ## Theme override (`theme` input)
 

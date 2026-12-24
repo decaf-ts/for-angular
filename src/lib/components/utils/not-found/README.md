@@ -52,7 +52,7 @@ with app name + current year. Run:
 npm test -- --include="**/not-found.component.spec.ts"
 ```
 
-Story: `src/stories/not-found.stories.ts`.
+Story: `src/lib/components/utils/not-found/not-found.stories.ts`.
 
 ## Theme override (`theme` input)
 

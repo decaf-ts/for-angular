@@ -114,7 +114,7 @@ badges per appearance, theme contract. Run:
 npm test -- --include="**/checkbox.component.spec.ts"
 ```
 
-Stories: `src/stories/checkbox.stories.ts`.
+Stories: `src/lib/components/form-elements/checkbox/checkbox.stories.ts`.
 
 ## Theme override (`theme` input)
 

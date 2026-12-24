@@ -8,17 +8,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
 /** Stories of `src/stories` that show no single component. */
-const STAYS_FOR_GOOD = [
+const STAYS = [
   'configure.stories.ts',
   'dashboard.page.stories.ts',
   'form-elements-gallery.stories.ts',
   'model-builder.page.stories.ts',
 ];
-
-/** Stories and areas that did not move yet. The commit that moves them takes them out. */
-const PENDING: string[] = [];
-
-const STAYS = [...STAYS_FOR_GOOD, ...PENDING];
 
 /** Stories outside `src/stories` that draw no frame, each with the reason. */
 const NO_FRAME: Record<string, string> = {
@@ -100,7 +95,7 @@ describe('stories-contract', () => {
   });
 
   it('reports a story of src/stories that is not in STAYS', () => {
-    const path = 'src/stories/x.stories.ts';
+    const path = `${STORIES_ROOT}x.stories.ts`;
     expect(findingsOf(path, '')).toEqual([`${path}: not in STAYS`]);
     expect(findingsOf('src/stories/configure.stories.ts', '')).toEqual([]);
   });

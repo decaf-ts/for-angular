@@ -136,7 +136,7 @@ hint slot). Run:
 npm test -- --include="**/input-field.component.spec.ts"
 ```
 
-Stories: `src/stories/input-field.stories.ts`.
+Stories: `src/lib/components/form-elements/input-field/input-field.stories.ts`.
 
 ## Theme override (`theme` input)
 

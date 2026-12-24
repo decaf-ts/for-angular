@@ -41,4 +41,4 @@ Each action renders the root `ngx-decaf-button` with `aria-pressed`, `disabled` 
 
 `chat-artifact-toolbar.component.spec.ts` retains all six upstream cases and adds the generic contract proofs for signals, theme, styles, palette, library rendering, translated labels and focus targets.
 
-`src/stories/agent/chat-artifact-toolbar.stories.ts` keeps the upstream all-tools, code-selected, image-selected, disabled and custom-tools stories, with Controls, output Actions and a closing Dark mode story.
+`src/agent/components/chat-artifact-toolbar/chat-artifact-toolbar.stories.ts` keeps the upstream all-tools, code-selected, image-selected, disabled and custom-tools stories, with Controls, output Actions and a closing Dark mode story.

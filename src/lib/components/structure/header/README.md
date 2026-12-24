@@ -77,7 +77,7 @@ and header theme slots. Run:
 npm test -- --include="**/header.component.spec.ts"
 ```
 
-Story: `src/stories/header.stories.ts`.
+Story: `src/lib/components/structure/header/header.stories.ts`.
 
 ## Theme override (`theme` input)
 

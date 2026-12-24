@@ -76,7 +76,7 @@ media-service reaction, theme slots and light/dark image classes. Run:
 npx ng test app --no-watch --include='**/logo.component.spec.ts'
 ```
 
-Story: `src/stories/logo.stories.ts`.
+Story: `src/lib/components/utils/logo/logo.stories.ts`.
 
 ## Theme override (`theme` input)
 

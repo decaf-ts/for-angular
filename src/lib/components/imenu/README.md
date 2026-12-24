@@ -146,7 +146,7 @@ tests (the pane/drawer/collapsed rules in `assets/main.scss`). Run:
 npm test -- --include="**/imenu.component.spec.ts"
 ```
 
-Story: `src/stories/imenu.stories.ts`.
+Story: `src/lib/components/imenu/imenu.stories.ts`.
 
 ## Theme override (`theme` input)
 

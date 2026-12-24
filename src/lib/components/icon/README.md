@@ -83,7 +83,7 @@ button click emission + disabled suppression, and the full fill/shape/color cont
 npm test -- --include="**/icon.component.spec.ts"
 ```
 
-Story: `src/stories/icon.stories.ts`.
+Story: `src/lib/components/icon/icon.stories.ts`.
 
 ## Theme override (`theme` input)
 

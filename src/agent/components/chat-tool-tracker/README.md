@@ -38,7 +38,7 @@ Import `DcfChatToolTrackerComponent` from `@decaf-ts/for-angular/agent`.
 
 `chat-tool-tracker.component.spec.ts` preserves all 14 upstream tests and adds the eight generic
 component checks. The progressbar value, range and translated name are covered there.
-`src/stories/agent/chat-tool-tracker.stories.ts` ports every upstream state and adds the state gallery
+`src/agent/components/chat-tool-tracker/chat-tool-tracker.stories.ts` ports every upstream state and adds the state gallery
 and dark palette story.
 
 ## Native-element exception

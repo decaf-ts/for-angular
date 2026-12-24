@@ -138,6 +138,6 @@ seed behavior, mode extensions, document synchronization and echo suppression,
 syntax diagnostics, fallback behavior, teardown, accessible names, palette
 reconfiguration, the rendered syntax-token palette classes and all theme slots
 through the rendered DOM. The story contract lives in
-`src/stories/code-editor/code-editor.stories.spec.ts`; the stories themselves are
-in `src/stories/code-editor/code-editor.stories.ts` and keep the four upstream
+`src/code-editor/components/code-editor/code-editor.stories.spec.ts`; the stories themselves are
+in `src/code-editor/components/code-editor/code-editor.stories.ts` and keep the four upstream
 examples.

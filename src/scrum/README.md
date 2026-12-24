@@ -51,4 +51,4 @@ and task titles remain host-provided display text.
 - Keep assignment disabled when there are no sprints or the board cannot accept changes.
 
 Component contracts and executable examples live in the three component READMEs
-and their adjacent specs. The story set is `src/stories/scrum/scrum.stories.ts`.
+and their adjacent specs. The story set is `src/scrum/components/scrum-backlog/scrum.stories.ts`.

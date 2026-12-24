@@ -101,7 +101,7 @@ npm test -- --include="**/loading.component.spec.ts"
 Specs creating overlay hosts directly or through `NgxSpinner` must destroy them via
 `NgxRenderingEngine.destroyHostComponent` in `finally` / `afterEach` (L-244).
 
-Story: `src/stories/loading.stories.ts`.
+Story: `src/lib/components/loading/loading.stories.ts`.
 
 ## Theme override (`theme` input)
 

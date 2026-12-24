@@ -110,7 +110,7 @@ error contract, locale keys and the full `pinTheme` slot contract through the DO
 npm run test:fast -- --include='**/pin/pin.component.spec.ts'
 ```
 
-Stories: `src/stories/pin.stories.ts` and the `presentModalPin` flow in `src/stories/modal.stories.ts`.
+Stories: `src/lib/components/form-elements/pin/pin.stories.ts` and the `presentModalPin` flow in `src/lib/components/modal/modal.stories.ts`.
 
 ## Theme override (`theme` input)
 

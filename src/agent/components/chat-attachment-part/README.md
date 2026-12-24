@@ -64,7 +64,7 @@ class. The host keeps only its block layout in SCSS.
 `chat-attachment-part.component.spec.ts` covers all upstream rendering and URL
 allowlist cases, the theme slots, state styles resolved against `src/assets/core.css`,
 the dark palette, translation override, library empty state and signal contract.
-`src/stories/agent/chat-attachment-part.stories.ts` retains the upstream `image`, `text`,
+`src/agent/components/chat-attachment-part/chat-attachment-part.stories.ts` retains the upstream `image`, `text`,
 `fallbackFile` and `imageWithoutUrl` stories, plus `Default`, empty preview and dark
 mode.
 

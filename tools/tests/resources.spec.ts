@@ -58,7 +58,7 @@ describe('never overwrite', () => {
     const barrels = {
       '/src/lib/components/index.ts': "export * from './a/a.component';\n",
       '/src/lib/index.ts': "export * from './components';\n",
-      '/src/stories/index.ts': "export * from './a.stories';\n",
+      '/src/stories/setup.ts': "export * from './a.stories';\n",
     };
     const files = {
       ...barrels,

@@ -76,7 +76,7 @@ same-cycle input re-derivation, engine/public-API registration, and theme slots.
 npm test -- --include="**/pagination.component.spec.ts"
 ```
 
-Story: `src/stories/pagination.stories.ts`.
+Story: `src/lib/components/pagination/pagination.stories.ts`.
 
 ## Theme override (`theme` input)
 

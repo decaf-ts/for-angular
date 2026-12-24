@@ -87,7 +87,7 @@ copy semantics. Run:
 npm test -- --include="**/filter.component.spec.ts"
 ```
 
-Stories: `src/stories/filter.stories.ts`.
+Stories: `src/lib/components/filter/filter.stories.ts`.
 
 The suggestion input uses combobox/listbox semantics. Arrow keys, Home, End and Escape
 navigate or close suggestions while focus stays in the input.

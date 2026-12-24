@@ -104,7 +104,7 @@ registration. Run:
 npm test -- --include="**/searchbar.component.spec.ts"
 ```
 
-Story: `src/stories/searchbar.stories.ts`.
+Story: `src/lib/components/searchbar/searchbar.stories.ts`.
 
 ## Theme override (`theme` input)
 

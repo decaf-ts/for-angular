@@ -100,7 +100,7 @@ Run:
 npm test -- --include="**/password-field.component.spec.ts"
 ```
 
-Stories: `src/stories/password-field.stories.ts`.
+Stories: `src/lib/components/form-elements/password-field/password-field.stories.ts`.
 
 ## Theme override (`theme` input)
 

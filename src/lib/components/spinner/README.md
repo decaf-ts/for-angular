@@ -74,7 +74,7 @@ Run:
 npm test -- --include="**/spinner.component.spec.ts"
 ```
 
-Story: `src/stories/spinner.stories.ts`.
+Story: `src/lib/components/spinner/spinner.stories.ts`.
 
 ## Theme override (`theme` input)
 

@@ -36,5 +36,5 @@ Import `DcfChatTelemetryComponent` from `@decaf-ts/for-angular/agent`.
 ## Verification
 
 `chat-telemetry.component.spec.ts` preserves all 13 upstream tests and adds the eight generic
-component checks. `src/stories/agent/chat-telemetry.stories.ts` ports collapsed, expanded, single-run and
+component checks. `src/agent/components/chat-telemetry/chat-telemetry.stories.ts` ports collapsed, expanded, single-run and
 empty states, with Controls, status coverage and dark mode.

@@ -118,7 +118,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 npm run test:all -- --include='lib/components/form-elements/multi-input/**/*.spec.ts'
 ```
 
-Stories: `src/stories/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,
+Stories: `src/lib/components/form-elements/multi-input/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,
 Types, Max, States and Dark mode galleries.
 
 ## Theme override (`theme` input)

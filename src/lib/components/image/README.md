@@ -94,7 +94,7 @@ Run:
 npm test -- --include="**/image.component.spec.ts"
 ```
 
-Stories: `src/stories/image.stories.ts` (`Components/Image`) — `Caption` and `Grid captions`
+Stories: `src/lib/components/image/image.stories.ts` (`Components/Image`) — `Caption` and `Grid captions`
 cover the caption contract; the story arg for the caption text is `captionText` so it does not
 shadow the `caption` input.
 

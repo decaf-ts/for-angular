@@ -115,7 +115,7 @@ Specs creating toast hosts directly or through `NgxToast` must destroy them via
 `NgxRenderingEngine.destroyHostComponent` in `finally` / `afterEach` (and avoid leaking body hosts
 across spec files; L-244).
 
-Story: `src/stories/toast.stories.ts`.
+Story: `src/lib/components/toast/toast.stories.ts`.
 
 ## Theme override (`theme` input)
 

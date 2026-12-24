@@ -116,7 +116,7 @@ branches). Run:
 npm test -- --include="**/text-area.component.spec.ts"
 ```
 
-Story: `src/stories/text-area.stories.ts`.
+Story: `src/lib/components/form-elements/text-area/text-area.stories.ts`.
 
 ## Theme override (`theme` input)
 

@@ -103,7 +103,7 @@ slots). Run:
 npm test -- --include="**/date-picker.component.spec.ts"
 ```
 
-Stories: `src/stories/date-picker.stories.ts`.
+Stories: `src/lib/components/form-elements/date-picker/date-picker.stories.ts`.
 
 ## Theme override (`theme` input)
 

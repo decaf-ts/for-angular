@@ -126,7 +126,7 @@ boxes and axe in light and dark. Run:
 npm run test:fast -- --include='lib/components/add-properties/add-properties.component.spec.ts'
 ```
 
-Story: `src/stories/add-properties.stories.ts`.
+Story: `src/lib/components/add-properties/add-properties.stories.ts`.
 
 ## Theme override (`theme` input)
 

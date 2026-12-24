@@ -36,5 +36,5 @@ Projected content may use `[chatReasoningContent]` and appears inside the expand
 ## Verification
 
 `chat-reasoning.component.spec.ts` retains all six upstream behavior tests and adds the eight
-generic component checks. `src/stories/agent/chat-reasoning.stories.ts` ports collapsed, expanded,
+generic component checks. `src/agent/components/chat-reasoning/chat-reasoning.stories.ts` ports collapsed, expanded,
 streaming and inline stories, plus the canonical state gallery and dark mode.

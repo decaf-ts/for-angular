@@ -86,4 +86,4 @@ accumulated-chip updates. Run:
 npm run test:fast -- --include='**/cron-builder.component.spec.ts' --include='**/cron-builder.lazy.spec.ts'
 ```
 
-Stories: `src/stories/cron/cron-builder.stories.ts`.
+Stories: `src/cron/components/cron-builder/cron-builder.stories.ts`.

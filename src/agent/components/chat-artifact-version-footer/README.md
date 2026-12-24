@@ -43,4 +43,4 @@ Both actions render `ngx-decaf-button` with its native button semantics, disable
 
 `chat-artifact-version-footer.component.spec.ts` contains all seven upstream test cases plus the eight generic contract proofs for signals, classes, theme slots, resolved styles, dark palette, library controls, names and focus targets.
 
-`src/stories/agent/chat-artifact-version-footer.stories.ts` preserves the upstream middle, first, latest, single and labelled-version examples, adds Controls and output Actions, and closes with Dark mode.
+`src/agent/components/chat-artifact-version-footer/chat-artifact-version-footer.stories.ts` preserves the upstream middle, first, latest, single and labelled-version examples, adds Controls and output Actions, and closes with Dark mode.

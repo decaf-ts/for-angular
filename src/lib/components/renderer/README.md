@@ -76,7 +76,7 @@ output dispatches to a same-named resolved component handler, called as `(compon
 subscriptions, dynamic component references, and teardown.
 
 Specs: `renderer.component.spec.ts`, `NgxRenderingEngine.spec.ts`, and engine contract specs.
-Story examples live in `src/stories/renderer.stories.ts`.
+Story examples live in `src/lib/components/renderer/renderer.stories.ts`.
 
 ## Theme override (`theme` input)
 

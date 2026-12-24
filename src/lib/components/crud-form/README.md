@@ -181,7 +181,7 @@ reset/back, theme contract. Run:
 npm test -- --include="**/crud-form.component.spec.ts"
 ```
 
-Stories: `src/stories/crud-form.stories.ts`.
+Stories: `src/lib/components/crud-form/crud-form.stories.ts`.
 
 ## Hidden fields
 

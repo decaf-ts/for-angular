@@ -94,7 +94,7 @@ array/synthesis/clamping, `startPage`, and the theme contract. Run:
 npm test -- --include="**/crud-wizard.component.spec.ts"
 ```
 
-Stories: `src/stories/crud-wizard.stories.ts`.
+Stories: `src/lib/components/crud-wizard/crud-wizard.stories.ts`.
 
 The active page number in the step indicator carries `aria-current="step"`.
 

@@ -78,7 +78,7 @@ input defaults, engine registration, barrel exports, theme contract. Run:
 npm test -- --include="**/empty-state.component.spec.ts"
 ```
 
-Stories: `src/stories/empty-state.stories.ts`.
+Stories: `src/lib/components/empty-state/empty-state.stories.ts`.
 
 The spinner wrapper is a `role="status"` live region that stays mounted with a translated label;
 `aria-busy` follows `refreshing()`, and the wrapper takes no height while idle (only while the

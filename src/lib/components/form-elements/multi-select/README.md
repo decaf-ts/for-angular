@@ -168,7 +168,7 @@ global rule spec, `src/lib/components/form-elements/host-width.spec.ts`. Run:
 npm test -- --include="**/multi-select.component.spec.ts"
 ```
 
-Stories: `src/stories/multi-select.stories.ts`.
+Stories: `src/lib/components/form-elements/multi-select/multi-select.stories.ts`.
 
 ## Theme override (`theme` input)
 
