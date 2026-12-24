@@ -14,9 +14,9 @@ import type {
   SprintBoardMoveEvent,
 } from '@decaf-ts/for-angular/scrum';
 import { DcfKanbanCardDirective } from '@decaf-ts/for-angular/kanban';
-import '../setup';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 interface DemoTask {
   id: string;
@@ -64,6 +64,7 @@ const meta: Meta<DcfScrumBacklogComponent<DemoTask>> = {
     [DcfScrumBacklogComponent, DcfScrumSprintBoardComponent, DcfSprintSelectorComponent, DcfKanbanCardDirective],
     [],
     {
+      parameters: { dcfFrame: 'full' },
       args: {
         items: tasks,
         config,
@@ -237,18 +238,6 @@ export const CallerClasses: Story = {
   args: { className: 'rounded-xl border border-gray-200 p-3 dark:border-gray-700' } as Story['args'],
 };
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (StoryFn) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return StoryFn();
-    },
-  ],
-  render: (args) => {
-    const controlled = controlledRender(args as StoryArgs);
-    return { ...darkModeTemplate(controlled.template, 'Scrum Theme Colors'), props: controlled.props };
-  },
+  ...darkStory(''),
+  render: (args) => controlledRender(args as StoryArgs),
 };
