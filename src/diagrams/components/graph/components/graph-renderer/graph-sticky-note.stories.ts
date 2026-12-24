@@ -23,11 +23,11 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
 const MANIFESTS = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT;
 const byKind = (kind: string) => MANIFESTS.find((manifest) => manifest.kind === kind);
 
-const code = (id: string, label: string, title: string, description: string) => ({
+const code = (id: string, label: string, title: string, description: string, defaultCode: string) => ({
   id,
   kind: 'core.utility.code',
   label,
-  metadata: { title, description },
+  metadata: { title, description, timeoutMs: 1000, defaultCode },
 });
 const log = (id: string, label: string) => ({ id, kind: 'core.flow.log', label });
 const wire = (source: string, sourcePort: string, target: string, targetPort: string, label: string) => ({
@@ -44,6 +44,7 @@ const wire = (source: string, sourcePort: string, target: string, targetPort: st
   category: 'Loop Body',
   color: '#eab308',
   icon: 'ti-repeat',
+  labels: ['loop', 'body', 'foreach'],
   metadata: {
     title: 'Foreach body',
     description: 'Processes a single item: Switch (even/odd) → Code (log) / Log (discard).',
@@ -69,7 +70,13 @@ const wire = (source: string, sourcePort: string, target: string, targetPort: st
         },
       } as never,
     },
-    code('LogEvenCodeNode', 'Log Even', 'Log even item', 'Logs the even-indexed item and forwards it unchanged.'),
+    code(
+      'LogEvenCodeNode',
+      'Log Even',
+      'Log even item',
+      'Logs the even-indexed item and forwards it unchanged.',
+      'console.log("Even item:", $input.data); return $input.data;'
+    ),
     log('OddLogNode', 'Log Odd'),
   ],
   relations: [
@@ -100,13 +107,26 @@ class StoryForeachBodyWorkflow extends Model {
   category: 'Workflow',
   color: '#f59e0b',
   icon: 'ti-sitemap',
+  labels: ['workflow', 'root'],
   metadata: {
     title: 'Text pipeline',
     description:
       'Splits text into lines, iterates with Foreach, routes even/odd items through Switch to Code (log) or Log (discard).',
   },
   nodes: [
-    code('SplitTextCodeNode', 'Split', 'Split text', 'Splits the input text into chunks of count lines.'),
+    code(
+      'SplitTextCodeNode',
+      'Split',
+      'Split text',
+      'Splits the input text into chunks of count lines.',
+      'const lines = String($input.text ?? "").split("\\n");\n' +
+        'const size = Math.max(1, Number($input.count) || 1);\n' +
+        'const chunks = [];\n' +
+        'for (let i = 0; i < lines.length; i += size) {\n' +
+        '  chunks.push(lines.slice(i, i + size).join("\\n"));\n' +
+        '}\n' +
+        'return chunks;'
+    ),
     {
       id: 'GraphForeachLoopNode',
       kind: 'core.loop.foreach',
