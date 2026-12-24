@@ -245,20 +245,18 @@ export class AppRoutes {
         path: 'dashboard',
         model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
         isCrud: false,
-        operation: OperationKeys.CREATE,
         page: { card: 'blank', fullscreen: true },
-        menu: { label: 'menu.builder', icon: 'ti-tool' },
+        menu: { label: 'menu.builder', icon: 'ti-layout-grid' },
       },
       {
         path: 'model',
         model: () => import('./models/ModelBuilderPageModel').then((m) => m.ModelBuilderPageModel),
         isCrud: false,
-        operation: OperationKeys.READ,
         page: {
           size: 'blank',
           props: { preview: true },
         },
-        menu: { label: 'menu.model_builder', icon: 'ti-tool' },
+        menu: { label: 'menu.model_builder', icon: 'ti-box-model' },
       },
     ],
   })

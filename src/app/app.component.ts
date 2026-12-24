@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DcfShellComponent } from '../lib/components/structure/shell/shell.component';
+import { ShellMenu, ShellModel } from '../lib/components/structure/shell/ShellModel';
 
 @Component({
   selector: 'app-root',
@@ -9,4 +10,7 @@ import { DcfShellComponent } from '../lib/components/structure/shell/shell.compo
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent {}
+export class AppComponent {
+  /** @description Shell configuration of the demo app: the menu is only open or closed, with no hover expansion. */
+  readonly shell = new ShellModel({ menu: new ShellMenu({ hoverable: false }) });
+}
