@@ -1,15 +1,18 @@
-# responsive-image
+# DcfResponsiveImageComponent (`ngx-decaf-responsive-image`)
 
-Component folder `image/responsive-image`.
+Fixed-layout responsive image demo: renders hard-coded `/assets/images/grid-image/*.svg`
+assets inside the `responsiveImageTheme` slots (`wrap`, `frame`, `image`). For consumer
+data use `ngx-decaf-image` or `ngx-decaf-image-grid` instead.
 
-## Theme override (`theme` input)
+## Consumer API
 
-`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
-default theme constant by the `resolvedTheme` computed, so only the given slots change.
+The only input is `theme` (`Partial<IResponsiveImageTheme>`), merged one level deep into
+`responsiveImageTheme`:
 
 ```html
-<ngx-decaf-responsive-image [theme]="{ wrap: 'custom-class' }">…</ngx-decaf-responsive-image>
+<ngx-decaf-responsive-image [theme]="{ frame: 'custom-class' }" />
 ```
 
-Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
-`undefined` restores the defaults.
+## Testing
+
+Spec: `responsive-image.component.spec.ts` (render check + theme slot contract).

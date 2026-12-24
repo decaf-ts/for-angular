@@ -26,6 +26,7 @@
 | `loadedEvent` | document output | — | Emits successful results. |
 | `failedEvent` | string output | — | Emits the failure message. |
 | `reloadRequestedEvent` | id output | — | Emits the id when retry starts. |
+| `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component signals | — | `IDecafComponent` contract members. |
 
 The loader runs once per document id. The retry action starts another load and emits `reloadRequestedEvent`. Preloaded documents take precedence over loader state. Long text previews are limited to 240 characters.
 

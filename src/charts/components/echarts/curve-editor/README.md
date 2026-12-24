@@ -15,21 +15,31 @@ public API — only plain `CurvePoint` data.
 
 ```html
 <ngx-decaf-curve-editor
-  [(points)]="pts"          <!-- two-way; written back x-sorted -->
-  [(formula)]="latex"       <!-- two-way; LaTeX sampled over xRange -->
-  [(interpolation)]="interpolation" <!-- writable model; also accepts one-way [interpolation] -->
+  [(points)]="pts"
+  [(formula)]="latex"
+  [(interpolation)]="interpolation"
   [xRange]="[0, 1]"
   [yRange]="[0, 1]"
-  [lockEndpoints]="true"    <!-- first/last pinned to xRange bounds, not removable -->
-  [height]="320"            <!-- chart height in px -->
-  [className]="'...'"       <!-- IDecafComponent caller classes -->
-  (pointAddedEvent)="..."        <!-- CurvePoint -->
-  (pointRemovedEvent)="..."      <!-- CurvePoint -->
-  (pointMovedEvent)="..."        <!-- { index, point, previous } -->
-  (curveChangedEvent)="..."      <!-- sampled CurvePoint[] (121 samples, not control points) -->
-  (formulaChangedEvent)="..."    <!-- regenerated or applied LaTeX string -->
+  [lockEndpoints]="true"
+  [height]="320"
+  [className]="'...'"
+  (pointAddedEvent)="onPointAdded($event)"
+  (pointRemovedEvent)="onPointRemoved($event)"
+  (pointMovedEvent)="onPointMoved($event)"
+  (curveChangedEvent)="onCurveChanged($event)"
+  (formulaChangedEvent)="onFormulaChanged($event)"
 />
 ```
+
+- `points` and `formula` are two-way models; `points` is written back sorted by `x`, and
+  `formula` is sampled over `xRange` when written.
+- `interpolation` is a writable model (`[interpolation]` also works); `lockEndpoints` pins the
+  first and last point to the `xRange` bounds and keeps them from being removed.
+- Outputs: `pointAddedEvent` (`CurvePoint`), `pointRemovedEvent` (`CurvePoint`), `pointMovedEvent`
+  (`{ index, point, previous }`), `curveChangedEvent` (`CurvePoint[]`, 121 samples, not the control
+  points) and `formulaChangedEvent` (regenerated or applied LaTeX string).
+- `pointAddedEvent` and `pointRemovedEvent` are emitted by the imperative `addPoint` and
+  `removePoint` methods; the only canvas gesture is dragging a handle, which emits `pointMovedEvent`.
 
 `points` is `CurvePoint[]` = `{ x: number; y: number }`. The component also
 exposes imperative methods: `setPoints(points, { regenerateFormula })`,
@@ -90,6 +100,10 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
 - **Model routes**: `interpolation` is a writable `model()` so a render handler
   can update it. `handlers` and `events` are writable registries so the engine
   can run `@uionrender` hooks on this hosted component.
+- **Accessibility**: the chart host is `role="img"` with the translated
+  `component.curve_editor.chart_label`. The draggable handles are pointer-only;
+  a host that must be keyboard-operable provides its own keyboard path (for
+  example a formula input bound to `formula`).
 
 ## Gotchas (do not regress)
 

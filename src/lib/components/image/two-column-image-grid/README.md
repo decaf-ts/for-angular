@@ -1,15 +1,18 @@
-# two-column-image-grid
+# DcfTwoColumnImageGridComponent (`ngx-decaf-two-column-image-grid`)
 
-Component folder `image/two-column-image-grid`.
+Fixed two-column image grid demo: renders hard-coded `/assets/images/grid-image/*.svg`
+assets inside the `twoColumnImageGridTheme` slots (`grid`, `image`). For consumer data use
+`ngx-decaf-image-grid` with `columns="2"` instead.
 
-## Theme override (`theme` input)
+## Consumer API
 
-`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
-default theme constant by the `resolvedTheme` computed, so only the given slots change.
+The only input is `theme` (`Partial<ITwoColumnImageGridTheme>`), merged one level deep into
+`twoColumnImageGridTheme`:
 
 ```html
-<ngx-decaf-two-column-image-grid [theme]="{ grid: 'custom-class' }">…</ngx-decaf-two-column-image-grid>
+<ngx-decaf-two-column-image-grid [theme]="{ grid: 'custom-class' }" />
 ```
 
-Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
-`undefined` restores the defaults.
+## Testing
+
+Spec: `two-column-image-grid.component.spec.ts` (render check + theme slot contract).

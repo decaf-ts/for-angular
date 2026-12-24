@@ -259,7 +259,7 @@ The host width contract lives in the shared global rule spec,
 Run:
 
 ```bash
-npx ng test for-angular-app --watch=false --include="**/select.component.spec.ts" --include="**/multi-select.component.spec.ts"
+npm run test:fast -- --include='**/select.component.spec.ts' --include='**/multi-select.component.spec.ts'
 ```
 
 Story: `src/lib/components/form-elements/select/select.stories.ts` — `Default` (args-driven), `Open`, `Searchable`,

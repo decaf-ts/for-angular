@@ -1,6 +1,7 @@
 # DcfChatArtifactToolbarComponent
 
 `DcfChatArtifactToolbarComponent` renders the available artifact kinds and requests the selected kind from its host.
+Selector: `<ngx-decaf-chat-artifact-toolbar>`.
 
 ## Consumer API
 

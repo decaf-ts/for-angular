@@ -2,6 +2,8 @@
 
 Two-level model and reasoning-effort menu for the agent chat composer. The trigger shows a bolt icon, the selected model name, and a chevron. It shows the localized placeholder when no model is selected.
 
+Selector: `<ngx-decaf-chat-model-selector>`.
+
 The root menu has Model and, when supported, Effort rows. Model opens a searchable pane grouped by provider in catalogue order, with providerless models in the final localized Other group. Effort opens the selected model's effort list. The selector renders only supplied models; it never creates an automatic choice.
 
 Model and effort options reserve a fixed leading check column, including on unselected rows. Their labels are left-aligned in a shared column; provider group headings and pane titles align with those labels.

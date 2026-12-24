@@ -4,7 +4,7 @@ Guide for LLM agents using these components. Read this before writing consumer c
 touching the component internals.
 
 This folder ships three pieces: `DcfMenuComponent` (`ngx-decaf-menu`, the sidebar menu),
-`DcfMenuListComponent` (`ngx-decaf-menu-list`, the recursive tree renderer), and
+`DcfMenuListComponent` (the internal recursive tree renderer, not exported), and
 `builMenu` (route table → `IDcfMenuItem[]` builder). The Ionic-native variant lives
 in `../imenu` and extends `DcfMenuComponent`.
 
@@ -167,7 +167,7 @@ Stories: `src/lib/components/menu/menu.stories.ts`.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-menu-list [theme]="{ panel: 'custom-class' }">…</ngx-decaf-menu-list>
+<ngx-decaf-menu [theme]="{ panel: 'custom-class' }">…</ngx-decaf-menu>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

@@ -115,7 +115,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 `multi-input.component.spec.ts` — run:
 
 ```bash
-npm run test:all -- --include='lib/components/form-elements/multi-input/**/*.spec.ts'
+npm run test:fast -- --include='**/multi-input.component.spec.ts'
 ```
 
 Stories: `src/lib/components/form-elements/multi-input/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,

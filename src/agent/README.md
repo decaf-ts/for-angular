@@ -16,7 +16,7 @@ The component composes the graph I/O viewer from
 ## Install
 
 ```bash
-npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.6.0 ng-diagram@^1.4.0 @ai-sdk/angular@^3.0.166
+npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.13.0 ng-diagram@^1.4.0 @ai-sdk/angular@^3.0.166
 ```
 
 `@decaf-ts/as-graph`, `ng-diagram` and `@ai-sdk/angular` are **optional peer
@@ -33,10 +33,10 @@ and `@decaf-ts/ui-decorators`.
 | Package | Tested range |
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
-| `@decaf-ts/as-graph` | `^0.6.0` (optional peer) |
+| `@decaf-ts/as-graph` | `^0.13.0` (optional peer) |
 | `ng-diagram` | `^1.4.0` (optional peer) |
 | `@ai-sdk/angular` | `^3.0.166` (optional peer) |
-| `@decaf-ts/for-angular` | `0.11.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 `@decaf-ts/as-graph` is MIT-licensed; `ng-diagram` is Apache-2.0. See the
 package `NOTICE` and the [`/diagrams` install note](../diagrams/README.md)

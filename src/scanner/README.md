@@ -78,7 +78,7 @@ Keys live under `scanner.*` in `src/assets/i18n/en.json` and `pt.json` (same key
 
 ## Spec
 
-`scanner/scanner.component.spec.ts` (checks C14–C33, C38, C39 of `workdocs/ai/specs/features/camera-scanner/checks.md`).
+`scanner/scanner.component.spec.ts` (checks C14–C33, C38, C39 of `workdocs/ai/specs/.history/features/camera-scanner/checks.md`).
 
 ```bash
 npx ng test for-angular-app --watch=false --include='scanner/**/*.spec.ts' --reporters=verbose

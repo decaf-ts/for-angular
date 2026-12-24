@@ -46,4 +46,4 @@ outline. The wrapper slots of the sprint selector and the scrum backlog carry no
 - Keep the visible focus ring, offset, 24px minimum target and narrow wrapping.
 
 Spec: `sprint-selector.component.spec.ts`. Run it with the Scrum unit command in
-`workdocs/ai/specs/components/upstream-112026/scrum/checks.md`.
+`workdocs/ai/specs/.history/components/upstream-112026/scrum/checks.md`.

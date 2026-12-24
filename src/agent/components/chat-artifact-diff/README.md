@@ -21,6 +21,7 @@
 | `mode` | `ChatArtifactDiffMode \| null` | `null` | Controlled mode; null uses the internal mode. |
 | `showToggle` | `boolean` | `true` | Shows the mode buttons. |
 | `modeChange` | `ChatArtifactDiffMode` output | — | Emits selected mode changes. |
+| `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component signals | — | `IDecafComponent` contract members. |
 
 The component also implements the standard `IDecafComponent` signals. Its `elementClass` joins the theme root with caller `className`; `enableDarkMode` controls host palette synchronization.
 

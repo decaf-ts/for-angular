@@ -142,9 +142,13 @@ export class WorkflowEditorComponent {
 | `availableNodes` | Node manifests from the catalogue. |
 | `runResultState` | Run lifecycle driving the split view. |
 | `validationIssues` | Structured issues from the last run. |
+| `runFailed` | Render the failed-run banner in the canvas. |
+| `runError` | Error message shown inside the failed-run banner. |
 
 Outputs: `nodeDragEndedEvent`, `edgeDrawnEvent`, `elementsRemovedEvent` and `retryRunResultEvent`.
-All are notifications; the host decides whether to persist.
+All are notifications; the host decides whether to persist. Content marked
+`graphFloatingControls` (for example `app-graph-toolbar`) is projected into the canvas'
+floating-controls slot.
 
 ### Public API surface
 

@@ -17,7 +17,7 @@ READ/DELETE operations. Registered with the Decaf engine via `@Dynamic()`.
 <ngx-decaf-radio
   name="plan"
   [value]="plan"                       <!-- model: current value -->
-  [(checked)]="isSelected"
+  [checked]="isSelected"               <!-- one-way input; reflects the checked state, no checkedChange output -->
   [label]="'plans.basic'"
   [size]="'md'"                        <!-- 'md' (default) | 'sm' -->
   [mode]="'default'"                   <!-- 'default' | 'checkbox' | 'switcher' -->

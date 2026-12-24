@@ -26,7 +26,10 @@
 | `vote` | `null` | Initial `up` or `down` vote. |
 | `canCopy`, `canVote`, `canEdit`, `canDelete` | `null` | Optional capability overrides. |
 | `persistent` | `false` | Keeps the action bar visible. |
+| `messageActions` | `AgentChatMessageAction[]` | `[]` | Contributed actions shown in the overflow menu, filtered by role and ordered by `order` then id. |
+| `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component defaults | `IDecafComponent` signals. |
 | `copyEvent`, `voteChange`, `editEvent`, `deleteMessageEvent` | — | Emit copied text, vote changes, or message ids. |
+| `messageActionEvent` | `AgentChatMessageActionEvent` output | Emits the contributed action selected from the overflow menu. |
 
 The component uses `role="toolbar"`; each button has a translated accessible name mirrored as a `title` tooltip, and pressed state where applicable. Keyboard focus and target size come from the theme classes in `theme.ts`. Clipboard failures still emit the copy event. A temporary copied state resets after two seconds, and its timer is cleared on destroy.
 

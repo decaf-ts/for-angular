@@ -16,7 +16,7 @@ import type { CalendarEvent, CalendarMonthChangeEvent, CalendarSelectionEvent } 
   [year]="year()"
   [month]="month()"
   [selectedDate]="selectedDate()"
-  [events]="events"
+  [calendarEvents]="events"
   (dateSelectedEvent)="handleSelection($event)"
   (monthNavigateEvent)="handleMonthChange($event)"
 />
@@ -28,9 +28,9 @@ import type { CalendarEvent, CalendarMonthChangeEvent, CalendarSelectionEvent } 
 
 ## Inputs and outputs
 
-The component accepts the upstream calendar inputs (`year`, `month`, `selectedDate`, `events`, `today`, `firstDayOfWeek`, labels and `instanceId`) plus `className`, `uid`, `locale`, `refreshing` and `enableDarkMode` from `IDecafComponent`. Empty accessible labels use the `component.calendar.*` translations in English and Portuguese. An empty locale follows the current application language; an explicit locale takes precedence.
+The component accepts the upstream calendar inputs (`year`, `month`, `selectedDate`, `calendarEvents`, `today`, `firstDayOfWeek`, labels and `instanceId`), the selection inputs (`selectionMode`, `selectedRange`, `isDateDisabled`, `minDate`, `maxDate`) plus `className`, `uid`, `locale`, `refreshing` and `enableDarkMode` from `IDecafComponent`. Empty accessible labels use the `component.calendar.*` translations in English and Portuguese. An empty locale follows the current application language; an explicit locale takes precedence.
 
-`dateSelectedEvent` emits `{ date, previousDate, year, month, day }`. `monthNavigateEvent` emits `{ year, month, previousYear, previousMonth, direction }`, with direction `previous`, `next` or `today`.
+`dateSelectedEvent` emits `{ date, previousDate, year, month, day }`. `rangeSelectedEvent` emits `{ start, end }` when a range completes. `monthNavigateEvent` emits `{ year, month, previousYear, previousMonth, direction }`, with direction `previous`, `next` or `today`.
 
 ## Helpers
 

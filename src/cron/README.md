@@ -30,7 +30,7 @@ the required root peers: `@angular/*`, `@ionic/angular`,
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | `cronstrue` | `^3.24.0` (optional peer) |
-| `@decaf-ts/for-angular` | `0.11.x` |
+| `@decaf-ts/for-angular` | `1.0.x` |
 
 `cronstrue` is MIT-licensed. See the package `NOTICE`.
 
@@ -68,10 +68,11 @@ The standalone builder lives at `components/cron-builder/`.
 | `hideDaily` / `hideInterval` / `hideWeekly` | `boolean` (input) | Hide schedule modes. |
 | `disabled` | `boolean` (input) | Disable the builder. |
 
-`CronSelectorFieldComponent` extends the root `CrudFieldComponent` for use in
+`DcfCronSelectorFieldComponent` extends the root `DcfCrudFieldComponent` for use in
 Decaf model-driven forms (selector: `ngx-decaf-cron-selector-field`). It accepts
-`allowEmpty`, `collapsable`, `hideDaily`, `hideInterval`, `hideWeekly`, `describeCron`, and
-the inherited form-field inputs.
+`allowEmpty`, `collapsable`, `hideDaily`, `hideInterval`, `hideWeekly`, `hideFields`,
+`compact`, `describeCron` (default `false`), `multiple` (default `true`), and the inherited
+form-field inputs.
 
 ## License
 

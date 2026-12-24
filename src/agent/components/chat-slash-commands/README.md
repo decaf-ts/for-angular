@@ -2,6 +2,8 @@
 
 Filterable slash-command list used by the chat composer. It matches command names and aliases, supports arrow-key navigation, Home/End, Enter and Escape, and emits the selected command followed by `closeEvent`.
 
+Selector: `<ngx-decaf-chat-slash-commands>`.
+
 ## Import
 
 ```ts

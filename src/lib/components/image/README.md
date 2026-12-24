@@ -13,11 +13,12 @@ This folder exports **five standalone components**: the two parameterized ones i
 - `DcfImageGridComponent` (`ngx-decaf-image-grid`) — responsive grid (1/2/3 logical
   columns) over an `images` array.
 - Subfolder variants (`responsive-image/`, `two-column-image-grid/`,
-  `three-column-image-grid/`) — fixed-layout demo components with **no inputs**; they render
-  hard-coded `/assets/images/grid-image/image-0N.svg` assets.
+  `three-column-image-grid/`) — fixed-layout demo components whose only input is the
+  `theme` override; they render hard-coded `/assets/images/grid-image/image-0N.svg` assets.
 
 None of them extend `DcfBaseDirective`; they are plain standalone components (no
-`@Dynamic()` registration, no outputs, no theming service).
+`@Dynamic()` registration, no outputs, no `NgxMediaService` dark-mode reaction; each
+accepts only the usual `theme` override input).
 
 ## Consumer API
 
@@ -43,8 +44,8 @@ Grid columns map to responsive classes: `1` → `grid-cols-1`; `2` →
 `grid gap-5` base).
 
 Subfolder variants: `<ngx-decaf-responsive-image />`,
-`<ngx-decaf-two-column-image-grid />`, `<ngx-decaf-three-column-image-grid />` — no
-bindings at all.
+`<ngx-decaf-two-column-image-grid />`, `<ngx-decaf-three-column-image-grid />` — no value
+bindings; only the optional `[theme]` override applies.
 
 ### Behavior contracts
 

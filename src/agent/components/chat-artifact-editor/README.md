@@ -26,6 +26,7 @@
 | `placeholder` | `string \| null` | `null` | Code editor placeholder override. |
 | `ariaLabel` | `string \| null` | `null` | Accessible name override for the region and editor. |
 | `contentChange` | `string` output | — | Emits edits from the shared code editor. |
+| `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component signals | — | `IDecafComponent` contract members. |
 
 ## Rendering
 

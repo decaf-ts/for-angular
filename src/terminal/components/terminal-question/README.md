@@ -88,8 +88,9 @@ public `invalid` signal reports whether the last submit attempt found an unanswe
   between palettes.
 - Do not add `ChangeDetectionStrategy.OnPush` or host class metadata: the port contract keeps the
   component config as shipped and binds classes in the template.
-- The `agent.terminal.question.*` keys are not in the catalogs; `AgentTranslateFallbackPipe`
-  renders the English fallbacks. Do not hardcode the copy into the template.
+- The `agent.terminal.question.*` keys live in `src/lib/i18n/data/en.json` and `pt.json`;
+  `AgentTranslateFallbackPipe` still supplies the English fallback when no translation backend is
+  registered. Do not hardcode the copy into the template.
 
 ## Testing
 
@@ -104,7 +105,7 @@ on/off reaction.
 
 ## Kit composition (2026-12-23)
 
-Built on kit components imported from `@decaf-ts/for-angular`: numbered clickable option rows (single-select: `ngx-decaf-button` unstyled, a click only selects, never submits; multi-select: `ngx-decaf-checkbox` marker, row click toggles), free-text answer `ngx-decaf-input` / `ngx-decaf-password-field` (secret), Enter submits, right-aligned Cancel then Submit `ngx-decaf-button`s. The theme sets no font-size or control height. `data-terminal-question-input` now sits on the wrapper of the kit field, not on a native input.
+Built on kit components imported from `@decaf-ts/for-angular`: numbered clickable option rows (single-select: `ngx-decaf-button` unstyled, a click only selects, never submits; multi-select: `ngx-decaf-checkbox` marker, row click toggles), free-text answer `ngx-decaf-input` / `ngx-decaf-password-field` (secret), Enter submits, right-aligned Dismiss then Submit `ngx-decaf-button`s. The theme sets no font-size or control height. `data-terminal-question-input` now sits on the wrapper of the kit field, not on a native input.
 
 ## Layout (owner reference, 2026-12-23)
 

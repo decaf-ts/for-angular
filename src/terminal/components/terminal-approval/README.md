@@ -26,7 +26,7 @@ import { TerminalApprovalComponent } from '@decaf-ts/for-angular/terminal';
   [payload]="activeApproval()"  <!-- tool call awaiting approval; default null -->
   [reason]="reason()"           <!-- host reason overriding the payload reason; default null -->
   [disabled]="busy() !== null"  <!-- blocks every decision and the cancel; default false -->
-  (decideEvent)="decide($event)"     <!-- { approved: true | false } -->
+  (decideEvent)="decide($event)"     <!-- TerminalApprovalDecision -->
   (cancelEvent)="cancelActive()"     <!-- dismiss without a decision -->
 />
 ```
@@ -37,15 +37,17 @@ Contract members (`IDecafComponent`): `className` (caller classes joined to the 
 
 ## Behavior contracts
 
-- **Unknown tool fallback**: a missing or empty `toolName` renders the translated "Unknown tool"
-  text, never an empty cell.
+- **Unknown tool fallback**: when no command is present, a missing or empty `toolName` renders the
+  translated "Unknown tool" text, never an empty cell.
 - **Gated rows**: the description, reason, command and arguments rows render only when their value
   exists; without arguments the stacked arguments row disappears entirely.
-- **Decision**: "Allow once" emits `{ approved: true }` and "Reject" emits
-  `{ approved: false }`, each exactly once per click.
-- **Cancel**: the "Cancel" button and the Escape key emit `cancelEvent` once.
-- **Disabled guard**: `disabled: true` blocks all three emissions, disables all three buttons and
-  is not bypassed by Escape.
+- **Decision**: the selected row emits through Confirm: Allow `{ approved: true }`, Always
+  `{ approved: true, always: true }`, Choices `{ approved: true, choice }`, Deny
+  `{ approved: false }` and the free-text row `{ approved: false, instead }` (plain deny when the
+  text is blank).
+- **Cancel**: the Escape key emits `cancelEvent` once; there is no Cancel button.
+- **Disabled guard**: `disabled: true` disables row selection, the choices picker, the free-text
+  input and Confirm, and blocks both `decideEvent` and `cancelEvent`; Escape is not a bypass.
 - **Reason precedence**: the `reason` input wins over the payload `reason`; when both are absent
   the reason row is hidden.
 - **Arguments rendering**: `argumentsText` is two-space `JSON.stringify` of the payload arguments,
@@ -55,8 +57,8 @@ Contract members (`IDecafComponent`): `className` (caller classes joined to the 
 
 - Root: `[data-terminal-approval]` with `role="group"` and the translated
   `agent.terminal.approval.title` name.
-- Rows: one `[data-terminal-approval-row]` per rendered details row (tool always, then
-  description, reason, command and the stacked arguments row).
+- Rows: one `[data-terminal-approval-row]` per rendered details row (the command row or, when no
+  command exists, the tool-name row, then description and reason).
 - Command: the `<code>` inside the command row carries `[data-terminal-approval-command]`.
 - Arguments: the `<pre tabindex="0">` carries `[data-terminal-approval-arguments]`.
 - Hook classes kept for existing selectors: `terminal-approval`, `terminal-approval__header`,
@@ -80,12 +82,14 @@ Contract members (`IDecafComponent`): `className` (caller classes joined to the 
 - Dark mode has two layers: the host class from the media effect (`dcf-palette-dark`) and the
   `dark:` utilities inside every slot. Keep both; a slot without its `dark:` counterpart drifts
   between palettes.
-- The deny button keeps the error palette (`border-error-500`, `text-error-600`, hover tint
-  `hover:bg-error-50`); the allow button keeps the success palette. Do not swap or add colours.
+- Choice tones come from the theme `tone` map (`default`, `primary`, `warning`, `danger`); the
+  danger tone uses the error palette (`text-error-600 dark:text-error-400`). Do not swap or add
+  colours.
 - Do not add `ChangeDetectionStrategy.OnPush` or host class metadata: the port contract keeps the
   component config as shipped and binds classes in the template.
-- The `agent.terminal.approval.*` keys are not in the catalogs; `AgentTranslateFallbackPipe`
-  renders the English fallbacks. Do not hardcode the copy into the template.
+- The `agent.terminal.approval.*` keys live in `src/lib/i18n/data/en.json` and `pt.json`;
+  `AgentTranslateFallbackPipe` still supplies the English fallback when no translation backend is
+  registered. Do not hardcode the copy into the template.
 
 ## Testing
 
@@ -99,11 +103,11 @@ disabled guard), the `IDecafComponent` surface and the dark on/off reaction.
 
 ## Kit composition (2026-12-23)
 
-Actions are `ngx-decaf-button`s, right-aligned, order Cancel, Reject (danger outline), Allow once (success); the mark and the pending chip are `ngx-decaf-badge`. The theme sets no font-size or control height.
+Options are flat numbered `role="radio"` rows (Allow, Always allow unless `disableAlways`, the choice picker when `payload.choices` is non-empty, Deny and the borderless free-text input) and the footer holds one solid Confirm `ngx-decaf-button`; Escape cancels. The theme sets no font-size or control height.
 
 ## Layout and contract (owner reference, 2026-12-23)
 
-Title "Permission required", muted status line, monospace block (`$ command`, or tool name plus description, reason and arguments), then a radiogroup of flat numbered rows: 1 Allow, 2 Always allow this command, 3 Allow and switch to `<ngx-decaf-select>` (only when `payload.choices` is non-empty), Deny, and a last borderless input ("Tell the model what to do instead…"). One solid Confirm button; Enter on a row or in the input confirms, Space selects, arrows move focus. Default selection is Deny. Escape still emits `cancelEvent`.
+Title "Permission required", muted status line, monospace block (`$ command`, or tool name plus description, reason and arguments), then a radiogroup of flat numbered rows: 1 Allow, 2 Always allow this command (unless `disableAlways`), 3 Allow and switch to (only when `payload.choices` is non-empty), Deny, and a last borderless input ("Tell the model what to do instead…"). One solid Confirm button; Enter on a row or in the input confirms, Space selects, arrows move focus. Default selection is Deny. Escape still emits `cancelEvent`.
 
 New OPTIONAL fields (backward compatible): `TerminalApprovalPayload.choices: TerminalApprovalChoice[]` (`{ value, label }`), `TerminalApprovalPayload.defaultChoice`, `TerminalApprovalPayload.choicesLabel` (replaces the row-3 label "Allow and switch to"; the i18n text stays the default), and on `TerminalApprovalDecision`: `always`, `choice`, `instead`. Mapping: Allow `{approved:true}`; Always `{approved:true, always:true}`; Choices `{approved:true, choice}`; Deny `{approved:false}`; free text `{approved:false, instead}`. `TerminalApprovalPayload.disableAlways: true` hides the "Always allow this command" row and renumbers the rows below it; a host that cannot remember the decision sets it, so the user is never offered a choice that lasts one call. `ngx-decaf-terminal-surface` forwards the decision untouched. The consumer that produces `choices` and applies `choice`/`always`/`instead` is outside this repository.
 

@@ -1,15 +1,25 @@
-# flex
+# DcfFlexComponent (`ngx-decaf-flex`)
 
-Component folder `layout/flex`.
+UIKit-style flex container. Implements `IDecafComponent`, registers via `@Dynamic()`, and
+binds classes to its host so projected columns stay direct children of the flex box.
 
-## Theme override (`theme` input)
-
-`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
-default theme constant by the `resolvedTheme` computed, so only the given slots change.
+## Consumer API
 
 ```html
-<ngx-decaf-flex [theme]="{ base: 'custom-class' }">…</ngx-decaf-flex>
+<ngx-decaf-flex
+  justify="between"        <!-- left | center | right | between | around -->
+  align="middle"           <!-- stretch | top | middle | bottom -->
+  direction="row"          <!-- row | row-reverse | column | column-reverse -->
+  wrap="wrap"              <!-- wrap | nowrap | wrap-reverse -->
+  gap="small"              <!-- LayoutGridGap | string -> dcf-grid-<gap> -->
+  className="extra"
+/>
 ```
 
-Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
-`undefined` restores the defaults.
+- `hostClass` composes `flexTheme.base` (`dcf-flex`), one `dcf-flex-*` modifier per set
+  input and `dcf-grid-<gap>` when `gap` is set.
+- `theme` merges one level into `flexTheme` (`base` slot).
+
+## Testing
+
+Spec: `flex.component.spec.ts`. Story: `src/lib/components/layout/flex/flex.stories.ts`.

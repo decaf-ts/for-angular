@@ -73,7 +73,7 @@ Spec: `logo.component.spec.ts` — state swapping, dimensions and fallbacks, alt
 media-service reaction, theme slots and light/dark image classes. Run:
 
 ```bash
-npx ng test app --no-watch --include='**/logo.component.spec.ts'
+npm run test:fast -- --include='**/logo.component.spec.ts'
 ```
 
 Story: `src/lib/components/utils/logo/logo.stories.ts`.

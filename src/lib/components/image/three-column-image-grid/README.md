@@ -1,15 +1,18 @@
-# three-column-image-grid
+# DcfThreeColumnImageGridComponent (`ngx-decaf-three-column-image-grid`)
 
-Component folder `image/three-column-image-grid`.
+Fixed three-column image grid demo: renders hard-coded `/assets/images/grid-image/*.svg`
+assets inside the `threeColumnImageGridTheme` slots (`grid`, `image`). For consumer data
+use `ngx-decaf-image-grid` with `columns="3"` instead.
 
-## Theme override (`theme` input)
+## Consumer API
 
-`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
-default theme constant by the `resolvedTheme` computed, so only the given slots change.
+The only input is `theme` (`Partial<IThreeColumnImageGridTheme>`), merged one level deep
+into `threeColumnImageGridTheme`:
 
 ```html
-<ngx-decaf-three-column-image-grid [theme]="{ grid: 'custom-class' }">…</ngx-decaf-three-column-image-grid>
+<ngx-decaf-three-column-image-grid [theme]="{ grid: 'custom-class' }" />
 ```
 
-Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
-`undefined` restores the defaults.
+## Testing
+
+Spec: `three-column-image-grid.component.spec.ts` (render check + theme slot contract).

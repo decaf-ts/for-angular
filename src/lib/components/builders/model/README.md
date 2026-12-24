@@ -3,6 +3,13 @@
 Guide for LLM agents using this component. Read this before writing consumer code or
 touching the component internals.
 
+> **Public selector collision (TICKET-24-12-2026-05):** the exported `ngx-decaf-model-builder`
+> selector belongs to `GraphModelBuilderHostComponent` in the `diagrams` entry point. The
+> `DcfModelBuilderComponent` in this folder is internal (not exported from the package); it is
+> host-registered under `GRAPH_MODEL_BUILDER_COMPONENT` and rendered by that host. Bind only
+> `definition`, `structuredOutputMode` and `structuredOutputChangeEvent` on the selector; the
+> inputs listed for the internal component below are not public selector inputs.
+
 ## What it is
 
 Interactive builder that assembles a Decaf model at runtime: model-level settings (name,
@@ -14,16 +21,23 @@ renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`
 
 ## Consumer API
 
+The exported `ngx-decaf-model-builder` (diagrams host) binds:
+
 ```html
 <ngx-decaf-model-builder
-  [preview]="true"                     <!-- renders builtModel via ngx-decaf-renderer beside the builder -->
-  [flavour]="'ram'"                    <!-- registers uses(flavour) on the built class -->
-  [blacklist]="['uilayout', 'hideOn']" <!-- hides those builder sections (ModelBuilderBlacklist keys) -->
-  [inputModelConstructor]="ModelClass" <!-- loads the editor from the class metadata (priority) -->
-  [inputModel]="modelInstance"         <!-- or from an instance; same instance is not re-loaded -->
-  [className]="'extra'"
+  [definition]="{ model: 'User' }"      <!-- structured-output definition forwarded to the registered builder -->
+  [structuredOutputMode]="true"         <!-- forwarded to the registered builder -->
+  (structuredOutputChangeEvent)="onDefinition($event)"
 />
 ```
+
+Without a host-registered builder the host falls back to a JSON textarea that emits
+`structuredOutputChangeEvent` (parsed object, or `{ model: <raw text> }`).
+
+The internal `DcfModelBuilderComponent` (registered by the app through
+`GRAPH_MODEL_BUILDER_COMPONENT`, not exported) has these inputs, which are not bindable on
+the exported selector: `preview`, `flavour`, `blacklist`, `inputModelConstructor`,
+`inputModel`, `className`.
 
 State is exposed as signals (no persistence — the host owns it): `modelConfig`,
 `properties`, `builtModel`, `buildError`, `buildInfo` (`{ name, count, props }`). Build
@@ -162,12 +176,7 @@ Never run raw `npx ng test` for these specs — checks go through the `package.j
 
 ## Theme override (`theme` input)
 
-`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
-default theme constant by the `resolvedTheme` computed, so only the given slots change.
-
-```html
-<ngx-decaf-model-builder [theme]="{ base: 'custom-class' }">…</ngx-decaf-model-builder>
-```
-
-Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
-`undefined` restores the defaults.
+The exported `ngx-decaf-model-builder` host has no `theme` input. The internal
+`DcfModelBuilderComponent` carries its own `theme` input (`Partial<IModelBuilderTheme>`),
+merged one level deep over the default theme constant by its `resolvedTheme` computed; it is
+configured on the internal component, never through the exported selector.

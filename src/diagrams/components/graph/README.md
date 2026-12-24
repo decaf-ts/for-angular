@@ -1,0 +1,55 @@
+# Graph internal parts
+
+Parent-rendered components of the graph editor. None of these selectors is placed by a
+screen author: each one is mounted by `app-graph-renderer`, its node templates, its edit
+surfaces or the parameter renderer registry. For the placed components see the folder
+READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
+`ngx-decaf-graph-headerbar`, `ngx-decaf-graph-home`, `ngx-decaf-graph-sidebar-menu`,
+`ngx-decaf-graph-templates-gallery` and `app-graph-engine-workflow-picker`.
+
+## Canvas templates and overlays
+
+| Selector | Rendered by | Role |
+| --- | --- | --- |
+| `app-graph-node-template` | `app-graph-renderer` node template map | Member node card: status pill, disable/pin/delete actions; double-click opens inspection. |
+| `app-graph-boundary-node-template` | `app-graph-renderer` node template map | Workflow input/output boundary badge with ports, delete and open-editor activation. |
+| `app-graph-ghost-node-template` | `app-graph-renderer` node template map | Placeholder for loop/switch expansion; requests the node palette with Enter or Space. |
+| `ngx-decaf-graph-edge-template` | `app-graph-renderer` edge template map | Edge line with run-state modifier classes and optional label; editing is out of scope. |
+| `app-graph-logs-widget` | `app-graph-renderer` template | Docked, filterable run console over the `graphRunLog` store. |
+| `app-graph-node-inspection` | `app-graph-renderer` template | Node split view with parameters, settings, docs and output tabs; emits `retryEvent`. |
+| `app-graph-io-viewer` | `app-graph-node-inspection` panes | Read-only JSON, table, schema, raw and binary viewer with cap, search and download. |
+
+## Node editing
+
+| Selector | Rendered by | Role |
+| --- | --- | --- |
+| `app-graph-node-inline-editor` | `app-graph-node-inspection` | Inline CRUD center pane; emits `savedEvent` with a `GraphNodeEditResult` patch. |
+| `app-graph-workflow-input-editor` | `app-graph-node-inspection` | Boundary CRUD control bound to the renderer's workflow-input `FormGroup`. |
+| `app-graph-node-edit-modal` | node template via `ModalController` | Modal node editor; dismiss data is the `GraphNodeEditResult`. |
+| `app-graph-switch-edit-modal` | node template via `ModalController` | Switch case editor; dismiss data is the `GraphSwitchEditResult`. |
+| `app-graph-condition-editor` | edit modal, switch modal, inline editor | Graphical or code condition editor; emits `conditionChange` and `portDelegatedChange`. |
+| `app-graph-port-field` | edit modal and inline editor | Port value/mode editor, preview and output split; hosts `app-code-editor` and `ngx-decaf-model-builder`. |
+
+## Schema-driven parameter renderers
+
+`app-graph-parameter-field` dispatches by parameter type through
+`GraphParameterRendererRegistry` and renders the label, description and first error.
+The renderers it mounts are `app-graph-boolean-parameter`, `app-graph-code-parameter`,
+`app-graph-collection-parameter`, `app-graph-credential-parameter`,
+`app-graph-expression-parameter`, `app-graph-generic-parameter`,
+`app-graph-hidden-parameter`, `app-graph-notice-parameter`, `app-graph-number-parameter`,
+`app-graph-object-parameter`, `app-graph-options-parameter`,
+`app-graph-resource-locator-parameter` and `app-graph-text-parameter`. They share
+`parameter` (required), `value`, `disabled`, `context` inputs and `valueChange`,
+`errorChangeEvent` outputs. `app-graph-hidden-parameter` renders nothing; notices render
+read-only text; collection and object rows recurse through `app-graph-parameter-field`.
+
+## Unused shell
+
+`ngx-decaf-graph-chat` is a stubbed shell: its template is empty and its state members
+are commented out, so it renders nothing. Use the chat components of the `agent` entry.
+
+## Specs
+
+Each folder carries its component spec (`*.component.spec.ts`) and story beside the
+component; run the affected specs with `npm run test:fast -- --include='<spec path>'`.

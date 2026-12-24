@@ -2,6 +2,8 @@
 
 Modal dialog that presents an AI-generated suggestion for review. The user can apply or ignore the suggestion, dismiss it with Escape, or apply it with Enter while the dialog is focused or Ctrl/Cmd+Enter from anywhere.
 
+Selector: `<ngx-decaf-chat-suggestion-dialog>`.
+
 ## Import
 
 ```ts

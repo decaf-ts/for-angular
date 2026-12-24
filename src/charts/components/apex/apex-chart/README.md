@@ -16,7 +16,7 @@ Angular demo.
 
 ## Consumer API
 
-Same bindings as the ECharts components:
+Same bindings as the ECharts components, plus the `colors` input:
 
 | Binding         | Type                      | Default         | Contract                                               |
 | --------------- | ------------------------- | --------------- | ------------------------------------------------------ |
@@ -26,6 +26,7 @@ Same bindings as the ECharts components:
 | `data`          | `model<readonly unknown[] | undefined>` | `undefined` | Direct rows; takes precedence over `dataset`; writable for model-route handlers |
 | `colors`        | `readonly string[]`       | `undefined`     | Series colors, any CSS color or `var(--token)`; unset uses the `CHART_*_SERIES_TOKENS` design tokens |
 | `height`        | `number \| string`        | `320`           | Root height; numbers are CSS pixels                    |
+| `configChange`  | `ChartConfigInput`        | —               | Angular model output of `config`                       |
 | `configChangedEvent` | `ChartConfig`             | —               | Emits the merged config after a form submission        |
 | `chartErrorEvent`    | `unknown`                 | —               | Emits dataset load or ApexCharts rendering failures    |
 
@@ -67,15 +68,17 @@ every family is its decorated model.
   flip in dark mode by themselves.
 
 - **Options are pure functions** (`apex-options.ts`): `buildApexBarOptions`, `buildApexLineOptions`, `buildApexPieOptions`,
-  `buildApexRadarOptions`, `buildApexRadialOptions` and `buildApexOptions`
+  `buildApexRadarOptions`, `buildApexRadialOptions`, `buildApexScatterOptions`, `buildApexFunnelOptions`,
+  `buildApexHeatmapOptions`, `buildApexTreemapOptions` and `buildApexOptions`
   map a configuration, rows, the resolved palette, the height, the container width and an
   optional `IApexAccessibilityLabels` localization input onto ApexCharts options. The bar look
   follows the `bar-chart-one` reference (pill columns rounded at
   both ends, legend hidden for a single series and top-left for several, hidden toolbar, light
   grid); the line look follows the `line-chart-one` reference and renders as an area chart
   (`chart.type: 'area'`, the only shape ApexCharts fills under the stroke): a solid 2px line over a
-  vertical gradient (`0.2 → 0`), no markers, no vertical grid, and the legend hidden unless
-  `legend: true`; `smooth` picks the smooth curve, and `area: false` keeps a plain solid line with
+  vertical gradient (`0.2 → 0`), no markers, no vertical grid, and a line legend the option builder
+  hides unless `legend: true` (the family defaults set `legend: true`, so set `legend: false` to hide
+  it); `smooth` picks the smooth curve, and `area: false` keeps a plain solid line with
   no fill. Row grouping reuses the ECharts helpers.
 - **X-axis labels follow the container width** (BUG-23-11-2026-09, deliberate divergence from
   upstream, which sends no label settings): below `APEX_LABEL_ROTATION_WIDTH` (480px) the labels

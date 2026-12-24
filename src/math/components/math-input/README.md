@@ -7,12 +7,12 @@ touching the component internals.
 
 LaTeX formula input backed by [MathLive](https://mathlive.io). Wraps the `<math-field>`
 custom element, loaded after the first render through a dynamic `import('mathlive')`.
-The package is a declared dependency. If the import fails, the field stays inert and the
+`mathlive` is an optional peer dependency. If the import fails, the field stays inert and the
 component does not throw. Extends `DcfInputFieldComponent`, so it inherits the input field
 contract and appearance, and is registered for dynamic rendering via `@Dynamic()`.
 
 The component loads MathLive's font stylesheet and enables static fonts itself; consumers
-need no global stylesheet or CSS variable setup. See [`../README.md`](../README.md).
+need no global stylesheet or CSS variable setup. See the [math entry README](../../README.md).
 
 ## Consumer API
 
@@ -20,7 +20,7 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
 <ngx-decaf-math-input
   [(value)]="latex"                  <!-- inherited model, type unknown; LaTeX string in practice -->
   [name]="'formula'" [label]="'Formula'"
-  [placeholder]="'Type a formula'"   <!-- raw string passed to MathLive -->
+  [placeholder]="'Type a formula'"   <!-- translation key; literal text when translatable is false -->
   [required]="true" [disabled]="false" [readonly]="false"
   [hint]="'Enter a formula'" [helperText]="'Optional help text'"
   [size]="'large'"                   <!-- small | default | large; defaults to large -->

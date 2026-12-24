@@ -15,7 +15,7 @@ the emitted answer or cancellation. Every visual class comes from [`theme.ts`](.
 
 ## Consumer API
 
-Lives in the secondary entry point `@decaf-ts/for-angular/terminal`; standalone import twice.
+Lives in the secondary entry point `@decaf-ts/for-angular/terminal`; standalone import works too.
 
 ```ts
 import { TerminalSurfaceComponent } from '@decaf-ts/for-angular/terminal';
@@ -60,8 +60,8 @@ re-implements them.
 ## DOM and selector contract
 
 - Root: `[data-terminal-surface]`; the section binds `elementClass()`.
-- Rail items: one `[data-terminal-surface-item]` button per pending row, carrying
-  `[attr.aria-current]="true"` while active.
+- Rail items: one `[data-terminal-surface-item]` button per pending row, bound with
+  `[ariaPressed]` while active.
 - Detail region: `[data-terminal-surface-detail]` with `role="region"` and a translated name.
 - Count: the pending count keeps `role="status"` and `aria-live="polite"`.
 - Hook classes kept for existing selectors: `terminal-surface`, `terminal-surface__header`,
@@ -84,9 +84,9 @@ re-implements them.
 - Dark mode has two layers: the host class from the media effect (`dcf-palette-dark`) and the
   `dark:` utilities inside every slot. Keep both; a slot without its `dark:` counterpart drifts
   between palettes.
-- The `agent.terminal.surface.*` keys are not in the catalogs; `AgentTranslateFallbackPipe`
-  renders the English fallbacks. Do not hardcode the copy into the template and do not add a
-  catalog key.
+- The `agent.terminal.surface.*` keys live in `src/lib/i18n/data/en.json` and `pt.json`;
+  `AgentTranslateFallbackPipe` still supplies the English fallback when no translation backend is
+  registered. Do not hardcode the copy into the template.
 - The body stacks at 720px (`max-[720px]:grid-cols-1`) and the rail caps its height there
   (`max-[720px]:max-h-60 max-[720px]:overflow-y-auto`); neither can be dropped.
 

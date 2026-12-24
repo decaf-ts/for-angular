@@ -15,7 +15,7 @@ npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.14
 
 `echarts`, `@cortex-js/compute-engine` and `apexcharts` are **optional peer
 dependencies** of `@decaf-ts/for-angular`. Install them only in applications
-that import `/charts`; `apexcharts` is loaded lazily by the Apex bar chart. The
+that import `/charts`; `apexcharts` is loaded lazily by the Apex chart components. The
 compute engine evaluates LaTeX formulas against the control points; the editor
 still renders points when the formula is empty.
 
@@ -50,9 +50,9 @@ the formula; the component reports what the user did.
 - `points` and `formula` are two-way bindings. Writing `points` re-renders and
   regenerates the formula; writing `formula` samples it over `xRange` and
   replaces the points.
-- Every interaction emits a typed event (`pointAddedEvent`, `pointRemovedEvent`,
-  `pointMovedEvent`, `curveChangedEvent`, `formulaChangedEvent`). Apply the event to your own
-  state and feed `points` back in.
+- Each edit emits a typed event (`pointAddedEvent` and `pointRemovedEvent` from the imperative
+  `addPoint`/`removePoint`, `pointMovedEvent` from dragging, `curveChangedEvent`,
+  `formulaChangedEvent`). Apply the event to your own state and feed `points` back in.
 - Points are always sorted by ascending `x` before emission. Locked endpoints
   (`lockEndpoints`) keep the first/last `x` pinned to `xRange` and cannot be
   removed.
@@ -173,8 +173,9 @@ failures. `READ` hides the form; `CREATE` and `UPDATE` render it.
 ### Configuration fields
 
 The decorated create/update form uses these family-specific fields. `title` is
-optional and defaults to `''`; `legend` and `tooltip` default to `true` in
-every family. `seriesField` splits rows into series when present.
+optional and defaults to `''`; `legend` and `tooltip` default to `true` in every
+ECharts family. Apex radial defaults `legend` to `false`, and Apex funnel and
+treemap have no legend. `seriesField` splits rows into series when present.
 
 | Family | Fields and defaults |
 | --- | --- |
@@ -218,9 +219,10 @@ loaded when the chart first renders.
 | `config` | `ChartConfigInput` model | Family defaults | Plain config or decorated model; submitted form values are written back and emit `configChangedEvent`. |
 | `dataset` | `ChartDatasetBinding` | `undefined` | Query source to sub-query or already narrowed view. |
 | `datasetQuery` | `VirtualDatasetQuery` | `{}` | Query applied to a source only. |
-| `data` | `readonly unknown[]` | `undefined` | Direct rows; takes precedence over `dataset`. |
+| `data` | `model<readonly unknown[] \| undefined>` | `undefined` | Direct rows; takes precedence over `dataset`; writable for model-route handlers. |
 | `colors` | `readonly string[]` | `undefined` | Series colors (any CSS color or `var(--token)`); unset uses the design tokens. |
 | `height` | `number \| string` | `320` | Root height; numbers use CSS pixels. |
+| `configChange` | `ChartConfigInput` output | — | Angular model output of `config`. |
 | `configChangedEvent` | `ChartConfig` output | — | Emits the effective config after a create/update submission. |
 | `chartErrorEvent` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
 
@@ -231,8 +233,11 @@ configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`, `ApexRadialChartCon
 
 The `config` model also exposes Angular's `configChange` output. Every wrapper
 selects its family, and the base selector renders bars by default.
-`buildApexBarOptions` and `buildApexOptions` are exported for hosts that need to
-build the same Apex bar-chart options outside the component.
+The family option builders (`buildApexBarOptions`, `buildApexLineOptions`,
+`buildApexPieOptions`, `buildApexRadarOptions`, `buildApexRadialOptions`,
+`buildApexScatterOptions`, `buildApexFunnelOptions`, `buildApexHeatmapOptions`,
+`buildApexTreemapOptions`) and `buildApexOptions` are exported for hosts that
+need to build the same Apex options outside the component.
 
 ### Virtual datasets
 

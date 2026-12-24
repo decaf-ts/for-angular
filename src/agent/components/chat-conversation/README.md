@@ -15,7 +15,12 @@ state.
 ```html
 <ngx-decaf-chat-conversation [messages]="messages()" [running]="running()">
   @for (message of messages(); track message.id) {
-    <ngx-decaf-chat-message [message]="message" />
+    <ngx-decaf-chat-message
+      [role]="message.role"
+      [content]="message.content"
+      [parts]="message.parts ?? []"
+      [createdAt]="message.createdAt"
+    />
   }
 </ngx-decaf-chat-conversation>
 ```

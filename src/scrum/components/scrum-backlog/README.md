@@ -50,4 +50,4 @@ semantics, keyboard ordering and focus treatment.
 - Preserve the task title in each control's accessible name and event isolation.
 
 Spec: `scrum-backlog.component.spec.ts`. Run it with the Scrum unit command in
-`workdocs/ai/specs/components/upstream-112026/scrum/checks.md`.
+`workdocs/ai/specs/.history/components/upstream-112026/scrum/checks.md`.

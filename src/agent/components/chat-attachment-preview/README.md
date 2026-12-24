@@ -2,6 +2,8 @@
 
 Preview strip for files staged for the next chat message. It renders allowlisted image thumbnails, short text previews, file metadata and a remove action for each attachment.
 
+Selector: `<ngx-decaf-chat-attachment-preview>`.
+
 ## Import
 
 ```ts

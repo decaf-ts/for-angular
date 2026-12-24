@@ -57,8 +57,8 @@ import type { TerminalEmulatorDataEvent, TerminalEmulatorResizeEvent, TerminalEm
 Contract members (`IDecafComponent`): `className` (caller classes joined to the root slot),
 `uid` (`dcf-terminal-emulator-<random>`), `locale` (re-resolves the accessible name),
 `refreshing`, `enableDarkMode` (default `true`), `elementClass` and the class-map `theme` property
-(no public `theme` input, matching the terminal siblings). Registration through the decaf dynamic
-registry comes from `@Dynamic()`.
+(no public `theme` input; the approval, question and surface siblings accept a partial theme
+override). Registration through the decaf dynamic registry comes from `@Dynamic()`.
 
 Public methods:
 
@@ -113,10 +113,11 @@ Public methods:
   consumers of the `/terminal` entry but stay lazy dynamic imports, and optional peers at package
   level for consumers of other entries.
 - Do not remove the `Tab`/`Shift+Tab` key handler: it is the keyboard exit.
-- Do not hardcode the copy into the template: the `agent.terminal.emulator.*` keys are not in the
-  catalogs; `AgentTranslateFallbackPipe` renders the English fallbacks.
-- Do not add a public `theme` input: entry components keep the class-map `theme` property and
-  `IDecafComponent.theme` is optional for secondary entries.
+- Do not hardcode the copy into the template: the `agent.terminal.emulator.*` keys live in
+  `src/lib/i18n/data/en.json` and `pt.json`, and `AgentTranslateFallbackPipe` supplies the English
+  fallback when no translation backend is registered.
+- Do not add a public `theme` input here: this component keeps the class-map `theme` property only,
+  while the approval, question and surface siblings expose a partial `theme` input.
 - Do not write to xterm after destroy: late calls must stay no-ops.
 
 ## Testing

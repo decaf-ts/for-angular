@@ -1,0 +1,55 @@
+# Graph feature hosts
+
+Dependency-free hosts for components that belong to other entry points. The `/diagrams`
+entry point must not import `/code-editor`, so hosts render the concrete component the
+application registers through an injection token, or degrade to an Ionic fallback.
+
+| Selector | Token | Fallback |
+| --- | --- | --- |
+| `ngx-decaf-model-builder` | `GRAPH_MODEL_BUILDER_COMPONENT` | `ion-textarea` with JSON definition text |
+| `app-code-editor` | `GRAPH_CODE_EDITOR_COMPONENT` | labelled `ion-textarea` |
+
+## `ngx-decaf-model-builder` (public)
+
+Hosts the graph editor's model-builder component. The selector is also used by the root
+entry's `DcfModelBuilderComponent`; this host's API is the one documented in the
+diagrams API table.
+
+```html
+<ngx-decaf-model-builder
+  [structuredOutputMode]="true"
+  [definition]="definition()"
+  (structuredOutputChangeEvent)="onDefinitionChange($event)"
+/>
+```
+
+Inputs: `structuredOutputMode` (default `false`), `definition` (default `null`).
+Output: `structuredOutputChangeEvent` (`Record<string, unknown>`).
+
+Behaviour: when `GRAPH_MODEL_BUILDER_COMPONENT` is provided, its component renders and
+its `structuredOutputChangeEvent` is forwarded; without it, the fallback textarea
+emits parsed JSON objects on input, or `{ model: raw }` when the text is not a valid
+JSON object. Empty text emits nothing.
+
+The host forwards only `structuredOutputMode` and `definition` to the registered
+component; root-entry builder inputs such as `preview` and `flavour` are not forwarded.
+
+## `app-code-editor` (internal)
+
+Rendered by `app-graph-code-parameter`, `app-graph-condition-editor` and
+`app-graph-port-field`; not placed by screen authors. Inputs: `mode` (`'code'` default,
+or `'formula'`), `code`, `placeholder`, `ariaLabel` (default `'Code editor'`). Output:
+`codeChange`. The fallback textarea is one row and auto-growing in formula mode, eight
+rows in code mode, and always carries the `ariaLabel`.
+
+## Gotchas (do not regress)
+
+- Register the concrete components at bootstrap (`provide: GRAPH_MODEL_BUILDER_COMPONENT`
+  and `provide: GRAPH_CODE_EDITOR_COMPONENT`, as the demo `app.config.ts` does); the
+  hosts fall back silently when the token is unset.
+- The model-builder fallback has a fixed `aria-label`; the registered component owns
+  its own accessibility.
+
+## Spec
+
+No unit spec in this folder.

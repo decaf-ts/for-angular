@@ -54,7 +54,7 @@ Import `DcfBarcodeComponent`, `BarcodeTypes` and `BarcodeType` from
   behind or logs the payload.
 - Missing `DOMParser` fails closed.
 - Empty input shows `ngx-decaf-empty-state` and does not emit a render error.
-- Rendered SVG uses `role="img"` and a translated accessible name; failures use `role="alert"`.
+- The barcode container carries `role="img"` and a translated accessible name (the rendered SVG itself is decorative markup inside it); failures use `role="alert"`.
 - The component follows the Decaf dark-palette signal when `enableDarkMode` is enabled.
 
 ## Gotchas (do not regress)

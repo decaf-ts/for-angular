@@ -9,9 +9,9 @@ CRUD form field wrapping `ngx-decaf-cron-builder`. Extends `DcfCrudFieldComponen
 it inherits the whole `DcfFormFieldDirective` / `DcfBaseDirective` contract (form control
 resolution, validation state, CRUD operation context). It declares `implements IDecafComponent`,
 satisfied by the inherited members: `className`, `uid` and `enableDarkMode` inputs, the `locale`
-and `refreshing` models, and the `elementClass` getter. Required by default. Optional fields
-always allow empty values, preserve their initial value, and open the builder when a saved cron
-exists. The default cron is seeded only for required fields on CREATE; otherwise the builder starts blank (`cronValue` is `''`).
+and `refreshing` models, and the `elementClass` getter. The field is optional unless the inherited
+`required` input is set. Optional fields always allow empty values, preserve their initial value,
+and open the builder when a saved cron exists. The default cron is seeded only for required fields on CREATE; otherwise the builder starts blank (`cronValue` is `''`).
 Registered for dynamic rendering via `@Dynamic()`.
 
 ## Consumer API

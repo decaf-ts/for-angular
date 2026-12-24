@@ -25,6 +25,7 @@
 | `showClear` | `boolean` | `true` | Shows the library clear button. |
 | `heightChangeEvent` | `number` output | — | Emits each accepted new height. |
 | `clearedEvent` | `void` output | — | Signals that the clear action was activated. |
+| `className`, `uid`, `locale`, `refreshing`, `enableDarkMode` | shared component signals | — | `IDecafComponent` contract members. |
 
 The effective bounds remain ordered even if callers supply inverted values. Heights are rounded and clamped; pointer capture is released when the gesture ends. Arrow Up and Down resize by 16 pixels; Home and End select the bounds.
 

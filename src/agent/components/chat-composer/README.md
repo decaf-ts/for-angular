@@ -39,6 +39,7 @@ The composer owns the rounded card and bottom action row. Project an attachment 
 | `minRows`, `maxRows` | `number` | `1`, `6` | Set initial rows and auto-grow ceiling. |
 | `uid`, `locale`, `refreshing`, `enableDarkMode`, `className` | shared component inputs | — | Shared runtime, palette, and styling contract. |
 | `ariaLabel` | `string` | translated default | Override the composer label. |
+| `atFileEnabled` | `boolean` | `false` | Enables the `@path` picker query treating `@` tokens as workspace references. |
 
 ## Outputs
 
@@ -48,6 +49,10 @@ The composer owns the rounded card and bottom action row. Project an attachment 
 | `sendEvent` | `string` | Trimmed prompt ready for submission. |
 | `stopEvent` | `void` | User requested the active response to stop. |
 | `slashQueryEvent` | `string \| null` | Current leading slash query, or `null` outside a query. |
+| `atQueryEvent` | `string \| null` | Active `@path` query without the leading `@`, or `null` outside a mention. |
+| `atNavigateEvent` | `number` | Host should move the `@path` picker selection (`1` down, `-1` up). |
+| `atPickEvent` | `void` | Host should accept the active `@path` candidate. |
+| `atDismissEvent` | `void` | Host should dismiss the `@path` picker. |
 
 ## Behavior
 
@@ -55,6 +60,7 @@ The composer owns the rounded card and bottom action row. Project an attachment 
 - Sending trims the emitted value. The draft clears and regains focus according to the corresponding inputs.
 - While running, the send action becomes stop. The text area can remain editable by setting `disabledWhileRunning` to `false`.
 - Slash input emits its query until whitespace is entered. `acceptSlashCommand` inserts a command and focuses the field.
+- With `atFileEnabled`, an active `@` token emits `atQueryEvent`; ArrowDown/ArrowUp/Escape/Enter drive the `@path` picker through `atNavigateEvent`, `atDismissEvent` and `atPickEvent`. `acceptAtFileReference`, `setDraft`, `removeAtFileToken`, `insertAtCursor`, `clearAtQuery` and `focus` are exposed for host integrations.
 - The textarea grows to `maxRows`, then scrolls internally.
 - Caller classes are appended to the root theme slot. `enableDarkMode` follows the media service palette when enabled.
 

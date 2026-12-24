@@ -37,6 +37,6 @@ Outputs are `taskMovedEvent`, `taskReorderedEvent`, `taskSelectedEvent`, `taskEd
 
 ## Accessibility
 
-The board is a labelled region. Each column is a labelled group containing a semantic list and list items. Cards have translated accessible names and keyboard help descriptions. Keyboard users can focus and select cards, request edit, and move a grabbed card with Space, arrow keys, Enter and Escape. The single-pointer move menu is pending because the dropdown component is not exported by the library package root (P-020). Disabled cards leave the tab order; read-only cards remain selectable. A single polite live region announces move state.
+The board is a labelled region. Each column is a labelled group containing a semantic list and list items. Cards have translated accessible names and keyboard help descriptions. Keyboard users can focus and select cards, request edit, and move a grabbed card with Space, arrow keys, Enter and Escape. No single-pointer move menu is rendered: pointer movement uses drag and drop and the per-card move buttons. Disabled cards leave the tab order; read-only cards remain selectable. A single polite live region announces move state.
 
 Focus indicators, reduced-motion behavior, forced-colors styles and narrow-screen reflow are included in component styles.

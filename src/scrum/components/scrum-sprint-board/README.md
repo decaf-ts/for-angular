@@ -42,4 +42,4 @@ translated accessible label and root sprint data attribute.
 - Keep `className` joined with the root theme and retain responsive min-width behavior.
 
 Spec: `scrum-sprint-board.component.spec.ts`. Run it with the Scrum unit command
-in `workdocs/ai/specs/components/upstream-112026/scrum/checks.md`.
+in `workdocs/ai/specs/.history/components/upstream-112026/scrum/checks.md`.

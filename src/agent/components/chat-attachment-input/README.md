@@ -31,7 +31,7 @@ The file picker is rendered through the library `DcfFileInputComponent`; its nat
 | `disabled` | `boolean` | `false` | Disable intake handling and picker access. |
 | `globalPaste` | `boolean` | `false` | Handle file paste events outside this component. |
 | `maxSize` | `number \| null` | `null` | Maximum allowed file size in bytes. |
-| `uid`, `locale`, `enableDarkMode`, `className` | shared component inputs | — | Shared runtime, palette, and styling contract. |
+| `uid`, `locale`, `refreshing`, `enableDarkMode`, `className` | shared component inputs | — | Shared runtime, palette, and styling contract. |
 | `ariaLabel` | `string \| undefined` | translated default | Override the trigger accessible name. |
 
 ## Outputs

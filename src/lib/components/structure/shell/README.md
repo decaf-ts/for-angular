@@ -6,7 +6,7 @@ owns the single Ionic root element.
 
 ## Current app wiring
 
-The shell is rendered by `src/app/shell/app.component`, outside the `AppRoutes` route table.
+The demo shell is rendered by `src/app/app.component.ts` / `src/app/app.component.html`, outside the `AppRoutes` route table.
 `AppRoutes` contains only route declarations decorated with `@uiroutes()` and `@uipage()` (plus optional `@uiguard()`). Do not
 describe the shell as a route parent. The shell component remains available to applications that
 choose to host it around their outlet.
