@@ -26,9 +26,9 @@ import {
   GraphNodeCatalogCompositeSource,
   GraphSaveService,
 } from '@decaf-ts/for-angular/diagrams';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
-import { provideGraphBackendMock } from '../utils/graph-backend-mock';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { provideGraphBackendMock } from 'src/stories/utils/graph-backend-mock';
 import {
   BOUNDARY_DATA_IO_KIND_SPECS,
   FLOW_LOOPS_UTILITY_LIVE_ONLY_KIND_SPECS,

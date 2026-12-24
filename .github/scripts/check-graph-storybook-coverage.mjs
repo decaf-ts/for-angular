@@ -32,7 +32,7 @@ const REPO_ROOT = process.cwd();
 // tests (and by contributors) without mutating the real sources.
 const WORKFLOW_STORIES =
   process.env.GRAPH_WORKFLOW_STORIES ||
-  path.join(REPO_ROOT, 'src/stories/diagrams/graph-node-workflows.stories.ts');
+  path.join(REPO_ROOT, 'src/app/pages/graph/graph-node-workflows.stories.ts');
 const FIXTURE =
   process.env.GRAPH_COVERAGE_FIXTURE ||
   path.join(REPO_ROOT, 'src/diagrams/components/graph/catalog/GraphNodeBackendCatalogueKinds.ts');

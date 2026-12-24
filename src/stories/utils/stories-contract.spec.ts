@@ -16,18 +16,7 @@ const STAYS_FOR_GOOD = [
 ];
 
 /** Stories and areas that did not move yet. The commit that moves them takes them out. */
-const PENDING = [
-  'diagrams/graph-breadcrumbs.stories.ts',
-  'diagrams/graph-node-workflows.stories.ts',
-  'diagrams/graph-run-item.stories.ts',
-  'diagrams/graph-workflow-create-modal.stories.ts',
-  'diagrams/graph-workflow-item.stories.ts',
-  'diagrams/graph.page.stories.ts',
-  'diagrams/workflow-execution-list.stories.ts',
-  'diagrams/workflow-list.stories.ts',
-  'login.page.stories.ts',
-  'model.page.stories.ts',
-];
+const PENDING: string[] = [];
 
 const STAYS = [...STAYS_FOR_GOOD, ...PENDING];
 
@@ -44,6 +33,13 @@ const NO_FRAME: Record<string, string> = {
     'it opens over the page',
   'src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.stories.ts':
     'it opens over the page',
+  'src/app/pages/graph/executions/workflow-execution-list.stories.ts': 'it is a whole page',
+  'src/app/pages/graph/graph-node-workflows.stories.ts': 'it is a whole page',
+  'src/app/pages/graph/graph-workflow-create-modal.stories.ts': 'it opens over the page',
+  'src/app/pages/graph/graph.page.stories.ts': 'it is a whole page',
+  'src/app/pages/graph/list/workflow-list.stories.ts': 'it is a whole page',
+  'src/app/pages/login/login.page.stories.ts': 'it is a whole page',
+  'src/app/pages/model/model.page.stories.ts': 'it is a whole page',
   'src/lib/components/imenu/imenu.stories.ts': 'a whole application layout with its menu',
   'src/lib/components/menu/menu.stories.ts': 'a whole application layout with its menu',
   'src/lib/components/structure/shell/shell.stories.ts': 'it is the application shell',

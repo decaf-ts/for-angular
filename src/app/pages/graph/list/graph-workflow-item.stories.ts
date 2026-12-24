@@ -8,8 +8,8 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphWorkflowListModel } from 'src/app/models/GraphListModels';
 import { GraphWorkflowItemComponent } from 'src/app/pages/graph/list/graph-workflow-item.component';
 import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CAN_RUN = signal(true);
 const SELECTED_ENGINE = signal<string | undefined>('local');
@@ -33,6 +33,7 @@ const meta: Meta<GraphWorkflowItemComponent> = {
     [],
     [{ provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK }],
     {
+      parameters: { dcfFrame: 'default' },
       args: {
         model: new GraphWorkflowListModel({
           workflowId: 'text-pipeline-workflow',

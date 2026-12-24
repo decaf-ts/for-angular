@@ -5,9 +5,9 @@
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphPage } from 'src/app/pages/graph/graph.page';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
-import { provideGraphBackendMock } from '../utils/graph-backend-mock';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { provideGraphBackendMock } from 'src/stories/utils/graph-backend-mock';
 
 const meta: Meta<GraphPage> = {
   title: 'Libraries/Diagrams/Graph Page',

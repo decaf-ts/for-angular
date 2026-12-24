@@ -19,10 +19,10 @@ import { inject, provideAppInitializer } from '@angular/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { ModelPage } from '../app/pages/model/model.page';
-import { seedRamData } from '../app/ram/seed';
-import en from '../assets/i18n/en.json';
-import libEn from '../lib/i18n/data/en.json';
+import { ModelPage } from './model.page';
+import { seedRamData } from '../../ram/seed';
+import en from '../../../assets/i18n/en.json';
+import libEn from '../../../lib/i18n/data/en.json';
 import {
   DcfCrudFieldComponent,
   DcfCrudFormComponent,
@@ -31,9 +31,9 @@ import {
   DcfPasswordFieldComponent,
   DcfRadioComponent,
   DcfTextAreaComponent,
-} from '../lib/components';
-import { NgxRenderingEngine, provideDecafDbAdapter, SessionRamAdapter } from '../lib/engine';
-import { getStoryMeta } from './utils/story-meta';
+} from '../../../lib/components';
+import { NgxRenderingEngine, provideDecafDbAdapter, SessionRamAdapter } from '../../../lib/engine';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 // Ensure production components are registered in the dynamic engine for canvas rendering,
 // mirroring ModelPage's constructor pins (defense-in-depth against storybook hot reloads).

@@ -17,14 +17,14 @@
  */
 import { CommonModule } from '@angular/common';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { LoginPage } from '../app/pages/login/login.page';
-import { DcfCrudFormComponent } from '../lib/components/crud-form/crud-form.component';
-import { DcfCrudFieldComponent } from '../lib/components/crud-field/crud-field.component';
-import { DcfLayoutComponent } from '../lib/components/layout/layout.component';
-import { DcfInputFieldComponent } from '../lib/components/form-elements/input-field/input-field.component';
-import { DcfPasswordFieldComponent } from '../lib/components/form-elements/password-field/password-field.component';
-import { NgxRenderingEngine } from '../lib/engine/NgxRenderingEngine';
-import { getStoryMeta } from './utils/story-meta';
+import { LoginPage } from './login.page';
+import { DcfCrudFormComponent } from '../../../lib/components/crud-form/crud-form.component';
+import { DcfCrudFieldComponent } from '../../../lib/components/crud-field/crud-field.component';
+import { DcfLayoutComponent } from '../../../lib/components/layout/layout.component';
+import { DcfInputFieldComponent } from '../../../lib/components/form-elements/input-field/input-field.component';
+import { DcfPasswordFieldComponent } from '../../../lib/components/form-elements/password-field/password-field.component';
+import { NgxRenderingEngine } from '../../../lib/engine/NgxRenderingEngine';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 // Ensure production components are registered in dynamic engine for canvas rendering
 NgxRenderingEngine.registerComponent('ngx-decaf-crud-form', DcfCrudFormComponent, true);

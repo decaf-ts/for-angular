@@ -15,8 +15,8 @@ import {
   type GraphEngineDescriptor,
   type GraphEngineWorkflowSummary,
 } from '@decaf-ts/for-angular/diagrams';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const LOCAL_ENGINE: GraphEngineDescriptor = {
   engineId: 'local',

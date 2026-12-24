@@ -4,8 +4,8 @@ import type { GraphRunRow } from 'src/app/services/graph-list/graph-list.service
 import { GraphListService } from 'src/app/services/graph-list/graph-list.service';
 import { WorkflowExecutionListPage } from 'src/app/pages/graph/executions/workflow-execution-list.page';
 import { GraphRunClient } from '@decaf-ts/for-angular/diagrams';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const RUNS: GraphRunRow[] = [
   {

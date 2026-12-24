@@ -7,8 +7,8 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from 'src/app/pages/graph/graph-breadcrumbs.component';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const STEPS: GraphBreadcrumbStep[] = [
   { id: 'workflows', labelKey: 'graph.breadcrumbs.workflows', route: '/workflows' },
@@ -45,6 +45,7 @@ const meta: Meta<GraphBreadcrumbsHostComponent> = {
   title: 'Libraries/Diagrams/Graph Breadcrumbs',
   component: GraphBreadcrumbsHostComponent,
   ...getStoryMeta([GraphBreadcrumbsHostComponent], [], {
+    parameters: { dcfFrame: 'default' },
     argTypes: { steps: { control: false, table: { disable: true } } },
   }),
 };

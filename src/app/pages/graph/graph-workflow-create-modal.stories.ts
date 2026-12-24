@@ -6,8 +6,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { GraphWorkflowCreateModalComponent } from 'src/app/pages/graph/graph-workflow-create.modal';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<GraphWorkflowCreateModalComponent> = {
   title: 'Libraries/Diagrams/Graph Workflow Create Modal',

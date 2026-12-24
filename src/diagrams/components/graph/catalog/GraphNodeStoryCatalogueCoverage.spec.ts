@@ -22,7 +22,7 @@ import {
   P4_LIVE_ONLY_KIND_SPECS,
   STORAGE_TRIGGER_COMMS_DEVOPS_LIVE_ONLY_KIND_SPECS,
 } from 'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-configs.stories';
-import { NODE_WORKFLOWS } from 'src/stories/diagrams/graph-node-workflows.stories';
+import { NODE_WORKFLOWS } from 'src/app/pages/graph/graph-node-workflows.stories';
 import {
   findGraphNodeManifest,
   loadGraphNodeStoryCatalogue,

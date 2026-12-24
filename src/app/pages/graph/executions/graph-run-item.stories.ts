@@ -6,13 +6,14 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphRunListModel } from 'src/app/models/GraphListModels';
 import { GraphRunItemComponent } from 'src/app/pages/graph/executions/graph-run-item.component';
-import '../setup';
-import { getStoryMeta } from '../utils/story-meta';
+import 'src/stories/setup';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<GraphRunItemComponent> = {
   title: 'Libraries/Diagrams/Graph Run Item',
   component: GraphRunItemComponent,
   ...getStoryMeta([], [], {
+    parameters: { dcfFrame: 'default' },
     args: {
       model: new GraphRunListModel({
         runId: 'run-1',
