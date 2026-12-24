@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfCameraComponent } from '@decaf-ts/for-angular/camera';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/camera
@@ -16,6 +16,7 @@ const meta: Meta<DcfCameraComponent> = {
   title: 'Libraries/Camera',
   component: DcfCameraComponent,
   ...getStoryMeta([DcfCameraComponent], [], {
+    parameters: { dcfFrame: 'small' },
     argTypes: {
       facing: {
         control: 'inline-radio',
@@ -61,7 +62,7 @@ export const ManualStart: Story = {
   render: (args) => ({
     props: { ...args, photo: '' },
     template: `
-      <div class="flex max-w-md flex-col gap-3">
+      <div class="flex flex-col gap-3">
         <ngx-decaf-camera #camera [autostart]="false" [facing]="facing" (failedEvent)="failedEvent($event)" />
         <div class="flex gap-2">
           <button type="button" class="dcf-touch-target rounded-lg bg-primary-600 px-4 text-sm text-white dark:bg-primary-500 dark:text-white" (click)="camera.start()">Start</button>
@@ -82,9 +83,5 @@ export const Fullscreen: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  render: (args) => ({
-    ...darkModeTemplate('<ngx-decaf-camera [facing]="facing" [fullscreen]="false" />', 'Camera'),
-    props: args,
-  }),
+  ...darkStory('<ngx-decaf-camera [facing]="facing" [fullscreen]="false" />', (args) => args),
 };
