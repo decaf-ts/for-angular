@@ -9,8 +9,9 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, inject, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { Model, model } from '@decaf-ts/decorator-validation';
-import { graph } from '@decaf-ts/as-graph/shared';
+import { Model, model, required } from '@decaf-ts/decorator-validation';
+import { uielement } from '@decaf-ts/ui-decorators';
+import { graph, graphWorkflowDefinitionOf, input, output } from '@decaf-ts/as-graph/shared';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
 import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from 'src/diagrams/components/graph/catalog/GraphNodeManifestSnapshot';
 import { GraphRendererComponent } from 'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component';
@@ -22,21 +23,135 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
 const MANIFESTS = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT;
 const byKind = (kind: string) => MANIFESTS.find((manifest) => manifest.kind === kind);
 
-/** The small graph the notes sit on: one code node feeding one log node. */
+const code = (id: string, label: string, title: string, description: string) => ({
+  id,
+  kind: 'core.utility.code',
+  label,
+  metadata: { title, description },
+});
+const log = (id: string, label: string) => ({ id, kind: 'core.flow.log', label });
+const wire = (source: string, sourcePort: string, target: string, targetPort: string, label: string) => ({
+  source,
+  sourcePort,
+  target,
+  targetPort,
+  label,
+});
+
+/** Body of the Foreach node: the canvas draws these nodes too. */
+@graph('graph-story-sticky-note-body', {
+  kind: 'workflow',
+  category: 'Loop Body',
+  color: '#eab308',
+  icon: 'ti-repeat',
+  metadata: {
+    title: 'Foreach body',
+    description: 'Processes a single item: Switch (even/odd) → Code (log) / Log (discard).',
+  },
+  nodes: [
+    log('LoopItemLogNode', 'Log Item'),
+    {
+      id: 'EvenOddSwitchNode',
+      kind: 'core.flow.switch',
+      label: 'Switch',
+      metadata: {
+        switch: {
+          cases: [
+            {
+              id: 'even',
+              label: 'Even',
+              condition: { type: 'code', code: 'return $index % 2 === 0;' },
+              outputPort: 'even',
+            },
+          ],
+          defaultPort: 'default',
+          hasDefault: true,
+        },
+      } as never,
+    },
+    code('LogEvenCodeNode', 'Log Even', 'Log even item', 'Logs the even-indexed item and forwards it unchanged.'),
+    log('OddLogNode', 'Log Odd'),
+  ],
+  relations: [
+    wire('workflow', 'item', 'LoopItemLogNode', 'value', 'item'),
+    wire('LoopItemLogNode', 'value', 'EvenOddSwitchNode', 'value', 'item'),
+    wire('EvenOddSwitchNode', 'even', 'LogEvenCodeNode', 'data', 'even'),
+    wire('EvenOddSwitchNode', 'default', 'OddLogNode', 'value', 'odd'),
+    wire('LogEvenCodeNode', 'result', 'workflow', 'result', 'result'),
+    wire('OddLogNode', 'value', 'workflow', 'result', 'result'),
+  ],
+})
+@model()
+class StoryForeachBodyWorkflow extends Model {
+  @required()
+  @uielement('input', { label: 'Item', placeholder: 'Current item' })
+  @input({ handle: 'item' })
+  item!: unknown;
+
+  @required()
+  @uielement('input', { label: 'Processed item', placeholder: 'Processed result' })
+  @output({ handle: 'result' })
+  result!: unknown;
+}
+
+/** The graph the notes sit on: Split, Foreach (with its body) and Log Results. */
 @graph('graph-story-sticky-note', {
   kind: 'workflow',
   category: 'Workflow',
   color: '#f59e0b',
   icon: 'ti-sitemap',
-  metadata: { title: 'Text pipeline', description: 'Splits text into lines and logs the result.' },
+  metadata: {
+    title: 'Text pipeline',
+    description:
+      'Splits text into lines, iterates with Foreach, routes even/odd items through Switch to Code (log) or Log (discard).',
+  },
   nodes: [
-    { id: 'SplitTextCodeNode', kind: 'core.utility.code', label: 'Split' },
-    { id: 'ResultLogNode', kind: 'core.flow.log', label: 'Log Results' },
+    code('SplitTextCodeNode', 'Split', 'Split text', 'Splits the input text into chunks of count lines.'),
+    {
+      id: 'GraphForeachLoopNode',
+      kind: 'core.loop.foreach',
+      label: 'Foreach',
+      metadata: {
+        loop: {
+          body: graphWorkflowDefinitionOf(StoryForeachBodyWorkflow as never),
+          maxIterations: 100,
+          itemPort: 'item',
+          resultPort: 'result',
+          slice: 1,
+        },
+      },
+    },
+    log('ResultLogNode', 'Log Results'),
   ],
-  relations: [{ source: 'SplitTextCodeNode', sourcePort: 'result', target: 'ResultLogNode', targetPort: 'data' }],
+  relations: [
+    wire('workflow', 'count', 'SplitTextCodeNode', 'data', 'count'),
+    wire('workflow', 'text', 'SplitTextCodeNode', 'data', 'text'),
+    wire('SplitTextCodeNode', 'result', 'GraphForeachLoopNode', 'items', 'lines'),
+    wire('GraphForeachLoopNode', 'completed', 'ResultLogNode', 'value', 'results'),
+    wire('ResultLogNode', 'value', 'workflow', 'result', 'final-result'),
+  ],
 })
 @model()
-class StoryStickyNoteWorkflow extends Model {}
+class StoryStickyNoteWorkflow extends Model {
+  @required()
+  @uielement('input', { label: 'Count', placeholder: 'Number of items to process', value: 1 })
+  @input({ handle: 'count', connectionRules: { allowMultiple: true } })
+  count!: number;
+
+  @required()
+  @uielement('textarea', {
+    label: 'Text',
+    placeholder: 'Text to split by newlines',
+    value: 'Hello\nWorld\nFoo\nBar\nBaz',
+  })
+  @input({ handle: 'text', connectionRules: { allowMultiple: true } })
+  text!: string;
+
+  @required()
+  @uielement('input', { label: 'Results', placeholder: 'Processed results' })
+  @output({ handle: 'result', connectionRules: { allowMultiple: true } })
+  result!: unknown[];
+}
 
 function catalogMock() {
   return {
