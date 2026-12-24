@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { BarcodeTypes, DcfBarcodeComponent } from '@decaf-ts/for-angular/barcode';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<DcfBarcodeComponent> = {
   title: 'Libraries/Barcode',
   component: DcfBarcodeComponent,
   ...getStoryMeta([DcfBarcodeComponent], [], {
+    parameters: { dcfFrame: 'default' },
     args: {
       value: 'DECAF-1234-5678',
       type: BarcodeTypes.datamatrix,
@@ -50,8 +51,5 @@ export const InvalidPayload: Story = {
 export const Empty: Story = { args: { value: '   ' } };
 
 export const DarkMode: Story = {
-  render: (args) => ({
-    ...darkModeTemplate('<ngx-decaf-barcode [value]="value" [type]="type" [options]="options" />', 'Barcode'),
-    props: args,
-  }),
+  ...darkStory('<ngx-decaf-barcode [value]="value" [type]="type" [options]="options" />', (args) => args),
 };
