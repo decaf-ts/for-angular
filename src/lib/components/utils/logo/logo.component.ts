@@ -3,13 +3,23 @@
  * @description Standalone brand/logo block component.
  * @summary Renders the brand block used in the lateral menu header (`menuHeader` slot) and
  * potentially the app header, following the app-sidebar reference structure: the icon logo
- * and the full logo are exclusive states, never shown together. While the menu is collapsed
- * only the square icon renders; when the menu is expanded — or while the collapsed rail is
- * hover/focus expanded — the icon is swapped for the full logo image (light/dark source
- * swap) plus the optional title/subtitle text block, mirroring the menu item labels'
- * `group` / `group-hover:` Tailwind pattern.
+ * and the full logo share the same stage, one over the other, and are exclusive in every
+ * settled state. While the menu is collapsed only the square icon is visible; when the menu
+ * expands — or while the collapsed rail is hover/focus expanded — the icon fades out while
+ * the full logo (light/dark source swap) and the optional title/subtitle text fade in and are
+ * revealed left to right (clip-path), in step with the menu width. Hidden layers leave the
+ * accessibility tree through `visibility`.
  */
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, untracked, computed} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  untracked,
+  computed,
+} from '@angular/core';
 import { Dynamic } from '../../../engine/decorators';
 import { NgxMediaService } from '../../../services/media/media.service';
 import { AngularEngineKeys } from '../../../shared/constants';
@@ -20,10 +30,11 @@ import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Standalone brand/logo block component.
- * @summary Swaps between the square icon logo (collapsed rail) and the full logo with text
- * block (expanded menu, or collapsed rail under group hover/focus), following the
- * app-sidebar reference where the two logos are exclusive states. Optional dimensions override
- * the current size fallbacks, and `alt` can name the images independently from the visible title.
+ * @summary Crossfades between the square icon logo (collapsed rail) and the full logo with
+ * text block (expanded menu, or collapsed rail under group hover/focus), following the
+ * app-sidebar reference where the two logos are exclusive in every settled state. Optional
+ * dimensions override the current size fallbacks, and `alt` can name the images independently
+ * from the visible title.
  * @class DcfLogoComponent
  * @category Decorators
  * @example
@@ -74,7 +85,7 @@ export class DcfLogoComponent implements IDecafComponent {
   /**
    * @description Whether the host menu is collapsed.
    * @summary Shows the square icon logo while true (with group-hover/group-focus-within
-   * swap classes) and the full logo plus text block while false.
+   * reveal classes) and the full logo plus text block while false, crossfading between them.
    */
   collapsed = input<boolean>(false);
 
@@ -159,6 +170,22 @@ export class DcfLogoComponent implements IDecafComponent {
   resolveDimension(dimension: LogoDimension | undefined): string | null {
     if (dimension === undefined) return null;
     return typeof dimension === 'number' ? `${dimension}px` : dimension;
+  }
+
+  /**
+   * @description Resolves the collapsed stage width as a CSS custom property value.
+   * @return {string} Caller-provided icon size, or the `w-8` utility fallback (`2rem`).
+   */
+  resolveIconWidth(): string {
+    return this.resolveDimension(this.iconSize()) ?? '2rem';
+  }
+
+  /**
+   * @description Resolves the expanded stage width as a CSS custom property value.
+   * @return {string} Caller-provided logo width, or the `w-28` utility fallback (`7rem`).
+   */
+  resolveLogoWidth(): string {
+    return this.resolveDimension(this.logoWidth()) ?? '7rem';
   }
 
   /**

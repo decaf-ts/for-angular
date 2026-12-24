@@ -1,37 +1,62 @@
-<div [class]="elementClass">
-  <!-- Rail state: icon logo only, centered by the header brand slot. While the menu is
-       collapsed it is swapped out by the rail's group hover/focus expansion, mirroring the
-       app-sidebar reference where the icon and the wordmark are exclusive states. -->
+<div
+  [class]="elementClass"
+  [style.--dcf-logo-icon-w]="resolveIconWidth()"
+  [style.--dcf-logo-logo-w]="resolveLogoWidth()"
+>
+  <!-- Rail state: icon overlaid on the root center (left-aligned while expanded, where the
+       full logo starts at the same left edge). It crossfades with the full logo and with the
+       rail's group hover/focus expansion, mirroring the app-sidebar reference where the icon
+       and the wordmark are exclusive in every settled state. -->
   <img
-    [class]="collapsed() ? resolvedTheme().iconCollapsed : resolvedTheme().iconExpanded"
+    [class]="
+      collapsed() ? resolvedTheme().iconCollapsed : resolvedTheme().iconExpanded
+    "
     [style.width]="resolveDimension(iconSize())"
     [style.height]="resolveDimension(iconSize())"
     [src]="iconSrc()"
     [attr.alt]="resolveAlt()"
   />
 
-  <!-- Expanded state: full logo image with a light/dark source swap; hidden while the menu
-       is collapsed and revealed by the menu rail's group hover expansion, exactly like the
-       menu item labels. -->
-  <div [class]="collapsed() ? resolvedTheme().fullCollapsed : resolvedTheme().fullExpanded">
-    <img
-      [class]="resolveLogoClass(false)"
-      [style.width]="resolveDimension(logoWidth())"
-      [style.height]="resolveDimension(logoHeight())"
-      [src]="logoSrc()"
-      [attr.alt]="resolveAlt()"
-    />
-    <img
-      [class]="resolveLogoClass(true)"
-      [style.width]="resolveDimension(logoWidth())"
-      [style.height]="resolveDimension(logoHeight())"
-      [src]="logoSrcDark()"
-      [attr.alt]="resolveAlt()"
-    />
+  <!-- Shared stage: the full logo starts at the same left edge as the icon and takes its
+       place in flow, revealed left to right by clip-path while the menu widens. -->
+  <div
+    [class]="
+      collapsed()
+        ? resolvedTheme().stackCollapsed
+        : resolvedTheme().stackExpanded
+    "
+  >
+    <div
+      [class]="
+        collapsed()
+          ? resolvedTheme().fullCollapsed
+          : resolvedTheme().fullExpanded
+      "
+    >
+      <img
+        [class]="resolveLogoClass(false)"
+        [style.width]="resolveDimension(logoWidth())"
+        [style.height]="resolveDimension(logoHeight())"
+        [src]="logoSrc()"
+        [attr.alt]="resolveAlt()"
+      />
+      <img
+        [class]="resolveLogoClass(true)"
+        [style.width]="resolveDimension(logoWidth())"
+        [style.height]="resolveDimension(logoHeight())"
+        [src]="logoSrcDark()"
+        [attr.alt]="resolveAlt()"
+      />
+    </div>
   </div>
 
-  <!-- Text block: same collapsed-hidden / hover-reveal contract as the full logo -->
-  <div [class]="collapsed() ? resolvedTheme().textCollapsed : resolvedTheme().textExpanded">
+  <!-- Text block: same left-to-right reveal as the full logo; the collapsed margin keeps it
+       anchored where the expanded layout places it, so nothing moves while the stage swaps. -->
+  <div
+    [class]="
+      collapsed() ? resolvedTheme().textCollapsed : resolvedTheme().textExpanded
+    "
+  >
     @if (title()) {
       <span [class]="resolvedTheme().title">
         {{ title() }}

@@ -127,9 +127,9 @@ export const Collapsed: Story = {
       description: {
         story:
           'Collapsed rail state in a 64px-wide host: only the square icon logo shows, with the ' +
-          'group-hover/group-focus-within swap classes armed. Hovering or focusing the wrapper ' +
-          'swaps the icon for the full logo and the text block, exactly like the hover-expanded ' +
-          'menu rail.',
+          'group-hover/group-focus-within reveal classes armed. Hovering or focusing the wrapper ' +
+          'crossfades the icon out and reveals the full logo and text block left to right over ' +
+          '150ms, exactly like the hover-expanded menu rail.',
       },
     },
   },
