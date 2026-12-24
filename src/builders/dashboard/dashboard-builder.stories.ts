@@ -9,7 +9,7 @@
  * Rows are always unlimited in this builder generation (`rows` resolves to `0`), so the canvas
  * grows with its widgets and no row-limit story exists. The closing `Dark mode` story enters in
  * dark (a story decorator forces `dcf-palette-dark` on mount); the builder is a full-page surface
- * that fills the canvas, so it renders in the frame of `darkStory` — the toolbar Theme
+ * that fills the canvas, so it renders without the `darkModeTemplate` frame — the toolbar Theme
  * global flips back to light.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -130,9 +130,26 @@ export const NoDuplicates: Story = {
  * Dark mode: the full builder canvas (palette, settings, grid, save bar) under the dark palette.
  * Enters in dark — the story decorator applies `dcf-palette-dark` on mount (the same contract the
  * toolbar global uses). The builder is a full-page surface that fills the canvas, so it renders
- * in the frame of `darkStory`; the toolbar Theme global flips back to light.
+ * without the `darkModeTemplate` frame; the toolbar Theme global flips back to light.
  */
 export const DarkMode: Story = {
-  ...darkStory('<ngx-decaf-builder-dashboard />'),
+  // The wrapper keeps the `ion-page` content (absolute) below the header of the bare frame.
+  ...darkStory(
+    `
+      <div class="relative flex-1 min-h-150">
+        <ion-content class="ion-page h-full">
+          <main class="h-full">
+            <ngx-decaf-container>
+              <ngx-decaf-card color="transparent">
+                <ngx-decaf-builder-dashboard />
+              </ngx-decaf-card>
+            </ngx-decaf-container>
+          </main>
+        </ion-content>
+      </div>
+    `,
+    {},
+    { frame: false }
+  ),
   name: 'Dark mode',
 };
