@@ -277,3 +277,6 @@ lefthook-local.yml
 
 # Local files
 /workdocs/ai/
+
+# decaf-angular-ui skill (git-ignored by owner decision)
+/skills/

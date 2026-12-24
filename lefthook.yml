@@ -27,6 +27,12 @@ pre-commit:
         - run: '! command -v codegraph >/dev/null 2>&1 || [ ! -e .codegraph ]'
       run: 'codegraph sync -q . || echo "WARNING: codegraph sync failed; commit continues with a stale index"'
 
+    # The decaf-angular-ui skill folder is git-ignored; regenerate and check it only where it exists.
+    - name: ui-skill
+      skip:
+        - run: '[ ! -d skills/decaf-angular-ui ]'
+      run: npm run build:ui-skill && npm run check:ui-skill
+
 post-checkout:
   jobs:
     - name: codegraph-sync
