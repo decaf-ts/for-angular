@@ -40,14 +40,6 @@ yarn-error.log*
 
 
 # ============================================================
-# Preserve managed AI project state — MUST come before any broad ignore
-# ============================================================
-!workdocs/ai/
-!workdocs/ai/**
-!workdocs/ai/project/
-!workdocs/ai/project/**
-
-# ============================================================
 # Ignore Recursivo
 # ============================================================
 **/.llm-wiki/**
@@ -68,7 +60,6 @@ graphify-out/
 **/.mcp.json
 **/.sktai
 mailpit.md
-
 
 # Pastas comuns
 **/cache/
@@ -190,10 +181,6 @@ tests/resources/credentials.json
 !/workdocs/jsdocs.json
 !/workdocs/plugins/
 !/workdocs/plugins/**
-!/workdocs/ai/
-!/workdocs/ai/**/**
-# Python bytecode from the bundled skill scripts (owner rule, 2026-12-17)
-workdocs/ai/**/__pycache__/
 !/workdocs/readme-md.json
 !/workdocs/Readme.md
 !/workdocs/*-*.md
@@ -237,9 +224,6 @@ workdocs/ai/**/__pycache__/
 src/environments/environment.ts
 !envs/.env
 !envs/.env.*
-/workdocs/ai/specs/**/*.log
-/workdocs/ai/specs/**/*.pid
-/workdocs/ai/specs/**/*-prompt*
 session.txt
 
 /src/package.json
@@ -285,26 +269,11 @@ testem.log
 .tlc/harness/state/
 CLAUDE.md
 lefthook-local.yml
-workdocs/ai/project/instructions.md
 
-# Proof screenshots stay on disk only (owner rule 2026-12-12)
-workdocs/ai/reports/**/*.png
-workdocs/ai/reports/**/*.jpg
-workdocs/ai/reports/**/*.jpeg
-
-# Personal project instructions, local only
-workdocs/ai/project/instructions.md
-
-# Delegation prompts and screenshot evidence of flow folders stay local
-# (canonical: repository-init ignore-patterns.md; placed after !workdocs/ai/**/**)
-workdocs/ai/**/IMPLEMENTER-PROMPT.md
-workdocs/ai/**/REVIEWER-PROMPT.md
-workdocs/ai/tasks/**/evidence/
-
-# Team session state, local only (owner rule, DECAF-26)
-workdocs/ai/sessions/
-/workdocs/ai/skills/spec-lean/scripts
 /graphify-out
 /graphify-out
 /graphify-out
 /.harness-eval
+
+# Local files
+/workdocs/ai/
