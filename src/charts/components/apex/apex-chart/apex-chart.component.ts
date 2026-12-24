@@ -45,6 +45,7 @@ import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import type ApexCharts from 'apexcharts';
+import type { ApexOptions } from 'apexcharts';
 import { toPlainChartConfig } from '../../echarts/chart-config.models';
 import type { ChartConfig, ChartConfigInput, ChartRow, IChartTheme } from '../../echarts/chart/theme';
 import { CHART_DARK_SERIES_TOKENS, CHART_LIGHT_SERIES_TOKENS, CHART_TABLE_ROW_LIMIT } from '../../echarts/chart/theme';
@@ -126,6 +127,8 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   private chart?: ApexCharts;
   /** Apex locale the live chart instance was rendered with; a change rebuilds the instance. */
   private renderedLocale?: string;
+  /** Whether the live instance was rendered with fixed x-axis bounds (scatter over categories). */
+  private renderedBoundedAxis?: boolean;
   private readonly chartDestroyed = signal(false);
   /** Observer that re-applies the options when the host width changes. */
   private resizeObserver: ResizeObserver | null = null;
@@ -189,10 +192,9 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
       nameField?: string;
       valueField?: string;
     };
-    const fields =
-      this.chartType === 'pie' || this.chartType === 'radial'
-        ? [config.nameField || 'name', config.valueField || 'value']
-        : [config.xField || 'x', config.yField || 'y', config.seriesField].filter((field): field is string => !!field);
+    const fields = ['pie', 'radial', 'funnel', 'treemap'].includes(this.chartType)
+      ? [config.nameField || 'name', config.valueField || 'value']
+      : [config.xField || 'x', config.yField || 'y', config.seriesField].filter((field): field is string => !!field);
     return [...new Set(fields)];
   });
   /** Up to two hundred rows rendered in the accessible alternative. */
@@ -387,7 +389,9 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   /**
    * @description Renders the current rows and configuration; the first call creates the ApexCharts instance.
    * @summary A change of the active language destroys and recreates the instance because ApexCharts
-   * loads the chart locale once when it renders; every other change updates the options in place.
+   * loads the chart locale once when it renders. So does a scatter chart that changes between a category and
+   * a numeric x axis, because `updateOptions` merges and would keep the bounds and label formatters of the
+   * categories. Every other change updates the options in place.
    * @return {Promise<void>} Resolves after the chart is created or updated.
    * @private
    */
@@ -411,11 +415,18 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
         accessibility
       );
       await this.zone.runOutsideAngular(async () => {
-        if (this.chart && this.renderedLocale !== accessibility.localeName) {
+        const boundedAxis = this.hasBoundedAxis(options);
+        if (
+          this.chart &&
+          (this.renderedLocale !== accessibility.localeName || this.renderedBoundedAxis !== boundedAxis)
+        ) {
           const previous = this.chart;
           this.chart = undefined;
           this.renderedLocale = undefined;
+          this.renderedBoundedAxis = undefined;
           await previous.destroy();
+          // a newer render that started meanwhile creates the instance
+          if (token !== this.renderToken || this.chartDestroyed()) return;
         }
         if (this.chart) {
           await this.chart.updateOptions(options, true);
@@ -424,10 +435,16 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
         this.chart = new Apex(canvas, options);
         await this.chart.render();
         this.renderedLocale = accessibility.localeName;
+        this.renderedBoundedAxis = boundedAxis;
       });
     } catch (error: unknown) {
       this.chartErrorEvent.emit(error);
     }
+  }
+
+  /** Whether the options fix the bounds of the x axis, as the scatter family does for categories. */
+  private hasBoundedAxis(options: ApexOptions): boolean {
+    return options.xaxis?.max !== undefined;
   }
 
   /**

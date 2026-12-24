@@ -46,6 +46,7 @@ import {
   DcfSpinnerComponent,
   Dynamic,
   generateRandomValue,
+  mergeTheme,
   NgxMediaService,
 } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
@@ -103,6 +104,17 @@ import {
 import { resolveGanttLocale } from './gantt-locale';
 import { GanttTaskDetailModel, ganttTaskDetailDefinition } from './gantt-task-detail.model';
 import type { IGanttTaskDetailCommitResult, IGanttTaskDetailHost } from './gantt-task-detail.handler';
+
+/** Vendor timeline metrics in pixels, shared by the style options and the `autoHeight` calculation. */
+const GANTT_HEADER_HEIGHT = 36;
+const GANTT_ROW_HEIGHT = 32;
+/** Top and bottom borders of the canvas slot. */
+const GANTT_CANVAS_BORDER = 2;
+
+/** Shortcuts every bar accepts, and the ones that only an editable task accepts. */
+const GANTT_READ_SHORTCUTS = 'Enter Space E';
+const GANTT_EDIT_SHORTCUTS =
+  'Enter Space E Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight [ ]';
 
 function ganttDayOrdinal(value: Date): number {
   return Math.floor(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) / 86_400_000);
@@ -192,8 +204,8 @@ function ganttDayOrdinal(value: Date): number {
             ...styleOptions,
             // The vendor positions bars with these metrics (`(rowHeight - barHeight) / 2`), and
             // `gantt-theme.scss` declares the same values as `--gantt-*` variables.
-            headerHeight: 36,
-            rowHeight: 32,
+            headerHeight: GANTT_HEADER_HEIGHT,
+            rowHeight: GANTT_ROW_HEIGHT,
             barHeight: 22,
             primaryColor: 'var(--dcf-gantt-primary)',
             themes: {
@@ -357,6 +369,24 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    */
   readonly keyboardHelp = input('');
   /**
+   * @description Shows the keyboard help on screen.
+   * @summary Defaults to true. When false the text stays in the DOM for assistive technology only and
+   * remains the target of the region's `aria-describedby`.
+   */
+  readonly showHelp = input(true);
+  /**
+   * @description Makes the canvas as tall as its visible rows.
+   * @summary Defaults to false, which keeps the fixed canvas height. When true the height is the header
+   * plus one row per visible task and group plus the horizontal scrollbar, up to 32rem (24rem at or
+   * below 640 px); taller content scrolls inside the canvas.
+   */
+  readonly autoHeight = input(false);
+  /**
+   * @description Partial override of the theme slots.
+   * @summary Merged one level over `ganttTheme`; an absent slot keeps its default classes.
+   */
+  readonly theme = input<Partial<IGanttTheme>>();
+  /**
    * @description Optional prefix for generated element identifiers.
    * @summary Applied to task, column and help element ids; an empty value falls back to `uid`.
    */
@@ -463,14 +493,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected get viewScales(): typeof GANTT_VIEW_SCALES {
     return GANTT_VIEW_SCALES;
   }
-  get theme(): IGanttTheme {
-    return ganttTheme;
-  }
-  /**
-   * Slot constant exposed for the template's direct references to the slots added by the visual
-   * contract (the theme spec and the contract gate read these bindings by name).
-   */
-  protected readonly ganttTheme = ganttTheme;
+  /** Effective slots: the defaults with the `theme` input merged over them. */
+  protected readonly resolvedTheme = computed<IGanttTheme>(() => mergeTheme<IGanttTheme>(ganttTheme, this.theme()));
+  /** Rows the vendor currently shows, collapsed branches excluded; null until its first render. */
+  private readonly visibleRows = signal<number | null>(null);
+  /** Height taken by the vendor's horizontal scrollbar; zero with overlay scrollbars. */
+  private readonly scrollbarHeight = signal(0);
   protected readonly announcement = signal('');
   private readonly editingTaskId = signal<string | null>(null);
   protected readonly editing = computed(() => {
@@ -546,7 +574,22 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected readonly isBusy = computed(() => this.loading() || this.disabled());
   protected readonly vendorViewType = computed(() => ganttViewType(this.viewType()));
   protected readonly resolvedInstanceId = computed(() => this.instanceId()?.trim() || this.uid());
-  readonly elementClass = computed(() => [ganttTheme.root, this.className().trim()].filter(Boolean).join(' '));
+  /** Content height of the canvas for `autoHeight`; null keeps the fixed height of the theme. */
+  protected readonly canvasHeight = computed<string | null>(() => {
+    if (!this.autoHeight()) return null;
+    const rows = this.visibleRows() ?? this.groupRows().length + this.mapping().taskCount;
+    return `${GANTT_HEADER_HEIGHT + rows * GANTT_ROW_HEIGHT + this.scrollbarHeight() + GANTT_CANVAS_BORDER}px`;
+  });
+  /** Catalog key of the default help: it only names the actions the current state accepts. */
+  protected readonly helpKey = computed(() => {
+    if (this.disabled()) return 'keyboard_help_disabled';
+    if (this.readOnly() || !this.draggable()) return 'keyboard_help_readonly';
+    const tasks = [...this.mapping().byId.values()];
+    // loading makes every task non-editable for a moment, which is not a state to describe
+    const locked = !this.loading() && tasks.length > 0 && tasks.every((task) => !task.editable);
+    return locked ? 'keyboard_help_readonly' : 'keyboard_help';
+  });
+  readonly elementClass = computed(() => [this.resolvedTheme().root, this.className().trim()].filter(Boolean).join(' '));
   readonly effectiveLocale = computed(() => this.locale() || this.appLanguage() || 'en');
   private readonly spokenDateFormatter = computed(
     () =>
@@ -596,7 +639,23 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     });
 
     afterEveryRender(() => {
-      if (this.isBrowser) this.decorateBars();
+      if (!this.isBrowser) return;
+      this.decorateBars();
+      this.syncCanvasMetrics();
+    });
+
+    effect(() => {
+      if (!this.canvasHeight() || !this.isBrowser) return;
+      // the vendor measures its viewport on window resize only, so a height change is announced here
+      afterNextRender(
+        () => {
+          const gantt = this.ganttView();
+          gantt?.virtualScroll()?.checkViewportSize();
+          gantt?.ganttRoot()?.computeScrollBarOffset();
+          this.syncCanvasMetrics();
+        },
+        { injector: this.injector }
+      );
     });
 
     effect(() => {
@@ -642,8 +701,8 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
 
   protected viewClass(scale: GanttViewScale): string {
     return this.viewType() === scale
-      ? `${ganttTheme.view} ${ganttTheme.viewActive}`
-      : `${ganttTheme.view} ${ganttTheme.viewInactive}`;
+      ? `${this.resolvedTheme().view} ${this.resolvedTheme().viewActive}`
+      : `${this.resolvedTheme().view} ${this.resolvedTheme().viewInactive}`;
   }
 
   protected setViewType(scale: GanttViewScale): void {
@@ -1335,6 +1394,14 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     (target ?? this.host.nativeElement.querySelector<HTMLElement>('[role="region"]'))?.focus();
   }
 
+  /** Copies the visible row count and the scrollbar height of the vendor view, only for `autoHeight`. */
+  protected syncCanvasMetrics(): void {
+    const gantt = this.ganttView();
+    if (!this.autoHeight() || !gantt) return;
+    this.visibleRows.set(gantt.flatItems.length);
+    this.scrollbarHeight.set(gantt.ganttRoot()?.horizontalScrollbarHeight || 0);
+  }
+
   private decorateBars(): void {
     const selectedId = this.selectedId();
     const busy = this.isBusy();
@@ -1353,10 +1420,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       bar.setAttribute('aria-label', this.barAriaLabel(mapped));
       bar.setAttribute('aria-pressed', String(selectedId === taskId));
       bar.setAttribute('aria-disabled', String(busy));
-      bar.setAttribute(
-        'aria-keyshortcuts',
-        'Enter Space E Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight [ ]'
-      );
+      bar.setAttribute('aria-keyshortcuts', mapped.editable ? GANTT_EDIT_SHORTCUTS : GANTT_READ_SHORTCUTS);
       bar.setAttribute('data-gantt-task-id', taskId);
       bar.classList.toggle('dcf-gantt-bar-selected', selectedId === taskId);
       bar.classList.toggle('dcf-gantt-bar-milestone', mapped.milestone);

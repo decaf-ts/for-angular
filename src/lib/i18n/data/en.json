@@ -679,7 +679,10 @@
         "pie": "Pie",
         "scatter": "Scatter",
         "radar": "Radar",
-        "radial": "Radial"
+        "radial": "Radial",
+        "funnel": "Funnel",
+        "heatmap": "Heatmap",
+        "treemap": "Treemap"
       },
       "form": {
         "title": "Title",
@@ -706,6 +709,9 @@
           "scatter": "Scatter chart",
           "radar": "Radar chart",
           "radial": "Radial chart",
+          "funnel": "Funnel chart",
+          "heatmap": "Heatmap chart",
+          "treemap": "Treemap chart",
           "x_field": "x",
           "y_field": "y",
           "series_field": "series",
@@ -760,6 +766,8 @@
       "edit_task": "Edit {title}",
       "edit_task_unselected": "Select a task to edit",
       "keyboard_help": "Focus a task bar. Enter or Space selects, E edits, Escape closes details, Alt+Arrow moves, Alt+Shift+Arrow resizes, and [ or ] changes progress.",
+      "keyboard_help_readonly": "This timeline is read only. Focus a task bar. Enter or Space selects, E opens the details, and Escape closes them.",
+      "keyboard_help_disabled": "This timeline is disabled and cannot be changed. Focus a task bar. Enter or Space selects, E opens the details, and Escape closes them.",
       "view_day": "Day",
       "view_week": "Week",
       "view_month": "Month",

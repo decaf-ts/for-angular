@@ -11,6 +11,18 @@
   height: 100%;
 }
 
+/* `autoHeight`: as tall as the visible rows, up to the fixed height of the `canvas` slot. */
+.dcf-gantt .dcf-gantt-canvas[data-auto-height] {
+  height: min(var(--dcf-gantt-content-height), 32rem);
+  min-height: 0;
+}
+
+@media (max-width: $dcf-media-sm) {
+  .dcf-gantt .dcf-gantt-canvas[data-auto-height] {
+    height: min(var(--dcf-gantt-content-height), 24rem);
+  }
+}
+
 /* Below the sm breakpoint the 280 px side table leaves the timeline no room, so the vendor's
    side pieces are hidden and the timeline spans the canvas (BUG-21-12-2026-08). The vendor derives
    the side width, table header and table scrollbar segment from the table width, so they hide

@@ -7,6 +7,10 @@ import {
   DcfApexPieChartComponent,
   DcfApexRadarChartComponent,
   DcfApexRadialChartComponent,
+  DcfApexScatterChartComponent,
+  DcfApexFunnelChartComponent,
+  DcfApexHeatmapChartComponent,
+  DcfApexTreemapChartComponent,
 } from '@decaf-ts/for-angular/charts';
 import type { ChartConfig } from '@decaf-ts/for-angular/charts';
 import { darkModeTemplate } from '../utils/dark-mode';
@@ -15,7 +19,7 @@ import { getStoryMeta } from '../utils/story-meta';
 /**
  * @module stories/apex-chart
  * @description Storybook examples for the ApexCharts chart family.
- * @summary Line, area, bar, pie/donut, radar and radial charts in their TailAdmin-like look, the
+ * @summary Line, area, bar, pie/donut, radar, radial, scatter, funnel, heatmap and treemap charts in their TailAdmin-like look, the
  * `colors` input (any CSS color or `var(--token)`; unset uses the design tokens), the
  * configuration form and the dark palette.
  */
@@ -45,6 +49,22 @@ const usage = [
   { name: 'Hired', value: 32 },
 ];
 
+const stages = [
+  { name: 'Visits', value: 4800 },
+  { name: 'Sign-ups', value: 2100 },
+  { name: 'Trials', value: 900 },
+  { name: 'Purchases', value: 320 },
+];
+
+const visits = [
+  { minutes: 2, pages: 3, device: 'Desktop' },
+  { minutes: 5, pages: 9, device: 'Desktop' },
+  { minutes: 9, pages: 14, device: 'Desktop' },
+  { minutes: 1, pages: 2, device: 'Mobile' },
+  { minutes: 4, pages: 5, device: 'Mobile' },
+  { minutes: 7, pages: 6, device: 'Mobile' },
+];
+
 const meta: Meta<DcfApexLineChartComponent> = {
   title: 'Libraries/Charts/Apex',
   component: DcfApexLineChartComponent,
@@ -56,6 +76,10 @@ const meta: Meta<DcfApexLineChartComponent> = {
       DcfApexPieChartComponent,
       DcfApexRadarChartComponent,
       DcfApexRadialChartComponent,
+      DcfApexScatterChartComponent,
+      DcfApexFunnelChartComponent,
+      DcfApexHeatmapChartComponent,
+      DcfApexTreemapChartComponent,
     ],
     [],
     {
@@ -136,6 +160,26 @@ export const RadialRings: Story = {
 export const SemiRadial: Story = {
   args: { config: { nameField: 'name', valueField: 'value', semi: true } as ChartConfig, data: usage.slice(0, 1) },
   render: (args) => chartTemplate('ngx-decaf-apex-radial-chart', args),
+};
+
+export const Scatter: Story = {
+  args: { config: { xField: 'minutes', yField: 'pages', seriesField: 'device' }, data: visits },
+  render: (args) => chartTemplate('ngx-decaf-apex-scatter-chart', args),
+};
+
+export const Funnel: Story = {
+  args: { config: { nameField: 'name', valueField: 'value' }, data: stages },
+  render: (args) => chartTemplate('ngx-decaf-apex-funnel-chart', args),
+};
+
+export const Heatmap: Story = {
+  args: { config: { xField: 'month', yField: 'value', seriesField: 'kind' }, data: series },
+  render: (args) => chartTemplate('ngx-decaf-apex-heatmap-chart', args),
+};
+
+export const Treemap: Story = {
+  args: { config: { nameField: 'name', valueField: 'value' }, data: devices },
+  render: (args) => chartTemplate('ngx-decaf-apex-treemap-chart', args),
 };
 
 export const CustomColors: Story = {

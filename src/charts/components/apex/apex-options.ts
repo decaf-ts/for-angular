@@ -10,8 +10,17 @@
 
 import type { ApexLegend, ApexOptions } from 'apexcharts';
 import { chartCategories, groupChartRows, seriesValues } from '../echarts/chart-options';
-import type { BarChartConfig, ChartRow, LineChartConfig } from '../echarts/chart/theme';
-import type { ApexChartType, ApexPieChartConfig, ApexRadarChartConfig, ApexRadialChartConfig } from './apex-config';
+import type { BarChartConfig, ChartRow, LineChartConfig, ScatterChartConfig } from '../echarts/chart/theme';
+import type {
+  ApexChartConfig,
+  ApexChartType,
+  ApexFunnelChartConfig,
+  ApexHeatmapChartConfig,
+  ApexPieChartConfig,
+  ApexRadarChartConfig,
+  ApexRadialChartConfig,
+  ApexTreemapChartConfig,
+} from './apex-config';
 
 export type { ApexChartType } from './apex-config';
 
@@ -591,6 +600,272 @@ export function buildApexRadialOptions(
   };
 }
 
+/** Fill opacity of the marks that carry their label inside: the text color stays readable over any series color. */
+const APEX_LABELED_FILL_OPACITY = 0.3;
+
+/** Marker shape per series, so scatter series differ by more than color. */
+const APEX_SCATTER_SHAPES: ('circle' | 'square' | 'triangle' | 'diamond')[] = ['circle', 'square', 'triangle', 'diamond'];
+
+/** Reads a number; `undefined` for a missing or unreadable value, which `Number(null)` would turn into zero. */
+function apexNumber(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+}
+
+/**
+ * @description Builds the ApexCharts options of a scatter chart.
+ * @summary One point per row. When every x value is a number the axis is numeric; otherwise each
+ * distinct value takes one position in row order, so repeated values keep all their points. A row
+ * without a numeric y draws no point. Series differ by color and marker shape.
+ * @param config the scatter configuration; `symbolSize` is the marker diameter in pixels.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param containerWidth the content width of the chart container in pixels, see {@link apexXAxisLabels}.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexScatterOptions(
+  config: ScatterChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  containerWidth?: number,
+  accessibility?: IApexAccessibilityLabels
+): ApexOptions {
+  const xField = config.xField || 'x';
+  const yField = config.yField || 'y';
+  const groups = groupChartRows(rows, config.seriesField || undefined);
+  const numeric = rows.every((row) => apexNumber(row[xField]) !== undefined);
+  const categories = numeric ? [] : chartCategories(rows, xField).map(String);
+  const positions = new Map(categories.map((category, index) => [category, index + 1]));
+  const label = (value: string | number): string => categories[Number(value) - 1] ?? '';
+  return {
+    series: groups.map((group) => ({
+      name: group.name ?? yField,
+      data: group.rows.flatMap((row) => {
+        const x = numeric ? apexNumber(row[xField]) : positions.get(String(row[xField]));
+        const y = apexNumber(row[yField]);
+        return x === undefined || y === undefined ? [] : [{ x, y }];
+      }),
+    })),
+    chart: {
+      type: 'scatter',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      ...apexChartLocalization(accessibility),
+      toolbar: { show: false },
+      zoom: { enabled: false },
+    },
+    theme: { mode: palette.mode },
+    colors: apexCycleColors(palette.colors, groups.length),
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    markers: { size: (config.symbolSize ?? 10) / 2, shape: APEX_SCATTER_SHAPES, strokeWidth: 0 },
+    dataLabels: { enabled: false },
+    xaxis: {
+      type: 'numeric',
+      // one tick per category, with an empty position at both ends
+      ...(numeric ? {} : { min: 0, max: categories.length + 1, tickAmount: categories.length + 1 }),
+      labels: {
+        ...apexXAxisLabels(containerWidth),
+        ...(numeric ? {} : { formatter: label }),
+        style: { fontSize: apexFont(palette, 'xs') },
+      },
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      tooltip: { enabled: false },
+    },
+    yaxis: { labels: { formatter: apexCompact, style: { fontSize: apexFont(palette, 'xs') } } },
+    legend: apexLegend(config.legend !== false, 'top', 'left', palette),
+    grid: { borderColor: palette.grid, strokeDashArray: 0, yaxis: { lines: { show: true } } },
+    tooltip: {
+      enabled: config.tooltip !== false,
+      theme: palette.mode,
+      shared: false,
+      intersect: true,
+      ...(numeric ? {} : { x: { formatter: label } }),
+    },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a funnel chart.
+ * @summary Centered bars, one per row in row order, with the stage name and value inside. ApexCharts draws
+ * a funnel as a horizontal bar with `isFunnel`; that form is used because it goes through `updateOptions`
+ * unchanged.
+ * @param config the funnel configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexFunnelOptions(
+  config: ApexFunnelChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  accessibility?: IApexAccessibilityLabels
+): ApexOptions {
+  const valueField = config.valueField || 'value';
+  const names = rows.map((row) => String(row[config.nameField || 'name'] ?? ''));
+  return {
+    series: [{ name: valueField, data: rows.map((row) => apexNumber(row[valueField]) ?? 0) }],
+    chart: {
+      type: 'bar',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      ...apexChartLocalization(accessibility),
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors: apexCycleColors(palette.colors, rows.length),
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    plotOptions: { bar: { horizontal: true, isFunnel: true, distributed: true, barHeight: '80%', borderRadius: 4 } },
+    fill: { opacity: APEX_LABELED_FILL_OPACITY },
+    stroke: { show: true, width: 1, colors: [palette.text] },
+    dataLabels: {
+      enabled: true,
+      formatter: (value, options) => `${names[options?.dataPointIndex ?? -1] ?? ''}: ${value}`,
+      style: { fontSize: apexFont(palette, 'xs'), colors: [palette.text] },
+      dropShadow: { enabled: false },
+    },
+    xaxis: { categories: names },
+    legend: { show: false },
+    grid: { show: false },
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a heatmap chart.
+ * @summary One row per `seriesField` value over shared columns. Every row takes the first series color, so
+ * the shade alone tells the value; `legend` draws the value scale under the chart.
+ * @param config the heatmap configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param containerWidth the content width of the chart container in pixels, see {@link apexXAxisLabels}.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexHeatmapOptions(
+  config: ApexHeatmapChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  containerWidth?: number,
+  accessibility?: IApexAccessibilityLabels
+): ApexOptions {
+  const xField = config.xField || 'x';
+  const yField = config.yField || 'y';
+  const categories = chartCategories(rows, xField);
+  const groups = groupChartRows(rows, config.seriesField || undefined);
+  return {
+    series: groups.map((group) => ({
+      name: group.name ?? yField,
+      data: seriesValues(group.rows, xField, yField, categories).map((value, index) => ({
+        x: String(categories[index]),
+        y: apexNumber(value) ?? null,
+      })),
+    })),
+    chart: {
+      type: 'heatmap',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      ...apexChartLocalization(accessibility),
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors: apexCycleColors(palette.colors.slice(0, 1), groups.length),
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    plotOptions: {
+      heatmap: {
+        radius: 2,
+        enableShades: true,
+        shadeIntensity: 0.5,
+        colorScale: { gradientLegend: { enabled: config.legend !== false && rows.length > 0 } },
+      },
+    },
+    stroke: { show: true, width: 1, colors: [palette.grid] },
+    dataLabels: { enabled: false },
+    xaxis: {
+      type: 'category',
+      labels: { ...apexXAxisLabels(containerWidth), style: { fontSize: apexFont(palette, 'xs') } },
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      tooltip: { enabled: false },
+    },
+    yaxis: { labels: { style: { fontSize: apexFont(palette, 'xs') } } },
+    legend: apexLegend(config.legend !== false, 'bottom', 'center', palette),
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a treemap chart.
+ * @summary One tile per row, sized by its value and named inside; the tile colors cycle through the palette.
+ * @param config the treemap configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param accessibility the translated accessibility labels; absent leaves Apex defaults untouched.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexTreemapOptions(
+  config: ApexTreemapChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  accessibility?: IApexAccessibilityLabels
+): ApexOptions {
+  const nameField = config.nameField || 'name';
+  const valueField = config.valueField || 'value';
+  return {
+    series: [
+      {
+        name: valueField,
+        data: rows.map((row) => ({ x: String(row[nameField] ?? ''), y: apexNumber(row[valueField]) ?? 0 })),
+      },
+    ],
+    chart: {
+      type: 'treemap',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      ...apexChartLocalization(accessibility),
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors: apexCycleColors(palette.colors, rows.length),
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    plotOptions: {
+      treemap: { distributed: true, enableShades: false, borderRadius: 4, dataLabels: { format: 'truncate' } },
+    },
+    fill: { opacity: APEX_LABELED_FILL_OPACITY },
+    stroke: { show: true, width: 1, colors: [palette.text] },
+    dataLabels: {
+      enabled: true,
+      style: { fontSize: apexFont(palette, 'sm'), colors: [palette.text] },
+      dropShadow: { enabled: false },
+    },
+    legend: { show: false },
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
+  };
+}
+
 /**
  * @description Builds the ApexCharts options for a chart family.
  * @param type the chart family.
@@ -607,7 +882,7 @@ export function buildApexRadialOptions(
  */
 export function buildApexOptions(
   type: ApexChartType,
-  config: BarChartConfig | LineChartConfig | ApexPieChartConfig | ApexRadarChartConfig | ApexRadialChartConfig,
+  config: ApexChartConfig,
   rows: readonly ChartRow[],
   palette: IApexPalette,
   height: number | string,
@@ -626,5 +901,13 @@ export function buildApexOptions(
       return buildApexRadarOptions(config as ApexRadarChartConfig, rows, palette, height, accessibility);
     case 'radial':
       return buildApexRadialOptions(config as ApexRadialChartConfig, rows, palette, height, totalLabel, accessibility);
+    case 'scatter':
+      return buildApexScatterOptions(config as ScatterChartConfig, rows, palette, height, containerWidth, accessibility);
+    case 'funnel':
+      return buildApexFunnelOptions(config as ApexFunnelChartConfig, rows, palette, height, accessibility);
+    case 'heatmap':
+      return buildApexHeatmapOptions(config as ApexHeatmapChartConfig, rows, palette, height, containerWidth, accessibility);
+    case 'treemap':
+      return buildApexTreemapOptions(config as ApexTreemapChartConfig, rows, palette, height, accessibility);
   }
 }

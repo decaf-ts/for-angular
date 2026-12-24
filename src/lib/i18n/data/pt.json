@@ -679,7 +679,10 @@
         "pie": "pizza",
         "scatter": "dispersão",
         "radar": "radar",
-        "radial": "radial"
+        "radial": "radial",
+        "funnel": "funil",
+        "heatmap": "mapa de calor",
+        "treemap": "mapa de árvore"
       },
       "form": {
         "title": "Título",
@@ -706,6 +709,9 @@
           "scatter": "Gráfico de dispersão",
           "radar": "Gráfico de radar",
           "radial": "Gráfico radial",
+          "funnel": "Gráfico de funil",
+          "heatmap": "Mapa de calor",
+          "treemap": "Mapa de árvore",
           "x_field": "x",
           "y_field": "y",
           "series_field": "série",
@@ -760,6 +766,8 @@
       "edit_task": "Editar {title}",
       "edit_task_unselected": "Selecione uma tarefa para editar",
       "keyboard_help": "Foque uma barra de tarefa. Enter ou Espaço seleciona, E edita, Escape fecha os detalhes, Alt+Seta move, Alt+Shift+Seta redimensiona, e [ ou ] altera o progresso.",
+      "keyboard_help_readonly": "Este cronograma é somente leitura. Foque uma barra de tarefa. Enter ou Espaço seleciona, E abre os detalhes e Escape fecha.",
+      "keyboard_help_disabled": "Este cronograma está desativado e não pode ser alterado. Foque uma barra de tarefa. Enter ou Espaço seleciona, E abre os detalhes e Escape fecha.",
       "view_day": "Dia",
       "view_week": "Semana",
       "view_month": "Mês",

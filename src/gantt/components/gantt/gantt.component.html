@@ -1,4 +1,6 @@
+@let slots = resolvedTheme();
 <div
+  class="dcf-gantt"
   [ngClass]="elementClass()"
   [class.dcf-gantt-readonly]="readOnly()"
   [class.dcf-gantt-disabled]="disabled()"
@@ -16,7 +18,7 @@
   @if (showToolbar() && !loading() && !error()) {
     <div
       class="dcf-gantt-toolbar"
-      [ngClass]="theme.toolbar"
+      [ngClass]="slots.toolbar"
       role="toolbar"
       tabindex="-1"
       [attr.aria-label]="labelText(toolbarLabel(), 'toolbar')"
@@ -25,13 +27,13 @@
     >
       <span
         class="dcf-gantt-title"
-        [ngClass]="theme.title"
+        [ngClass]="slots.title"
       >
         {{ labelText(label(), 'label') }}
       </span>
       <div
         class="dcf-gantt-views"
-        [ngClass]="theme.views"
+        [ngClass]="slots.views"
       >
         @for (scale of viewScales; track scale) {
           <ngx-decaf-button
@@ -50,7 +52,7 @@
       </div>
       @if (isEditable()) {
         <ngx-decaf-button
-          [className]="theme.toolbarEdit"
+          [className]="slots.toolbarEdit"
           [disabled]="!selectedTask() || !selectedTask()?.editable"
           [aria-label]="editTaskLabel()"
           (clickEvent)="handleEditSelectedTask()"
@@ -64,23 +66,23 @@
   @if (loading()) {
     <div
       class="dcf-gantt-state dcf-gantt-state-loading"
-      [ngClass]="[theme.state, theme.loading]"
+      [ngClass]="[slots.state, slots.loading]"
       aria-busy="true"
     >
       <ngx-decaf-spinner
         [label]="labelText(loadingLabel(), 'loading')"
-        [className]="theme.spinner"
+        [className]="slots.spinner"
       />
     </div>
   } @else if (error()) {
     <div
       class="dcf-gantt-state dcf-gantt-state-error"
-      [ngClass]="[theme.state, theme.error]"
+      [ngClass]="[slots.state, slots.error]"
       role="alert"
     >
       <p>{{ error() }}</p>
       <ngx-decaf-button
-        [className]="'dcf-gantt-retry ' + theme.retry"
+        [className]="'dcf-gantt-retry ' + slots.retry"
         (clickEvent)="retry()"
       >
         {{ labelText(retryLabel(), 'retry') }}
@@ -89,7 +91,7 @@
   } @else if (!hasTasks()) {
     <div
       class="dcf-gantt-state dcf-gantt-state-empty"
-      [ngClass]="[theme.state, theme.empty]"
+      [ngClass]="[slots.state, slots.empty]"
     >
       @if (emptyTemplate(); as empty) {
         <ng-container [ngTemplateOutlet]="empty.templateRef" />
@@ -104,7 +106,9 @@
   } @else {
     <div
       class="dcf-gantt-canvas"
-      [ngClass]="theme.canvas"
+      [ngClass]="slots.canvas"
+      [attr.data-auto-height]="canvasHeight() ? '' : null"
+      [style.--dcf-gantt-content-height]="canvasHeight()"
     >
       @if (isBrowser) {
         <ngx-gantt
@@ -121,6 +125,7 @@
           (selectedChange)="handleSelectionChange($any($event))"
           (barClick)="handleBarClick($any($event))"
           (dragStarted)="handleDragStarted($any($event))"
+          (expandChange)="syncCanvasMetrics()"
           (dragEnded)="handleDragEnded($any($event))"
         >
           <ngx-gantt-table
@@ -138,20 +143,20 @@
                 <span class="flex min-w-0 items-center gap-2">
                   <span
                     class="dcf-gantt-table-dot"
-                    [ngClass]="ganttTheme.tableDot"
+                    [ngClass]="slots.tableDot"
                     [style.background-color]="rowColor(item)"
                     aria-hidden="true"
                   ></span>
                   <span
                     class="dcf-gantt-table-title"
-                    [ngClass]="theme.tableTitle"
+                    [ngClass]="slots.tableTitle"
                     [attr.title]="taskTooltip(item)"
                   >
                     {{ taskTitle(item) }}
                   </span>
                   <span
                     class="dcf-gantt-table-range"
-                    [ngClass]="ganttTheme.tableRange"
+                    [ngClass]="slots.tableRange"
                   >
                     {{ rowRange(item) }}
                   </span>
@@ -168,7 +173,7 @@
               >
                 <span
                   class="dcf-gantt-table-progress"
-                  [ngClass]="theme.tableProgress"
+                  [ngClass]="slots.tableProgress"
                 >
                   {{ progressLabel(item) }}
                 </span>
@@ -185,14 +190,15 @@
             <span
               class="dcf-gantt-bar-marker"
               [ngClass]="
-                context.milestone ? theme.barMilestone : theme.bar
+                context.milestone ? slots.barMilestone : slots.bar
               "
               [attr.data-gantt-task-id]="context.taskId"
             >
               @if (context.milestone) {
                 <span
+                  class="dcf-gantt-bar-milestone-diamond"
                   aria-hidden="true"
-                  [ngClass]="theme.barMilestoneDiamond"
+                  [ngClass]="slots.barMilestoneDiamond"
                 ></span>
               }
               @if (barTemplate(); as bar) {
@@ -203,21 +209,21 @@
               } @else if (context.milestone) {
                 <span
                   class="dcf-gantt-bar-milestone-date"
-                  [ngClass]="ganttTheme.barMilestoneDate"
+                  [ngClass]="slots.barMilestoneDate"
                 >
                   {{ milestoneLabel(context) }}
                 </span>
               } @else {
                 <span
                   class="dcf-gantt-bar-label"
-                  [ngClass]="theme.barLabel"
+                  [ngClass]="slots.barLabel"
                 >
                   {{ context.title }}
                 </span>
                 @if (barTag(context); as tag) {
                   <span
                     class="dcf-gantt-bar-duration"
-                    [ngClass]="ganttTheme.barDuration"
+                    [ngClass]="slots.barDuration"
                     [attr.data-side]="barTagSide(refs)"
                   >
                     {{ tag }}
@@ -235,9 +241,9 @@
             let-group="group"
           >
             @let row = groupContext(group);
-            <span [ngClass]="ganttTheme.groupRow">
-              <span [ngClass]="ganttTheme.groupTitle">{{ row.title }}</span>
-              <span [ngClass]="ganttTheme.groupCount">{{ row.count }}</span>
+            <span [ngClass]="slots.groupRow">
+              <span [ngClass]="slots.groupTitle">{{ row.title }}</span>
+              <span [ngClass]="slots.groupCount">{{ row.count }}</span>
             </span>
           </ng-template>
           <ng-template
@@ -245,21 +251,21 @@
             let-group="group"
           >
             @let header = groupContext(group);
-            <span [ngClass]="ganttTheme.groupRow">
+            <span [ngClass]="slots.groupRow">
               <span
                 data-gantt-group-caret
                 [attr.data-expanded]="header.expanded"
                 aria-hidden="true"
               ></span>
-              <span [ngClass]="ganttTheme.groupTitle">{{ header.title }}</span>
-              <span [ngClass]="ganttTheme.groupCount">{{ header.count }}</span>
+              <span [ngClass]="slots.groupTitle">{{ header.title }}</span>
+              <span [ngClass]="slots.groupCount">{{ header.count }}</span>
             </span>
           </ng-template>
         </ngx-gantt>
       } @else {
         <div
           class="dcf-gantt-ssr-placeholder"
-          [ngClass]="theme.ssrPlaceholder"
+          [ngClass]="slots.ssrPlaceholder"
           aria-hidden="true"
         ></div>
       }
@@ -269,13 +275,13 @@
   @if (issues().length > 0) {
     <ul
       class="dcf-gantt-issues"
-      [ngClass]="theme.issues"
+      [ngClass]="slots.issues"
       [attr.aria-label]="text('issues')"
     >
       @for (issue of issues(); track issue.taskId + issue.code + issue.detail) {
         <li
           class="dcf-gantt-issue"
-          [ngClass]="theme.issue"
+          [ngClass]="slots.issue"
         >
           {{ issue.detail }}
         </li>
@@ -304,11 +310,11 @@
     @if (editing(); as editingTask) {
       <div
         class="dcf-gantt-detail"
-        [ngClass]="theme.detail"
+        [ngClass]="slots.detail"
       >
         <div
           class="dcf-gantt-detail-fields"
-          [ngClass]="theme.detailFields"
+          [ngClass]="slots.detailFields"
         >
           <ngx-decaf-renderer
             [model]="detailModel()"
@@ -328,15 +334,15 @@
 
   <p
     class="dcf-gantt-help"
-    [ngClass]="theme.help"
+    [ngClass]="showHelp() ? slots.help : slots.srOnly"
     [id]="helpId()"
   >
-    {{ labelText(keyboardHelp(), 'keyboard_help') }}
+    {{ labelText(keyboardHelp(), helpKey()) }}
   </p>
   @if (!loading()) {
     <div
       class="dcf-gantt-sr-only"
-      [ngClass]="theme.srOnly"
+      [ngClass]="slots.srOnly"
       role="status"
       aria-live="polite"
       aria-atomic="true"

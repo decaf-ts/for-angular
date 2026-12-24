@@ -56,6 +56,17 @@ remains the horizontal scroller. Between `641` and `672` px the side table stays
 first bar mounts after a small horizontal scroll. Task titles stay visible in the bars and the
 detail panel.
 
+`autoHeight` defaults to `false` (fixed 32rem canvas, 24rem at or below 640 px). When `true` the canvas
+is as tall as its content: the 36 px header, 32 px per visible row (group rows included, collapsed
+branches excluded), the horizontal scrollbar and the border. The fixed heights become the maximum and
+taller content scrolls inside the canvas. The row count comes from the vendor view, never from `items`.
+
+`showHelp` defaults to `true`. When `false` the keyboard help uses the `srOnly` slot: off screen, still
+the target of `aria-describedby`.
+
+`theme` is a `Partial<IGanttTheme>` merged over `ganttTheme`: a given slot replaces its class string, the
+others keep theirs. The `dcf-gantt` hooks that the stylesheet needs are static in the template.
+
 An empty label input uses its translated `component.gantt.*` value. A non-empty value overrides
 that value. Scale labels may be overridden individually through `viewTypeLabels`.
 
@@ -145,7 +156,11 @@ fall back to `en-US`. A set `locale` takes precedence.
 
 ## Keyboard and accessibility
 
-The region name comes from `label`; its description points to the visible keyboard help. The scale
+The region name comes from `label`; its description points to the keyboard help. The default help and
+the `aria-keyshortcuts` of each bar name only what works: `disabled` uses
+`keyboard_help_disabled`; `readonly`, `draggable` off or a board where no task is editable uses
+`keyboard_help_readonly`; and a bar that cannot be edited lists
+`Enter Space E` alone. A non-empty `keyboardHelp` replaces the text in every state. The scale
 picker is a named `toolbar`; its buttons expose `aria-pressed`. Loading and errors use status and
 alert semantics. Warnings have a translated accessible name. There is one polite live region for
 announcements.

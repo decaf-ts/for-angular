@@ -1,4 +1,4 @@
-# ApexCharts chart components (`ngx-decaf-apex-chart`, `-bar-chart`, `-line-chart`, `-pie-chart`, `-radar-chart`, `-radial-chart`)
+# ApexCharts chart components (`ngx-decaf-apex-chart`, `-bar-chart`, `-line-chart`, `-pie-chart`, `-radar-chart`, `-radial-chart`, `-scatter-chart`, `-funnel-chart`, `-heatmap-chart`, `-treemap-chart`)
 
 ## What it is
 
@@ -9,7 +9,8 @@ palette-aware rendering. Its folder owns the presentation — `apex-chart.compon
 and the class strings and template are byte-identical copies of the ECharts chart presentation at
 the port; the configuration models and dataset layer are shared. Only the rendering engine differs,
 so a consumer installs `apexcharts` and never needs `echarts` for these components. The family
-wrappers (`DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`, `DcfApexRadarChartComponent`, `DcfApexRadialChartComponent`) only select the chart family and inherit
+wrappers (`DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`, `DcfApexRadarChartComponent`, `DcfApexRadialChartComponent`,
+`DcfApexScatterChartComponent`, `DcfApexFunnelChartComponent`, `DcfApexHeatmapChartComponent`, `DcfApexTreemapChartComponent`) only select the chart family and inherit
 the base folder's template, stylesheet and theme. The look (not the colors) follows the TailAdmin
 Angular demo.
 
@@ -45,6 +46,10 @@ Same bindings as the ECharts components:
 | `ngx-decaf-apex-pie-chart` | `ApexPieChartConfig` (`nameField`, `valueField`, `donut`) | donut with the total in the hole by default (hole at 65% of the outer diameter, one decimal for a fractional thousand such as `12.5K`); `donut: false` is a plain pie; `radius` is ignored |
 | `ngx-decaf-apex-radar-chart` | `ApexRadarChartConfig` (`xField` axes, `yField`, `seriesField`, `filled`) | one polygon per series |
 | `ngx-decaf-apex-radial-chart` | `ApexRadialChartConfig` (`nameField`, `valueField` 0-100, `semi`) | `radialBar`; `semi` draws half gauges |
+| `ngx-decaf-apex-scatter-chart` | `ScatterChartConfig` (`xField`, `yField`, `seriesField`, `symbolSize`) | shared with ECharts; numeric axis when every x is a number, otherwise one position per distinct value (a change between the two rebuilds the instance); color and marker shape per series |
+| `ngx-decaf-apex-funnel-chart` | `ApexFunnelChartConfig` (`nameField`, `valueField`) | one stage per row, in row order (never sorted); name and value inside the stage, no legend |
+| `ngx-decaf-apex-heatmap-chart` | `ApexHeatmapChartConfig` (`xField` columns, `seriesField` rows, `yField` value) | one hue, the shade is the value; a missing cell takes the shade of zero; `legend` draws the value scale |
+| `ngx-decaf-apex-treemap-chart` | `ApexTreemapChartConfig` (`nameField`, `valueField`) | one tile per row, name inside, no legend |
 
 The Apex-only families live in `apex-config.ts` (interfaces, defaults, `Apex*ChartConfigModel` form models,
 `normalizeApexConfig`, `buildApexConfigModel`). The ECharts `ChartType`/`CHART_TYPES` are NOT extended: the
@@ -98,6 +103,10 @@ every family is its decorated model.
 
 ## Gotchas (do not regress)
 
+- `apexcharts.scss` paints every Apex text with `--dcf-text-color` (`!important`), so a label inside a mark cannot
+  take its own color. Funnel and treemap fill their marks at 30% opacity to keep that text readable.
+- The funnel is `type: 'bar'` with `plotOptions.bar.isFunnel`, the form ApexCharts reduces its `funnel` alias to.
+
 - Keep the label settings width-driven in `apexXAxisLabels` and keep passing `containerWidth`
   from the component; a static setting either rotates labels on wide containers or lets them
   collide on narrow ones.
@@ -112,7 +121,8 @@ every family is its decorated model.
 
 ## Tests
 
-`apex-config.spec.ts` (family registry), `apex-families.spec.ts` (every wrapper renders its family, `colors` input),
+`apex-new-families.spec.ts` (scatter, funnel, heatmap and treemap: options, rendering, table, empty and error states,
+dark palette, axe), `apex-config.spec.ts` (family registry), `apex-families.spec.ts` (every wrapper renders its family, `colors` input),
 `apex-options.spec.ts` (pure mapping, label settings below, at and above the width, unknown width,
 horizontal bars, the accessibility layer left enabled and the localization input reaching every
 family builder), `apex-chart/apex-chart.component.spec.ts` (real ApexCharts: labels re-applied when

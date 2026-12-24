@@ -152,6 +152,9 @@ const meta: Meta<DcfGanttComponent<DemoTask>> = {
       progressColumnLabel: '',
       toolbarLabel: '',
       keyboardHelp: '',
+      showHelp: true,
+      autoHeight: false,
+      theme: undefined,
       instanceId: 'gantt-story',
       className: '',
       uid: 'gantt-story-uid',
@@ -217,7 +220,7 @@ function controlledRender(args: Story['args'], templateContent = '') {
       [selectable]="selectable" [showTodayLine]="showTodayLine" [showTodayMarker]="showTodayMarker" [sideWidth]="sideWidth"
       [label]="label" [emptyLabel]="emptyLabel" [loadingLabel]="loadingLabel" [retryLabel]="retryLabel"
       [taskColumnLabel]="taskColumnLabel" [progressColumnLabel]="progressColumnLabel"
-      [toolbarLabel]="toolbarLabel" [keyboardHelp]="keyboardHelp" [instanceId]="instanceId"
+      [toolbarLabel]="toolbarLabel" [keyboardHelp]="keyboardHelp" [showHelp]="showHelp" [autoHeight]="autoHeight" [theme]="theme" [instanceId]="instanceId"
       [viewTypeLabels]="viewTypeLabels" [className]="className" [uid]="uid" [locale]="locale"
       [refreshing]="refreshing" [enableDarkMode]="enableDarkMode"
       (taskSelectedEvent)="taskSelectedEvent($event)" (taskEditRequestedEvent)="taskEditRequestedEvent($event)"
@@ -267,6 +270,41 @@ export const HourScale: Story = {
 export const GroupedRows: Story = {
   name: 'Grouped rows',
   args: { items: GROUPED_TASKS, config: GROUPED_CONFIG, viewType: 'month' },
+  render: (args) => controlledRender(args),
+};
+export const ReadOnlyAutoHeight: Story = {
+  name: 'Read only, height by rows',
+  args: {
+    items: GROUPED_TASKS.slice(1, 4),
+    config: GROUPED_CONFIG,
+    readonlyState: true,
+    autoHeight: true,
+    showToolbar: false,
+  } as Story['args'],
+  render: (args) => controlledRender(args),
+};
+export const AutoHeightMaximum: Story = {
+  name: 'Height by rows, over the maximum',
+  args: {
+    items: Array.from({ length: 40 }, (_, index) => ({
+      id: `task-${index + 1}`,
+      title: `Task ${index + 1}`,
+      start: `2026-10-${String(1 + (index % 14)).padStart(2, '0')}`,
+      end: `2026-10-${String(4 + (index % 14)).padStart(2, '0')}`,
+      progress: (index % 10) / 10,
+    })),
+    selectedId: null,
+    autoHeight: true,
+  },
+  render: (args) => controlledRender(args),
+};
+export const ThemeAndHiddenHelp: Story = {
+  name: 'Theme slot and hidden help',
+  args: {
+    showHelp: false,
+    autoHeight: true,
+    theme: { title: 'text-lg font-bold text-primary-500 dark:text-primary-300' },
+  },
   render: (args) => controlledRender(args),
 };
 export const TodayMarkerOff: Story = {

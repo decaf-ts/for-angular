@@ -197,7 +197,7 @@ respected.
 The chart classes, theme types, model builders, option builders and
 virtual-dataset helpers are exported explicitly from `public-api.ts`.
 
-### ApexCharts charts (bar, line, pie, radar, radial)
+### ApexCharts charts (bar, line, pie, radar, radial, scatter, funnel, heatmap, treemap)
 
 `IApexPalette.fontSizes` carries optional `xs`, `sm`, `base`, `lg` and `xl` values resolved by
 `DcfApexChartComponent.palette()` from the host's computed `--text-*` tokens; the option builders
@@ -207,7 +207,8 @@ the radial-semi `40px` display value is a documented exception.
 
 `DcfApexChartComponent` (`ngx-decaf-apex-chart`) and its concrete
 `DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`,
-`DcfApexRadarChartComponent` and `DcfApexRadialChartComponent` (`ngx-decaf-apex-*-chart`) render
+`DcfApexRadarChartComponent`, `DcfApexRadialChartComponent`, `DcfApexScatterChartComponent`,
+`DcfApexFunnelChartComponent`, `DcfApexHeatmapChartComponent` and `DcfApexTreemapChartComponent` (`ngx-decaf-apex-*-chart`) render
 their family with ApexCharts, in the look of the TailAdmin Angular demo (the colors are ours). They share the chart configuration models, query-backed datasets,
 accessible data table and CRUD form behavior described above; ApexCharts is
 loaded when the chart first renders.
@@ -223,8 +224,9 @@ loaded when the chart first renders.
 | `configChangedEvent` | `ChartConfig` output | — | Emits the effective config after a create/update submission. |
 | `chartErrorEvent` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
 
-Pie, radar and radial have their own configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`,
-`ApexRadialChartConfig`) and form models, see `components/apex/apex-chart/README.md`. Wire
+Scatter shares `ScatterChartConfig` with ECharts. Pie, radar, radial, funnel, heatmap and treemap have their own
+configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`, `ApexRadialChartConfig`, `ApexFunnelChartConfig`,
+`ApexHeatmapChartConfig`, `ApexTreemapChartConfig`) and form models, see `components/apex/apex-chart/README.md`. Wire
 `src/assets/theme/overrides/apexcharts.scss` into the consumer styles for the `.apexcharts-*` rules.
 
 The `config` model also exposes Angular's `configChange` output. Every wrapper
