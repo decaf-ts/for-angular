@@ -76,14 +76,17 @@ export function enterDarkMode(): Decorator {
  * Builds the closing `Dark mode` story: the common frame, entered in dark, with the theme button.
  *
  * @param template - Story markup, usually the one of `storySections`.
- * @param props - Values the markup reads.
+ * @param props - Values the markup reads, or a function that builds them on each render from the story args.
  * @returns The story object.
  */
-export function darkStory(template: string, props: Record<string, unknown> = {}) {
+export function darkStory(
+  template: string,
+  props: Record<string, unknown> | ((args: any) => Record<string, unknown>) = {}
+) {
   return {
     name: 'Dark mode',
     parameters: { dcfDark: true },
     decorators: [enterDarkMode()],
-    render: () => ({ props, template }),
+    render: (args?: any) => ({ props: typeof props === 'function' ? props(args) : props, template }),
   };
 }

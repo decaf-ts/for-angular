@@ -1,6 +1,6 @@
 import { Adapter, Repository } from '@decaf-ts/core';
 import { RamAdapter, RamFlavour } from '@decaf-ts/core/ram';
-import { CategoryModel } from '../app/models/CategoryModel';
+import { StoryCategoryModel } from './models/StoryCategoryModel';
 
 /**
  * @description Storybook-only seed helper for the plain RAM adapter.
@@ -28,7 +28,7 @@ function ensureRamAdapter(): RamAdapter {
 }
 
 async function seedCategories(): Promise<void> {
-  const repo = Repository.forModel(CategoryModel);
+  const repo = Repository.forModel(StoryCategoryModel);
   const names = [
     'West Coast Vegan',
     'Fast Food',
@@ -57,7 +57,7 @@ async function seedCategories(): Promise<void> {
       sets: 'all',
       description: `${name}: sample menu category for the Storybook seed data.`,
       createdAt: new Date(now.getTime() - (index + 1) * 86400000),
-    } as CategoryModel);
+    } as StoryCategoryModel);
   }
 }
 

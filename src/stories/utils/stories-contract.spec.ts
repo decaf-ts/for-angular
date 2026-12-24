@@ -33,78 +33,23 @@ const PENDING = [
   'scrum/',
   'storyboard/',
   'terminal/',
-  'add-properties.stories.ts',
-  'alert.stories.ts',
-  'badge.stories.ts',
-  'button.stories.ts',
-  'card.stories.ts',
-  'checkbox.stories.ts',
-  'container.stories.ts',
-  'crud-field.stories.ts',
-  'crud-form.stories.ts',
-  'crud-wizard.stories.ts',
-  'date-picker.stories.ts',
-  'dropdown.stories.ts',
-  'editable-table.stories.ts',
-  'empty-state.stories.ts',
-  'error-message.stories.ts',
-  'fieldset.stories.ts',
-  'file-input.stories.ts',
-  'file-upload.stories.ts',
-  'filter.stories.ts',
-  'flex.stories.ts',
-  'grid.stories.ts',
-  'header.stories.ts',
-  'icon.stories.ts',
-  'image.stories.ts',
-  'imenu.stories.ts',
-  'input-field.stories.ts',
-  'label.stories.ts',
-  'lang-toggle.stories.ts',
-  'layout.stories.ts',
-  'link.stories.ts',
-  'list-item.stories.ts',
-  'list.stories.ts',
-  'loading.stories.ts',
   'login.page.stories.ts',
-  'logo.stories.ts',
-  'menu.stories.ts',
-  'modal.stories.ts',
-  'model-builder.stories.ts',
   'model.page.stories.ts',
-  'multi-input.stories.ts',
-  'multi-select.stories.ts',
-  'not-found.stories.ts',
-  'offcanvas.stories.ts',
-  'page.stories.ts',
-  'pagination.stories.ts',
-  'password-field.stories.ts',
-  'pin.stories.ts',
-  'progress.stories.ts',
-  'radio.stories.ts',
-  'range.stories.ts',
-  'renderer.stories.ts',
-  'searchbar.stories.ts',
-  'select.stories.ts',
-  'shell.stories.ts',
-  'spinner.stories.ts',
-  'svg.directive.stories.ts',
-  'tab.stories.ts',
-  'table.stories.ts',
-  'text-area.stories.ts',
-  'text.stories.ts',
-  'theme-toggle.stories.ts',
-  'time-picker.stories.ts',
-  'toast.stories.ts',
-  'tooltip.stories.ts',
-  'translate.pipe.stories.ts',
-  'truncate.pipe.stories.ts',
 ];
 
 const STAYS = [...STAYS_FOR_GOOD, ...PENDING];
 
 /** Stories outside `src/stories` that draw no frame, each with the reason. */
-const NO_FRAME: Record<string, string> = {};
+const NO_FRAME: Record<string, string> = {
+  'src/lib/components/imenu/imenu.stories.ts': 'a whole application layout with its menu',
+  'src/lib/components/menu/menu.stories.ts': 'a whole application layout with its menu',
+  'src/lib/components/structure/shell/shell.stories.ts': 'it is the application shell',
+  'src/lib/components/page/page.stories.ts': 'it is a whole page',
+  'src/lib/components/modal/modal.stories.ts': 'it opens over the page',
+  'src/lib/components/offcanvas/offcanvas.stories.ts': 'it opens over the page',
+  'src/lib/components/toast/toast.stories.ts': 'it opens over the page',
+  'src/lib/components/loading/loading.stories.ts': 'it opens over the page',
+};
 
 const STORIES_ROOT = 'src/stories/';
 
@@ -185,6 +130,20 @@ describe('stories-contract', () => {
       (item) => !files.some((file) => (item.endsWith('/') ? file.startsWith(item) : file === item))
     );
     expect(stale).toEqual([]);
+  });
+
+  it('keeps the infinite list and table stories on the page shell', () => {
+    for (const name of ['list', 'table']) {
+      expect(read(`src/lib/components/${name}/${name}.stories.ts`)).toMatch(/['"]page['"],?\s*\)/);
+    }
+  });
+
+  it('keeps the overlay stories without a frame', () => {
+    for (const name of ['modal', 'offcanvas', 'toast', 'loading']) {
+      const path = `src/lib/components/${name}/${name}.stories.ts`;
+      expect(Object.keys(NO_FRAME)).toContain(path);
+      expect(read(path)).not.toContain('dcfFrame');
+    }
   });
 
   it('keeps stories out of the app build and inside the Storybook type check', () => {

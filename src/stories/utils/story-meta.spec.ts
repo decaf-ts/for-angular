@@ -152,6 +152,18 @@ describe('story-meta', () => {
       expect(story.decorators).toHaveLength(1);
     });
 
+    it('lets the frame shrink with the window', () => {
+      const html = render({ parameters: { dcfFrame: 'default' } }, {});
+      expect(html).toContain('min-w-0');
+      expect(html).toContain('max-sm:p-4');
+    });
+
+    it('builds the props of the dark story from the args on each render', () => {
+      const story = darkStory('<x-story></x-story>', (args: { a: number }) => ({ doubled: args.a * 2 }));
+      expect(story.render({ a: 2 }).props).toEqual({ doubled: 4 });
+      expect(darkStory('', { b: 1 }).render().props).toEqual({ b: 1 });
+    });
+
     it('lays the variations out in labelled sections', () => {
       const html = storySections({ Fill: '<x-a></x-a>', Size: '<x-b></x-b>' });
       expect(html.match(/<section>/g)).toHaveLength(2);
