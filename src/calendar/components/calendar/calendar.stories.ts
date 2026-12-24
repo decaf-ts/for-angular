@@ -8,8 +8,8 @@ import type {
   CalendarSelectedRange,
   CalendarSelectionEvent,
 } from '@decaf-ts/for-angular/calendar';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/calendar
@@ -21,6 +21,7 @@ const meta: Meta<DcfCalendarComponent> = {
   title: 'Libraries/Calendar',
   component: DcfCalendarComponent,
   ...getStoryMeta([DcfCalendarComponent], [], {
+    parameters: { dcfFrame: 'full' },
     args: {
       year: 2024,
       month: 3,
@@ -158,18 +159,6 @@ export const CallerClasses: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
-  render: (args) => {
-    const controlled = controlledRender(args);
-    return { ...darkModeTemplate(controlled.template), props: controlled.props };
-  },
+  ...darkStory(''),
+  render: (args) => controlledRender(args),
 };
