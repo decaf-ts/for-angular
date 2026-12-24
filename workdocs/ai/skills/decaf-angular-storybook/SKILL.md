@@ -16,12 +16,10 @@ A component is not done until its story is present, current and rendering.
 | `frontend-design` | Only when the story adds visual states or a new visual layout           |
 
 Component rules live in `decaf-angular-component`, visual rules in `decaf-angular-styling`, specs in `decaf-angular-testing`.
-Stories live in `src/stories/<name>.stories.ts` for `src/lib` components, and in
-`src/stories/<package>/<name>.stories.ts` (flat inside the package folder, where
-`<package>` is the folder name under `src/`, e.g. `agent`, `diagrams`, `gen-ui`,
-`kanban`) for independent packages; never beside the component. Shared helpers
-stay in `src/stories/` and `src/stories/utils/`; moved stories import them as
-`../<name>` or `../utils/<name>`. Run: `npm run storybook` /
+**A new story sits beside its component** (`<component folder>/<name>.stories.ts`, next to the spec; owner decision
+2026-12-24) and is written by the generator together with the component. The older ones are still in `src/stories/**` and
+take the same place and frame when they move (TICKET-24-12-2026-03). Shared helpers stay in `src/stories/utils/`,
+imported as `src/stories/utils/<name>`. Run: `npm run storybook` /
 `npx ng run for-angular:storybook`.
 
 ## Coverage rule — every functionality, no exceptions
@@ -155,6 +153,13 @@ template })` — the template is the story, no class.
 - Update `src/stories/utils/story-meta.spec.ts` when the helper's contract changes.
 
 ## Canvas layout — one standard for every story
+
+- **One frame for every new story** (owner decision 2026-12-24): title (component), subtitle (story), line, content. It is
+  drawn by `getStoryMeta` from `parameters: { dcfFrame: 'small' | 'default' | 'full' }`: `small` 448 px for form fields,
+  `default` 1200 px, `full` for tables, charts and boards. The story writes no outer container, padding, border or title.
+  Variations go through `storySections({ Label: items })` and the closing story through `darkStory(template)`. No frame only
+  for a whole page and for what opens over the page. In the docs page the Storybook canvas is the frame. The rules below on
+  `darkModeTemplate` and `enterDarkMode()` are for the files that have not moved yet.
 
 - **The canvas shell is owned by `getStoryMeta(shell)`.** Stories never wrap content in
   `<ion-app>`, `ion-content` or their own page containers.
