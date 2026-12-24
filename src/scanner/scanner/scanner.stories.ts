@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfScannerComponent } from '@decaf-ts/for-angular/scanner';
-import { darkModeTemplate } from '../utils/dark-mode';
-import { getStoryMeta } from '../utils/story-meta';
+import { darkStory } from 'src/stories/utils/dark-mode';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
  * @module stories/scanner
@@ -17,6 +17,7 @@ const meta: Meta<DcfScannerComponent> = {
   title: 'Libraries/Scanner',
   component: DcfScannerComponent,
   ...getStoryMeta([DcfScannerComponent], [], {
+    parameters: { dcfFrame: 'small' },
     argTypes: {
       formats: {
         control: 'check',
@@ -69,9 +70,5 @@ export const Fullscreen: Story = {
 };
 
 export const DarkMode: Story = {
-  name: 'Dark mode',
-  render: (args) => ({
-    ...darkModeTemplate('<ngx-decaf-scanner [showClose]="true" />', 'Scanner'),
-    props: args,
-  }),
+  ...darkStory('<ngx-decaf-scanner [showClose]="true" />', (args) => args),
 };

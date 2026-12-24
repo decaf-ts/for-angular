@@ -16,15 +16,7 @@ const STAYS_FOR_GOOD = [
 ];
 
 /** Stories and areas that did not move yet. The commit that moves them takes them out. */
-const PENDING = [
-  'diagrams/',
-  'scanner/',
-  'scrum/',
-  'storyboard/',
-  'terminal/',
-  'login.page.stories.ts',
-  'model.page.stories.ts',
-];
+const PENDING = ['diagrams/', 'scrum/', 'storyboard/', 'terminal/', 'login.page.stories.ts', 'model.page.stories.ts'];
 
 const STAYS = [...STAYS_FOR_GOOD, ...PENDING];
 
