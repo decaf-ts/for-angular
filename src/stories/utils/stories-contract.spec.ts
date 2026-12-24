@@ -74,7 +74,7 @@ function findingsOf(path: string, content: string): string[] {
   if (content.includes('darkModeTemplate(')) findings.push(`${path}: calls darkModeTemplate`);
   const inApp = path.startsWith('src/app/');
   const inEntry = !inApp && !path.startsWith('src/lib/');
-  for (const [, specifier] of content.matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g)) {
+  for (const [, specifier] of content.matchAll(/(?:from|import\(|import)\s*['"]([^'"]+)['"]/g)) {
     const relative = specifier.startsWith('.');
     const target = relative ? posix.join(posix.dirname(path), specifier) : specifier;
     if (inEntry && relative && target.startsWith('src/lib/')) findings.push(`${path}: enters src/lib by ${specifier}`);
@@ -110,6 +110,12 @@ describe('stories-contract', () => {
       `${path}: calls darkModeTemplate`,
       `${path}: enters src/lib by ../../../lib/a`,
       `${path}: imports src/app by ../../../app/models/B`,
+    ]);
+    expect(findingsOf(path, `${framed} import '../../../app/seed';`)).toEqual([
+      `${path}: imports src/app by ../../../app/seed`,
+    ]);
+    expect(findingsOf(path, `${framed} import '../../../lib/x';`)).toEqual([
+      `${path}: enters src/lib by ../../../lib/x`,
     ]);
     expect(findingsOf('src/app/pages/x/x.stories.ts', `${framed} import { B } from '../../models/B';`)).toEqual([]);
   });
