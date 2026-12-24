@@ -33,7 +33,7 @@ palette variants. See `workdocs/ai/specs/product-layout-replica/plan.md` P1.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-tab [theme]="{ base: 'custom-class' }">…</ngx-decaf-tab>
+<ngx-decaf-tab [theme]="{ root: 'custom-class' }">…</ngx-decaf-tab>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

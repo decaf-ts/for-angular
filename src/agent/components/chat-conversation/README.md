@@ -45,7 +45,7 @@ The `downloadEvent` output emits the filename and the generated markdown.
 
 ## Gotchas
 
-- The scroll affordance and the download toolbar are separate states: `downloadEnabled=false`
+- The scroll affordance and the download toolbar are separate states: `[downloadEnabled]="false"`
   removes the toolbar, while the scroll button is driven by `scrolledUp()`.
 - The transcript scroll flow is unchanged from upstream: the tests drive `scrollTop`/`scrollHeight`
   manually because the browser layout is not exercised in unit tests.

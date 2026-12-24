@@ -24,7 +24,7 @@ them only in applications that import `/code-editor`.
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | CodeMirror packages | versions listed above |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 ### Bare-host / non-Angular install
 

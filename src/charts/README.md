@@ -27,7 +27,7 @@ still renders points when the formula is empty.
 | `echarts` | `^6.1.0` (optional peer) |
 | `apexcharts` | `^8.9.1` (optional peer) |
 | `@cortex-js/compute-engine` | `^0.147.0` (optional peer) |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 See the package `NOTICE` for the exact SPDX identifiers (ECharts is
 Apache-2.0; the compute engine is MIT).

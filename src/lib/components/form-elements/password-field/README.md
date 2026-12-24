@@ -108,7 +108,7 @@ Stories: `src/lib/components/form-elements/password-field/password-field.stories
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-password-field [theme]="{ base: 'custom-class' }">…</ngx-decaf-password-field>
+<ngx-decaf-password-field [theme]="{ inputWrap: 'custom-class' }">…</ngx-decaf-password-field>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

@@ -24,7 +24,7 @@ own component styles. Consumers only need to install the optional `mathlive` pee
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | `mathlive` | `^0.111.1` (optional peer) |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 MathLive is MIT-licensed; see the package `NOTICE`.
 

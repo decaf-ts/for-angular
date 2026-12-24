@@ -94,7 +94,7 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 
 Spec: `searchbar.component.spec.ts` (C1–C15, bound placeholder translation, theme contracts) —
 shell/input attribute wiring (and absence of `ion-searchbar`), placeholder fallback vs bound
-key translation / literal / `translatable=false` / language change, cancel/clear modes,
+key translation / literal / `[translatable]="false"` / language change, cancel/clear modes,
 debounce timing and dedupe, clear semantics, window event channeling, debounce input,
 enter-key prevention, `search()`, `search_by` placeholder resolution (and its no-model /
 no-attribute / unregistered fallbacks), visibility toggle focus, ⌘K badge, engine/public-API

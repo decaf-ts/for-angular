@@ -23,7 +23,7 @@ npm install @decaf-ts/for-angular @bwip-js/browser@^4.11.4
 | Package | Tested range |
 | --- | --- |
 | `@bwip-js/browser` | `^4.11.4` (optional peer) |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 `@bwip-js/browser` is MIT-licensed; see the package `NOTICE`.
 

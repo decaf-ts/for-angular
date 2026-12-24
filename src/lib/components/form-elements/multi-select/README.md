@@ -176,7 +176,7 @@ Stories: `src/lib/components/form-elements/multi-select/multi-select.stories.ts`
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-multi-select [theme]="{ base: 'custom-class' }">…</ngx-decaf-multi-select>
+<ngx-decaf-multi-select [theme]="{ trigger: 'custom-class' }">…</ngx-decaf-multi-select>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

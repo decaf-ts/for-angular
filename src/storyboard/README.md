@@ -22,7 +22,7 @@ No additional peer is required for `/storyboard`.
 | Package | Tested range |
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
-| `@decaf-ts/for-angular` | `0.11.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 ## Usage
 

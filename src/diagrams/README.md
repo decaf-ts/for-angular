@@ -8,7 +8,7 @@ point keeps `@decaf-ts/as-graph` and `ng-diagram` out of the root bundle.
 ## Install
 
 ```bash
-npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.6.0 ng-diagram@^1.4.0
+npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.13.0 ng-diagram@^1.4.0
 ```
 
 `@decaf-ts/as-graph` and `ng-diagram` are **optional peer dependencies** of
@@ -23,9 +23,9 @@ npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.6.0 ng-diagram@^1.4.0
 | Package | Tested range |
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
-| `@decaf-ts/as-graph` | `^0.6.0` (optional peer) |
+| `@decaf-ts/as-graph` | `^0.13.0` (optional peer) |
 | `ng-diagram` | `^1.4.0` (optional peer) |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 `@decaf-ts/as-graph` is MIT-licensed; `ng-diagram` is Apache-2.0. See the
 package `NOTICE`.

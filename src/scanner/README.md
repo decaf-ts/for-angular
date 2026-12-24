@@ -8,7 +8,7 @@ GS1 or any payload: the consumer receives the raw text.
 ## Install
 
 ```bash
-npm install @zxing/ngx-scanner@^21.0.0 @zxing/library@^0.21.3 @zxing/browser@^0.1.4
+npm install @zxing/ngx-scanner@^21.0.0 @zxing/library@^0.21.3 @zxing/browser@^0.1.5
 ```
 
 `@decaf-ts/for-angular` does not declare these packages as dependencies or peers (they are dev dependencies of the

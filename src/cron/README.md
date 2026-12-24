@@ -14,7 +14,7 @@ never installs it.
 ## Install
 
 ```bash
-npm install @decaf-ts/for-angular cronstrue@^3.24.0
+npm install @decaf-ts/for-angular cronstrue@^3.27.0
 ```
 
 `cronstrue` is an **optional peer dependency** of `@decaf-ts/for-angular`.
@@ -29,8 +29,8 @@ the required root peers: `@angular/*`, `@ionic/angular`,
 | Package | Tested range |
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
-| `cronstrue` | `^3.24.0` (optional peer) |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `cronstrue` | `^3.27.0` (optional peer) |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 `cronstrue` is MIT-licensed. See the package `NOTICE`.
 

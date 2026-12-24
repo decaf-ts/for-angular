@@ -167,8 +167,8 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
    child as an array item through the base directive's `arrayItem` marker, never by
    overwriting the declared `multiple` (BUG-22-12-2026-06; regression spec
    `crud-field-multiple-fieldset.spec.ts`).
-3. The wrapper renders only a visually hidden (sr-only) label — the visible label
-   belongs to the delegated child element.
+3. The wrapper renders no label of its own — the label belongs to the delegated
+   child element.
 4. **Error and helper render independently**: two separate `@if` blocks — the helper stays
    visible while the error shows (owner-approved behavior, 2026-12-11; a previous round
    regressed this to `@else if`), and the error text is `getErrors() || errorMessage`, never
