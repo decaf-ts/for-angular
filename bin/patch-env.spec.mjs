@@ -50,7 +50,7 @@ async function runPatchEnv({ envFile = {}, contextFile, contextName } = {}) {
 
 const FULL_VARS = {
   ENV: 'development',
-  APP_NAME: 'saaskit',
+  APP_NAME: 'App',
   API_HOST: 'localhost',
   API_PROTOCOL: 'http',
 };
@@ -59,7 +59,7 @@ describe('patch-env.mjs', () => {
   it('replaces every placeholder in the template with the matching env value', async () => {
     const output = await runPatchEnv({ envFile: FULL_VARS });
 
-    expect(output).toContain("app: 'saaskit'");
+    expect(output).toContain("app: 'App'");
     expect(output).toContain("env: 'development'");
     expect(output).toContain("host: 'localhost'");
     expect(output).toContain("protocol: 'http'");
@@ -97,7 +97,7 @@ describe('patch-env.mjs', () => {
     expect(output).toContain("env: 'production'");
     expect(output).toContain("host: 'api.example.com'");
     // untouched var from the base .env still applies
-    expect(output).toContain("app: 'saaskit'");
+    expect(output).toContain("app: 'App'");
   });
 
   it('falls back to envs/.env.local when ENV_CONTEXT is not set', async () => {

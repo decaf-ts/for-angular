@@ -130,7 +130,6 @@ export interface ICameraTheme {
 
 /**
  * @description Theme classes consumed by the camera component template.
- * @summary The embedded preview copies the cleancrew kiosk panel look.
  * @type {ICameraTheme}
  * @const cameraTheme
  * @memberOf module:camera/camera/theme
