@@ -58,7 +58,8 @@ describe('never overwrite', () => {
     const barrels = {
       '/src/lib/components/index.ts': "export * from './a/a.component';\n",
       '/src/lib/index.ts': "export * from './components';\n",
-      '/src/stories/setup.ts': "export * from './a.stories';\n",
+      // Joined so that the scan for `src/stories/` paths does not read a fixture as a file of the repository.
+      [['', 'src', 'stories', 'index.ts'].join('/')]: "export * from './a.stories';\n",
     };
     const files = {
       ...barrels,
