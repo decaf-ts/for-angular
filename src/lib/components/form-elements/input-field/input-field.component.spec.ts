@@ -329,6 +329,23 @@ describe('DcfInputFieldComponent', () => {
       expect(component.value()).toBeUndefined();
       expect(control.value).toBeNull();
     });
+
+    it('clears the control resolved from [formGroup] + name when no [formControl] input is bound', () => {
+      const control = new FormControl('2026-12-22');
+      fixture.componentRef.setInput('type', 'date');
+      fixture.componentRef.setInput('formGroup', new FormGroup({ email: control }));
+      fixture.componentRef.setInput('value', '2026-12-22');
+      fixture.detectChanges();
+      const button = clearButton() as HTMLButtonElement;
+      expect(button).toBeTruthy();
+      button.click();
+      fixture.detectChanges();
+      expect(component.value()).toBeUndefined();
+      expect(control.value).toBeNull();
+      expect(control.dirty).toBe(true);
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.value).toBe('');
+    });
   });
 
   it('emits inputEvent on input event', () => {
@@ -370,6 +387,170 @@ describe('DcfInputFieldComponent', () => {
 
     input.dispatchEvent(new FocusEvent('blur'));
     expect(blurred).toBe(true);
+  });
+
+  describe('the native input has one writer (BUG-25-12-2026-01)', () => {
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!;
+
+    /**
+     * Counts every write to the element's `value` property (Angular renderer and native writes).
+     * @param {HTMLInputElement} input - The rendered native input to instrument.
+     * @return {unknown[]} The values written, in order.
+     */
+    function trackValueWrites(input: HTMLInputElement): unknown[] {
+      const writes: unknown[] = [];
+      Object.defineProperty(input, 'value', {
+        configurable: true,
+        get(): string {
+          return nativeValue.get!.call(this) as string;
+        },
+        set(next: unknown): void {
+          writes.push(next);
+          nativeValue.set!.call(this, next);
+        },
+      });
+      return writes;
+    }
+
+    /**
+     * Simulates the user typing by writing the native value directly (bypassing the tracked
+     * setter) and dispatching the input event.
+     * @param {HTMLInputElement} input - The rendered native input.
+     * @param {string} raw - The raw value the browser reports for the keystroke.
+     * @return {void}
+     */
+    function typeRaw(input: HTMLInputElement, raw: string): void {
+      nativeValue.set!.call(input, raw);
+      input.dispatchEvent(new Event('input'));
+    }
+
+    it.each(['text', 'email', 'password', 'number', 'search', 'date'])(
+      'typing through "%s" never writes the native value behind the user',
+      (type) => {
+        fixture.componentRef.setInput('type', type);
+        fixture.detectChanges();
+        const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+        const writes = trackValueWrites(input);
+        const values =
+          type === 'number' ? ['1', '1.5', '1e3'] : type === 'date' ? ['2026-12-24', '2026-12-25'] : ['a', 'ab', 'abc'];
+        for (const raw of values) {
+          typeRaw(input, raw);
+          fixture.detectChanges();
+          expect(input.value, `native text after typing "${raw}"`).toBe(raw);
+        }
+        expect(writes, 'no library write during typing').toEqual([]);
+      }
+    );
+
+    it('keeps leading zeros as text for non-number types (numeric equivalence is number-only)', () => {
+      fixture.componentRef.setInput('type', 'text');
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      const writes = trackValueWrites(input);
+      typeRaw(input, '01');
+      fixture.detectChanges();
+      expect(input.value).toBe('01');
+      expect(component.value()).toBe('01');
+      typeRaw(input, '007');
+      fixture.detectChanges();
+      expect(input.value).toBe('007');
+      expect(component.value()).toBe('007');
+      expect(writes).toEqual([]);
+    });
+
+    it('type="number" keeps the typed text, exposes a number in value and the raw string in both events', () => {
+      fixture.componentRef.setInput('type', 'number');
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      const inputs: (string | number | Array<string | number> | null | undefined)[] = [];
+      const changes: (string | number | Array<string | number> | null | undefined)[] = [];
+      component.inputEvent.subscribe((e) => inputs.push(e.value));
+      component.changeEvent.subscribe((e) => changes.push(e.value));
+
+      typeRaw(input, '1');
+      fixture.detectChanges();
+      expect(component.value()).toBe(1);
+      expect(input.value).toBe('1');
+
+      typeRaw(input, '1.5');
+      fixture.detectChanges();
+      expect(component.value()).toBe(1.5);
+
+      // Chrome reports "" while the user is typing a partial number such as "-" or "1e"
+      typeRaw(input, '');
+      fixture.detectChanges();
+      expect(component.value()).toBeNull();
+      expect(input.value).toBe('');
+
+      typeRaw(input, '1.5');
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(component.value()).toBe(1.5);
+      expect(inputs).toEqual(['1', '1.5', '', '1.5']);
+      expect(changes).toEqual(['1.5']);
+    });
+
+    it('shows the first value without a form and follows a value changed by code, focused or not', () => {
+      const fresh = TestBed.createComponent(DcfInputFieldComponent);
+      fresh.componentRef.setInput('type', 'number');
+      fresh.componentRef.setInput('value', 7);
+      fresh.detectChanges();
+      const input = fresh.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.value).toBe('7');
+
+      fresh.componentRef.setInput('value', 42);
+      fresh.detectChanges();
+      expect(input.value).toBe('42');
+
+      input.focus();
+      fresh.componentRef.setInput('value', 99);
+      fresh.detectChanges();
+      expect(input.value).toBe('99');
+
+      fresh.componentRef.setInput('value', null);
+      fresh.detectChanges();
+      expect(input.value).toBe('');
+      fresh.destroy();
+    });
+
+    it('shows the first value with a form and follows a control set by code, focused or not, and reset', () => {
+      const control = new FormControl<string | number>('7');
+      const group = new FormGroup({ email: control });
+      const fresh = TestBed.createComponent(DcfInputFieldComponent);
+      fresh.componentRef.setInput('name', 'email');
+      fresh.componentRef.setInput('type', 'number');
+      fresh.componentRef.setInput('formGroup', group);
+      fresh.componentRef.setInput('formControl', control);
+      fresh.detectChanges();
+      const input = fresh.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.value).toBe('7');
+
+      control.setValue(42);
+      fresh.detectChanges();
+      expect(input.value).toBe('42');
+
+      input.focus();
+      control.setValue(99);
+      fresh.detectChanges();
+      expect(input.value).toBe('99');
+
+      control.reset();
+      fresh.detectChanges();
+      expect(input.value).toBe('');
+      fresh.destroy();
+    });
+
+    it('passes min, max and step through to the native number input', () => {
+      fixture.componentRef.setInput('type', 'number');
+      fixture.componentRef.setInput('min', '0');
+      fixture.componentRef.setInput('max', '10');
+      fixture.componentRef.setInput('step', 1);
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.getAttribute('min')).toBe('0');
+      expect(input.getAttribute('max')).toBe('10');
+      expect(input.getAttribute('step')).toBe('1');
+    });
   });
 
   describe('inputFieldTheme contract', () => {

@@ -93,6 +93,18 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 - `type="number"` coercion: `value` receives a number (empty string -> `null`) while
   `inputEvent`/`changeEvent` details keep the RAW string value — the split is
   deliberate, both spec-pinned paths exist.
+- **One writer of the native input (do not regress, BUG-25-12-2026-01)**: the bound
+  FormControl is the only writer; the shared input template binds no `[value]`. While the
+  user types, `1.5`, `-5`, `1e3`, `0.05`, a mid-number correction and a deletion keep the
+  exact text and caret of a plain `<input type="number">`, alone and inside
+  `ngx-decaf-crud-field`. The no-form fallback-control effect skips the write when the
+  control already holds the typed value (numeric-aware for `type="number"`), so the
+  browser's partial reporting (`""` for `-` or `1e`, `"1"` for `1.`) is never rewritten.
+  Never add `[value]` back to the `<input>` that also carries `[formControl]`.
+- **`[value]` beside a control**: when a `[formControl]` or the matching `[formGroup]` control
+  drives the field, changing the `value` input alone no longer changes the text on screen; write
+  to the control instead (`control.setValue(...)`), which updates the input. Before
+  BUG-25-12-2026-01 the `[value]` change showed but never reached the form.
 - READ/DELETE operations and `readonly` render label + `value() || '-'`; readonly
   inputs also set the `readonly` attribute in edit branches.
 - One shared input template is stamped into two wrappers chosen by `resolvedFormGroup`:

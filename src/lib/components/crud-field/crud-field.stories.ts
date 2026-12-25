@@ -20,7 +20,8 @@ import 'src/stories/setup';
  * @summary Coverage: the args-driven `Default` canvas (every dispatch-relevant input bound and
  * controllable live), the `Types` gallery (all eight dispatch branches side by side: text,
  * pin, password, textarea, radio, select, checkbox and file), the `States` gallery (disabled,
- * read-only and required), one canvas per preserved branch detail — `TextField`, `PasswordField`,
+ * read-only and required), one canvas per preserved branch detail — `TextField`, `NumberField`
+ * (the default input branch with `type="number"`, BUG-25-12-2026-01), `PasswordField`,
  * `TextareaField`, `RadioField`, `SelectField` (single dropdown),
  * `MultiSelectField` (`multiple: true`), `FileField` (single input) and `FileUploadField`
  * (`multiple: true`) (TICKET-22-09-2026-04) — the `Disabled` state, the `Validation error` edge
@@ -486,6 +487,19 @@ export const TextField: Story = {
     label: 'Username',
     name: 'username',
     placeholder: 'Enter your username',
+  },
+};
+
+/**
+ * Number field through the default input branch (`type="number"`): exercises real-key typing
+ * inside `ngx-decaf-crud-field` (decimals, negatives, exponents and partial text stay as typed).
+ */
+export const NumberField: Story = {
+  args: {
+    type: 'number',
+    label: 'Quantity',
+    name: 'quantity',
+    placeholder: '0',
   },
 };
 

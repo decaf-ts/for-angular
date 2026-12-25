@@ -196,18 +196,67 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
     this.internalControl = new FormControl();
     effect(() => {
       if (this.resolvedControl() !== this.internalControl) return;
-      // Keep the fallback control equal to the [value] contract: the FormControlDirective's
-      // initial writeValue would otherwise clobber the [value] prefill with the empty
-      // control value (prefilled standalone inputs rendered blank).
-      this.internalControl.setValue((this.value() ?? '') as string, { emitEvent: false });
+      // Keep the fallback control equal to the [value] contract. The native input has ONE
+      // writer — the bound FormControl (BUG-25-12-2026-01) — so skip the write when the control
+      // already holds the value the user just typed (a partial number such as "-" or "1e" would
+      // otherwise be wiped, and "1." rewritten).
+      const next = this.value() ?? '';
+      if (!this.matchesInternalControl(next)) {
+        this.internalControl.setValue(next as string, { emitEvent: false });
+      }
       if (this.disabled()) this.internalControl.disable({ emitEvent: false });
       else this.internalControl.enable({ emitEvent: false });
     });
   }
 
   /**
+   * @description Whether the internal fallback control already represents the given value.
+   * @summary Compares the incoming value with the control's current value. String forms match
+   * exactly; for `type="number"` numeric equivalents match too, so the browser's own sanitized
+   * text (`"1"` for `"1."`, `"1e3"` for 1000, `""` for a partial `"-"`) is never rewritten
+   * while the user types. Empty and `null`/`undefined` are the same empty value.
+   * @param {unknown} value - The value to compare (the component's `value()` signal).
+   * @return {boolean} `true` when the fallback control already holds this value.
+   * @memberOf DcfInputFieldComponent
+   */
+  private matchesInternalControl(value: unknown): boolean {
+    const incoming = value === null || value === undefined ? '' : value;
+    const current = this.internalControl.value;
+    const existing = current === null || current === undefined ? '' : current;
+    if (String(incoming) === String(existing)) return true;
+    if (String(this.type() ?? '').toLowerCase() !== 'number') return false;
+    if (incoming === '' || existing === '') return false;
+    const a = Number(incoming);
+    const b = Number(existing);
+    return !Number.isNaN(a) && !Number.isNaN(b) && a === b;
+  }
+
+  /**
+   * @description Clears the current value and the control driving the native input.
+   * @summary Resets the `value` signal to undefined and writes `null` to the real control
+   * resolved by {@link resolvedControl} (a forwarded `formControl` or the `[formGroup]` control
+   * looked up by `path() || name()`), marking it dirty. With only `[formGroup]` + `name` the
+   * forwarded `formControl` input is empty, so writing the resolved control is what clears both
+   * the screen and the form (BUG-25-12-2026-01 review). In the no-form branch the value effect
+   * clears the internal fallback control.
+   * @param {Event} [event] Optional click event from the clear button.
+   * @return {void}
+   */
+  override handleClearValue(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    this.value.set(undefined);
+    const control = this.resolvedControl();
+    if (control === this.internalControl) return;
+    control.setValue(null);
+    control.markAsDirty();
+  }
+
+  /**
    * @description Handles native input events and converts the input string to appropriate type.
-   * @summary Parses numeric value if type is number, otherwise preserves string value, sets the reactive value model signal, and emits inputEvent.
+   * @summary Parses numeric value if type is number, otherwise preserves string value, sets the reactive value model signal, and emits inputEvent. The native input text is owned by the bound FormControl, so typing never rewrites it (partial numbers such as `-`, `1e` or `1.` keep the browser's text; BUG-25-12-2026-01).
    * @param {Event} event The native DOM input event.
    * @return {void} Does not return a value.
    */
