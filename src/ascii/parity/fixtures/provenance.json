@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/bas3line/ascii",
+  "commit": "c0db8a4b3f4303bcb0b12aec69a695fe413f7f65",
+  "version": "0.4.0",
+  "commitDate": "2026-12-21T07:25:56+05:30",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 bas3line (https://github.com/bas3line)",
+  "generator": "src/ascii/parity/generate.mjs",
+  "generationCommand": "node src/ascii/parity/generate.mjs /tmp/ascii",
+  "verifyCommand": "node src/ascii/parity/verify.mjs",
+  "generatedOn": "2026-12-23",
+  "node": "v24.23.0",
+  "clockFreeze": "2026-01-15T09:30:45.123Z",
+  "timezone": "UTC",
+  "counts": {
+    "readmeStatedPieces": 245,
+    "pieceFiles": 246,
+    "loadEntries": 246,
+    "canvasPieces": 113
+  },
+  "fixtures": [
+    "pieces-t0.json",
+    "animated.json",
+    "banner.json",
+    "svg.json",
+    "kit.json",
+    "canvas-trace.json"
+  ],
+  "hash": "sha256",
+  "colorEncoding": "base64 of raw palette-index bytes; null for text-only pieces"
+}

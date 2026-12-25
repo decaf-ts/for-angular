@@ -54,6 +54,16 @@ date-fns                         4.1.0      MIT             LICENSE.md
 @decaf-ts/as-graph               0.6.0      MIT             LICENSE.md
 @decaf-ts/styles                 0.7.5      MIT             LICENSE.md (CSS imported by assets/main.scss)
 
+Ported source code
+------------------
+
+- src/ascii/** -- port of bas3line/ascii (package ascii.rest v0.4.0, commit
+  c0db8a4b3f4303bcb0b12aec69a695fe413f7f65), Copyright (c) 2026 bas3line
+  (https://github.com/bas3line), MIT licensed. The upstream MIT license text
+  is retained at src/ascii/UPSTREAM-LICENSE.md; see src/ascii/README.md and
+  src/ascii/upstream-baseline.json for the pinned baseline, update steps and
+  intentional browser-only deviations.
+
 Embedded assets
 ---------------
 

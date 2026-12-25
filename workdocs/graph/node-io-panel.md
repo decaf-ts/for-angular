@@ -13,7 +13,7 @@ In `table` mode the cap also covers each row: both the row key and the cell text
 The cap is the `GRAPH_IO_PANEL_LIMIT` injection token (`{ bytes, lines }`), provided root-wide with the 256 KB / 2000-line default. Hosts override it with their own provider:
 
 ```typescript
-import { GRAPH_IO_PANEL_LIMIT } from "@decaf-ts/for-angular/graph";
+import { GRAPH_IO_PANEL_LIMIT } from "@decaf-ts/for-angular/diagrams";
 
 providers: [
   { provide: GRAPH_IO_PANEL_LIMIT, useValue: { bytes: 512 * 1024, lines: 4000 } },

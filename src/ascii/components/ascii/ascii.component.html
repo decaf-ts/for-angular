@@ -1,0 +1,19 @@
+@if (showSurface()) {
+  @if (surface() === 'canvas') {
+    <canvas
+      #surface
+      [ngClass]="surfaceClass()"
+      role="img"
+      [attr.aria-label]="accessibleLabel()"
+      [attr.data-uid]="uid()"
+    ></canvas>
+  } @else {
+    <pre
+      #surface
+      [ngClass]="surfaceClass()"
+      role="img"
+      [attr.aria-label]="accessibleLabel()"
+      [attr.data-uid]="uid()"
+    ></pre>
+  }
+}

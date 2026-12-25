@@ -6,10 +6,32 @@ const path = require('path');
 const FILES = ['package.json', 'README.md', 'LICENSE.md', 'NOTICE'];
 const root = path.join(__dirname, '..');
 const target = path.join(root, 'src');
+const distLib = path.join(root, 'dist', 'lib');
+const legacyLib = path.join(root, 'lib');
+
+function removeLegacyLib() {
+  let stat;
+  try {
+    stat = fs.lstatSync(legacyLib);
+  } catch {
+    return;
+  }
+  if (stat.isSymbolicLink()) fs.unlinkSync(legacyLib);
+  else fs.rmSync(legacyLib, { recursive: true, force: true });
+}
 
 const actions = {
   copy: () => FILES.forEach((f) => fs.copyFileSync(path.join(root, f), path.join(target, f))),
   clean: () => FILES.forEach((f) => fs.rmSync(path.join(target, f), { force: true })),
+  link: () => {
+    if (!fs.existsSync(path.join(distLib, 'package.json'))) {
+      throw new Error(
+        `Cannot link lib: ${path.join(distLib, 'package.json')} does not exist. Run the library build first.`,
+      );
+    }
+    removeLegacyLib();
+    fs.symlinkSync(path.join('dist', 'lib'), legacyLib, 'dir');
+  },
 };
 
 const action = process.argv[2];

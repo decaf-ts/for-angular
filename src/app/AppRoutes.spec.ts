@@ -177,6 +177,7 @@ describe('AppRoutes — login variants', () => {
       'user-request',
       'feature-flags',
       'form-elements',
+      'ascii',
     ]);
 
     const cron = nestedByPath('cron-selector')!;

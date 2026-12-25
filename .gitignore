@@ -305,6 +305,5 @@ workdocs/ai/tasks/**/evidence/
 workdocs/ai/sessions/
 /workdocs/ai/skills/spec-lean/scripts
 /graphify-out
-/graphify-out
-/graphify-out
+/.ui*
 /.harness-eval

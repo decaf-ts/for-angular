@@ -34,7 +34,8 @@
     "src/scrum/**/*.ts",
     "src/slots/**/*.ts",
     "src/storyboard/**/*.ts",
-    "src/terminal/**/*.ts"
+    "src/terminal/**/*.ts",
+    "src/ascii/**/*.ts"
   ],
   "exclude": ["**/*.spec.ts"]
 }

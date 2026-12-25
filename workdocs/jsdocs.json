@@ -36,7 +36,8 @@
       "./src/harness-ui",
       "./src/primitives",
       "./src/slots",
-      "./src/terminal"
+      "./src/terminal",
+      "./src/ascii"
     ],
     "exclude": [
       "cli.(ts|js)"

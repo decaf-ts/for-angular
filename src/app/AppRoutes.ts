@@ -233,6 +233,11 @@ export class AppRoutes {
         loadComponent: () => import('./pages/form-elements/form-elements.page').then((m) => m.FormElementsPage),
         menu: { label: 'menu.features.formElements', icon: 'ti-list-numbers' },
       },
+      {
+        path: 'ascii',
+        loadComponent: () => import('./pages/ascii/ascii.page').then((m) => m.AsciiPage),
+        menu: { label: 'menu.features.ascii', icon: 'ti-terminal-2' },
+      },
     ],
   })
   features!: IDcfUiRouteConfig;

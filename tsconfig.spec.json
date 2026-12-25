@@ -13,6 +13,7 @@
     "src/lib/components/renderer/testing/**/*.ts",
     "src/stories/**/*.stories.spec.ts",
     "tests/**/*.spec.ts",
+    "tests/bench/**/*.ts",
     "tests/fixtures/**/*.ts"
   ],
   "exclude": ["tests/playwright/**"]

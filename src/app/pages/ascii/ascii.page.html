@@ -1,0 +1,222 @@
+<ion-content data-testid="ascii-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title data-testid="ascii-title" [content]="'asciiPage.title'" [translatable]="true" />
+        <p class="mb-4 max-w-3xl text-gray-500 dark:text-gray-100">{{ 'asciiPage.intro' | translate }}</p>
+
+        <div dcf-grid class="dcf-grid-medium dcf-child-width-1-1 dcf-child-width-1-2@l">
+          <section class="min-w-0" data-testid="ascii-pieces-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.pieces_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.pieces_note' | translate }}</p>
+            <div class="space-y-4">
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.static_piece' | translate }}</h3>
+                <ngx-decaf-ascii data-testid="ascii-static-piece" piece="box-frames" [label]="'Box frames'" />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.animated_piece' | translate }}</h3>
+                <ngx-decaf-ascii data-testid="ascii-animated-piece" piece="donut" [fps]="12" [label]="'Donut'" />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.options_piece' | translate }}</h3>
+                <ngx-decaf-ascii
+                  data-testid="ascii-options-piece"
+                  piece="big-text"
+                  [options]="{ text: 'ASCII' }"
+                  [label]="'Big text'"
+                />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.direct_piece' | translate }}</h3>
+                <ngx-decaf-ascii data-testid="ascii-direct-piece" [piece]="widthPiece" label="Width sample" />
+              </div>
+            </div>
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-canvas-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.canvas_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.canvas_note' | translate }}</p>
+            <div class="space-y-4">
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.canvas_piece' | translate }}</h3>
+                <ngx-decaf-ascii data-testid="ascii-canvas-piece" piece="rust" label="Rust logo" />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.mono_piece' | translate }}</h3>
+                <ngx-decaf-ascii data-testid="ascii-mono-piece" piece="rust" [mono]="true" label="Rust logo mono" />
+              </div>
+            </div>
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-width-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.width_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.width_note' | translate }}</p>
+            <table class="mb-4 w-full max-w-sm text-left text-sm" data-testid="ascii-width-table">
+              <caption class="sr-only">{{ 'asciiPage.sections.width_title' | translate }}</caption>
+              <thead>
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <th class="py-1 font-semibold">{{ 'asciiPage.width.char' | translate }}</th>
+                  <th class="py-1 font-semibold">{{ 'asciiPage.width.cells' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (sample of widthSamples; track sample.char) {
+                  <tr class="border-b border-gray-100 dark:border-gray-800">
+                    <td class="py-1 font-mono" data-testid="ascii-width-char">{{ sample.char }}</td>
+                    <td class="py-1" data-testid="ascii-width-cells">{{ sample.cells }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <p class="text-sm text-gray-500 dark:text-gray-400" data-testid="ascii-width-piece-label">
+              {{ 'asciiPage.labels.width_piece' | translate }}
+            </p>
+            <pre class="overflow-x-auto rounded border border-gray-200 p-2 font-mono dark:border-gray-700" data-testid="ascii-width-preview">A新BアC
+新新 A
+-新A新-
+A   B  C</pre>
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-playback-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.playback_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.playback_note' | translate }}</p>
+            <button
+              type="button"
+              class="mb-3 rounded-md border border-gray-300 px-3 py-1 text-sm dark:border-gray-600"
+              data-testid="ascii-playback-toggle"
+              [attr.aria-pressed]="playing()"
+              (click)="handlePlaybackToggle()"
+            >
+              {{ (playing() ? 'asciiPage.playback.pause' : 'asciiPage.playback.play') | translate }}
+            </button>
+            <ngx-decaf-ascii
+              data-testid="ascii-playback-piece"
+              piece="cat"
+              [options]="playbackOptions()"
+              label="Animated cat"
+            />
+            <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.playback.motion_note' | translate }}</p>
+            <ngx-decaf-ascii
+              data-testid="ascii-motion-piece"
+              piece="donut"
+              [options]="animatedOptions"
+              [fps]="8"
+              label="Forced motion donut"
+            />
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-themes-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.themes_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.themes_note' | translate }}</p>
+            <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.custom_ascii_theme' | translate }}</h3>
+            <ngx-decaf-ascii
+              data-testid="ascii-themed-piece"
+              piece="donut"
+              [theme]="customTheme"
+              className="text-primary-500"
+              label="Themed donut"
+            />
+            <h3 class="mb-1 mt-4 text-sm font-semibold">{{ 'asciiPage.labels.custom_banner_theme' | translate }}</h3>
+            <ngx-decaf-ascii-banner
+              data-testid="ascii-themed-banner"
+              text="THEME"
+              effect="still"
+              [theme]="customBannerTheme"
+              className="text-primary-500"
+            />
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-banner-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.banner_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.banner_note' | translate }}</p>
+            <div class="space-y-4">
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.banner_default' | translate }}</h3>
+                <ngx-decaf-ascii-banner data-testid="ascii-banner-default" text="DECAF" effect="still" />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.banner_typed' | translate }}</h3>
+                <ngx-decaf-ascii-banner
+                  data-testid="ascii-banner-typed"
+                  text="DEMO"
+                  font="tall"
+                  shadow="single"
+                  fill="#"
+                  effect="type"
+                  [type]="{ step: 0.25 }"
+                />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.banner_options' | translate }}</h3>
+                <ngx-decaf-ascii-banner
+                  data-testid="ascii-banner-options"
+                  text="ASCII"
+                  [options]="bannerOptions"
+                  font="slim"
+                  shadow="none"
+                />
+              </div>
+              <div>
+                <h3 class="mb-1 text-sm font-semibold">{{ 'asciiPage.labels.banner_colored' | translate }}</h3>
+                <ngx-decaf-ascii-banner
+                  data-testid="ascii-banner-colored"
+                  text="COLOR"
+                  [color]="bannerColors"
+                  shadow="rounded"
+                  effect="still"
+                />
+                <ngx-decaf-ascii-banner
+                  data-testid="ascii-banner-mono"
+                  text="COLOR"
+                  [color]="bannerColors"
+                  shadow="rounded"
+                  effect="still"
+                  [mono]="true"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-mount-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.mounting_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.mounting_note' | translate }}</p>
+            <p class="mb-2 text-sm" data-testid="ascii-mounted-name">
+              {{ 'asciiPage.mount.mounted' | translate: { name: mountedName() } }}
+            </p>
+            <pre
+              #mountHost
+              class="overflow-x-auto rounded border border-gray-200 p-2 font-mono leading-tight dark:border-gray-700"
+              data-testid="ascii-mount-host"
+              role="img"
+              [attr.aria-label]="'asciiPage.mount.aria' | translate"
+            ></pre>
+          </section>
+
+          <section class="min-w-0" data-testid="ascii-library-section">
+            <ngx-decaf-card-title ariaLevel="2" [content]="'asciiPage.sections.library_title'" [translatable]="true" />
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.sections.library_note' | translate }}</p>
+            <dl class="grid grid-cols-2 gap-2 text-sm">
+              <dt class="font-semibold">{{ 'asciiPage.library.version' | translate }}</dt>
+              <dd data-testid="ascii-library-version">{{ summary.version }}</dd>
+              <dt class="font-semibold">{{ 'asciiPage.library.pieces' | translate }}</dt>
+              <dd data-testid="ascii-library-pieces">{{ summary.pieces }}</dd>
+              <dt class="font-semibold">{{ 'asciiPage.library.canvas_pieces' | translate }}</dt>
+              <dd data-testid="ascii-library-canvas-pieces">{{ summary.canvasPieces }}</dd>
+              <dt class="font-semibold">{{ 'asciiPage.library.fonts' | translate }}</dt>
+              <dd data-testid="ascii-library-fonts">{{ summary.fonts }}</dd>
+              <dt class="font-semibold">{{ 'asciiPage.library.shadows' | translate }}</dt>
+              <dd data-testid="ascii-library-shadows">{{ summary.shadows }}</dd>
+              <dt class="font-semibold">{{ 'asciiPage.library.known_piece' | translate }}</dt>
+              <dd data-testid="ascii-library-known-piece">{{ summary.knownPiece }}</dd>
+              <dt class="font-semibold">{{ 'asciiPage.library.banner_name' | translate }}</dt>
+              <dd data-testid="ascii-library-banner-name">{{ summary.bannerName }}</dd>
+            </dl>
+            <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.library.translatable_note' | translate }}</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">{{ 'asciiPage.library.editable_note' | translate }}</p>
+          </section>
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>

@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "rendering-bench@1",
+  "issue": "SAA-5403",
+  "module": "@decaf-ts/for-angular",
+  "engine": "for-angular:ngx-rendering-engine",
+  "environment": {
+    "node": "browser-test",
+    "platform": "unknown",
+    "arch": "unknown",
+    "generatedAt": "2026-12-24T18:00:27.546Z"
+  },
+  "budgets": {
+    "latencyRegressionRatio": 1.5,
+    "bundleGrowthRatio": 1.05,
+    "memoizationExpectedMinRatio": 1.2
+  },
+  "selfChecks": {
+    "definitionBuild.10.children": true,
+    "definitionBuild.50.children": true,
+    "definitionBuild.nested.children": true,
+    "definitionBuild.10.tag": true,
+    "definitionBuild.10.visibility": true,
+    "definitionBuild.50.visibility": true,
+    "definitionBuild.nested.visibility": true,
+    "renderRequest.10.component": true
+  },
+  "deterministicIds": {
+    "withPk": true,
+    "sample": "NgxBenchModel10-1"
+  },
+  "workloads": {
+    "definitionBuild.10": {
+      "iterations": 200,
+      "warmup": 30,
+      "totalMs": 18.096,
+      "opsPerSec": 11052.5,
+      "p50Ms": 0.07586,
+      "p95Ms": 0.17081,
+      "p99Ms": 0.18945,
+      "meanMs": 0.09048,
+      "minMs": 0.06286,
+      "maxMs": 0.24135
+    },
+    "definitionBuild.50": {
+      "iterations": 100,
+      "warmup": 20,
+      "totalMs": 53.921,
+      "opsPerSec": 1854.6,
+      "p50Ms": 0.33427,
+      "p95Ms": 0.59235,
+      "p99Ms": 2.90165,
+      "meanMs": 0.53921,
+      "minMs": 0.29479,
+      "maxMs": 14.23737
+    },
+    "definitionBuild.nested": {
+      "iterations": 150,
+      "warmup": 20,
+      "totalMs": 13.261,
+      "opsPerSec": 11311.4,
+      "p50Ms": 0.08468,
+      "p95Ms": 0.10836,
+      "p99Ms": 0.13322,
+      "meanMs": 0.08841,
+      "minMs": 0.07961,
+      "maxMs": 0.13708
+    },
+    "memoizedBuild.10": {
+      "iterations": 200,
+      "warmup": 30,
+      "totalMs": 2.147,
+      "opsPerSec": 93133.1,
+      "p50Ms": 0.00987,
+      "p95Ms": 0.01448,
+      "p99Ms": 0.02508,
+      "meanMs": 0.01074,
+      "minMs": 0.00932,
+      "maxMs": 0.03742
+    },
+    "memoizedBuild.50": {
+      "iterations": 100,
+      "warmup": 20,
+      "totalMs": 4.035,
+      "opsPerSec": 24781.8,
+      "p50Ms": 0.03903,
+      "p95Ms": 0.05346,
+      "p99Ms": 0.07107,
+      "meanMs": 0.04035,
+      "minMs": 0.03481,
+      "maxMs": 0.07366
+    },
+    "memoizedBuild.nested": {
+      "iterations": 150,
+      "warmup": 20,
+      "totalMs": 1.644,
+      "opsPerSec": 91244.6,
+      "p50Ms": 0.01033,
+      "p95Ms": 0.01321,
+      "p99Ms": 0.0234,
+      "meanMs": 0.01096,
+      "minMs": 0.01003,
+      "maxMs": 0.03738
+    },
+    "repeatRender.10": {
+      "iterations": 20,
+      "warmup": 3,
+      "totalMs": 12.732,
+      "opsPerSec": 1570.8,
+      "p50Ms": 0.60946,
+      "p95Ms": 0.81278,
+      "p99Ms": 0.83709,
+      "meanMs": 0.63662,
+      "minMs": 0.48663,
+      "maxMs": 0.83709
+    },
+    "repeatRender.50": {
+      "iterations": 12,
+      "warmup": 2,
+      "totalMs": 21.802,
+      "opsPerSec": 550.4,
+      "p50Ms": 1.78258,
+      "p95Ms": 2.04006,
+      "p99Ms": 2.0588,
+      "meanMs": 1.81683,
+      "minMs": 1.59282,
+      "maxMs": 2.0588
+    },
+    "repeatRender.nested": {
+      "iterations": 12,
+      "warmup": 2,
+      "totalMs": 4.738,
+      "opsPerSec": 2532.6,
+      "p50Ms": 0.40186,
+      "p95Ms": 0.41611,
+      "p99Ms": 0.42896,
+      "meanMs": 0.39485,
+      "minMs": 0.36234,
+      "maxMs": 0.42896
+    }
+  },
+  "ratios": {
+    "uncachedOverMemoized.10": 7.686,
+    "uncachedOverMemoized.50": 8.564,
+    "uncachedOverMemoized.nested": 8.197
+  },
+  "bundleSizes": {
+    "dist/lib/fesm2022/decaf-ts-for-angular.mjs": {
+      "bytes": 3173690,
+      "gzipBytes": 669004
+    }
+  }
+}

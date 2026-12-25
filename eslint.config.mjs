@@ -113,6 +113,23 @@ export default tseslint.config(
     ignores: ['!**/types.ts', '!**/types/*'],
   },
 
+  // The ascii entry vendors the bas3line/ascii source (MIT) at a pinned commit with only import and
+  // type-config adaptations. Its compact comma-expression style and control-character regexes are
+  // part of the parity baseline, so the rules below stay off for the ported files only; the Angular
+  // components under src/ascii/components keep the full library rule set.
+  {
+    files: ['src/ascii/**/*.ts'],
+    ignores: ['src/ascii/components/**'],
+    rules: {
+      '@typescript-eslint/no-unused-expressions': 'off',
+      '@typescript-eslint/prefer-for-of': 'off',
+      '@typescript-eslint/consistent-type-definitions': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+      'no-control-regex': 'off',
+      'prefer-const': 'off',
+    },
+  },
+
   {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],

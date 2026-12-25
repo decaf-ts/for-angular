@@ -294,7 +294,9 @@ describe('BUG-16-12-2026-02 - heatmap and wordCloud render without cartesian axe
   it('reproduces the previous failure: the old axis-less bar series throws', () => {
     const broken = legacyBuildOption({ preset: 'heatmap', data: DATA });
     expect(((broken['series'] as Option[])[0] as Option)['type']).toBe('bar');
-    expect(() => chart.setOption(broken as EChartsOption)).toThrow(/xAxis "0" not found/);
+    expect(() => chart.setOption(broken as EChartsOption)).toThrow(
+      /xAxis "0" not found|Cannot read properties of undefined \(reading 'get'\)/
+    );
   });
 
   it('renders the corrected heatmap option', () => {

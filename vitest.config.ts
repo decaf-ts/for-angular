@@ -9,6 +9,7 @@ export default defineConfig({
     ],
   },
   test: {
+    environment: './vitest.environment.ts',
     maxWorkers: 2,
     isolate: true,
     reporters: ['default', ['junit', { outputFile: 'workdocs/reports/junit/junit.xml' }]],
