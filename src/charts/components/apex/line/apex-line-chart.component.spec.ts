@@ -158,6 +158,58 @@ describe('DcfApexLineChartComponent', () => {
     });
   });
 
+  it('draws visible markers only for isolated points, in their series color (BUG-25-12-2026-02)', async () => {
+    const loneRows = [
+      { x: 'Jan', y: 42, s: 'Sales' },
+      { x: 'Jan', y: 18, s: 'Revenue' },
+      { x: 'Feb', y: 24, s: 'Revenue' },
+      { x: 'Mar', y: 68, s: 'Sales' },
+      { x: 'Apr', y: 45, s: 'Revenue' },
+      { x: 'May', y: 35, s: 'Sales' },
+      { x: 'Jun', y: 52, s: 'Revenue' },
+    ];
+    fixture.componentRef.setInput('data', loneRows);
+    fixture.componentRef.setInput('config', { xField: 'x', yField: 'y', seriesField: 's' });
+    fixture.detectChanges();
+
+    const series = (realIndex: string): Element =>
+      Array.from(chartSvg().querySelectorAll('.apexcharts-series')).find(
+        (entry) => entry.getAttribute('data:realIndex') === realIndex
+      ) as Element;
+    const visibleMarkers = (realIndex: string): SVGPathElement[] =>
+      Array.from(series(realIndex).querySelectorAll('.apexcharts-marker[default-marker-size="4"]')) as SVGPathElement[];
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        expect(visibleMarkers('1').map((marker) => marker.getAttribute('j'))).toEqual(['3', '5']);
+      },
+      { timeout: 3000 }
+    );
+
+    expect(visibleMarkers('0').map((marker) => marker.getAttribute('j'))).toEqual(['0', '2', '4']);
+    for (const realIndex of ['0', '1']) {
+      const lineStroke = Array.from(series(realIndex).querySelectorAll('path'))
+        .find((path) => (path.getAttribute('stroke') ?? 'none') !== 'none')
+        ?.getAttribute('stroke');
+      expect(lineStroke, `series ${realIndex} stroke`).toBeTruthy();
+      for (const marker of visibleMarkers(realIndex)) {
+        expect(marker.getAttribute('fill'), 'marker fill in the series color').toBe(lineStroke);
+        expect(marker.getAttribute('stroke'), 'marker stroke in the series color').toBe(lineStroke);
+      }
+    }
+
+    fixture.componentInstance.data.set([{ x: 'Jan', y: 40 }]);
+    fixture.componentInstance.config.set({ xField: 'x', yField: 'y' });
+    fixture.detectChanges();
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        expect(visibleMarkers('0').map((marker) => marker.getAttribute('j'))).toEqual(['0']);
+      },
+      { timeout: 3000 }
+    );
+  });
+
   it('renders the reference area fill and a solid stroke for a plain line', async () => {
     await vi.waitFor(() => {
       fixture.detectChanges();

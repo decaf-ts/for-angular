@@ -85,6 +85,9 @@ const APEX_DONUT_VALUE_FONT_SIZE = '24px';
 /** Radial semi gauge display value: documented display exception with no close derived step. */
 const APEX_RADIAL_SEMI_FONT_SIZE = '40px';
 
+/** Radius, in pixels, of the discrete marker drawn for an isolated line point (BUG-25-12-2026-02). */
+const APEX_LONE_POINT_MARKER_SIZE = 4;
+
 /** Screen-reader strings ApexCharts reads from the active locale's `a11y` section. */
 export interface IApexAccessibilityStrings {
   /** Legend item label template; Apex replaces `{name}` and `{state}`. */
@@ -297,6 +300,41 @@ export function buildApexBarOptions(
 }
 
 /**
+ * @description Discrete marker entries for isolated line points.
+ * @summary A point with no non-null neighbor on either side (a gap at both sides, the first
+ * or last point next to a gap, or the only point of the series) draws no line segment, and the
+ * builder's `markers.size: 0` leaves ApexCharts' implicit null dot at 1px radius (or invisible
+ * at the chart edges). One discrete marker per such point gives it a visible dot in its series
+ * color while every other point keeps `markers.size: 0`. Out-of-range neighbors count as gaps.
+ * @param series the grouped series data (null for missing categories).
+ * @param colors the resolved color of each series, by index.
+ * @returns the `markers.discrete` entries (empty when no point is isolated).
+ * @memberOf module:charts/components/apex/apex-options
+ */
+function apexLonePointMarkers(
+  series: readonly { data: readonly (number | null)[] }[],
+  colors: readonly string[]
+): NonNullable<NonNullable<ApexOptions['markers']>['discrete']> {
+  const markers: NonNullable<NonNullable<ApexOptions['markers']>['discrete']> = [];
+  series.forEach((entry, seriesIndex) => {
+    entry.data.forEach((value, dataPointIndex) => {
+      if (value === null || value === undefined) return;
+      const previous = dataPointIndex > 0 ? entry.data[dataPointIndex - 1] : null;
+      const next = dataPointIndex < entry.data.length - 1 ? entry.data[dataPointIndex + 1] : null;
+      if ((previous !== null && previous !== undefined) || (next !== null && next !== undefined)) return;
+      markers.push({
+        seriesIndex,
+        dataPointIndex,
+        size: APEX_LONE_POINT_MARKER_SIZE,
+        fillColor: colors[seriesIndex],
+        strokeColor: colors[seriesIndex],
+      });
+    });
+  });
+  return markers;
+}
+
+/**
  * @description Builds the ApexCharts options of a line chart.
  * @summary Follows the tailwind-angular `line-chart-one` reference and draws as an area chart
  * (`chart.type: 'area'`): a solid 2px line over a vertical light gradient, the only shape
@@ -325,13 +363,14 @@ export function buildApexLineOptions(
   const yField = config.yField || 'y';
   const categories = chartCategories(rows, xField);
   const groups = groupChartRows(rows, config.seriesField || undefined);
+  const lineSeries = groups.map((group) => ({
+    name: group.name ?? yField,
+    data: seriesValues(group.rows, xField, yField, categories) as (number | null)[],
+  }));
   // ApexCharts fills under a line only when the chart type is 'area'; `area: false` opts out to a plain line
   const area = config.area !== false;
   return {
-    series: groups.map((group) => ({
-      name: group.name ?? yField,
-      data: seriesValues(group.rows, xField, yField, categories) as (number | null)[],
-    })),
+    series: lineSeries,
     chart: {
       type: area ? 'area' : 'line',
       height,
@@ -353,6 +392,7 @@ export function buildApexLineOptions(
       strokeColors: [...palette.colors],
       strokeWidth: 2,
       hover: { size: 5 },
+      discrete: apexLonePointMarkers(lineSeries, apexCycleColors(palette.colors, lineSeries.length)),
     },
     dataLabels: { enabled: false },
     xaxis: {

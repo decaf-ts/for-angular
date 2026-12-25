@@ -76,7 +76,9 @@ every family is its decorated model.
   both ends, legend hidden for a single series and top-left for several, hidden toolbar, light
   grid); the line look follows the `line-chart-one` reference and renders as an area chart
   (`chart.type: 'area'`, the only shape ApexCharts fills under the stroke): a solid 2px line over a
-  vertical gradient (`0.2 → 0`), no markers, no vertical grid, and a line legend the option builder
+  vertical gradient (`0.2 → 0`), no markers except one visible discrete marker (size 4, in its
+  series color) on each isolated point — a gap at both sides, the first or last point next to a
+  gap, or the only point of the series (BUG-25-12-2026-02) — no vertical grid, and a line legend the option builder
   hides unless `legend: true` (the family defaults set `legend: true`, so set `legend: false` to hide
   it); `smooth` picks the smooth curve, and `area: false` keeps a plain solid line with
   no fill. Row grouping reuses the ECharts helpers.
@@ -109,6 +111,14 @@ every family is its decorated model.
 - `apexcharts.scss` paints every Apex text with `--dcf-text-color` (`!important`), so a label inside a mark cannot
   take its own color. Funnel and treemap fill their marks at 30% opacity to keep that text readable.
 - The funnel is `type: 'bar'` with `plotOptions.bar.isFunnel`, the form ApexCharts reduces its `funnel` alias to.
+- **Do not regress the lone-point markers (BUG-25-12-2026-02)**: `buildApexLineOptions` keeps
+  `markers.size: 0` and lists isolated points in `markers.discrete` (`apexLonePointMarkers`), each
+  sized 4 in its series color (the palette cycled by series index). ApexCharts draws no segment for
+  a point with no non-null neighbor and its implicit `showNullDataPoints` dot is 1px radius (and
+  nearly invisible at the chart edges), so without the discrete entries lone points disappear.
+  Never raise `markers.size` globally to fix it: that marks every point in the series. A series
+  whose points all have a non-null neighbor gets an empty `discrete` array, leaving its render
+  unchanged.
 
 - Keep the label settings width-driven in `apexXAxisLabels` and keep passing `containerWidth`
   from the component; a static setting either rotates labels on wide containers or lets them

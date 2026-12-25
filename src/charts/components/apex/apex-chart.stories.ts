@@ -21,7 +21,8 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * @description Storybook examples for the ApexCharts chart family.
  * @summary Line, area, bar, pie/donut, radar, radial, scatter, funnel, heatmap and treemap charts in their TailAdmin-like look, the
  * `colors` input (any CSS color or `var(--token)`; unset uses the design tokens), the
- * configuration form and the dark palette.
+ * configuration form, the lone-point marker cases (several series, first and last point next
+ * to a gap, one single point in the whole series) and the dark palette.
  */
 const monthly = [
   { month: 'Jan', sales: 180, revenue: 40 },
@@ -36,6 +37,20 @@ const series = monthly.flatMap((row) => [
   { month: row.month, value: row.sales, kind: 'Sales' },
   { month: row.month, value: row.revenue, kind: 'Revenue' },
 ]);
+
+/** Two series with gaps at both sides of a point, at the first and last points, and connected pairs. */
+const loneRows = [
+  { month: 'Jan', value: 42, kind: 'Sales' },
+  { month: 'Jan', value: 18, kind: 'Revenue' },
+  { month: 'Feb', value: 24, kind: 'Revenue' },
+  { month: 'Mar', value: 68, kind: 'Sales' },
+  { month: 'Apr', value: 45, kind: 'Revenue' },
+  { month: 'May', value: 35, kind: 'Sales' },
+  { month: 'Jun', value: 52, kind: 'Revenue' },
+];
+
+/** One single point in the whole series (ApexCharts draws no segment for it). */
+const singlePointRows = [{ month: 'Jan', value: 40 }];
 
 const devices = [
   { name: 'Desktop', value: 4800 },
@@ -115,6 +130,29 @@ function chartTemplate(selector: string, args: Story['args']): { props: Story['a
 }
 
 export const Line: Story = {
+  render: (args) => chartTemplate('ngx-decaf-apex-line-chart', args),
+};
+
+/**
+ * Lone points in a line chart with two series: first and last points next to a gap, points
+ * gapped at both sides, and the connected Jan–Feb Revenue pair left without markers.
+ */
+export const LonePoints: Story = {
+  name: 'Lone points',
+  args: {
+    config: { xField: 'month', yField: 'value', seriesField: 'kind' },
+    data: loneRows,
+  },
+  render: (args) => chartTemplate('ngx-decaf-apex-line-chart', args),
+};
+
+/** One single point in the whole series. */
+export const SinglePoint: Story = {
+  name: 'Single point',
+  args: {
+    config: { xField: 'month', yField: 'value' },
+    data: singlePointRows,
+  },
   render: (args) => chartTemplate('ngx-decaf-apex-line-chart', args),
 };
 
