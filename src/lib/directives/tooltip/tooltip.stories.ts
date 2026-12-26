@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
+import { IonButton } from '@ionic/angular';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { DcfButtonComponent } from '../../components/button/button.component';
 import { DcfTooltipDirective } from './tooltip.directive';
 import { tooltipTheme } from './config';
 import type { TooltipColor } from '../../shared/types';
@@ -43,7 +45,7 @@ const colors: TooltipColor[] = Object.keys(tooltipTheme.color) as TooltipColor[]
 const meta: Meta<TooltipStoryArgs> = {
   title: 'For Angular/Directives/Tooltip',
   component: DcfTooltipDirective,
-  ...getStoryMeta<TooltipStoryArgs>([CommonModule], [], {
+  ...getStoryMeta<TooltipStoryArgs>([CommonModule, IonButton, DcfButtonComponent], [], {
     parameters: { dcfFrame: 'default' },
     argTypes: {
       position: { control: 'select', options: ['top', 'bottom', 'over'] },
@@ -197,7 +199,8 @@ export const DarkMode: Story = {
  * focus. A focusable generic span gets a naming role instead of `button`; a native control, link
  * or host with its own role/name keeps it and is only described; `announce: false` leaves the
  * host untouched and hides the balloon from assistive technology; a host that wraps a button
- * leaves the button's name alone; text shorter than `limit` writes nothing on the host.
+ * leaves the button's name alone; text shorter than `limit` writes nothing on the host; a custom
+ * element host (`ion-button`, `ngx-decaf-button`) keeps its native button and that button's name.
  */
 export const AccessibleHosts: Story = {
   name: 'Host semantics',
@@ -245,6 +248,11 @@ export const AccessibleHosts: Story = {
             tabindex="0"
             class="underline decoration-dotted"
             [ngx-decaf-tooltip]="{ text: shortText, limit: 30, position: 'top' }">Short host</span>
+          <ion-button id="tooltip-ion-button" [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">Ionic button</ion-button>
+          <ngx-decaf-button
+            id="tooltip-decaf-button"
+            label="Decaf button"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }" />
         </div>
       </div>
     `,

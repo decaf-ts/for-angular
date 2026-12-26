@@ -1,5 +1,8 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { IonButton, provideIonicAngular } from '@ionic/angular';
+import { TranslateModule } from '@ngx-translate/core';
+import { DcfButtonComponent } from '../../components/button/button.component';
 import { ITooltipConfig } from '../../shared/interfaces';
 import type { TooltipColor } from '../../shared/types';
 import { tooltipTheme } from './config';
@@ -67,6 +70,63 @@ class TooltipHostComponent {
     announce: false,
   };
 }
+
+@Component({
+  standalone: true,
+  imports: [DcfTooltipDirective, DcfButtonComponent, IonButton],
+  template: `
+    <ion-button id="ion-host" [ngx-decaf-tooltip]="{ text: 'Ion help', limit: 0 }">Delete</ion-button>
+    <ngx-decaf-button id="decaf-host" label="Save" [ngx-decaf-tooltip]="{ text: 'Decaf help', limit: 0 }" />
+    <span id="nested-host" [ngx-decaf-tooltip]="{ text: 'Nested help', limit: 0 }">
+      <ngx-decaf-button label="Nested" />
+    </span>
+    <i id="icon-host" tabindex="0" [ngx-decaf-tooltip]="{ text: 'Icon help', limit: 0 }"></i>
+  `,
+})
+class OpaqueHostComponent {}
+
+describe('DcfTooltipDirective on hosts it cannot see into', () => {
+  let fixture: ComponentFixture<OpaqueHostComponent>;
+  const host = (id: string) => fixture.nativeElement.querySelector(`#${id}`) as HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [OpaqueHostComponent, TranslateModule.forRoot()],
+      providers: [provideIonicAngular()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(OpaqueHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('the native button of an ion-button stays a button named by its content', async () => {
+    const native = await vi.waitFor(() => {
+      const button = host('ion-host').shadowRoot?.querySelector('button');
+      expect(button).toBeTruthy();
+      return button as HTMLButtonElement;
+    });
+    expect(native.getAttribute('role')).toBeNull();
+    expect(native.getAttribute('aria-label')).toBeNull();
+    expect(host('ion-host').textContent).toContain('Delete');
+  });
+
+  it('an ngx-decaf-button host gets no role or name and its native button keeps both', () => {
+    const native = host('decaf-host').querySelector('button') as HTMLButtonElement;
+    expect(host('decaf-host').getAttribute('role')).toBeNull();
+    expect(host('decaf-host').getAttribute('aria-label')).toBeNull();
+    expect(native.getAttribute('role')).toBeNull();
+    expect(native.getAttribute('aria-label')).toBe('Save');
+  });
+
+  it('a generic host around a component that renders later gets no role or name', () => {
+    expect(host('nested-host').getAttribute('role')).toBeNull();
+    expect(host('nested-host').getAttribute('aria-label')).toBeNull();
+  });
+
+  it('a focusable icon element is named like the help span', () => {
+    expect(host('icon-host').getAttribute('role')).toBe('img');
+    expect(host('icon-host').getAttribute('aria-label')).toBe('Icon help');
+  });
+});
 
 describe('DcfTooltipDirective', () => {
   let fixture: ComponentFixture<TooltipHostComponent>;

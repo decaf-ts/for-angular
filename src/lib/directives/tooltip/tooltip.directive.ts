@@ -18,9 +18,10 @@ import { tooltipTheme } from './config';
  * @description Standalone attribute directive that appends a `.dcf-tooltip` help balloon.
  * @summary Processes a string or {@link ITooltipConfig} input, renders the balloon when the
  * sanitized text is longer than `limit`, and keeps the host's own role, name and native semantics
- * intact. A focusable generic host without a role or name receives a naming role
- * (`role="img"`) plus `aria-label`; native controls, links, and hosts with an existing role or
- * name are only described through `aria-describedby`. `announce: false` leaves the host untouched
+ * intact. A `div`, `span` or `i` without a role or name, whose content the directive can judge,
+ * receives a naming role (`role="img"`) plus `aria-label`; every other host (native controls,
+ * links, custom elements such as `ion-button`, hosts with an existing role or name) is only
+ * described through `aria-describedby`. `announce: false` leaves the host untouched
  * and marks the balloon `aria-hidden="true"`.
  * @class DcfTooltipDirective
  * @memberOf module:lib/directives/tooltip
@@ -232,9 +233,12 @@ export class DcfTooltipDirective {
 
   /**
    * @description Whether the host already carries semantics the directive must not replace.
-   * @summary Keeps authored roles, accessible names (`aria-label`, `aria-labelledby`, `title`),
-   * native non-generic elements (button, link, form controls, table cells), and hosts that wrap
-   * an interactive descendant (for example a component host around a native button).
+   * @summary Keeps authored roles and accessible names (`aria-label`, `aria-labelledby`, `title`).
+   * The directive names only a `div`, `span` or `i` whose content it can judge: any other element
+   * (native control, table cell, heading, custom element) keeps its own semantics, because a custom
+   * element may hold its control in shadow DOM or render it after this check. The same applies to a
+   * generic host around an interactive descendant or around a custom element that is not hidden
+   * from assistive technology (`aria-hidden="true"`).
    * @param {HTMLElement} element - Host element.
    * @return {boolean} `true` when the host keeps its own role and name.
    */
@@ -249,12 +253,15 @@ export class DcfTooltipDirective {
         return true;
       }
     }
-    const tag = element.tagName;
-    const genericHost = tag === 'DIV' || tag === 'SPAN' || tag.includes('-');
-    if (!genericHost) {
+    if (!['DIV', 'SPAN', 'I'].includes(element.tagName)) {
       return true;
     }
-    return element.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') !== null;
+    if (element.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') !== null) {
+      return true;
+    }
+    return Array.from(element.querySelectorAll('*')).some(
+      (child) => child.tagName.includes('-') && !child.closest('[aria-hidden="true"]')
+    );
   }
 
   /**

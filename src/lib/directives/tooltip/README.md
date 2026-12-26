@@ -3,8 +3,8 @@
 Appends a `.dcf-tooltip` help balloon inside the host element when its text exceeds the limit.
 The balloon reveals on host hover and keyboard focus, closes when focus leaves, and is dismissed
 by Escape through the global `src/assets/theme/utils/tooltip.scss` sheet. The directive writes
-ARIA semantics only where the host has none; native controls, links, and hosts with their own
-role or name keep them.
+a role and name only on a plain `div`, `span` or `i` host it can judge; native controls, links,
+custom elements, and hosts with their own role or name keep theirs.
 
 ## Consumer API
 
@@ -48,13 +48,17 @@ role or name keep them.
 
 ## Accessibility and host semantics
 
-- With `announce` omitted (default `true`), a generic host with no `role`, no accessible name
-  (`aria-label`, `aria-labelledby`, `title`) and no interactive descendant receives
-  `role="img"` and `aria-label` = sanitized tooltip text, so a focusable help span keeps a name
-  without being announced as a button. Native elements (button, link, form controls, table
-  cells), hosts with an existing role or name, and hosts that wrap an interactive child keep
-  their own semantics; the balloon only describes the host through `aria-describedby`, and an
-  existing `aria-describedby` is preserved and restored.
+- With `announce` omitted (default `true`), a `div`, `span` or `i` host with no `role` and no
+  accessible name (`aria-label`, `aria-labelledby`, `title`) receives `role="img"` and
+  `aria-label` = sanitized tooltip text, so a focusable help span or icon keeps a name without
+  being announced as a button. It receives neither when it holds an interactive descendant or a
+  custom element that is not inside `aria-hidden="true"`.
+- Every other host keeps its own semantics: native elements (button, link, form controls, table
+  cells, headings), custom elements (`ion-button`, `ngx-decaf-button`, `ion-icon`), whose control
+  may sit in shadow DOM or render later, and hosts with an existing role or name. The balloon only
+  describes the host through `aria-describedby`, and an existing value is preserved and restored.
+  That description stays on the host: it does not reach a control inside a custom element. An
+  icon-only custom element needs its own name.
 - `announce: false` writes no `role`, `aria-label` or `aria-describedby`; the balloon is not
   referenced anywhere. Use it on wrappers/view hosts that already carry their own name (the
   table passes it for truncated cells so a cell stays a cell). The balloon itself is always
