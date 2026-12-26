@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { provideRouter, ROUTES, withDisabledInitialNavigation } from '@angular/router';
 import { IonRouterOutlet } from '@ionic/angular';
-import type { Meta, StoryObj } from '@storybook/angular-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/angular-vite';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 import { DcfIconComponent } from '../../icon/icon.component';
 import { DcfShellComponent } from './shell.component';
-import { ShellModel } from './ShellModel';
+import { ShellMenu, ShellModel } from './ShellModel';
 import { NgxMenuService } from '../../../services/menu/menu.service';
 import { provideDecafMenu } from '../../../shared/providers';
 import type { IDcfRouteOptions } from '../../../shared/types';
@@ -14,8 +15,9 @@ import type { IDcfRouteOptions } from '../../../shared/types';
  * @module stories/shell
  * @description Storybook stories for DcfShellComponent, the routed application shell layout.
  * @summary Covers the shell hosted around its outlet (route-driven menu, shared header, content outlet), the
- * full-width content when `NgxMenuService.visible()` is false, and a customized
- * {@link ShellModel} record proving the model fields drive the hosted inputs.
+ * full-width content when `NgxMenuService.visible()` is false, a customized
+ * {@link ShellModel} record proving the model fields drive the hosted inputs, and the inset
+ * mode (`ShellModel.inset`) pinned and collapsed in both palettes.
  */
 
 /**
@@ -218,6 +220,101 @@ export const CustomFooterComponent: Story = {
   },
   render: () => ({
     template: `<ngx-decaf-shell />`,
+  }),
+};
+
+/**
+ * @description Clears the persisted menu choice so a story starts in its configured state.
+ * @summary The menu restores an explicit `collapsed`/`fixed` choice from `NgxStorage`
+ * (`dcf-menu-state`); removing it before mount keeps the inset stories deterministic.
+ * @return {Decorator} Story decorator clearing the stored menu state.
+ */
+const clearMenuState = (): Decorator => (Story) => {
+  localStorage.removeItem('dcf-menu-state');
+  return Story();
+};
+
+export const InsetPinned: Story = {
+  name: 'Inset pinned',
+  decorators: [clearMenuState()],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Inset mode (`inset: true`): the split pane paints the frame, the menu takes the frame ' +
+          'colour with no vertical edge, and the page column becomes a rounded, ringed panel clipped ' +
+          'around the shared header. `hoverable: false` starts it pinned open; switch the Storybook ' +
+          'toolbar Theme to Dark to compare the palette.',
+      },
+    },
+  },
+  args: {
+    shellModel: new ShellModel({ inset: true, menu: new ShellMenu({ hoverable: false }) }),
+  },
+  render: (args) => ({
+    props: { model: args?.shellModel },
+    template: `<ngx-decaf-shell [model]="model" />`,
+  }),
+};
+
+export const InsetCollapsed: Story = {
+  name: 'Inset collapsed',
+  decorators: [clearMenuState()],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Inset mode with the default hoverable menu starting as the 48px rail: the panel sits beside ' +
+          'the rail with the same gap as the frame; hovering the rail opens the glass menu over the panel.',
+      },
+    },
+  },
+  args: {
+    shellModel: new ShellModel({ inset: true }),
+  },
+  render: (args) => ({
+    props: { model: args?.shellModel },
+    template: `<ngx-decaf-shell [model]="model" />`,
+  }),
+};
+
+export const InsetPinnedDark: Story = {
+  name: 'Inset pinned (dark)',
+  decorators: [clearMenuState(), enterDarkMode()],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Inset mode pinned under the dark palette: the frame sits darker than the panel and the menu ' +
+          'text keeps AA contrast over the frame.',
+      },
+    },
+  },
+  args: {
+    shellModel: new ShellModel({ inset: true, menu: new ShellMenu({ hoverable: false }) }),
+  },
+  render: (args) => ({
+    props: { model: args?.shellModel },
+    template: `<ngx-decaf-shell [model]="model" />`,
+  }),
+};
+
+export const InsetCollapsedDark: Story = {
+  name: 'Inset collapsed (dark)',
+  decorators: [clearMenuState(), enterDarkMode()],
+  parameters: {
+    docs: {
+      description: {
+        story: 'Inset mode in the dark palette with the collapsed rail and the panel beside it.',
+      },
+    },
+  },
+  args: {
+    shellModel: new ShellModel({ inset: true }),
+  },
+  render: (args) => ({
+    props: { model: args?.shellModel },
+    template: `<ngx-decaf-shell [model]="model" />`,
   }),
 };
 

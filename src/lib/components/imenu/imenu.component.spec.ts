@@ -743,7 +743,9 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
   it('is flat and opaque when docked (pinned or rail), in both palettes', () => {
     const block = imenuScss().match(docked)?.[1] ?? '';
     // --dcf-background-color is redeclared by the dark palette, so one rule serves both.
-    expect(block).toContain('--background: var(--dcf-menu-background, var(--dcf-background-color))');
+    expect(block).toMatch(
+      /--background:\s*var\(\s*--dcf-menu-background,\s*var\(--dcf-menu-default-background,\s*var\(--dcf-background-color\)\)\s*\)/
+    );
     expect(block).toContain('backdrop-filter: none');
     expect(imenuScss()).not.toMatch(/dcf-palette-dark[^{]*dcf-imenu-glass/);
   });

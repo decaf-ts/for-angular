@@ -7,6 +7,8 @@
  * (visible() gating the imenu, collapsed/fixed two-way state) and the theme class contract.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -401,6 +403,102 @@ describe('DcfShellComponent', () => {
     expect(splitPane?.when).toBe('(min-width: 1200px)');
   });
 
+  it('inset mode is off by default and leaves the rendered classes exactly as before', async () => {
+    expect(new ShellModel().inset).toBe(false);
+    const fixture = await renderShell();
+    const el = fixture.nativeElement as HTMLElement;
+    const splitPane = el.querySelector('ion-split-pane') as HTMLElement;
+    const shell = el.querySelector('.dcf-shell') as HTMLElement;
+    expect(splitPane.classList.contains('dcf-shell-inset')).toBe(false);
+    expect(shell.className).toBe(shellTheme.shell);
+    expect(Array.from(shell.children).map((child) => child.tagName.toLowerCase())).toEqual(['ngx-decaf-header', 'div']);
+  });
+
+  it('inset mode marks the split pane and keeps the content column DOM', async () => {
+    const fixture = await renderShell();
+    fixture.componentInstance.model.set(new ShellModel({ inset: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const splitPane = el.querySelector('ion-split-pane') as HTMLElement;
+    const shell = el.querySelector('.dcf-shell') as HTMLElement;
+    expect(splitPane.classList.contains('dcf-shell-inset')).toBe(true);
+    expect(shell.className).toBe(shellTheme.shell);
+    expect(shell.querySelector('ngx-decaf-header')).toBeTruthy();
+    expect(shell.querySelector('.dcf-shell-content ion-router-outlet')).toBeTruthy();
+  });
+
+  it('inset mode survives every menu state and keeps the hidden-menu class', async () => {
+    const menuService = TestBed.inject(NgxMenuService);
+    const fixture = await renderShell();
+    fixture.componentInstance.model.set(new ShellModel({ inset: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const splitPane = el.querySelector('ion-split-pane') as HTMLElement;
+    const shell = (): HTMLElement => el.querySelector('.dcf-shell') as HTMLElement;
+
+    menuService.collapsed.set(true);
+    fixture.detectChanges();
+    expect(splitPane.classList.contains('dcf-shell-inset')).toBe(true);
+    expect(splitPane.classList.contains('dcf-collapsed')).toBe(true);
+
+    menuService.collapsed.set(false);
+    menuService.fixed.set(true);
+    fixture.detectChanges();
+    expect(splitPane.classList.contains('dcf-shell-inset')).toBe(true);
+    expect(splitPane.classList.contains('dcf-fixed')).toBe(true);
+
+    menuService.visible.set(false);
+    fixture.detectChanges();
+    expect(splitPane.classList.contains('dcf-shell-inset')).toBe(true);
+    expect(shell().className.split(/\s+/).filter(Boolean).sort()).toEqual(
+      [shellTheme.shell, shellTheme.shellFull].sort()
+    );
+  });
+
+  it('inset mode serializes and rebuilds the ShellModel record keeping the option', () => {
+    const on = new ShellModel({ inset: true });
+    const rebuiltOn = new ShellModel(JSON.parse(JSON.stringify(on)));
+    expect(rebuiltOn.inset).toBe(true);
+    const off = new ShellModel();
+    const rebuiltOff = new ShellModel(JSON.parse(JSON.stringify(off)));
+    expect(rebuiltOff.inset).toBe(false);
+  });
+
+  it('inset frame keeps menu text at 4.5:1 in both palettes', () => {
+    const luminance = (hex: string): number => {
+      const value = hex.replace('#', '');
+      const channels = [0, 2, 4].map((offset) => {
+        const raw = parseInt(value.slice(offset, offset + 2), 16) / 255;
+        return raw <= 0.03928 ? raw / 12.92 : Math.pow((raw + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const contrast = (foreground: string, background: string): number => {
+      const a = luminance(foreground);
+      const b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const mix = (foreground: string, background: string, weight: number): string => {
+      const channel = (offset: number): number =>
+        Math.round(
+          parseInt(foreground.slice(offset, offset + 2), 16) * weight +
+            parseInt(background.slice(offset, offset + 2), 16) * (1 - weight)
+        );
+      return [0, 2, 4].map((offset) => channel(offset).toString(16).padStart(2, '0')).join('');
+    };
+    // Frame colours: light one step below white (gray-50), dark one step below the panel (gray-950).
+    const lightFrame = 'f9fafb';
+    const darkFrame = '030712';
+    const lightText = '101828';
+    const darkText = 'ffffff';
+    expect(contrast(lightText, lightFrame)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mix(lightText, lightFrame, 0.72), lightFrame)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(darkText, darkFrame)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mix(darkText, darkFrame, 0.72), darkFrame)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('DcfShellComponent theme input overrides every theme slot', async () => {
     const fixture = await renderShell();
     expectThemeOverrideRendered(fixture);
@@ -522,5 +620,55 @@ describe('DcfShellComponent content places', () => {
     expect(el.querySelector('.dcf-shell-content > .app-main ion-router-outlet')).toBeTruthy();
     expect(el.querySelectorAll('ion-router-outlet')).toHaveLength(1);
     expect(el.querySelector('ngx-decaf-header')).toBeTruthy();
+  });
+});
+
+describe('DcfShellComponent inset mode stylesheet contract', () => {
+  const read = (path: string): string => readFileSync(join(process.cwd(), path), 'utf-8');
+
+  it('defines the inset tokens in rem with the palette frame colour in both palettes', () => {
+    const variables = read('src/assets/theme/variables.scss');
+    expect(variables).toContain('--dcf-shell-inset-gap: 0.5rem');
+    expect(variables).toContain('--dcf-shell-inset-radius: 0.5rem');
+    expect(variables).toMatch(/:root\s*\{[\s\S]*?--dcf-shell-inset-frame-color: var\(--dcf-color-gray-0\)/);
+    expect(variables).toMatch(/\.dcf-palette-dark,[\s\S]*?--dcf-shell-inset-frame-color: var\(--dcf-color-gray-10\)/);
+  });
+
+  it('paints the frame and panel and keeps the rail, pinned and hidden margins inset by the gap', () => {
+    const scss = read('src/lib/components/structure/shell/shell.component.scss');
+    expect(scss).toContain('ion-split-pane.dcf-shell-inset.split-pane-visible');
+    expect(scss).toMatch(/ion-split-pane\.dcf-shell-inset\.split-pane-visible\s*\{[^}]*--dcf-menu-default-background/);
+    expect(scss).toMatch(
+      /ion-split-pane\.dcf-shell-inset\.split-pane-visible \.dcf-shell\s*\{[^}]*margin-left: calc\(var\(--dcf-sidebar-width\) \+ var\(--dcf-shell-inset-gap\)\)/
+    );
+    expect(scss).toMatch(
+      /ion-split-pane\.dcf-shell-inset\.split-pane-visible\.dcf-fixed \.dcf-shell,[\s\S]*?\{[^}]*margin-left: var\(--dcf-shell-inset-gap\)/
+    );
+    expect(scss).toMatch(
+      /ion-split-pane\.dcf-shell-inset\.split-pane-visible:has\(ngx-decaf-imenu > ion-menu\.dcf-imenu-no-hover\) \.dcf-shell,[\s\S]*?\{[^}]*margin-left: var\(--dcf-shell-inset-gap\)/
+    );
+    expect(scss).toMatch(
+      /ion-split-pane\.dcf-shell-inset\.split-pane-visible \.dcf-shell-full\s*\{[^}]*margin-left: var\(--dcf-shell-inset-gap\)/
+    );
+    expect(scss).toMatch(
+      /@media \(forced-colors: active\)\s*\{[^}]*ion-split-pane\.dcf-shell-inset\.split-pane-visible \.dcf-shell\s*\{[^}]*outline: 1px solid CanvasText/
+    );
+  });
+
+  it('lets the menu follow the frame colour while a consumer menu background still wins, without the vertical line', () => {
+    const theme = read('src/tailwind.theme.css');
+    expect(theme).toMatch(
+      /--color-menu:\s*var\(\s*--dcf-menu-background,\s*var\(--dcf-menu-default-background,\s*var\(--dcf-background-color, white\)\)\s*\)/
+    );
+    const imenu = read('src/lib/components/imenu/imenu.component.scss');
+    expect(imenu).toMatch(
+      /--background:\s*var\(\s*--dcf-menu-background,\s*var\(--dcf-menu-default-background,\s*var\(--dcf-background-color\)\)\s*\)/
+    );
+    expect(imenu).toMatch(
+      /:host-context\(ion-split-pane\.dcf-shell-inset\.split-pane-visible\) \.dcf-menu-panel\s*\{[^}]*border-right-color: transparent/
+    );
+    expect(imenu).toMatch(
+      /@media \(forced-colors: active\)[\s\S]*?:host-context\(ion-split-pane\.dcf-shell-inset\.split-pane-visible\) \.dcf-menu-panel\s*\{[^}]*border-right-color: Canvas/
+    );
   });
 });

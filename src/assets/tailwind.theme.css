@@ -80,12 +80,18 @@
   /* Side menu colours. Four tokens a consumer may set on any ancestor: --dcf-menu-background,
      --dcf-menu-text, --dcf-menu-hover, --dcf-menu-active. Unset, they follow the palette, light
      and dark. The resting (muted) colour derives from the text and the background. */
-  --color-menu: var(--dcf-menu-background, var(--dcf-background-color, white));
+  --color-menu: var(
+    --dcf-menu-background,
+    var(--dcf-menu-default-background, var(--dcf-background-color, white))
+  );
   --color-menu-text: var(--dcf-menu-text, var(--dcf-text-color, var(--color-gray-900)));
   --color-menu-muted: color-mix(
     in oklab,
     var(--dcf-menu-text, var(--dcf-text-color, var(--color-gray-900))) 72%,
-    var(--dcf-menu-background, var(--dcf-background-color, white))
+    var(
+      --dcf-menu-background,
+      var(--dcf-menu-default-background, var(--dcf-background-color, white))
+    )
   );
   --color-menu-hover: var(
     --dcf-menu-hover,

@@ -37,10 +37,26 @@ ion-menu.dcf-imenu-glass {
   background: transparent !important;
 }
 
+/* Inset shell (ShellModel.inset): the frame replaces the vertical edge between menu and panel. */
+:host-context(ion-split-pane.dcf-shell-inset.split-pane-visible) .dcf-menu-panel {
+  border-right-color: transparent;
+}
+
+/* Forced colors repaints borders with the text colour: paint the hidden edge with the frame's
+   Canvas colour so the vertical line stays invisible without changing the menu measure. */
+@media (forced-colors: active) {
+  :host-context(ion-split-pane.dcf-shell-inset.split-pane-visible) .dcf-menu-panel {
+    border-right-color: Canvas;
+  }
+}
+
 /* Docked beside the page (pinned, or the rail): flat, opaque, one tone, no filter. */
 :host-context(.split-pane-visible) ion-menu.dcf-imenu-glass.dcf-fixed,
 :host-context(.split-pane-visible) ion-menu.dcf-imenu-glass.dcf-collapsed {
-  --background: var(--dcf-menu-background, var(--dcf-background-color));
+  --background: var(
+    --dcf-menu-background,
+    var(--dcf-menu-default-background, var(--dcf-background-color))
+  );
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

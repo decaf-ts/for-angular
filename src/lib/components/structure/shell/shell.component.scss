@@ -49,3 +49,47 @@ ion-split-pane.split-pane-visible .dcf-shell-header-mobile-only {
   flex: 1 1 auto;
   overflow: hidden;
 }
+
+/* Inset mode (ShellModel.inset): desktop split-pane only — Ionic puts split-pane-visible on the
+   split pane while ShellMenu.when matches; below it no rule applies and the page fills the screen.
+   The split pane paints the frame, the menu follows the frame colour (a consumer
+   --dcf-menu-background still wins), and the content column becomes the inset page panel:
+   gap around it, the page background, a 1px ring and a light shadow, clipped around the header. */
+ion-split-pane.dcf-shell-inset.split-pane-visible {
+  background: var(--dcf-shell-inset-frame-color);
+  /* Fallback read by the menu background bridge (src/tailwind.theme.css). */
+  --dcf-menu-default-background: var(--dcf-shell-inset-frame-color);
+}
+
+ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-shell {
+  height: auto;
+  box-sizing: border-box;
+  margin: var(--dcf-shell-inset-gap);
+  /* The collapsed rail is a fixed overlay: keep the same gap beside it. */
+  margin-left: calc(var(--dcf-sidebar-width) + var(--dcf-shell-inset-gap));
+  background: var(--dcf-background-color);
+  border-radius: var(--dcf-shell-inset-radius);
+  box-shadow:
+    0 0 0 1px var(--dcf-border-color),
+    0 1px 2px color-mix(in oklab, var(--dcf-color-gray-10) 8%, transparent),
+    0 2px 6px color-mix(in oklab, var(--dcf-color-gray-10) 6%, transparent);
+}
+
+/* Pinned (dcf-fixed): the menu rejoins the flow, so the panel keeps only the gap. */
+ion-split-pane.dcf-shell-inset.split-pane-visible.dcf-fixed .dcf-shell,
+/* hoverable: false keeps both the open menu and the rail in the flow (no overlay), so the menu
+   itself takes the width and the panel needs only the gap in both states. */
+ion-split-pane.dcf-shell-inset.split-pane-visible:has(ngx-decaf-imenu > ion-menu.dcf-imenu-no-hover) .dcf-shell,
+/* Menu hidden for the route: equal gap on the four sides. */
+ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-shell-full {
+  margin-left: var(--dcf-shell-inset-gap);
+}
+
+/* Forced colors drops box-shadow (the ring): outline the panel so it stays delimited from the
+   frame. The outline sits inside the panel and follows its radius. */
+@media (forced-colors: active) {
+  ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-shell {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

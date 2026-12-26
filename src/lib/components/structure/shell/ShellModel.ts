@@ -225,6 +225,7 @@ export class ShellLogo extends Model {
  * filter on model instances; it never carries the menu item list.
  * @class ShellModel
  * @property {string} id - Primary key; record identity when read from a repository.
+ * @property {boolean} inset - Whether the desktop split pane draws the page as an inset panel.
  * @property {ShellMenu} menu - Split-pane and imenu configuration.
  * @property {ShellHeader} header - Shared header configuration.
  * @property {ShellLogo} logo - Brand block projected into the menu header slot.
@@ -238,6 +239,18 @@ export class ShellModel extends Model {
    */
   @pk()
   id: string = 'main';
+
+  /**
+   * @description Whether the desktop split pane draws the page as an inset panel.
+   * @summary `false` (default) keeps the page full-bleed. When `true`, at the split-pane
+   * breakpoint (`ShellMenu.when`) the frame paints `--dcf-shell-inset-frame-color`, the menu
+   * takes the frame colour (a consumer `--dcf-menu-background` still wins) with no vertical
+   * edge, and the page column becomes an inset panel (gap `--dcf-shell-inset-gap`, radius
+   * `--dcf-shell-inset-radius`, page background, 1px ring, light shadow) clipped around the
+   * header. Below the breakpoint the mode does not exist. Repository records round-trip it.
+   */
+  @prop()
+  inset: boolean = false;
 
   /**
    * @description Split-pane and imenu configuration.

@@ -14,7 +14,8 @@ choose to host it around their outlet.
 ## Inputs and behavior
 
 `model` accepts a `ShellModel` instance or registered name; `modelId` can request a repository
-record; `className` adds classes to the content column. The resolved `shellModel()` feeds nested
+record; `className` adds classes to the content column. `ShellModel.inset` (default `false`)
+switches the desktop split pane to the inset panel mode described below. The resolved `shellModel()` feeds nested
 menu/header/logo inputs. `ShellLogo.iconSrc`, `logoSrc` and `logoSrcDark` are optional with no default: when absent, `ngx-decaf-logo` uses the `logo` of the environment given to `provideDecafEnvironment`, then the built-in Decaf assets (see the logo README). ShellMenu fields `fixedOnly`, `hoverable` (`true` default), `collapseButtonPosition` (`'inline'` default, `'below'`) and `borders` (`'all'` default, `'all' | 'none' | 'top' | 'bottom'`; inline resolves `all` to `bottom`) forward
 to the hosted `ngx-decaf-imenu` menu. `NgxMenuService.visible()` controls the menu, while
 `NgxMenuService.headerVisible()` controls the header independently. Route `showMenu` and
@@ -42,6 +43,41 @@ saved choice; `fixedOnly` is unaffected.
 
 On desktop the content clears the collapsed rail through `--dcf-sidebar-width` (see the imenu
 README, `## Tokens`); override the menu colours and widths with tokens, no shell CSS needed.
+
+## Inset mode
+
+`ShellModel.inset: boolean = false` (default off: DOM classes, styles and measures are unchanged).
+When on, and only while the split pane shows the desktop menu (`ShellMenu.when`, 1200px by
+default; below it the mode does not exist and the page takes the whole screen):
+
+- The split pane paints the frame (`--dcf-shell-inset-frame-color`: light gray-50, one palette
+  step below the white page; dark gray-950, darker than the gray-900 panel) and carries
+  `dcf-shell-inset`. The menu takes the same frame colour with no vertical edge (the horizontal
+  `borders` lines stay); a consumer `--dcf-menu-background` still wins for the menu.
+- The page column (`.dcf-shell`, holding the header and the content outlet) becomes the panel:
+  one gap around it (`--dcf-shell-inset-gap`, 0.5rem), page background, `--dcf-shell-inset-radius`
+  (0.5rem), a 1px ring in `--dcf-border-color` and a light shadow, clipped around the header.
+- Every menu state keeps the gap: pinned (menu in the flow, gap on the four sides), collapsed
+  rail (panel beside the rail with the same gap), hover-opened overlay (still the glass menu
+  over the panel), `NgxMenuService.visible()` false (equal gap on the four sides), `fixedOnly`,
+  `hoverable: false` and the small-screen drawer (which resets to the plain layout). The
+  `margin-left` transition continues as before.
+- The header stays inside the panel (including `mobileOnly` and hidden header); the `main` place
+  and the default outlet render inside it. Modals, popovers, toasts and offcanvas overlays are
+  unaffected (they render outside the split pane / in the top layer).
+
+Override the three tokens on `:root` or above the split pane; no shell CSS is needed:
+
+```scss
+:root {
+  --dcf-shell-inset-gap: 0.5rem;
+  --dcf-shell-inset-radius: 0.5rem;
+  --dcf-shell-inset-frame-color: var(--dcf-color-gray-0);
+}
+```
+
+The frame is decoration (CSS paint only). Menu text and resting rows (72% of the text mixed over
+the frame) keep at least 4.5:1 against the frame colour in both palettes (contract spec).
 
 ## Content places
 
@@ -118,6 +154,9 @@ default theme constant by the `resolvedTheme` computed, so only the given slots 
 ```html
 <ngx-decaf-shell [theme]="{ shell: 'custom-class' }">…</ngx-decaf-shell>
 ```
+
+The inset mode is a model option (`new ShellModel({ inset: true })`), not a theme slot; it adds
+`dcf-shell-inset` to the split pane and rests on the `--dcf-shell-inset-*` tokens.
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
 `undefined` restores the defaults.

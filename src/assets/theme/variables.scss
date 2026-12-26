@@ -237,6 +237,12 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-sidebar-width-expanded: #{$dcf-sidebar-width-expanded};
   --dcf-sidebar-width-mobile: #{$dcf-sidebar-width-mobile};
   --dcf-sidebar-width-min: #{$dcf-sidebar-width-min};
+  /* Shell inset mode: gap, radius and frame colour of the inset page panel. Override on
+     :root (or above the split pane); the frame sits one palette step darker than the page in
+     light and darker than the panel in dark. */
+  --dcf-shell-inset-gap: 0.5rem;
+  --dcf-shell-inset-radius: 0.5rem;
+  --dcf-shell-inset-frame-color: var(--dcf-color-gray-0);
   --dcf-navbar-height: #{$dcf-navbar-height};
   --dcf-page-padding-x: #{$dcf-page-padding-x};
   --dcf-page-padding-y: #{$dcf-page-padding-y};
@@ -360,6 +366,7 @@ body.dark {
   --dcf-text-color-rgb: var(--dcf-color-contrast-white-rgb);
   --dcf-background-color: var(--dcf-color-gray-9);
   --dcf-background-color-rgb: 17, 24, 39;
+  --dcf-shell-inset-frame-color: var(--dcf-color-gray-10);
   /* Page background mixed 30% lighter; the shade lives in :root. */
   --dcf-tooltip-background: color-mix(
     in oklch,

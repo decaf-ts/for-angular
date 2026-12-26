@@ -8,7 +8,10 @@
  * {@link ShellModel} — from the `model` input (instance or registered name), from the
  * repository when a `modelId` is present (through the inherited {@link DcfModelDirective.load}
  * / `handleRead` chain), or from class defaults when neither is supplied — and maps 1:1 onto
- * the hosted components' inputs. Sidebar presentation state
+ * the hosted components' inputs. {@link ShellModel.inset} (off by default) switches the desktop
+ * split pane to the inset panel mode: the split pane carries `dcf-shell-inset`, the frame paints
+ * `--dcf-shell-inset-frame-color`, and the content column becomes the inset page panel (see the
+ * component README `## Inset mode`). Sidebar presentation state
  * (`collapsed`/`fixed`) and menu visibility stay in {@link NgxMenuService}; the shell only
  * bridges them. No `ion-app` lives here: the application root keeps the single Ionic root and
  * hosts overlays. In the demo app the shell is rendered by `src/app/shell/app.component`, outside
@@ -52,6 +55,8 @@ import { mergeTheme } from '../../../shared/helpers';
  * input accepts a {@link ShellModel} instance or registered name, a `modelId` triggers a
  * repository read through the inherited `load`/`handleRead` chain, and without either the
  * class defaults apply — every default equals the application shell this component mirrors.
+ * Inset mode (`ShellModel.inset: true`, desktop split pane only) binds `dcf-shell-inset` on the
+ * split pane and lets `shell.component.scss` draw the frame and panel over the same DOM.
  * Content places: an element with `menuMain` replaces the hosted menu item list; an element with
  * `main` replaces the content outlet (the application brings its own `ion-router-outlet`).
  * @component DcfShellComponent
