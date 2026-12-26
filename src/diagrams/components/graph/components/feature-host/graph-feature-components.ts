@@ -24,7 +24,7 @@ export const GRAPH_CODE_EDITOR_COMPONENT = new InjectionToken<GraphCodeEditorCom
   { factory: () => null }
 );
 
-/** Optional root model-builder component registration (unset by default). */
+/** Optional model-builder component registration from `@decaf-ts/for-angular/builders` (unset by default). */
 export const GRAPH_MODEL_BUILDER_COMPONENT = new InjectionToken<GraphModelBuilderComponentType | null>(
   'GRAPH_MODEL_BUILDER_COMPONENT',
   {
