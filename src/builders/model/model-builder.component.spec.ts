@@ -10,6 +10,8 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import type { ComponentFixture } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -704,6 +706,122 @@ describe('DcfModelBuilderComponent — property reordering', () => {
         expect(actionName(row, 'arrow-down'), `move down ${property.name}`).toBe(`Move down ${property.name}`);
         expect(actionName(row, 'x'), `remove ${property.name}`).toBe(`Remove property ${property.name}`);
       });
+    });
+  });
+
+  describe('child builder detection', () => {
+    it('keeps a standalone builder as a root builder and marks only a builder nested inside another one as a child', async () => {
+      const root = TestBed.createComponent(DcfModelBuilderComponent);
+      root.detectChanges();
+      await root.whenStable();
+      root.detectChanges();
+      expect(root.componentInstance.isChildBuilder).toBe(false);
+
+      root.componentInstance.loadExample();
+      root.componentInstance.handlePropertyType(0, 'model');
+      root.componentInstance.toggleExpanded(0);
+      root.detectChanges();
+      await root.whenStable();
+      root.detectChanges();
+      const nested = root.debugElement.query(By.directive(DcfModelBuilderComponent));
+      expect(nested).toBeTruthy();
+      expect((nested.componentInstance as DcfModelBuilderComponent).isChildBuilder).toBe(true);
+    });
+  });
+
+  describe('saved structured-output definition', () => {
+    function mountBuilder(
+      definition?: unknown,
+      structuredOutputMode = false
+    ): ComponentFixture<DcfModelBuilderComponent> {
+      const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+      fixture.componentRef.setInput('preview', false);
+      fixture.componentRef.setInput('structuredOutputMode', structuredOutputMode);
+      if (definition !== undefined) fixture.componentRef.setInput('definition', definition);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    it('round trips: build emits model plus editor state and reopening with it shows the saved definition', () => {
+      const source = mountBuilder(undefined, true);
+      source.componentInstance.loadExample();
+      source.componentInstance.handlePropertyName(1, 'login');
+      source.detectChanges();
+      const emitted: Record<string, unknown>[] = [];
+      source.componentInstance.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
+
+      source.componentInstance.buildModel();
+
+      expect(emitted).toHaveLength(1);
+      const definition = emitted[0];
+      expect(definition['model']).toBe('User');
+      expect(definition['modelConfig']).toMatchObject({ name: 'User', layoutCols: 2 });
+      expect(Array.isArray(definition['properties'])).toBe(true);
+      expect((definition['properties'] as Array<{ name: string }>).map((prop) => prop.name)).toContain('login');
+
+      const reopened = mountBuilder(definition, true);
+      expect(reopened.componentInstance.modelConfig()).toEqual(source.componentInstance.modelConfig());
+      expect(reopened.componentInstance.properties()).toEqual(source.componentInstance.properties());
+      const nameInput = reopened.nativeElement.querySelector('ngx-decaf-input input') as HTMLInputElement;
+      expect(nameInput.value).toBe('User');
+    });
+
+    it('loads a definition saved by the fallback textarea and keeps its extra fields on the next build', () => {
+      const fixture = mountBuilder({ model: 'Order', instructions: 'Keep it short' }, true);
+      expect(fixture.componentInstance.modelConfig().name).toBe('Order');
+      expect(fixture.componentInstance.properties()).toEqual([]);
+
+      fixture.componentInstance.addProperty();
+      fixture.componentInstance.handlePropertyName(0, 'id');
+      fixture.componentInstance.handlePrimaryKeyChange(0, true);
+      const emitted: Record<string, unknown>[] = [];
+      fixture.componentInstance.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
+      fixture.componentInstance.buildModel();
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0]['model']).toBe('Order');
+      expect(emitted[0]['instructions']).toBe('Keep it short');
+      expect((emitted[0]['properties'] as Array<{ name: string }>).map((prop) => prop.name)).toEqual(['id']);
+    });
+
+    it('ignores invalid or empty definitions without throwing or emitting', () => {
+      for (const definition of [null, '', '   ', 'not json', '{}', '{"model":""}', '[]', '{"model": 42}', {}]) {
+        const fixture = mountBuilder();
+        const emitted: Record<string, unknown>[] = [];
+        fixture.componentInstance.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
+
+        expect(() => {
+          fixture.componentRef.setInput('definition', definition);
+          fixture.detectChanges();
+        }).not.toThrow();
+        expect(fixture.componentInstance.modelConfig().name).toBe('');
+        expect(fixture.componentInstance.properties()).toEqual([]);
+        expect(fixture.componentInstance.buildError()).toBeNull();
+        expect(emitted).toEqual([]);
+      }
+    });
+
+    it('does not emit when a saved definition loads, and skips its own emitted echo', () => {
+      const fixture = mountBuilder(undefined, true);
+      fixture.componentInstance.loadExample();
+      const emitted: Record<string, unknown>[] = [];
+      fixture.componentInstance.structuredOutputChangeEvent.subscribe((value) => {
+        emitted.push(value);
+        fixture.componentRef.setInput('definition', value);
+      });
+
+      fixture.componentInstance.buildModel();
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(emitted).toHaveLength(1);
+      expect(fixture.componentInstance.properties().map((prop) => prop.name)).toContain('username');
+
+      fixture.componentInstance.toggleExpanded(0);
+      fixture.detectChanges();
+      fixture.componentRef.setInput('definition', emitted[0]);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.properties()[0].expanded).toBe(true);
     });
   });
 

@@ -28,15 +28,15 @@ Inputs: `structuredOutputMode` (default `false`), `definition` (default `null`).
 Output: `structuredOutputChangeEvent` (`Record<string, unknown>`).
 
 Behaviour: when `GRAPH_MODEL_BUILDER_COMPONENT` is provided, its component renders and
-its `structuredOutputChangeEvent` is forwarded; without it, the fallback textarea
-emits parsed JSON objects on input, or `{ model: raw }` when the text is not a valid
-JSON object. Empty text emits nothing.
+its `structuredOutputChangeEvent` is forwarded; without it, the fallback textarea shows the
+saved `definition` JSON and emits parsed JSON objects on input, or `{ model: raw }` when the
+text is not a valid JSON object. Empty text emits nothing.
 
 The host forwards only inputs the registered component declares. `structuredOutputMode` and
 `definition` are forwarded to a registered component that declares them; the `/builders`
-model builder declares neither, so it renders without them and its
-`structuredOutputChangeEvent` is still forwarded. Builder inputs such as `preview` and
-`flavour` are not forwarded.
+model builder now declares both, so it receives the saved definition and structured-output
+mode and its `structuredOutputChangeEvent` (carrying the rebuilt definition) is forwarded.
+Builder inputs such as `preview` and `flavour` are not forwarded.
 
 ## `app-code-editor` (internal)
 
@@ -53,7 +53,14 @@ rows in code mode, and always carries the `ariaLabel`.
   hosts fall back silently when the token is unset.
 - The model-builder fallback has a fixed `aria-label`; the registered component owns
   its own accessibility.
+- The host subscribes to the registered component through the `NgComponentOutlet`
+  directive's `componentInstance` after the first render: Angular 21's `NgComponentOutlet` has
+  no activation output, and a `(ngComponentOutletActivate)` template binding never fires.
+- The host element shares the `ngx-decaf-model-builder` tag with the registered builder; the
+  builder detects nesting through DI (`MODEL_BUILDER_PARENT`, `skipSelf`), never an ancestor tag
+  walk.
 
 ## Spec
 
-No unit spec in this folder.
+No unit spec in this folder; the host forwarding, definition round trip and textarea fallback
+are proven in `src/builders/public-api.spec.ts`.

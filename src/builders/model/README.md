@@ -16,9 +16,10 @@ Lives in the secondary entry point `@decaf-ts/for-angular/builders` (source `src
 
 > **Shared selector limit:** `ngx-decaf-model-builder` is also the selector of
 > `GraphModelBuilderHostComponent` in the `diagrams` entry point. A template that imports
-> both classes gets two components for the same tag; import only the one you place. On the
-> diagrams host only `definition`, `structuredOutputMode` and `structuredOutputChangeEvent`
-> are accepted; bind the builder inputs below on `DcfModelBuilderComponent`.
+> both classes gets two components for the same tag; import only the one you place. The
+> diagrams host forwards only `definition` and `structuredOutputMode` and subscribes to
+> `structuredOutputChangeEvent`; bind the other builder inputs below on
+> `DcfModelBuilderComponent`.
 
 ## Consumer API
 
@@ -38,6 +39,8 @@ import {
   [blacklist]="[ModelBuilderBlacklist.HIDEON]" <!-- sections to hide -->
   [inputModelConstructor]="MyModel"     <!-- load editor state from a class -->
   [inputModel]="modelInstance"          <!-- or from an instance (constructor wins) -->
+  [structuredOutputMode]="false"        <!-- true adds the editor state to structuredOutputChangeEvent -->
+  [definition]="savedDefinition"        <!-- object or JSON string with a non-empty model name -->
   (structuredOutputChangeEvent)="onDefinition($event)" <!-- { model } after a successful build -->
   (modelBuildEvent)="onBuilt($event)"   <!-- Model | Constructor<Model> on every build -->
   (childErrorsEvent)="onChildErrors($event)" <!-- InnerModelErrors from nested builders -->
@@ -74,7 +77,7 @@ map and `ModelBuilderBlacklist` the section keys accepted by `blacklist`.
   ```
 
   The host forwards only inputs the registered component declares; this component declares
-  neither `definition` nor `structuredOutputMode`, so the host passes neither and still forwards
+  `definition` and `structuredOutputMode`, so the host passes both and forwards
   `structuredOutputChangeEvent`.
 
 State is exposed as signals (no persistence — the host owns it): `modelConfig`,
@@ -87,8 +90,18 @@ Actions: `buildModel()`, `reset()`,
 `handlePrimaryKeyChange(i, value)` (single-pk toggle).
 
 The `structuredOutputChangeEvent` output emits exactly once at the end of each successful
-`buildModel()` call with `{ model: '<trimmed model name>' }`. It does not emit when a
-build fails.
+`buildModel()` call. Off by default (`structuredOutputMode` false) the payload is exactly
+`{ model: '<trimmed model name>' }`; with `structuredOutputMode` true it is
+`{ model, modelConfig, properties }` plus any extra fields loaded through `definition`
+(e.g. `instructions`), so a graph node reopened with the saved value shows the authored
+definition again. It does not emit when a build fails.
+
+The optional `definition` input (object or JSON string carrying a non-empty string `model`)
+restores the editor state without building or emitting: `modelConfig` and `properties`
+restore the full definition, a definition with only `model` restores the model name, and
+invalid or empty values are ignored. The builder fingerprints the last applied/emitted
+definition, so its own emitted echo (the host binding it back) never reloads or wipes user
+edits.
 
 Because the built model's tags must resolve at render time, the component provides the
 engine registration itself:
@@ -190,7 +203,16 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
 - **The build button label lists the errors** (`getErrors`) while the model is not
   buildable and properties exist; it reads the standard label otherwise.
 - **State lives in signals, not inputs** — there is no two-way binding contract; hosts that
-  need the built model read `builtModel()`.
+  need the built model read `builtModel()` or listen to `structuredOutputChangeEvent`.
+- **Nested-builder detection is DI-based (`MODEL_BUILDER_PARENT` with `skipSelf`)**: the diagrams
+  host wrapper shares the `ngx-decaf-model-builder` tag, so the old ancestor-tag walk classified
+  the workflow-editor builder as a nested child builder (no Build button, debounced auto-build on
+  every state change). Never reintroduce a DOM tag walk.
+- **`structuredOutputMode` false keeps `{ model }` only**: plain-consumer and nested-builder output
+  must not gain the `modelConfig`/`properties` fields; the graph editor sets it to `true`.
+- **Definition echoes are fingerprint-skipped**: loading a definition never emits, and the value
+  emitted back through a host binding is skipped by its JSON fingerprint so user edits
+  (e.g. expanded panels) survive.
 - **Per-property action names are row-specific**: the move up, move down and remove icons
   carry translated `aria-label`s built from the action and the row's property name (or the
   `(unnamed)` fallback), matching the reorder handle, so repeated rows never share a bare
@@ -199,11 +221,12 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
 ## Testing
 
 The component spec covers property reordering, the `structuredOutputChangeEvent` success and
-empty-name contracts, the primary-key semantics (P1–P3), per-property default values
+empty-name contracts, the saved-definition round trip / textarea-saved / invalid-empty /
+no-echo contracts, the primary-key semantics (P1–P3), per-property default values
 (D1–D3), the decorator toggles and metadata cleanup (T1–T5), the model-settings parity
-(M1–M4), the input model loading (L1–L3) and the child models (C1–C3), plus the a11y
-contracts (C20–C23) and the i18n key contract. The entry spec proves the export and both
-consumer registrations:
+(M1–M4), the input model loading (L1–L3), the child builder detection and child models
+(C1–C3), plus the a11y contracts (C20–C23) and the i18n key contract. The entry spec proves
+the export, both consumer registrations and the diagrams-host definition round trip:
 
 ```bash
 npm run test:fast -- --include='builders/model/model-builder.component.spec.ts' --include='builders/public-api.spec.ts'

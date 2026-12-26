@@ -14,10 +14,10 @@ import { NgClass } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   afterNextRender,
   computed,
   effect,
+  forwardRef,
   inject,
   input,
   output,
@@ -71,10 +71,13 @@ import type { SelectOption } from '@decaf-ts/for-angular';
 import type { CrudOperationKeys, UIListItemPosition } from '@decaf-ts/ui-decorators';
 import type {
   IModelBuilderTheme,
+  ModelBuilderDefinitionState,
   ModelConfig,
   PropType,
   PropertyConfig,
   RenderComponentExtra,
+  UIElementConfig,
+  UILayoutConfig,
   ValidatorConfig,
 } from './theme';
 import {
@@ -87,6 +90,7 @@ import {
   INPUT_TYPES,
   LIST_ITEM_PROPS,
   MAX_PROPERTIES,
+  MODEL_BUILDER_PARENT,
   RENDER_COMPONENTS,
   clearMetadata,
   makeProperty,
@@ -132,6 +136,12 @@ import type { InnerModelErrors, ModelBuilderBlacklistKey, UiChildConfig } from '
   styleUrl: './model-builder.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
+    {
+      // Nested builders resolve their parent builder through DI (skipSelf); an ancestor-tag walk
+      // would misclassify the builder rendered inside the diagrams host wrapper.
+      provide: MODEL_BUILDER_PARENT,
+      useExisting: forwardRef(() => DcfModelBuilderComponent),
+    },
     {
       // Every built-in tag the builder can render (model renderTag plus the property
       // component catalog) must be registered with the rendering engine before the
@@ -209,8 +219,28 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   readonly inputModel = input<Model | null>(null);
 
   /**
-   * @description Emits the structured model identifier after a successful build.
-   * @summary The payload contains the trimmed model name as `{ model }`.
+   * @description Whether the builder edits the structured-output definition consumed by the graph editor.
+   * @summary Off by default, keeping the builder outside the workflow editor unchanged. When on,
+   * a successful build emits the authored model settings and properties beside `model`, so a
+   * graph node reopened with the emitted value shows the same definition again.
+   */
+  readonly structuredOutputMode = input<boolean>(false);
+
+  /**
+   * @description Persisted structured-output definition to preload into the editor.
+   * @summary Accepts an object or its JSON string carrying a non-empty string `model`. The
+   * `modelConfig` and `properties` fields restore the authored definition, while any other
+   * definition fields (e.g. `instructions`) are kept on the next build. Invalid or empty values
+   * are ignored, and loading a definition never emits `structuredOutputChangeEvent`.
+   */
+  readonly definition = input<unknown>(null);
+
+  /**
+   * @description Emits the structured-output definition after a successful build.
+   * @summary Always carries the trimmed model name as `model`. While
+   * {@link DcfModelBuilderComponent.structuredOutputMode} is on, the payload also carries the
+   * authored `modelConfig` and `properties` and keeps the extra fields of the loaded definition
+   * so the saved definition can be shown again on reopen; off, the payload is `{ model }` only.
    */
   readonly structuredOutputChangeEvent = output<Record<string, unknown>>();
 
@@ -246,9 +276,29 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   private buildDebounce: ReturnType<typeof setTimeout> | undefined;
 
   /**
-   * @description Host element reference used by the child-builder DOM detection.
+   * @description Parent model builder instance, when this builder is nested inside another one.
+   * @summary Resolved through DI (`skipSelf`) instead of a DOM ancestor walk: the diagrams host
+   * wrapper shares the `ngx-decaf-model-builder` tag, so the tag walk misclassified the
+   * workflow-editor builder as a nested child builder.
    */
-  private elementRef = inject(ElementRef);
+  private readonly parentBuilder = inject(MODEL_BUILDER_PARENT, { optional: true, skipSelf: true });
+
+  /**
+   * @description Extra structured-output definition fields loaded from the `definition` input.
+   * @summary Fields the builder does not own (e.g. `instructions`) are forwarded on the next build.
+   */
+  private definitionExtras: Record<string, unknown> = {};
+
+  /**
+   * @description JSON fingerprint of the last definition applied to or emitted by the builder.
+   * @summary Skips the builder's own emitted echo and repeated applications of the same value.
+   */
+  private lastDefinitionJson: string | undefined;
+
+  /**
+   * @description Definition keys owned by the builder (`model` plus the editor state).
+   */
+  private static readonly DEFINITION_STATE_KEYS = ['model', 'modelConfig', 'properties'] as const;
 
   constructor() {
     super();
@@ -266,6 +316,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.builtModel.set(model ?? null);
       if (model) this.loadInputModel(model);
     });
+    // load a saved structured-output definition into the editor (the fingerprint skips echoes)
+    effect(() => {
+      this.loadDefinitionInput(this.definition());
+    });
     // a child builder builds itself on every configuration change (500 ms debounce)
     effect(() => {
       if (!this.isChildBuilder) return;
@@ -278,22 +332,15 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   }
 
   /**
-   * @description Detects whether this builder is nested inside another one.
-   * @summary Walks the host element's ancestors looking for another `ngx-decaf-model-builder`
-   * tag (upstream `isChildBuilder` DOM detection).
+   * @description Detects whether this builder is nested inside another builder.
+   * @summary Uses the `parentBuilder` DI resolution instead of an ancestor tag walk: the
+   * diagrams host wrapper uses the same `ngx-decaf-model-builder` tag, so the walk treated the
+   * workflow-editor builder as a nested child.
    * @return {void}
    */
   protected detectChildBuilder(): void {
     if (this.isChildBuilder) return;
-    const thisTagName = this.elementRef.nativeElement.tagName;
-    let parent = this.elementRef.nativeElement.parentElement;
-    while (parent) {
-      if (parent.tagName === thisTagName) {
-        this.isChildBuilder = true;
-        return;
-      }
-      parent = parent.parentElement;
-    }
+    this.isChildBuilder = !!this.parentBuilder;
   }
 
   /**
@@ -1287,7 +1334,17 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         count: appliedProps.length,
         props: appliedProps.join(', '),
       });
-      this.structuredOutputChangeEvent.emit({ model: name });
+      if (this.structuredOutputMode()) {
+        const definition: Record<string, unknown> = {
+          model: name,
+          ...this.definitionExtras,
+          ...this.builderDefinitionState(),
+        };
+        this.lastDefinitionJson = JSON.stringify(definition);
+        this.structuredOutputChangeEvent.emit(definition);
+      } else {
+        this.structuredOutputChangeEvent.emit({ model: name });
+      }
     } catch (e: unknown) {
       this.buildError.set(e instanceof Error ? e.message : String(e));
       this.builtModel.set(null);
@@ -1461,6 +1518,132 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         };
       })
     );
+  }
+
+  /**
+   * @description Applies the `definition` input to the editor when it is a valid definition.
+   * @summary Skips the value the builder itself emitted and any definition already applied (same
+   * JSON fingerprint), so loading never loops and user edits survive an echoed value.
+   * @param {unknown} value - Incoming definition object or JSON string.
+   * @return {void}
+   */
+  private loadDefinitionInput(value: unknown): void {
+    const definition = this.parseStructuredDefinition(value);
+    if (!definition) return;
+    let serialized = '';
+    try {
+      serialized = JSON.stringify(definition);
+    } catch {
+      // non-serializable caller input: apply it without fingerprinting
+    }
+    if (serialized && serialized === this.lastDefinitionJson) return;
+    this.lastDefinitionJson = serialized || undefined;
+    this.applyStructuredDefinition(definition);
+  }
+
+  /**
+   * @description Parses a persisted definition into a record carrying a non-empty `model` name.
+   * @param {unknown} value - Object or JSON string to parse.
+   * @return {Record<string, unknown> | null} The definition, or `null` when invalid or empty.
+   */
+  private parseStructuredDefinition(value: unknown): Record<string, unknown> | null {
+    let candidate = value;
+    if (typeof candidate === 'string') {
+      try {
+        candidate = JSON.parse(candidate);
+      } catch {
+        return null;
+      }
+    }
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return null;
+    const record = candidate as Record<string, unknown>;
+    if (typeof record['model'] !== 'string' || !record['model'].trim()) return null;
+    return record;
+  }
+
+  /**
+   * @description Loads a parsed definition into the builder state without building or emitting.
+   * @param {Record<string, unknown>} definition - Valid definition carrying a `model` name.
+   * @return {void}
+   */
+  private applyStructuredDefinition(definition: Record<string, unknown>): void {
+    const name = String(definition['model']).trim();
+    const rawConfig = definition['modelConfig'];
+    const config: Partial<ModelConfig> =
+      rawConfig && typeof rawConfig === 'object' && !Array.isArray(rawConfig)
+        ? (rawConfig as Partial<ModelConfig>)
+        : {};
+    const renderProps =
+      config.renderProps && typeof config.renderProps === 'object' && !Array.isArray(config.renderProps)
+        ? { ...config.renderProps }
+        : {};
+    this.modelConfig.set({
+      ...DEFAULT_MODEL_CONFIG,
+      ...config,
+      name,
+      renderProps,
+      layoutCols: typeof config.layoutCols === 'number' && config.layoutCols > 0 ? config.layoutCols : 1,
+      layoutRows: typeof config.layoutRows === 'number' && config.layoutRows > 0 ? config.layoutRows : 1,
+    });
+    const rawProperties = definition['properties'];
+    this.properties.set(
+      Array.isArray(rawProperties)
+        ? rawProperties
+            .map((property) => this.propertyFromDefinition(property))
+            .filter((property): property is PropertyConfig => property !== null)
+        : []
+    );
+    this.definitionExtras = Object.fromEntries(
+      Object.entries(definition).filter(
+        ([key]) => !(DcfModelBuilderComponent.DEFINITION_STATE_KEYS as readonly string[]).includes(key)
+      )
+    );
+    this.previousPropertyNames = [];
+    this.builtModel.set(null);
+    this.buildError.set(null);
+    this.buildInfo.set(null);
+    this.innerModelErrors.set([]);
+  }
+
+  /**
+   * @description Rebuilds one property configuration from a saved definition entry.
+   * @summary Missing groups and fields fall back to {@link makeProperty} defaults; constructors
+   * cannot be serialized, so child model properties keep only their saved metadata.
+   * @param {unknown} value - Saved property entry.
+   * @return {PropertyConfig | null} The normalized property, or `null` for a non-object entry.
+   */
+  private propertyFromDefinition(value: unknown): PropertyConfig | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const saved = value as Partial<PropertyConfig>;
+    const propTypes: PropType[] = ['string', 'number', 'date', 'boolean', 'model'];
+    const type = propTypes.includes(saved.type as PropType) ? (saved.type as PropType) : 'string';
+    const base = makeProperty(typeof saved.name === 'string' ? saved.name : '', type, saved.primaryKey === true);
+    const validators: Partial<ValidatorConfig> =
+      saved.validators && typeof saved.validators === 'object' ? saved.validators : {};
+    const ui: Partial<UIElementConfig> = saved.ui && typeof saved.ui === 'object' ? saved.ui : {};
+    const layout: Partial<UILayoutConfig> = saved.layout && typeof saved.layout === 'object' ? saved.layout : {};
+    const hideOn = Array.isArray(layout.hideOn) ? layout.hideOn : base.layout.hideOn;
+    return {
+      ...base,
+      ...saved,
+      name: base.name,
+      type: base.type,
+      primaryKey: base.primaryKey,
+      validators: { ...base.validators, ...validators },
+      ui: { ...base.ui, ...ui },
+      layout: { ...base.layout, ...layout, hideOn },
+      uiChild: saved.uiChild ? { ...DEFAULT_UICHILD, ...saved.uiChild } : undefined,
+      expanded: saved.expanded === true,
+    };
+  }
+
+  /**
+   * @description Serializes the current editor state into the JSON-safe part of a definition.
+   * @return {ModelBuilderDefinitionState} The JSON round-tripped model settings and properties
+   * (constructor and function fields are dropped by JSON serialization).
+   */
+  private builderDefinitionState(): ModelBuilderDefinitionState {
+    return JSON.parse(JSON.stringify({ modelConfig: this.modelConfig(), properties: this.properties() }));
   }
 
   /**

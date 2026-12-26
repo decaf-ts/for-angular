@@ -11,6 +11,33 @@ import { fn } from 'storybook/test';
 import { DcfModelBuilderComponent } from './model-builder.component';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
+/** Saved structured-output definition used by the preloaded-definition story. */
+const savedDefinition = {
+  model: 'Invoice',
+  instructions: 'Keep the answer short',
+  modelConfig: {
+    name: 'Invoice',
+    description: 'Invoice summary',
+    renderTag: 'ngx-decaf-crud-form',
+    renderProps: {},
+    layoutTag: 'ngx-decaf-crud-form',
+    layoutCols: 1,
+    layoutRows: 1,
+    listModelTag: '',
+    hasUilayout: true,
+  },
+  properties: [
+    {
+      name: 'invoiceId',
+      type: 'number',
+      primaryKey: true,
+      validators: { required: true },
+      ui: { label: 'Invoice Id' },
+    },
+    { name: 'customer', type: 'string', primaryKey: false, ui: { label: 'Customer' } },
+  ],
+};
+
 const meta: Meta<DcfModelBuilderComponent> = {
   title: 'For Angular/Model Builder',
   component: DcfModelBuilderComponent,
@@ -21,6 +48,8 @@ const meta: Meta<DcfModelBuilderComponent> = {
       preview: false,
       flavour: '',
       blacklist: [],
+      structuredOutputMode: false,
+      definition: undefined,
       structuredOutputChangeEvent: fn(),
       modelBuildEvent: fn(),
       childErrorsEvent: fn(),
@@ -33,6 +62,8 @@ const meta: Meta<DcfModelBuilderComponent> = {
           [preview]="preview"
           [flavour]="flavour"
           [blacklist]="blacklist"
+          [structuredOutputMode]="structuredOutputMode"
+          [definition]="definition"
           (structuredOutputChangeEvent)="structuredOutputChangeEvent($event)"
           (modelBuildEvent)="modelBuildEvent($event)"
           (childErrorsEvent)="childErrorsEvent($event)"
@@ -41,6 +72,8 @@ const meta: Meta<DcfModelBuilderComponent> = {
     argTypes: {
       flavour: { control: 'text' },
       blacklist: { control: 'object' },
+      structuredOutputMode: { control: 'boolean' },
+      definition: { control: 'object' },
     },
   }),
 };
@@ -57,5 +90,13 @@ export const BlacklistedSections: Story = {
   args: {
     // decorator-name keys from ModelBuilderBlacklist
     blacklist: ['uilayout', 'uilayoutprop', 'hideOn'],
+  },
+};
+
+export const SavedDefinition: Story = {
+  name: 'Saved definition restored on reopen',
+  args: {
+    structuredOutputMode: true,
+    definition: savedDefinition,
   },
 };

@@ -7,6 +7,7 @@
  * helpers used by {@link DcfModelBuilderComponent}.
  */
 
+import { InjectionToken } from '@angular/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { apply, DecorationKeys, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
 import type { Constructor } from '@decaf-ts/decoration';
@@ -350,6 +351,36 @@ export interface UiChildConfig {
    * @description Whether the child-properties editor panel is open.
    */
   uilistpropExpanded?: boolean;
+}
+
+/**
+ * @description Internal DI token exposing a `DcfModelBuilderComponent` instance to its nested builders.
+ * @summary A child builder injects it with `skipSelf` to detect nesting; the diagrams host wrapper
+ * shares the `ngx-decaf-model-builder` tag, so an ancestor-tag walk misclassifies the
+ * workflow-editor builder as a child.
+ * @const MODEL_BUILDER_PARENT
+ * @memberOf module:builders/model/theme
+ */
+export const MODEL_BUILDER_PARENT = new InjectionToken<unknown>('MODEL_BUILDER_PARENT');
+
+/**
+ * @description JSON-safe editor state carried beside `model` in a saved structured-output definition.
+ * @summary Emitted while the builder runs in structured-output mode and read back by the
+ * `definition` input, so a graph node reopened with a saved definition shows the authored model
+ * settings and property list again. Constructor/function fields are dropped by serialization.
+ * @interface ModelBuilderDefinitionState
+ * @memberOf module:builders/model/theme
+ */
+export interface ModelBuilderDefinitionState {
+  /**
+   * @description Model-level settings of the authored model.
+   */
+  modelConfig: ModelConfig;
+
+  /**
+   * @description Property configurations of the authored model.
+   */
+  properties: PropertyConfig[];
 }
 
 /**

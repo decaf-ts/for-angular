@@ -202,6 +202,31 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     expect(fixture.componentInstance._value()).toBe('return 42;');
   });
 
+  it('seeds a model-builder port with the saved definition and emits updated definitions', () => {
+    const saved = { model: 'Order', instructions: 'Keep it short' };
+    const modelBuilderPort = {
+      property: 'structuredOutput',
+      name: 'structuredOutput',
+      direction: PortDirection.INPUT,
+      label: 'Structured output',
+      required: false,
+      hidden: false,
+      element: { tag: 'ngx-decaf-model-builder' },
+    } as GraphPortFieldConfig['port'];
+    const fixture = render(config({ port: modelBuilderPort, value: saved }));
+
+    expect(fixture.componentInstance.useModelBuilder()).toBe(true);
+    expect(fixture.componentInstance.definitionValue()).toEqual(saved);
+    const fallback = fixture.nativeElement.querySelector('ion-textarea') as HTMLElement & { value?: string };
+    expect(fallback.value).toContain('"model": "Order"');
+
+    const changes: Array<{ property: string; value: unknown; useAsPort: boolean }> = [];
+    fixture.componentInstance.fieldChange.subscribe((change) => changes.push(change));
+    const next = { model: 'Order', instructions: 'Be brief' };
+    fixture.componentInstance.onDefinitionChange(next);
+    expect(changes).toEqual([{ property: 'structuredOutput', value: next, useAsPort: false }]);
+  });
+
   describe('value-input modes for user-controlled inputs (§13)', () => {
     function userControlledConfig(overrides: Partial<GraphPortFieldConfig> = {}): GraphPortFieldConfig {
       return config({

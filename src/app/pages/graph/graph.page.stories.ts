@@ -8,13 +8,15 @@ import { GraphPage } from 'src/app/pages/graph/graph.page';
 import 'src/stories/setup';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 import { provideGraphBackendMock } from 'src/stories/utils/graph-backend-mock';
+import { GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
+import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 
 const meta: Meta<GraphPage> = {
   title: 'Libraries/Diagrams/Graph Page',
   component: GraphPage,
   ...getStoryMeta(
     [],
-    [provideGraphBackendMock()],
+    [provideGraphBackendMock(), { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }],
     {
       parameters: {
         docs: {

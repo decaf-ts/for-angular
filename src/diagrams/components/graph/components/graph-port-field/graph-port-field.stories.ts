@@ -5,7 +5,8 @@
  */
 import { PortDirection, type GraphPortDefinition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { GraphPortFieldComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphPortFieldComponent, GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
+import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 function buildPort(overrides: Partial<GraphPortDefinition> = {}): GraphPortDefinition {
@@ -38,7 +39,7 @@ function buildField(
 const meta: Meta<GraphPortFieldComponent> = {
   title: 'Libraries/Diagrams/Port Field',
   component: GraphPortFieldComponent,
-  ...getStoryMeta([], [], {
+  ...getStoryMeta([], [{ provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }], {
     parameters: { dcfFrame: 'default' },
     argTypes: { field: { control: false, table: { disable: true } } },
   }),
@@ -169,5 +170,46 @@ export const exposedAsPort: Story = {
       }),
       true
     ),
+  },
+};
+
+export const modelBuilderSavedDefinition: Story = {
+  name: 'Model builder port with a saved definition',
+  args: {
+    field: {
+      ...buildField(
+        buildPort({
+          property: 'structuredOutput',
+          name: 'structuredOutput',
+          label: 'Structured output',
+          type: 'string',
+          element: { tag: 'ngx-decaf-model-builder' },
+        })
+      ),
+      value: {
+        model: 'Invoice',
+        instructions: 'Keep the answer short',
+        modelConfig: {
+          name: 'Invoice',
+          description: 'Invoice summary',
+          renderTag: 'ngx-decaf-crud-form',
+          renderProps: {},
+          layoutTag: 'ngx-decaf-crud-form',
+          layoutCols: 1,
+          layoutRows: 1,
+          listModelTag: '',
+          hasUilayout: true,
+        },
+        properties: [
+          {
+            name: 'invoiceId',
+            type: 'number',
+            primaryKey: true,
+            validators: { required: true },
+            ui: { label: 'Invoice Id' },
+          },
+        ],
+      },
+    },
   },
 };

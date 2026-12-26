@@ -8,7 +8,17 @@
  * without the optional code-editor peers.
  */
 import { NgComponentOutlet } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnDestroy, Output, reflectComponentType } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnDestroy,
+  Output,
+  afterNextRender,
+  reflectComponentType,
+  viewChild,
+} from '@angular/core';
 import { IonTextarea } from '@ionic/angular';
 import { GRAPH_MODEL_BUILDER_COMPONENT } from './graph-feature-components';
 
@@ -34,9 +44,9 @@ interface ModelBuilderInstance {
   template: `
     @if (component; as modelBuilder) {
       <ng-container
+        #outlet="ngComponentOutlet"
         [ngComponentOutlet]="modelBuilder"
         [ngComponentOutletInputs]="outletInputs()"
-        (ngComponentOutletActivate)="onComponentActivate($event)"
       ></ng-container>
     } @else {
       <ion-textarea
@@ -59,7 +69,21 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
   @Input() definition: Record<string, unknown> | null = null;
   @Output() structuredOutputChangeEvent = new EventEmitter<Record<string, unknown>>();
 
+  /**
+   * Outlet directive reference; Angular 21 `NgComponentOutlet` exposes the created component
+   * through `componentInstance` and has no activation output.
+   */
+  private readonly outlet = viewChild<NgComponentOutlet>('outlet');
+
   private subscription?: { unsubscribe(): void };
+
+  constructor() {
+    // the outlet creates the registered component during the first render; subscribe after it
+    afterNextRender(() => {
+      const instance = this.outlet()?.componentInstance;
+      if (instance) this.onComponentActivate(instance);
+    });
+  }
 
   /** Serialised definition shown by the fallback textarea. */
   get definitionText(): string {
@@ -69,8 +93,8 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
   /**
    * Inputs forwarded to the registered model-builder component.
    * @summary Only inputs the registered component declares are forwarded: setting an undeclared
-   * input throws NG0303. The model builder declares neither `structuredOutputMode` nor
-   * `definition`; a registered component that declares either still receives it.
+   * input throws NG0303. The model builder declares both `structuredOutputMode` and `definition`,
+   * so it receives them; a consumer component that declares only one receives only that one.
    * @return Inputs accepted by the registered component.
    */
   outletInputs(): Record<string, unknown> {

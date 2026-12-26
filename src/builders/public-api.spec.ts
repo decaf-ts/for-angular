@@ -7,6 +7,7 @@
  */
 import { Component, input, reflectComponentType } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
@@ -108,8 +109,60 @@ describe('builders entry point', () => {
       providers: [{ provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }],
     });
     const builderFixture = TestBed.createComponent(GraphModelBuilderHostComponent);
-    expect(builderFixture.componentInstance.outletInputs()).toEqual({});
+    expect(builderFixture.componentInstance.outletInputs()).toEqual({ structuredOutputMode: false, definition: null });
     builderFixture.destroy();
+  });
+
+  it('forwards the saved definition to the registered builder and returns the rebuilt definition', async () => {
+    TestBed.configureTestingModule({
+      imports: [GraphModelBuilderHostComponent, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]),
+        ...provideTestEngine(),
+        { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
+      ],
+    });
+    const fixture = TestBed.createComponent(GraphModelBuilderHostComponent);
+    const saved = { model: 'Order', instructions: 'Keep it short' };
+    fixture.componentInstance.structuredOutputMode = true;
+    fixture.componentInstance.definition = saved;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const builder = fixture.debugElement.query(By.directive(DcfModelBuilderComponent))
+      .componentInstance as DcfModelBuilderComponent;
+    expect(builder.modelConfig().name).toBe('Order');
+    expect(builder.isChildBuilder).toBe(false);
+
+    builder.addProperty();
+    builder.handlePropertyName(0, 'id');
+    builder.handlePrimaryKeyChange(0, true);
+    const emitted: Record<string, unknown>[] = [];
+    fixture.componentInstance.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
+    builder.buildModel();
+    fixture.detectChanges();
+
+    expect(builder.buildError()).toBeNull();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['model']).toBe('Order');
+    expect(emitted[0]['instructions']).toBe('Keep it short');
+    expect((emitted[0]['properties'] as Array<{ name: string }>).map((prop) => prop.name)).toEqual(['id']);
+    fixture.destroy();
+  });
+
+  it('shows and edits a saved definition in the fallback textarea without a registered builder', () => {
+    TestBed.configureTestingModule({ imports: [GraphModelBuilderHostComponent] });
+    const fixture = TestBed.createComponent(GraphModelBuilderHostComponent);
+    fixture.componentInstance.definition = { model: 'Order', instructions: 'Keep it short' };
+    fixture.detectChanges();
+    expect(fixture.componentInstance.definitionText).toContain('"model": "Order"');
+    const emitted: Record<string, unknown>[] = [];
+    fixture.componentInstance.structuredOutputChangeEvent.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.onFallbackInput({
+      target: { value: '{"model":"Order","instructions":"Be brief"}' },
+    } as unknown as Event);
+    expect(emitted).toEqual([{ model: 'Order', instructions: 'Be brief' }]);
+    fixture.destroy();
   });
 
   it('a page model registers the builder through static ngxProviders', async () => {
