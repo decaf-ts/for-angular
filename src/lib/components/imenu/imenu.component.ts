@@ -116,7 +116,13 @@ export class DcfIMenuComponent extends DcfMenuComponent {
     untracked(() => {
       this.collapsed.set(false);
       this.fixed.set(true);
-      this.imenuService.applyChosenMenuState();
+      const chosen = this.imenuService.applyChosenMenuState();
+      // The service alone is not enough: a two-way binding does not hand back a value that
+      // left and returned within one tick, so the component takes the choice itself.
+      if (chosen) {
+        this.collapsed.set(chosen.collapsed);
+        this.fixed.set(chosen.fixed);
+      }
     });
   });
 

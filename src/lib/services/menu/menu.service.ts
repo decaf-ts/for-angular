@@ -244,13 +244,14 @@ export class NgxMenuService {
    * @description Applies the remembered sidebar choice to the shared signals.
    * @summary Only at/above the menu breakpoint: below it the menu is a drawer and the component
    * resets both flags to false. Skips destroyed services and services without a chosen state.
-   * @return {void}
+   * @return {IDcfMenuState | null} The applied choice, or `null` when there is none.
    */
-  applyChosenMenuState(): void {
+  applyChosenMenuState(): IDcfMenuState | null {
     const state = this.chosenMenuState;
-    if (!state || this.destroyed || !this.hasDesktopMenuViewport()) return;
+    if (!state || this.destroyed || !this.hasDesktopMenuViewport()) return null;
     this.fixed.set(state.fixed);
     this.collapsed.set(state.collapsed);
+    return state;
   }
 
   /**

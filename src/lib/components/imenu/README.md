@@ -120,7 +120,7 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   component via `ngComponentOutlet` inside `menuFooter`, replacing fallback items.
 - **`hoverable`** (default `true`; shell: `new ShellMenu({ hoverable: false })`): `false` removes the
   hover and focus expansion. The desktop menu is then only open (pinned, pushing the page) or closed
-  (48px rail, in the flow), switched by the button. It starts open unless a saved choice says closed.
+  (48px rail, in the flow), switched by the button. It starts open unless a saved choice says closed, which also holds after a reload and on the way back from the drawer.
   Rail items keep their `title` and `aria-label`. The mobile drawer does not change and `fixedOnly` wins.
   With `hoverable: false` the button icon points left when open and right in the closed rail.
 - **Collapse button position** (`collapseButtonPosition`, default `inline`): `inline` keeps the

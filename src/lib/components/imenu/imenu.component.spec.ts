@@ -9,7 +9,7 @@
  * state hover of the desktop rail.
  */
 
-import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
+import { inject, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -30,6 +30,21 @@ import { expectThemeOverrideRendered } from '../../shared/theme-testing';
   template: '<div id="dummy">Dummy</div>',
 })
 class DummyComponent {}
+
+@Component({
+  standalone: true,
+  imports: [DcfIMenuComponent],
+  template: `<ngx-decaf-imenu
+    contentId="test-content"
+    [items]="[]"
+    [hoverable]="false"
+    [(collapsed)]="menu.collapsed"
+    [(fixed)]="menu.fixed"
+  />`,
+})
+class ShellBoundIMenuHostComponent {
+  readonly menu = inject(NgxMenuService);
+}
 
 @Component({
   standalone: true,
@@ -377,6 +392,31 @@ describe('DcfIMenuComponent', () => {
     fixture.detectChanges();
     expect(service.collapsed()).toBe(true);
     expect(service.fixed()).toBe(false);
+  });
+
+  it('hoverable false: a saved closed menu stays closed after a reload and on the way back from the drawer', async () => {
+    let media: (event: { matches: boolean }) => void = () => undefined;
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn((_: string, listener: typeof media) => (media = listener)),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    TestBed.inject(NgxMenuService).persistMenuState(true, false);
+    // Two-way bound to the service signals, as the shell binds them.
+    const fixture = TestBed.createComponent(ShellBoundIMenuHostComponent);
+    fixtures.push(fixture);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const menu = fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    const service = TestBed.inject(NgxMenuService);
+    const state = (): boolean[] => [menu.collapsed(), menu.fixed(), service.collapsed(), service.fixed()];
+    expect(state()).toEqual([true, false, true, false]);
+
+    media({ matches: false });
+    await fixture.whenStable();
+    media({ matches: true });
+    await fixture.whenStable();
+    expect(state()).toEqual([true, false, true, false]);
   });
 
   it('C9: a mouseleave to another element debounce-collapses the expanded unpinned rail, while leaving the window entirely keeps it open', () => {
