@@ -52,6 +52,7 @@ import { CHART_DARK_SERIES_TOKENS, CHART_LIGHT_SERIES_TOKENS, CHART_TABLE_ROW_LI
 import { isChartDatasetSource, toChartRows } from '../../echarts/virtual-dataset';
 import type { ChartDatasetBinding, VirtualDatasetQuery } from '../../echarts/virtual-dataset';
 import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from '../apex-config';
+import type { ApexRadialChartConfig } from '../apex-config';
 import { APEX_FONT_SIZE_FALLBACKS, buildApexOptions } from '../apex-options';
 import type { ApexChartType, IApexAccessibilityLabels, IApexPalette } from '../apex-options';
 import { APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT, apexChartTheme } from './theme';
@@ -86,7 +87,8 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
   /** Event callbacks populated by the rendering engine for model routes. */
   override readonly events = model<Record<string, UIFunctionLike>>({});
 
-  readonly config = model<ChartConfigInput>(undefined);
+  /** Current chart configuration: plain (radial fields included) or decorated model instance. */
+  readonly config = model<ChartConfigInput | ApexRadialChartConfig>(undefined);
   /** Dataset binding: a query source to sub-query or an already narrowed view. */
   readonly dataset = input<ChartDatasetBinding>();
   /** Sub-query applied when `dataset` is a query source. */

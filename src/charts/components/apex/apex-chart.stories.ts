@@ -197,7 +197,7 @@ export const RadialRings: Story = {
 };
 
 export const SemiRadial: Story = {
-  args: { config: { nameField: 'name', valueField: 'value', semi: true } as ChartConfig, data: usage.slice(0, 1) },
+  args: { config: { nameField: 'name', valueField: 'value', semi: true }, data: usage.slice(0, 1) },
   render: (args) => chartTemplate('ngx-decaf-apex-radial-chart', args),
 };
 

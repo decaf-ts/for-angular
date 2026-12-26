@@ -539,9 +539,9 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       return this.detailRejection(this.lastProgressRejection()?.reason ?? 'invalid-progress');
     },
   };
-  protected readonly detailModel = computed<GanttTaskDetailModel | null>(() => {
+  protected readonly detailModel = computed<GanttTaskDetailModel | undefined>(() => {
     const task = this.editing();
-    if (!task) return null;
+    if (!task) return undefined;
     return new GanttTaskDetailModel(
       {
         start: this.detailDateValue(task.start),
@@ -569,7 +569,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   );
   protected readonly issues = computed(() => validateGanttModel(this.items(), this.config()));
   protected readonly mappedItems = computed(() => this.mapping().items);
-  protected readonly groupRows = computed(() => this.mapping().groups);
+  protected readonly groupRows = computed(() => [...this.mapping().groups]);
   protected readonly hasTasks = computed(() => this.mapping().taskCount > 0);
   protected readonly isEditable = computed(() => !this.readOnly() && !this.disabled() && !this.loading());
   protected readonly isBusy = computed(() => this.loading() || this.disabled());
@@ -616,10 +616,20 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     return addGanttDays(startOfGanttDay(new Date()), 14);
   });
   protected readonly taskColumnWidth = computed(() => Math.max(120, this.sideWidth() - 96));
-  /** Timeline start handed to `ngx-gantt` as an ISO string the vendor reads as an absolute instant. */
-  protected readonly timelineStartInstant = computed(() => toGanttVendorDate(this.timelineStart()));
-  /** Timeline end handed to `ngx-gantt` as an ISO string the vendor reads as an absolute instant. */
-  protected readonly timelineEndInstant = computed(() => toGanttVendorDate(this.timelineEnd()));
+  /**
+   * Timeline start handed to `ngx-gantt` as an ISO string the vendor reads as an absolute instant.
+   * The vendor declares the input as `number` although its `GanttDate` also reads strings, hence the cast.
+   */
+  protected readonly timelineStartInstant = computed(
+    () => toGanttVendorDate(this.timelineStart()) as unknown as number
+  );
+  /**
+   * Timeline end handed to `ngx-gantt` as an ISO string the vendor reads as an absolute instant.
+   * The vendor declares the input as `number` although its `GanttDate` also reads strings, hence the cast.
+   */
+  protected readonly timelineEndInstant = computed(
+    () => toGanttVendorDate(this.timelineEnd()) as unknown as number
+  );
 
   constructor() {
     this.translateService.onLangChange

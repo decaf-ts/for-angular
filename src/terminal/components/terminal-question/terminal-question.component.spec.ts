@@ -6,6 +6,7 @@ import { NgxMediaService } from '@decaf-ts/for-angular';
 import type { TerminalQuestionItem, TerminalQuestionResult } from '../../types';
 import { TerminalQuestionComponent } from './terminal-question.component';
 import { terminalQuestionTheme } from './theme';
+import { badgeTheme } from '../../../lib/components/badge/theme';
 
 let mediaDark: WritableSignal<boolean>;
 
@@ -114,6 +115,13 @@ describe('TerminalQuestionComponent', () => {
 
   afterEach(() => {
     TestBed.resetTestingModule();
+  });
+
+  it('renders the header badge with the neutral outline classes', () => {
+    const badge = element(mount({ questions: QUESTIONS })).querySelector('ngx-decaf-badge span') as HTMLElement;
+
+    for (const token of badgeTheme.color.outline.light.split(' ')) expect(badge.classList).toContain(token);
+    expect(badge.className).not.toContain('undefined');
   });
 
   it('renders every current theme slot, and no removed one', () => {

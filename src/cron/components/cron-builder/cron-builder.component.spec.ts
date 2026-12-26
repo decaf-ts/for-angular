@@ -72,6 +72,18 @@ describe('DcfCronBuilderComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('limits the step fields through the native maxlength (4 for hour, 2 for the others)', () => {
+    const limits = component.fields().flatMap((field) => {
+      const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        `input[aria-label="component.cron_builder.step_value.${field}"]`
+      );
+      return input ? [[field, input.maxLength]] : [];
+    });
+
+    expect(limits.length).toBeGreaterThan(1);
+    for (const [field, limit] of limits) expect(limit).toBe(field === 'hour' ? 4 : 2);
+  });
+
   it('exposes writable handler and event registries for model-driven render hooks', () => {
     expect(component.handlers()).toEqual({});
     expect(component.events()).toEqual({});
