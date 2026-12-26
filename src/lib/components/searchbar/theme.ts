@@ -24,11 +24,12 @@ export type DebounceReturnType = number | undefined;
  * `1.75rem` input padding minus the `1.25rem` icon); `outline-none` keeps the shell the only
  * focus indicator.
  * @property {string} shortcutBadge - Classes of the ⌘K hint badge shown when `showShortcutBadge`
- * is true.
+ * is true; `right-1.5` places it 6px from the shell end border.
  * @property {string} clearButton - Clear button shown while the input has text: a full-height strip at the START of the shell with a 1px divider (field border color, light and dark), width a fraction of `--dcf-control-height` with a 2rem floor.
  * @property {string} iconClearable - Start offset of the search icon while the clear strip shows (strip width plus 0.75rem).
  * @property {string} inputClearable - Start padding of the input while the clear strip shows: strip width plus `1.75rem`, so the value stays 8px after the shifted icon (`iconClearable` plus the `1.25rem` icon width) once the shell `px-3` is counted; the value jumps by exactly the strip width when the button appears.
- * @property {string} inputBadge - End padding of the input while the shortcut badge shows.
+ * @property {string} inputBadge - End padding of the input while the shortcut badge shows: `pr-19`
+ * (76px), 4px less than `pr-20` to match the badge's 4px shift towards the end border.
  * @property {Readonly<Record<InputFieldSize, {shell: string, input: string}>>} size - Height of the
  * shell and font size/line-height of the input per field size (mirrors the input field sizes).
  * @property {string} cancelRow - Wrapper classes of the cancel action row.
@@ -64,12 +65,12 @@ export const searchbarTheme: ISearchbarTheme = {
   input:
     'h-full w-full appearance-none bg-transparent pl-7 pr-3 text-gray-800 outline-none placeholder:text-gray-500 dark:text-white/90 dark:placeholder:text-white/50',
   shortcutBadge:
-    'pointer-events-none absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-[length:calc(var(--dcf-control-height)/3)] leading-[calc(var(--dcf-control-height)*4/9)] -tracking-[0.2px] text-gray-500 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400',
+    'pointer-events-none absolute right-1.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-[length:calc(var(--dcf-control-height)/3)] leading-[calc(var(--dcf-control-height)*4/9)] -tracking-[0.2px] text-gray-500 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-400',
   clearButton:
     'absolute inset-y-px left-px z-10 flex w-[max(2rem,calc(var(--dcf-control-height)*8/9))] cursor-pointer items-center justify-center rounded-l-[calc(0.5rem-1px)] border-r border-gray-200 bg-transparent p-0 text-gray-500 hover:text-gray-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-shade dark:border-gray-700 dark:text-gray-400 dark:hover:text-gray-300 dark:focus-visible:outline-primary-tint',
   iconClearable: 'left-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]',
   inputClearable: 'pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+1.75rem)]',
-  inputBadge: 'pr-20',
+  inputBadge: 'pr-19',
   size: {
     small: { shell: 'h-[calc(var(--dcf-control-height)-0.5rem)]', input: 'text-sm leading-5' },
     default: { shell: 'h-(--dcf-control-height)', input: 'text-sm leading-5' },

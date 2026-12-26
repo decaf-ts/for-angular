@@ -550,7 +550,7 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
 
   it('C14: with showShortcutBadge true a ctrl/meta+k keydown on the window focuses the visible input and selects its text without emitting searchEvent; without the badge nothing happens', async () => {
     await createSearchbar({ showShortcutBadge: true });
-    expect(wrapperEl().querySelector('.pointer-events-none.absolute.right-2\\.5')).toBeTruthy();
+    expect(wrapperEl().querySelector('.pointer-events-none.absolute.right-1\\.5')).toBeTruthy();
 
     (document.activeElement as HTMLElement | null)?.blur();
     const values = trackSearchEvent();
@@ -709,10 +709,13 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     it('should render the shortcut badge classes from the theme when enabled', async () => {
       const root = await createSearchbar({ showShortcutBadge: true });
       assertClassTokens(
-        root.querySelector('[class*="pointer-events-none"][class*="right-2\\.5"]'),
+        root.querySelector('[class*="pointer-events-none"][class*="right-1\\.5"]'),
         searchbarTheme.shortcutBadge
       );
+      expect(searchbarTheme.shortcutBadge.split(' ')).toContain('right-1.5');
+      expect(searchbarTheme.shortcutBadge.split(' ')).not.toContain('right-2.5');
       assertClassTokens(root.querySelector('.dcf-searchbar-shell input'), searchbarTheme.inputBadge);
+      expect(searchbarTheme.inputBadge).toBe('pr-19');
     });
 
     it('should render the clear button classes from the theme when the input has text', async () => {
