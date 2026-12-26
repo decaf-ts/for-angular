@@ -806,6 +806,136 @@ describe('transformation — model BlockOperations', () => {
   });
 });
 
+describe('transformation — keys declared in @uipage', () => {
+  const keyOf = (route: object | undefined, key: string): unknown =>
+    (route as Record<string, unknown> | undefined)?.[key];
+  const blocked = [OperationKeys.DELETE];
+
+  it('copies every access key and the dropped Angular keys to the route and its CRUD children', () => {
+    const canLoad = () => true;
+    @uiroutes()
+    class KeyRoutes {
+      @uipage({
+        path: 'items',
+        model: RoutesOpenFixtureModel.name,
+        blockOperations: blocked,
+        requires: 'items.view',
+        roles: ['reader'],
+        namespaces: ['unit'],
+        canLoad: [canLoad],
+      })
+      items!: unknown;
+    }
+
+    const [route] = toAngularRoutes(KeyRoutes, options);
+    expect(keyOf(route, 'canLoad')).toEqual([canLoad]);
+    expect(route.data).toEqual({
+      route: '/items',
+      modelName: RoutesOpenFixtureModel.name,
+      blockOperations: blocked,
+    });
+    expect(route.children).toHaveLength(3);
+    for (const target of [route, ...(route.children ?? [])]) {
+      expect(keyOf(target, 'blockOperations')).toEqual(blocked);
+      expect(keyOf(target, 'requires')).toBe('items.view');
+      expect(keyOf(target, 'roles')).toEqual(['reader']);
+      expect(keyOf(target, 'namespaces')).toEqual(['unit']);
+    }
+    route.children?.forEach((child) => expect(child).not.toHaveProperty('canLoad'));
+  });
+
+  it('copies the access keys of plain route objects and inherits them on declared children', () => {
+    const [route] = toAngularRoutes(
+      [{ path: 'admin', blockOperations: blocked, requires: 'admin.view', children: [{ path: 'leaf' }] }],
+      options
+    );
+    const [leaf] = route.children ?? [];
+    expect(keyOf(leaf, 'blockOperations')).toEqual(blocked);
+    expect(keyOf(leaf, 'requires')).toBe('admin.view');
+    expect(leaf?.data?.['blockOperations']).toEqual(blocked);
+  });
+
+  it('an empty uipage blockOperations wins over the model @BlockOperations', () => {
+    @uiroutes()
+    class AllowRoutes {
+      @uipage({ path: 'items', model: RoutesBlockedFixtureModel.name, blockOperations: [] })
+      items!: unknown;
+    }
+
+    const [route] = toAngularRoutes(AllowRoutes, options);
+    expect(keyOf(route, 'blockOperations')).toEqual([]);
+    expect(route.data?.['blockOperations']).toEqual([]);
+  });
+
+  it('uiguard wins over uipage, an empty list included', () => {
+    @uiroutes()
+    class BothRoutes {
+      @uipage({ path: 'a', blockOperations: blocked, requires: 'page', roles: ['page'] })
+      @uiguard({ blockOperations: [OperationKeys.CREATE], requires: 'guard', roles: [] })
+      a!: unknown;
+
+      @uipage({ path: 'b', blockOperations: blocked })
+      @uiguard({ blockOperations: [] })
+      b!: unknown;
+
+      @uipage({ path: 'c', blockOperations: blocked })
+      @uiguard({ blockOperations: undefined })
+      c!: unknown;
+    }
+
+    const [a, b, c] = toAngularRoutes(BothRoutes, options);
+    expect(keyOf(a, 'blockOperations')).toEqual([OperationKeys.CREATE]);
+    expect(a.data?.['blockOperations']).toEqual([OperationKeys.CREATE]);
+    expect(keyOf(a, 'requires')).toBe('guard');
+    expect(keyOf(a, 'roles')).toEqual([]);
+    expect(b.data?.['blockOperations']).toEqual([]);
+    expect(c.data?.['blockOperations']).toEqual(blocked);
+  });
+
+  it('page.blockOperations stays data-only and yields to the route-level key', () => {
+    @uiroutes()
+    class PageKeyRoutes {
+      @uipage({ path: 'only', page: { blockOperations: blocked } })
+      only!: unknown;
+
+      @uipage({ path: 'both', blockOperations: [], page: { blockOperations: blocked } })
+      both!: unknown;
+    }
+
+    const [only, both] = toAngularRoutes(PageKeyRoutes, options);
+    expect(only).not.toHaveProperty('blockOperations');
+    expect(only.data?.['blockOperations']).toEqual(blocked);
+    expect(both.data?.['blockOperations']).toEqual([]);
+  });
+
+  it('uses a matcher only when the route declares no path', () => {
+    const matcher = () => null;
+    @uiroutes()
+    class MatcherRoutes {
+      @uipage({ matcher })
+      matched!: unknown;
+
+      @uipage({ path: 'explicit', matcher })
+      explicit!: unknown;
+    }
+    @uiroutes()
+    class ParentRoutes {
+      @uipage({ matcher, children: [{ path: 'leaf' }] })
+      parent!: unknown;
+    }
+
+    const [matched, explicit] = toAngularRoutes(MatcherRoutes, options);
+    expect(keyOf(matched, 'matcher')).toBe(matcher);
+    expect(matched.path).toBeUndefined();
+    expect(explicit.path).toBe('explicit');
+    expect(explicit).not.toHaveProperty('matcher');
+    const [parent] = toAngularRoutes(ParentRoutes, options);
+    expect(parent.children?.[0]).not.toHaveProperty('matcher');
+    TestBed.configureTestingModule({ providers: [provideDecafRoutes(MatcherRoutes, options)] });
+    expect(() => TestBed.inject(Router)).not.toThrow();
+  });
+});
+
 @BlockOperations([OperationKeys.DELETE])
 @model()
 class Sec62AccountModel extends Model {

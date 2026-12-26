@@ -56,6 +56,8 @@ const NEVER_INHERIT_KEYS = new Set([
   'canActivateChild',
   'canMatch',
   'canDeactivate',
+  'canLoad',
+  'matcher',
 ]);
 /**
  * @description Guard prop names reserved for route guards and inheritance configuration.
@@ -72,9 +74,18 @@ const RESERVED_GUARD_PROPS = ['canActivate', 'canActivateChild', 'canMatch', 'ca
 type InheritPolicy = ReadonlyArray<string> | true;
 
 /**
- * @description Angular `Route` fields forwarded verbatim by the transformation.
- * @summary Everything the transformation does not consume (no `model`, `views`, `operation`,
- * `handlers`, `showMenu`, `showHeader`, `menu` or `children`) is copied onto the output route when defined.
+ * @description Library access keys a route may declare in `@uipage`.
+ * @summary Declared without `@uiguard`, they also join the inheritance policy of the route, so the
+ * children receive them.
+ * @memberOf module:lib/engine/routes
+ */
+const ACCESS_KEYS = ['blockOperations', 'requires', 'roles', 'namespaces'] as const;
+
+/**
+ * @description Route keys forwarded verbatim by the transformation.
+ * @summary Angular `Route` fields plus the library access keys (`blockOperations`, `requires`,
+ * `roles`, `namespaces`) are copied from the declaration onto the output route when defined; the
+ * `@uiguard` props are applied afterwards and win. Any other unconsumed key is dropped.
  * @memberOf module:lib/engine/routes
  */
 const RouteReservedKeys = [
@@ -85,6 +96,8 @@ const RouteReservedKeys = [
   'canActivateChild',
   'canDeactivate',
   'canMatch',
+  'canLoad',
+  'matcher',
   'resolve',
   'providers',
   'runGuardsAndResolvers',
@@ -92,6 +105,7 @@ const RouteReservedKeys = [
   'loadComponent',
   'component',
   'loadChildren',
+  ...ACCESS_KEYS,
 ] as const;
 
 /**
@@ -166,8 +180,8 @@ function toPageProps(
  * @description Transforms `@uiroutes`/`@uipage`/`@uiguard` metadata (or a plain route array) into Angular routes.
  * @summary Applies the full transformation contract: plain routes are kept with the Decaf extra
  * keys moved into `data`; decorated `@uipage` fields without a `path` use their property name,
- * while an explicit empty path remains empty; lazy route model loaders resolve `modelName` with
- * an Angular route resolver,
+ * unless they declare a `matcher`, while an explicit empty path remains empty; lazy route model
+ * loaders resolve `modelName` with an Angular route resolver,
  * while merged raw `views` pass through as `data.views` for the page to select the active view;
  * CRUD routes expand into a component-less parent plus `''`,
  * `:operation` and `:operation/:modelId` children; fixed-operation model routes stay single;
@@ -211,10 +225,7 @@ function inheritRouteKeys(route: IDcfRouteOptions, from: IDcfRouteOptions | unde
 }
 
 /** @description Functional form of one Angular guard slot (a class token is excluded). */
-type GuardSlotFn<K extends keyof IUiGuardSlots> = Extract<
-  NonNullable<IUiGuardSlots[K]>,
-  (...args: never[]) => unknown
->;
+type GuardSlotFn<K extends keyof IUiGuardSlots> = Extract<NonNullable<IUiGuardSlots[K]>, (...args: never[]) => unknown>;
 
 /**
  * @description Converts a guard class into a functional guard, leaving plain functions unchanged.
@@ -262,7 +273,8 @@ function uiPageConfigs(source: Constructor<unknown>): ResolvedUiRouteConfig[] {
   }
   return uiPagesOf(source).map(({ prop, config, type }) => {
     const resolved = { ...config } as ResolvedUiRouteConfig;
-    if (resolved.path === undefined) resolved.path = prop;
+    // Angular rejects `path` together with `matcher`, so a matcher route gets no default path.
+    if (resolved.path === undefined && resolved.matcher === undefined) resolved.path = prop;
     const guard = uiGuardOf(source, prop);
     if (guard) resolved.guard = guard;
     const activate = uiCanActivateOf(source, prop);
@@ -369,11 +381,13 @@ function assertValidModel(model: IDcfUiRouteConfig['model']): void {
  * @summary Generates the `data` keys from the Decaf extras, forwards the standard `Route`
  * fields, expands CRUD children and hand-declared children recursively, and applies the default
  * page loader to routable leaves without a component. The `@uiguard` keys are spread at the top
- * level of this route, after passthrough keys. Reserved guard keys are rejected.
+ * level of this route, after passthrough keys, so they win over the same `@uipage` key. Reserved
+ * guard keys are rejected. A `matcher` is kept only on a route without a declared `path`.
  * `blockOperations` resolves as: own declaration (even `[]`) -> the model's `@BlockOperations` CRUD
  * operations (only when at least one is blocked) -> inherited from `parent` -> no key. Then every
  * key allowed by the effective inheritance mode that is still `undefined` on the route is copied
- * from `parent`; the final route is the parent of its children, with the same mode passed on.
+ * from `parent`; the final route is the parent of its children, with the same mode passed on. A
+ * route without `@uiguard` adds the access keys it declares to that list.
  * @param {UiRouteConfig} config - The route config to transform.
  * @param {string} parentPath - Full path of the parent route.
  * @param {IDcfRouteOptions} options - Transformation options.
@@ -423,6 +437,8 @@ function transformRoute(
     const value = (config as KeyValue)[key];
     if (value !== undefined) (route as KeyValue)[key] = value;
   }
+  // A declared path keeps deciding the match: Angular throws on `path` plus `matcher`.
+  if (route.path !== undefined) delete route.matcher;
   if (modelNameResolver) route.resolve = { ...route.resolve, modelName: modelNameResolver };
   if (config.menu) {
     route.menu = config.menu;
@@ -435,13 +451,19 @@ function transformRoute(
       );
     }
   }
-  Object.assign(route, guardProps);
+  // `@uiguard` wins over `@uipage`, `[]` included; an `undefined` prop declares nothing.
+  for (const [key, value] of Object.entries(guardProps)) {
+    if (value !== undefined) (route as KeyValue)[key] = value;
+  }
   // §6.1.6: own `blockOperations` (even `[]`) -> model `@BlockOperations` -> parent -> no key.
   if (model && (route as KeyValue)['blockOperations'] === undefined) {
     const blocked = modelBlockedOperations(model);
     if (blocked.length) (route as KeyValue)['blockOperations'] = blocked;
   }
-  const guardInheritKeys = config.guard?.inheritKeys;
+  // Without `@uiguard` there is no inheritance mode: the declared access keys are added to the list.
+  const guardInheritKeys = config.guard
+    ? config.guard.inheritKeys
+    : ACCESS_KEYS.filter((key) => (config as KeyValue)[key] !== undefined);
   const effectiveInheritKeys: InheritPolicy =
     guardInheritKeys === false
       ? []
