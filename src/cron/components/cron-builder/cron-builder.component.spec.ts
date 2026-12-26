@@ -169,6 +169,14 @@ describe('DcfCronBuilderComponent', () => {
     expect(stepperButtons.every((button) => button.getAttribute('aria-label')?.trim())).toBe(true);
   });
 
+  it('should name the native clear button of the daily-at preset', () => {
+    const host = (fixture.nativeElement as HTMLElement).querySelector('ngx-decaf-button[title]') as HTMLElement;
+    const name = host.getAttribute('title');
+
+    expect(name).toBeTruthy();
+    expect(host.querySelector('button')?.getAttribute('aria-label')).toBe(name);
+  });
+
   it('should not render unnamed focusable controls inside aria-hidden content', () => {
     fixture.componentRef.setInput('multiple', true);
     fixture.detectChanges();

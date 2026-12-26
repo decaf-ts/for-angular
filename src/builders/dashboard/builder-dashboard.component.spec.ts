@@ -167,6 +167,15 @@ describe('DcfBuilderDashboardComponent', () => {
     expect(paletteButtons.some((b: HTMLElement) => b.textContent?.includes('Card'))).toBe(true);
   });
 
+  it('names the palette toggle on its native button', async () => {
+    const fixture = await createDashboard();
+    const tokens = builderDashboardTheme.paletteToggle.split(/\s+/).filter(Boolean);
+    const toggle = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('ngx-decaf-button button')).find(
+      (button) => tokens.every((token) => button.classList.contains(token))
+    );
+    expect(toggle?.getAttribute('aria-label')).toBe('component.dashboard.settings');
+  });
+
   it('C2: click-to-add inserts exactly one single-column decorated tile', async () => {
     const fixture = await createDashboard();
     const card = (
