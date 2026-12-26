@@ -13,7 +13,7 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * @summary Ports the upstream `tooltip.directive.stories.ts` (Default, Truncated, ShortText,
  * BottomPosition) and adds the color coverage gallery required by the new `color` input plus the
  * closing `Dark mode` story. Each story pairs live hover triggers (real directive, reveal + arrow
- * on hover — tooltips only render on hover/focus, so the hover interaction is the point) with
+ * on hover or keyboard focus — Tab opens the balloon, Escape dismisses it) with
  * static surface previews that are visible without pointer interaction. The dark palette
  * tooltip surface follows the page background (`--dcf-tooltip-background`, mixed 30% lighter),
  * while the light palette keeps its original neutral fills and coloured tints, so the static
@@ -61,7 +61,7 @@ const meta: Meta<TooltipStoryArgs> = {
             Vegan options at West Coast Restaurant — hover to reveal the tooltip.
           </span>
           <div class="flex flex-wrap items-center gap-3">
-            <span class="text-xs text-gray-400">Surfaces (static preview):</span>
+            <span class="text-xs text-gray-500 dark:text-gray-400">Surfaces (static preview):</span>
             <span
               class="inline-block"
               [ngClass]="[base, colorMap[color]]">{{ color }} surface</span>
@@ -158,7 +158,7 @@ export const DarkMode: Story = {
     `
       <div class="space-y-8">
         <div>
-          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Hover triggers (live)</h4>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Hover triggers (live)</h4>
           <div class="flex flex-wrap gap-8">
             @for (c of colors; track c) {
               <span
@@ -170,7 +170,7 @@ export const DarkMode: Story = {
           </div>
         </div>
         <div>
-          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Surfaces (static preview)</h4>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Surfaces (static preview)</h4>
           <div class="flex flex-wrap items-center gap-3">
             @for (c of colors; track c) {
               <span
@@ -189,4 +189,65 @@ export const DarkMode: Story = {
     })
   ),
   name: 'Dark mode',
+};
+
+/**
+ * Host semantics: each trigger carries the tooltip on a different kind of host. Tab through the
+ * triggers to open the balloon by keyboard focus, and press Escape to dismiss it without moving
+ * focus. A focusable generic span gets a naming role instead of `button`; a native control, link
+ * or host with its own role/name keeps it and is only described; `announce: false` leaves the
+ * host untouched and hides the balloon from assistive technology; a host that wraps a button
+ * leaves the button's name alone; text shorter than `limit` writes nothing on the host.
+ */
+export const AccessibleHosts: Story = {
+  name: 'Host semantics',
+  render: (args) => ({
+    template: `
+      <div class="flex flex-col gap-8 p-6 text-sm text-gray-700 dark:text-gray-200">
+        <div class="flex flex-wrap items-start gap-8">
+          <span
+            id="tooltip-helper-span"
+            tabindex="0"
+            class="inline-flex size-6 items-center justify-center rounded-full border border-gray-300 font-semibold dark:border-gray-600"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">?</span>
+          <button
+            id="tooltip-native-button"
+            type="button"
+            class="rounded-md border border-gray-300 px-3 py-1 dark:border-gray-600"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">Native button</button>
+          <a
+            id="tooltip-native-link"
+            href="#tooltip-native-link"
+            class="underline decoration-dotted"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">Native link</a>
+          <span
+            id="tooltip-own-semantics"
+            tabindex="0"
+            role="note"
+            aria-label="Own host name"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">Own role and name</span>
+          <button
+            id="tooltip-announce-off"
+            type="button"
+            class="rounded-md border border-gray-300 px-3 py-1 dark:border-gray-600"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top', announce: false }">Announce off</button>
+          <span
+            id="tooltip-wrapper"
+            class="inline-flex"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <button
+              id="tooltip-wrapped-action"
+              type="button"
+              class="rounded-md border border-gray-300 px-3 py-1 dark:border-gray-600">Wrapped action</button>
+          </span>
+          <span
+            id="tooltip-short"
+            tabindex="0"
+            class="underline decoration-dotted"
+            [ngx-decaf-tooltip]="{ text: shortText, limit: 30, position: 'top' }">Short host</span>
+        </div>
+      </div>
+    `,
+    props: { ...args, shortText: 'ok' },
+  }),
 };

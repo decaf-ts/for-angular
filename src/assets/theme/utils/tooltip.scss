@@ -12,9 +12,13 @@
  * `::after` square whose `background-color: inherit` picks up whatever tinted
  * surface class (light OR dark palette) the theme applied.
  *
- * The directive only creates/removes the span — it never toggles a visible
- * state — so visibility is CSS-only: hidden by default, shown while the
- * `.dcf-tooltip-parent` host is hovered.
+ * The directive only creates/removes the span and toggles two host state classes; it
+ * never sets a visible state directly — so visibility is CSS-only: hidden by default,
+ * shown while the `.dcf-tooltip-parent` host is hovered or keyboard-focused (the
+ * directive adds `dcf-tooltip-focus` for keyboard focus, including a focused descendant;
+ * a pointer press never adds it, so a mouse click does not leave the balloon open).
+ * `dcf-tooltip-dismissed` on the host hides the balloon while hover or focus stays
+ * (Escape dismissal).
  *
  * Deliberately low specificity (single class selectors, no !important) so host
  * apps that ship their own `.dcf-tooltip` styles keep winning over these.
@@ -66,6 +70,11 @@
   top: -4px;
 }
 
-.dcf-tooltip-parent:hover .dcf-tooltip {
+.dcf-tooltip-parent:hover .dcf-tooltip,
+.dcf-tooltip-parent.dcf-tooltip-focus .dcf-tooltip {
   opacity: 1;
+}
+
+.dcf-tooltip-parent.dcf-tooltip-dismissed .dcf-tooltip {
+  opacity: 0;
 }

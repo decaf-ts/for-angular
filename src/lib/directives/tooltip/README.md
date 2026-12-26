@@ -1,24 +1,28 @@
 # DcfTooltipDirective (`[ngx-decaf-tooltip]`)
 
 Appends a `.dcf-tooltip` help balloon inside the host element when its text exceeds the limit.
-The directive owns the ARIA wiring (`role="button"`, `aria-label`, `aria-describedby`); the
-balloon reveals on host hover through the global `src/assets/theme/utils/tooltip.scss` sheet.
+The balloon reveals on host hover and keyboard focus, closes when focus leaves, and is dismissed
+by Escape through the global `src/assets/theme/utils/tooltip.scss` sheet. The directive writes
+ARIA semantics only where the host has none; native controls, links, and hosts with their own
+role or name keep them.
 
 ## Consumer API
 
 ```html
 <span tabindex="0" [ngx-decaf-tooltip]="{ text: help, position: 'top', color: 'info' }">?</span>
 <span [ngx-decaf-tooltip]="'Short help text that exceeds the default limit'">Host</span>
+<button type="button" [ngx-decaf-tooltip]="{ text: help, announce: false }">Own label</button>
 ```
 
 | Input (`ngx-decaf-tooltip`)             | Default  | Meaning                                              |
 | ---------------------------------------- | -------- | ---------------------------------------------------- |
 | `text`                                   | required | Tooltip text and source for the optional truncation  |
 | `truncate`                               | `false`  | Replace the host's visible text with the cut text    |
-| `limit`                                  | `30`     | Minimum text length that renders the balloon        |
+| `limit`                                  | `30`     | Minimum text length that renders the balloon; `0` always shows it for any non-empty text |
 | `trail`                                  | `'...'`  | Suffix appended to the truncated host text           |
 | `position`                               | `'top'`  | `'top'`, `'bottom'` or `'over'`; a plain string input defaults to `'bottom'` |
 | `color` (`TooltipColor`)                 | `'dark'` | `'primary'`, `'success'`, `'error'`, `'warning'`, `'info'`, `'light'`, `'dark'` |
+| `announce`                               | `true`   | Synthesize host semantics and `aria-describedby`; `false` writes nothing and hides the balloon from assistive technology |
 
 ## Surface and color contract
 
@@ -42,13 +46,35 @@ balloon reveals on host hover through the global `src/assets/theme/utils/tooltip
   matches the balloon fill. Position, radius, padding, shadow and reveal behaviour live in
   `src/assets/theme/utils/tooltip.scss` and `tooltipTheme.base`.
 
+## Accessibility and host semantics
+
+- With `announce` omitted (default `true`), a generic host with no `role`, no accessible name
+  (`aria-label`, `aria-labelledby`, `title`) and no interactive descendant receives
+  `role="img"` and `aria-label` = sanitized tooltip text, so a focusable help span keeps a name
+  without being announced as a button. Native elements (button, link, form controls, table
+  cells), hosts with an existing role or name, and hosts that wrap an interactive child keep
+  their own semantics; the balloon only describes the host through `aria-describedby`, and an
+  existing `aria-describedby` is preserved and restored.
+- `announce: false` writes no `role`, `aria-label` or `aria-describedby`; the balloon is not
+  referenced anywhere. Use it on wrappers/view hosts that already carry their own name (the
+  table passes it for truncated cells so a cell stays a cell). The balloon itself is always
+  `aria-hidden="true"`: it is exposed to assistive technology only as the host's
+  `aria-describedby` description, never as part of a native host's content name.
+- Attributes are written only when the balloon renders; text shorter than `limit` (or empty)
+  writes nothing on the host. When the text becomes empty, cleanup removes only the values the
+  directive wrote and restores the host's previous attributes and class ownership.
+- Keyboard focus adds `dcf-tooltip-focus` to the host (including focus on a descendant) and
+  opens the balloon; blur removes it and closes the balloon. A pointer press never adds that
+  class, so clicking a focusable host with the mouse does not leave the balloon open after the
+  pointer leaves. Escape adds `dcf-tooltip-dismissed` while focus or hover stays; leaving the
+  host clears it. Mouse hover is unchanged.
+
 ## Behavior contracts
 
 - Renders only when the sanitized text is non-empty and longer than `limit`; an empty or
-  whitespace-only config leaves the host without affordance attributes.
+  whitespace-only config leaves the host untouched.
 - The balloon is appended as plain text (`Renderer2.createText`), never HTML.
-- Each rendered balloon gets a unique `dcf-tooltip-<n>` id referenced by the host's
-  `aria-describedby`.
+- Each rendered balloon gets a unique `dcf-tooltip-<n>` id.
 
 ## Gotchas
 
@@ -57,8 +83,9 @@ balloon reveals on host hover through the global `src/assets/theme/utils/tooltip
    specificity so consumer `.dcf-tooltip` rules keep winning.
 2. **`over` has no positioning rule** in `tooltip.scss`; use `top` or `bottom` (the stories
    omit a gallery for `over`).
-3. **Hover only.** A synthetic `dispatchEvent` does not activate `:hover`; verify reveal in a
-   browser, not in a class-only unit spec.
+3. **Hover reveal is `:hover`; keyboard focus uses `dcf-tooltip-focus`.** A synthetic
+   `dispatchEvent` does not activate `:hover`; verify hover reveal and Escape dismissal in a
+   browser, not only in a class-only unit spec.
 
 ## Testing
 

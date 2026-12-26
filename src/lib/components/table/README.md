@@ -52,6 +52,11 @@ unified mapper entries. A `valueParserFn` uses `(component, propName, value, rec
   `{ prop, value, index }` cell per column (after `valueParserFn` + child render events),
   preserve the raw record as `_data` and the primary key as `uid.value`. Function/absent
   mappers pass records through untouched (base list behavior).
+- **Truncated cell tooltips stay visual**: with `maxContentLength` above zero the cell
+  passes `announce: false` to the tooltip directive, so a plain cell stays a `cell` (no
+  `role`/name/`aria-describedby` written), an action cell keeps the `role="button"` and
+  `aria-label` the table binds, and cells whose text is too short for a balloon write nothing.
+  The balloon carries `aria-hidden="true"`.
 - **Filter select owns the choice set**: `filterSelectOptions` prepends the "All" reset
   (`value: ''`, raw translation key resolved by the select's `translate` pipe). Selecting
   runs a `Equal` search on `filterBy`; the empty string maps back to no filter, which

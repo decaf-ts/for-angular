@@ -13,6 +13,24 @@ import { DcfTooltipDirective } from './tooltip.directive';
     <div id="object-tooltip" [ngx-decaf-tooltip]="objectConfig">Original Object Content</div>
     <div id="empty-tooltip" [ngx-decaf-tooltip]="emptyConfig">Original Empty Content</div>
     <div id="truncated-tooltip" [ngx-decaf-tooltip]="truncateConfig">Long original content to be truncated</div>
+    <span id="help-tooltip" tabindex="0" [ngx-decaf-tooltip]="helpConfig">?</span>
+    <button id="button-tooltip" type="button" [ngx-decaf-tooltip]="helpConfig">Native action</button>
+    <a id="link-tooltip" href="#" [ngx-decaf-tooltip]="helpConfig">Native link</a>
+    <span
+      id="owned-tooltip"
+      tabindex="0"
+      role="note"
+      aria-label="Own name"
+      aria-describedby="own-description"
+      [ngx-decaf-tooltip]="ownedConfig"
+      >Own</span
+    >
+    <button id="silent-tooltip" type="button" [ngx-decaf-tooltip]="silentConfig">Silent action</button>
+    <span id="wrapper-tooltip" [ngx-decaf-tooltip]="helpConfig">
+      <button id="wrapped-button" type="button">Wrapped action</button>
+    </span>
+    <span id="short-tooltip" tabindex="0" [ngx-decaf-tooltip]="{ text: 'short', limit: 30 }">Short</span>
+    <span id="zero-limit-tooltip" tabindex="0" [ngx-decaf-tooltip]="{ text: 'Hi', limit: 0 }">Zero</span>
   `,
 })
 class TooltipHostComponent {
@@ -31,6 +49,22 @@ class TooltipHostComponent {
     truncate: true,
     limit: 15,
     trail: '...',
+  };
+  helpConfig: ITooltipConfig = {
+    text: 'Helpful explanation exceeding thirty characters',
+    position: 'top',
+    limit: 0,
+  };
+  ownedConfig: ITooltipConfig = {
+    text: 'Owned host tooltip text exceeding the limit',
+    position: 'top',
+    limit: 0,
+  };
+  silentConfig: ITooltipConfig = {
+    text: 'Hidden balloon text long enough to render',
+    position: 'top',
+    limit: 0,
+    announce: false,
   };
 }
 
@@ -114,9 +148,10 @@ describe('DcfTooltipDirective', () => {
   });
 
   describe('announcement contract (C26/A7)', () => {
-    it('tooltip announced: host carries role, name and a rendered describedby target', () => {
+    it('tooltip announced: host carries a naming role, name and a rendered describedby target', () => {
       const hostEl = fixture.nativeElement.querySelector('#object-tooltip') as HTMLElement;
-      expect(hostEl.getAttribute('role')).toBe('button');
+      expect(hostEl.getAttribute('role')).toBe('img');
+      expect(hostEl.getAttribute('role')).not.toBe('button');
       expect(hostEl.getAttribute('aria-label')).toContain('Configured long tooltip');
       const describedBy = hostEl.getAttribute('aria-describedby');
       expect(describedBy).toBeTruthy();
@@ -132,6 +167,139 @@ describe('DcfTooltipDirective', () => {
       expect(hostEl.getAttribute('role')).toBeNull();
       expect(hostEl.getAttribute('aria-label')).toBeNull();
       expect(hostEl.getAttribute('aria-describedby')).toBeNull();
+    });
+  });
+
+  describe('host semantics, dismissal and cleanup', () => {
+    it('a focusable generic span is named by a role that allows a name and is not announced as a button', () => {
+      const hostEl = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
+      expect(hostEl.getAttribute('role')).toBe('img');
+      expect(hostEl.getAttribute('role')).not.toBe('button');
+      expect(hostEl.getAttribute('aria-label')).toBe('Helpful explanation exceeding thirty characters');
+      const target = fixture.nativeElement.querySelector(`#${hostEl.getAttribute('aria-describedby')}`);
+      expect(target?.textContent).toBe('Helpful explanation exceeding thirty characters');
+    });
+
+    it.each(['#button-tooltip', '#link-tooltip'])('a native control host keeps its role and name: %s', (selector) => {
+      const hostEl = fixture.nativeElement.querySelector(selector) as HTMLElement;
+      expect(hostEl.getAttribute('role')).toBeNull();
+      expect(hostEl.getAttribute('aria-label')).toBeNull();
+      const balloon = hostEl.querySelector('.dcf-tooltip') as HTMLElement;
+      expect(balloon).toBeTruthy();
+      expect(balloon.getAttribute('aria-hidden')).toBe('true');
+      expect(hostEl.getAttribute('aria-describedby')).toBe(balloon.id);
+    });
+
+    it('a host with its own role, name and describedby keeps them and the balloon only describes it', () => {
+      const hostEl = fixture.nativeElement.querySelector('#owned-tooltip') as HTMLElement;
+      expect(hostEl.getAttribute('role')).toBe('note');
+      expect(hostEl.getAttribute('aria-label')).toBe('Own name');
+      const describedBy = hostEl.getAttribute('aria-describedby') ?? '';
+      expect(describedBy).toMatch(/^own-description dcf-tooltip-\d+$/);
+      const balloonId = describedBy.split(' ')[1];
+      expect(fixture.nativeElement.querySelector(`#${balloonId}`)?.textContent).toContain('Owned host tooltip');
+    });
+
+    it('announce: false writes nothing on the host and hides the balloon from assistive technology', () => {
+      const hostEl = fixture.nativeElement.querySelector('#silent-tooltip') as HTMLElement;
+      expect(hostEl.getAttribute('role')).toBeNull();
+      expect(hostEl.getAttribute('aria-label')).toBeNull();
+      expect(hostEl.getAttribute('aria-describedby')).toBeNull();
+      expect(hostEl.classList.contains('dcf-tooltip-parent')).toBe(true);
+      const balloon = hostEl.querySelector('.dcf-tooltip') as HTMLElement;
+      expect(balloon).toBeTruthy();
+      expect(balloon.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('a host that wraps a button keeps the wrapper free of role and name and the button keeps its name', () => {
+      const wrapper = fixture.nativeElement.querySelector('#wrapper-tooltip') as HTMLElement;
+      const inner = fixture.nativeElement.querySelector('#wrapped-button') as HTMLElement;
+      expect(wrapper.getAttribute('role')).toBeNull();
+      expect(wrapper.getAttribute('aria-label')).toBeNull();
+      expect(inner.getAttribute('role')).toBeNull();
+      expect(inner.getAttribute('aria-label')).toBeNull();
+      expect(inner.textContent).toBe('Wrapped action');
+    });
+
+    it('text too short for a balloon writes nothing on the host; limit 0 always renders it', () => {
+      const shortHost = fixture.nativeElement.querySelector('#short-tooltip') as HTMLElement;
+      expect(shortHost.querySelector('.dcf-tooltip')).toBeNull();
+      expect(shortHost.getAttribute('role')).toBeNull();
+      expect(shortHost.getAttribute('aria-label')).toBeNull();
+      expect(shortHost.getAttribute('aria-describedby')).toBeNull();
+      expect(shortHost.classList.contains('dcf-tooltip-parent')).toBe(false);
+
+      const zeroHost = fixture.nativeElement.querySelector('#zero-limit-tooltip') as HTMLElement;
+      expect(zeroHost.querySelector('.dcf-tooltip')?.textContent).toBe('Hi');
+      expect(zeroHost.getAttribute('role')).toBe('img');
+      expect(zeroHost.getAttribute('aria-label')).toBe('Hi');
+    });
+
+    it('empty text removes the balloon and restores the host to exactly what it had before', async () => {
+      const host = fixture.nativeElement.querySelector('#owned-tooltip') as HTMLElement;
+      expect(host.getAttribute('aria-describedby')).toMatch(/^own-description dcf-tooltip-\d+$/);
+
+      fixture.componentInstance.ownedConfig = { ...fixture.componentInstance.ownedConfig, text: '' };
+      await vi.waitFor(() => {
+        fixture.changeDetectorRef.detectChanges();
+        expect(host.querySelector('.dcf-tooltip')).toBeNull();
+      });
+      expect(host.getAttribute('role')).toBe('note');
+      expect(host.getAttribute('aria-label')).toBe('Own name');
+      expect(host.getAttribute('aria-describedby')).toBe('own-description');
+      expect(host.classList.contains('dcf-tooltip-parent')).toBe(false);
+    });
+
+    it('empty text removes only the role and label the directive wrote', async () => {
+      const host = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
+      expect(host.getAttribute('role')).toBe('img');
+      fixture.componentInstance.helpConfig = { ...fixture.componentInstance.helpConfig, text: '   ' };
+      await vi.waitFor(() => {
+        fixture.changeDetectorRef.detectChanges();
+        expect(host.getAttribute('role')).toBeNull();
+      });
+      expect(host.getAttribute('aria-label')).toBeNull();
+      expect(host.getAttribute('aria-describedby')).toBeNull();
+      expect(host.querySelector('.dcf-tooltip')).toBeNull();
+      expect(host.classList.contains('dcf-tooltip-parent')).toBe(false);
+    });
+
+    it('Escape dismisses the balloon while focus or hover stays; leaving clears the dismissal', () => {
+      const host = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
+      host.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      expect(host.classList.contains('dcf-tooltip-focus')).toBe(true);
+      host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(host.classList.contains('dcf-tooltip-dismissed')).toBe(true);
+
+      host.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      expect(host.classList.contains('dcf-tooltip-dismissed')).toBe(false);
+      expect(host.classList.contains('dcf-tooltip-focus')).toBe(false);
+
+      host.dispatchEvent(new MouseEvent('mouseenter'));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(host.classList.contains('dcf-tooltip-dismissed')).toBe(true);
+
+      host.dispatchEvent(new MouseEvent('mouseleave'));
+      expect(host.classList.contains('dcf-tooltip-dismissed')).toBe(false);
+    });
+
+    it('pointer focus does not add the keyboard focus reveal class', () => {
+      const host = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
+      document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      host.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      expect(host.classList.contains('dcf-tooltip-focus')).toBe(false);
+
+      host.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      host.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      expect(host.classList.contains('dcf-tooltip-focus')).toBe(true);
+    });
+
+    it('Escape does nothing on a host that has no rendered balloon', () => {
+      const host = fixture.nativeElement.querySelector('#short-tooltip') as HTMLElement;
+      host.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(host.classList.contains('dcf-tooltip-dismissed')).toBe(false);
     });
   });
 

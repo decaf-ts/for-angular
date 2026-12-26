@@ -650,6 +650,39 @@ describe('DcfTableComponent (table checks)', () => {
     expect(dataCells.filter((cell) => cell.getAttribute('role') === 'button').length).toBe(cells.length);
   });
 
+  it('C29b: truncated cells stay cells, action cells keep their role and name, short texts write nothing', async () => {
+    await createTable({ mapper: SEQUENCED_MAPPER, operations: ['read'], maxContentLength: 3 });
+    const dataCells = Array.from(
+      fixture.nativeElement.querySelectorAll('tbody td:not(.dcf-col-actions)')
+    ) as HTMLElement[];
+
+    const shortCell = dataCells.find((cell) => !cell.querySelector('.dcf-tooltip')) as HTMLElement;
+    expect(shortCell, `cells: ${JSON.stringify(dataCells.map((cell) => cell.textContent))}`).toBeTruthy();
+    expect(shortCell.getAttribute('role')).toBeNull();
+    expect(shortCell.getAttribute('aria-label')).toBeNull();
+    expect(shortCell.getAttribute('aria-describedby')).toBeNull();
+    expect(shortCell.classList.contains('dcf-tooltip-parent')).toBe(false);
+
+    const longCell = dataCells.find((cell) => cell.querySelector('.dcf-tooltip')) as HTMLElement;
+    expect(longCell).toBeTruthy();
+    expect(longCell.getAttribute('role')).toBeNull();
+    expect(longCell.getAttribute('aria-label')).toBeNull();
+    expect(longCell.getAttribute('aria-describedby')).toBeNull();
+    expect(longCell.querySelector('.dcf-tooltip')?.getAttribute('aria-hidden')).toBe('true');
+    expect(longCell.querySelector('.dcf-tooltip')?.textContent).toContain('parsed-name');
+
+    await createTable({
+      mapper: SEQUENCED_MAPPER,
+      operations: ['read'],
+      maxContentLength: 3,
+      children: [{ props: { name: 'name', events: { handleClick: (): UIFunctionLike => (): string => 'noop' } } }],
+    });
+    const actionCell = fixture.nativeElement.querySelector('td[role="button"]') as HTMLElement;
+    expect(actionCell).toBeTruthy();
+    expect(actionCell.getAttribute('aria-label')).toBeTruthy();
+    expect(actionCell.querySelector('.dcf-tooltip')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('C30: plain cells stay cells and a nested link activates the READ fallback once by keyboard', async () => {
     await createTable({ mapper: SEQUENCED_MAPPER, operations: ['read'] });
     const cell = fixture.nativeElement.querySelector('tbody td:not(.dcf-col-actions)') as HTMLElement;
@@ -734,4 +767,4 @@ describe('DcfTableComponent (table checks)', () => {
     await createTable();
     expectThemeOverrideRendered(fixture);
   });
-})
+});

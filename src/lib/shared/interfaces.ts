@@ -985,13 +985,17 @@ export interface ILayoutModelContext {
  * the source for the truncated visible content.
  * @property {boolean} [truncate] - When `true`, the host element's inner text is replaced with
  * a truncated version. Defaults to `false`.
- * @property {number} [limit] - Maximum number of characters before truncation occurs.
+ * @property {number} [limit] - Minimum character count for rendering the balloon (also the
+ * truncation limit when `truncate` is true); `0` shows the balloon for any non-empty text.
  * Defaults to `30`.
  * @property {string} [trail] - String appended at the end of the truncated text.
  * Defaults to `'...'`.
  * @property {TooltipColor} [color] - Semantic palette applied to the tooltip surface. The light
  * palette keeps the original neutral gray fills and the badge `light` tints; the dark palette
  * uses the page-derived surface. Defaults to `'dark'`.
+ * @property {boolean} [announce] - Whether the directive synthesizes host semantics. Defaults
+ * to `true`; `false` writes no `role`, name or `aria-describedby` (the balloon is never
+ * referenced by assistive technology).
  * @interface TooltipConfig
  * @memberOf module:DcfTooltipDirective
  */
@@ -1000,7 +1004,7 @@ export interface ITooltipConfig {
   text: string;
   /** @description Whether visible host text is truncated to the configured limit. */
   truncate?: boolean;
-  /** @description Maximum visible character count before truncation. */
+  /** @description Minimum length that renders the balloon; `0` always shows it for non-empty text. */
   limit?: number;
   /** @description Trailing text appended to a truncated value. */
   trail?: string;
@@ -1008,6 +1012,15 @@ export interface ITooltipConfig {
   position?: 'top' | 'bottom' | 'over';
   /** @description Semantic surface color used by the tooltip. */
   color?: TooltipColor;
+  /**
+   * @description Whether the directive writes the host's role and accessible name.
+   * @summary With the default `true`, the host gets `role="img"` and `aria-label` only when it
+   * has no role, no accessible name, is not a native semantic element and does not wrap an
+   * interactive child; the balloon becomes its `aria-describedby` target (the balloon is always
+   * `aria-hidden="true"` so its text never joins a native host's content name). With `false`,
+   * nothing is written to the host and the balloon is not referenced by `aria-describedby`.
+   */
+  announce?: boolean;
 }
 
 /**

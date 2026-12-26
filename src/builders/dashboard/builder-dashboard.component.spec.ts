@@ -13,7 +13,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { vi } from 'vitest';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { GridStack } from 'gridstack';
@@ -268,6 +268,44 @@ describe('DcfBuilderDashboardComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('ngx-decaf-checkbox').length).toBe(2);
     expect((gridInstance(fixture) as unknown as { opts: { maxRow?: number } }).opts.maxRow).toBe(0);
     expect(fixture.componentInstance.rows()).toBe(0);
+  });
+
+  it('settings help icons are named by a non-button role and describe their balloon', async () => {
+    const dashboard = (enCatalog as { component: { dashboard: Record<string, string> } }).component.dashboard;
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation(
+      'en',
+      Object.fromEntries(
+        Object.entries(dashboard)
+          .filter(([key]) => key.endsWith('_help'))
+          .map(([key, value]) => [`component.dashboard.${key}`, value])
+      ),
+      true
+    );
+    translate.use('en');
+    const fixture = await createDashboard();
+    fixture.componentInstance.togglePanel();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-settings-help').length).toBeGreaterThan(0);
+    });
+    const helpIcons = Array.from(
+      fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-settings-help')
+    ) as HTMLElement[];
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      for (const icon of helpIcons) {
+        expect(icon.getAttribute('role'), icon.outerHTML.slice(0, 400)).toBe('img');
+      }
+    });
+    for (const icon of helpIcons) {
+      expect(icon.getAttribute('role')).not.toBe('button');
+      expect((icon.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0);
+      const describedBy = icon.getAttribute('aria-describedby');
+      expect(describedBy).toBeTruthy();
+      expect(fixture.nativeElement.querySelector(`#${describedBy}`)?.textContent).toBe(icon.getAttribute('aria-label'));
+      expect(icon.querySelector('.dcf-tooltip')).toBeTruthy();
+    }
   });
 
   it('C9: the config summary mirrors the live settings', async () => {
