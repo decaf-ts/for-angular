@@ -550,7 +550,7 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
 
   it('C14: with showShortcutBadge true a ctrl/meta+k keydown on the window focuses the visible input and selects its text without emitting searchEvent; without the badge nothing happens', async () => {
     await createSearchbar({ showShortcutBadge: true });
-    expect(wrapperEl().querySelector('.pointer-events-none.absolute.right-2\\.5')).toBeTruthy();
+    expect(wrapperEl().querySelector('.pointer-events-none.absolute.right-1\\.5')).toBeTruthy();
 
     (document.activeElement as HTMLElement | null)?.blur();
     const values = trackSearchEvent();
@@ -635,6 +635,58 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
       assertClassTokens(root.querySelector('.pointer-events-none'), searchbarTheme.icon);
     });
 
+    it('should carry the text-field focus indicator on the shell in both palettes and none of the old focus classes', async () => {
+      const root = await createSearchbar();
+      const shell = root.querySelector('[class*="dcf-searchbar-shell"]') as HTMLElement;
+      const tokens = shell.className.split(/\s+/).filter(Boolean);
+      for (const token of [
+        'focus-within:border-primary-500',
+        'focus-within:ring-3',
+        'focus-within:ring-primary-500/20',
+        'dark:focus-within:border-primary-300',
+      ]) {
+        expect(tokens, token).toContain(token);
+      }
+      for (const old of [
+        'focus-within:border-primary-300',
+        'focus-within:ring-primary-500/10',
+        'dark:focus-within:border-primary-800',
+      ]) {
+        expect(tokens, old).not.toContain(old);
+      }
+    });
+
+    it('should draw no second focus indicator on the input and keep the clear button outline', async () => {
+      const root = await createSearchbar();
+      const input = root.querySelector('input') as HTMLInputElement;
+      const tokens = input.className.split(/\s+/).filter(Boolean);
+      expect(tokens.filter((token) => /^(dark:)?focus(-visible)?:(border|ring|outline)/.test(token))).toEqual([]);
+      expect(tokens).toContain('outline-none');
+      expect(searchbarTheme.clearButton).toContain('focus-visible:outline-2');
+      expect(searchbarTheme.clearButton).toContain('dark:focus-visible:outline-primary-tint');
+    });
+
+    it('should pin the input start padding to 8px after the leading icon in both states (pl-7 normal, clear strip plus 1.75rem clear)', async () => {
+      const root = await createSearchbar();
+      const input = root.querySelector('input') as HTMLInputElement;
+      const tokens = input.className.split(/\s+/).filter(Boolean);
+      expect(tokens).toContain('pl-7');
+      expect(tokens).not.toContain('pl-10');
+
+      // Geometry at the 36px control height: shell px-3 (12px) + pl-7 (28px) puts the value at
+      // 40px while the icon ends at 32px (12px offset + 20px icon) — an 8px gap. While the clear
+      // strip shows the icon shifts to strip + 12px and the value to 12px + strip + 28px, keeping
+      // the 8px gap and moving the value by exactly the strip width.
+      const strip = Math.max(32, (36 * 8) / 9);
+      const normalGap = 12 + 28 - (12 + 20);
+      const clearGap = 12 + (strip + 28) - (strip + 12 + 20);
+      expect(normalGap).toBe(8);
+      expect(clearGap).toBe(8);
+      expect(strip + 28 - 28).toBe(strip);
+      expect(searchbarTheme.inputClearable).toBe('pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+1.75rem)]');
+      expect(searchbarTheme.iconClearable).toBe('left-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]');
+    });
+
     it('should carry the AA placeholder palette and an 18px leading find icon', async () => {
       const root = await createSearchbar();
       const input = root.querySelector('input') as HTMLInputElement;
@@ -657,10 +709,13 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     it('should render the shortcut badge classes from the theme when enabled', async () => {
       const root = await createSearchbar({ showShortcutBadge: true });
       assertClassTokens(
-        root.querySelector('[class*="pointer-events-none"][class*="right-2\\.5"]'),
+        root.querySelector('[class*="pointer-events-none"][class*="right-1\\.5"]'),
         searchbarTheme.shortcutBadge
       );
+      expect(searchbarTheme.shortcutBadge.split(' ')).toContain('right-1.5');
+      expect(searchbarTheme.shortcutBadge.split(' ')).not.toContain('right-2.5');
       assertClassTokens(root.querySelector('.dcf-searchbar-shell input'), searchbarTheme.inputBadge);
+      expect(searchbarTheme.inputBadge).toBe('pr-19');
     });
 
     it('should render the clear button classes from the theme when the input has text', async () => {

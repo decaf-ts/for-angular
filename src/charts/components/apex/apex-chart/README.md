@@ -26,7 +26,7 @@ Same bindings as the ECharts components, plus the `colors` input:
 | `data`          | `model<readonly unknown[] | undefined>` | `undefined` | Direct rows; takes precedence over `dataset`; writable for model-route handlers |
 | `colors`        | `readonly string[]`       | `undefined`     | Series colors, any CSS color or `var(--token)`; unset uses the `CHART_*_SERIES_TOKENS` design tokens |
 | `height`        | `number \| string`        | `320`           | Root height; numbers are CSS pixels                    |
-| `configChange`  | `ChartConfigInput`        | —               | Angular model output of `config`                       |
+| `configChange`  | `ChartConfigInput \| ApexRadialChartConfig` | —   | Angular model output of `config`                       |
 | `configChangedEvent` | `ChartConfig`             | —               | Emits the merged config after a form submission        |
 | `chartErrorEvent`    | `unknown`                 | —               | Emits dataset load or ApexCharts rendering failures    |
 

@@ -60,10 +60,11 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/kanban` | `@angular/cdk@^21.2.14` | [kanban/README.md](./kanban/README.md) |
 | `@decaf-ts/for-angular/scrum` | `@angular/cdk@^21.2.14` (through `/kanban`) | [scrum/README.md](./scrum/README.md) |
 | `@decaf-ts/for-angular/gantt` | `@worktile/gantt@^21.0.0`, `html2canvas@^1.4.1`, `date-fns@^4`, `@date-fns/tz@^1` | [gantt/README.md](./gantt/README.md) |
-| `@decaf-ts/for-angular/charts` | `echarts@^6.1.0`, `@cortex-js/compute-engine@^0.147.0` | [charts/README.md](./charts/README.md) |
+| `@decaf-ts/for-angular/charts` | `echarts@^6.1.0`, `apexcharts@^8.9.1`, `@cortex-js/compute-engine@^0.147.0` (each installed only for the chart family used; `echarts` and `apexcharts` load on demand) | [charts/README.md](./charts/README.md) |
 | `@decaf-ts/for-angular/math` | `mathlive@^0.111.1` | [math/README.md](./math/README.md) |
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
+| `@decaf-ts/for-angular/builders` | `gridstack@^14.0.0` (one bundle with the dashboard and model builders) | [builders/README.md](./builders/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
@@ -71,8 +72,9 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
 
-The model builder is part of the **root** entry point; import
-`ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
+The model builder lives in the `/builders` entry point together with the dashboard
+builder: import `DcfModelBuilderComponent` from `@decaf-ts/for-angular/builders`
+(consumers of the entry install its `gridstack` peer too).
 
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
@@ -376,10 +378,11 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/kanban` | `@angular/cdk@^21.2.14` | [kanban/README.md](./kanban/README.md) |
 | `@decaf-ts/for-angular/scrum` | `@angular/cdk@^21.2.14` (through `/kanban`) | [scrum/README.md](./scrum/README.md) |
 | `@decaf-ts/for-angular/gantt` | `@worktile/gantt@^21.0.0`, `html2canvas@^1.4.1`, `date-fns@^4`, `@date-fns/tz@^1` | [gantt/README.md](./gantt/README.md) |
-| `@decaf-ts/for-angular/charts` | `echarts@^6.1.0`, `@cortex-js/compute-engine@^0.147.0` | [charts/README.md](./charts/README.md) |
+| `@decaf-ts/for-angular/charts` | `echarts@^6.1.0`, `apexcharts@^8.9.1`, `@cortex-js/compute-engine@^0.147.0` (each installed only for the chart family used; `echarts` and `apexcharts` load on demand) | [charts/README.md](./charts/README.md) |
 | `@decaf-ts/for-angular/math` | `mathlive@^0.111.1` | [math/README.md](./math/README.md) |
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
+| `@decaf-ts/for-angular/builders` | `gridstack@^14.0.0` (one bundle with the dashboard and model builders) | [builders/README.md](./builders/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
@@ -387,8 +390,9 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
 
-The model builder is part of the **root** entry point; import
-`ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
+The model builder lives in the `/builders` entry point together with the dashboard
+builder: import `DcfModelBuilderComponent` from `@decaf-ts/for-angular/builders`
+(consumers of the entry install its `gridstack` peer too).
 
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
@@ -887,7 +891,7 @@ Always run checks through these scripts (not `ng`, `vitest` or `playwright` dire
 - `npm run playwright` (`playwright-ui` for the UI): end-to-end tests against `npm start`.
 - `npm run lint` / `npm run lint-fix`: ESLint.
 - `npm run build:lib`: build the library (`dist/lib`); `npm run build:prod`: lint, build the library and build the app for production.
-- `npm run build:lib-css`: regenerate the committed Tailwind assets (`src/assets/core.css`, `tailwind.consumer.css`, `tailwind.theme.css`). `SKIP_LIB_CSS=1 npm run build:lib` (or `npm run build:lib-css -- --skip-lib-css`) skips only this step; icons and the package-root copy still run. Keep the assets fresh before committing: `npm run check:lib-css` fails when they are stale.
+- `npm run build:lib-css`: regenerate the committed Tailwind assets (`src/assets/core.css`, `tailwind.consumer.css`, `tailwind.theme.css`). `SKIP_LIB_CSS=1 npm run build:lib` (or `npm run build:lib-css -- --skip-lib-css`) skips only this step; icons and the package-root copy still run. The pre-commit hook regenerates and stages the assets automatically when the staged files can change the output (`SKIP_LIB_CSS=1` skips it, a generation failure aborts the commit); `npm run check:lib-css` checks them in CI and fails when they are stale.
 - `npm run storybook` / `npm run storybook:build`: component documentation.
 - `npm run docs`: generate the API docs in `./docs`.
 - `npm run prepare-pr` / `npm run prepare-release`: lint-fix, `build:prod`, coverage and docs.

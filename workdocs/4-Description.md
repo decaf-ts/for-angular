@@ -26,6 +26,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/math` | `mathlive@^0.111.1` | [math/README.md](./math/README.md) |
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
+| `@decaf-ts/for-angular/builders` | `gridstack@^14.0.0` (one bundle with the dashboard and model builders) | [builders/README.md](./builders/README.md) |
 | `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
 | `@decaf-ts/for-angular/agent` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` (through `/diagrams`), `@ai-sdk/angular@^3.0.166` | [agent/README.md](./agent/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
@@ -33,8 +34,9 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
 
-The model builder is part of the **root** entry point; import
-`ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
+The model builder lives in the `/builders` entry point together with the dashboard
+builder: import `DcfModelBuilderComponent` from `@decaf-ts/for-angular/builders`
+(consumers of the entry install its `gridstack` peer too).
 
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and

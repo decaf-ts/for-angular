@@ -440,6 +440,8 @@ class MenuMainHostComponent {
 class MainHostComponent {}
 
 describe('DcfShellComponent content places', () => {
+  const fixtures: Array<{ destroy: () => void; nativeElement: HTMLElement }> = [];
+
   beforeEach(async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -452,8 +454,21 @@ describe('DcfShellComponent content places', () => {
     }).compileComponents();
   });
 
+  // Tearing down `ion-menu` schedules `unblock()` → `enableScroll()` as a microtask; flush it before the
+  // environment ends so it never runs after jsdom's `document` is gone.
+  afterEach(async () => {
+    for (const fixture of fixtures.splice(0)) {
+      fixture.destroy();
+      fixture.nativeElement.remove();
+    }
+    expect(document.querySelectorAll('ion-menu')).toHaveLength(0);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    vi.restoreAllMocks();
+  });
+
   async function render<T>(host: new () => T) {
     const fixture = TestBed.createComponent(host);
+    fixtures.push(fixture);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -465,7 +480,6 @@ describe('DcfShellComponent content places', () => {
     const el = fixture.nativeElement as HTMLElement;
     await vi.waitFor(() => expect(el.querySelector('ngx-decaf-imenu nav .dcf-menu-main-items')).toBeTruthy());
     expect(el.querySelectorAll('ion-router-outlet')).toHaveLength(1);
-    fixture.destroy();
   });
 
   it.each([
@@ -479,7 +493,6 @@ describe('DcfShellComponent content places', () => {
     expect(el.querySelector('.dcf-menu-main-items')).toBeNull();
     expect(el.querySelector('ngx-decaf-imenu [menuHeader]')).toBeTruthy();
     expect(!!el.querySelector('ngx-decaf-imenu .dcf-menu-footer')).toBe(footer);
-    fixture.destroy();
   });
 
   it('follows a conditional menuMain and keeps it across a hidden menu', async () => {
@@ -501,7 +514,6 @@ describe('DcfShellComponent content places', () => {
     fixture.componentInstance.showMenuMain.set(true);
     await fixture.whenStable();
     await vi.waitFor(() => expect(el.querySelector('.dcf-menu-main-items')).toBeNull());
-    fixture.destroy();
   });
 
   it('replaces the outlet with main, keeping the header and only the given outlet', async () => {
@@ -510,6 +522,5 @@ describe('DcfShellComponent content places', () => {
     expect(el.querySelector('.dcf-shell-content > .app-main ion-router-outlet')).toBeTruthy();
     expect(el.querySelectorAll('ion-router-outlet')).toHaveLength(1);
     expect(el.querySelector('ngx-decaf-header')).toBeTruthy();
-    fixture.destroy();
   });
 });
