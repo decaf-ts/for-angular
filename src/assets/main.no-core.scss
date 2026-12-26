@@ -229,3 +229,8 @@ html[data-dcf-palette-transition]::view-transition-old(root),
 html[data-dcf-palette-transition]::view-transition-new(root) {
   animation-duration: 200ms;
 }
+
+/* Lets a second click during the crossfade through the transition layer. */
+html[data-dcf-palette-transition]::view-transition {
+  pointer-events: none;
+}

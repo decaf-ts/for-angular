@@ -1,7 +1,7 @@
 <ul
   [class]="
     resolvedTheme().list +
-    (menu().collapsed() ? ' gap-1' : ' gap-0.5') +
+    (menu().collapsed() ? ' gap-1' : '') +
     (depth() > 0 && !menu().collapsed() ? ' ' + resolvedTheme().nestedList : '')
   "
   [class.ml-4]="depth() > 0 && !menu().collapsed()"

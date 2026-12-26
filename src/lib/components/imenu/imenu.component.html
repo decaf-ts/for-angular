@@ -29,7 +29,6 @@
           TailAdmin sidebar header line -->
       <div
         [class]="resolvedTheme().header"
-        [class.px-3]="!collapsed() || fixed()"
         [class.dcf-menu-header-inline]="collapseButtonPosition() === 'inline'"
         [class.dcf-imenu-no-top-border]="!resolvedBorders().top"
       >
@@ -82,7 +81,7 @@
           @if (!hasProjectedMain() && mainItems().length > 0) {
             <div
               class="dcf-menu-main-items"
-              [class.px-2]="!collapsed() || fixed()"
+              [class]="!collapsed() || fixed() ? resolvedTheme().itemsInset : ''"
             >
               <ngx-decaf-menu-list
                 [theme]="theme()"
@@ -104,7 +103,7 @@
           @if (!hasProjectedFooter() && footerItems().length > 0) {
             <div
               class="dcf-menu-footer-items"
-              [class.px-2]="!collapsed() || fixed()"
+              [class]="!collapsed() || fixed() ? resolvedTheme().itemsInset : ''"
             >
               <ngx-decaf-menu-list
                 [theme]="theme()"

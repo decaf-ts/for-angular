@@ -31,6 +31,7 @@
  * @property {string} dropdownLabel - Text label inside the dropdown button.
  * @property {string} leafLabel - Text label inside a leaf link.
  * @property {string} leafLink - Leaf navigation link.
+ * @property {string} itemsInset - Inline inset of the main and footer item lists while the menu is open.
  * @property {string} nestedList - Inset of a nested list while the menu is open (no guide line).
  * @property {string} railItem - Square, centred row of the collapsed rail.
  * @property {string} childGroup - Animated expand/collapse grid of a dropdown's children.
@@ -55,6 +56,7 @@ export interface IMenuTheme {
   readonly nav: string;
   readonly footer: string;
   readonly list: string;
+  readonly itemsInset: string;
   readonly separatorSection: string;
   readonly separatorCollapsedMarker: string;
   readonly separatorButton: string;
@@ -87,7 +89,7 @@ export interface IMenuTheme {
 export const menuTheme: IMenuTheme = {
   panel:
     'dcf-menu-panel relative flex flex-col h-full bg-menu text-menu-text border-r border-gray-200 dark:border-gray-800 transition-[width] duration-300 ease-in-out motion-reduce:transition-none',
-  header: 'dcf-menu-header flex shrink-0 w-full border-b border-gray-200 py-2 dark:border-gray-800',
+  header: 'dcf-menu-header flex shrink-0 w-full border-b border-gray-200 px-3 py-2 dark:border-gray-800',
   headerBrand:
     'dcf-menu-header-brand flex-1 min-w-0 flex px-0.5 justify-center [&_.dcf-logo-title]:text-menu-text [&_.dcf-logo-subtitle]:text-menu-muted',
   collapseButton:
@@ -96,7 +98,8 @@ export const menuTheme: IMenuTheme = {
   nav: 'dcf-menu-nav flex-1 min-h-0 overflow-y-auto overflow-x-hidden pt-3 pb-3',
   footer:
     'dcf-menu-footer shrink-0 max-h-[50%] overflow-y-auto overflow-x-hidden border-t border-gray-200 dark:border-gray-800 py-2 [&_.menu-item]:min-h-(--dcf-control-height)',
-  list: 'flex flex-col relative',
+  list: 'flex flex-col gap-0.5 relative',
+  itemsInset: 'px-2',
   nestedList: 'pl-[11px]',
   separatorSection: 'dcf-menu-separator-section mt-2 first:mt-0',
   separatorCollapsedMarker: 'dcf-menu-separator-collapsed flex w-full items-center justify-center py-2 text-menu-muted',

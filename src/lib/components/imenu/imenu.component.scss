@@ -31,8 +31,10 @@ ion-menu.dcf-imenu-glass {
 /* Desktop: the glass exists only for the collapsed menu opened over the page (hover or keyboard
    focus, neither collapsed nor pinned), where the original clear glass applies. */
 :host-context(.split-pane-visible) ion-menu.dcf-imenu-glass:not(.dcf-fixed, .dcf-collapsed) {
-  --background: var(--dcf-menu-background, transparent);
-  background: var(--dcf-menu-background, transparent) !important;
+  /* Clear when the token is unset; a consumer colour stays see-through, so the glass is seen. One
+     layer only: the host paints nothing. */
+  --background: color-mix(in oklab, var(--dcf-menu-background, transparent) 60%, transparent);
+  background: transparent !important;
 }
 
 /* Docked beside the page (pinned, or the rail): flat, opaque, one tone, no filter. */
@@ -75,4 +77,10 @@ ion-menu.dcf-imenu-glass {
 
 :host .dcf-menu-footer.dcf-imenu-no-bottom-border {
   border-top-color: transparent;
+}
+
+/* The rail has no room for the header's inline padding; here, so a `header` theme override keeps
+   replacing the open padding. */
+ion-menu.dcf-collapsed .dcf-menu-header {
+  padding-inline: 0;
 }

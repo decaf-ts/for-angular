@@ -394,6 +394,23 @@ describe('DcfIMenuComponent', () => {
     expect(service.fixed()).toBe(false);
   });
 
+  it('lets a theme override replace the open header padding and list gap', async () => {
+    const fixture = TestBed.createComponent(DcfIMenuComponent);
+    fixture.componentRef.setInput('contentId', 'theme-spaces');
+    fixture.componentRef.setInput('items', [{ label: 'Dashboard', url: '/dashboard' }]);
+    fixture.componentRef.setInput('theme', { header: 'dcf-menu-header px-0', list: 'flex gap-0' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const classes = (selector: string): string[] => [
+      ...(fixture.nativeElement.querySelector(selector) as HTMLElement).classList,
+    ];
+    expect(classes('.dcf-menu-header')).toContain('px-0');
+    expect(classes('.dcf-menu-header')).not.toContain('px-3');
+    expect(classes('ngx-decaf-menu-list ul')).toContain('gap-0');
+    expect(classes('ngx-decaf-menu-list ul')).not.toContain('gap-0.5');
+    fixture.destroy();
+  });
+
   it('hoverable false: a saved closed menu stays closed after a reload and on the way back from the drawer', async () => {
     let media: (event: { matches: boolean }) => void = () => undefined;
     vi.spyOn(window, 'matchMedia').mockReturnValue({
@@ -707,7 +724,7 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     const theme = readFileSync(join(process.cwd(), 'src/lib/components/menu/theme.ts'), 'utf-8');
     expect(theme).not.toContain('dark:border-gray-700');
     expect(theme).toContain('border-r border-gray-200 dark:border-gray-800');
-    expect(theme).toContain('border-b border-gray-200 py-2 dark:border-gray-800');
+    expect(theme).toContain('border-b border-gray-200 px-3 py-2 dark:border-gray-800');
     expect(theme).toContain('border-t border-gray-200 dark:border-gray-800');
   });
 
@@ -718,7 +735,7 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
 
   it('keeps the clear glass only on the menu opened over the desktop page', () => {
     expect(imenuScss()).toMatch(
-      /\.split-pane-visible\) ion-menu\.dcf-imenu-glass:not\(\.dcf-fixed, \.dcf-collapsed\)\s*\{[^}]*--background: var\(--dcf-menu-background, transparent\)/
+      /\.split-pane-visible\) ion-menu\.dcf-imenu-glass:not\(\.dcf-fixed, \.dcf-collapsed\)\s*\{[^}]*--background: color-mix\(in oklab, var\(--dcf-menu-background, transparent\) 60%, transparent\);\s*background: transparent !important/
     );
     expect(imenuScss()).toMatch(/\bbackdrop-filter: blur\(14px\) saturate\(1\.2\)/);
   });
