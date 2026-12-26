@@ -21,7 +21,7 @@ Implements `IDecafComponent` (no `DcfBaseDirective` chain). Registered via `@Dyn
   [title]="'Decaf App'"                <!-- visible text block + alt fallback -->
   [alt]="'Decaf company logo'"         <!-- independent image alternative text -->
   [subtitle]="'v1.0.0'"                <!-- optional muted line under the title -->
-  [iconSrc]="'assets/images/decaf-logo-icon.svg'"
+  [iconSrc]="'assets/images/decaf-logo-icon.svg'"   <!-- optional, see "Image paths" -->
   [logoSrc]="'assets/images/decaf-logo.svg'"        <!-- light scheme -->
   [logoSrcDark]="'assets/images/decaf-logo-white.svg'" <!-- dark scheme -->
   [logoWidth]="150"                    <!-- optional full-logo width in pixels -->
@@ -43,6 +43,23 @@ Typical placement — inside a `menuHeader` slot, where the menu panel provides 
 <ngx-decaf-menu [(collapsed)]="collapsed">
   <ngx-decaf-logo menuHeader [collapsed]="collapsed()" title="Decaf App" />
 </ngx-decaf-menu>
+```
+
+### Image paths
+
+`iconSrc`, `logoSrc` and `logoSrcDark` are optional. Each resolves on its own:
+
+| Input | Then environment (`logo`) | Then built-in |
+| --- | --- | --- |
+| `iconSrc` | `icon` | `assets/images/decaf-logo-icon.svg` |
+| `logoSrc` | `src` | `assets/images/decaf-logo.svg` |
+| `logoSrcDark` | `srcDark`, then `src` | `assets/images/decaf-logo-white.svg` |
+
+The environment is the object given to `provideDecafEnvironment` (`DECAF_ENVIRONMENT` token), never
+`window.ENV`. An explicit `undefined` falls through. `logo.src` alone also serves the dark scheme.
+
+```ts
+provideDecafEnvironment({ app, env, logo: { src: 'assets/images/logo.svg', srcDark: 'assets/images/logo-white.svg', icon: 'assets/images/logo-icon.svg' } });
 ```
 
 ### Behavior contracts

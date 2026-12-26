@@ -140,9 +140,9 @@ export class ShellHeader extends Model {
  * @class ShellLogo
  * @property {string} title - Brand title rendered beside the icon.
  * @property {string} subtitle - Small text under the title.
- * @property {string} iconSrc - Collapsed-rail icon asset path.
- * @property {string} logoSrc - Light-theme logo asset path.
- * @property {string} logoSrcDark - Dark-theme logo asset path.
+ * @property {string} [iconSrc] - Collapsed-rail icon asset path.
+ * @property {string} [logoSrc] - Light-theme logo asset path.
+ * @property {string} [logoSrcDark] - Dark-theme logo asset path.
  * @property {string | number} [logoWidth] - Optional full-logo width; numbers are pixels.
  * @property {string | number} [logoHeight] - Optional full-logo height; numbers are pixels.
  * @property {string | number} [iconSize] - Optional square icon size; numbers are pixels.
@@ -165,21 +165,24 @@ export class ShellLogo extends Model {
 
   /**
    * @description Icon asset path shown in the collapsed rail.
+   * @summary When absent, `ngx-decaf-logo` uses the environment or built-in path.
    */
   @prop()
-  iconSrc: string = 'assets/images/decaf-logo-icon.svg';
+  iconSrc?: string;
 
   /**
    * @description Light-theme logo asset path.
+   * @summary When absent, `ngx-decaf-logo` uses the environment or built-in path.
    */
   @prop()
-  logoSrc: string = 'assets/images/decaf-logo.svg';
+  logoSrc?: string;
 
   /**
    * @description Dark-theme logo asset path.
+   * @summary When absent, `ngx-decaf-logo` uses the environment or built-in path.
    */
   @prop()
-  logoSrcDark: string = 'assets/images/decaf-logo-white.svg';
+  logoSrcDark?: string;
 
   /**
    * @description Optional width shared by the light and dark full-logo images.

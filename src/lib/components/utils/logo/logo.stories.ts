@@ -1,5 +1,7 @@
+import { applicationConfig } from '@storybook/angular-vite';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DcfLogoComponent } from './logo.component';
+import { DECAF_ENVIRONMENT } from '../../../shared/constants';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
@@ -10,7 +12,7 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * host classes, helper-owned shell).
  * @summary Covers the expanded state (full logo light/dark image pair), the collapsed icon-only
  * rail state with the group hover/focus-within swap, the title/subtitle text block, custom image
- * sources and dimensions, independent alt text, and the dark palette source swap — the closing `Dark mode`
+ * sources and dimensions, the environment fallback, independent alt text, and the dark palette source swap — the closing `Dark mode`
  * story enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the
  * in-canvas theme toggle button.
  */
@@ -195,6 +197,42 @@ export const CustomSources: Story = {
     logoSrc: 'assets/images/decaf-logo-black.svg',
     logoSrcDark: 'assets/images/decaf-logo-contrast.svg',
   },
+};
+
+export const FromEnvironment: Story = {
+  name: 'From environment',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'No path inputs: the images come from the `logo` of the environment given to ' +
+          '`provideDecafEnvironment` (here provided directly under `DECAF_ENVIRONMENT`).',
+      },
+    },
+  },
+  decorators: [
+    applicationConfig({
+      providers: [
+        {
+          provide: DECAF_ENVIRONMENT,
+          useValue: {
+            logo: {
+              icon: 'assets/images/decaf-logo-contrast.svg',
+              src: 'assets/images/decaf-logo-black.svg',
+              srcDark: 'assets/images/decaf-logo-contrast.svg',
+            },
+          },
+        },
+      ],
+    }),
+  ],
+  render: () => ({
+    template: `
+      <div class="group inline-flex w-[290px] items-center rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+        <ngx-decaf-logo title="Acme Workspace" />
+      </div>
+    `,
+  }),
 };
 
 /**

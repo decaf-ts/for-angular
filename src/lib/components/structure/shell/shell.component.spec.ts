@@ -23,6 +23,7 @@ import { NgxMenuService } from '../../../services/menu/menu.service';
 import { DcfHeaderComponent } from '../header/header.component';
 import { DcfShellComponent } from './shell.component';
 import { shellTheme } from './theme';
+import { DECAF_ENVIRONMENT } from '../../../shared/constants';
 import { ShellHeader, ShellLogo, ShellMenu, ShellModel } from './ShellModel';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
@@ -105,6 +106,25 @@ describe('DcfShellComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-full img')?.getAttribute('alt')).toBe(
       'Logo'
     );
+  });
+
+  it('uses the environment logo when the ShellModel passes no paths', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: DECAF_ENVIRONMENT,
+          useValue: { logo: { icon: 'env-icon.svg', src: 'env-light.svg', srcDark: 'env-dark.svg' } },
+        },
+      ],
+    });
+    const fixture = await renderShell();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.dcf-logo-icon')?.getAttribute('src')).toBe('env-icon.svg');
+    expect(Array.from(el.querySelectorAll('.dcf-logo-full img')).map((image) => image.getAttribute('src'))).toEqual([
+      'env-light.svg',
+      'env-dark.svg',
+    ]);
   });
 
   it('passes optional logo sizing and alternative text from ShellLogo to the rendered images', async () => {

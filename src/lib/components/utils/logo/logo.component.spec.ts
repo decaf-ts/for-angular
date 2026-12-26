@@ -3,6 +3,8 @@ import { By } from '@angular/platform-browser';
 import { NgxMediaService } from '../../../services/media/media.service';
 import { WindowColorSchemes } from '../../../shared/constants';
 import { DcfLogoComponent } from './logo.component';
+import { provideDecafEnvironment } from '../../../shared/providers';
+import type { DecafEnvConfig } from '../../../engine/types';
 import { logoTheme } from './theme';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
@@ -293,5 +295,69 @@ describe('DcfLogoComponent', () => {
 
   it('DcfLogoComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
+  });
+});
+
+describe('DcfLogoComponent environment fallback', () => {
+  const defaults = [
+    'assets/images/decaf-logo-icon.svg',
+    'assets/images/decaf-logo.svg',
+    'assets/images/decaf-logo-white.svg',
+  ];
+  const brand = { icon: 'env-icon.svg', src: 'env-light.svg', srcDark: 'env-dark.svg' };
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    delete (window as unknown as { ENV?: unknown }).ENV;
+  });
+
+  /** Renders the logo and returns the `[icon, light, dark]` image sources. */
+  async function sources(
+    logo?: DecafEnvConfig['logo'],
+    inputs: Record<string, string | undefined> = {},
+    provide = true
+  ): Promise<(string | null)[]> {
+    await TestBed.configureTestingModule({
+      imports: [DcfLogoComponent],
+      providers: provide ? [provideDecafEnvironment({ app: 'spec', env: 'development', logo } as DecafEnvConfig)] : [],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DcfLogoComponent);
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    fixture.detectChanges();
+    return fixture.debugElement.queryAll(By.css('img')).map((image) => image.nativeElement.getAttribute('src'));
+  }
+
+  it('keeps the built-in paths without the environment provider', async () => {
+    expect(await sources(undefined, {}, false)).toEqual(defaults);
+  });
+
+  it('keeps the built-in paths when the environment has no logo', async () => {
+    expect(await sources(undefined)).toEqual(defaults);
+  });
+
+  it('uses the environment logo when no input is passed', async () => {
+    expect(await sources(brand)).toEqual(['env-icon.svg', 'env-light.svg', 'env-dark.svg']);
+  });
+
+  it('falls through to the environment on an explicit undefined input', async () => {
+    const inputs = { iconSrc: undefined, logoSrc: undefined, logoSrcDark: undefined };
+    expect(await sources(brand, inputs)).toEqual(['env-icon.svg', 'env-light.svg', 'env-dark.svg']);
+  });
+
+  it('prefers each input over the environment', async () => {
+    const inputs = { iconSrc: 'in-icon.svg', logoSrc: 'in-light.svg', logoSrcDark: 'in-dark.svg' };
+    expect(await sources(brand, inputs)).toEqual(['in-icon.svg', 'in-light.svg', 'in-dark.svg']);
+  });
+
+  it('resolves each path on its own with a partial environment', async () => {
+    expect(await sources({ icon: 'env-icon.svg' })).toEqual(['env-icon.svg', defaults[1], defaults[2]]);
+  });
+
+  it('falls back from the dark path to the environment light logo before the built-in file', async () => {
+    expect(await sources({ src: 'env-light.svg' })).toEqual([defaults[0], 'env-light.svg', 'env-light.svg']);
+  });
+
+  it('keeps the built-in dark file when only the light input is passed', async () => {
+    expect(await sources(undefined, { logoSrc: 'in-light.svg' })).toEqual([defaults[0], 'in-light.svg', defaults[2]]);
   });
 });

@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { Dynamic } from '../../../engine/decorators';
 import { NgxMediaService } from '../../../services/media/media.service';
-import { AngularEngineKeys } from '../../../shared/constants';
+import { AngularEngineKeys, DECAF_ENVIRONMENT } from '../../../shared/constants';
 import type { IDecafComponent } from '../../../shared/interfaces';
 import { logoTheme } from './theme';
 import type { ILogoTheme, LogoDimension } from './theme';
@@ -34,7 +34,8 @@ import { mergeTheme } from '../../../shared/helpers';
  * text block (expanded menu, or collapsed rail under group hover/focus), following the
  * app-sidebar reference where the two logos are exclusive in every settled state. Optional
  * dimensions override the current size fallbacks, and `alt` can name the images independently
- * from the visible title.
+ * from the visible title. Each image path resolves on its own: input, then the `logo` of the
+ * application environment ({@link DECAF_ENVIRONMENT}), then the built-in Decaf asset.
  * @class DcfLogoComponent
  * @category Decorators
  * @example
@@ -82,6 +83,9 @@ export class DcfLogoComponent implements IDecafComponent {
   /** Media service that owns the active color-scheme signal. */
   private readonly mediaService = inject(NgxMediaService);
 
+  /** Brand assets of the application environment; absent without `provideDecafEnvironment`. */
+  private readonly environmentLogo = inject(DECAF_ENVIRONMENT, { optional: true })?.logo;
+
   /**
    * @description Whether the host menu is collapsed.
    * @summary Shows the square icon logo while true (with group-hover/group-focus-within
@@ -108,18 +112,52 @@ export class DcfLogoComponent implements IDecafComponent {
 
   /**
    * @description Source of the square icon logo shown while the menu is collapsed.
+   * @summary When undefined, {@link resolvedIconSrc} takes the environment or built-in path.
    */
-  iconSrc = input<string>('assets/images/decaf-logo-icon.svg');
+  iconSrc = input<string | undefined>(undefined);
 
   /**
    * @description Source of the full logo image shown in light color schemes.
+   * @summary When undefined, {@link resolvedLogoSrc} takes the environment or built-in path.
    */
-  logoSrc = input<string>('assets/images/decaf-logo.svg');
+  logoSrc = input<string | undefined>(undefined);
 
   /**
    * @description Source of the full logo image shown in dark color schemes.
+   * @summary When undefined, {@link resolvedLogoSrcDark} takes the environment or built-in path.
    */
-  logoSrcDark = input<string>('assets/images/decaf-logo-white.svg');
+  logoSrcDark = input<string | undefined>(undefined);
+
+  /**
+   * @description Icon path in force: input, `logo.icon` of the environment, built-in asset.
+   * @type {Signal<string>}
+   */
+  protected readonly resolvedIconSrc = computed<string>(
+    () => this.iconSrc() ?? this.environmentLogo?.icon ?? 'assets/images/decaf-logo-icon.svg'
+  );
+
+  /**
+   * @description Light logo path in force: input, `logo.src` of the environment, built-in asset.
+   * @type {Signal<string>}
+   */
+  protected readonly resolvedLogoSrc = computed<string>(
+    () => this.logoSrc() ?? this.environmentLogo?.src ?? 'assets/images/decaf-logo.svg'
+  );
+
+  /**
+   * @description Dark logo path in force: input, `logo.srcDark` then `logo.src` of the
+   * environment, built-in asset.
+   * @summary The `logo.src` step keeps the Decaf brand out of a product that configured only
+   * its light logo.
+   * @type {Signal<string>}
+   */
+  protected readonly resolvedLogoSrcDark = computed<string>(
+    () =>
+      this.logoSrcDark() ??
+      this.environmentLogo?.srcDark ??
+      this.environmentLogo?.src ??
+      'assets/images/decaf-logo-white.svg'
+  );
 
   /**
    * @description Optional width for both full-logo images.

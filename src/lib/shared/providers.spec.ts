@@ -8,7 +8,7 @@ import {
   DECAF_MODEL_TRANSACTION_HANDLER as publicTransactionHandlerToken,
   provideDecafModelTransactionHandler as publicTransactionHandlerProvider,
 } from '../public-apis';
-import { DECAF_MODEL_TRANSACTION_HANDLER, DB_ADAPTER_PROVIDER_TOKEN } from './constants';
+import { DECAF_ENVIRONMENT, DECAF_MODEL_TRANSACTION_HANDLER, DB_ADAPTER_PROVIDER_TOKEN } from './constants';
 import { NgxTransactionHandler } from '../handlers/NgxTransactionHandler';
 import type { DcfModelDirective } from '../directives/model/model.directive';
 import {
@@ -193,5 +193,15 @@ describe('providers', () => {
     const env = (window as unknown as KeyValue)['ENV'] as KeyValue;
     expect(env['KEEP']).toBe('me');
     expect(env['NODE_ENV']).toBe('development');
+  });
+
+  it('provides the environment object under DECAF_ENVIRONMENT and still fills window.ENV', async () => {
+    const environment = asEnvConfig({ app: 'spec', env: 'development', logo: { src: 'brand.svg' } });
+    TestBed.configureTestingModule({ providers: [provideDecafEnvironment(environment)] });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+
+    expect(TestBed.inject(DECAF_ENVIRONMENT)).toBe(environment);
+    const env = (window as unknown as KeyValue)['ENV'] as KeyValue;
+    expect(env['logo']).toEqual({ src: 'brand.svg' });
   });
 });

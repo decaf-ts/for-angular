@@ -13,7 +13,7 @@
     "
     [style.width]="resolveDimension(iconSize())"
     [style.height]="resolveDimension(iconSize())"
-    [src]="iconSrc()"
+    [src]="resolvedIconSrc()"
     [attr.alt]="resolveAlt()"
   />
 
@@ -37,14 +37,14 @@
         [class]="resolveLogoClass(false)"
         [style.width]="resolveDimension(logoWidth())"
         [style.height]="resolveDimension(logoHeight())"
-        [src]="logoSrc()"
+        [src]="resolvedLogoSrc()"
         [attr.alt]="resolveAlt()"
       />
       <img
         [class]="resolveLogoClass(true)"
         [style.width]="resolveDimension(logoWidth())"
         [style.height]="resolveDimension(logoHeight())"
-        [src]="logoSrcDark()"
+        [src]="resolvedLogoSrcDark()"
         [attr.alt]="resolveAlt()"
       />
     </div>

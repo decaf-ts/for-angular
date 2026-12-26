@@ -12,6 +12,7 @@ import { DEFAULT_PATTERNS, VALIDATION_PARENT_KEY, ValidationKeys } from '@decaf-
 import type { DecafSpinnerOptions, DecafToastOptions } from '@decaf-ts/ui-decorators';
 import { LayoutGridGaps } from '@decaf-ts/ui-decorators';
 import { ModalOptions } from '@ionic/angular';
+import type { DecafEnvConfig } from '../engine/types';
 import type { NgxTransactionHandler } from '../handlers/NgxTransactionHandler';
 import type { I18nToken, ICrudFormButtons, IDecafMenuConfig, IListEmptyOptions } from './interfaces';
 import type { DecafRepositoryAdapter } from './types';
@@ -522,6 +523,16 @@ export const HTTPMethods = {
  * @memberOf module:lib/shared/constants
  */
 export const DECAF_MENU_CONFIG = new InjectionToken<IDecafMenuConfig>('DECAF_MENU_CONFIG');
+
+/**
+ * @description Injection token for the application environment.
+ * @summary Provided by {@link provideDecafEnvironment} with the very object it receives, so
+ * library components read the configuration by injection instead of from `window.ENV`.
+ * Inject it as optional: an application, test or story may not provide it.
+ * @const {InjectionToken<DecafEnvConfig>} DECAF_ENVIRONMENT
+ * @memberOf module:lib/shared/constants
+ */
+export const DECAF_ENVIRONMENT = new InjectionToken<DecafEnvConfig>('DECAF_ENVIRONMENT');
 
 /**
  * @description Injection token for the application-wide model transaction handler class.

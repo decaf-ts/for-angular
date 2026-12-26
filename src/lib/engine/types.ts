@@ -87,6 +87,16 @@ export type DecafEnvConfig = Partial<LoggingConfig> & {
     protocol: string;
   };
   level?: LogLevel;
+  /**
+   * @description Brand assets used by `ngx-decaf-logo` when a path is not passed to it.
+   * @summary `src` is the light-scheme logo, `srcDark` the dark-scheme one (falls back to
+   * `src`) and `icon` the square icon of the collapsed rail.
+   */
+  logo?: {
+    src?: string;
+    srcDark?: string;
+    icon?: string;
+  };
 };
 
 /**

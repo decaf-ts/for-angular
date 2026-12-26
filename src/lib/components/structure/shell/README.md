@@ -15,7 +15,7 @@ choose to host it around their outlet.
 
 `model` accepts a `ShellModel` instance or registered name; `modelId` can request a repository
 record; `className` adds classes to the content column. The resolved `shellModel()` feeds nested
-menu/header/logo inputs. ShellMenu fields `fixedOnly`, `hoverable` (`true` default), `collapseButtonPosition` (`'inline'` default, `'below'`) and `borders` (`'all'` default, `'all' | 'none' | 'top' | 'bottom'`; inline resolves `all` to `bottom`) forward
+menu/header/logo inputs. `ShellLogo.iconSrc`, `logoSrc` and `logoSrcDark` are optional with no default: when absent, `ngx-decaf-logo` uses the `logo` of the environment given to `provideDecafEnvironment`, then the built-in Decaf assets (see the logo README). ShellMenu fields `fixedOnly`, `hoverable` (`true` default), `collapseButtonPosition` (`'inline'` default, `'below'`) and `borders` (`'all'` default, `'all' | 'none' | 'top' | 'bottom'`; inline resolves `all` to `bottom`) forward
 to the hosted `ngx-decaf-imenu` menu. `NgxMenuService.visible()` controls the menu, while
 `NgxMenuService.headerVisible()` controls the header independently. Route `showMenu` and
 `showHeader` flags resolve from the deepest active route that defines each flag; both default to

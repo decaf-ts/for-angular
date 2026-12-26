@@ -30,6 +30,7 @@ import { NgxMediaService } from '../services/media/media.service';
 import {
   DB_ADAPTER_FLAVOUR_TOKEN,
   DB_ADAPTER_PROVIDER_TOKEN,
+  DECAF_ENVIRONMENT,
   DECAF_MENU_CONFIG,
   DECAF_MODEL_TRANSACTION_HANDLER,
 } from './constants';
@@ -224,11 +225,12 @@ export function provideDecafDarkMode(defaultScheme?: WindowColorScheme): Environ
  * environment under {@link BrowserEnvKey}. Keys already present on `window.ENV` that the provided
  * environment does not define are preserved; the provided environment wins on conflicts. A
  * `NODE_ENV` key is derived from the environment's `env` property, as expected by
- * `@decaf-ts/logging`.
+ * `@decaf-ts/logging`. The same object is also provided under {@link DECAF_ENVIRONMENT}, for
+ * library components that read the configuration by injection (the `logo` key, for one).
  * @template T - Shape of the accumulated environment object.
  * @param {AccumulatedEnvironment | KeyValue} environment - The environment object to inject,
  * typically the `Environment` exported by the application's `environments/environment.ts`.
- * @return {EnvironmentProviders} Environment providers running the injection initializer.
+ * @return {EnvironmentProviders} Environment providers holding the token and the injection initializer.
  * @function provideDecafEnvironment
  * @memberOf module:lib/shared/providers
  * @example
@@ -243,6 +245,7 @@ export function provideDecafDarkMode(defaultScheme?: WindowColorScheme): Environ
 export function provideDecafEnvironment(environment: DecafEnvConfig): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideEngineEnvironment(),
+    { provide: DECAF_ENVIRONMENT, useValue: environment },
     provideAppInitializer(() => {
       const win = getWindow();
       if (win) {
