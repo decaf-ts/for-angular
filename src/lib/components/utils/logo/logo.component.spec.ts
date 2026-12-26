@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LoggedEnvironment } from '@decaf-ts/logging';
 import { By } from '@angular/platform-browser';
 import { NgxMediaService } from '../../../services/media/media.service';
 import { WindowColorSchemes } from '../../../shared/constants';
@@ -359,5 +360,39 @@ describe('DcfLogoComponent environment fallback', () => {
 
   it('keeps the built-in dark file when only the light input is passed', async () => {
     expect(await sources(undefined, { logoSrc: 'in-light.svg' })).toEqual([defaults[0], 'in-light.svg', defaults[2]]);
+  });
+
+  // `accumulate` writes into a process-wide singleton: remove `logo` so no case sees another one.
+  describe('with the real accumulated environment', () => {
+    const forgetLogo = () => delete (LoggedEnvironment as unknown as { logo?: unknown }).logo;
+    const accumulated = async (logo?: DecafEnvConfig['logo']) => {
+      forgetLogo();
+      const environment = LoggedEnvironment.accumulate((logo ? { logo } : {}) as DecafEnvConfig);
+      await TestBed.configureTestingModule({
+        imports: [DcfLogoComponent],
+        providers: [provideDecafEnvironment(environment as unknown as DecafEnvConfig)],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(DcfLogoComponent);
+      fixture.detectChanges();
+      return fixture.debugElement.queryAll(By.css('img')).map((image) => image.nativeElement.getAttribute('src'));
+    };
+
+    afterEach(forgetLogo);
+
+    it('keeps the built-in paths without a logo', async () => {
+      expect(await accumulated()).toEqual(defaults);
+    });
+
+    it('takes only the light logo, also for the dark scheme', async () => {
+      expect(await accumulated({ src: 'env-light.svg' })).toEqual([defaults[0], 'env-light.svg', 'env-light.svg']);
+    });
+
+    it('takes the full logo', async () => {
+      expect(await accumulated(brand)).toEqual(['env-icon.svg', 'env-light.svg', 'env-dark.svg']);
+    });
+
+    it('ignores empty strings', async () => {
+      expect(await accumulated({ icon: '', src: '', srcDark: '' })).toEqual(defaults);
+    });
   });
 });

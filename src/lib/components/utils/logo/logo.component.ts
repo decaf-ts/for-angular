@@ -29,6 +29,17 @@ import type { ILogoTheme, LogoDimension } from './theme';
 import { mergeTheme } from '../../../shared/helpers';
 
 /**
+ * @description Keeps a value read from the environment only when it is a non-empty string.
+ * @summary `LoggedEnvironment.accumulate` answers a missing key with a proxy that composes ENV
+ * key names (`LOGO__SRC`), not with `undefined`, so `??` alone never falls through.
+ * @param {unknown} value - Value read from the environment.
+ * @return {string | undefined} The string, or `undefined` for anything else.
+ */
+function environmentPath(value: unknown): string | undefined {
+  return typeof value === 'string' && value ? value : undefined;
+}
+
+/**
  * @description Standalone brand/logo block component.
  * @summary Crossfades between the square icon logo (collapsed rail) and the full logo with
  * text block (expanded menu, or collapsed rail under group hover/focus), following the
@@ -133,7 +144,7 @@ export class DcfLogoComponent implements IDecafComponent {
    * @type {Signal<string>}
    */
   protected readonly resolvedIconSrc = computed<string>(
-    () => this.iconSrc() ?? this.environmentLogo?.icon ?? 'assets/images/decaf-logo-icon.svg'
+    () => this.iconSrc() ?? environmentPath(this.environmentLogo?.icon) ?? 'assets/images/decaf-logo-icon.svg'
   );
 
   /**
@@ -141,7 +152,7 @@ export class DcfLogoComponent implements IDecafComponent {
    * @type {Signal<string>}
    */
   protected readonly resolvedLogoSrc = computed<string>(
-    () => this.logoSrc() ?? this.environmentLogo?.src ?? 'assets/images/decaf-logo.svg'
+    () => this.logoSrc() ?? environmentPath(this.environmentLogo?.src) ?? 'assets/images/decaf-logo.svg'
   );
 
   /**
@@ -154,8 +165,8 @@ export class DcfLogoComponent implements IDecafComponent {
   protected readonly resolvedLogoSrcDark = computed<string>(
     () =>
       this.logoSrcDark() ??
-      this.environmentLogo?.srcDark ??
-      this.environmentLogo?.src ??
+      environmentPath(this.environmentLogo?.srcDark) ??
+      environmentPath(this.environmentLogo?.src) ??
       'assets/images/decaf-logo-white.svg'
   );
 

@@ -24,6 +24,9 @@ import { DcfHeaderComponent } from '../header/header.component';
 import { DcfShellComponent } from './shell.component';
 import { shellTheme } from './theme';
 import { DECAF_ENVIRONMENT } from '../../../shared/constants';
+import { provideDecafEnvironment } from '../../../shared/providers';
+import type { DecafEnvConfig } from '../../../engine/types';
+import { LoggedEnvironment } from '@decaf-ts/logging';
 import { ShellHeader, ShellLogo, ShellMenu, ShellModel } from './ShellModel';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
 
@@ -125,6 +128,37 @@ describe('DcfShellComponent', () => {
       'env-light.svg',
       'env-dark.svg',
     ]);
+  });
+
+  // `accumulate` writes into a process-wide singleton: remove `logo` so no case sees another one.
+  describe('with the real accumulated environment', () => {
+    const forgetLogo = () => delete (LoggedEnvironment as unknown as { logo?: unknown }).logo;
+    const builtIn = ['decaf-logo-icon', 'decaf-logo', 'decaf-logo-white'].map((name) => `assets/images/${name}.svg`);
+
+    afterEach(() => {
+      forgetLogo();
+      delete (window as unknown as { ENV?: unknown }).ENV;
+    });
+
+    it.each([
+      ['without a logo', undefined, builtIn],
+      ['with only the light logo', { src: 'env-light.svg' }, [builtIn[0], 'env-light.svg', 'env-light.svg']],
+      [
+        'with the full logo',
+        { icon: 'env-icon.svg', src: 'env-light.svg', srcDark: 'env-dark.svg' },
+        ['env-icon.svg', 'env-light.svg', 'env-dark.svg'],
+      ],
+    ])('renders the right images %s', async (_case, logo, expected) => {
+      forgetLogo();
+      const environment = LoggedEnvironment.accumulate((logo ? { logo } : {}) as DecafEnvConfig);
+      TestBed.configureTestingModule({
+        providers: [provideDecafEnvironment(environment as unknown as DecafEnvConfig)],
+      });
+      const el = (await renderShell()).nativeElement as HTMLElement;
+
+      const images = el.querySelectorAll('.dcf-logo-icon, .dcf-logo-full img');
+      expect(Array.from(images).map((image) => image.getAttribute('src'))).toEqual(expected);
+    });
   });
 
   it('passes optional logo sizing and alternative text from ShellLogo to the rendered images', async () => {

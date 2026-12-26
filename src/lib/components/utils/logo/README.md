@@ -57,6 +57,11 @@ Typical placement — inside a `menuHeader` slot, where the menu panel provides 
 
 The environment is the object given to `provideDecafEnvironment` (`DECAF_ENVIRONMENT` token), never
 `window.ENV`. An explicit `undefined` falls through. `logo.src` alone also serves the dark scheme.
+Pass `logoSrcDark` together with `logoSrc`: with the input alone, the dark scheme shows the
+environment logo (or the Decaf one), not the input image.
+
+Only non-empty strings are taken from the environment (inputs are used as given):
+`LoggedEnvironment.accumulate` answers a missing key with a proxy, not `undefined` (do not regress).
 
 ```ts
 provideDecafEnvironment({ app, env, logo: { src: 'assets/images/logo.svg', srcDark: 'assets/images/logo-white.svg', icon: 'assets/images/logo-icon.svg' } });
