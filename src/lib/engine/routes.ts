@@ -56,7 +56,6 @@ const NEVER_INHERIT_KEYS = new Set([
   'canActivateChild',
   'canMatch',
   'canDeactivate',
-  'canLoad',
   'matcher',
 ]);
 /**

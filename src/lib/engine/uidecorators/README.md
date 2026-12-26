@@ -30,6 +30,9 @@ a component page when it is an Angular component; `Object` or an unknown type us
   `canActivate`, `canActivateChild`, `canDeactivate`, `canMatch`, `canLoad`, `resolve`,
   `providers`, `runGuardsAndResolvers`, `title`, `loadComponent`, `component`, `loadChildren`.
   A `matcher` is copied only when the route declares no `path` (Angular rejects both together).
+  A `canLoad` declared in `@uipage` stays on its own route only: children do not receive it,
+  unless the route also has `@uiguard`, whose `inheritKeys` mode then applies to it like any
+  other key.
 - Access keys, copied to the route: `blockOperations`, `requires`, `roles`, `namespaces`. Children
   receive them; on a route that also has `@uiguard`, its `inheritKeys` mode decides.
 - Any other key is accepted by the type and dropped. Put application keys in `@uiguard`.
@@ -68,7 +71,7 @@ The inheritance mode itself is never written to the Angular route.
 In `true` mode, inherited keys exclude route structure and Angular guard slots:
 `path`, `children`, `loadComponent`, `component`, `loadChildren`, `outlet`, `resolve`, `menu`,
 `data`, `redirectTo`, `pathMatch`, `providers`, `canActivate`, `canActivateChild`, `canMatch`,
-`canDeactivate`, `canLoad`, and `matcher`.
+`canDeactivate`, and `matcher`.
 
 Props containing `canActivate`, `canActivateChild`, `canMatch`, `canDeactivate`, or `inheritKeys`
 throw `InternalError` during route construction. Use a slot decorator or the second `inheritKeys`

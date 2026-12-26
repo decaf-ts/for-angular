@@ -908,6 +908,40 @@ describe('transformation — keys declared in @uipage', () => {
     expect(both.data?.['blockOperations']).toEqual([]);
   });
 
+  it('keeps inheriting a @uiguard canLoad on declared and CRUD children', () => {
+    const canLoad = () => false;
+    const loadChildren = () => Promise.resolve([]);
+    @uiroutes()
+    class LazyChildRoutes {
+      @uipage({ path: 'lazy', loadChildren })
+      lazy!: unknown;
+    }
+    @uiroutes()
+    class GuardedLoadRoutes {
+      @uipage({ path: 'items', model: RoutesOpenFixtureModel.name, children: LazyChildRoutes })
+      @uiguard({ canLoad: [canLoad] })
+      items!: unknown;
+    }
+
+    const [route] = toAngularRoutes(GuardedLoadRoutes, options);
+    expect(keyOf(route, 'canLoad')).toEqual([canLoad]);
+    expect(route.children?.map((child) => child.path)).toEqual(['', ':operation', ':operation/:modelId', 'lazy']);
+    route.children?.forEach((child) => expect(keyOf(child, 'canLoad'), child.path).toEqual([canLoad]));
+  });
+
+  it('keeps a @uipage canLoad on its own route, not on its children', () => {
+    const canLoad = () => false;
+    @uiroutes()
+    class PageLoadRoutes {
+      @uipage({ path: 'items', model: RoutesOpenFixtureModel.name, canLoad: [canLoad] })
+      items!: unknown;
+    }
+
+    const [route] = toAngularRoutes(PageLoadRoutes, options);
+    expect(keyOf(route, 'canLoad')).toEqual([canLoad]);
+    route.children?.forEach((child) => expect(child).not.toHaveProperty('canLoad'));
+  });
+
   it('uses a matcher only when the route declares no path', () => {
     const matcher = () => null;
     @uiroutes()
