@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { IonButton } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DcfButtonComponent } from '../../components/button/button.component';
+import { DcfIconComponent } from '../../components/icon/icon.component';
 import { DcfTooltipDirective } from './tooltip.directive';
 import { tooltipTheme } from './config';
 import type { TooltipColor } from '../../shared/types';
@@ -45,7 +46,7 @@ const colors: TooltipColor[] = Object.keys(tooltipTheme.color) as TooltipColor[]
 const meta: Meta<TooltipStoryArgs> = {
   title: 'For Angular/Directives/Tooltip',
   component: DcfTooltipDirective,
-  ...getStoryMeta<TooltipStoryArgs>([CommonModule, IonButton, DcfButtonComponent], [], {
+  ...getStoryMeta<TooltipStoryArgs>([CommonModule, IonButton, IonIcon, DcfButtonComponent, DcfIconComponent], [], {
     parameters: { dcfFrame: 'default' },
     argTypes: {
       position: { control: 'select', options: ['top', 'bottom', 'over'] },
@@ -200,7 +201,8 @@ export const DarkMode: Story = {
  * or host with its own role/name keeps it and is only described; `announce: false` leaves the
  * host untouched and hides the balloon from assistive technology; a host that wraps a button
  * leaves the button's name alone; text shorter than `limit` writes nothing on the host; a custom
- * element host (`ion-button`, `ngx-decaf-button`) keeps its native button and that button's name.
+ * element host (`ion-button`, `ngx-decaf-button`) keeps its native button and that button's name;
+ * an icon host (`ion-icon`, `ngx-decaf-icon`) is named by the tooltip text.
  */
 export const AccessibleHosts: Story = {
   name: 'Host semantics',
@@ -249,6 +251,16 @@ export const AccessibleHosts: Story = {
             class="underline decoration-dotted"
             [ngx-decaf-tooltip]="{ text: shortText, limit: 30, position: 'top' }">Short host</span>
           <ion-button id="tooltip-ion-button" [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">Ionic button</ion-button>
+          <ion-icon
+            id="tooltip-ion-icon"
+            name="help-circle-outline"
+            tabindex="0"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }" />
+          <ngx-decaf-icon
+            id="tooltip-decaf-icon"
+            name="help-circle"
+            tabindex="0"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }" />
           <ngx-decaf-button
             id="tooltip-decaf-button"
             label="Decaf button"

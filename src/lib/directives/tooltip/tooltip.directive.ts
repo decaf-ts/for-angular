@@ -8,7 +8,19 @@
  * only attributes the directive wrote.
  */
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Directive, effect, ElementRef, inject, input, Renderer2 } from '@angular/core';
+import {
+  afterNextRender,
+  AfterRenderRef,
+  DestroyRef,
+  Directive,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  Renderer2,
+  untracked,
+} from '@angular/core';
 import { DcfTruncatePipe } from '../../pipes/truncate/truncate.pipe';
 import { ITooltipConfig } from '../../shared/interfaces';
 import type { TooltipColor } from '../../shared/types';
@@ -19,10 +31,11 @@ import { tooltipTheme } from './config';
  * @summary Processes a string or {@link ITooltipConfig} input, renders the balloon when the
  * sanitized text is longer than `limit`, and keeps the host's own role, name and native semantics
  * intact. A `div`, `span` or `i` without a role or name, whose content the directive can judge,
- * receives a naming role (`role="img"`) plus `aria-label`; every other host (native controls,
- * links, custom elements such as `ion-button`, hosts with an existing role or name) is only
- * described through `aria-describedby`. `announce: false` leaves the host untouched
- * and marks the balloon `aria-hidden="true"`.
+ * receives a naming role (`role="img"`) plus `aria-label`. A host with no text or label of its
+ * own (icon elements included) is named after render, even when the text is too short for a
+ * balloon. Every other host (native controls, links, table cells, `ion-button`,
+ * `ngx-decaf-button`, hosts with their own name) is only described through `aria-describedby`.
+ * `announce: false` leaves the host untouched and marks the balloon `aria-hidden="true"`.
  * @class DcfTooltipDirective
  * @memberOf module:lib/directives/tooltip
  */
@@ -61,6 +74,16 @@ export class DcfTooltipDirective {
    * @description Destroy callback used to detach listeners and remove directive-owned state.
    */
   private readonly destroyRef = inject(DestroyRef);
+
+  /**
+   * @description Injector used to schedule the after-render naming from inside the effect.
+   */
+  private readonly injector = inject(Injector);
+
+  /**
+   * @description Naming scheduled for after the next render, if one is pending.
+   */
+  private pendingName: AfterRenderRef | null = null;
 
   /**
    * @description Module-wide counter backing rendered tooltip ids.
@@ -200,6 +223,8 @@ export class DcfTooltipDirective {
    */
   private cleanup(): void {
     const element = this.element.nativeElement;
+    this.pendingName?.destroy();
+    this.pendingName = null;
     if (this.tooltipElement) {
       if (this.tooltipElement.parentNode === element) {
         this.renderer.removeChild(element, this.tooltipElement);
@@ -285,6 +310,61 @@ export class DcfTooltipDirective {
   }
 
   /**
+   * @description Names a host that has no text and no label of its own.
+   * @summary Runs after render, when child templates, bound text and third party custom elements
+   * exist. Native controls, links, table cells, Ionic elements other than `ion-icon` and
+   * `ngx-decaf-button` are left alone, as is a wrapper around an interactive descendant. An
+   * authored role is kept and only gets `aria-label`; so do headings and other native elements.
+   * Text-level hosts and icons get `role="img"`. `role="group"` is used where the content may hold
+   * a control (custom elements, an icon rendered as a button), because it never hides children.
+   * @param {HTMLElement} element - Host element.
+   * @param {string} value - Sanitized tooltip text used as the accessible name.
+   * @return {void}
+   */
+  private nameNamelessHost(element: HTMLElement, value: string): void {
+    const tag = element.tagName;
+    const isIcon = tag === 'ION-ICON' || tag === 'NGX-DECAF-ICON';
+    const role = element.getAttribute('role')?.trim();
+    if (
+      /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|TD|TH|NGX-DECAF-BUTTON)$/.test(tag) ||
+      (tag.startsWith('ION-') && !isIcon) ||
+      ['none', 'presentation', 'generic'].includes(role ?? '') ||
+      ['aria-label', 'aria-labelledby', 'title', 'alt'].some((name) => element.hasAttribute(name))
+    ) {
+      return;
+    }
+    const content = element.cloneNode(true) as HTMLElement;
+    content.querySelectorAll('.dcf-tooltip, [aria-hidden="true"]').forEach((node) => node.remove());
+    const labelled = '[aria-label], [aria-labelledby], [title], img[alt]:not([alt=""]), svg title';
+    if (content.textContent?.trim() || content.querySelector(labelled)) {
+      return;
+    }
+    const holdsControl =
+      element.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') !== null;
+    if (holdsControl && !isIcon) {
+      return;
+    }
+    const opaque =
+      holdsControl ||
+      (tag.includes('-') && !isIcon) ||
+      Array.from(content.querySelectorAll('*')).some(
+        (child) => child.tagName.includes('-') && !/^(ION|NGX-DECAF)-ICON$/.test(child.tagName)
+      );
+    if (!role) {
+      if (opaque) {
+        this.writtenRole = 'group';
+      } else if (isIcon || /^(DIV|SPAN|I|P|ABBR|B|EM|STRONG|SMALL|SUB|SUP)$/.test(tag)) {
+        this.writtenRole = 'img';
+      }
+      if (this.writtenRole) {
+        this.renderer.setAttribute(element, 'role', this.writtenRole);
+      }
+    }
+    this.writtenLabel = value;
+    this.renderer.setAttribute(element, 'aria-label', value);
+  }
+
+  /**
    * @description Updates host element content and tooltip decoration.
    * @param {string | ITooltipConfig} rawOptions - Raw input value.
    * @return {void}
@@ -350,6 +430,12 @@ export class DcfTooltipDirective {
           this.renderer.addClass(element, 'dcf-tooltip-parent');
           this.addedParentClass = true;
         }
+      }
+
+      if (options.announce !== false && this.writtenLabel === null) {
+        this.pendingName = untracked(() =>
+          afterNextRender(() => this.nameNamelessHost(element, value), { injector: this.injector })
+        );
       }
     }
   }

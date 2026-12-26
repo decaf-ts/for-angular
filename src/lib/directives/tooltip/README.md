@@ -3,8 +3,9 @@
 Appends a `.dcf-tooltip` help balloon inside the host element when its text exceeds the limit.
 The balloon reveals on host hover and keyboard focus, closes when focus leaves, and is dismissed
 by Escape through the global `src/assets/theme/utils/tooltip.scss` sheet. The directive writes
-a role and name only on a plain `div`, `span` or `i` host it can judge; native controls, links,
-custom elements, and hosts with their own role or name keep theirs.
+a role and name on a plain `div`, `span` or `i` host it can judge and on hosts with no text of
+their own (icons included); native controls, links, buttons and hosts with their own name keep
+theirs.
 
 ## Consumer API
 
@@ -48,24 +49,29 @@ custom elements, and hosts with their own role or name keep theirs.
 
 ## Accessibility and host semantics
 
-- With `announce` omitted (default `true`), a `div`, `span` or `i` host with no `role` and no
-  accessible name (`aria-label`, `aria-labelledby`, `title`) receives `role="img"` and
+- With `announce` omitted (default `true`), a `div`, `span` or `i` host with a balloon, no `role`
+  and no accessible name (`aria-label`, `aria-labelledby`, `title`) receives `role="img"` and
   `aria-label` = sanitized tooltip text, so a focusable help span or icon keeps a name without
   being announced as a button. It receives neither when it holds an interactive descendant or a
   custom element that is not inside `aria-hidden="true"`.
-- Every other host keeps its own semantics: native elements (button, link, form controls, table
-  cells, headings), custom elements (`ion-button`, `ngx-decaf-button`, `ion-icon`), whose control
-  may sit in shadow DOM or render later, and hosts with an existing role or name. The balloon only
-  describes the host through `aria-describedby`, and an existing value is preserved and restored.
-  That description stays on the host: it does not reach a control inside a custom element. An
-  icon-only custom element needs its own name.
+- A host with no text and no label of its own is named after render, whatever the text length
+  (`limit` only controls the balloon). `ion-icon`, `ngx-decaf-icon`, `div`, `span`, `i`, `p`,
+  `abbr` and other text-level elements get `role="img"` plus `aria-label`. Custom elements and an
+  icon rendered as a button (`[button]="true"`) get `role="group"`, which keeps their content
+  exposed; the inner button of such an icon still needs its own `ariaLabel`. Headings and hosts
+  with an authored role get `aria-label` only. Do not regress: an icon stays named.
+- Every other host keeps its own semantics: native controls, links and table cells,
+  `ion-button`, `ngx-decaf-button` and other Ionic elements (except `ion-icon`), wrappers around
+  an interactive descendant, and hosts with their own text or name. The balloon only describes the
+  host through `aria-describedby`, and an existing value is preserved and restored. That
+  description stays on the host: it does not reach a control inside a custom element.
 - `announce: false` writes no `role`, `aria-label` or `aria-describedby`; the balloon is not
   referenced anywhere. Use it on wrappers/view hosts that already carry their own name (the
   table passes it for truncated cells so a cell stays a cell). The balloon itself is always
   `aria-hidden="true"`: it is exposed to assistive technology only as the host's
   `aria-describedby` description, never as part of a native host's content name.
-- Attributes are written only when the balloon renders; text shorter than `limit` (or empty)
-  writes nothing on the host. When the text becomes empty, cleanup removes only the values the
+- Apart from the name of a host with no text of its own, attributes are written only when the
+  balloon renders; text shorter than `limit` (or empty) writes nothing else on the host. When the text becomes empty, cleanup removes only the values the
   directive wrote and restores the host's previous attributes and class ownership.
 - Keyboard focus adds `dcf-tooltip-focus` to the host (including focus on a descendant) and
   opens the balloon; blur removes it and closes the balloon. A pointer press never adds that
@@ -75,8 +81,8 @@ custom elements, and hosts with their own role or name keep theirs.
 
 ## Behavior contracts
 
-- Renders only when the sanitized text is non-empty and longer than `limit`; an empty or
-  whitespace-only config leaves the host untouched.
+- The balloon renders only when the sanitized text is non-empty and longer than `limit`; an empty
+  or whitespace-only config leaves the host untouched.
 - The balloon is appended as plain text (`Renderer2.createText`), never HTML.
 - Each rendered balloon gets a unique `dcf-tooltip-<n>` id.
 

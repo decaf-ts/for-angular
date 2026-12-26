@@ -1014,10 +1014,12 @@ export interface ITooltipConfig {
   color?: TooltipColor;
   /**
    * @description Whether the directive writes the host's role and accessible name.
-   * @summary With the default `true`, the host gets `role="img"` and `aria-label` only when it
-   * has no role, no accessible name, is not a native semantic element and does not wrap an
-   * interactive child; the balloon becomes its `aria-describedby` target (the balloon is always
-   * `aria-hidden="true"` so its text never joins a native host's content name). With `false`,
+   * @summary With the default `true`, a `div`, `span` or `i` with a balloon, no role or name and
+   * no interactive or custom content gets `role="img"` and `aria-label`. A host with no text or
+   * label of its own (icons included) is also named after render, even without a balloon. Native
+   * controls, links, table cells, `ion-button`, `ngx-decaf-button` and hosts with their own name
+   * are only described. The balloon becomes the `aria-describedby` target and is always
+   * `aria-hidden="true"`, so its text never joins a native host's content name. With `false`,
    * nothing is written to the host and the balloon is not referenced by `aria-describedby`.
    */
   announce?: boolean;

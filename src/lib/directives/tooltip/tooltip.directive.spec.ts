@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonButton, provideIonicAngular } from '@ionic/angular';
+import { IonButton, IonIcon, provideIonicAngular } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { DcfButtonComponent } from '../../components/button/button.component';
+import { DcfIconComponent } from '../../components/icon/icon.component';
 import { ITooltipConfig } from '../../shared/interfaces';
 import type { TooltipColor } from '../../shared/types';
 import { tooltipTheme } from './config';
@@ -125,6 +126,92 @@ describe('DcfTooltipDirective on hosts it cannot see into', () => {
   it('a focusable icon element is named like the help span', () => {
     expect(host('icon-host').getAttribute('role')).toBe('img');
     expect(host('icon-host').getAttribute('aria-label')).toBe('Icon help');
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [DcfTooltipDirective, DcfIconComponent, IonIcon],
+  template: `
+    <ion-icon id="ion-long" tabindex="0" [ngx-decaf-tooltip]="{ text: 'Ion icon help', limit: 0 }" />
+    <ion-icon id="ion-short" [ngx-decaf-tooltip]="shortConfig" />
+    <ngx-decaf-icon
+      id="decaf-long"
+      name="help"
+      tabindex="0"
+      [ngx-decaf-tooltip]="{ text: 'Decaf icon help', limit: 0 }"
+    />
+    <ngx-decaf-icon id="decaf-short" name="help" [ngx-decaf-tooltip]="shortConfig" />
+    <ngx-decaf-icon id="decaf-action" name="help" [button]="true" [ngx-decaf-tooltip]="shortConfig" />
+    <ngx-decaf-icon id="decaf-labelled" name="help" ariaLabel="Own" [ngx-decaf-tooltip]="shortConfig" />
+    <ngx-decaf-icon id="decaf-silent" name="help" [ngx-decaf-tooltip]="{ text: 'Silent', announce: false }" />
+    <i id="bare-i" [ngx-decaf-tooltip]="shortConfig"></i>
+    <span id="bare-span" [ngx-decaf-tooltip]="shortConfig"></span>
+    <div id="bare-div" [ngx-decaf-tooltip]="shortConfig"></div>
+    <p id="bare-p" [ngx-decaf-tooltip]="shortConfig"></p>
+    <abbr id="bare-abbr" [ngx-decaf-tooltip]="shortConfig"></abbr>
+    <h2 id="bare-heading" [ngx-decaf-tooltip]="shortConfig"></h2>
+    <x-marker id="bare-custom" [ngx-decaf-tooltip]="shortConfig"></x-marker>
+    <span id="icon-wrapper" [ngx-decaf-tooltip]="shortConfig"><ngx-decaf-icon name="help" /></span>
+    <i id="own-role" role="button" tabindex="0" [ngx-decaf-tooltip]="shortConfig"></i>
+    <span id="late-text" [ngx-decaf-tooltip]="shortConfig">{{ label }}</span>
+  `,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+class NamelessHostComponent {
+  shortConfig: ITooltipConfig = { text: 'Delete' };
+  label = 'Bound text';
+}
+
+describe('DcfTooltipDirective on hosts with no text or label of their own', () => {
+  let fixture: ComponentFixture<NamelessHostComponent>;
+  const host = (id: string) => fixture.nativeElement.querySelector(`#${id}`) as HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [NamelessHostComponent],
+      providers: [provideIonicAngular()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(NamelessHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  it.each([
+    ['ion-long', 'img', 'Ion icon help'],
+    ['ion-short', 'img', 'Delete'],
+    ['decaf-long', 'img', 'Decaf icon help'],
+    ['decaf-short', 'img', 'Delete'],
+    ['decaf-action', 'group', 'Delete'],
+    ['bare-i', 'img', 'Delete'],
+    ['bare-span', 'img', 'Delete'],
+    ['bare-div', 'img', 'Delete'],
+    ['bare-p', 'img', 'Delete'],
+    ['bare-abbr', 'img', 'Delete'],
+    ['bare-heading', null, 'Delete'],
+    ['bare-custom', 'group', 'Delete'],
+    ['icon-wrapper', 'img', 'Delete'],
+    ['own-role', 'button', 'Delete'],
+  ])('%s is named (role %s)', async (id, role, name) => {
+    await vi.waitFor(() => expect(host(id).getAttribute('aria-label')).toBe(name));
+    expect(host(id).getAttribute('role')).toBe(role);
+  });
+
+  it('renders the real ion-icon element', async () => {
+    await vi.waitFor(() => expect(host('ion-long').shadowRoot).toBeTruthy());
+  });
+
+  it.each(['decaf-labelled', 'decaf-silent', 'late-text'])('%s is left unnamed', (id) => {
+    expect(host(id).getAttribute('role')).toBeNull();
+    expect(host(id).getAttribute('aria-label')).toBeNull();
+  });
+
+  it('the restored name is removed when the tooltip text is emptied', async () => {
+    fixture.componentInstance.shortConfig = { text: '' };
+    fixture.changeDetectorRef.detectChanges();
+    await fixture.whenStable();
+    expect(host('decaf-short').getAttribute('aria-label')).toBeNull();
+    expect(host('decaf-short').getAttribute('role')).toBeNull();
   });
 });
 
