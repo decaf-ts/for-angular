@@ -9,7 +9,8 @@ owns the single Ionic root element.
 The demo shell is rendered by `src/app/app.component.ts` / `src/app/app.component.html`, outside the `AppRoutes` route table.
 `AppRoutes` contains only route declarations decorated with `@uiroutes()` and `@uipage()` (plus optional `@uiguard()`). Do not
 describe the shell as a route parent. The shell component remains available to applications that
-choose to host it around their outlet.
+choose to host it around their outlet. The demo passes
+`new ShellModel({ inset: true, menu: new ShellMenu({ hoverable: false }) })`.
 
 ## Inputs and behavior
 
@@ -56,7 +57,9 @@ default; below it the mode does not exist and the page takes the whole screen):
   `borders` lines stay); a consumer `--dcf-menu-background` still wins for the menu.
 - The page column (`.dcf-shell`, holding the header and the content outlet) becomes the panel:
   one gap around it (`--dcf-shell-inset-gap`, 0.5rem), page background, `--dcf-shell-inset-radius`
-  (0.5rem), a 1px ring in `--dcf-border-color` and a light shadow, clipped around the header.
+  (0.5rem) and a 1px ring in `--dcf-border-color`, clipped around the header. A faint dark shadow
+  shows on the light palette only: on dark the ring and the lighter panel set it apart from the
+  frame (owner decision: no light-coloured shadow there).
 - Every menu state keeps the gap: pinned (menu in the flow, gap on the four sides), collapsed
   rail (panel beside the rail with the same gap), hover-opened overlay (still the glass menu
   over the panel), `NgxMenuService.visible()` false (equal gap on the four sides), `fixedOnly`,

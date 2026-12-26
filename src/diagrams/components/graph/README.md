@@ -23,7 +23,7 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 
 | Selector | Rendered by | Role |
 | --- | --- | --- |
-| `app-graph-node-inline-editor` | `app-graph-node-inspection` | Inline CRUD center pane; emits `savedEvent` with a `GraphNodeEditResult` patch. |
+| `app-graph-node-inline-editor` | `app-graph-node-inspection` | Inline CRUD center pane; emits `savedEvent` with a `GraphNodeEditResult` patch. Its port fields and condition editor are created anew for each node (tracked by node id), so changing node in the split view never shows the previous node's value. |
 | `app-graph-workflow-input-editor` | `app-graph-node-inspection` | Boundary CRUD control bound to the renderer's workflow-input `FormGroup`. |
 | `app-graph-node-edit-modal` | node template via `ModalController` | Modal node editor; dismiss data is the `GraphNodeEditResult`. |
 | `app-graph-switch-edit-modal` | node template via `ModalController` | Switch case editor; dismiss data is the `GraphSwitchEditResult`. |

@@ -174,6 +174,9 @@ ancestor, never with CSS over the component.
 - Widths (set on `:root` or above the split pane: the page margin and the host `--width` read them):
   `--dcf-sidebar-width` (48px rail), `--dcf-sidebar-width-expanded` (240px open), `--dcf-sidebar-width-mobile`
   (288px drawer below 1200px).
+- In the shell inset mode (`ShellModel.inset`, desktop only) the docked menu takes
+  `--dcf-shell-inset-frame-color` instead of `--dcf-background-color` and loses its vertical edge; a
+  `--dcf-menu-background` you set still wins.
 - Sizes derive from `--dcf-control-height` (36px): rows 8/9 (footer rows at least 1), header
   button and rail item 1, row icon and arrows 7/18, header and rail icon 4/9, logo 2/3; labels
   are `text-sm`.

@@ -82,6 +82,12 @@ exports `codeEditorTheme`, `ICodeEditorTheme` and `CodeEditorMode`.
   ignores all of them and stays content-sized. Inside a section rendered with `match`, every
   rendered child is forced to `height: 100%`, so a height set through `className` does not apply.
 
+## Inside the graph editor
+
+The `/diagrams` entry does not import this one. Its nodes render this component only when the
+application registers it (`{ provide: GRAPH_CODE_EDITOR_COMPONENT, useValue: DcfCodeEditorComponent }`);
+the host subscribes to the `code` signal, because the instance has no `codeChange` property.
+
 ## Styling and accessibility
 
 `theme.ts` owns the `host`, `hostSized`, `hostFormula`, `fallback` and `fallbackFormula`

@@ -100,15 +100,18 @@ The optional `definition` input (object or JSON string carrying a non-empty stri
 restores the editor state without building or emitting: `modelConfig` and `properties`
 restore the full definition, a definition with only `model` restores the model name, and
 invalid or empty values are ignored. Clearing `definition` while the builder is open is
-ignored too: the editor keeps its current state. The builder fingerprints the last applied/emitted
+ignored too: the editor keeps its current state. Constructors are not serialized, so a child
+`model` property comes back with its saved settings but without the built child: build the child
+again before the parent, or the build fails with `errors.missing_child_model`. The builder fingerprints the last applied/emitted
 definition, so its own emitted echo (the host binding it back) never reloads or wipes user
 edits.
 
 Because the built model's tags must resolve at render time, the component provides the
-engine registration itself:
+engine registration itself, next to the token nested builders use to find their parent:
 
 ```ts
-providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
+providers: [{ provide: MODEL_BUILDER_PARENT, useExisting: forwardRef(() => DcfModelBuilderComponent) },
+  { provide: CPTKN, useValue: provideDecafDynamicComponents(
   DcfCrudFormComponent, DcfCrudFieldComponent, DcfCrudWizardComponent,
   DcfFileUploadComponent, DcfSearchbarComponent, DcfTableComponent,
   DcfListComponent, DcfFieldsetComponent) }]

@@ -14,7 +14,7 @@
 > entry points. Import them from their dedicated entry point; the root barrel
 > no longer re-exports feature components.
 
-### `<decaf-curve-editor>`
+### `<ngx-decaf-curve-editor>`
 
 Standalone interactive curve editor backed by Apache ECharts: a line series with draggable control points, drawn with linear or monotone cubic (Fritsch–Carlson, no overshoot) interpolation. The control points are the source of truth for the rendered curve; a LaTeX formula can also be set, and is sampled over the x range into control points. Curve drags regenerate the formula, so both stay consistent. MathLive and ECharts types never leak through the public API.
 
@@ -27,19 +27,21 @@ Standalone interactive curve editor backed by Apache ECharts: a line series with
 | `[lockEndpoints]`       | `boolean`                   | Pins the first/last points to the x range bounds and prevents their removal |
 | `[height]`              | `number`                    | Rendered chart height in pixels (default `320`)                             |
 
-Outputs: `pointAdded` (`CurvePoint`), `pointRemoved` (`CurvePoint`), `pointMoved` (`{ index, point, previous }`), `curveChanged` (sampled `CurvePoint[]`), `formulaChanged` (`string`).
+Outputs: `pointAddedEvent` (`CurvePoint`), `pointRemovedEvent` (`CurvePoint`), `pointMovedEvent` (`{ index, point, previous }`), `curveChangedEvent` (sampled `CurvePoint[]`), `formulaChangedEvent` (`string`).
+
+`echarts` is an optional peer loaded on demand: install it only when you use the ECharts components. Nothing is drawn until it arrives.
 
 ```html
-<decaf-curve-editor
+<ngx-decaf-curve-editor
   [(points)]="points"
   [(formula)]="formula"
   [interpolation]="'monotonic'"
   [xRange]="[0, 10]"
   [yRange]="[0, 1]"
   [lockEndpoints]="true"
-  (pointMoved)="onPointMoved($event)"
+  (pointMovedEvent)="onPointMoved($event)"
 >
-</decaf-curve-editor>
+</ngx-decaf-curve-editor>
 ```
 
 ### Chart components
@@ -49,7 +51,7 @@ Four CRD chart layout components backed by Apache ECharts are exported from the
 `ngx-decaf-pie-chart` and `ngx-decaf-scatter-chart` (base:
 `ngx-decaf-chart`). In `READ` operation each renders its dataset; in
 `CREATE`/`UPDATE` it also renders its decorated configuration model through
-`ngx-decaf-model-renderer`.
+`ngx-decaf-renderer`.
 
 | Binding          | Type                                   | Description                                                                    |
 | ---------------- | -------------------------------------- | ------------------------------------------------------------------------------ |
@@ -60,8 +62,8 @@ Four CRD chart layout components backed by Apache ECharts are exported from the
 | `[data]`         | `readonly unknown[]`                   | Direct rows, taking precedence over `dataset`                                  |
 | `[height]`       | `number \| string`                     | Canvas height (default `320`)                                                  |
 
-Outputs: `configChanged` after a submitted configuration and `chartError` for
-dataset/render failures. `VirtualDataset` composes a sub-query over a global
+Outputs: `configChangedEvent` after a submitted configuration and `chartErrorEvent` for
+dataset, render and `echarts` load failures (the library loads on the first render). `VirtualDataset` composes a sub-query over a global
 `@decaf-ts/core` query — AND-combined conditions, the smaller limit and additive
 offsets — and delegates execution to the source loader. See
 [charts/README.md](./charts/README.md#chart-components) for the configuration
@@ -77,7 +79,7 @@ models, option builder and dataset examples.
 </ngx-decaf-bar-chart>
 ```
 
-### `<decaf-math-input>`
+### `<ngx-decaf-math-input>`
 
 Standalone LaTeX formula input wrapping the MathLive `<math-field>` custom element (lazy-loaded on first render, no MathLive types in the public API). The field value is a plain LaTeX string emitted on every input.
 
@@ -88,7 +90,7 @@ Standalone LaTeX formula input wrapping the MathLive `<math-field>` custom eleme
 | `[disabled]`    | `boolean` | Renders the field read-only               |
 
 ```html
-<decaf-math-input [(value)]="formula" placeholder="f(x) = ..."></decaf-math-input>
+<ngx-decaf-math-input [(value)]="formula" placeholder="f(x) = ..."></ngx-decaf-math-input>
 ```
 
 Typical pairing: bind both components to the same `formula` string — editing the math field re-samples the curve over the x range, and dragging curve points regenerates the formula.
@@ -164,14 +166,14 @@ Labels resolve `agent.terminal.*` translation keys through the translate-fallbac
 pipe (`AgentTranslateFallbackPipe`, exported by the root library) and degrade to
 built-in English fallbacks when the host provides no translations.
 
-### `<decaf-calendar>`
+### `<ngx-decaf-calendar>`
 
 Controlled month-grid calendar exported from the [`/calendar`](../src/calendar/README.md)
 entry point: a fixed six-week grid (leading/trailing days from adjacent months
 stay rendered and selectable), single-date selection, host-owned event markers
 (up to three colour dots per day plus a `+N` overflow counter) and month
 navigation. It is presentation only — the host owns the rendered month, the
-selection and the events, so `dateSelected` and `monthChange` are requests the
+selection and the events, so `dateSelectedEvent` and `monthNavigateEvent` are requests the
 host applies back to the inputs. The entry point adds no runtime dependency of
 its own: only `@angular/*` and the platform `Intl` API.
 
@@ -179,28 +181,28 @@ its own: only `@angular/*` and the platform `Intl` API.
 | -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `[year]` / `[month]` | `number`                   | Rendered year and month (`month` is `1`-based; out-of-range values roll into adjacent years)                            |
 | `[selectedDate]`     | `string \| null`           | Selected local date key (`YYYY-MM-DD`), or `null`                                                                       |
-| `[events]`           | `readonly CalendarEvent[]` | Host-owned markers (`{ id, date, title, color?, data? }`) projected onto dates in host order; invalid dates are skipped |
+| `[calendarEvents]`   | `readonly CalendarEvent[]` | Host-owned markers (`{ id, date, title, color?, data? }`) projected onto dates in host order; invalid dates are skipped |
 | `[today]`            | `string \| null`           | Override for the date marked as today (deterministic hosts/tests)                                                       |
-| `[locale]`           | `string`                   | BCP 47 locale for month, weekday and accessible labels (default `en-GB`)                                                |
+| `[locale]`           | `string`                   | BCP 47 locale for month, weekday and accessible labels (default app language)                                              |
 | `[firstDayOfWeek]`   | `CalendarWeekday`          | First grid column (`0` Sunday, `1` Monday; default `1`)                                                                 |
 
-Outputs: `dateSelected` (`CalendarSelectionEvent`: `{ date, previousDate, year, month, day }`) and
-`monthChange` (`CalendarMonthChangeEvent`: `{ year, month, previousYear, previousMonth, direction }`
+Outputs: `dateSelectedEvent` (`CalendarSelectionEvent`: `{ date, previousDate, year, month, day }`) and
+`monthNavigateEvent` (`CalendarMonthChangeEvent`: `{ year, month, previousYear, previousMonth, direction }`
 with `direction` of `previous`, `next` or `today`). Keyboard navigation (arrows move by day/week,
 `Home`/`End` jump to the week edges) with a roving tabindex is built in. The accessible-label inputs
 (`label`, `previousMonthLabel`, `nextMonthLabel`, `todayLabel`), the `instanceId` prefix and the
 exported pure date helpers are documented in [calendar/README.md](../src/calendar/README.md).
 
 ```html
-<decaf-calendar
+<ngx-decaf-calendar
   [year]="year()"
   [month]="month()"
   [selectedDate]="selectedDate()"
-  [events]="events"
-  (dateSelected)="onSelected($event)"
-  (monthChange)="onMonthChange($event)"
+  [calendarEvents]="events"
+  (dateSelectedEvent)="onSelected($event)"
+  (monthNavigateEvent)="onMonthChange($event)"
 >
-</decaf-calendar>
+</ngx-decaf-calendar>
 ```
 
 Because the calendar is controlled, the host applies each emitted request back:
@@ -298,11 +300,11 @@ driven by page models in `src/app/models/*PageModel.ts`, except `/features/diagr
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/features/barcode-model`    | [`/barcode`](./barcode/README.md): `renderBarcodeSvg` over an editable payload with symbology (all `BarcodeTypes`) and scale selectors, sanitized SVG output and the error path                                                                                                                                                                        |
 | `/features/charts`           | [`/charts`](./charts/README.md): the four CRD chart components in `READ` over an editable dataset with smooth/area/stack/legend/tooltip toggles, plus the curve editor's two-way `points`/`formula` binding and interpolation switch                                                                                                                   |
-| `/features/code-editor`      | [`/code-editor`](./code-editor/README.md): `CodeEditorComponent` in `code` and `formula` modes with preloaded snippets, live line/character counts and validity feedback                                                                                                                                                                               |
-| `/features/math`             | [`/math`](./math/README.md): `MathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                            |
-| `/features/storyboard`       | [`/storyboard`](./storyboard/README.md): `StoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                    |
+| `/features/code-editor`      | [`/code-editor`](./code-editor/README.md): `DcfCodeEditorComponent` in `code` and `formula` modes with preloaded snippets, live line/character counts and validity feedback                                                                                                                                                                               |
+| `/features/math`             | [`/math`](./math/README.md): `DcfMathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                            |
+| `/features/storyboard`       | [`/storyboard`](./storyboard/README.md): `DcfStoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                    |
 | `/features/diagrams`         | [`/diagrams`](./diagrams/README.md): `GraphRendererComponent` over an in-memory fixture node catalogue (no backend) with a two-node preview workflow and the input/output panels open                                                                                                                                                                  |
-| `/features/calendar`         | [`/calendar`](../src/calendar/README.md): `CalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthChange`, event add/remove with colour markers and locale following the app language                                                                                                                    |
+| `/features/calendar`         | [`/calendar`](../src/calendar/README.md): `DcfCalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthNavigateEvent`, event add/remove with colour markers and locale following the app language                                                                                                                    |
 
 ## Running the graph UI against a backend
 
