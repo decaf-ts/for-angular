@@ -103,7 +103,7 @@ export class StoryDemoModel extends Model {
    * @description Nested category group; rendered as a fieldset.
    */
   @oneToOne(StoryCategoryModel)
-  @uichild(StoryCategoryModel.name, 'ngx-decaf-fieldset', { collapsable: false })
+  @uichild(StoryCategoryModel.name, 'ngx-decaf-fieldset', {})
   category!: StoryCategoryModel;
 
   /**

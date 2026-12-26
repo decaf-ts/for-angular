@@ -92,7 +92,7 @@ export const ProjectedContent: Story = {
     template: `
       <div>
         <ngx-decaf-renderer
-          [component]="'ngx-decaf-card'"
+          [tag]="'ngx-decaf-card'"
           [props]="{ title: 'Projected content', description: 'The body below is caller content moved into the card slots.' }"
           (listenEvent)="listenEvent($event)"
         >
@@ -268,7 +268,7 @@ export const DarkMode: Story = {
           <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">selector source</h4>
           <div class="mx-auto max-w-md">
             <ngx-decaf-renderer
-              [component]="'ngx-decaf-card'"
+              [tag]="'ngx-decaf-card'"
               [props]="{ title: 'Rendered by tag', description: 'Dynamically materialized by the engine from a registered selector.', image: 'https://picsum.photos/seed/dcf-renderer-card-dark/640/360', imageAlt: 'Rendered card cover' }"
               (listenEvent)="listenEvent($event)"
             />
@@ -278,7 +278,7 @@ export const DarkMode: Story = {
           <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">clickable card</h4>
           <div class="mx-auto max-w-md">
             <ngx-decaf-renderer
-              [component]="'ngx-decaf-card'"
+              [tag]="'ngx-decaf-card'"
               [props]="{ title: 'Clickable rendered card', description: 'The whole card behaves as a button; its clickEvent bubbles to listenEvent.', button: true }"
               (listenEvent)="listenEvent($event)"
             />

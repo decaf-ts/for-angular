@@ -59,7 +59,7 @@ export class UserModel extends AppBaseModel {
    * @description Nested category group; rendered as a fieldset.
    */
   @oneToOne(CategoryModel)
-  @uichild(CategoryModel.name, 'ngx-decaf-fieldset', { collapsable: false })
+  @uichild(CategoryModel.name, 'ngx-decaf-fieldset', {})
   category!: CategoryModel;
 
   constructor(args: ModelArg<UserModel> = {}) {

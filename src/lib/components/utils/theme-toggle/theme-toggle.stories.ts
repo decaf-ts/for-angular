@@ -106,7 +106,7 @@ export const ThemeReactionShowcase: Story = {
         <section class="p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-3">
             <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Button Variants & Colors</h2>
-            <ngx-decaf-badge color="primary" variant="light">Interactive State</ngx-decaf-badge>
+            <ngx-decaf-badge color="primary" fill="light">Interactive State</ngx-decaf-badge>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <ngx-decaf-button color="primary" fill="solid">Primary Solid</ngx-decaf-button>
@@ -130,15 +130,15 @@ export const ThemeReactionShowcase: Story = {
         <section class="p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm space-y-3">
           <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Badges & Indicators</h2>
           <div class="flex flex-wrap gap-2">
-            <ngx-decaf-badge color="primary" variant="light">Primary</ngx-decaf-badge>
-            <ngx-decaf-badge color="success" variant="light">Online</ngx-decaf-badge>
-            <ngx-decaf-badge color="warning" variant="light">Pending Review</ngx-decaf-badge>
-            <ngx-decaf-badge color="error" variant="light">Failed</ngx-decaf-badge>
-            <ngx-decaf-badge color="info" variant="light">Informational</ngx-decaf-badge>
-            <ngx-decaf-badge color="light" variant="light">Light Badge</ngx-decaf-badge>
-            <ngx-decaf-badge color="dark" variant="light">Dark Badge</ngx-decaf-badge>
-            <ngx-decaf-badge color="primary" variant="solid">Solid Primary</ngx-decaf-badge>
-            <ngx-decaf-badge color="success" variant="solid">Solid Success</ngx-decaf-badge>
+            <ngx-decaf-badge color="primary" fill="light">Primary</ngx-decaf-badge>
+            <ngx-decaf-badge color="success" fill="light">Online</ngx-decaf-badge>
+            <ngx-decaf-badge color="warning" fill="light">Pending Review</ngx-decaf-badge>
+            <ngx-decaf-badge color="error" fill="light">Failed</ngx-decaf-badge>
+            <ngx-decaf-badge color="info" fill="light">Informational</ngx-decaf-badge>
+            <ngx-decaf-badge color="light" fill="light">Light Badge</ngx-decaf-badge>
+            <ngx-decaf-badge color="dark" fill="light">Dark Badge</ngx-decaf-badge>
+            <ngx-decaf-badge color="primary" fill="solid">Solid Primary</ngx-decaf-badge>
+            <ngx-decaf-badge color="success" fill="solid">Solid Success</ngx-decaf-badge>
           </div>
         </section>
 
