@@ -87,7 +87,7 @@ export interface IMenuTheme {
 export const menuTheme: IMenuTheme = {
   panel:
     'dcf-menu-panel relative flex flex-col h-full bg-menu text-menu-text border-r border-gray-200 dark:border-gray-800 transition-all duration-300 ease-in-out motion-reduce:transition-none',
-  header: 'dcf-menu-header flex shrink-0 items-center w-full border-b border-gray-200 py-2 dark:border-gray-800',
+  header: 'dcf-menu-header flex shrink-0 w-full border-b border-gray-200 py-2 dark:border-gray-800',
   headerBrand:
     'dcf-menu-header-brand flex-1 min-w-0 flex px-0.5 justify-center [&_.dcf-logo-title]:text-menu-text [&_.dcf-logo-subtitle]:text-menu-muted',
   collapseButton:

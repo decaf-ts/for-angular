@@ -29,10 +29,10 @@ ion-menu.dcf-imenu-glass {
 }
 
 /* Desktop side-by-side rail: original clear glass, both palettes (declared last so it
-   wins the tie against the mobile tints above). */
+   wins the tie against the mobile tint above), unless a consumer sets --dcf-menu-background. */
 :host-context(.split-pane-visible) ion-menu.dcf-imenu-glass {
-  --background: transparent;
-  background: transparent !important;
+  --background: var(--dcf-menu-background, transparent);
+  background: var(--dcf-menu-background, transparent) !important;
 }
 
 :host(.dcf-imenu-glass) aside,

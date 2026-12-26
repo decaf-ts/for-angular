@@ -20,6 +20,7 @@ import { join } from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NgxMenuService } from '../../services/menu/menu.service';
 import type { IDcfMenuItem } from '../../shared/interfaces';
+import { menuTheme } from '../menu/theme';
 import { DcfIMenuComponent } from './imenu.component';
 import { IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY } from './theme';
 import { expectThemeOverrideRendered } from '../../shared/theme-testing';
@@ -666,6 +667,17 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     expect(theme).toContain('border-r border-gray-200 dark:border-gray-800');
     expect(theme).toContain('border-b border-gray-200 py-2 dark:border-gray-800');
     expect(theme).toContain('border-t border-gray-200 dark:border-gray-800');
+  });
+
+  it('keeps the clear glass on the desktop pane unless --dcf-menu-background is set', () => {
+    const scss = readFileSync(join(process.cwd(), 'src/lib/components/imenu/imenu.component.scss'), 'utf-8');
+    expect(scss).toMatch(
+      /\.split-pane-visible\) ion-menu\.dcf-imenu-glass\s*\{[^}]*--background: var\(--dcf-menu-background, transparent\)/
+    );
+  });
+
+  it('leaves the header without cross-axis alignment, so the stacked `below` header keeps stretching', () => {
+    expect(menuTheme.header).not.toContain('items-center');
   });
 
   it('C46: hides a separator line by colour so the border width (and layout) stays', () => {
