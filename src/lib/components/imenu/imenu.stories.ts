@@ -752,3 +752,38 @@ export const DarkMode: Story = {
     glassEffect: true,
   },
 };
+
+export const MenuMain: Story = {
+  name: 'Menu main content',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Application content in the `menuMain` place: it replaces the item list and scrolls in the ' +
+          'same region, between the header and the footer. The content reads the rail state (here the ' +
+          '`collapsed` signal; in an app, `NgxMenuService.collapsed()` / `fixed()`).',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...menuStateFor(args) },
+    template: `
+      <div class="flex h-screen bg-gray-50 dark:bg-gray-950">
+        <ngx-decaf-imenu [contentId]="contentId" [(collapsed)]="collapsed" [(fixed)]="fixed">
+          <div menuHeader class="px-4 py-5 font-bold text-gray-900 dark:text-white">Decaf</div>
+          <div menuMain class="px-3 text-sm text-gray-700 dark:text-gray-200">
+            @if (collapsed() && !fixed()) {
+              <p class="text-center">3</p>
+            } @else {
+              <p class="font-medium">Open tasks</p>
+              <p>3 waiting for review</p>
+            }
+          </div>
+          <div menuFooter class="px-4 py-2 text-xs text-gray-500">v1.0.0</div>
+        </ngx-decaf-imenu>
+        <main [attr.id]="contentId" class="flex-1 p-8 text-gray-900 dark:text-white">Page</main>
+      </div>
+    `,
+  }),
+  args: { contentId: 'imenu-menu-main-content', collapsed: false, fixed: true },
+};

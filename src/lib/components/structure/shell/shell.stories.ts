@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { provideRouter, ROUTES, withDisabledInitialNavigation } from '@angular/router';
+import { IonRouterOutlet } from '@ionic/angular';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
 import { DcfIconComponent } from '../../icon/icon.component';
@@ -217,5 +218,49 @@ export const CustomFooterComponent: Story = {
   },
   render: () => ({
     template: `<ngx-decaf-shell />`,
+  }),
+};
+
+export const MenuMain: Story = {
+  name: 'Menu main content',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Application content given as `menuMain` reaches the hosted menu and replaces its item list.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <ngx-decaf-shell>
+        <div menuMain class="px-3 text-sm text-gray-700 dark:text-gray-200">3 tasks waiting for review</div>
+      </ngx-decaf-shell>
+    `,
+  }),
+};
+
+export const MainContent: Story = {
+  name: 'Main content',
+  decorators: [moduleMetadata({ imports: [IonRouterOutlet] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Application panels around the routed page: the element with the `main` attribute replaces the ' +
+          'shell outlet and brings its own `ion-router-outlet`; the header stays above.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <ngx-decaf-shell>
+        <div main class="flex h-full">
+          <div class="relative flex-1"><ion-router-outlet /></div>
+          <aside class="w-64 border-l border-gray-200 p-4 text-sm text-gray-700 dark:border-gray-800 dark:text-gray-200">
+            Details panel
+          </aside>
+        </div>
+      </ngx-decaf-shell>
+    `,
   }),
 };

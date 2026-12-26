@@ -402,3 +402,26 @@ export const DarkMode: Story = {
     fixed: true,
   },
 };
+
+export const MenuMain: Story = {
+  name: 'Menu main content',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Application content in the `menuMain` place replaces the item list; header and footer stay.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div class="flex h-screen bg-gray-50 dark:bg-gray-950">
+        <ngx-decaf-menu>
+          <div menuHeader class="px-4 py-5 font-bold text-gray-900 dark:text-white">Decaf</div>
+          <div menuMain class="px-3 text-sm text-gray-700 dark:text-gray-200">3 tasks waiting for review</div>
+          <div menuFooter class="px-4 py-2 text-xs text-gray-500">v1.0.0</div>
+        </ngx-decaf-menu>
+        <main class="flex-1 p-8 text-gray-900 dark:text-white">Page</main>
+      </div>
+    `,
+  }),
+};

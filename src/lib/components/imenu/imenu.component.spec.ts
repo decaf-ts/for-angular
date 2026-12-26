@@ -735,3 +735,50 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     }
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [DcfIMenuComponent],
+  template: `
+    <ngx-decaf-imenu contentId="test-content" [items]="items">
+      <div menuHeader class="header-slot">Brand</div>
+      @if (showMain()) {
+        <div menuMain class="app-menu"><button type="button">Panel</button></div>
+      }
+      <div menuFooter class="app-footer">Footer</div>
+    </ngx-decaf-imenu>
+  `,
+})
+class MenuMainIMenuHostComponent {
+  readonly showMain = signal(true);
+  items: IDcfMenuItem[] = [{ label: 'Dashboard', url: '/dashboard' }];
+}
+
+describe('DcfIMenuComponent menuMain', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideZonelessChangeDetection(), provideIonicAngular(), provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('replaces the item list, keeps header and footer, and falls back when conditionally off', async () => {
+    const fixture = TestBed.createComponent(MenuMainIMenuHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav .app-menu')).toBeTruthy();
+    expect(el.querySelector('nav ngx-decaf-menu-list')).toBeNull();
+    expect(el.querySelector('.header-slot')).toBeTruthy();
+    expect(el.querySelector('.app-footer')).toBeTruthy();
+    const imenu = fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    expect(imenu.getVisibleItems()).toEqual([]);
+
+    fixture.componentInstance.showMain.set(false);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(el.querySelector('nav ngx-decaf-menu-list')).toBeTruthy());
+    expect(imenu.getVisibleItems()).toHaveLength(1);
+    fixture.destroy();
+  });
+});

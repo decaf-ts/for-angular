@@ -52,12 +52,15 @@ import { mergeTheme } from '../../../shared/helpers';
  * input accepts a {@link ShellModel} instance or registered name, a `modelId` triggers a
  * repository read through the inherited `load`/`handleRead` chain, and without either the
  * class defaults apply — every default equals the application shell this component mirrors.
+ * Content places: an element with `menuMain` replaces the hosted menu item list; an element with
+ * `main` replaces the content outlet (the application brings its own `ion-router-outlet`).
  * @component DcfShellComponent
  * @example
  * ```html
  * <ngx-decaf-shell />
  * <ngx-decaf-shell [model]="shellModel" />
  * <ngx-decaf-shell modelName="ShellModel" [modelId]="'main'" />
+ * <ngx-decaf-shell><div menuMain>Panel</div></ngx-decaf-shell>
  * ```
  * @memberOf module:lib/components/structure/shell/shell.component
  */

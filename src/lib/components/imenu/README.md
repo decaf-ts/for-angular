@@ -33,6 +33,8 @@ navigation) is inherited unchanged. Registered via `@Dynamic()`.
   (navigateEvent)="onNavigate($item)"
 >
   <div menuHeader class="p-4 font-bold">App Brand</div>
+  <!-- Optional: replaces the item list when present -->
+  <div menuMain class="px-3">Custom content</div>
   <!-- Optional: replaces fallback footer: true items when present -->
   <div menuFooter class="px-4 py-2 text-xs">Custom Footer</div>
 </ngx-decaf-imenu>
@@ -101,6 +103,13 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
 - **Slots**: `menuHeader` projects into the header brand row; `menuFooter` projects into the
   sticky bottom footer area, falling back to `footer: true` items from the single route/item
   tree whenever `menuFooter` is unprojected or conditionally off (or omitted entirely when empty).
+- **`menuMain`**: content between header and footer that replaces the item list (footer items
+  stay); nothing given, or an `@if` that is off, keeps the list. It sits inside the scrolling
+  `<nav>` (labelled "main navigation"), so it scrolls like the list and the footer stays pinned.
+  Menu arrow/Home/End keys ignore it: its controls keep their own keys and Tab order. The rail
+  does not hide or restyle it (64px wide, horizontal overflow clipped): the content reads
+  `NgxMenuService.collapsed()` / `fixed()` (bridged by the shell; a standalone menu uses its own
+  `[(collapsed)]` / `[(fixed)]`) or styles with `:host-context(.dcf-collapsed)`.
 - **Footer items & shell config**: items/routes marked `footer: true` (top-level or nested,
   lifting nested items out and dropping groups left empty) render in the sticky
   footer area, stay visible while main items scroll, collapse to icon-only in the rail (revealing

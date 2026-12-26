@@ -39,6 +39,8 @@ ARIA keyboard disclosure navigation. Registered via `@Dynamic()`.
   (navigateEvent)="onNavigate($event)" <!-- IMenuItem, leaf clicks only -->
 >
   <div menuHeader class="p-4 font-bold">App Brand</div>
+  <!-- Optional: replaces the item list when present -->
+  <div menuMain class="px-3">Custom content</div>
   <!-- Optional: replaces fallback footer: true items when present -->
   <div menuFooter class="px-4 py-2 text-xs">Custom Footer</div>
 </ngx-decaf-menu>
@@ -116,6 +118,10 @@ The header toggle reaches the menu via `NgxMenuService.register`
   - Through `DcfShellComponent`, `provideDecafMenu({ footer: MyFooterComponent })` projects the
     component via `ngComponentOutlet` into `menuFooter` (taking precedence over `footer: true`
     items). When `footer` is omitted, the shell renders fallback `footer: true` items.
+- **`menuMain`**: content that replaces the item list inside the scrolling `<nav>`; header and
+  footer stay. Nothing given, or an `@if` that is off, keeps the list (checked on the rendered
+  DOM, after each render). Menu keys ignore it; the rail (90px, widening on hover by CSS without
+  changing `collapsed()`) does not restyle it.
 - **Keyboard nav** (ARIA disclosure): applies only when focus is on a menu item (projected
   `menuFooter` controls keep their own arrow/Home/End keys). ArrowDown/Up move between visible
   items across main and footer and stop at the ends; Home/End jump across both; ArrowRight

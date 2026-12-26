@@ -3,11 +3,12 @@
  * @description Route-driven, framework-agnostic navigation menu component.
  * @summary Renders hierarchical navigation menus derived from Angular router configurations,
  * supporting collapsible separators, dropdowns, leaf links, active route highlighting,
- * collapsed icon-only rail presentation, content projection slots, and ARIA keyboard navigation.
+ * collapsed icon-only rail presentation, content projection slots (`menuHeader`, `menuMain`, `menuFooter`), and ARIA keyboard navigation.
  */
 
 import type { AfterContentChecked, ElementRef } from '@angular/core';
 import {
+  afterEveryRender,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -22,6 +23,7 @@ import {
   signal,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
@@ -201,6 +203,9 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
   /** @description Menu items marked `footer: true` rendered in the sticky footer area when no custom footer is projected. */
   readonly footerItems = computed<IDcfMenuItem[]>(() => this.splitTree().footer);
 
+  /** @description Whether content was projected into the `menuMain` slot, replacing the primary item list. */
+  protected readonly hasProjectedMain = signal<boolean>(false);
+
   /** @description Whether the footer container renders projected `menuFooter` content or fallback footer items. */
   readonly hasFooterContent = computed<boolean>(() => this.hasProjectedFooter() || this.footerItems().length > 0);
 
@@ -248,6 +253,9 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
     // Async menu builds must stop writing model signals once the destroy phase starts:
     // a continuation resuming after teardown would emit on destroyed OutputRefs (NG0953).
     this.destroyRef.onDestroy(() => (this.destroyed = true));
+    // The content hook runs before the host updates an `@if` around `menuMain`, and not at all when
+    // that `@if` changes outside this view (forwarded by the shell): check again after each render.
+    afterEveryRender(() => this.syncProjectedMain());
     // Media query handling with onCleanup
     // `fixedOnly`: whatever hover, navigation or a toggle does, the rail never collapses.
     effect(() => {
@@ -370,31 +378,49 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
   }
 
   /**
-   * @description Synchronizes projected footer detection after Angular evaluates content children.
+   * @description Synchronizes projected `menuMain` and `menuFooter` detection after Angular evaluates content children.
    * @return {void}
    */
   ngAfterContentChecked(): void {
-    this.syncProjectedFooter();
+    this.syncProjectedMain();
+    this.syncProjected(this.footerRef()?.nativeElement, 'dcf-menu-footer-items', this.hasProjectedFooter);
   }
 
   /**
-   * @description Inspects the footer container for projected `menuFooter` nodes outside the fallback list.
+   * @description Updates {@link DcfMenuComponent.hasProjectedMain} from the content of the navigation area.
    * @private
    * @return {void}
    */
-  private syncProjectedFooter(): void {
-    const footerEl = this.footerRef()?.nativeElement;
-    if (!footerEl) {
+  private syncProjectedMain(): void {
+    this.syncProjected(this.navRef()?.nativeElement, 'dcf-menu-main-items', this.hasProjectedMain);
+  }
+
+  /**
+   * @description Inspects a slot container for projected nodes outside its fallback item list.
+   * @summary Looks at the rendered DOM, so an `@if` that is off and an empty forwarded `ng-content`
+   * both count as nothing given, and the fallback list stays.
+   * @param {HTMLElement | undefined} container - Element holding the slot and its fallback list.
+   * @param {string} fallbackClass - Class of the fallback list wrapper, ignored by the inspection.
+   * @param {WritableSignal<boolean>} state - Signal receiving the result.
+   * @private
+   * @return {void}
+   */
+  private syncProjected(
+    container: HTMLElement | undefined,
+    fallbackClass: string,
+    state: WritableSignal<boolean>
+  ): void {
+    if (!container) {
       return;
     }
-    const hasProjected = Array.from(footerEl.childNodes).some((node) => {
+    const hasProjected = Array.from(container.childNodes).some((node) => {
       if (node.nodeType === Node.ELEMENT_NODE) {
-        return !(node as HTMLElement).classList.contains('dcf-menu-footer-items');
+        return !(node as HTMLElement).classList.contains(fallbackClass);
       }
       return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
     });
-    if (hasProjected !== this.hasProjectedFooter()) {
-      this.hasProjectedFooter.set(hasProjected);
+    if (hasProjected !== state()) {
+      state.set(hasProjected);
       this.cdr.markForCheck();
     }
   }
@@ -746,7 +772,7 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
     }
     const elements = Array.from(
       body.querySelectorAll<HTMLElement>(
-        'nav button, nav a[href], .dcf-menu-footer-items button, .dcf-menu-footer-items a[href]'
+        '.dcf-menu-main-items button, .dcf-menu-main-items a[href], .dcf-menu-footer-items button, .dcf-menu-footer-items a[href]'
       )
     );
     return elements.filter((el) => !el.closest('.dcf-group-closed') && !el.closest('[hidden]'));

@@ -29,6 +29,9 @@ import type { DecafEnvConfig } from '../../../engine/types';
 import { LoggedEnvironment } from '@decaf-ts/logging';
 import { ShellHeader, ShellLogo, ShellMenu, ShellModel } from './ShellModel';
 import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
+import { IonRouterOutlet } from '@ionic/angular';
+import type { IDcfRouteOptions } from '../../../shared/types';
+import { signal } from '@angular/core';
 
 @Component({
   standalone: true,
@@ -397,5 +400,112 @@ describe('DcfShellComponent', () => {
   it('DcfShellComponent theme input overrides every theme slot', async () => {
     const fixture = await renderShell();
     expectThemeOverrideRendered(fixture);
+  });
+});
+
+@Component({
+  standalone: true,
+  template: '',
+})
+class MenuFooterStubComponent {}
+
+@Component({
+  standalone: true,
+  imports: [DcfShellComponent, IonRouterOutlet],
+  template: `
+    <ngx-decaf-shell>
+      @if (showMenuMain()) {
+        <div menuMain class="app-menu"><button type="button">Panel</button></div>
+      }
+    </ngx-decaf-shell>
+  `,
+})
+class MenuMainHostComponent {
+  readonly showMenuMain = signal(true);
+}
+
+@Component({
+  standalone: true,
+  imports: [DcfShellComponent, IonRouterOutlet],
+  template: `
+    <ngx-decaf-shell>
+      <div main class="app-main"><ion-router-outlet /></div>
+    </ngx-decaf-shell>
+  `,
+})
+class MainHostComponent {}
+
+describe('DcfShellComponent content places', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideIonicAngular(),
+        provideRouter([{ path: 'home', component: DummyComponent, menu: { label: 'Home' } } as IDcfRouteOptions]),
+      ],
+    }).compileComponents();
+  });
+
+  async function render<T>(host: new () => T) {
+    const fixture = TestBed.createComponent(host);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('draws the item list and a single outlet when nothing is given', async () => {
+    const fixture = await render(DcfShellComponent);
+    const el = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(el.querySelector('ngx-decaf-imenu nav .dcf-menu-main-items')).toBeTruthy());
+    expect(el.querySelectorAll('ion-router-outlet')).toHaveLength(1);
+    fixture.destroy();
+  });
+
+  it.each([
+    ['without', false],
+    ['with', true],
+  ])('forwards menuMain to the imenu %s a configured footer', async (_case, footer) => {
+    if (footer) TestBed.overrideProvider(DECAF_MENU_CONFIG, { useValue: { footer: MenuFooterStubComponent } });
+    const fixture = await render(MenuMainHostComponent);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('ngx-decaf-imenu nav .app-menu')).toBeTruthy();
+    expect(el.querySelector('.dcf-menu-main-items')).toBeNull();
+    expect(el.querySelector('ngx-decaf-imenu [menuHeader]')).toBeTruthy();
+    expect(!!el.querySelector('ngx-decaf-imenu .dcf-menu-footer')).toBe(footer);
+    fixture.destroy();
+  });
+
+  it('follows a conditional menuMain and keeps it across a hidden menu', async () => {
+    const fixture = await render(MenuMainHostComponent);
+    const el = fixture.nativeElement as HTMLElement;
+    const menuService = TestBed.inject(NgxMenuService);
+
+    menuService.visible.set(false);
+    await fixture.whenStable();
+    menuService.visible.set(true);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(el.querySelector('ngx-decaf-imenu nav .app-menu')).toBeTruthy());
+    expect(el.querySelector('.dcf-menu-main-items')).toBeNull();
+
+    fixture.componentInstance.showMenuMain.set(false);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(el.querySelector('.dcf-menu-main-items')).toBeTruthy());
+
+    fixture.componentInstance.showMenuMain.set(true);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(el.querySelector('.dcf-menu-main-items')).toBeNull());
+    fixture.destroy();
+  });
+
+  it('replaces the outlet with main, keeping the header and only the given outlet', async () => {
+    const fixture = await render(MainHostComponent);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.dcf-shell-content > .app-main ion-router-outlet')).toBeTruthy();
+    expect(el.querySelectorAll('ion-router-outlet')).toHaveLength(1);
+    expect(el.querySelector('ngx-decaf-header')).toBeTruthy();
+    fixture.destroy();
   });
 });

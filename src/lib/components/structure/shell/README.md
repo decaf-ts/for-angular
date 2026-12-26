@@ -39,6 +39,29 @@ toggle) in `NgxStorage` (`dcf-menu-state`) and restore it after a reload at desk
 focus, navigation auto-collapse, below-breakpoint resets and start-up defaults never overwrite the
 saved choice; `fixedOnly` is unaffected.
 
+## Content places
+
+```html
+<ngx-decaf-shell>
+  <div menuMain>Application panel in the side menu</div>
+  <div main class="flex h-full">
+    <div class="relative flex-1"><ion-router-outlet /></div>
+    <aside>Details</aside>
+  </div>
+</ngx-decaf-shell>
+```
+
+- `menuMain` reaches the hosted `ngx-decaf-imenu` and replaces its item list, with or without a
+  configured menu footer; an `@if` that is off brings the list back (see the imenu README).
+- `main` replaces the content below the header. The application brings its own
+  `ion-router-outlet` (import `IonRouterOutlet`); the shell then creates none. The outlet needs a
+  positioned, sized parent. Unlike `menuMain`, an `@if` around `main` that is off does NOT bring
+  the shell outlet back (Angular content fallback): keep the `main` element always present and
+  put conditions inside it.
+- The `main` attribute is not the `main` landmark. Keep it on a `div`: the routed `ion-content`
+  already has `role="main"`, and `<main main>` would nest two landmarks.
+- Both must be direct children of `ngx-decaf-shell`.
+
 ## Menu route filter
 
 The shell reads global config from `provideDecafMenu({ handlers })` and binds `build`, `filter`, and

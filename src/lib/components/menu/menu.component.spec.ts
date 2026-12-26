@@ -1374,3 +1374,51 @@ describe('DcfMenuComponent', () => {
     expectThemeOverrideRendered(fixture);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [DcfMenuComponent],
+  template: `
+    <ngx-decaf-menu [items]="items">
+      <div menuHeader class="header-slot">Brand</div>
+      <div menuMain class="app-menu"><button type="button">Panel</button></div>
+    </ngx-decaf-menu>
+  `,
+})
+class MenuMainHostComponent {
+  items: IDcfMenuItem[] = [
+    { label: 'Dashboard', url: '/dashboard' },
+    { label: 'Help', url: '/help', footer: true },
+  ];
+}
+
+describe('DcfMenuComponent menuMain', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideZonelessChangeDetection(), provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('replaces the item list, keeps header and footer items, and leaves the given controls their keys', async () => {
+    const fixture = TestBed.createComponent(MenuMainHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    expect(el.querySelector('nav .app-menu')).toBeTruthy();
+    expect(el.querySelector('.dcf-menu-main-items')).toBeNull();
+    expect(el.querySelector('.header-slot')).toBeTruthy();
+    expect(el.querySelector('.dcf-menu-footer-items')).toBeTruthy();
+
+    const button = el.querySelector('.app-menu button') as HTMLButtonElement;
+    button.focus();
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    button.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(button);
+    fixture.destroy();
+    el.remove();
+  });
+});
