@@ -62,11 +62,11 @@ network call to the default on its own.
 
 ### Feature isolation
 
-`/diagrams` does **not** import `/code-editor` at runtime, and the model-builder
-is now part of the root entry point. Those surfaces are host-provided through
-the `GRAPH_CODE_EDITOR_COMPONENT` and `GRAPH_MODEL_BUILDER_COMPONENT` injection
-tokens. A diagram consumer therefore installs no CodeMirror package and no
-model-builder-specific peer; this retired the Phase 1 feature-to-feature debt.
+`/diagrams` does **not** import `/code-editor` or `/builders` at runtime.
+Those surfaces are host-provided through the `GRAPH_CODE_EDITOR_COMPONENT` and
+`GRAPH_MODEL_BUILDER_COMPONENT` injection tokens. A diagram consumer therefore
+installs no CodeMirror package and no model-builder entry; this retired the
+Phase 1 feature-to-feature debt.
 `@decaf-ts/as-zod` can still appear transitively through `@decaf-ts/as-graph`,
 never through this package.
 

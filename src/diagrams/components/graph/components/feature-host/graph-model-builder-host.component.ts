@@ -2,13 +2,13 @@
  * @module graph/components/feature-host/graph-model-builder-host
  * @description Dependency-free host for the graph's model-builder ports.
  *
- * Renders the host-provided model-builder component (from the root entry
- * point) when one is registered through {@link GRAPH_MODEL_BUILDER_COMPONENT};
- * otherwise it degrades to a JSON textarea, so the `/diagrams` entry point
- * keeps building and running without the optional code-editor peers.
+ * Renders the host-provided model-builder component when one is registered
+ * through {@link GRAPH_MODEL_BUILDER_COMPONENT}; otherwise it degrades to a
+ * JSON textarea, so the `/diagrams` entry point keeps building and running
+ * without the optional code-editor peers.
  */
 import { NgComponentOutlet } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, Output, reflectComponentType } from '@angular/core';
 import { IonTextarea } from '@ionic/angular';
 import { GRAPH_MODEL_BUILDER_COMPONENT } from './graph-feature-components';
 
@@ -66,12 +66,24 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
     return this.definition ? JSON.stringify(this.definition, null, 2) : '';
   }
 
-  /** Inputs forwarded to the registered model-builder component. */
+  /**
+   * Inputs forwarded to the registered model-builder component.
+   * @summary Only inputs the registered component declares are forwarded: setting an undeclared
+   * input throws NG0303. The model builder declares neither `structuredOutputMode` nor
+   * `definition`; a registered component that declares either still receives it.
+   * @return Inputs accepted by the registered component.
+   */
   outletInputs(): Record<string, unknown> {
-    return {
+    const component = this.component;
+    if (!component) return {};
+    const declared = new Set(
+      (reflectComponentType(component)?.inputs ?? []).flatMap((input) => [input.propName, input.templateName])
+    );
+    const candidates: Record<string, unknown> = {
       structuredOutputMode: this.structuredOutputMode,
       definition: this.definition,
     };
+    return Object.fromEntries(Object.entries(candidates).filter(([name]) => declared.has(name)));
   }
 
   /** Subscribes to the registered component's `structuredOutputChangeEvent` output. */

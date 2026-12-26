@@ -20,7 +20,7 @@ import { DcfCronSelectorFieldComponent } from '../../cron/components/cron-select
 import { DcfGanttComponent } from '../../gantt/components/gantt/gantt.component';
 import { DcfKanbanBoardComponent } from '../../kanban/components/kanban-board/kanban-board.component';
 import * as bootBarrel from '../../lib/components';
-import { DcfModelBuilderComponent } from '../../lib/components/builders/model/model-builder.component';
+import { DcfModelBuilderComponent } from '../../builders/model/model-builder.component';
 import { DcfMathInputComponent } from '../../math/components/math-input/math-input.component';
 import { DcfScrumBacklogComponent } from '../../scrum/components/scrum-backlog/scrum-backlog.component';
 import { DcfScrumSprintBoardComponent } from '../../scrum/components/scrum-sprint-board/scrum-sprint-board.component';

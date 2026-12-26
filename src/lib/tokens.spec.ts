@@ -153,7 +153,7 @@ describe('muted text token contrast (S8)', () => {
   it('the enumerated templates ship the AA-passing pairing', () => {
     const sites: Array<[string, RegExp]> = [
       ['src/lib/components/list/list-item/list-item.component.html', /text-gray-500 dark:text-gray-400/],
-      ['src/lib/components/builders/model/model-builder.component.html', /text-gray-500 dark:text-gray-400/],
+      ['src/builders/model/model-builder.component.html', /text-gray-500 dark:text-gray-400/],
     ];
     for (const [relativePath, pattern] of sites) {
       const content = readFileSync(join(process.cwd(), relativePath), 'utf-8');

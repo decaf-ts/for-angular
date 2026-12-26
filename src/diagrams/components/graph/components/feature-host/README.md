@@ -11,9 +11,10 @@ application registers through an injection token, or degrade to an Ionic fallbac
 
 ## `ngx-decaf-model-builder` (public)
 
-Hosts the graph editor's model-builder component. The selector is also used by the root
-entry's `DcfModelBuilderComponent`; this host's API is the one documented in the
-diagrams API table.
+Hosts the graph editor's model-builder component. The selector is shared with the
+`/builders` entry's `DcfModelBuilderComponent` (`src/builders/model/README.md`): a template that
+imports both classes gets two components for the same tag, so import only one. This host's
+`definition` / `structuredOutputMode` inputs apply to the host itself.
 
 ```html
 <ngx-decaf-model-builder
@@ -31,8 +32,11 @@ its `structuredOutputChangeEvent` is forwarded; without it, the fallback textare
 emits parsed JSON objects on input, or `{ model: raw }` when the text is not a valid
 JSON object. Empty text emits nothing.
 
-The host forwards only `structuredOutputMode` and `definition` to the registered
-component; root-entry builder inputs such as `preview` and `flavour` are not forwarded.
+The host forwards only inputs the registered component declares. `structuredOutputMode` and
+`definition` are forwarded to a registered component that declares them; the `/builders`
+model builder declares neither, so it renders without them and its
+`structuredOutputChangeEvent` is still forwarded. Builder inputs such as `preview` and
+`flavour` are not forwarded.
 
 ## `app-code-editor` (internal)
 

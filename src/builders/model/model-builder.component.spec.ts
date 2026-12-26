@@ -1,5 +1,5 @@
 /**
- * @module lib/components/builders/model/model-builder.component.spec
+ * @module builders/model/model-builder.component.spec
  * @description Behaviour contracts of the model builder component.
  * @summary Covers the full parity surface: property reordering (drag and keyboard, order
  * numbers in lockstep with the built model's explicit `@uiorder` decorators), the
@@ -15,7 +15,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { provideTestEngine, useEnglishTranslations } from '../../../../tests/TestEngine';
+import { provideTestEngine, useEnglishTranslations } from '../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
 import { email, model, required } from '@decaf-ts/decorator-validation';
 import { type ModelArg } from '@decaf-ts/decorator-validation';
@@ -26,21 +26,23 @@ import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import { hideOn, uielement, uilayoutprop, uilistprop, uimodel, UIKeys, uiorder } from '@decaf-ts/ui-decorators';
 import { DcfModelBuilderComponent } from './model-builder.component';
 import { ModelBuilderBlacklist } from './theme';
-import { DcfCardComponent } from '../../card/card.component';
-import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
-import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
-import { DcfCrudWizardComponent } from '../../crud-wizard/crud-wizard.component';
-import { DcfFieldsetComponent } from '../../fieldset/fieldset.component';
-import { DcfFileUploadComponent } from '../../file-upload/file-upload.component';
-import { DcfCheckboxComponent } from '../../form-elements/checkbox/checkbox.component';
-import { DcfInputFieldComponent } from '../../form-elements/input-field/input-field.component';
-import { DcfSelectComponent } from '../../form-elements/select/select.component';
-import { DcfTextAreaComponent } from '../../form-elements/text-area/text-area.component';
-import libEn from '../../../i18n/data/en.json';
-import libPt from '../../../i18n/data/pt.json';
-import { DcfListComponent } from '../../list/list.component';
-import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
-import { expectThemeOverrideRendered } from '../../../shared/theme-testing';
+import {
+  DcfCardComponent,
+  DcfCheckboxComponent,
+  DcfCrudFieldComponent,
+  DcfCrudFormComponent,
+  DcfCrudWizardComponent,
+  DcfFieldsetComponent,
+  DcfFileUploadComponent,
+  DcfInputFieldComponent,
+  DcfListComponent,
+  DcfSearchbarComponent,
+  DcfSelectComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
+import libEn from '../../lib/i18n/data/en.json';
+import libPt from '../../lib/i18n/data/pt.json';
+import { expectThemeOverrideRendered } from '../../lib/shared/theme-testing';
 
 /**
  * Reads the explicit `@uiorder` value the built model carries for one property.
@@ -98,9 +100,9 @@ class SpecLoadModel extends Model {
 describe('DcfModelBuilderComponent — property reordering', () => {
   it('keeps every static model-builder translation key in both catalogs', () => {
     const sourceFiles = [
-      'src/lib/components/builders/model/model-builder.component.html',
-      'src/lib/components/builders/model/model-builder.component.ts',
-      'src/lib/components/builders/model/theme.ts',
+      'src/builders/model/model-builder.component.html',
+      'src/builders/model/model-builder.component.ts',
+      'src/builders/model/theme.ts',
     ];
     const keys = new Set(
       sourceFiles.flatMap((file) =>
@@ -685,9 +687,9 @@ describe('DcfModelBuilderComponent — property reordering', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      const rows = Array.from<Element>(
-        fixture.nativeElement.querySelectorAll('[data-prop-handle]')
-      ).map((handle) => handle.parentElement as HTMLElement);
+      const rows = Array.from<Element>(fixture.nativeElement.querySelectorAll('[data-prop-handle]')).map(
+        (handle) => handle.parentElement as HTMLElement
+      );
       const actionName = (row: HTMLElement, icon: string): string | null => {
         const button = Array.from(row.querySelectorAll('button')).find((candidate) =>
           candidate.querySelector(`.ti-${icon}`)

@@ -1,5 +1,5 @@
 /**
- * @module lib/components/builders/model/theme
+ * @module builders/model/theme
  * @description Theme and type definitions for the model builder component.
  * @summary Holds the {@link IModelBuilderTheme} class-slot contract, the builder configuration
  * interfaces ({@link PropertyConfig}, {@link ModelConfig} and their nested shapes), the
@@ -30,7 +30,7 @@ import type { CrudOperationKeys, UIListItemPosition } from '@decaf-ts/ui-decorat
  * `instance` for booleans).
  *
  * @typedef PropType
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export type PropType = 'string' | 'number' | 'date' | 'boolean' | 'model';
 
@@ -40,7 +40,7 @@ export type PropType = 'string' | 'number' | 'date' | 'boolean' | 'model';
  * {@link UIElementConfig.customTag}.
  *
  * @typedef ComponentTag
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export type ComponentTag =
   | 'ngx-decaf-crud-field'
@@ -59,7 +59,7 @@ export type ComponentTag =
  * @summary `half` and `full` are resolved by the layout engine.
  *
  * @typedef LayoutCol
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export type LayoutCol = 1 | 2 | 'half' | 'full';
 
@@ -68,7 +68,7 @@ export type LayoutCol = 1 | 2 | 'half' | 'full';
  * @summary The empty string means "no explicit order".
  *
  * @typedef OrderValue
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export type OrderValue = 'first' | 'last' | '';
 
@@ -77,7 +77,7 @@ export type OrderValue = 'first' | 'last' | '';
  * @summary Mirrors the decorator-validation validators the builder applies before building.
  *
  * @interface ValidatorConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface ValidatorConfig {
   /**
@@ -126,7 +126,7 @@ export interface ValidatorConfig {
  * @summary Holds the rendered tag plus the display props forwarded to the element.
  *
  * @interface UIElementConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface UIElementConfig {
   /**
@@ -201,7 +201,7 @@ export interface UIElementConfig {
  * @description `@uilayoutprop` / `@uiorder` / `@hideOn` configuration collected for one property.
  *
  * @interface UILayoutConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface UILayoutConfig {
   /**
@@ -234,7 +234,7 @@ export interface UILayoutConfig {
  * @description Full editable configuration of one builder property.
  *
  * @interface PropertyConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface PropertyConfig {
   /**
@@ -313,7 +313,7 @@ export interface PropertyConfig {
  * @description `@uichild` configuration collected for a nested model property.
  *
  * @interface UiChildConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface UiChildConfig {
   /**
@@ -356,7 +356,7 @@ export interface UiChildConfig {
  * @description Errors reported by a nested child builder.
  *
  * @interface InnerModelErrors
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface InnerModelErrors {
   /**
@@ -375,7 +375,7 @@ export interface InnerModelErrors {
  *
  * @const DEFAULT_UICHILD
  * @type {Partial}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const DEFAULT_UICHILD: Partial<UiChildConfig> = {
   tag: 'ngx-decaf-fieldset',
@@ -388,7 +388,7 @@ export const DEFAULT_UICHILD: Partial<UiChildConfig> = {
  * @description Entry of the list item property catalog offered by the builder.
  *
  * @interface ListItemPropOption
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface ListItemPropOption {
   /**
@@ -410,7 +410,7 @@ export interface ListItemPropOption {
  *
  * @const LIST_ITEM_PROPS
  * @type {ListItemPropOption[]}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const LIST_ITEM_PROPS: ListItemPropOption[] = [
   { value: 'title', label: 'component.model_builder.list_props.title' },
@@ -423,7 +423,7 @@ export const LIST_ITEM_PROPS: ListItemPropOption[] = [
  * @description Model-level configuration edited by the builder.
  *
  * @interface ModelConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 /**
  * @description Sections of the builder that a host can hide through the `blacklist` input.
@@ -433,7 +433,7 @@ export const LIST_ITEM_PROPS: ListItemPropOption[] = [
  *
  * @const ModelBuilderBlacklist
  * @type {Record}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const ModelBuilderBlacklist = {
   UILAYOUT: uilayout.name,
@@ -450,7 +450,7 @@ export const ModelBuilderBlacklist = {
  * @description Blacklist key accepted by the `blacklist` input.
  *
  * @typedef ModelBuilderBlacklistKey
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export type ModelBuilderBlacklistKey = (typeof ModelBuilderBlacklist)[keyof typeof ModelBuilderBlacklist];
 
@@ -458,7 +458,7 @@ export type ModelBuilderBlacklistKey = (typeof ModelBuilderBlacklist)[keyof type
  * @description Model-level configuration edited by the builder.
  *
  * @interface ModelConfig
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface ModelConfig {
   /**
@@ -517,7 +517,7 @@ export interface ModelConfig {
  *
  * @const DEFAULT_VALIDATORS
  * @type {ValidatorConfig}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const DEFAULT_VALIDATORS: ValidatorConfig = {
   required: false,
@@ -535,7 +535,7 @@ export const DEFAULT_VALIDATORS: ValidatorConfig = {
  *
  * @const DEFAULT_UI
  * @type {UIElementConfig}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const DEFAULT_UI: UIElementConfig = {
   uielement: true,
@@ -554,7 +554,7 @@ export const DEFAULT_UI: UIElementConfig = {
  *
  * @const DEFAULT_LAYOUT
  * @type {UILayoutConfig}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const DEFAULT_LAYOUT: UILayoutConfig = {
   col: 1,
@@ -569,7 +569,7 @@ export const DEFAULT_LAYOUT: UILayoutConfig = {
  *
  * @const DEFAULT_MODEL_CONFIG
  * @type {ModelConfig}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const DEFAULT_MODEL_CONFIG: ModelConfig = {
   name: '',
@@ -589,7 +589,7 @@ export const DEFAULT_MODEL_CONFIG: ModelConfig = {
  * input, a plain text input or a comma-separated page-title list.
  *
  * @typedef RenderComponentExtraKind
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export type RenderComponentExtraKind = 'boolean' | 'number' | 'text' | 'titles';
 
@@ -599,7 +599,7 @@ export type RenderComponentExtraKind = 'boolean' | 'number' | 'text' | 'titles';
  * edit away — no template or handler changes.
  *
  * @interface RenderComponentExtra
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface RenderComponentExtra {
   /**
@@ -627,7 +627,7 @@ export interface RenderComponentExtra {
  * @description Descriptor of one render component offered by the builder.
  *
  * @interface RenderComponentOption
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface RenderComponentOption {
   /**
@@ -654,7 +654,7 @@ export interface RenderComponentOption {
  *
  * @const RENDER_COMPONENTS
  * @type {RenderComponentOption[]}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const RENDER_COMPONENTS: RenderComponentOption[] = [
   {
@@ -708,7 +708,7 @@ export const RENDER_COMPONENTS: RenderComponentOption[] = [
  *
  * @const MAX_PROPERTIES
  * @type {number}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const MAX_PROPERTIES = 30;
 
@@ -716,7 +716,7 @@ export const MAX_PROPERTIES = 30;
  * @description Entry of the component tag catalog offered by the builder.
  *
  * @interface ComponentTagOption
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface ComponentTagOption {
   /**
@@ -736,7 +736,7 @@ export interface ComponentTagOption {
  *
  * @const COMPONENT_TAGS
  * @type {ComponentTagOption[]}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const COMPONENT_TAGS: ComponentTagOption[] = [
   { value: 'ngx-decaf-crud-field', label: 'component.model_builder.tags.crud_field' },
@@ -756,7 +756,7 @@ export const COMPONENT_TAGS: ComponentTagOption[] = [
  *
  * @const INPUT_TYPES
  * @type {string[]}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const INPUT_TYPES = [
   'text',
@@ -785,7 +785,7 @@ export const INPUT_TYPES = [
  *
  * @const HIDE_ON_OPS
  * @type {CrudOperationKeys[]}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const HIDE_ON_OPS: CrudOperationKeys[] = [
   OperationKeys.CREATE,
@@ -799,7 +799,7 @@ export const HIDE_ON_OPS: CrudOperationKeys[] = [
  * @summary Auto-capitalizes the label from the property name, mirroring the upstream behaviour.
  *
  * @function makeProperty
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {string} [name] - Property name (empty by default).
  * @param {PropType} [type] - Property data type (string by default).
  * @param {boolean} [primaryKey] - Whether the property is the model primary key (false by default).
@@ -825,7 +825,7 @@ export function makeProperty(name = '', type: PropType = 'string', primaryKey = 
  * the `ModelBuilder` decorator pipeline.
  *
  * @function clearUiMetadata
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {string} decoratorKey - Metadata key to delete (e.g. `uielement.name`).
  * @param {string} [metadataLocation] - Explicit metadata location; defaults to the UI reflect
  * bucket of the property.
@@ -855,7 +855,7 @@ export function clearUiMetadata(decoratorKey: string, metadataLocation?: string)
  * the clearer goes through `apply`.
  *
  * @function clearMetadata
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {string} decoratorKey - Metadata key to delete.
  * @param {string} [metadataKey] - Explicit metadata location (see {@link clearUiMetadata}).
  * @return {Function} The applicable decorator.
@@ -873,7 +873,7 @@ export function clearMetadata(decoratorKey: string, metadataKey?: string) {
  * configuration.
  *
  * @function mergeModelMetadata
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {Constructor} source - The updated (generated) constructor.
  * @param {Constructor} target - The initial (input) constructor receiving the merge.
  * @return {void}
@@ -917,7 +917,7 @@ export function mergeModelMetadata(source: Constructor, target: Constructor): vo
  * @summary The `custom` entry defers to the free-form tag, falling back to a raw input.
  *
  * @function resolveTag
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {UIElementConfig} ui - The property UI configuration.
  * @return {string} The resolved tag.
  */
@@ -931,7 +931,7 @@ export function resolveTag(ui: UIElementConfig): string {
  * data type maps onto its natural input type.
  *
  * @function resolveInputType
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {PropType} propType - The property data type.
  * @param {string} uiType - The explicit UI type hint.
  * @return {string} The resolved HTML input type.
@@ -955,7 +955,7 @@ export function resolveInputType(propType: PropType, uiType: string): string {
  * @summary A part without a `:` separator uses its value as the label.
  *
  * @function parseOptions
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  * @param {string} optionsStr - Raw comma-separated options string.
  * @return {Array} Parsed option list.
  */
@@ -976,7 +976,7 @@ export function parseOptions(optionsStr: string): { value: string; label: string
  * `dark:` counterparts.
  *
  * @interface IModelBuilderTheme
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export interface IModelBuilderTheme {
   /**
@@ -1220,7 +1220,7 @@ export interface IModelBuilderTheme {
  *
  * @const modelBuilderTheme
  * @type {IModelBuilderTheme}
- * @memberOf module:lib/components/builders/model/theme
+ * @memberOf module:builders/model/theme
  */
 export const modelBuilderTheme = {
   root: 'flex flex-col gap-6',

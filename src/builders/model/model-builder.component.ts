@@ -1,5 +1,5 @@
 /**
- * @module lib/components/builders/model/model-builder.component
+ * @module builders/model/model-builder.component
  * @description Interactive Decaf model builder component module.
  * @summary Exposes {@link DcfModelBuilderComponent}, a panel that assembles a Decaf model at
  * runtime: model-level settings (name, description, `uimodel`/`uilayout`/`uilistmodel` tags) and a
@@ -44,27 +44,30 @@ import {
 } from '@decaf-ts/ui-decorators';
 import { IonReorder, IonReorderGroup, ItemReorderEventDetail } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DcfBaseDirective } from '../../../directives/base/base.directive';
-import { Dynamic } from '../../../engine/decorators';
-import { CPTKN } from '../../../shared/constants';
-import { provideDecafDynamicComponents } from '../../../shared/dynamic-components';
-import type { SelectOption } from '../../../shared/types';
-import { DcfAddPropertiesComponent } from '../../add-properties/add-properties.component';
-import { DcfButtonComponent } from '../../button/button.component';
-import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
-import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
-import { DcfCrudWizardComponent } from '../../crud-wizard/crud-wizard.component';
-import { DcfFieldsetComponent } from '../../fieldset/fieldset.component';
-import { DcfFileUploadComponent } from '../../file-upload/file-upload.component';
-import { DcfCheckboxComponent } from '../../form-elements/checkbox/checkbox.component';
-import { DcfInputFieldComponent } from '../../form-elements/input-field/input-field.component';
-import { DcfSelectComponent } from '../../form-elements/select/select.component';
-import { DcfTextAreaComponent } from '../../form-elements/text-area/text-area.component';
-import { DcfIconComponent } from '../../icon/icon.component';
-import { DcfListComponent } from '../../list/list.component';
-import { DcfRendererComponent } from '../../renderer/renderer.component';
-import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
-import { DcfTableComponent } from '../../table/table.component';
+import {
+  CPTKN,
+  DcfAddPropertiesComponent,
+  DcfBaseDirective,
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfCrudFieldComponent,
+  DcfCrudFormComponent,
+  DcfCrudWizardComponent,
+  DcfFieldsetComponent,
+  DcfFileUploadComponent,
+  DcfIconComponent,
+  DcfInputFieldComponent,
+  DcfListComponent,
+  DcfRendererComponent,
+  DcfSearchbarComponent,
+  DcfSelectComponent,
+  DcfTableComponent,
+  DcfTextAreaComponent,
+  Dynamic,
+  mergeTheme,
+  provideDecafDynamicComponents,
+} from '@decaf-ts/for-angular';
+import type { SelectOption } from '@decaf-ts/for-angular';
 import type { CrudOperationKeys, UIListItemPosition } from '@decaf-ts/ui-decorators';
 import type {
   IModelBuilderTheme,
@@ -95,7 +98,6 @@ import {
 } from './theme';
 import { ModelBuilderBlacklist } from './theme';
 import type { InnerModelErrors, ModelBuilderBlacklistKey, UiChildConfig } from './theme';
-import { mergeTheme } from '../../../shared/helpers';
 
 /**
  * @description Interactive builder that assembles a Decaf model from editable settings.
@@ -105,7 +107,7 @@ import { mergeTheme } from '../../../shared/helpers';
  * `preview` input enabled, the built model renders through the unified renderer in CREATE mode.
  * @class DcfModelBuilderComponent
  * @extends {DcfBaseDirective}
- * @memberOf module:lib/components/builders/model/model-builder.component
+ * @memberOf module:builders/model/model-builder.component
  */
 @Dynamic()
 @Component({
@@ -168,7 +170,9 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @summary Default component theme merged one level deep with the consumer `theme` override.
    * @type {Signal<IModelBuilderTheme>}
    */
-  protected readonly resolvedTheme = computed<IModelBuilderTheme>(() => mergeTheme<IModelBuilderTheme>(modelBuilderTheme, this.theme()));
+  protected readonly resolvedTheme = computed<IModelBuilderTheme>(() =>
+    mergeTheme<IModelBuilderTheme>(modelBuilderTheme, this.theme())
+  );
 
   /**
    * @description Whether the live preview panel is rendered beside the builder.

@@ -11,7 +11,7 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uimodel } from '@decaf-ts/ui-decorators';
-import { DcfModelBuilderComponent } from '../../lib/components/builders/model/model-builder.component';
+import { DcfModelBuilderComponent } from '../../builders/model/model-builder.component';
 
 /**
  * Root model for the model-builder route.
@@ -22,8 +22,7 @@ import { DcfModelBuilderComponent } from '../../lib/components/builders/model/mo
 export class ModelBuilderPageModel extends Model {
   /**
    * @description Component this route renders by tag that is not served at boot: the model builder,
-   * outside the boot barrel (the primary barrel does not export `./components/builders` and the
-   * `/builders` entry exports the dashboard builder only). The rendering engine does not read this
+   * from the `@decaf-ts/for-angular/builders` entry, outside the primary barrel. The rendering engine does not read this
    * property; the reference keeps the component's import alive, so evaluating this module runs its
    * `@Dynamic()` and registers `ngx-decaf-model-builder`.
    */

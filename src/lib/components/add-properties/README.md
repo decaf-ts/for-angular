@@ -105,9 +105,9 @@ actions). Implements `IDecafComponent` and is registered with `@Dynamic()` under
 - Never pass `[label]` to a `readonly` `ngx-decaf-input` (dangling `for`); render the caption
   separately.
 - `DcfModelBuilderComponent` embeds this component for its two property-editing surfaces
-  (`src/lib/components/builders/model/model-builder.component.ts` — import at line 52,
-  standalone `imports` at line 119; `src/lib/components/builders/model/model-builder.component.html`
-  — rendered at lines 462 and 602): child-model extra props (`[inputObject]="prop.uiChild?.props ?? {}"`,
+  (`src/builders/model/model-builder.component.ts` — import at line 49,
+  standalone `imports` at line 121; `src/builders/model/model-builder.component.html`
+  — rendered at lines 482 and 622): child-model extra props (`[inputObject]="prop.uiChild?.props ?? {}"`,
   `[readonlyProperties]="['name', 'multiple']"`,
   `(objectBuildEvent)="updateUiChildProperties(i, $event)"`) and `uilistprop` extra props when
   `prop.ui.uilistpropOn === true` (`[inputObject]="prop.ui.uilistpropProps ?? {}"`,

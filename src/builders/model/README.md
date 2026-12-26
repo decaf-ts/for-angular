@@ -3,13 +3,6 @@
 Guide for LLM agents using this component. Read this before writing consumer code or
 touching the component internals.
 
-> **Public selector collision (TICKET-24-12-2026-05):** the exported `ngx-decaf-model-builder`
-> selector belongs to `GraphModelBuilderHostComponent` in the `diagrams` entry point. The
-> `DcfModelBuilderComponent` in this folder is internal (not exported from the package); it is
-> host-registered under `GRAPH_MODEL_BUILDER_COMPONENT` and rendered by that host. Bind only
-> `definition`, `structuredOutputMode` and `structuredOutputChangeEvent` on the selector; the
-> inputs listed for the internal component below are not public selector inputs.
-
 ## What it is
 
 Interactive builder that assembles a Decaf model at runtime: model-level settings (name,
@@ -19,25 +12,70 @@ property list where each entry configures validators, `@uielement`, `@uilayoutpr
 pipeline; with `preview` enabled the built instance renders live through the unified
 renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`.
 
+Lives in the secondary entry point `@decaf-ts/for-angular/builders` (source `src/builders/`).
+
+> **Shared selector limit:** `ngx-decaf-model-builder` is also the selector of
+> `GraphModelBuilderHostComponent` in the `diagrams` entry point. A template that imports
+> both classes gets two components for the same tag; import only the one you place. On the
+> diagrams host only `definition`, `structuredOutputMode` and `structuredOutputChangeEvent`
+> are accepted; bind the builder inputs below on `DcfModelBuilderComponent`.
+
 ## Consumer API
 
-The exported `ngx-decaf-model-builder` (diagrams host) binds:
+```ts
+import {
+  DcfModelBuilderComponent,
+  ModelBuilderBlacklist,
+  modelBuilderTheme,
+} from '@decaf-ts/for-angular/builders';
+```
 
 ```html
 <ngx-decaf-model-builder
-  [definition]="{ model: 'User' }"      <!-- structured-output definition forwarded to the registered builder -->
-  [structuredOutputMode]="true"         <!-- forwarded to the registered builder -->
-  (structuredOutputChangeEvent)="onDefinition($event)"
+  [theme]="theme"                       <!-- Partial<IModelBuilderTheme> override -->
+  [preview]="true"                      <!-- live preview panel (default true) -->
+  [flavour]="'ram'"                     <!-- uses() flavour on the built class; '' by default -->
+  [blacklist]="[ModelBuilderBlacklist.HIDEON]" <!-- sections to hide -->
+  [inputModelConstructor]="MyModel"     <!-- load editor state from a class -->
+  [inputModel]="modelInstance"          <!-- or from an instance (constructor wins) -->
+  (structuredOutputChangeEvent)="onDefinition($event)" <!-- { model } after a successful build -->
+  (modelBuildEvent)="onBuilt($event)"   <!-- Model | Constructor<Model> on every build -->
+  (childErrorsEvent)="onChildErrors($event)" <!-- InnerModelErrors from nested builders -->
 />
 ```
 
-Without a host-registered builder the host falls back to a JSON textarea that emits
-`structuredOutputChangeEvent` (parsed object, or `{ model: <raw text> }`).
+The entry is one bundle with the dashboard builder: a consumer of the model builder installs
+`gridstack` too (optional peer of the package).
 
-The internal `DcfModelBuilderComponent` (registered by the app through
-`GRAPH_MODEL_BUILDER_COMPONENT`, not exported) has these inputs, which are not bindable on
-the exported selector: `preview`, `flavour`, `blacklist`, `inputModelConstructor`,
-`inputModel`, `className`.
+Exported types: `IModelBuilderTheme`, `ModelConfig`, `PropertyConfig`, `ValidatorConfig`,
+`UIElementConfig`, `UILayoutConfig`, `UiChildConfig`, `InnerModelErrors`, `ModelBuilderBlacklistKey`,
+`PropType`, `ComponentTag`, `LayoutCol`, `OrderValue`. `modelBuilderTheme` is the default class
+map and `ModelBuilderBlacklist` the section keys accepted by `blacklist`.
+
+### Registration
+
+- **Direct template import:** importing `DcfModelBuilderComponent` runs its `@Dynamic()`
+  registration under `ngx-decaf-model-builder`; add it to the consuming component's `imports`.
+- **Page model (lazy route):** list it once in the route model's `static ngxProviders`:
+
+  ```ts
+  @uimodel('ngx-decaf-model-builder')
+  @model()
+  export class MyModelBuilderPageModel extends Model {
+    static ngxProviders = [DcfModelBuilderComponent];
+  }
+  ```
+
+- **Graph editor host (`diagrams` entry):** provide the token so the host renders this builder
+  instead of the JSON textarea fallback:
+
+  ```ts
+  { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }
+  ```
+
+  The host forwards only inputs the registered component declares; this component declares
+  neither `definition` nor `structuredOutputMode`, so the host passes neither and still forwards
+  `structuredOutputChangeEvent`.
 
 State is exposed as signals (no persistence — the host owns it): `modelConfig`,
 `properties`, `builtModel`, `buildError`, `buildInfo` (`{ name, count, props }`). Build
@@ -72,11 +110,11 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   the `flavour` input is set; then per property the primitive attribute (`string`/`number`/`date`/
   `instance` for boolean, or the child constructor for `model` — a `model` property without a
   built child fails with the localized `errors.missing_child_model`),
-  `instance` for boolean), the validators (required/min/max/minlength/maxlength/pattern/
-  email/url) and one optional decorator per toggle — each applies or CLEARS its metadata
-  when switched off: `description()` (empty description clears), `uielement` (off also
-  resets `hideOn` to `[]`), `uilayoutprop(col,row)`, the `pk()` primary-key decorator,
-  and `uilistprop(listProp, extraProps)` (kept last so the list mapping lands on the final
+  the validators (required/min/max/minlength/maxlength/pattern/email/url) and one optional
+  decorator per toggle — each applies or CLEARS its metadata when switched off:
+  `description()` (empty description clears), `uielement` (off also resets `hideOn` to
+  `[]`), `uilayoutprop(col,row)`, the `pk()` primary-key decorator, and
+  `uilistprop(listProp, extraProps)` (kept last so the list mapping lands on the final
   decorated attribute), then optional `uiorder` and `hideOn(...)`. After the loop the build
   sweeps the stale metadata of every renamed property (`previousPropertyNames`) out of both
   the `properties` and the UI reflect buckets. A model without any primary key fails with
@@ -118,7 +156,6 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   back to `1`; empty order number and validator bounds clear to `null`.
 - **Options parsing**: `ui.options` strings like `'admin:Administrator, user:Regular User'`
   become `{ text, value }` options.
-
 - **Child models** (`type: 'model'`): switching the data type to `model` resets the default
   value and wires `uiChild` (tag, isArray, serialize, extra props via the embedded
   `ngx-decaf-add-properties` with `readonlyProperties="['name','multiple']"`, and a nested
@@ -165,10 +202,11 @@ The component spec covers property reordering, the `structuredOutputChangeEvent`
 empty-name contracts, the primary-key semantics (P1–P3), per-property default values
 (D1–D3), the decorator toggles and metadata cleanup (T1–T5), the model-settings parity
 (M1–M4), the input model loading (L1–L3) and the child models (C1–C3), plus the a11y
-contracts (C20–C23) and the i18n key contract:
+contracts (C20–C23) and the i18n key contract. The entry spec proves the export and both
+consumer registrations:
 
 ```bash
-npm run test:fast -- --include='lib/components/builders/model/model-builder.component.spec.ts'
+npm run test:fast -- --include='builders/model/model-builder.component.spec.ts' --include='builders/public-api.spec.ts'
 ```
 
 Never run raw `npx ng test` for these specs — checks go through the `package.json` scripts
@@ -176,7 +214,6 @@ Never run raw `npx ng test` for these specs — checks go through the `package.j
 
 ## Theme override (`theme` input)
 
-The exported `ngx-decaf-model-builder` host has no `theme` input. The internal
-`DcfModelBuilderComponent` carries its own `theme` input (`Partial<IModelBuilderTheme>`),
-merged one level deep over the default theme constant by its `resolvedTheme` computed; it is
-configured on the internal component, never through the exported selector.
+`DcfModelBuilderComponent` carries the public `theme` input (`Partial<IModelBuilderTheme>`),
+merged one level deep over `modelBuilderTheme` by its `resolvedTheme` computed; slots not
+overridden keep their defaults.

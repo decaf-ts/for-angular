@@ -8,7 +8,7 @@ import {
   GRAPH_MODEL_BUILDER_COMPONENT,
 } from '../diagrams/components/graph/components/feature-host/graph-feature-components';
 import { DcfCodeEditorComponent } from '../code-editor/components/code-editor/code-editor.component';
-import { DcfModelBuilderComponent } from '../lib/components/builders/model/model-builder.component';
+import { DcfModelBuilderComponent } from '../builders/model/model-builder.component';
 import { Environment } from '../environments/environment';
 import { provideDecafAccessRules } from '../lib/directives/visible-when/visible-when.directive';
 import {
