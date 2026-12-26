@@ -34,7 +34,7 @@ via `@Dynamic()`.
   [label]="labelKey"       <!-- translated visible text; replaces projected content and names control by default -->
   [startIcon]="icon"       <!-- trusted HTML (safeHtml) -->
   [endIcon]="icon"
-  [attr.aria-label]        <!-- bind via the ariaLabel input: aria-label="..." -->
+  [ariaLabel]="label"      <!-- aria-label / [aria-label] also work; [attr.aria-label] does not reach the inner control -->
   [ariaDescribedBy]="descriptionIds" <!-- forwarded to the native control -->
   [ariaControls]="controlledIds" <!-- forwarded to the native control -->
   [ariaHasPopup]="'menu'"  <!-- boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog'; forwarded to the native control -->

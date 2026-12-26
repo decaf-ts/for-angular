@@ -19,8 +19,8 @@ Pure presentational: all styling comes from the computed Tailwind class string i
   [size]="size"        <!-- 'small' | 'default' | 'large'; default 'default' -->
   [color]="color"      <!-- BadgeColor; default 'primary' -->
   [ariaLive]="'polite'" <!-- optional: 'off' | 'polite' | 'assertive' -->
-  [startIcon]="icon"   <!-- trusted HTML (safeHtml); optional -->
-  [endIcon]="icon"     <!-- trusted HTML (safeHtml); optional -->
+  [startIcon]="icon"   <!-- Tabler icon name (e.g. 'check') or legacy inline <svg>; optional -->
+  [endIcon]="icon"     <!-- Tabler icon name (e.g. 'check') or legacy inline <svg>; optional -->
 >Active</ngx-decaf-badge>
 ```
 
@@ -39,8 +39,9 @@ ordinary consumer inputs.
 ### Behavior contracts
 
 - Host carries `class="flex"`; the visible element is the inner `<span>`.
-- Icons render only when non-empty, before/after the projected label, through the
-  `safeHtml` pipe (sanitizer bypassed — developer-controlled markup only).
+- Icons render only when non-empty, before/after the projected label. A registered Tabler
+  icon name (preferred) renders through `ngx-decaf-icon`; inline `<svg` markup (legacy)
+  renders through the `safeHtml` pipe (sanitizer bypassed — developer-controlled markup only).
 - The full class string is a single `computed` (`elementClass`): every input change
   re-resolves shape, size and `color[fill][color]` from the theme map.
 - **Dark palette text contrast** (BUG-23-11-2026-06): every `clear` and `outline` slot
