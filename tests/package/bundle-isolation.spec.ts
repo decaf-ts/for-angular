@@ -64,7 +64,6 @@ const CORE_SPECIFIERS = [
 
 const FEATURE_SPECIFIERS: Record<string, string[]> = {
   '.': [],
-  './agent': ['@decaf-ts/as-graph/shared', '@ai-sdk/angular'],
   './barcode': ['@bwip-js/browser'],
   './builders': ['gridstack'],
   './calendar': [],
@@ -91,13 +90,11 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
 };
 
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
-  './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams'],
   './scrum': ['@decaf-ts/for-angular/kanban'],
   './terminal': [],
 };
 
 const NON_SCRUM_FEATURE_DIRECTORIES = [
-  'agent',
   'gantt',
   'builders',
   'calendar',
@@ -112,7 +109,6 @@ const NON_SCRUM_FEATURE_DIRECTORIES = [
 ];
 
 const OPTIONAL_PEER_PACKAGES = [
-  '@ai-sdk/angular',
   '@angular/cdk',
   '@bwip-js/browser',
   '@codemirror/autocomplete',
@@ -337,7 +333,7 @@ PACKAGE_SUITE(PACKED_ISOLATION_TITLE, () => {
     expect(peers['@faker-js/faker']).toBeUndefined();
   });
 
-  it.each(['./agent', './cron', './storyboard', './barcode', './charts', './code-editor', './diagrams', './math'])(
+  it.each(['./cron', './storyboard', './barcode', './charts', './code-editor', './diagrams', './math'])(
     '%s ships its README, declarations, and FESM',
     (exportKey) => {
       const exportsMap = packedPackageJson['exports'] as Record<string, unknown>;
@@ -352,7 +348,7 @@ PACKAGE_SUITE(PACKED_ISOLATION_TITLE, () => {
   it('keeps the extracted feature implementations out of the root FESM', () => {
     const rootSource = fs.readFileSync(path.join(extractRoot, 'fesm2022', fesmFileOf('.')), 'utf8');
     expect(rootSource).not.toMatch(
-      /DcfAgentChatComponent|DcfCronSelectorFieldComponent|DcfCronBuilderComponent|DcfStoryboardTutorialComponent/
+      /DcfCronSelectorFieldComponent|DcfCronBuilderComponent|DcfStoryboardTutorialComponent/
     );
     expect(rootSource).not.toMatch(/cronstrue/);
     expect(rootSource).not.toMatch(/@decaf-ts\/as-zod|from ['"]zod['"]/);

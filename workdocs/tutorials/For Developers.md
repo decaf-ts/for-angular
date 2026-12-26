@@ -144,7 +144,7 @@ Both projects live in a single `angular.json` and share `src/`, following the sa
     ├── ng-package.json   # ng-packagr config for the library
     ├── lib/              # the library root entry point
     │   └── public-apis.ts# public API entry point
-    ├── <entry>/          # secondary entry points: agent, barcode, calendar, camera, charts, code-editor,
+    ├── <entry>/          # secondary entry points: barcode, calendar, camera, charts, code-editor,
     │                     # cron, diagrams, gantt, kanban, math, scanner, scrum, storyboard
     ├── app/              # the test application (Ionic sidemenu)
     ├── stories/          # story helpers, story models and the stories that show no single component

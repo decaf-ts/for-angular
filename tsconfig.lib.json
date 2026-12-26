@@ -14,7 +14,6 @@
   // list the lib program has zero inputs (empty type-check, no lint project).
   "include": [
     "src/lib/**/*.ts",
-    "src/agent/**/*.ts",
     "src/barcode/**/*.ts",
     "src/calendar/**/*.ts",
     "src/camera/**/*.ts",

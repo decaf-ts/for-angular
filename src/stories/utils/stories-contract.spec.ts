@@ -17,10 +17,6 @@ const STAYS = [
 
 /** Stories outside `src/stories` that draw no frame, each with the reason. */
 const NO_FRAME: Record<string, string> = {
-  'src/agent/components/agent-chat/agent-chat.stories.ts': 'the chat surface fills the page',
-  'src/agent/components/agent-chat/agent-chat-fake.stories.ts': 'the chat surface fills the page',
-  'src/agent/components/chat-conversation/chat-conversation.stories.ts': 'the transcript fills the page',
-  'src/agent/components/dsw-settings-drawer/dsw-settings-drawer.stories.ts': 'it opens over the page',
   'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.stories.ts': 'it opens over the page',
   'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-configs.stories.ts':
     'it opens over the page',
@@ -101,7 +97,7 @@ describe('stories-contract', () => {
   });
 
   it('reports darkModeTemplate, a relative path into src/lib and an import of src/app', () => {
-    const path = 'src/agent/components/x/x.stories.ts';
+    const path = 'src/terminal/components/x/x.stories.ts';
     const source = `${framed}
       import { A } from '../../../lib/a';
       import { B } from '../../../app/models/B';

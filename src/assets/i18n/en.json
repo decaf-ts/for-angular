@@ -80,7 +80,6 @@
     "barcode": "Barcode",
     "kanban": "Kanban",
     "gantt": "Gantt",
-    "chat": "Chat",
     "calendar": "Calendar",
     "codeEditor": "Code Editor",
     "graph": "Graph",
@@ -627,29 +626,6 @@
     },
     "overrides": {
       "formHint": "CRUD view props are active."
-    },
-    "chat": {
-      "eyebrow": "Scripted agent surface",
-      "title": "Agent chat demo",
-      "subtitle": "Every response on this page is generated locally from deterministic fixtures. No backend, network, or model call is made.",
-      "scenario": {
-        "label": "Demo scenario",
-        "conversation": "Full roundtrip",
-        "structured": "Structured object"
-      },
-      "header": "Agent chat (fake mode)",
-      "host": {
-        "aria": "Fake agent chat"
-      },
-      "panels": {
-        "aria": "Roundtrip components",
-        "tools": "Tool results",
-        "workflow": "Workflow status",
-        "progress": "Progress",
-        "agent": "Agent step",
-        "nested": "Nested agent",
-        "approval": "Approval"
-      }
     }
   },
   "employee": {
@@ -929,21 +905,6 @@
     "viewScale": "View scale",
     "chart": "Gantt chart",
     "chartTasks": "Gantt chart tasks"
-  },
-  "demoChat": {
-    "subtitle": "Every response on this page is generated locally from deterministic fixtures. No backend, network, or model call is made.",
-    "scenarioLabel": "Demo scenario",
-    "scenarioConversation": "Full roundtrip",
-    "scenarioStructured": "Structured object",
-    "hostAria": "Fake agent chat",
-    "panelsAria": "Roundtrip components",
-    "header": "Agent chat (fake mode)",
-    "panelsTools": "Tool results",
-    "panelsWorkflow": "Workflow status",
-    "panelsProgress": "Progress",
-    "panelsAgent": "Agent step",
-    "panelsNested": "Nested agent",
-    "panelsApproval": "Approval"
   },
   "storyboardPage": {
     "title": "Storyboard tutorial",
