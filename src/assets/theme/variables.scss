@@ -317,6 +317,16 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-focus-ring: 0 0 0 3px rgba(var(--dcf-color-primary-rgb), 0.25);
   --dcf-space-px: 1px;
   --dcf-font-weight-medium: 500;
+
+  /* Tooltip surface: the page background mixed with 30% shade, darker on a light page and
+     lighter on a dark page (the dark palette overrides the mix below), so the balloon follows
+     any application page colour and separates from it in both palettes. */
+  --dcf-tooltip-shade: 30%;
+  --dcf-tooltip-background: color-mix(
+    in oklch,
+    var(--dcf-background-color),
+    black var(--dcf-tooltip-shade)
+  );
 }
 
 /* Touch screens only (coarse primary pointer): larger targets, and 16px text so iOS does not zoom on focus.
@@ -352,6 +362,11 @@ body.dark {
   --dcf-text-color-rgb: var(--dcf-color-contrast-white-rgb);
   --dcf-background-color: var(--dcf-color-gray-9);
   --dcf-background-color-rgb: 17, 24, 39;
+  --dcf-tooltip-background: color-mix(
+    in oklch,
+    var(--dcf-background-color),
+    white var(--dcf-tooltip-shade)
+  );
   --dcf-border-color: var(--dcf-color-gray-7);
 
   --dcf-card-background: var(--dcf-color-gray-8);

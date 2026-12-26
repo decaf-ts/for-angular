@@ -160,5 +160,26 @@ describe('DcfTooltipDirective', () => {
         expectTooltipRendered(hostEl, tooltipTheme.color[color]);
       }
     });
+
+    it('neutral balloons take the page-derived surface instead of a fixed gray', () => {
+      for (const color of ['dark', 'light'] as const) {
+        const tokens = tooltipTheme.color[color].split(' ').filter(Boolean);
+        expect(tokens).toContain('bg-tooltip');
+        expect(tokens).toContain('text-gray-900');
+        expect(tokens).toContain('dark:text-white');
+        expect(tokens).not.toContain('bg-gray-500');
+        expect(tokens).not.toContain('bg-gray-100');
+        expect(tokens).not.toContain('dark:bg-gray-950');
+      }
+    });
+
+    it('coloured balloons keep their light tint and share the page-derived dark surface', () => {
+      for (const color of ['primary', 'success', 'error', 'warning', 'info'] as const) {
+        const tokens = tooltipTheme.color[color].split(' ').filter(Boolean);
+        expect(tokens).toContain('dark:bg-tooltip');
+        expect(tokens).not.toContain('dark:bg-gray-950');
+        expect(tokens.some((token) => token.startsWith('dark:text-'))).toBe(true);
+      }
+    });
   });
 });

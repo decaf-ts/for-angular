@@ -22,6 +22,7 @@ import { fileInputTheme } from './components/form-elements/file-input/theme';
 import { datePickerTheme } from './components/form-elements/date-picker/theme';
 import { timePickerTheme } from './components/form-elements/time-picker/theme';
 import { progressTheme } from './components/progress/theme';
+import { tooltipTheme } from './directives/tooltip/config';
 import type { ElementColor } from './shared/types';
 
 /**
@@ -443,6 +444,68 @@ describe('badge and button text contrast in dark (BUG-23-11-2026-06)', () => {
     const tinted = blend(colorOf('primary-500'), 0.15, card);
     expect(ratio(colorOf('primary-400'), tinted)).toBeCloseTo(4.1, 0);
     expect(ratio(colorOf('primary-300'), tinted)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  describe('tooltip surface contrast (TICKET-25-12-2026-03)', () => {
+    const variables = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
+    const tooltipScss = readFileSync(join(process.cwd(), 'src/assets/theme/utils/tooltip.scss'), 'utf-8');
+    const tooltipTokens = [...variables.matchAll(/--dcf-tooltip-[a-z-]+:[^;]+;/g)].map((match) => match[0]);
+    const lightSurface = mixInOklch('#ffffff', 70, 'black');
+    const darkSurface = mixInOklch(DARK_SURFACE, 70, 'white');
+    const tokensOf = (color: keyof typeof tooltipTheme.color): string[] =>
+      tooltipTheme.color[color].split(/\s+/).filter(Boolean);
+
+    it('mixes the page background 30% away in each palette, with the shade declared once', () => {
+      expect(tooltipTokens).toHaveLength(3);
+      expect(tooltipTokens.find((token) => token.startsWith('--dcf-tooltip-shade:'))).toMatch(
+        /--dcf-tooltip-shade:\s*30%;/
+      );
+      expect(tooltipTokens.filter((token) => token.includes('30%'))).toHaveLength(1);
+      const mixes = tooltipTokens.filter((token) => token.startsWith('--dcf-tooltip-background:'));
+      expect(mixes).toHaveLength(2);
+      expect(mixes[0]).toMatch(
+        /color-mix\(\s*in oklch,\s*var\(--dcf-background-color\),\s*black var\(--dcf-tooltip-shade\)\s*\);/
+      );
+      expect(mixes[1]).toMatch(
+        /color-mix\(\s*in oklch,\s*var\(--dcf-background-color\),\s*white var\(--dcf-tooltip-shade\)\s*\);/
+      );
+      expect(theme).toContain('--color-tooltip: var(--dcf-tooltip-background);');
+      expect(tooltipScss).toMatch(/\.dcf-tooltip::after\s*\{[^}]*background-color:\s*inherit;/);
+    });
+
+    it.each(['dark', 'light'] as const)(
+      '%s neutral balloon uses the page-derived surface and passes AA text in both palettes',
+      (color) => {
+        const tokens = tokensOf(color);
+        expect(tokens).toContain('bg-tooltip');
+        expect(tokens).toContain('text-gray-900');
+        expect(tokens).toContain('dark:text-white');
+        expect(ratio(channels(DARK_SURFACE), lightSurface), 'light palette text').toBeGreaterThanOrEqual(4.5);
+        expect(ratio(channels('#ffffff'), darkSurface), 'dark palette text').toBeGreaterThanOrEqual(4.5);
+        expect(ratio(channels('#ffffff'), lightSurface)).toBeLessThan(4.5);
+        expect(ratio(channels(DARK_SURFACE), darkSurface)).toBeLessThan(4.5);
+      }
+    );
+
+    it.each([
+      ['primary', 'bg-primary-50 text-primary-500'],
+      ['success', 'bg-success-50 text-success-600'],
+      ['error', 'bg-error-50 text-error-600'],
+      ['warning', 'bg-warning-50 text-warning-600'],
+      ['info', 'bg-secondary-light-50 text-secondary-light-500'],
+    ] as const)(
+      '%s balloon keeps its light tint and reaches AA in dark over the page-derived surface',
+      (color, tint) => {
+        const tokens = tokensOf(color);
+        expect(tooltipTheme.color[color]).toContain(tint);
+        expect(tokens).toContain('dark:bg-tooltip');
+        expect(tokens).not.toContain('dark:bg-gray-950');
+        const darkText = tokens.find((token) => token.startsWith('dark:text-'))!.slice('dark:text-'.length);
+        const measure = ratio(colorOf(darkText), darkSurface);
+        expect(measure, `${color} dark text ${darkText} reaches ${measure.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(colorOf('primary-400'), darkSurface)).toBeLessThan(4.5);
+      }
+    );
   });
 });
 

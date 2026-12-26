@@ -142,6 +142,9 @@
   --color-warning-900: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 30%, black);
   --color-warning-950: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 15%, black);
 
+  /* Tooltip surface role: the page-derived --dcf-tooltip-background token, read at use time. */
+  --color-tooltip: var(--dcf-tooltip-background);
+
   --shadow-focus-ring: 0px 0px 0px 4px
     color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 12%, transparent);
 
