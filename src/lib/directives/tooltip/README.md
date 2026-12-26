@@ -60,11 +60,18 @@ theirs.
   icon rendered as a button (`[button]="true"`) get `role="group"`, which keeps their content
   exposed; the inner button of such an icon still needs its own `ariaLabel`. Headings and hosts
   with an authored role get `aria-label` only. Do not regress: an icon stays named.
-- Every other host keeps its own semantics: native controls, links and table cells,
-  `ion-button`, `ngx-decaf-button` and other Ionic elements (except `ion-icon`), wrappers around
-  an interactive descendant, and hosts with their own text or name. The balloon only describes the
-  host through `aria-describedby`, and an existing value is preserved and restored. That
-  description stays on the host: it does not reach a control inside a custom element.
+- Icon-only native `button` and `a`, unlabelled form controls (`input`, `select`, `textarea`),
+  icon-only `ion-button`, other nameless `ion-*` elements and a wrapper around an unnamed control
+  receive `aria-label` with the tooltip text. Native controls and Ionic elements never get a role
+  from the directive; they stay buttons, links and inputs. A form control counts as labelled when
+  it has `aria-label`, `aria-labelledby`, `title`, `placeholder`, a wrapping `<label>` or a
+  `<label for>` bound to its id. An icon-only `ngx-decaf-button` and a wrapper around an unnamed
+  control get `role="group"` so their content stays exposed. Ionic may copy the host `aria-label`
+  to its inner button while it loads (`ion-button`); that inner button keeps its button role.
+- Every other host keeps its own semantics: table cells, wrappers around a named control or
+  around a focusable non-control, and hosts with their own text or name. The balloon only
+  describes the host through `aria-describedby`, and an existing value is preserved and restored.
+  That description stays on the host: it does not reach a control inside a custom element.
 - `announce: false` writes no `role`, `aria-label` or `aria-describedby`; the balloon is not
   referenced anywhere. Use it on wrappers/view hosts that already carry their own name (the
   table passes it for truncated cells so a cell stays a cell). The balloon itself is always

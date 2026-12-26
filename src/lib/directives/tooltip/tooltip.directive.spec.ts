@@ -215,6 +215,130 @@ describe('DcfTooltipDirective on hosts with no text or label of their own', () =
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [DcfTooltipDirective, DcfButtonComponent, DcfIconComponent, IonButton, IonIcon],
+  template: `
+    <button id="icon-button" type="button" [ngx-decaf-tooltip]="shortConfig">
+      <svg aria-hidden="true"></svg>
+    </button>
+    <a id="icon-link" href="#icon-link" [ngx-decaf-tooltip]="shortConfig">
+      <svg aria-hidden="true"></svg>
+    </a>
+    <button id="named-button" type="button" aria-label="Own action" [ngx-decaf-tooltip]="shortConfig">
+      <svg aria-hidden="true"></svg>
+    </button>
+    <button id="text-button" type="button" [ngx-decaf-tooltip]="shortConfig">Text action</button>
+    <input id="bare-input" [ngx-decaf-tooltip]="shortConfig" />
+    <select id="bare-select" [ngx-decaf-tooltip]="shortConfig">
+      <option>Option</option>
+    </select>
+    <textarea id="bare-textarea" [ngx-decaf-tooltip]="shortConfig">text</textarea>
+    <label for="labelled-input">Email</label>
+    <input id="labelled-input" [ngx-decaf-tooltip]="shortConfig" />
+    <label>Wrapped <input id="wrapped-input" [ngx-decaf-tooltip]="shortConfig" /></label>
+    <input id="placeholder-input" placeholder="Search" [ngx-decaf-tooltip]="shortConfig" />
+    <ion-button id="ion-icon-button" [ngx-decaf-tooltip]="shortConfig">
+      <ion-icon slot="icon-only" name="help"></ion-icon>
+    </ion-button>
+    <ion-button id="ion-text-button" [ngx-decaf-tooltip]="shortConfig">Ionic action</ion-button>
+    <ion-chip id="bare-chip" [ngx-decaf-tooltip]="shortConfig">
+      <ion-icon name="help"></ion-icon>
+    </ion-chip>
+    <ion-chip id="text-chip" [ngx-decaf-tooltip]="shortConfig">Chip text</ion-chip>
+    <ngx-decaf-button id="decaf-icon-button" [ngx-decaf-tooltip]="shortConfig">
+      <ngx-decaf-icon name="help" />
+    </ngx-decaf-button>
+    <ngx-decaf-button id="decaf-text-button" label="Save" [ngx-decaf-tooltip]="shortConfig" />
+    <span id="unnamed-wrapper" [ngx-decaf-tooltip]="shortConfig">
+      <button id="unnamed-wrapped-button" type="button"><svg aria-hidden="true"></svg></button>
+    </span>
+    <span id="named-wrapper" [ngx-decaf-tooltip]="shortConfig">
+      <button id="named-wrapped-button" type="button" aria-label="Wrapped action">
+        <svg aria-hidden="true"></svg>
+      </button>
+    </span>
+    <span id="generic-host" role="generic" [ngx-decaf-tooltip]="shortConfig"></span>
+    <img id="decorative-img" alt="" src="" [ngx-decaf-tooltip]="shortConfig" />
+  `,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+class InteractiveHostComponent {
+  shortConfig: ITooltipConfig = { text: 'Delete' };
+}
+
+describe('DcfTooltipDirective on nameless controls and wrappers', () => {
+  let fixture: ComponentFixture<InteractiveHostComponent>;
+  const host = (id: string) => fixture.nativeElement.querySelector(`#${id}`) as HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [InteractiveHostComponent, TranslateModule.forRoot()],
+      providers: [provideIonicAngular()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(InteractiveHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  it.each([
+    ['icon-button', 'Delete'],
+    ['icon-link', 'Delete'],
+    ['bare-input', 'Delete'],
+    ['bare-select', 'Delete'],
+    ['bare-textarea', 'Delete'],
+    ['bare-chip', 'Delete'],
+  ])('%s gets aria-label only and keeps its role', async (id, name) => {
+    await vi.waitFor(() => expect(host(id).getAttribute('aria-label')).toBe(name));
+    expect(host(id).getAttribute('role')).toBeNull();
+  });
+
+  it('an icon-only ion-button names its native button and never changes its role', async () => {
+    const native = await vi.waitFor(() => {
+      const button = host('ion-icon-button').shadowRoot?.querySelector('button');
+      expect(button).toBeTruthy();
+      expect(button?.getAttribute('aria-label')).toBe('Delete');
+      return button as HTMLButtonElement;
+    });
+    expect(native.getAttribute('role')).toBeNull();
+    expect(host('ion-icon-button').getAttribute('role')).toBeNull();
+  });
+
+  it('an icon-only ngx-decaf-button is a named group and keeps its native button', async () => {
+    await vi.waitFor(() => expect(host('decaf-icon-button').getAttribute('aria-label')).toBe('Delete'));
+    expect(host('decaf-icon-button').getAttribute('role')).toBe('group');
+    const native = host('decaf-icon-button').querySelector('button') as HTMLButtonElement;
+    expect(native).toBeTruthy();
+    expect(native.getAttribute('role')).toBeNull();
+    expect(native.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('a wrapper around an unnamed control is a named group and the control stays as it was', async () => {
+    await vi.waitFor(() => expect(host('unnamed-wrapper').getAttribute('aria-label')).toBe('Delete'));
+    expect(host('unnamed-wrapper').getAttribute('role')).toBe('group');
+    const inner = host('unnamed-wrapped-button');
+    expect(inner.getAttribute('role')).toBeNull();
+    expect(inner.getAttribute('aria-label')).toBeNull();
+  });
+
+  it.each([
+    ['named-button', 'Own action', null],
+    ['text-button', null, null],
+    ['labelled-input', null, null],
+    ['wrapped-input', null, null],
+    ['placeholder-input', null, null],
+    ['ion-text-button', null, null],
+    ['text-chip', null, null],
+    ['decaf-text-button', null, null],
+    ['named-wrapper', null, null],
+    ['generic-host', null, 'generic'],
+    ['decorative-img', null, null],
+  ])('%s already has its own name or is out of scope and stays as at HEAD', (id, label, role) => {
+    expect(host(id).getAttribute('aria-label')).toBe(label);
+    expect(host(id).getAttribute('role')).toBe(role);
+  });
+});
+
 describe('DcfTooltipDirective', () => {
   let fixture: ComponentFixture<TooltipHostComponent>;
 

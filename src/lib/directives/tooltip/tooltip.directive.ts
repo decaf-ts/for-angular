@@ -33,9 +33,12 @@ import { tooltipTheme } from './config';
  * intact. A `div`, `span` or `i` without a role or name, whose content the directive can judge,
  * receives a naming role (`role="img"`) plus `aria-label`. A host with no text or label of its
  * own (icon elements included) is named after render, even when the text is too short for a
- * balloon. Every other host (native controls, links, table cells, `ion-button`,
- * `ngx-decaf-button`, hosts with their own name) is only described through `aria-describedby`.
- * `announce: false` leaves the host untouched and marks the balloon `aria-hidden="true"`.
+ * balloon: icon-only native controls, unlabelled form controls, icon-only `ion-button`, other
+ * nameless `ion-*` elements and a wrapper around an unnamed control get `aria-label` without a
+ * role change, while an icon-only `ngx-decaf-button` and a wrapper around an unnamed control get
+ * `role="group"`. Every other host (table cells, named controls and hosts with their own name) is
+ * only described through `aria-describedby`. `announce: false` leaves the host untouched and
+ * marks the balloon `aria-hidden="true"`.
  * @class DcfTooltipDirective
  * @memberOf module:lib/directives/tooltip
  */
@@ -310,13 +313,84 @@ export class DcfTooltipDirective {
   }
 
   /**
+   * @description Whether a form control already has an accessible name from a label or value.
+   * @summary Checks a wrapping `<label>`, a `<label for>` bound to the control id and the
+   * `value` of button-like inputs. Explicit ARIA names, `title` and `placeholder` are checked
+   * by the caller.
+   * @param {HTMLElement} element - Form control to inspect.
+   * @return {boolean} `true` when a label or value names the control.
+   */
+  private formControlHasName(element: HTMLElement): boolean {
+    if (element.tagName === 'INPUT') {
+      const type = (element.getAttribute('type') ?? 'text').toLowerCase();
+      if (
+        ['submit', 'button', 'reset'].includes(type) &&
+        (element.getAttribute('value') ?? '').trim().length > 0
+      ) {
+        return true;
+      }
+      if (type === 'image' && (element.getAttribute('alt') ?? '').trim().length > 0) {
+        return true;
+      }
+    }
+    const label = element.closest('label');
+    if (label && (label.textContent ?? '').trim().length > 0) {
+      return true;
+    }
+    const id = element.getAttribute('id');
+    if (!id) {
+      return false;
+    }
+    const root = element.getRootNode() as ParentNode;
+    if (typeof root.querySelectorAll !== 'function') {
+      return false;
+    }
+    return Array.from(root.querySelectorAll('label[for]')).some(
+      (candidate) => candidate.getAttribute('for') === id && (candidate.textContent ?? '').trim().length > 0
+    );
+  }
+
+  /**
+   * @description Whether an inner control already exposes an accessible name.
+   * @summary Reads explicit attributes, associated labels, content text and named labelled
+   * descendants. Used to leave wrappers alone when every control they hold is already named.
+   * @param {Element} control - Control element to inspect.
+   * @return {boolean} `true` when the control is named by content, attribute or associated label.
+   */
+  private controlHasName(control: Element): boolean {
+    for (const attribute of ['aria-label', 'aria-labelledby', 'title']) {
+      if ((control.getAttribute(attribute) ?? '').trim().length > 0) {
+        return true;
+      }
+    }
+    if (control.tagName === 'IMG' && (control.getAttribute('alt') ?? '').trim().length > 0) {
+      return true;
+    }
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(control.tagName)) {
+      if ((control.getAttribute('placeholder') ?? '').trim().length > 0) {
+        return true;
+      }
+      return this.formControlHasName(control as HTMLElement);
+    }
+    if ((control.textContent ?? '').trim().length > 0) {
+      return true;
+    }
+    return (
+      control.querySelector('[aria-label], [aria-labelledby], [title], img[alt]:not([alt=""]), svg title') !== null
+    );
+  }
+
+  /**
    * @description Names a host that has no text and no label of its own.
    * @summary Runs after render, when child templates, bound text and third party custom elements
-   * exist. Native controls, links, table cells, Ionic elements other than `ion-icon` and
-   * `ngx-decaf-button` are left alone, as is a wrapper around an interactive descendant. An
-   * authored role is kept and only gets `aria-label`; so do headings and other native elements.
-   * Text-level hosts and icons get `role="img"`. `role="group"` is used where the content may hold
-   * a control (custom elements, an icon rendered as a button), because it never hides children.
+   * exist. Icon-only native `button` and `a`, unlabelled form controls, icon-only `ion-button`,
+   * other nameless `ion-*` elements and a wrapper around an unnamed control get `aria-label`;
+   * native controls and `ion-*` elements never receive a role from the directive. An icon-only
+   * `ngx-decaf-button` and a wrapper around an unnamed control get `role="group"` so their
+   * content stays exposed; `role="img"` is used for text-level hosts and icons. An authored role
+   * is kept and only gets `aria-label`; so do headings and other native elements. Hosts that
+   * already have a name, table cells, `alt=""` images and roles `none`, `presentation` or
+   * `generic` are left untouched.
    * @param {HTMLElement} element - Host element.
    * @param {string} value - Sanitized tooltip text used as the accessible name.
    * @return {void}
@@ -324,26 +398,46 @@ export class DcfTooltipDirective {
   private nameNamelessHost(element: HTMLElement, value: string): void {
     const tag = element.tagName;
     const isIcon = tag === 'ION-ICON' || tag === 'NGX-DECAF-ICON';
+    const isIonic = tag.startsWith('ION-') && !isIcon;
+    const isFormControl = /^(INPUT|SELECT|TEXTAREA)$/.test(tag);
+    const isNativeControl = /^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(tag);
     const role = element.getAttribute('role')?.trim();
     if (
-      /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|TD|TH|NGX-DECAF-BUTTON)$/.test(tag) ||
-      (tag.startsWith('ION-') && !isIcon) ||
+      ['TD', 'TH', 'SUMMARY'].includes(tag) ||
       ['none', 'presentation', 'generic'].includes(role ?? '') ||
-      ['aria-label', 'aria-labelledby', 'title', 'alt'].some((name) => element.hasAttribute(name))
+      ['aria-label', 'aria-labelledby', 'title', 'alt'].some((name) => element.hasAttribute(name)) ||
+      ((isFormControl || tag.startsWith('ION-')) && (element.getAttribute('placeholder') ?? '').trim().length > 0) ||
+      (tag.startsWith('ION-') && (element.getAttribute('label') ?? '').trim().length > 0)
     ) {
       return;
     }
     const content = element.cloneNode(true) as HTMLElement;
     content.querySelectorAll('.dcf-tooltip, [aria-hidden="true"]').forEach((node) => node.remove());
     const labelled = '[aria-label], [aria-labelledby], [title], img[alt]:not([alt=""]), svg title';
-    if (content.textContent?.trim() || content.querySelector(labelled)) {
+    if (!isFormControl && (content.textContent?.trim() || content.querySelector(labelled))) {
       return;
     }
-    const holdsControl =
-      element.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') !== null;
-    if (holdsControl && !isIcon) {
+    if (isFormControl && this.formControlHasName(element)) {
       return;
     }
+    if (isNativeControl || isIonic) {
+      this.writtenLabel = value;
+      this.renderer.setAttribute(element, 'aria-label', value);
+      return;
+    }
+    const interactive = Array.from(
+      element.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    ).filter((node) => !node.closest('.dcf-tooltip') && !node.closest('[aria-hidden="true"]'));
+    const controls = interactive.filter((node) => /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(node.tagName));
+    if (!isIcon) {
+      if (controls.length > 0 && controls.every((control) => this.controlHasName(control))) {
+        return;
+      }
+      if (controls.length === 0 && interactive.length > 0) {
+        return;
+      }
+    }
+    const holdsControl = interactive.length > 0;
     const opaque =
       holdsControl ||
       (tag.includes('-') && !isIcon) ||

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { IonButton, IonIcon } from '@ionic/angular';
+import { IonButton, IonChip, IonIcon } from '@ionic/angular';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DcfButtonComponent } from '../../components/button/button.component';
 import { DcfIconComponent } from '../../components/icon/icon.component';
@@ -46,17 +46,20 @@ const colors: TooltipColor[] = Object.keys(tooltipTheme.color) as TooltipColor[]
 const meta: Meta<TooltipStoryArgs> = {
   title: 'For Angular/Directives/Tooltip',
   component: DcfTooltipDirective,
-  ...getStoryMeta<TooltipStoryArgs>([CommonModule, IonButton, IonIcon, DcfButtonComponent, DcfIconComponent], [], {
-    parameters: { dcfFrame: 'default' },
-    argTypes: {
-      position: { control: 'select', options: ['top', 'bottom', 'over'] },
-      color: {
-        control: 'select',
-        options: colors,
+  ...getStoryMeta<TooltipStoryArgs>(
+    [CommonModule, IonButton, IonChip, IonIcon, DcfButtonComponent, DcfIconComponent],
+    [],
+    {
+      parameters: { dcfFrame: 'default' },
+      argTypes: {
+        position: { control: 'select', options: ['top', 'bottom', 'over'] },
+        color: {
+          control: 'select',
+          options: colors,
+        },
       },
-    },
-    render: (args) => ({
-      template: `
+      render: (args) => ({
+        template: `
         <div class="flex flex-col gap-12 p-12">
           <span
             class="inline-block max-w-80 text-sm text-gray-700 dark:text-gray-300"
@@ -71,21 +74,22 @@ const meta: Meta<TooltipStoryArgs> = {
           </div>
         </div>
       `,
-      props: {
-        ...args,
-        base: tooltipTheme.base,
-        colorMap: tooltipTheme.color,
+        props: {
+          ...args,
+          base: tooltipTheme.base,
+          colorMap: tooltipTheme.color,
+        },
+      }),
+      args: {
+        text: 'This is a very long description that should exceed the default tooltip limit to show a tooltip.',
+        truncate: false,
+        limit: 30,
+        trail: '...',
+        position: 'top',
+        color: 'dark',
       },
-    }),
-    args: {
-      text: 'This is a very long description that should exceed the default tooltip limit to show a tooltip.',
-      truncate: false,
-      limit: 30,
-      trail: '...',
-      position: 'top',
-      color: 'dark',
-    },
-  }),
+    }
+  ),
 };
 export default meta;
 type Story = StoryObj<TooltipStoryArgs>;
@@ -202,7 +206,10 @@ export const DarkMode: Story = {
  * host untouched and hides the balloon from assistive technology; a host that wraps a button
  * leaves the button's name alone; text shorter than `limit` writes nothing on the host; a custom
  * element host (`ion-button`, `ngx-decaf-button`) keeps its native button and that button's name;
- * an icon host (`ion-icon`, `ngx-decaf-icon`) is named by the tooltip text.
+ * an icon host (`ion-icon`, `ngx-decaf-icon`) is named by the tooltip text. Icon-only native
+ * buttons and links, unlabelled form controls, icon-only `ion-button`, other nameless `ion-*`
+ * elements and a wrapper around an unnamed control receive the tooltip text as their name without
+ * a role change; an icon-only `ngx-decaf-button` is a named group.
  */
 export const AccessibleHosts: Story = {
   name: 'Host semantics',
@@ -265,6 +272,41 @@ export const AccessibleHosts: Story = {
             id="tooltip-decaf-button"
             label="Decaf button"
             [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }" />
+          <button
+            id="tooltip-icon-button"
+            type="button"
+            class="inline-flex size-6 items-center justify-center"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <ngx-decaf-icon name="help-circle" />
+          </button>
+          <a
+            id="tooltip-icon-link"
+            href="#tooltip-icon-link"
+            class="inline-flex size-6 items-center justify-center"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <ngx-decaf-icon name="help-circle" />
+          </a>
+          <input
+            id="tooltip-bare-input"
+            class="rounded-md border border-gray-300 px-3 py-1 dark:border-gray-600"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }" />
+          <ion-button id="tooltip-ion-icon-button" [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <ion-icon slot="icon-only" name="help-circle-outline"></ion-icon>
+          </ion-button>
+          <ngx-decaf-button id="tooltip-decaf-icon-button" [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <ngx-decaf-icon name="help-circle" />
+          </ngx-decaf-button>
+          <ion-chip id="tooltip-bare-chip" [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <ion-icon name="help-circle-outline"></ion-icon>
+          </ion-chip>
+          <span
+            id="tooltip-unnamed-wrapper"
+            class="inline-flex"
+            [ngx-decaf-tooltip]="{ text: text, limit: 0, position: 'top' }">
+            <button type="button" class="inline-flex size-6 items-center justify-center">
+              <ngx-decaf-icon name="help-circle" />
+            </button>
+          </span>
         </div>
       </div>
     `,
