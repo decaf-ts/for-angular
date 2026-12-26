@@ -130,7 +130,8 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   logo. The header keeps one height in the rail and when open; `fixedOnly` and the mobile
   drawer render no button.
 - **Borders** (`borders`, default `all`): `top` is the line under the logo, `bottom` the line above
-  the footer, `all` both, `none` neither; the vertical edge between menu and page always stays.
+  the footer, `all` both, `none` neither; the vertical edge between menu and page always stays,
+  except in the shell inset mode.
   With `collapseButtonPosition = 'inline'`, `all` resolves to `bottom` (the line under the logo
   would not align with the page header); an explicit `top` is respected. A hidden line turns
   transparent without removing its width, so items and footer never move.

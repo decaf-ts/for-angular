@@ -62,8 +62,9 @@ ion-split-pane.dcf-shell-inset.split-pane-visible {
 }
 
 ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-shell {
+  /* The frame colour is for the side menu only: a menu placed in the page keeps the page colour. */
+  --dcf-menu-default-background: var(--dcf-background-color);
   height: auto;
-  box-sizing: border-box;
   margin: var(--dcf-shell-inset-gap);
   /* The collapsed rail is a fixed overlay: keep the same gap beside it. */
   margin-left: calc(var(--dcf-sidebar-width) + var(--dcf-shell-inset-gap));

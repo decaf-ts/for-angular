@@ -466,6 +466,12 @@ describe('DcfShellComponent', () => {
     expect(rebuiltOff.inset).toBe(false);
   });
 
+  it('inset mode stays off for a record saved before the option existed', () => {
+    const { inset, ...oldRecord } = JSON.parse(JSON.stringify(new ShellModel())) as Record<string, unknown>;
+    expect(inset).toBe(false);
+    expect(new ShellModel(oldRecord).inset).toBe(false);
+  });
+
   it('inset frame keeps menu text at 4.5:1 in both palettes', () => {
     const luminance = (hex: string): number => {
       const value = hex.replace('#', '');
@@ -652,6 +658,13 @@ describe('DcfShellComponent inset mode stylesheet contract', () => {
     );
     expect(scss).toMatch(
       /@media \(forced-colors: active\)\s*\{[^}]*ion-split-pane\.dcf-shell-inset\.split-pane-visible \.dcf-shell\s*\{[^}]*outline: 1px solid CanvasText/
+    );
+  });
+
+  it('keeps the frame colour out of the panel, so a menu placed in the page has the page colour', () => {
+    const scss = read('src/lib/components/structure/shell/shell.component.scss');
+    expect(scss).toMatch(
+      /ion-split-pane\.dcf-shell-inset\.split-pane-visible \.dcf-shell\s*\{[^}]*--dcf-menu-default-background: var\(--dcf-background-color\);/
     );
   });
 
