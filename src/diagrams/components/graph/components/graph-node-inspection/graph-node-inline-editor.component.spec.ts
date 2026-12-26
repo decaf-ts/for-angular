@@ -4,12 +4,13 @@
  * @description Proves that switching the open node in the split view never keeps the
  * previous node's editor state: each port field (model-builder widget and plain text),
  * and the condition editor, belongs to one node (A -> B with values, A -> B empty, back to A).
+ * The condition editor also follows the kind of the open node, on screen and in what is saved.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { PortDirection, type GraphNodeInstance } from '@decaf-ts/as-graph/shared';
+import { PortDirection, type GraphNodeInstance, type SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 
 import { GraphNodeInlineEditorComponent } from './graph-node-inline-editor.component';
@@ -250,6 +251,96 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       await openNode(fixture, 'if-a', data, nodeInstance('if-a', kind, { parameters: { condition: conditionA } }));
       expect(conditionEditorOf().leftPath()).toBe('email');
       fixture.destroy();
+    });
+
+    describe('follows the kind of the open node', () => {
+      const commonKind = 'core.flow.log';
+      const commonData = nodeData(commonKind, 'Log', [TEXT_PORT]);
+      const conditionA = { op: 'eq', left: { path: 'email' }, right: { const: 'a' } };
+      const conditionB = { op: 'eq', left: { path: 'name' }, right: { const: 'b' } };
+      const edited = { op: 'eq', left: { path: 'edited' }, right: { const: 'x' } };
+      const nodeA = nodeInstance('if-a', kind, { parameters: { condition: conditionA } });
+      const nodeB = nodeInstance('if-b', kind, { parameters: { condition: conditionB } });
+      const common = nodeInstance('log-a', commonKind);
+
+      const editorOf = (
+        fixture: ComponentFixture<GraphNodeInlineEditorComponent>
+      ): GraphConditionEditorComponent | undefined =>
+        fixture.debugElement.query(By.directive(GraphConditionEditorComponent))?.componentInstance;
+
+      const editCondition = (fixture: ComponentFixture<GraphNodeInlineEditorComponent>): void =>
+        fixture.componentInstance.onConditionChange({ condition: edited as SwitchCaseCondition, valid: true });
+
+      const saveOf = (fixture: ComponentFixture<GraphNodeInlineEditorComponent>): GraphNodeEditResult => {
+        const saved: GraphNodeEditResult[] = [];
+        const subscription = fixture.componentInstance.savedEvent.subscribe((result) => saved.push(result));
+        (fixture.nativeElement.querySelector('.graph-node-inline-editor__save') as HTMLButtonElement).click();
+        subscription.unsubscribe();
+        expect(saved).toHaveLength(1);
+        return saved[0];
+      };
+
+      it('removes the editor when going from a condition node to a common node', async () => {
+        const fixture = mount(false);
+        await openNode(fixture, 'if-a', data, nodeA);
+        expect(editorOf(fixture)).toBeDefined();
+
+        await openNode(fixture, 'log-a', commonData, common);
+        expect(editorOf(fixture)).toBeUndefined();
+        fixture.destroy();
+      });
+
+      it('never saves a condition into a common node opened after a condition node', async () => {
+        const fixture = mount(false);
+        await openNode(fixture, 'if-a', data, nodeA);
+        editCondition(fixture);
+
+        await openNode(fixture, 'log-a', commonData, common);
+        expect(saveOf(fixture).parameters).not.toHaveProperty('condition');
+
+        editCondition(fixture);
+        const result = saveOf(fixture);
+        expect(result.nodeId).toBe('log-a');
+        expect(result.parameters).not.toHaveProperty('condition');
+        fixture.destroy();
+      });
+
+      it.each(['core.flow.if', 'core.loop.while', 'core.loop.until'])(
+        'shows and saves the condition of a %s node opened after a common node',
+        async (conditionKind) => {
+          const fixture = mount(false);
+          await openNode(fixture, 'log-a', commonData, common);
+          expect(editorOf(fixture)).toBeUndefined();
+
+          await openNode(fixture, 'if-b', nodeData(conditionKind, 'Condition', []), { ...nodeB, kind: conditionKind });
+          expect(editorOf(fixture)?.leftPath()).toBe('name');
+          expect(saveOf(fixture).parameters?.['condition']).toEqual(conditionB);
+
+          editCondition(fixture);
+          const result = saveOf(fixture);
+          expect(result.nodeId).toBe('if-b');
+          expect(result.parameters?.['condition']).toEqual(edited);
+          fixture.destroy();
+        }
+      );
+
+      it('never saves the condition edited in node A into another condition node', async () => {
+        const fixture = mount(false);
+        await openNode(fixture, 'if-a', data, nodeA);
+        editCondition(fixture);
+
+        await openNode(fixture, 'if-b', data, nodeB);
+        expect(editorOf(fixture)?.leftPath()).toBe('name');
+        const result = saveOf(fixture);
+        expect(result.nodeId).toBe('if-b');
+        expect(result.parameters?.['condition']).toEqual(conditionB);
+
+        editCondition(fixture);
+        await openNode(fixture, 'if-c', data, nodeInstance('if-c', kind));
+        expect(editorOf(fixture)?.leftPath()).toBe('');
+        expect(saveOf(fixture).parameters).not.toHaveProperty('condition');
+        fixture.destroy();
+      });
     });
   });
 });

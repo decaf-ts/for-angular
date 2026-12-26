@@ -158,14 +158,16 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   private readonly _parameters = signal<Record<string, unknown>>({});
   private readonly _condition = signal<SwitchCaseCondition | null>(null);
   private readonly _conditionValid = signal(true);
+  private readonly _isConditionNode = signal(false);
+  private readonly _parameterDefs = signal<GraphParameterDefinition[]>([]);
 
   /** Resolves one inline-editor locale key through `@ngx-translate` (§13 locale rule). */
   label(key: string): string {
     return this.i18n.key(`graph.editor.node.${key}`, GRAPH_INLINE_EDIT_LABELS[key] ?? key);
   }
 
-  /** Whether this node kind's inline edit surface carries a condition editor. */
-  readonly isConditionNode = computed(() => GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? ''));
+  /** Whether the open node's kind carries a condition editor; set again on every change of node. */
+  readonly isConditionNode = this._isConditionNode.asReadonly();
 
   readonly condition = this._condition.asReadonly();
   readonly conditionValid = this._conditionValid.asReadonly();
@@ -194,7 +196,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
 
   readonly visibleParameterDefs = computed<GraphParameterDefinition[]>(() => {
     const values = this._parameters();
-    return this.parameterDefs.filter((param) => graphParameterVisibilityOf(param.visibility, values as never));
+    return this._parameterDefs().filter((param) => graphParameterVisibilityOf(param.visibility, values as never));
   });
 
   readonly parameterFields = computed<GraphParameterFieldConfig[]>(() => {
@@ -213,7 +215,8 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   /**
    * Re-seeds the inline form whenever the edited node changes. The split view
    * keeps this component mounted while the user opens another node, so binding
-   * changes must rebuild the form state (ports / bindings / parameters). The
+   * changes must rebuild the form state (node kind / ports / bindings /
+   * parameters); a `computed()` over a plain `@Input()` would not run again. The
    * port fields and the condition editor are tracked by node id in the template,
    * so each node gets its own editor instances and never shows the previous
    * node's seeded state.
@@ -224,6 +227,8 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
 
   /** Rebuilds the inline form state from the current node inputs. */
   private seed(): void {
+    this._isConditionNode.set(GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? ''));
+    this._parameterDefs.set(this.parameterDefs);
     this._ports.set([...(this.nodeData?.ports ?? [])]);
     this._values.set({});
     this._portModes.set({});
