@@ -20,9 +20,9 @@ export type DebounceReturnType = number | undefined;
  * 3px ring, so the inner input draws no second outline.
  * @property {string} icon - Placement and color classes of the leading search icon.
  * @property {string} input - Classes of the visible native input, including placeholder and dark
- * text treatments. `pl-7` starts the value 8px after the leading icon (`0.75rem` shell padding +
- * `1.75rem` input padding minus the `1.25rem` icon); `outline-none` keeps the shell the only
- * focus indicator.
+ * text treatments. `pl-7` starts the value at `2.5rem` (`0.75rem` shell padding + `1.75rem` input
+ * padding), the leading icon ends at `2rem` (`0.75rem` + `1.25rem` icon width), leaving a `0.5rem`
+ * (8px) gap; `outline-none` keeps the shell the only focus indicator.
  * @property {string} shortcutBadge - Classes of the ⌘K hint badge shown when `showShortcutBadge`
  * is true; `right-1.5` places it 6px from the shell end border.
  * @property {string} clearButton - Clear button shown while the input has text: a full-height strip at the START of the shell with a 1px divider (field border color, light and dark), width a fraction of `--dcf-control-height` with a 2rem floor.
