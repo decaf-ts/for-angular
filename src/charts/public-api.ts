@@ -2,8 +2,8 @@
  * Public API for the `@decaf-ts/for-angular/charts` secondary entry point.
  *
  * Chart and curve-editing surfaces backed by ECharts and the Cortex compute
- * engine. Install `echarts` and `@cortex-js/compute-engine` in the consumer
- * before importing this entry point.
+ * engine. `echarts`, `apexcharts` and `@cortex-js/compute-engine` are optional
+ * peers loaded on demand: install each one only if you use its components.
  */
 export * from './components/echarts/curve-editor/curve-editor.component';
 export * from './components/echarts/curve-editor/curve-interpolation';

@@ -11,6 +11,12 @@ directly (`echarts.init` — no `ngx-echarts`) and evaluates LaTeX through
 `@cortex-js/compute-engine`. No ECharts or compute-engine types leak through the
 public API — only plain `CurvePoint` data.
 
+`echarts` is an optional peer loaded on demand (`await import()`): only users of the ECharts
+components install it. The chart is created after the module arrives, with the points, ranges,
+interpolation and palette current at that moment. Until then nothing is drawn, `resize()` is a
+no-op and `curveChangedEvent` is not emitted. A component destroyed meanwhile creates nothing, and
+a failed load leaves the editor inert, as a failed chart init does.
+
 ## Consumer API
 
 ```html

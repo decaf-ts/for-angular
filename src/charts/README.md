@@ -15,7 +15,9 @@ npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.14
 
 `echarts`, `@cortex-js/compute-engine` and `apexcharts` are **optional peer
 dependencies** of `@decaf-ts/for-angular`. Install them only in applications
-that import `/charts`; `apexcharts` is loaded lazily by the Apex chart components. The
+that import `/charts`. `echarts` and `apexcharts` are both loaded on demand (`await import()`),
+so only the users of a family install its library: an application with only Apex charts builds
+without `echarts`, and one with only ECharts components without `apexcharts`. The
 compute engine evaluates LaTeX formulas against the control points; the editor
 still renders points when the formula is empty.
 

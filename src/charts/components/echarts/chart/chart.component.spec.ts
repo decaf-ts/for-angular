@@ -1082,3 +1082,95 @@ describe('DcfChartComponent', () => {
     });
   });
 });
+
+describe('DcfChartComponent lazy ECharts', () => {
+  type EChartsModule = typeof import('echarts');
+  let fixture: ComponentFixture<DcfLineChartComponent>;
+  let component: DcfLineChartComponent;
+  let resolveLoad: () => void;
+  let rejectLoad: (reason: unknown) => void;
+  let load: Mock;
+  let errors: unknown[];
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    vi.mocked(echarts.init).mockReturnValue(chartMock as never);
+    TestBed.configureTestingModule({
+      imports: [
+        DcfLineChartComponent,
+        TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: FakeLoader } }),
+      ],
+      providers: [provideRouter([]), { provide: NavController, useValue: navControllerMock }],
+    });
+    await TestBed.compileComponents();
+    await firstValueFrom(TestBed.inject(TranslateService).use('en'));
+    fixture = TestBed.createComponent(DcfLineChartComponent);
+    component = fixture.componentInstance;
+    load = vi.fn(
+      () =>
+        new Promise<EChartsModule>((resolve, reject) => {
+          resolveLoad = () => resolve(echarts);
+          rejectLoad = reject;
+        })
+    );
+    component['importEcharts'] = load;
+    errors = [];
+    component.chartErrorEvent.subscribe((error) => errors.push(error));
+    fixture.componentRef.setInput('operation', OperationKeys.READ);
+    fixture.componentRef.setInput('config', { title: 'Sales', xField: 'month', yField: 'revenue' });
+    fixture.componentRef.setInput('data', salesRows);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(component['chartRows']()).toHaveLength(2));
+  });
+
+  afterEach(() => {
+    vi.mocked(echarts.init).mockReset();
+  });
+
+  it('creates one instance with the last inputs when they change while the library loads', async () => {
+    fixture.componentRef.setInput('data', [{ month: 'mar', revenue: 30 }]);
+    fixture.componentRef.setInput('config', { title: 'Later', xField: 'month', yField: 'revenue' });
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(component['chartRows']()).toHaveLength(1));
+    expect(echarts.init).not.toHaveBeenCalled();
+
+    resolveLoad();
+    await fixture.whenStable();
+
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(echarts.init).toHaveBeenCalledTimes(1);
+    expect(chartMock.setOption).toHaveBeenCalledTimes(1);
+    expect(optionAt().xAxis?.data).toEqual(['mar']);
+    expect(optionAt().title?.text).toBe('Later');
+  });
+
+  it('creates no instance when destroyed while the library loads', async () => {
+    fixture.destroy();
+    resolveLoad();
+    await fixture.whenStable();
+
+    expect(echarts.init).not.toHaveBeenCalled();
+    expect(errors).toEqual([]);
+  });
+
+  it('shows the load error when the import fails and retries on the next render', async () => {
+    const failure = new Error('missing echarts');
+    rejectLoad(failure);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(errors).toEqual([failure]);
+    expect(component.statusKey()).toBe('component.chart.load_error');
+    expect(fixture.nativeElement.querySelector('.dcf-chart__empty')).toBeTruthy();
+
+    component['importEcharts'] = () => Promise.resolve(echarts);
+    fixture.componentRef.setInput('config', { title: 'Again', xField: 'month', yField: 'revenue' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(echarts.init).toHaveBeenCalledTimes(1);
+    expect(component.statusKey()).toBe('');
+    expect(fixture.nativeElement.querySelector('.dcf-chart__empty')).toBeNull();
+  });
+});

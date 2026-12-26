@@ -27,7 +27,7 @@ describe('DcfCurveEditorComponent', () => {
   let component: DcfCurveEditorComponent;
   let fixture: ComponentFixture<DcfCurveEditorComponent>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     chartReady = false;
     TestBed.configureTestingModule({
@@ -38,6 +38,7 @@ describe('DcfCurveEditorComponent', () => {
     component = fixture.componentInstance;
     component['createChart'] = () => chartMock as unknown as ReturnType<DcfCurveEditorComponent['createChart']>;
     fixture.detectChanges();
+    await fixture.whenStable();
   });
 
   it('should create and initialize the ECharts instance', () => {
@@ -68,7 +69,7 @@ describe('DcfCurveEditorComponent', () => {
     expect(option.graphic).toHaveLength(3);
   });
 
-  it('positions first-render handles after chart layout and recalculates them after resize', () => {
+  it('positions first-render handles after chart layout and recalculates them after resize', async () => {
     fixture.destroy();
     chartReady = false;
     fixture = TestBed.createComponent(DcfCurveEditorComponent);
@@ -81,6 +82,7 @@ describe('DcfCurveEditorComponent', () => {
     const curves: CurvePoint[][] = [];
     component.curveChangedEvent.subscribe((curve) => curves.push(curve));
     fixture.detectChanges();
+    await fixture.whenStable();
     expect(curves).toHaveLength(1);
 
     const optionAtFirstPaint = chartMock.setOption.mock.calls.at(-1)?.[0] as {
@@ -625,4 +627,61 @@ describe('DcfCurveEditorComponent', () => {
     const option = call[0] as { graphic?: { style?: { fill?: string; stroke?: string } }[] };
     return { fill: option.graphic?.[0]?.style?.fill, stroke: option.graphic?.[0]?.style?.stroke };
   }
+
+  describe('lazy ECharts', () => {
+    let lazy: DcfCurveEditorComponent;
+    let lazyFixture: ComponentFixture<DcfCurveEditorComponent>;
+    let resolveLoad: () => void;
+    let rejectLoad: (reason: unknown) => void;
+    let createChart: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      fixture.destroy();
+      vi.clearAllMocks();
+      lazyFixture = TestBed.createComponent(DcfCurveEditorComponent);
+      lazy = lazyFixture.componentInstance;
+      createChart = vi.fn(() => chartMock);
+      lazy['createChart'] = createChart as unknown as DcfCurveEditorComponent['createChart'];
+      lazy['importEcharts'] = () =>
+        new Promise((resolve, reject) => {
+          resolveLoad = () => resolve({} as typeof import('echarts'));
+          rejectLoad = reject;
+        });
+      lazyFixture.detectChanges();
+    });
+
+    it('creates one instance with the last points when they change while the library loads', async () => {
+      lazy.setPoints([{ x: 0, y: 0 }]);
+      lazy.setPoints([
+        { x: 0, y: 1 },
+        { x: 1, y: 0 },
+      ]);
+      lazy.resize();
+      expect(createChart).not.toHaveBeenCalled();
+
+      resolveLoad();
+      await lazyFixture.whenStable();
+
+      expect(createChart).toHaveBeenCalledTimes(1);
+      const option = chartMock.setOption.mock.calls.at(-1)?.[0] as { graphic: unknown[] };
+      expect(option.graphic).toHaveLength(2);
+    });
+
+    it('creates no instance when destroyed while the library loads', async () => {
+      lazyFixture.destroy();
+      resolveLoad();
+      await lazyFixture.whenStable();
+
+      expect(createChart).not.toHaveBeenCalled();
+    });
+
+    it('stays inert without an unhandled rejection when the import fails', async () => {
+      rejectLoad(new Error('missing echarts'));
+      await lazyFixture.whenStable();
+
+      lazy.setPoints([{ x: 0, y: 0 }]);
+      expect(createChart).not.toHaveBeenCalled();
+      expect(chartMock.setOption).not.toHaveBeenCalled();
+    });
+  });
 });

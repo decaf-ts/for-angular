@@ -4,7 +4,7 @@
  * @summary `DcfChartComponent` owns data loading, configuration editing,
  * accessible data alternatives and palette-aware rendering. Family wrappers
  * only select the chart type and inherit this folder's template, stylesheet
- * and theme.
+ * and theme. `echarts` is loaded on demand.
  */
 
 import { CommonModule } from '@angular/common';
@@ -16,6 +16,7 @@ import {
   NgZone,
   OnDestroy,
   OnInit,
+  PendingTasks,
   computed,
   effect,
   inject,
@@ -42,7 +43,6 @@ import {
 } from '@decaf-ts/for-angular';
 import type { IBaseCustomEvent, ICrudFormEvent } from '@decaf-ts/for-angular';
 import { TranslateService } from '@ngx-translate/core';
-import * as echarts from 'echarts';
 import type { ECharts, EChartsOption } from 'echarts';
 import { buildChartConfigModel, toPlainChartConfig } from '../chart-config.models';
 import { buildChartOption, normalizeChartConfig } from '../chart-options';
@@ -67,8 +67,11 @@ import type { ChartDatasetBinding, VirtualDatasetQuery } from '../virtual-datase
  * @summary A CRUD-aware, ECharts-backed chart component. In `READ` mode it
  * renders the chart from its dataset; in `CREATE`/`UPDATE` mode it additionally
  * renders the family's decorated configuration model and applies submitted
- * configuration. Chart work runs outside Angular's zone and the ECharts
- * instance is disposed on destroy.
+ * configuration. The `echarts` module is loaded on the first render, so the
+ * instance is created asynchronously with the inputs current at that moment; a
+ * failed load shows the load-error state and is retried by the next render.
+ * Chart work runs outside Angular's zone and the ECharts instance is disposed
+ * on destroy.
  * @class DcfChartComponent
  * @memberOf module:charts/components/echarts/chart/chart.component
  */
@@ -121,6 +124,13 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
   private readonly loadFailed = signal(false);
   protected readonly chartRows = signal<ChartRow[]>([]);
   private readonly chart = signal<ECharts | undefined>(undefined);
+  /** The `echarts` module, once {@link loadEcharts} has resolved it. */
+  private echarts?: typeof import('echarts');
+  /** Whether an `echarts` load is in flight; renders requested meanwhile are covered by it. */
+  private echartsLoading = false;
+  /** Whether the last `echarts` load failed. */
+  private readonly engineFailed = signal(false);
+  private readonly pendingTasks = inject(PendingTasks);
   private readonly chartDestroyed = signal(false);
   private readonly lastDataInputs = signal<
     | { data: readonly unknown[] | undefined; dataset: ChartDatasetBinding | undefined; query: VirtualDatasetQuery }
@@ -195,17 +205,19 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
   });
   /** Whether the visible empty state is valid after a completed load. */
   readonly showEmptyState = computed(
-    () => !this.refreshing() && (this.loadFailed() || (this.loaded() && this.chartRows().length === 0))
+    () =>
+      !this.refreshing() &&
+      (this.loadFailed() || this.engineFailed() || (this.loaded() && this.chartRows().length === 0))
   );
   /** Empty-state title for a completed empty result or a failed load. */
   readonly emptyStateTitle = computed(() =>
-    this.loadFailed() ? 'component.chart.load_error' : 'component.chart.empty'
+    this.loadFailed() || this.engineFailed() ? 'component.chart.load_error' : 'component.chart.empty'
   );
   /** Live-region key for loading, completed empty results and failed loads. */
   readonly statusKey = computed(() =>
     this.refreshing()
       ? 'component.chart.loading'
-      : this.loadFailed()
+      : this.loadFailed() || this.engineFailed()
         ? 'component.chart.load_error'
         : this.showEmptyState()
           ? 'component.chart.empty'
@@ -347,10 +359,56 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
     this.renderChart();
   }
 
-  /** Renders the current rows and configuration into ECharts. */
+  /**
+   * @description Imports the ECharts module on demand.
+   * @summary `echarts` is an optional peer, so it is never imported statically: an application that
+   * only uses the Apex components builds without it. The `import()` stays inside a `try` so a
+   * consumer's bundler tolerates the missing package. Kept in its own method so test doubles can
+   * control the load without module-level mocking.
+   * @return {Promise<object>} The loaded module namespace.
+   * @throws {Error} When the module cannot be loaded; the loader failure is the `cause`.
+   */
+  protected async importEcharts(): Promise<typeof import('echarts')> {
+    try {
+      return await import('echarts');
+    } catch (error: unknown) {
+      throw new Error('ECharts could not be loaded', { cause: error });
+    }
+  }
+
+  /**
+   * @description Loads `echarts` and renders with whatever inputs are current once it arrives.
+   * @summary A single load runs at a time and Angular stability waits for it. A component destroyed
+   * meanwhile creates nothing. A failure sets the load-error state and emits `chartErrorEvent`.
+   * @return {Promise<void>} Resolves after the first render, or after the failure is reported.
+   */
+  private async loadEcharts(): Promise<void> {
+    if (this.echartsLoading) return;
+    this.echartsLoading = true;
+    const done = this.pendingTasks.add();
+    try {
+      this.echarts = await this.importEcharts();
+      this.engineFailed.set(false);
+      this.renderChart();
+    } catch (error: unknown) {
+      if (this.chartDestroyed()) return;
+      this.engineFailed.set(true);
+      this.chartErrorEvent.emit(error);
+    } finally {
+      this.echartsLoading = false;
+      done();
+    }
+  }
+
+  /** Renders the current rows and configuration into ECharts, loading the library first. */
   private renderChart(): void {
     const canvas = this.canvas()?.nativeElement;
     if (!canvas || this.chartDestroyed()) return;
+    const echarts = this.echarts;
+    if (!echarts) {
+      void this.loadEcharts();
+      return;
+    }
     this.zone.runOutsideAngular(() => {
       try {
         const instance = this.chart() ?? echarts.init(canvas);
