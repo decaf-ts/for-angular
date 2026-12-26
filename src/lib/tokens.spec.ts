@@ -198,9 +198,11 @@ describe('badge and button text contrast in dark (BUG-23-11-2026-06)', () => {
   /** Tailwind default palette hexes of the colors the slots use outside the kit scales. */
   const TAILWIND: Record<string, string> = {
     white: '#ffffff',
+    'gray-100': '#f3f4f6',
     'gray-300': '#d1d5db',
     'gray-400': '#9ca3af',
     'gray-500': '#6b7280',
+    'gray-700': '#374151',
     'cyan-400': '#22d3ee',
     'cyan-600': '#0e7490',
   };
@@ -450,39 +452,44 @@ describe('badge and button text contrast in dark (BUG-23-11-2026-06)', () => {
     const variables = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
     const tooltipScss = readFileSync(join(process.cwd(), 'src/assets/theme/utils/tooltip.scss'), 'utf-8');
     const tooltipTokens = [...variables.matchAll(/--dcf-tooltip-[a-z-]+:[^;]+;/g)].map((match) => match[0]);
-    const lightSurface = mixInOklch('#ffffff', 70, 'black');
     const darkSurface = mixInOklch(DARK_SURFACE, 70, 'white');
     const tokensOf = (color: keyof typeof tooltipTheme.color): string[] =>
       tooltipTheme.color[color].split(/\s+/).filter(Boolean);
 
-    it('mixes the page background 30% away in each palette, with the shade declared once', () => {
+    it('keeps the light default gray-500 and mixes the dark page background 30% lighter once', () => {
       expect(tooltipTokens).toHaveLength(3);
       expect(tooltipTokens.find((token) => token.startsWith('--dcf-tooltip-shade:'))).toMatch(
         /--dcf-tooltip-shade:\s*30%;/
       );
       expect(tooltipTokens.filter((token) => token.includes('30%'))).toHaveLength(1);
-      const mixes = tooltipTokens.filter((token) => token.startsWith('--dcf-tooltip-background:'));
-      expect(mixes).toHaveLength(2);
-      expect(mixes[0]).toMatch(
-        /color-mix\(\s*in oklch,\s*var\(--dcf-background-color\),\s*black var\(--dcf-tooltip-shade\)\s*\);/
-      );
-      expect(mixes[1]).toMatch(
+      const backgrounds = tooltipTokens.filter((token) => token.startsWith('--dcf-tooltip-background:'));
+      expect(backgrounds).toHaveLength(2);
+      expect(backgrounds[0]).toMatch(/--dcf-tooltip-background:\s*var\(--dcf-color-gray-5\);/);
+      expect(backgrounds[1]).toMatch(
         /color-mix\(\s*in oklch,\s*var\(--dcf-background-color\),\s*white var\(--dcf-tooltip-shade\)\s*\);/
       );
+      expect(tooltipTokens.filter((token) => token.includes('color-mix'))).toHaveLength(1);
       expect(theme).toContain('--color-tooltip: var(--dcf-tooltip-background);');
       expect(tooltipScss).toMatch(/\.dcf-tooltip::after\s*\{[^}]*background-color:\s*inherit;/);
     });
 
-    it.each(['dark', 'light'] as const)(
-      '%s neutral balloon uses the page-derived surface and passes AA text in both palettes',
-      (color) => {
+    it.each([
+      ['dark', 'bg-gray-500', 'text-white'],
+      ['light', 'bg-gray-100', 'text-gray-700'],
+    ] as const)(
+      '%s neutral balloon keeps its original light-palette fill and passes AA text in both palettes',
+      (color, lightFill, lightText) => {
         const tokens = tokensOf(color);
-        expect(tokens).toContain('bg-tooltip');
-        expect(tokens).toContain('text-gray-900');
+        expect(tokens).toContain(lightFill);
+        expect(tokens).toContain(lightText);
+        expect(tokens).toContain('dark:bg-tooltip');
         expect(tokens).toContain('dark:text-white');
-        expect(ratio(channels(DARK_SURFACE), lightSurface), 'light palette text').toBeGreaterThanOrEqual(4.5);
+        expect(tokens).not.toContain('dark:bg-gray-950');
+        const lightTextColor =
+          lightText === 'text-white' ? channels('#ffffff') : colorOf(lightText.slice('text-'.length));
+        const lightFillColor = colorOf(lightFill.slice('bg-'.length));
+        expect(ratio(lightTextColor, lightFillColor), 'light palette text').toBeGreaterThanOrEqual(4.5);
         expect(ratio(channels('#ffffff'), darkSurface), 'dark palette text').toBeGreaterThanOrEqual(4.5);
-        expect(ratio(channels('#ffffff'), lightSurface)).toBeLessThan(4.5);
         expect(ratio(channels(DARK_SURFACE), darkSurface)).toBeLessThan(4.5);
       }
     );

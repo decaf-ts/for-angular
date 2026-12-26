@@ -318,15 +318,11 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-space-px: 1px;
   --dcf-font-weight-medium: 500;
 
-  /* Tooltip surface: the page background mixed with 30% shade, darker on a light page and
-     lighter on a dark page (the dark palette overrides the mix below), so the balloon follows
-     any application page colour and separates from it in both palettes. */
+  /* Tooltip surface: the light palette keeps the neutral gray-500 default; the dark palette
+     (below) derives the same variable from the page background mixed 30% lighter so the
+     balloon separates from any dark page colour. */
   --dcf-tooltip-shade: 30%;
-  --dcf-tooltip-background: color-mix(
-    in oklch,
-    var(--dcf-background-color),
-    black var(--dcf-tooltip-shade)
-  );
+  --dcf-tooltip-background: var(--dcf-color-gray-5);
 }
 
 /* Touch screens only (coarse primary pointer): larger targets, and 16px text so iOS does not zoom on focus.
@@ -362,6 +358,7 @@ body.dark {
   --dcf-text-color-rgb: var(--dcf-color-contrast-white-rgb);
   --dcf-background-color: var(--dcf-color-gray-9);
   --dcf-background-color-rgb: 17, 24, 39;
+  /* Page background mixed 30% lighter; the shade lives in :root. */
   --dcf-tooltip-background: color-mix(
     in oklch,
     var(--dcf-background-color),

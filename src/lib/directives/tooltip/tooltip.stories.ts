@@ -14,9 +14,10 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * BottomPosition) and adds the color coverage gallery required by the new `color` input plus the
  * closing `Dark mode` story. Each story pairs live hover triggers (real directive, reveal + arrow
  * on hover — tooltips only render on hover/focus, so the hover interaction is the point) with
- * static surface previews that are visible without pointer interaction. The neutral tooltip
- * surface follows the page background (`--dcf-tooltip-background`, mixed 30% darker on a light
- * page and 30% lighter on a dark page), so the static previews move with the palette. The `over`
+ * static surface previews that are visible without pointer interaction. The dark palette
+ * tooltip surface follows the page background (`--dcf-tooltip-background`, mixed 30% lighter),
+ * while the light palette keeps its original neutral fills and coloured tints, so the static
+ * previews move with the palette. The `over`
  * position has no positioning rule in `tooltip.scss` and is deliberately not given a gallery. The meta is
  * typed against a plain args interface because the directive input is an aliased signal
  * Storybook cannot infer, so every story renders through the shared inline template binding the
@@ -144,8 +145,9 @@ export const ColorVariants: Story = {
 /**
  * Dark mode: every tooltip color under the dark palette — live hover triggers plus the static
  * surface previews. Every dark-palette balloon takes the page-derived `bg-tooltip` surface (30%
- * lighter than the dark page) with a lighter step of its own colour for readable text; the
- * neutral balloons use the same surface in both palettes. Enters in dark mode — the story
+ * lighter than the dark page) with white text for the neutrals and a lighter step of its own
+ * colour for the coloured ones; the light palette keeps its original neutral fills and coloured
+ * tints. Enters in dark mode — the story
  * decorator applies `dcf-palette-dark` on mount (the same contract the toolbar global uses) —
  * and the in-canvas theme toggle button flips to light and back inside the story. Tooltips
  * reveal on hover/focus only; the static surfaces carry the palette check without pointer

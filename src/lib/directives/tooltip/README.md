@@ -22,19 +22,22 @@ balloon reveals on host hover through the global `src/assets/theme/utils/tooltip
 
 ## Surface and color contract
 
-- The balloon has no fixed gray and no border. Its fill is the named role
-  `--dcf-tooltip-background` (`src/assets/theme/variables.scss`), a
-  `color-mix(in oklch, var(--dcf-background-color), ...)` with `--dcf-tooltip-shade` twice:
-  30% darker than the page on a light page and 30% lighter on a dark page. Changing
-  `--dcf-background-color` changes the balloon; an application `.dcf-tooltip` rule still wins
-  because the global sheet keeps single-class specificity and no `!important`.
+- The balloon has no border. The light palette keeps its original fills: neutral `dark` is
+  `bg-gray-500` with white text, neutral `light` is `bg-gray-100` with `text-gray-700`, and
+  coloured entries keep their badge light tint byte for byte.
+- The dark palette derives its fill from the page background: the named role
+  `--dcf-tooltip-background` (`src/assets/theme/variables.scss`) mixes
+  `color-mix(in oklch, var(--dcf-background-color), white var(--dcf-tooltip-shade))` with
+  `--dcf-tooltip-shade` declared once (30%) in `:root`. The light `:root` default of the same
+  variable is `var(--dcf-color-gray-5)`. Changing `--dcf-background-color` changes the dark
+  balloon; an application `.dcf-tooltip` rule still wins because the global sheet keeps
+  single-class specificity and no `!important`.
 - The theme exposes the fill as the Tailwind color role `--color-tooltip`
-  (`src/tailwind.theme.css`), used through `bg-tooltip`.
-- Neutral balloons (`dark`, `light`) use `bg-tooltip` with `text-gray-900 dark:text-white` in
-  both palettes. Coloured balloons keep their light-palette badge tint byte for byte; on the
-  dark palette they share `dark:bg-tooltip` and use a lighter step of their own scale chosen
-  for at least 4.5:1 text contrast (`primary-100`, `success-300`, `error-100`,
-  `warning-300`, `secondary-light-100`).
+  (`src/tailwind.theme.css`), used through `bg-tooltip`. Every dark-palette entry uses
+  `dark:bg-tooltip`; neutral entries use `dark:text-white` and coloured entries keep their
+  colour identity through a lighter step of their own scale chosen for at least 4.5:1 text
+  contrast (`primary-100`, `success-300`, `error-100`, `warning-300`,
+  `secondary-light-100`).
 - The arrow is a rotated `::after` square with `background-color: inherit`, so it always
   matches the balloon fill. Position, radius, padding, shadow and reveal behaviour live in
   `src/assets/theme/utils/tooltip.scss` and `tooltipTheme.base`.

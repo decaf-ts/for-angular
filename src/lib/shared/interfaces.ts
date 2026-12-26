@@ -989,9 +989,9 @@ export interface ILayoutModelContext {
  * Defaults to `30`.
  * @property {string} [trail] - String appended at the end of the truncated text.
  * Defaults to `'...'`.
- * @property {TooltipColor} [color] - Semantic palette applied to the tooltip surface. Neutral
- * entries and the dark palette use the page-derived surface; light-palette coloured entries keep
- * the badge `light` fill treatment. Defaults to `'dark'`.
+ * @property {TooltipColor} [color] - Semantic palette applied to the tooltip surface. The light
+ * palette keeps the original neutral gray fills and the badge `light` tints; the dark palette
+ * uses the page-derived surface. Defaults to `'dark'`.
  * @interface TooltipConfig
  * @memberOf module:DcfTooltipDirective
  */

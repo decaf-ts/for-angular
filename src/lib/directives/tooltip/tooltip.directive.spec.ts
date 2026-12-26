@@ -161,14 +161,17 @@ describe('DcfTooltipDirective', () => {
       }
     });
 
-    it('neutral balloons take the page-derived surface instead of a fixed gray', () => {
+    it('neutral balloons keep their light-palette fills and take the page-derived dark surface', () => {
+      const expected = {
+        dark: ['bg-gray-500', 'text-white'],
+        light: ['bg-gray-100', 'text-gray-700'],
+      } as const;
       for (const color of ['dark', 'light'] as const) {
         const tokens = tooltipTheme.color[color].split(' ').filter(Boolean);
-        expect(tokens).toContain('bg-tooltip');
-        expect(tokens).toContain('text-gray-900');
+        expect(tokens).toContain(expected[color][0]);
+        expect(tokens).toContain(expected[color][1]);
+        expect(tokens).toContain('dark:bg-tooltip');
         expect(tokens).toContain('dark:text-white');
-        expect(tokens).not.toContain('bg-gray-500');
-        expect(tokens).not.toContain('bg-gray-100');
         expect(tokens).not.toContain('dark:bg-gray-950');
       }
     });

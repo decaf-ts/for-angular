@@ -105,9 +105,9 @@ export type ElementBoxShadow = 'none' | 'small' | 'default' | 'medium' | 'large'
 /**
  * @description Semantic palette names accepted by the tooltip surface.
  * @summary Restricts the tooltip color input to the subset of {@link ElementColor} the tooltip
- * theme defines; light-palette coloured entries mirror the badge `light` fill treatment while
- * neutral entries and the dark palette use the page-derived surface; an unsupported color is a
- * compile error instead of an `undefined` class string.
+ * theme defines; the light palette mirrors the original neutral fills and badge `light` tints
+ * while the dark palette uses the page-derived surface; an unsupported color is a compile
+ * error instead of an `undefined` class string.
  * @typeDef TooltipColor
  * @memberOf module:lib/shared/types
  */
