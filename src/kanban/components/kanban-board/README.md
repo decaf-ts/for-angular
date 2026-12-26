@@ -88,6 +88,9 @@ read-only values. `ngx-decaf-kanban-column-header` receives the column, visible
 count, WIP limit and read-only state. `ngx-decaf-kanban-empty` renders either a
 column's empty state or the board empty state, identified by its `board` value.
 
+The optional binding `[ngx-decaf-kanban-card]="tasks"` only types `let-task` under
+strict templates. The bare attribute keeps working; `null` is not accepted.
+
 ## Keyboard and accessibility
 
 The labelled board section is a named region. Each column is a group named by its

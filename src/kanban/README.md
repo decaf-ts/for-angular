@@ -35,6 +35,8 @@ Outputs are `taskMovedEvent`, `taskReorderedEvent`, `taskSelectedEvent`, `taskEd
 
 `ngx-decaf-kanban-card`, `ngx-decaf-kanban-column-header` and `ngx-decaf-kanban-empty` mark projected templates. Their typed contexts expose the task/column, visible position or count, and selection/read-only state. The component README files describe child component contracts and slots.
 
+Optionally bind the task list to the card template, `[ngx-decaf-kanban-card]="tasks"`: it only types `let-task` under strict templates. The bare attribute keeps working; `null` is not accepted.
+
 ## Accessibility
 
 The board is a labelled region. Each column is a labelled group containing a semantic list and list items. Cards have translated accessible names and keyboard help descriptions. Keyboard users can focus and select cards, request edit, and move a grabbed card with Space, arrow keys, Enter and Escape. No single-pointer move menu is rendered: pointer movement uses drag and drop and the per-card move buttons. Disabled cards leave the tab order; read-only cards remain selectable. A single polite live region announces move state.
