@@ -46,6 +46,15 @@ or `'formula'`), `code`, `placeholder`, `ariaLabel` (default `'Code editor'`). O
 `codeChange`. The fallback textarea is one row and auto-growing in formula mode, eight
 rows in code mode, and always carries the `ariaLabel`.
 
+Behaviour: when `GRAPH_CODE_EDITOR_COMPONENT` is provided, its component renders and its
+edits are forwarded through `codeChange`. The host forwards only inputs the registered
+component declares (`mode`, `code`, `placeholder` and `ariaLabel` go to
+`DcfCodeEditorComponent`, which declares all four). It subscribes to a `codeChange` output
+when the component exposes one, or to the `code` model signal when `code` is a `model()`
+whose instance has no `codeChange` property. Typing reaches the host, the value returns
+through `[code]` without another emission, and loading or replacing `code` from outside
+shows the new value without emitting.
+
 ## Gotchas (do not regress)
 
 - Register the concrete components at bootstrap (`provide: GRAPH_MODEL_BUILDER_COMPONENT`
@@ -53,14 +62,19 @@ rows in code mode, and always carries the `ariaLabel`.
   hosts fall back silently when the token is unset.
 - The model-builder fallback has a fixed `aria-label`; the registered component owns
   its own accessibility.
-- The host subscribes to the registered component through the `NgComponentOutlet`
+- Both hosts subscribe to the registered component through the `NgComponentOutlet`
   directive's `componentInstance` after the first render: Angular 21's `NgComponentOutlet` has
-  no activation output, and a `(ngComponentOutletActivate)` template binding never fires.
+  no activation output, and a `(ngComponentOutletActivate)` template binding never fires. The
+  model-builder host listens for `structuredOutputChangeEvent`; the code-editor host listens
+  for the `codeChange` output or the `code` model signal. Both forward only inputs the
+  registered component declares (helpers in `graph-feature-host-helpers.ts`).
 - The host element shares the `ngx-decaf-model-builder` tag with the registered builder; the
   builder detects nesting through DI (`MODEL_BUILDER_PARENT`, `skipSelf`), never an ancestor tag
   walk.
 
 ## Spec
 
-No unit spec in this folder; the host forwarding, definition round trip and textarea fallback
-are proven in `src/builders/public-api.spec.ts`.
+No unit spec for the model-builder host in this folder; its forwarding, definition round trip and
+textarea fallback are proven in `src/builders/public-api.spec.ts`. The code-editor host
+subscription, declared-input filtering, cursor/no-loop contract and port-field round trip are
+proven in `graph-code-editor-host.component.spec.ts`.

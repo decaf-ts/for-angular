@@ -8,16 +8,19 @@
  * without the CodeMirror peer family installed.
  */
 import { NgComponentOutlet } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnDestroy, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnDestroy,
+  Output,
+  afterNextRender,
+  viewChild,
+} from '@angular/core';
 import { IonTextarea } from '@ionic/angular';
 import { GRAPH_CODE_EDITOR_COMPONENT } from './graph-feature-components';
-
-/** Shape of the output emitter exposed by a registered code-editor component. */
-interface CodeEditorInstance {
-  codeChange?: {
-    subscribe?: (next: (value: string) => void) => { unsubscribe(): void };
-  };
-}
+import { declaredComponentInputs, subscribeComponentReference } from './graph-feature-host-helpers';
 
 /** @see GraphCodeEditorHostComponent */
 /**
@@ -34,9 +37,9 @@ interface CodeEditorInstance {
   template: `
     @if (component; as codeEditor) {
       <ng-container
+        #outlet="ngComponentOutlet"
         [ngComponentOutlet]="codeEditor"
         [ngComponentOutletInputs]="outletInputs()"
-        (ngComponentOutletActivate)="onComponentActivate($event)"
       ></ng-container>
     } @else {
       <ion-textarea
@@ -61,25 +64,49 @@ export class GraphCodeEditorHostComponent implements OnDestroy {
   @Input() ariaLabel = 'Code editor';
   @Output() codeChange = new EventEmitter<string>();
 
+  /**
+   * Outlet directive reference; Angular 21 `NgComponentOutlet` exposes the created component
+   * through `componentInstance` and has no activation output.
+   */
+  private readonly outlet = viewChild<NgComponentOutlet>('outlet');
+
   private subscription?: { unsubscribe(): void };
 
-  /** Inputs forwarded to the registered editor component. */
+  constructor() {
+    // the outlet creates the registered component during the first render; subscribe after it
+    afterNextRender(() => {
+      const instance = this.outlet()?.componentInstance;
+      if (instance) this.onComponentActivate(instance);
+    });
+  }
+
+  /**
+   * Inputs forwarded to the registered editor component.
+   * @summary Only inputs the registered component declares are forwarded: setting an undeclared
+   * input throws NG0303. A component declaring all four receives `mode`, `code`, `placeholder` and
+   * `ariaLabel`; one declaring only `code` receives only `code`.
+   * @return Inputs accepted by the registered component.
+   */
   outletInputs(): Record<string, unknown> {
-    return {
+    return declaredComponentInputs(this.component, {
       mode: this.mode,
       code: this.code,
       placeholder: this.placeholder,
       ariaLabel: this.ariaLabel,
-    };
+    });
   }
 
-  /** Subscribes to the registered component's `codeChange` output. */
+  /**
+   * Subscribes to the registered component's `codeChange` output, or to its `code` model signal
+   * when the component declares `code` as a `model()` (whose instance has no `codeChange`
+   * property).
+   * @param instance - Activated registered component instance.
+   */
   onComponentActivate(instance: unknown): void {
     this.subscription?.unsubscribe();
-    const emitter = (instance as CodeEditorInstance | null)?.codeChange;
-    if (emitter && typeof emitter.subscribe === 'function') {
-      this.subscription = emitter.subscribe((value) => this.codeChange.emit(value));
-    }
+    this.subscription = subscribeComponentReference<string>(instance, ['codeChange', 'code'], (value) =>
+      this.codeChange.emit(value)
+    );
   }
 
   /** Emits the fallback textarea value. */

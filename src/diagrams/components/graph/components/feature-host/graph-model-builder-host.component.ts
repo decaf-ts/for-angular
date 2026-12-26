@@ -8,26 +8,10 @@
  * without the optional code-editor peers.
  */
 import { NgComponentOutlet } from '@angular/common';
-import {
-  Component,
-  EventEmitter,
-  inject,
-  Input,
-  OnDestroy,
-  Output,
-  afterNextRender,
-  reflectComponentType,
-  viewChild,
-} from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, Output, afterNextRender, viewChild } from '@angular/core';
 import { IonTextarea } from '@ionic/angular';
 import { GRAPH_MODEL_BUILDER_COMPONENT } from './graph-feature-components';
-
-/** Shape of the output emitter exposed by a registered model-builder component. */
-interface ModelBuilderInstance {
-  structuredOutputChangeEvent?: {
-    subscribe?: (next: (value: Record<string, unknown>) => void) => { unsubscribe(): void };
-  };
-}
+import { declaredComponentInputs, subscribeComponentReference } from './graph-feature-host-helpers';
 
 /** @see GraphModelBuilderHostComponent */
 /**
@@ -98,25 +82,20 @@ export class GraphModelBuilderHostComponent implements OnDestroy {
    * @return Inputs accepted by the registered component.
    */
   outletInputs(): Record<string, unknown> {
-    const component = this.component;
-    if (!component) return {};
-    const declared = new Set(
-      (reflectComponentType(component)?.inputs ?? []).flatMap((input) => [input.propName, input.templateName])
-    );
-    const candidates: Record<string, unknown> = {
+    return declaredComponentInputs(this.component, {
       structuredOutputMode: this.structuredOutputMode,
       definition: this.definition,
-    };
-    return Object.fromEntries(Object.entries(candidates).filter(([name]) => declared.has(name)));
+    });
   }
 
   /** Subscribes to the registered component's `structuredOutputChangeEvent` output. */
   onComponentActivate(instance: unknown): void {
     this.subscription?.unsubscribe();
-    const emitter = (instance as ModelBuilderInstance | null)?.structuredOutputChangeEvent;
-    if (emitter && typeof emitter.subscribe === 'function') {
-      this.subscription = emitter.subscribe((value) => this.structuredOutputChangeEvent.emit(value));
-    }
+    this.subscription = subscribeComponentReference<Record<string, unknown>>(
+      instance,
+      ['structuredOutputChangeEvent'],
+      (value) => this.structuredOutputChangeEvent.emit(value)
+    );
   }
 
   /** Emits a definition parsed from the fallback textarea. */

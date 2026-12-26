@@ -22,11 +22,13 @@ import { GraphPage } from 'src/app/pages/graph/graph.page';
 import type { GraphEdgeInstance, GraphWorkflowDocument, GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 import {
   GRAPH_BACKEND_URL,
+  GRAPH_CODE_EDITOR_COMPONENT,
   GRAPH_MODEL_BUILDER_COMPONENT,
   GRAPH_NODE_CATALOG_SOURCE,
   GraphNodeCatalogCompositeSource,
   GraphSaveService,
 } from '@decaf-ts/for-angular/diagrams';
+import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 import 'src/stories/setup';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
@@ -1090,7 +1092,8 @@ const meta: Meta<GraphPage> = {
       // from the real backend.
       { provide: GraphSaveService, useClass: StoryGraphSaveService },
       // Same registration the demo app boots (`app.config.ts`): the workflow editor's
-      // model-builder ports render the real builder instead of the textarea fallback.
+      // model-builder and code-editor ports render the real components instead of the fallbacks.
+      { provide: GRAPH_CODE_EDITOR_COMPONENT, useValue: DcfCodeEditorComponent },
       { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
     ],
     {

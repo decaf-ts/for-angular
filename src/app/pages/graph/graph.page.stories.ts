@@ -8,7 +8,8 @@ import { GraphPage } from 'src/app/pages/graph/graph.page';
 import 'src/stories/setup';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 import { provideGraphBackendMock } from 'src/stories/utils/graph-backend-mock';
-import { GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
+import { GRAPH_CODE_EDITOR_COMPONENT, GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
+import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 
 const meta: Meta<GraphPage> = {
@@ -16,7 +17,11 @@ const meta: Meta<GraphPage> = {
   component: GraphPage,
   ...getStoryMeta(
     [],
-    [provideGraphBackendMock(), { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }],
+    [
+      provideGraphBackendMock(),
+      { provide: GRAPH_CODE_EDITOR_COMPONENT, useValue: DcfCodeEditorComponent },
+      { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
+    ],
     {
       parameters: {
         docs: {
