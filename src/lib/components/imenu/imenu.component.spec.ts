@@ -616,7 +616,9 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     expect(paneBlock).toContain('--width: var(--dcf-sidebar-width-expanded)');
     expect(paneBlock).toContain('width: var(--dcf-sidebar-width-expanded)');
     expect(paneBlock).toContain('overflow: hidden');
-    expect(paneBlock).toContain('transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)');
+    expect(paneBlock).toMatch(
+      /transition:\s*width 0\.3s cubic-bezier\(0\.4, 0, 0\.2, 1\),\s*margin [^,]+\([^)]*\),\s*transform [^;]+;/
+    );
   });
 
   it('keys the collapsed-rail width on the component state class, not on a consumer-side split-pane class', () => {
@@ -669,11 +671,45 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     expect(theme).toContain('border-t border-gray-200 dark:border-gray-800');
   });
 
-  it('keeps the clear glass on the desktop pane unless --dcf-menu-background is set', () => {
-    const scss = readFileSync(join(process.cwd(), 'src/lib/components/imenu/imenu.component.scss'), 'utf-8');
-    expect(scss).toMatch(
-      /\.split-pane-visible\) ion-menu\.dcf-imenu-glass\s*\{[^}]*--background: var\(--dcf-menu-background, transparent\)/
+  const imenuScss = (): string =>
+    readFileSync(join(process.cwd(), 'src/lib/components/imenu/imenu.component.scss'), 'utf-8');
+  const docked =
+    /:host-context\(\.split-pane-visible\) ion-menu\.dcf-imenu-glass\.dcf-fixed,\s*:host-context\(\.split-pane-visible\) ion-menu\.dcf-imenu-glass\.dcf-collapsed\s*\{([^}]*)\}/;
+
+  it('keeps the clear glass only on the menu opened over the desktop page', () => {
+    expect(imenuScss()).toMatch(
+      /\.split-pane-visible\) ion-menu\.dcf-imenu-glass:not\(\.dcf-fixed, \.dcf-collapsed\)\s*\{[^}]*--background: var\(--dcf-menu-background, transparent\)/
     );
+    expect(imenuScss()).toMatch(/\bbackdrop-filter: blur\(14px\) saturate\(1\.2\)/);
+  });
+
+  it('is flat and opaque when docked (pinned or rail), in both palettes', () => {
+    const block = imenuScss().match(docked)?.[1] ?? '';
+    // --dcf-background-color is redeclared by the dark palette, so one rule serves both.
+    expect(block).toContain('--background: var(--dcf-menu-background, var(--dcf-background-color))');
+    expect(block).toContain('backdrop-filter: none');
+    expect(imenuScss()).not.toMatch(/dcf-palette-dark[^{]*dcf-imenu-glass/);
+  });
+
+  it('keeps the rail on the logo axis: equal scrollbar space on both sides, items still fitting', () => {
+    const rail = stylesheet.slice(stylesheet.indexOf('ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed {'));
+    const block = rail.match(/\.dcf-menu-nav,\s*\.dcf-menu-footer\s*\{[\s\S]*?scrollbar-width: none;/)?.[0] ?? '';
+    expect(block).toContain('scrollbar-gutter: stable both-edges');
+    const bar = Number(block.match(/--dcf-scrollbar-size: ([\d.]+)rem/)![1]) * 16;
+    // 48px rail, 1px edge border, the same bar space on each side: centred, 39px for the items.
+    const content = 48 - 1 - 2 * bar;
+    expect(content).toBeGreaterThanOrEqual(36);
+    expect(1 + content / 2 + bar - 1).toBe((48 - 1) / 2);
+  });
+
+  it('animates the panel by width only, so the colours change with the theme at once', () => {
+    expect(menuTheme.panel).toContain('transition-[width]');
+    expect(menuTheme.panel).not.toContain('transition-all');
+    expect(menuTheme.panel).toContain('motion-reduce:transition-none');
+  });
+
+  it('gives nested lists an inset and no guide line', () => {
+    expect(menuTheme.nestedList).toBe('pl-[11px]');
   });
 
   it('leaves the header without cross-axis alignment, so the stacked `below` header keeps stretching', () => {

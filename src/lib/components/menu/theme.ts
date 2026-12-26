@@ -31,7 +31,7 @@
  * @property {string} dropdownLabel - Text label inside the dropdown button.
  * @property {string} leafLabel - Text label inside a leaf link.
  * @property {string} leafLink - Leaf navigation link.
- * @property {string} nestedList - Guide line and inset of a nested list while the menu is open.
+ * @property {string} nestedList - Inset of a nested list while the menu is open (no guide line).
  * @property {string} railItem - Square, centred row of the collapsed rail.
  * @property {string} childGroup - Animated expand/collapse grid of a dropdown's children.
  * @property {string} itemIcon - Leading item icon; the class sets the font size the `1em` glyph follows.
@@ -86,7 +86,7 @@ export interface IMenuTheme {
  */
 export const menuTheme: IMenuTheme = {
   panel:
-    'dcf-menu-panel relative flex flex-col h-full bg-menu text-menu-text border-r border-gray-200 dark:border-gray-800 transition-all duration-300 ease-in-out motion-reduce:transition-none',
+    'dcf-menu-panel relative flex flex-col h-full bg-menu text-menu-text border-r border-gray-200 dark:border-gray-800 transition-[width] duration-300 ease-in-out motion-reduce:transition-none',
   header: 'dcf-menu-header flex shrink-0 w-full border-b border-gray-200 py-2 dark:border-gray-800',
   headerBrand:
     'dcf-menu-header-brand flex-1 min-w-0 flex px-0.5 justify-center [&_.dcf-logo-title]:text-menu-text [&_.dcf-logo-subtitle]:text-menu-muted',
@@ -97,7 +97,7 @@ export const menuTheme: IMenuTheme = {
   footer:
     'dcf-menu-footer shrink-0 max-h-[50%] overflow-y-auto overflow-x-hidden border-t border-gray-200 dark:border-gray-800 py-2 [&_.menu-item]:min-h-(--dcf-control-height)',
   list: 'flex flex-col relative',
-  nestedList: 'pl-2.5 border-l border-gray-200 dark:border-gray-800',
+  nestedList: 'pl-[11px]',
   separatorSection: 'dcf-menu-separator-section mt-2 first:mt-0',
   separatorCollapsedMarker: 'dcf-menu-separator-collapsed flex w-full items-center justify-center py-2 text-menu-muted',
   separatorButton:

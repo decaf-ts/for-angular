@@ -28,11 +28,19 @@ ion-menu.dcf-imenu-glass {
   backdrop-filter: blur(14px) saturate(1.2);
 }
 
-/* Desktop side-by-side rail: original clear glass, both palettes (declared last so it
-   wins the tie against the mobile tint above), unless a consumer sets --dcf-menu-background. */
-:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass {
+/* Desktop: the glass exists only for the collapsed menu opened over the page (hover or keyboard
+   focus, neither collapsed nor pinned), where the original clear glass applies. */
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass:not(.dcf-fixed, .dcf-collapsed) {
   --background: var(--dcf-menu-background, transparent);
   background: var(--dcf-menu-background, transparent) !important;
+}
+
+/* Docked beside the page (pinned, or the rail): flat, opaque, one tone, no filter. */
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass.dcf-fixed,
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass.dcf-collapsed {
+  --background: var(--dcf-menu-background, var(--dcf-background-color));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :host(.dcf-imenu-glass) aside,

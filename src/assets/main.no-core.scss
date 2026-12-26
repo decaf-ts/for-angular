@@ -223,3 +223,9 @@ ion-content::part(scroll)::-webkit-scrollbar-thumb:hover {
     width: 100%;
   }
 }
+
+/* Light/dark crossfade (NgxMediaService). Only while the service marks its own transition. */
+html[data-dcf-palette-transition]::view-transition-old(root),
+html[data-dcf-palette-transition]::view-transition-new(root) {
+  animation-duration: 200ms;
+}

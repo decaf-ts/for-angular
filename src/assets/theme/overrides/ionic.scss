@@ -869,9 +869,12 @@ ion-popover.dcf-select-popover {
     width: var(--dcf-sidebar-width-expanded);
     height: 100%;
     overflow: hidden;
-    /* Same animation contract as the reference sidebar: transition-all duration-300
-       ease-in-out on the fixed element itself. */
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* The reference sidebar's 300ms ease-in-out, only on what moves when the menu opens and
+       closes: colours change at once with the theme, as the page does. */
+    transition:
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      margin 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /* Collapsed rail: the component binds dcf-collapsed on the ion-menu itself while
@@ -984,6 +987,19 @@ ion-popover.dcf-select-popover {
        icons; deeper items have no icon and would render as blank rows. */
     ul.ml-4 ul.ml-4 {
       display: none !important;
+    }
+
+    /* The scrollbar would take its width from the right side only and push the rail items off the
+       logo axis: reserve the same space on both sides, with a thinner bar so the items still fit.
+       Firefox has no thinner-bar control: it scrolls without a bar. */
+    .dcf-menu-nav,
+    .dcf-menu-footer {
+      --dcf-scrollbar-size: 0.25rem;
+      scrollbar-gutter: stable both-edges;
+
+      @supports not selector(::-webkit-scrollbar) {
+        scrollbar-width: none;
+      }
     }
 
     .dcf-menu-leaf-label,

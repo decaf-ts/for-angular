@@ -167,6 +167,16 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
 Colours, widths and sizes are tokens (`DESIGN.md`, side menu paragraph). Override them on `:root` or any
 ancestor; widths must sit above the split pane, since the page margin reads them.
 
+## Glass, rail and theme change
+
+- `glassEffect` shows glass only on the collapsed menu opened over the page by hover or keyboard focus (clear,
+  `blur(14px) saturate(1.2)`). Docked beside the page (pinned or rail) the menu is flat and opaque, filled with
+  `--dcf-menu-background` (default `--dcf-background-color`). The drawer below the breakpoint keeps its 85% tint.
+- The rail reserves the same scrollbar space on both sides (4px bar), so its items sit on the logo axis, also
+  while the list scrolls. Firefox scrolls the rail without a bar.
+- The panel and the `ion-menu` animate only width, margin and transform; colours change with the theme at once.
+  `NgxMediaService` crossfades the whole page when the user changes the theme.
+
 ## Testing
 
 Spec: `imenu.component.spec.ts` (C1–C12) — ion-menu shell wiring, inherited tree rendering

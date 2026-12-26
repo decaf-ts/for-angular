@@ -120,7 +120,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Shell with class defaults: glass sidebar with the brand logo in the menuHeader slot, ' +
+          'Shell with class defaults: sidebar (glass only when opened over the page by hover) with the brand logo in the menuHeader slot, ' +
           'search + theme + language controls in the header, and the route-driven menu tree. ' +
           'Every default equals the application shell this component replaces.',
       },

@@ -279,7 +279,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Desktop pane look: the expanded glass sidebar pinned open at a wide viewport, ' +
+          'Desktop pane look: the expanded sidebar pinned open at a wide viewport (flat: glass shows only when it opens over the page), ' +
           'rendering the items tree (leaf, dropdown parent, separator section) through the ' +
           'shared menu list renderer, with the brand block projected through the menuHeader slot.',
       },
