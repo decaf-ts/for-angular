@@ -47,7 +47,7 @@ read-only text; collection and object rows recurse through `app-graph-parameter-
 ## Unused shell
 
 `ngx-decaf-graph-chat` is a stubbed shell: its template is empty and its state members
-are commented out, so it renders nothing. Use the chat components of the `agent` entry.
+are commented out, so it renders nothing. The library ships no chat UI component.
 
 ## Specs
 

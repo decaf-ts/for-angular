@@ -155,8 +155,16 @@ The header toggle reaches the menu via `NgxMenuService.register`
 
 ## Tokens
 
-Colours (`--dcf-menu-*`), sizes (fractions of `--dcf-control-height`) and the open width
-(`--dcf-sidebar-width-expanded`) are tokens (`DESIGN.md`, side menu paragraph). This component keeps its own 90px rail.
+The look is token-driven (`DESIGN.md`, side menu paragraph); override a value on `:root` or any
+ancestor, never with CSS over the component.
+
+- Colours: `--dcf-menu-background`, `--dcf-menu-text`, `--dcf-menu-hover`, `--dcf-menu-active`
+  (defaults: page background and text, hover text at 5%, active text at 9%; resting rows 72% of the
+  text). Hover and active rows share the same wash as the imenu.
+- Widths: `--dcf-sidebar-width-expanded` (240px open, hover and focus-within expansion included).
+  This component keeps its own 90px rail (`w-[90px]`).
+- Sizes derive from `--dcf-control-height` (36px): rows 8/9 (footer rows at least 1), collapse
+  button height 1, row icon and arrows 7/18, header icon 4/9; labels are `text-sm`.
 
 ## Testing
 
@@ -186,3 +194,10 @@ default theme constant by the `resolvedTheme` computed, so only the given slots 
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
 `undefined` restores the defaults.
+
+Slot notes: icon slots (`itemIcon`, `railIcon`, `topIcon`, `chevron`, `separatorChevron`) carry the
+font size and the glyph is `1em`, so a size override is a text-size utility. The rail uses
+`railIcon` and the header collapse button `topIcon`, so `itemIcon` does not reach them. `itemsInset`
+is the horizontal inset of the main and footer lists, `nestedList` the inset of nested lists (no
+guide line), and `railItem` makes a row square and centred in the collapsed rail. `header` keeps the
+open inline padding (`px-3`); an override replaces it (in the imenu rail it is set back to 0).

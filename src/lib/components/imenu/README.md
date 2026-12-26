@@ -26,7 +26,7 @@ navigation) is inherited unchanged. Registered via `@Dynamic()`.
   [swipeGesture]="true"
   [disabled]="false"
   [autoCloseOnNavigate]="true"         <!-- close drawer on leaf navigation (mobile) -->
-  [glassEffect]="false"                <!-- frosted-glass panel (host class dcf-imenu-glass) -->
+  [glassEffect]="false"                <!-- glass on the hover/focus-opened menu over the page (host class dcf-imenu-glass) -->
   [collapsible]="true"
   [breakpoint]="1200"
   [collapseButtonPosition]="'inline'"   <!-- 'inline' (default) | 'below' -->
@@ -164,8 +164,19 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
 
 ## Tokens
 
-Colours, widths and sizes are tokens (`DESIGN.md`, side menu paragraph). Override them on `:root` or any
-ancestor; widths must sit above the split pane, since the page margin reads them.
+The look is token-driven (`DESIGN.md`, side menu paragraph); override a value on `:root` or any
+ancestor, never with CSS over the component.
+
+- Colours (read where used, so any ancestor works): `--dcf-menu-background` (default
+  `--dcf-background-color`), `--dcf-menu-text` (default `--dcf-text-color`; focus ring and strong
+  text), `--dcf-menu-hover` (default text at 5%), `--dcf-menu-active` (default text at 9%). Resting
+  rows and icons take 72% of the text over the background.
+- Widths (set on `:root` or above the split pane: the page margin and the host `--width` read them):
+  `--dcf-sidebar-width` (48px rail), `--dcf-sidebar-width-expanded` (240px open), `--dcf-sidebar-width-mobile`
+  (288px drawer below 1200px).
+- Sizes derive from `--dcf-control-height` (36px): rows 8/9 (footer rows at least 1), header
+  button and rail item 1, row icon and arrows 7/18, header and rail icon 4/9, logo 2/3; labels
+  are `text-sm`.
 
 ## Glass, rail and theme change
 
@@ -204,3 +215,9 @@ default theme constant by the `resolvedTheme` computed, so only the given slots 
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
 `undefined` restores the defaults.
+
+Slot notes: icon slots (`itemIcon`, `railIcon`, `topIcon`, `chevron`, `separatorChevron`) carry the
+font size and the glyph is `1em`, so a size override is a text-size utility. The rail uses
+`railIcon` and the header collapse button `topIcon`, so `itemIcon` does not reach them. `itemsInset`
+is the horizontal inset of the main and footer lists while open, `nestedList` the inset of nested
+lists (no guide line), and `railItem` makes a row square and centred in the collapsed rail.

@@ -35,9 +35,13 @@ A `modelId` read pins the inherited operation to `read`. If no repository resolv
 class defaults remain. Async writes stop after destruction.
 
 `NgxMenuService.collapsed()` / `fixed()` persist the explicit user choice (pin cycle and header
-toggle) in `NgxStorage` (`dcf-menu-state`) and restore it after a reload at desktop widths. Hover,
+toggle) in `NgxStorage` (`dcf-menu-state`) and restore it after a reload at desktop widths, also
+with `hoverable: false` and on the way back from the mobile drawer. Hover,
 focus, navigation auto-collapse, below-breakpoint resets and start-up defaults never overwrite the
 saved choice; `fixedOnly` is unaffected.
+
+On desktop the content clears the collapsed rail through `--dcf-sidebar-width` (see the imenu
+README, `## Tokens`); override the menu colours and widths with tokens, no shell CSS needed.
 
 ## Content places
 
