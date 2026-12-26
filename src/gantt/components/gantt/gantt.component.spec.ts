@@ -1,10 +1,10 @@
-import { Component, ElementRef, isSignal, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, input, isSignal, output, signal } from '@angular/core';
 import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { GanttConfigService } from '@worktile/gantt';
+import { GanttConfigService, GanttDate, NgxGanttModule, setDefaultTimeZone } from '@worktile/gantt';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import axe from 'axe-core';
@@ -2169,4 +2169,95 @@ describe('DcfGanttComponent', () => {
       expect(getComputedStyle(bar).minWidth).toBe('24px');
     });
   });
+});
+
+@Component({
+  selector: 'ngx-gantt',
+  standalone: true,
+  template: '',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+class FakeGanttComponent {
+  readonly items = input<unknown>();
+  readonly groups = input<unknown>();
+  readonly viewType = input<unknown>();
+  readonly start = input<unknown>();
+  readonly end = input<unknown>();
+  readonly draggable = input<boolean>();
+  readonly selectable = input<boolean>();
+  readonly showToolbar = input<boolean>();
+  readonly showTodayLine = input<boolean>();
+  readonly viewTypeChange = output<unknown>();
+  readonly selectedChange = output<unknown>();
+  readonly barClick = output<unknown>();
+  readonly dragStarted = output<unknown>();
+  readonly expandChange = output<unknown>();
+  readonly dragEnded = output<unknown>();
+}
+
+describe('DcfGanttComponent vendor instants', () => {
+  const cases = [
+    {
+      name: 'before 1970',
+      task: { id: 'pre', title: 'Before 1970', start: '1968-05-01', end: '1968-05-02' },
+      item: [new Date(1968, 4, 1), new Date(1968, 4, 2)],
+      range: [new Date(1968, 3, 30), new Date(1968, 4, 3)],
+    },
+    {
+      name: 'before 2001-09-09',
+      task: { id: 'old', title: 'Year 2000', start: '2000-01-01', end: '2000-01-02' },
+      item: [new Date(2000, 0, 1), new Date(2000, 0, 2)],
+      range: [new Date(1999, 11, 31), new Date(2000, 0, 3)],
+    },
+    {
+      name: 'across the 2001-09-09 limit',
+      task: { id: 'edge', title: 'Crossing', start: '2001-09-08', end: '2001-09-11' },
+      item: [new Date(2001, 8, 8), new Date(2001, 8, 11)],
+      range: [new Date(2001, 8, 7), new Date(2001, 8, 12)],
+    },
+    {
+      name: 'after 2001-09-09',
+      task: { id: 'newer', title: 'Recent', start: '2024-03-01', end: '2024-03-03' },
+      item: [new Date(2024, 2, 1), new Date(2024, 2, 3)],
+      range: [new Date(2024, 1, 29), new Date(2024, 2, 4)],
+    },
+  ];
+
+  afterEach(() => {
+    setDefaultTimeZone(undefined as unknown as string);
+  });
+
+  for (const entry of cases) {
+    it(`hands the vendor instants the vendor reads correctly for ${entry.name}`, () => {
+      configure();
+      TestBed.overrideComponent(DcfGanttComponent, {
+        remove: { imports: [NgxGanttModule] },
+        add: { imports: [FakeGanttComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      });
+      const fixture = TestBed.createComponent(DcfGanttComponent<Task>);
+      fixture.componentRef.setInput('items', [entry.task]);
+      fixture.componentRef.setInput('config', CONFIG);
+      fixture.detectChanges();
+      const vendor = fixture.debugElement.query(By.directive(FakeGanttComponent))
+        .componentInstance as FakeGanttComponent;
+      const item = (vendor.items() as { start?: unknown; end?: unknown }[])[0];
+
+      setDefaultTimeZone('Asia/Kolkata');
+      const handed = [
+        ['timeline start', vendor.start(), entry.range[0]],
+        ['timeline end', vendor.end(), entry.range[1]],
+        ['task start', item.start, entry.item[0]],
+        ['task end', item.end, entry.item[1]],
+      ] as const;
+      for (const [label, value, expected] of handed) {
+        expect(value, `${entry.name} ${label} handed`).toBeDefined();
+        const converted = new GanttDate(value as Date);
+        expect(converted.getTime(), `${entry.name} ${label} instant`).toBe(expected.getTime());
+        expect((converted.value as unknown as { timeZone?: string }).timeZone, `${entry.name} ${label} zone`).toBe(
+          'Asia/Kolkata'
+        );
+      }
+      fixture.destroy();
+    });
+  }
 });
