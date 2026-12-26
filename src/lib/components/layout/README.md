@@ -85,6 +85,11 @@ contract, byte for byte:
   capped by `maxColsLength` on the children-count branch only): `cols: 9` emits
   `dcf-width-1-9@m`; `cols: 1` collapses every child to `1-1`. Do not "fix" this to
   child counts or reduced fractions — the upstream CSS contract consumes raw fractions.
+- **Width classes stop at 6 columns**: `src/assets/theme/utils/width.scss` ships
+  `dcf-width-*` for every reduced fraction up to 6 columns (`1-2` through `1-6`,
+  including `2-6`, `3-6` and `4-6`, in every breakpoint). A raw fraction with a larger denominator (for
+  example `1-9`) is emitted on the host but has no class, so the column keeps its
+  container's default width. Keep grid `cols` and flex weights at 6 or below.
 - **Flex widths derive from the row weight sum**: children of weight 1/2/3 in one row →
   `1-6`, `2-6`, `1-2` (`3-6` normalized; `2-6` stays).
 - **Three row containers**: `flexMode` → `ngx-decaf-flex`; else `grid()` →

@@ -20,7 +20,7 @@ Same bindings as the ECharts components, plus the `colors` input:
 
 | Binding         | Type                      | Default         | Contract                                               |
 | --------------- | ------------------------- | --------------- | ------------------------------------------------------ |
-| `config`        | `model<ChartConfigInput>` | Family defaults | Plain configuration or decorated model                 |
+| `config`        | `model<ChartConfigInput \| ApexRadialChartConfig>` | Family defaults | Plain configuration (radial fields included) or decorated model |
 | `dataset`       | `ChartDatasetBinding`     | `undefined`     | Query source to sub-query, or an already narrowed view |
 | `datasetQuery`  | `VirtualDatasetQuery`     | `{}`            | Additional query, used only with a source              |
 | `data`          | `model<readonly unknown[] | undefined>` | `undefined` | Direct rows; takes precedence over `dataset`; writable for model-route handlers |
