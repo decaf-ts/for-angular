@@ -22,22 +22,26 @@
   @if (isConditionNode()) {
     <section class="graph-node-inline-editor__section">
       <h3>{{ label('condition') }}</h3>
-      <app-graph-condition-editor
-        [condition]="condition()"
-        (conditionChange)="onConditionChange($event)"
-      />
+      @for (nodeKey of [nodeId]; track nodeKey) {
+        <app-graph-condition-editor
+          [condition]="condition()"
+          (conditionChange)="onConditionChange($event)"
+        />
+      }
     </section>
   }
 
   @if (inputFieldConfigs().length) {
     <section class="graph-node-inline-editor__section">
       <h3>{{ label('inputs') }}</h3>
-      @for (config of inputFieldConfigs(); track config.port.property) {
-        <app-graph-port-field
-          [field]="config"
-          (fieldChange)="onFieldChange($event)"
-          (fieldModeChangeEvent)="onFieldModeChange($event)"
-        />
+      @for (nodeKey of [nodeId]; track nodeKey) {
+        @for (config of inputFieldConfigs(); track config.port.property) {
+          <app-graph-port-field
+            [field]="config"
+            (fieldChange)="onFieldChange($event)"
+            (fieldModeChangeEvent)="onFieldModeChange($event)"
+          />
+        }
       }
     </section>
   }

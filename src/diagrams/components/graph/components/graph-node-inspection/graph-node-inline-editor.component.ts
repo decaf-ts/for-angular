@@ -213,7 +213,10 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   /**
    * Re-seeds the inline form whenever the edited node changes. The split view
    * keeps this component mounted while the user opens another node, so binding
-   * changes must rebuild the form state (ports / bindings / parameters).
+   * changes must rebuild the form state (ports / bindings / parameters). The
+   * port fields and the condition editor are tracked by node id in the template,
+   * so each node gets its own editor instances and never shows the previous
+   * node's seeded state.
    */
   ngOnChanges(): void {
     this.seed();
@@ -226,6 +229,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     this._portModes.set({});
     this._portValueModes.set({});
     this._parameters.set({ ...(this.nodeInstance?.parameters ?? {}) });
+    this._conditionValid.set(true);
     const conditionValue = (this.nodeInstance?.parameters ?? {})['condition'];
     this._condition.set(
       conditionValue && typeof conditionValue === 'object' ? (conditionValue as unknown as SwitchCaseCondition) : null

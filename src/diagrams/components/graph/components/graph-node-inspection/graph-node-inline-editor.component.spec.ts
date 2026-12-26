@@ -1,0 +1,255 @@
+/**
+ * @module for-angular/graph/components/graph-node-inspection/graph-node-inline-editor.component.spec
+ * @summary Inline node editor — per-node editor state.
+ * @description Proves that switching the open node in the split view never keeps the
+ * previous node's editor state: each port field (model-builder widget and plain text),
+ * and the condition editor, belongs to one node (A -> B with values, A -> B empty, back to A).
+ */
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { PortDirection, type GraphNodeInstance } from '@decaf-ts/as-graph/shared';
+import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
+
+import { GraphNodeInlineEditorComponent } from './graph-node-inline-editor.component';
+import { GraphPortFieldComponent } from '../graph-port-field/graph-port-field.component';
+import { GraphConditionEditorComponent } from '../graph-condition-editor/graph-condition-editor.component';
+import type { GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
+import { GRAPH_MODEL_BUILDER_COMPONENT } from '../feature-host/graph-feature-components';
+import { provideTestEngine } from '../../../../../tests/TestEngine';
+import type { GraphDemoNodeData } from '../../types';
+
+const MODEL_BUILDER_PORT = {
+  property: 'structuredOutput',
+  name: 'structuredOutput',
+  label: 'Structured output',
+  direction: PortDirection.INPUT,
+  type: 'string',
+  required: false,
+  hidden: false,
+  element: { tag: 'ngx-decaf-model-builder' },
+};
+
+const TEXT_PORT = {
+  property: 'value',
+  name: 'value',
+  label: 'Value',
+  direction: PortDirection.INPUT,
+  type: 'text',
+  required: false,
+  hidden: false,
+};
+
+function nodeData(kind: string, title: string, ports: unknown[]): GraphDemoNodeData {
+  return {
+    title,
+    description: title,
+    kind,
+    labels: [],
+    ports: ports as GraphDemoNodeData['ports'],
+    sourceClass: kind,
+  };
+}
+
+function nodeInstance(id: string, kind: string, instance: Record<string, unknown> = {}): GraphNodeInstance {
+  return { id, kind, parameters: {}, inputBindings: {}, ...instance } as unknown as GraphNodeInstance;
+}
+
+function mount(withModelBuilder: boolean): ComponentFixture<GraphNodeInlineEditorComponent> {
+  TestBed.configureTestingModule({
+    imports: withModelBuilder ? [TranslateModule.forRoot()] : [],
+    providers: withModelBuilder
+      ? [
+          provideRouter([]),
+          ...provideTestEngine(),
+          { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
+        ]
+      : [],
+  });
+  return TestBed.createComponent(GraphNodeInlineEditorComponent);
+}
+
+async function openNode(
+  fixture: ComponentFixture<GraphNodeInlineEditorComponent>,
+  nodeId: string,
+  data: GraphDemoNodeData,
+  instance: GraphNodeInstance
+): Promise<void> {
+  fixture.componentRef.setInput('nodeId', nodeId);
+  fixture.componentRef.setInput('nodeData', data);
+  fixture.componentRef.setInput('nodeInstance', instance);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+function portFieldOf(fixture: ComponentFixture<GraphNodeInlineEditorComponent>): GraphPortFieldComponent {
+  return fixture.debugElement.query(By.directive(GraphPortFieldComponent)).componentInstance as GraphPortFieldComponent;
+}
+
+function builderOf(fixture: ComponentFixture<GraphNodeInlineEditorComponent>): DcfModelBuilderComponent {
+  return fixture.debugElement.query(By.directive(DcfModelBuilderComponent))
+    .componentInstance as DcfModelBuilderComponent;
+}
+
+describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  describe('model-builder port', () => {
+    const kind = 'core.agent.agent';
+    const data = nodeData(kind, 'Agent', [MODEL_BUILDER_PORT]);
+    const definitionOf = (model: string): Record<string, unknown> => ({
+      model,
+      modelConfig: {
+        name: model,
+        description: '',
+        renderTag: 'ngx-decaf-crud-form',
+        renderProps: {},
+        layoutTag: '',
+        layoutCols: 1,
+        layoutRows: 1,
+        listModelTag: '',
+        hasUilayout: false,
+      },
+      properties: [],
+    });
+
+    it('shows node B definition after switching from node A and never saves A into B', async () => {
+      const fixture = mount(true);
+      const definitionA = definitionOf('NodeA');
+      const definitionB = definitionOf('NodeB');
+      const instanceA = nodeInstance('agent-a', kind, {
+        parameters: { structuredOutput: definitionA },
+        inputBindings: { structuredOutput: { mode: 'literal', value: definitionA } },
+      });
+      const instanceB = nodeInstance('agent-b', kind, {
+        parameters: { structuredOutput: definitionB },
+        inputBindings: { structuredOutput: { mode: 'literal', value: definitionB } },
+      });
+
+      await openNode(fixture, 'agent-a', data, instanceA);
+      expect(builderOf(fixture).modelConfig().name).toBe('NodeA');
+
+      await openNode(fixture, 'agent-b', data, instanceB);
+      expect(builderOf(fixture).modelConfig().name).toBe('NodeB');
+      expect(portFieldOf(fixture).definitionValue()).toEqual(definitionB);
+
+      const builderB = builderOf(fixture);
+      builderB.addProperty();
+      builderB.handlePropertyName(0, 'id');
+      builderB.handlePrimaryKeyChange(0, true);
+      builderB.buildModel();
+      fixture.detectChanges();
+
+      const saved: GraphNodeEditResult[] = [];
+      fixture.componentInstance.savedEvent.subscribe((result) => saved.push(result));
+      fixture.componentInstance.save();
+      expect(saved).toHaveLength(1);
+      const binding = saved[0].inputBindings['structuredOutput'];
+      const definition = ('value' in binding ? binding.value : undefined) as Record<string, unknown>;
+      expect(definition['model']).toBe('NodeB');
+      expect((definition['properties'] as Array<{ name: string }>).map((prop) => prop.name)).toEqual(['id']);
+      fixture.destroy();
+    });
+
+    it('shows an empty builder when switching from a node with a definition to one without', async () => {
+      const fixture = mount(true);
+      const definitionA = definitionOf('NodeA');
+      const instanceA = nodeInstance('agent-a', kind, {
+        parameters: { structuredOutput: definitionA },
+        inputBindings: { structuredOutput: { mode: 'literal', value: definitionA } },
+      });
+      const instanceB = nodeInstance('agent-b', kind);
+
+      await openNode(fixture, 'agent-a', data, instanceA);
+      expect(builderOf(fixture).modelConfig().name).toBe('NodeA');
+
+      await openNode(fixture, 'agent-b', data, instanceB);
+      expect(builderOf(fixture).modelConfig().name).toBe('');
+      expect(portFieldOf(fixture).definitionValue()).toBeNull();
+      expect(portFieldOf(fixture)._value()).toBe('');
+      fixture.destroy();
+    });
+
+    it('shows node A definition again when switching back from a node without definition', async () => {
+      const fixture = mount(true);
+      const definitionA = definitionOf('NodeA');
+      const instanceA = nodeInstance('agent-a', kind, {
+        parameters: { structuredOutput: definitionA },
+        inputBindings: { structuredOutput: { mode: 'literal', value: definitionA } },
+      });
+      const instanceB = nodeInstance('agent-b', kind);
+
+      await openNode(fixture, 'agent-a', data, instanceA);
+      await openNode(fixture, 'agent-b', data, instanceB);
+      await openNode(fixture, 'agent-a', data, instanceA);
+
+      expect(builderOf(fixture).modelConfig().name).toBe('NodeA');
+      expect(portFieldOf(fixture).definitionValue()).toEqual(definitionA);
+      fixture.destroy();
+    });
+  });
+
+  describe('plain text port', () => {
+    const kind = 'core.flow.log';
+    const data = nodeData(kind, 'Log', [TEXT_PORT]);
+    const literalOf = (value: string): GraphNodeInstance =>
+      nodeInstance('log-a', kind, { inputBindings: { value: { mode: 'literal', value } } });
+
+    it('shows node B value after switching from node A', async () => {
+      const fixture = mount(false);
+      await openNode(fixture, 'log-a', data, literalOf('alpha'));
+      expect(portFieldOf(fixture)._value()).toBe('alpha');
+
+      await openNode(fixture, 'log-b', data, { ...literalOf('beta'), id: 'log-b' });
+      expect(portFieldOf(fixture)._value()).toBe('beta');
+      fixture.destroy();
+    });
+
+    it('shows an empty field when switching to a node without a value', async () => {
+      const fixture = mount(false);
+      await openNode(fixture, 'log-a', data, literalOf('alpha'));
+
+      await openNode(fixture, 'log-b', data, nodeInstance('log-b', kind));
+      expect(portFieldOf(fixture)._value()).toBe('');
+      fixture.destroy();
+    });
+
+    it('shows node A value again when switching back', async () => {
+      const fixture = mount(false);
+      await openNode(fixture, 'log-a', data, literalOf('alpha'));
+      await openNode(fixture, 'log-b', data, nodeInstance('log-b', kind));
+      await openNode(fixture, 'log-a', data, literalOf('alpha'));
+
+      expect(portFieldOf(fixture)._value()).toBe('alpha');
+      fixture.destroy();
+    });
+  });
+
+  describe('condition editor', () => {
+    const kind = 'core.flow.if';
+    const data = nodeData(kind, 'If', []);
+
+    it('shows node B condition after switching from node A', async () => {
+      const fixture = mount(false);
+      const conditionA = { op: 'eq', left: { path: 'email' }, right: { const: 'a' } };
+      const conditionB = { op: 'eq', left: { path: 'name' }, right: { const: 'b' } };
+      const conditionEditorOf = (): GraphConditionEditorComponent =>
+        fixture.debugElement.query(By.directive(GraphConditionEditorComponent))
+          .componentInstance as GraphConditionEditorComponent;
+
+      await openNode(fixture, 'if-a', data, nodeInstance('if-a', kind, { parameters: { condition: conditionA } }));
+      expect(conditionEditorOf().leftPath()).toBe('email');
+
+      await openNode(fixture, 'if-b', data, nodeInstance('if-b', kind, { parameters: { condition: conditionB } }));
+      expect(conditionEditorOf().leftPath()).toBe('name');
+
+      await openNode(fixture, 'if-a', data, nodeInstance('if-a', kind, { parameters: { condition: conditionA } }));
+      expect(conditionEditorOf().leftPath()).toBe('email');
+      fixture.destroy();
+    });
+  });
+});

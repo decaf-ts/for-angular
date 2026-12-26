@@ -99,7 +99,8 @@ definition again. It does not emit when a build fails.
 The optional `definition` input (object or JSON string carrying a non-empty string `model`)
 restores the editor state without building or emitting: `modelConfig` and `properties`
 restore the full definition, a definition with only `model` restores the model name, and
-invalid or empty values are ignored. The builder fingerprints the last applied/emitted
+invalid or empty values are ignored. Clearing `definition` while the builder is open is
+ignored too: the editor keeps its current state. The builder fingerprints the last applied/emitted
 definition, so its own emitted echo (the host binding it back) never reloads or wipes user
 edits.
 
@@ -175,8 +176,8 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   `ngx-decaf-model-builder` with `flavour="ram"` and no preview). The nested builder's
   `modelBuildEvent` event lands through `updatedChild`; its `childErrorsEvent` arrive at
   `setInnerBuildErrors` and join `canBuild` plus the button error list. A builder nested
-  inside another one (`isChildBuilder` DOM walk, after the first render) hides its build
-  button, shows the "built automatically" line and rebuilds on every configuration change
+  inside another one (`isChildBuilder`, detected through the `MODEL_BUILDER_PARENT` DI token)
+  hides its build button, shows the "built automatically" line and rebuilds on every configuration change
   through a 500 ms debounce; `modelBuildEvent` emits the built model on every successful build.
 
 ## Gotchas (do not regress)

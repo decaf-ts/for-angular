@@ -259,8 +259,8 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
 
   /**
    * @description Whether this instance is a nested child builder.
-   * @summary Detected by walking the host's ancestors for another `ngx-decaf-model-builder`
-   * element; a child builder hides its build button and builds itself on every change.
+   * @summary Detected through the DI `MODEL_BUILDER_PARENT` token (`skipSelf`); a child
+   * builder hides its build button and builds itself on every change.
    */
   isChildBuilder = false;
 
@@ -327,7 +327,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.properties();
       this.buildOnDebounce();
     });
-    // the DOM walk needs the host attached, so it runs after the first render
+    // resolve the DI-based child-builder flag after the first render
     afterNextRender(() => this.detectChildBuilder());
   }
 
