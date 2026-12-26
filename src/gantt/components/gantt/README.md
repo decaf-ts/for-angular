@@ -26,6 +26,15 @@ Persist an accepted output and update the `items` input. The component never mut
 pretends the host change has been saved. A refused date or progress request emits its rejection
 output and no accepted-change output.
 
+## Dates
+
+Task `start`/`end` values accept `Date`, epoch seconds or milliseconds, `yyyy-MM-dd` and other
+parseable strings, normalized to local dates. Every instant handed to `@worktile/gantt` — the
+timeline `start`/`end` bounds and each task item's `start`/`end` — goes as an ISO 8601 string: the
+vendor `GanttDate` reads numbers with fewer than 13 characters as epoch seconds, which misplaces
+instants before 2001-09-09 (and negative values whose text has fewer than 13 characters), while the
+string branch keeps the exact instant and the configured vendor time zone for any date.
+
 ## Inputs
 
 The component retains the upstream inputs: `items`, required `config`, `selectedId`, `readonly`

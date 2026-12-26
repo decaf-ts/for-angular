@@ -2,7 +2,13 @@ import { GanttLinkType, GanttViewType } from '@worktile/gantt';
 import type { GanttGroup, GanttItem } from '@worktile/gantt';
 
 import { type GanttConfig, type GanttDependencyType, type GanttModelIssue, type GanttViewScale } from './theme';
-import { addGanttDays, ganttDependencyType, startOfGanttDay, normalizeGanttDate } from './gantt.utils';
+import {
+  addGanttDays,
+  ganttDependencyType,
+  normalizeGanttDate,
+  startOfGanttDay,
+  toGanttVendorDate,
+} from './gantt.utils';
 
 /**
  * Where a mapped task came from: a validated host task or one of the synthetic
@@ -313,10 +319,13 @@ export function buildGanttMapping<T>(
     const tooltip = config.tooltip?.(task);
     const editable = options.draggable && (config.editable?.(task) ?? true);
 
-    const item: GanttItem<GanttTaskOrigin<T>> = {
+    // The vendor types read `start`/`end` as number | Date, but its `GanttDate` also accepts ISO
+    // strings and an ISO string is the only form that keeps every instant and the time zone
+    // (see `toGanttVendorDate`).
+    const item = {
       id,
       title,
-      ...(start && end ? { start, end } : {}),
+      ...(start && end ? { start: toGanttVendorDate(start), end: toGanttVendorDate(end) } : {}),
       ...(progress !== null ? { progress } : {}),
       ...(color ? { color } : {}),
       ...(groupOf.has(id) ? { group_id: groupOf.get(id) as string } : {}),
@@ -327,7 +336,7 @@ export function buildGanttMapping<T>(
       expanded: true,
       origin: { task, taskId: id, milestone },
       children: [],
-    };
+    } as unknown as GanttItem<GanttTaskOrigin<T>>;
 
     taskById.set(id, task);
     itemsById.set(id, item);

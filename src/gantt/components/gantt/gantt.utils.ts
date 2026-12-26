@@ -133,6 +133,24 @@ export function toGanttDateRange(
 }
 
 /**
+ * Formats an instant for the `@worktile/gantt` timeline and task items.
+ *
+ * The vendor `GanttDate` reads any number whose text has fewer than 13 characters as epoch
+ * seconds, so millisecond numbers before 2001-09-09 (and negative values with fewer than 13
+ * characters) land in the wrong branch. An ISO 8601 string always takes the vendor's
+ * absolute-instant branch and keeps the configured time zone: it yields the same `TZDate` as a
+ * 13-character millisecond number does.
+ *
+ * @param value - Instant to hand to the vendor component.
+ * @returns The instant as an ISO 8601 UTC string.
+ *
+ * @category Gantt
+ */
+export function toGanttVendorDate(value: Date): string {
+  return value.toISOString();
+}
+
+/**
  * Returns a copy of the date shifted by the given number of calendar days.
  *
  * @param value - Base date.

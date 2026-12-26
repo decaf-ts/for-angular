@@ -86,6 +86,7 @@ import {
   sameGanttInstant,
   startOfGanttDay,
   toGanttDateRange,
+  toGanttVendorDate,
   validateGanttModel,
 } from './gantt.utils';
 import {
@@ -615,8 +616,10 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     return addGanttDays(startOfGanttDay(new Date()), 14);
   });
   protected readonly taskColumnWidth = computed(() => Math.max(120, this.sideWidth() - 96));
-  protected readonly timelineStartMs = computed(() => this.timelineStart().getTime());
-  protected readonly timelineEndMs = computed(() => this.timelineEnd().getTime());
+  /** Timeline start handed to `ngx-gantt` as an ISO string the vendor reads as an absolute instant. */
+  protected readonly timelineStartInstant = computed(() => toGanttVendorDate(this.timelineStart()));
+  /** Timeline end handed to `ngx-gantt` as an ISO string the vendor reads as an absolute instant. */
+  protected readonly timelineEndInstant = computed(() => toGanttVendorDate(this.timelineEnd()));
 
   constructor() {
     this.translateService.onLangChange
