@@ -2,10 +2,12 @@ import { signal } from '@angular/core';
 import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
 import { MenuController } from '@ionic/angular';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { componentWrapperDecorator } from '@storybook/angular-vite';
 import { DcfCardComponent } from '../card/card.component';
 import { DcfIMenuComponent } from './imenu.component';
 import type { IDcfMenuItem } from '../../shared/interfaces';
 import type { IDcfRouteOptions } from '../../shared/types';
+import { DcfLogoComponent } from '../utils/logo/logo.component';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 /**
@@ -178,7 +180,7 @@ const meta: Meta<DcfIMenuComponent> = {
   title: 'For Angular/Imenu',
   component: DcfIMenuComponent,
   ...getStoryMeta(
-    [],
+    [DcfLogoComponent],
     [
       // Story-level router: the menu pipeline resolves routes from this tree (menu.stories.ts
       // mirrors it). `withDisabledInitialNavigation` keeps the canvas URL out of the in-canvas
@@ -222,15 +224,7 @@ const meta: Meta<DcfIMenuComponent> = {
           [glassEffect]="glassEffect"
           [items]="items"
         >
-          <div menuHeader class="flex items-center gap-3 px-4 py-5 min-w-0 overflow-hidden">
-            <div class="flex items-center justify-center size-8 shrink-0 rounded-lg bg-primary-600 text-white font-bold text-base">
-              D
-            </div>
-            <div class="flex flex-col min-w-0">
-              <span class="font-bold text-sm tracking-tight text-gray-900 dark:text-white truncate">Decaf App</span>
-              <span class="text-xs text-gray-500 truncate">v1.0.0</span>
-            </div>
-          </div>
+          <ngx-decaf-logo menuHeader [collapsed]="collapsed() && !fixed()" title="Decaf App" subtitle="v1.0.0" />
         </ngx-decaf-imenu>
         <main [attr.id]="contentId" class="flex-1 p-8 overflow-auto">
           <div class="flex flex-wrap items-center gap-3 mb-6">
@@ -786,4 +780,33 @@ export const MenuMain: Story = {
     `,
   }),
   args: { contentId: 'imenu-menu-main-content', collapsed: false, fixed: true },
+};
+
+export const TokenOverride: Story = {
+  name: 'Colour and width tokens',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A consumer theme by token only: the four `--dcf-menu-*` colours and the open width set on ' +
+          'an ancestor, with no CSS over the component. Compare with `Pinned` in both palettes.',
+      },
+    },
+  },
+  decorators: [
+    componentWrapperDecorator(
+      (story) =>
+        `<div style="--dcf-menu-background:#102a43;--dcf-menu-text:#f0f4f8;--dcf-menu-hover:#243b53;` +
+        `--dcf-menu-active:#334e68;--dcf-sidebar-width-expanded:280px">${story}</div>`
+    ),
+  ],
+  args: {
+    contentId: 'imenu-token-content',
+    collapsed: false,
+    fixed: true,
+    collapsible: true,
+    breakpoint: 1200,
+    glassEffect: false,
+    items: imenuItems,
+  },
 };

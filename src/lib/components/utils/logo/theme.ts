@@ -64,9 +64,9 @@ export type LogoDimension = string | number;
 export const logoTheme = {
   root: 'relative flex w-full items-center min-w-0',
   iconCollapsed:
-    'dcf-logo-icon absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 max-w-none shrink-0 visible opacity-100 transition-[opacity,visibility] duration-150 ease-in-out group-hover:invisible group-hover:opacity-0 group-hover:delay-200 group-focus-within:invisible group-focus-within:opacity-0 group-focus-within:delay-200',
+    'dcf-logo-icon absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[calc(var(--dcf-control-height)*2/3)] max-w-none shrink-0 visible opacity-100 transition-[opacity,visibility] duration-150 ease-in-out group-hover:invisible group-hover:opacity-0 group-hover:delay-200 group-focus-within:invisible group-focus-within:opacity-0 group-focus-within:delay-200',
   iconExpanded:
-    'dcf-logo-icon absolute left-0 top-1/2 -translate-y-1/2 h-8 w-8 max-w-none shrink-0 invisible opacity-0 transition-[opacity,visibility] duration-150 ease-in-out',
+    'dcf-logo-icon absolute left-0 top-1/2 -translate-y-1/2 size-[calc(var(--dcf-control-height)*2/3)] max-w-none shrink-0 invisible opacity-0 transition-[opacity,visibility] duration-150 ease-in-out',
   stackCollapsed:
     'flex shrink-0 items-center w-(--dcf-logo-icon-w) group-hover:w-(--dcf-logo-logo-w) group-focus-within:w-(--dcf-logo-logo-w)',
   stackExpanded: 'flex shrink-0 items-center w-(--dcf-logo-logo-w)',
@@ -74,14 +74,17 @@ export const logoTheme = {
     'dcf-logo-full flex w-max shrink-0 items-center invisible opacity-0 [clip-path:inset(0_100%_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out group-hover:visible group-hover:opacity-100 group-hover:[clip-path:inset(0_0_0_0)] group-hover:delay-200 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:[clip-path:inset(0_0_0_0)] group-focus-within:delay-200',
   fullExpanded:
     'dcf-logo-full flex w-max shrink-0 items-center visible opacity-100 [clip-path:inset(0_0_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out',
-  logoLight: 'h-8 w-28 max-w-full dark:hidden',
-  logoDark: 'hidden h-8 w-28 max-w-full dark:block',
-  logoLightSized: 'h-8 w-28 max-w-none shrink-0 dark:hidden',
-  logoDarkSized: 'hidden h-8 w-28 max-w-none shrink-0 dark:block',
+  logoLight: 'h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-full dark:hidden',
+  logoDark:
+    'hidden h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-full dark:block',
+  logoLightSized:
+    'h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-none shrink-0 dark:hidden',
+  logoDarkSized:
+    'hidden h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-none shrink-0 dark:block',
   textCollapsed:
     'dcf-logo-text flex flex-col min-w-0 shrink-0 ml-[calc(var(--dcf-logo-logo-w)_-_var(--dcf-logo-icon-w)_+_0.75rem)] invisible opacity-0 [clip-path:inset(0_100%_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out group-hover:visible group-hover:opacity-100 group-hover:shrink group-hover:ml-3 group-hover:[clip-path:inset(0_0_0_0)] group-hover:delay-200 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:shrink group-focus-within:ml-3 group-focus-within:[clip-path:inset(0_0_0_0)] group-focus-within:delay-200',
   textExpanded:
     'dcf-logo-text flex flex-col min-w-0 ml-3 visible opacity-100 [clip-path:inset(0_0_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out',
-  title: 'dcf-logo-title truncate text-sm font-bold tracking-tight text-gray-900 dark:text-white',
+  title: 'dcf-logo-title truncate text-base font-semibold leading-tight tracking-tight text-gray-900 dark:text-white',
   subtitle: 'dcf-logo-subtitle truncate text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies ILogoTheme;

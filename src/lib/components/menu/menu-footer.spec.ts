@@ -770,7 +770,7 @@ describe('menu footer', () => {
     ) as HTMLElement;
     const menuFooterLabel = menuFooterLink.querySelector('.dcf-menu-leaf-label') as HTMLElement;
     expect(menuFixture.componentInstance.collapsed()).toBe(true);
-    expect(menuAside.className).toContain('group-focus-within:w-[290px]');
+    expect(menuAside.className).toContain('group-focus-within:w-[var(--dcf-sidebar-width-expanded)]');
     expect(menuFooterLink.className).toContain('group-focus-within:justify-start');
     expect(menuFooterLabel.className).toContain('hidden');
     expect(menuFooterLabel.className).toContain('group-focus-within:inline');
@@ -801,7 +801,7 @@ describe('menu footer', () => {
 
     expect(imenuFixture.componentInstance.collapsed()).toBe(false);
     expect(ionMenu.classList.contains('dcf-collapsed')).toBe(false);
-    expect(imenuAside.className).toContain('w-[290px]');
+    expect(imenuAside.className).toContain('w-[var(--dcf-sidebar-width-expanded)]');
     expect(imenuFooterLabel.classList.contains('hidden')).toBe(false);
 
     // Moving focus to another menu item inside aside keeps it expanded

@@ -58,8 +58,8 @@ describe('DcfLogoComponent', () => {
   });
 
   it('exposes the stage widths through CSS custom properties with the utility fallbacks', () => {
-    expect(root().style.getPropertyValue('--dcf-logo-icon-w')).toBe('2rem');
-    expect(root().style.getPropertyValue('--dcf-logo-logo-w')).toBe('7rem');
+    expect(root().style.getPropertyValue('--dcf-logo-icon-w')).toBe('calc(var(--dcf-control-height) * 2 / 3)');
+    expect(root().style.getPropertyValue('--dcf-logo-logo-w')).toBe('calc(var(--dcf-control-height) * 7 / 3)');
 
     fixture.componentRef.setInput('iconSize', '3rem');
     fixture.componentRef.setInput('logoWidth', 150);
@@ -216,12 +216,11 @@ describe('DcfLogoComponent', () => {
 
   it('keeps current dimensions as defaults and applies optional CSS lengths and pixel sizes', () => {
     const [light, dark] = fullLogo().queryAll(By.css('img'));
-    expect(light.nativeElement.classList.contains('h-8')).toBe(true);
-    expect(light.nativeElement.classList.contains('w-28')).toBe(true);
-    expect(dark.nativeElement.classList.contains('h-8')).toBe(true);
-    expect(dark.nativeElement.classList.contains('w-28')).toBe(true);
-    expect(icon().nativeElement.classList.contains('h-8')).toBe(true);
-    expect(icon().nativeElement.classList.contains('w-8')).toBe(true);
+    expect(light.nativeElement.classList.contains('h-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
+    expect(light.nativeElement.classList.contains('w-[calc(var(--dcf-control-height)*7/3)]')).toBe(true);
+    expect(dark.nativeElement.classList.contains('h-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
+    expect(dark.nativeElement.classList.contains('w-[calc(var(--dcf-control-height)*7/3)]')).toBe(true);
+    expect(icon().nativeElement.classList.contains('size-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
 
     fixture.componentRef.setInput('logoWidth', 150);
     fixture.componentRef.setInput('logoHeight', 69);

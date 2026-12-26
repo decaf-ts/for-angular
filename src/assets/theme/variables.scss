@@ -90,8 +90,9 @@ $dcf-color-contrast-black-rgb: 0, 0, 0;
    Layout Tokens
    ========================================================================== */
 
-$dcf-sidebar-width: 42px;
+$dcf-sidebar-width: 48px; /* collapsed side menu rail */
 $dcf-sidebar-width-expanded: 240px;
+$dcf-sidebar-width-mobile: 288px; /* side menu drawer below 1200px */
 $dcf-sidebar-width-min: 220px;
 
 $dcf-navbar-height: 56px;
@@ -234,6 +235,7 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   /* Layout Tokens */
   --dcf-sidebar-width: #{$dcf-sidebar-width};
   --dcf-sidebar-width-expanded: #{$dcf-sidebar-width-expanded};
+  --dcf-sidebar-width-mobile: #{$dcf-sidebar-width-mobile};
   --dcf-sidebar-width-min: #{$dcf-sidebar-width-min};
   --dcf-navbar-height: #{$dcf-navbar-height};
   --dcf-page-padding-x: #{$dcf-page-padding-x};

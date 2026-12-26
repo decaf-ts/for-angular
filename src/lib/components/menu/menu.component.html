@@ -1,16 +1,19 @@
 <div class="group h-full">
   <aside
     [class]="panelClasses"
-    [class.w-[290px]]="!collapsed() || fixed()"
+    [class.w-[var(--dcf-sidebar-width-expanded)]]="!collapsed() || fixed()"
     [class.w-[90px]]="collapsed() && !fixed()"
-    [class.group-hover:w-[290px]]="collapsed() && !fixed()"
-    [class.group-focus-within:w-[290px]]="collapsed() && !fixed()"
+    [class.group-hover:w-[var(--dcf-sidebar-width-expanded)]]="collapsed() && !fixed()"
+    [class.group-focus-within:w-[var(--dcf-sidebar-width-expanded)]]="collapsed() && !fixed()"
     [class.group-hover:delay-200]="collapsed() && !fixed()"
     [class.group-focus-within:delay-200]="collapsed() && !fixed()"
   >
     <!-- Header row: brand slot (menuHeader) + sidebar pin button, mirroring the
         TailAdmin sidebar header line -->
-    <div [class]="resolvedTheme().header">
+    <div
+      class="px-3"
+      [class]="resolvedTheme().header"
+    >
       <div
         [class]="resolvedTheme().headerBrand"
         [class.justify-start]="!collapsed() || fixed()"
@@ -31,7 +34,8 @@
         >
           <ngx-decaf-icon
             name="ti-layout-sidebar-left-collapse"
-            [class]="resolvedTheme().itemIcon"
+            [class]="resolvedTheme().topIcon"
+            size="1em"
           />
           <span
             [class]="resolvedTheme().collapseLabel"
@@ -60,7 +64,7 @@
       >
         <ng-content select="[menuMain]" />
         @if (!hasProjectedMain() && mainItems().length > 0) {
-          <div class="dcf-menu-main-items relative left-[5px]">
+          <div class="dcf-menu-main-items px-2">
             <ngx-decaf-menu-list
               [theme]="theme()"
               [menu]="menuRef"
@@ -78,7 +82,7 @@
       >
         <ng-content select="[menuFooter]" />
         @if (!hasProjectedFooter() && footerItems().length > 0) {
-          <div class="dcf-menu-footer-items relative left-[5px]">
+          <div class="dcf-menu-footer-items px-2">
             <ngx-decaf-menu-list
               [theme]="theme()"
               [menu]="menuRef"

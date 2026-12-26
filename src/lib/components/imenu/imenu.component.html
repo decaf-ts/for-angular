@@ -17,8 +17,8 @@
     <aside
       #panelElement
       [class]="panelClasses"
-      [class.w-[64px]]="collapsed() && !fixed()"
-      [class.w-[290px]]="!collapsed() || fixed()"
+      [class.w-[var(--dcf-sidebar-width)]]="collapsed() && !fixed()"
+      [class.w-[var(--dcf-sidebar-width-expanded)]]="!collapsed() || fixed()"
       (mouseenter)="handlePanelMouseEnter()"
       (mouseleave)="handlePanelMouseLeave($event.relatedTarget)"
       (pointerdown)="handlePanelPointerDown()"
@@ -29,6 +29,7 @@
           TailAdmin sidebar header line -->
       <div
         [class]="resolvedTheme().header"
+        [class.px-3]="!collapsed() || fixed()"
         [class.dcf-menu-header-inline]="collapseButtonPosition() === 'inline'"
         [class.dcf-imenu-no-top-border]="!resolvedBorders().top"
       >
@@ -54,7 +55,8 @@
           >
             <ngx-decaf-icon
               name="ti-layout-sidebar-left-collapse"
-              [class]="resolvedTheme().itemIcon"
+              [class]="resolvedTheme().topIcon"
+              size="1em"
             />
             <span [class]="resolvedTheme().collapseLabel">
               {{ buttonLabel }}
@@ -78,7 +80,10 @@
         >
           <ng-content select="[menuMain]" />
           @if (!hasProjectedMain() && mainItems().length > 0) {
-            <div class="dcf-menu-main-items relative left-[5px]">
+            <div
+              class="dcf-menu-main-items"
+              [class.px-2]="!collapsed() || fixed()"
+            >
               <ngx-decaf-menu-list
                 [theme]="theme()"
                 [menu]="menuRef"
@@ -97,7 +102,10 @@
         >
           <ng-content select="[menuFooter]" />
           @if (!hasProjectedFooter() && footerItems().length > 0) {
-            <div class="dcf-menu-footer-items relative left-[5px]">
+            <div
+              class="dcf-menu-footer-items"
+              [class.px-2]="!collapsed() || fixed()"
+            >
               <ngx-decaf-menu-list
                 [theme]="theme()"
                 [menu]="menuRef"

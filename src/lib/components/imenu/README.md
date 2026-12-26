@@ -107,7 +107,7 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   stay); nothing given, or an `@if` that is off, keeps the list. It sits inside the scrolling
   `<nav>` (labelled "main navigation"), so it scrolls like the list and the footer stays pinned.
   Menu arrow/Home/End keys ignore it: its controls keep their own keys and Tab order. The rail
-  does not hide or restyle it (64px wide, horizontal overflow clipped): the content reads
+  does not hide or restyle it (`--dcf-sidebar-width`, 48px, horizontal overflow clipped): the content reads
   `NgxMenuService.collapsed()` / `fixed()` (bridged by the shell; a standalone menu uses its own
   `[(collapsed)]` / `[(fixed)]`) or styles with `:host-context(.dcf-collapsed)`.
 - **Footer items & shell config**: items/routes marked `footer: true` (top-level or nested,
@@ -120,11 +120,11 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   component via `ngComponentOutlet` inside `menuFooter`, replacing fallback items.
 - **`hoverable`** (default `true`; shell: `new ShellMenu({ hoverable: false })`): `false` removes the
   hover and focus expansion. The desktop menu is then only open (pinned, pushing the page) or closed
-  (64px rail, in the flow), switched by the button. It starts open unless a saved choice says closed.
+  (48px rail, in the flow), switched by the button. It starts open unless a saved choice says closed.
   Rail items keep their `title` and `aria-label`. The mobile drawer does not change and `fixedOnly` wins.
   With `hoverable: false` the button icon points left when open and right in the closed rail.
 - **Collapse button position** (`collapseButtonPosition`, default `inline`): `inline` keeps the
-  icon-only button on the logo row when open (pinned or expanded) and, in the 64px rail, places
+  icon-only button on the logo row when open (pinned or expanded) and, in the 48px rail, places
   it over the logo's place — the pointer does not reveal it, it fades in as the menu opens; keyboard focus does, and on devices
   without hover the button stays visible. `below` keeps the stacked labelled button under the
   logo. The header keeps one height in the rail and when open; `fixedOnly` and the mobile
@@ -137,9 +137,9 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
 - **Outputs**: `navigateEvent: IMenuItem` on leaf click (inherited).
 - **Shipped structural CSS**: the package's `assets/main.scss` carries the split-pane
   pane/drawer/collapsed rules a Tailwind-first consumer needs (no Ionic global stylesheets):
-  desktop pane as fixed overlay (min-width 1200px), 64px collapsed rail, 290px mobile drawer,
+  desktop pane as fixed overlay (min-width 1200px), `--dcf-sidebar-width` (48px) collapsed rail, `--dcf-sidebar-width-mobile` (288px) drawer,
   rail label/chevron hiding and icon centering. While collapsed the split-pane main page
-  clears the 64px rail with its own margin (`:has`-keyed, with the rail easing); pinned
+  clears the rail with its own margin (`:has`-keyed, with the rail easing); pinned
   pushes the content in the flow and the expanded unpinned pane stays an overlay, so neither
   reserves a margin. Every rule is scoped under `ngx-decaf-imenu`
   inside `ion-split-pane`, and every state rule keys on the classes this component binds on the
@@ -162,12 +162,17 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
 - **`toggleExpanded` below the breakpoint never touches `collapsed`/`fixed`** — it only
   toggles the drawer via the controller (asserted by C12).
 
+## Tokens
+
+Colours, widths and sizes are tokens (`DESIGN.md`, side menu paragraph). Override them on `:root` or any
+ancestor; widths must sit above the split pane, since the page margin reads them.
+
 ## Testing
 
 Spec: `imenu.component.spec.ts` (C1–C12) — ion-menu shell wiring, inherited tree rendering
 through `ngx-decaf-menu-list`, `menuHeader` projection, leaf click → navigate + controller
 close (and its opt-out), desktop never-closes rule, collapsed two-way bridge
-(`w-[64px]`/`w-[290px]`), navigation drawer close below breakpoint, hover debounce open/
+(`w-[var(--dcf-sidebar-width)]`/`w-[var(--dcf-sidebar-width-expanded)]`), navigation drawer close below breakpoint, hover debounce open/
 close rules, navigation auto-collapse of the hover-expanded rail, collapsed-rail icon
 groups + separator dots, and header-toggle split by breakpoint, plus the shipped-CSS contract
 tests (the pane/drawer/collapsed rules in `assets/main.scss`). Run:

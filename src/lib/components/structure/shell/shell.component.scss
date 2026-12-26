@@ -14,12 +14,12 @@
 }
 
 /* Desktop: the imenu is a fixed overlay. The content clears only the collapsed rail
-   (64px); a hover- or toggle-expanded unpinned menu stays an overlay floating above the
+   (--dcf-sidebar-width); a hover- or toggle-expanded unpinned menu stays an overlay floating above the
    page and the header until navigation or the pin changes it. Only the pinned state
    rejoins the flow (margin 0, content pushed). */
 @media (min-width: 1200px) {
   .dcf-shell {
-    margin-left: 64px;
+    margin-left: var(--dcf-sidebar-width);
     transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 

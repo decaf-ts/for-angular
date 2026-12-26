@@ -77,6 +77,32 @@
  * variables so themes can override the base color at runtime.
  */
 @theme inline {
+  /* Side menu colours. Four tokens a consumer may set on any ancestor: --dcf-menu-background,
+     --dcf-menu-text, --dcf-menu-hover, --dcf-menu-active. Unset, they follow the palette, light
+     and dark. The resting (muted) colour derives from the text and the background. */
+  --color-menu: var(--dcf-menu-background, var(--dcf-background-color, white));
+  --color-menu-text: var(--dcf-menu-text, var(--dcf-text-color, var(--color-gray-900)));
+  --color-menu-muted: color-mix(
+    in oklab,
+    var(--dcf-menu-text, var(--dcf-text-color, var(--color-gray-900))) 72%,
+    var(--dcf-menu-background, var(--dcf-background-color, white))
+  );
+  --color-menu-hover: var(
+    --dcf-menu-hover,
+    color-mix(
+      in oklab,
+      var(--dcf-menu-text, var(--dcf-text-color, var(--color-gray-900))) 5%,
+      transparent
+    )
+  );
+  --color-menu-active: var(
+    --dcf-menu-active,
+    color-mix(
+      in oklab,
+      var(--dcf-menu-text, var(--dcf-text-color, var(--color-gray-900))) 9%,
+      transparent
+    )
+  );
   --color-primary-25: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 5%, white);
   --color-primary-50: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 10%, white);
   --color-primary-100: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 20%, white);
@@ -166,24 +192,22 @@
 }
 
 @utility menu-item {
-  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm;
+  @apply relative flex items-center w-full gap-2 px-2.5 h-[calc(var(--dcf-control-height)*8/9)] font-medium rounded-lg text-sm;
 }
 
 @utility menu-item-active {
-  @apply bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400;
+  @apply bg-menu-active text-menu-text;
 }
 
-/* Child items (nested depth > 0) mark the active state with the text color only —
-   no background pill. */
+/* Child items (nested depth > 0) mark the active state like the top level. */
 @utility menu-item-child-active {
-  @apply text-primary-500 dark:text-primary-400;
+  @apply bg-menu-active text-menu-text;
 }
 
-/* Child items (nested depth > 0) hover with the text color only — no background. */
 @utility menu-item-child-inactive {
-  @apply text-gray-700 hover:text-primary-500 dark:text-gray-300 dark:hover:text-primary-400;
+  @apply text-menu-muted hover:bg-menu-hover hover:text-menu-text;
 }
 
 @utility menu-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+  @apply text-menu-muted hover:bg-menu-hover hover:text-menu-text;
 }

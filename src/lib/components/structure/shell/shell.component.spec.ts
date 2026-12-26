@@ -103,12 +103,16 @@ describe('DcfShellComponent', () => {
     expect(logo.logoHeight()).toBeUndefined();
     expect(logo.iconSize()).toBeUndefined();
     expect(logo.alt()).toBeUndefined();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-icon')?.classList.contains('w-8')).toBe(
-      true
-    );
-    expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-full img')?.classList.contains('w-28')).toBe(
-      true
-    );
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.dcf-logo-icon')
+        ?.classList.contains('size-[calc(var(--dcf-control-height)*2/3)]')
+    ).toBe(true);
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.dcf-logo-full img')
+        ?.classList.contains('w-[calc(var(--dcf-control-height)*7/3)]')
+    ).toBe(true);
     expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-full img')?.getAttribute('alt')).toBe(
       'Logo'
     );

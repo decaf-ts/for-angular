@@ -32,7 +32,7 @@ Implements `IDecafComponent` (no `DcfBaseDirective` chain). Registered via `@Dyn
 ```
 
 Dimension inputs also accept CSS lengths such as `'9.375rem'`. When omitted, the full logo
-keeps its current `w-28 h-8` fallback and the collapsed icon keeps `w-8 h-8`. The resolved
+is 2/3 of `--dcf-control-height` high and 7/3 wide (24px x 84px at 36px) and the collapsed icon is a 2/3 square (24px). The resolved
 widths also feed the `--dcf-logo-icon-w` and `--dcf-logo-logo-w` custom properties bound on
 the root, which size the shared stage and anchor the text block in both states.
 
@@ -75,7 +75,7 @@ provideDecafEnvironment({ app, env, logo: { src: 'assets/images/logo.svg', srcDa
   `w-(--dcf-logo-logo-w)` expanded). The text block uses `ml-3` when expanded and a
   compensating `calc(var(--dcf-logo-logo-w) - var(--dcf-logo-icon-w) + 0.75rem)` margin when
   collapsed, so icon, full logo and text keep the same rendered position in both states.
-- **Rail state** (`collapsed: true`): the icon img renders (`h-8 w-8` unless `iconSize` is set)
+- **Rail state** (`collapsed: true`): the icon img renders (2/3 of `--dcf-control-height` square unless `iconSize` is set)
   with `visible opacity-100` and `group-hover:`/`group-focus-within:` classes that fade it out;
   the full-logo block and text block are `invisible opacity-0` with
   `clip-path: inset(0 100% 0 0)` and are revealed by the same group variants, both with the

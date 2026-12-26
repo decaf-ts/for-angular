@@ -865,8 +865,8 @@ ion-popover.dcf-select-popover {
     /* --width stays constant: custom properties do not transition, and changing it desyncs
        the panel background from the menu content. The host animates its own width while
        clipping the inner panel, so background and content reveal together. */
-    --width: 290px;
-    width: 290px;
+    --width: var(--dcf-sidebar-width-expanded);
+    width: var(--dcf-sidebar-width-expanded);
     height: 100%;
     overflow: hidden;
     /* Same animation contract as the reference sidebar: transition-all duration-300
@@ -878,7 +878,7 @@ ion-popover.dcf-select-popover {
      collapsed() && !fixed(), so the width follows component state, never a consumer-side
      class or a CSS :hover (the hover expansion is a real state write). */
   ion-split-pane ngx-decaf-imenu > ion-menu.dcf-collapsed {
-    width: 64px;
+    width: var(--dcf-sidebar-width);
     min-width: 0;
   }
 
@@ -889,25 +889,25 @@ ion-popover.dcf-select-popover {
     inset: auto;
   }
 
-  /* The collapsed rail is a fixed overlay: without this the rail covers the first 64px of
+  /* The collapsed rail is a fixed overlay: without this the rail covers the rail width of
      the split-pane main page. The margin clears it and keeps the rail easing, so the
      content slides with the pane. :has keys on the class the COMPONENT binds on the
      ion-menu — no consumer-side split-pane class. Only the collapsed state clears: pinned
      rejoins the flow (the menu pushes the content) and the expanded unpinned pane is an
      intentional overlay, so neither reserves a margin. */
   ion-split-pane:has(ngx-decaf-imenu > ion-menu.dcf-collapsed) > .split-pane-main {
-    margin-left: 64px;
+    margin-left: var(--dcf-sidebar-width);
     transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
 /* Mobile drawer (< 1200px): the desktop block does not apply here, so Ionic's own default
-   --width (304px) would win on the ion-menu host and the 290px sidebar panel leaves a strip
-   of menu background on the right. Pin the drawer to the sidebar width and let the inner
+   --width (304px) would win on the ion-menu host and a narrower sidebar panel leaves a strip
+   of menu background on the right. Pin the drawer to --dcf-sidebar-width-mobile and let the inner
    panel fill it. */
 @media (max-width: 1199.98px) {
   ion-split-pane ngx-decaf-imenu > ion-menu {
-    --width: 290px;
+    --width: var(--dcf-sidebar-width-mobile);
   }
 
   ion-split-pane ngx-decaf-imenu > ion-menu aside {
@@ -946,8 +946,8 @@ ion-popover.dcf-select-popover {
     }
 
     .dcf-menu-collapse-button {
-      min-width: 2.5rem;
-      min-height: 2.5rem;
+      min-width: var(--dcf-control-height);
+      min-height: var(--dcf-control-height);
       justify-content: center;
       /* Same easing as the pane, so the button fades in while the menu opens. */
       transition:
@@ -975,7 +975,7 @@ ion-popover.dcf-select-popover {
       grid-template-rows: 1fr !important;
     }
 
-    /* Nested lists lose the depth indent so every icon centers in the 64px rail. */
+    /* Nested lists lose the depth indent so every icon centers in the rail. */
     ul.ml-4 {
       margin-left: 0 !important;
     }

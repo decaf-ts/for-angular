@@ -684,3 +684,41 @@ describe('control size tokens', () => {
     );
   });
 });
+
+describe('side menu colour contract (--dcf-menu-* defaults)', () => {
+  const theme = readFileSync(join(process.cwd(), 'src/tailwind.theme.css'), 'utf-8');
+  const rgb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const mix = (a: string, b: string, amount: number): string => {
+    // sRGB approximation of the shipped `color-mix(in oklab, ...)`; the ratios keep a wide margin.
+    const [x, y] = [rgb(a), rgb(b)];
+    return `#${x
+      .map((v, i) =>
+        Math.round(v * amount + y[i] * (1 - amount))
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')}`;
+  };
+  const percent = (name: string): number =>
+    Number(theme.slice(theme.indexOf(`--color-menu-${name}:`)).match(/(\d+)%/)![1]) / 100;
+
+  // Palette defaults: white / gray-900 text in light, the reverse in dark.
+  const palettes = [
+    ['light', '#ffffff', '#101828'],
+    ['dark', '#101828', '#ffffff'],
+  ];
+
+  for (const [name, background, text] of palettes) {
+    it(`${name}: rest, hover and active text reach 4.5:1, icons and focus ring 3:1`, () => {
+      const muted = mix(text, background, percent('muted'));
+      const hover = mix(text, background, percent('hover'));
+      const active = mix(text, background, percent('active'));
+      expect(contrast(muted, background)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(text, hover)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(text, active)).toBeGreaterThanOrEqual(4.5);
+      // The focus ring is drawn in the menu text colour, inset over the row.
+      expect(contrast(text, background)).toBeGreaterThanOrEqual(3);
+      expect(contrast(text, active)).toBeGreaterThanOrEqual(3);
+    });
+  }
+});

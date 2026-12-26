@@ -157,7 +157,7 @@ describe('DcfMenuComponent', () => {
     expect((iconDebugEl.componentInstance as DcfIconComponent).name()).toBe('home');
   });
 
-  it('C12: A separator renders a <button> whose label element has the classes uppercase and text-xs. It starts with aria-expanded="true" and its children visible. One click sets aria-expanded="false" and hides its children group', async () => {
+  it('C12: A separator renders a <button> whose button reads at text-sm, not uppercase. It starts with aria-expanded="true" and its children visible. One click sets aria-expanded="false" and hides its children group', async () => {
     const fixture = TestBed.createComponent(DcfMenuComponent);
     fixture.componentRef.setInput('items', [
       {
@@ -172,8 +172,8 @@ describe('DcfMenuComponent', () => {
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.dcf-menu-separator-button');
     expect(button).toBeTruthy();
     const labelEl = button.querySelector('.dcf-menu-separator-label');
-    expect(labelEl?.className).toContain('uppercase');
-    expect(labelEl?.className).toContain('text-xs');
+    expect(labelEl?.className).not.toContain('uppercase');
+    expect(button.className).toContain('text-sm');
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const childGroup = fixture.nativeElement.querySelector('.dcf-menu-child-group');
@@ -807,9 +807,9 @@ describe('DcfMenuComponent', () => {
 
     const iconEl = fixture.debugElement.query(By.css('.dcf-menu-collapse-button ngx-decaf-icon'));
     expect((iconEl.componentInstance as DcfIconComponent).name()).toBe('ti-layout-sidebar-left-collapse');
-    // TailAdmin fidelity (2026-09-24): the toggle icon renders at the default 24px,
-    // matching its size-6 host — the former 'large' (32px) overflowed the host.
-    expect((iconEl.componentInstance as DcfIconComponent).size()).toBeUndefined();
+    // The glyph follows the font size of its host, a fraction of --dcf-control-height (16px).
+    expect((iconEl.componentInstance as DcfIconComponent).size()).toBe('1em');
+    expect(iconEl.nativeElement.className).toContain('text-[length:calc(var(--dcf-control-height)*4/9)]');
 
     expect(btn.getAttribute('aria-pressed')).toBe('false');
     expect(btn.textContent).toContain('Fixar');
@@ -879,8 +879,8 @@ describe('DcfMenuComponent', () => {
 
     const panel: HTMLElement = fixture.nativeElement.querySelector('.dcf-menu-panel');
     expect(panel.className).toContain('w-[90px]');
-    expect(panel.className).toContain('group-hover:w-[290px]');
-    expect(panel.className).toContain('group-focus-within:w-[290px]');
+    expect(panel.className).toContain('group-hover:w-[var(--dcf-sidebar-width-expanded)]');
+    expect(panel.className).toContain('group-focus-within:w-[var(--dcf-sidebar-width-expanded)]');
     // the 1s base delay made click-driven collapse sluggish; only the hover reveal is delayed
     expect(panel.className).not.toContain('delay-1000');
     expect(panel.className).toContain('group-hover:delay-200');
@@ -1248,17 +1248,17 @@ describe('DcfMenuComponent', () => {
       expectSlotRendered(menuTheme.headerBrand, menuFixture.nativeElement);
     });
 
-    it('renders the leaf slots with the 24px TailAdmin item icon and the inactive palette', () => {
+    it('renders the leaf slots with the token-sized item icon and the inactive palette', () => {
       const menuFixture = renderItems([{ label: 'Leaf', icon: 'home', url: '/theme-leaf-icon' }]);
       expectSlotRendered(menuTheme.leafLink, menuFixture.nativeElement);
       expectSlotRendered(menuTheme.leafLabel, menuFixture.nativeElement);
       const icon = menuFixture.nativeElement.querySelector('nav ngx-decaf-icon');
       const svg = icon?.querySelector('svg');
-      expect(svg?.getAttribute('width')).toBe('24');
+      expect(svg?.getAttribute('width')).toBe('1em');
       expectSlotRendered(`${menuTheme.itemIcon} ${menuTheme.iconState.inactive}`, menuFixture.nativeElement);
     });
 
-    it('renders the dropdown slots with the 20px chevron flipping to the active palette when expanded', () => {
+    it('renders the dropdown slots with the token-sized chevron flipping to the active palette when expanded', () => {
       const menuFixture = renderItems([
         { label: 'Group', icon: 'settings', children: [{ label: 'Sub', url: '/theme-sub' }] },
       ]);
@@ -1268,7 +1268,7 @@ describe('DcfMenuComponent', () => {
       expectSlotRendered(menuTheme.childGroup, menuFixture.nativeElement);
 
       const chevron = menuFixture.nativeElement.querySelector('.dcf-menu-chevron');
-      expect(chevron.querySelector('svg')?.getAttribute('width')).toBe('20');
+      expect(chevron.querySelector('svg')?.getAttribute('width')).toBe('1em');
       for (const token of menuTheme.chevronState.inactive.split(' ')) {
         expect(chevron.classList.contains(token)).toBe(true);
       }
@@ -1287,7 +1287,7 @@ describe('DcfMenuComponent', () => {
       expect(childLeaf.classList.contains('menu-item-inactive')).toBe(false);
     });
 
-    it('renders the separator with the 16px chevron before the label', () => {
+    it('renders the separator with the token-sized chevron before the label', () => {
       const menuFixture = renderItems([
         { label: 'Section', separator: true, children: [{ label: 'Sub', url: '/theme-sep-sub' }] },
       ]);
@@ -1297,7 +1297,7 @@ describe('DcfMenuComponent', () => {
       const button = menuFixture.nativeElement.querySelector('.dcf-menu-separator-button');
       const children = [...button.children].map((child) => child.tagName.toLowerCase());
       expect(children[0]).toBe('ngx-decaf-icon');
-      expect(button.querySelector('svg')?.getAttribute('width')).toBe('16');
+      expect(button.querySelector('svg')?.getAttribute('width')).toBe('1em');
     });
 
     it('applies the text-only child hover only inside child menus, not on top-level leaves', () => {
@@ -1362,7 +1362,7 @@ describe('DcfMenuComponent', () => {
         menuTheme.leafLink,
       ]) {
         expect(slot).toContain('focus-visible:ring-2');
-        expect(slot).toContain('focus-visible:ring-primary-500');
+        expect(slot).toContain('focus-visible:ring-menu-text');
       }
     });
   });

@@ -238,12 +238,12 @@ describe('DcfIMenuComponent', () => {
     fixture.componentInstance.collapsed.set(false);
     fixture.detectChanges();
     let aside = fixture.nativeElement.querySelector('aside');
-    expect(aside!.className).toContain('w-[290px]');
+    expect(aside!.className).toContain('w-[var(--dcf-sidebar-width-expanded)]');
 
     fixture.componentInstance.collapsed.set(true);
     fixture.detectChanges();
     aside = fixture.nativeElement.querySelector('aside');
-    expect(aside!.className).toContain('w-[64px]');
+    expect(aside!.className).toContain('w-[var(--dcf-sidebar-width)]');
   });
 
   it('C7: below the breakpoint a completed navigation closes the drawer through the menu controller (the same NavigationEnd stream browser history back/forward emits), while the desktop pane stays untouched on the same trigger', async () => {
@@ -612,15 +612,17 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     expect(paneBlock).toContain('flex: 0 0 auto');
     expect(paneBlock).toContain('min-width: 0');
     expect(paneBlock).toContain('max-width: none');
-    expect(paneBlock).toContain('--width: 290px');
-    expect(paneBlock).toContain('width: 290px');
+    expect(paneBlock).toContain('--width: var(--dcf-sidebar-width-expanded)');
+    expect(paneBlock).toContain('width: var(--dcf-sidebar-width-expanded)');
     expect(paneBlock).toContain('overflow: hidden');
     expect(paneBlock).toContain('transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)');
   });
 
   it('keys the collapsed-rail width on the component state class, not on a consumer-side split-pane class', () => {
     // The component binds dcf-collapsed on the ion-menu itself (collapsed() && !fixed()).
-    expect(stylesheet).toMatch(/ion-split-pane ngx-decaf-imenu > ion-menu\.dcf-collapsed\s*\{[^}]*width: 64px/);
+    expect(stylesheet).toMatch(
+      /ion-split-pane ngx-decaf-imenu > ion-menu\.dcf-collapsed\s*\{[^}]*width: var\(--dcf-sidebar-width\)/
+    );
     // The demo-era selector needed the SHELL to bind dcf-collapsed on ion-split-pane; the
     // shipped rule must not depend on it.
     expect(stylesheet).not.toMatch(/ion-split-pane\.dcf-collapsed/);
@@ -630,8 +632,8 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     expect(stylesheet).toMatch(/ion-split-pane ngx-decaf-imenu > ion-menu\.dcf-fixed\s*\{[^}]*position: relative/);
   });
 
-  it('clears the collapsed rail: the split-pane main page reserves the 64px rail margin, keyed on the component state only', () => {
-    // The rail is a fixed overlay: collapsed, it would cover the first 64px of the main
+  it('clears the collapsed rail: the split-pane main page reserves the rail margin, keyed on the component state only', () => {
+    // The rail is a fixed overlay: collapsed, it would cover the rail width of the main
     // page. The main page (Ionic marks the router outlet .split-pane-main) clears it
     // the content slides with the pane. :has keys on the class the COMPONENT binds on the
     // ion-menu (collapsed() && !fixed()) — the consumer shell never binds anything.
@@ -643,18 +645,18 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
       /ion-split-pane:has\(ngx-decaf-imenu > ion-menu\.dcf-collapsed\) > \.split-pane-main\s*\{[^}]*\}/
     );
     expect(clearingBlock).not.toBeNull();
-    expect(clearingBlock![0]).toContain('margin-left: 64px');
+    expect(clearingBlock![0]).toContain('margin-left: var(--dcf-sidebar-width)');
     expect(clearingBlock![0]).toContain('transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)');
     // Expanded-unpinned is an intentional overlay and pinned rejoins the flow (the menu
-    // pushes the content): neither state may clear through a margin, so the 64px margin
+    // pushes the content): neither state may clear through a margin, so the margin
     // ships exactly once.
-    expect(stylesheet.match(/margin-left: 64px/g)).toHaveLength(1);
+    expect(stylesheet.match(/margin-left: var\(--dcf-sidebar-width\)/g)).toHaveLength(1);
   });
 
   it('pins the mobile drawer to the sidebar width below the breakpoint', () => {
     expect(stylesheet).toMatch(/@media \(max-width: 1199\.98px\)/);
     const drawerBlock = stylesheet.slice(stylesheet.indexOf('@media (max-width: 1199.98px)'));
-    expect(drawerBlock).toMatch(/ngx-decaf-imenu > ion-menu\s*\{[^}]*--width: 290px/);
+    expect(drawerBlock).toMatch(/ngx-decaf-imenu > ion-menu\s*\{[^}]*--width: var\(--dcf-sidebar-width-mobile\)/);
     expect(drawerBlock).toMatch(/ngx-decaf-imenu > ion-menu aside\s*\{[^}]*width: 100%[\s\S]*?max-width: 100%/);
   });
 
@@ -662,7 +664,7 @@ describe('DcfIMenuComponent shipped structural css (package contract)', () => {
     const theme = readFileSync(join(process.cwd(), 'src/lib/components/menu/theme.ts'), 'utf-8');
     expect(theme).not.toContain('dark:border-gray-700');
     expect(theme).toContain('border-r border-gray-200 dark:border-gray-800');
-    expect(theme).toContain('border-b border-gray-200 px-3 py-4 dark:border-gray-800');
+    expect(theme).toContain('border-b border-gray-200 py-2 dark:border-gray-800');
     expect(theme).toContain('border-t border-gray-200 dark:border-gray-800');
   });
 

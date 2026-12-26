@@ -1,8 +1,7 @@
 :host {
   display: block;
-  /* Matches the TailAdmin sidebar panel width (aside w-[290px]); a consumer may override
-     the variable on the host for a wider drawer. */
-  --width: 290px;
+  /* Same token as the panel; override --dcf-sidebar-width-expanded on :root or above the split pane. */
+  --width: var(--dcf-sidebar-width-expanded);
 }
 
 /* The menu header row shares the app header's height token so both rows line up. */
@@ -20,13 +19,13 @@
    element so the overrides can use the supported :host-context descendant form
    (compounding :host-context with :host on one selector does not apply). */
 ion-menu.dcf-imenu-glass {
-  --background: color-mix(in oklab, var(--color-white) 85%, transparent);
+  --background: color-mix(
+    in oklab,
+    var(--dcf-menu-background, var(--dcf-background-color)) 85%,
+    transparent
+  );
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
-}
-
-:host-context(.dcf-palette-dark) ion-menu.dcf-imenu-glass {
-  --background: color-mix(in oklab, var(--color-gray-900) 85%, transparent);
 }
 
 /* Desktop side-by-side rail: original clear glass, both palettes (declared last so it

@@ -172,21 +172,21 @@ export class DcfLogoComponent implements IDecafComponent {
 
   /**
    * @description Optional width for both full-logo images.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `w-28`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `w-[calc(var(--dcf-control-height)*7/3)]`
    * fallback stays in effect when omitted.
    */
   logoWidth = input<LogoDimension | undefined>(undefined);
 
   /**
    * @description Optional height for both full-logo images.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-8`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-[calc(var(--dcf-control-height)*2/3)]`
    * fallback stays in effect when omitted.
    */
   logoHeight = input<LogoDimension | undefined>(undefined);
 
   /**
    * @description Optional square width and height for the collapsed icon.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-8 w-8`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `size-[calc(var(--dcf-control-height)*2/3)]`
    * fallback stays in effect when omitted.
    */
   iconSize = input<LogoDimension | undefined>(undefined);
@@ -223,18 +223,18 @@ export class DcfLogoComponent implements IDecafComponent {
 
   /**
    * @description Resolves the collapsed stage width as a CSS custom property value.
-   * @return {string} Caller-provided icon size, or the `w-8` utility fallback (`2rem`).
+   * @return {string} Caller-provided icon size, or the icon utility fallback (2/3 of `--dcf-control-height`).
    */
   resolveIconWidth(): string {
-    return this.resolveDimension(this.iconSize()) ?? '2rem';
+    return this.resolveDimension(this.iconSize()) ?? 'calc(var(--dcf-control-height) * 2 / 3)';
   }
 
   /**
    * @description Resolves the expanded stage width as a CSS custom property value.
-   * @return {string} Caller-provided logo width, or the `w-28` utility fallback (`7rem`).
+   * @return {string} Caller-provided logo width, or the logo utility fallback (7/3 of `--dcf-control-height`).
    */
   resolveLogoWidth(): string {
-    return this.resolveDimension(this.logoWidth()) ?? '7rem';
+    return this.resolveDimension(this.logoWidth()) ?? 'calc(var(--dcf-control-height) * 7 / 3)';
   }
 
   /**

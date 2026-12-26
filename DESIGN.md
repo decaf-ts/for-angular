@@ -72,9 +72,10 @@ spacing:
   page-x: 40px
   page-y: 32px
   navbar-height: 56px
-  sidebar-width: 42px
+  sidebar-width: 48px
   sidebar-width-min: 220px
   sidebar-width-expanded: 240px
+  sidebar-width-mobile: 288px
   touch-target: 42px
   control-height: 2.25rem
   control-height-touch: 2.625rem
@@ -134,7 +135,7 @@ Inter is the single typeface for interface text, loaded through `--dcf-font-fami
 
 ## Layout
 
-The app shell has a fixed 56px top bar, a lateral menu that collapses to a 42px icon rail and expands to 240px, and page content padded 40px horizontally and 32px vertically. Component spacing follows the `xsmall` to `2xlarge` scale, a 4px-based rhythm aligned with Tailwind spacing (`p-2` to `p-20`). Interactive controls keep a 42px minimum touch target even when the visible icon is smaller.
+The app shell has a fixed 56px top bar, a lateral menu that collapses to a 48px icon rail and expands to 240px (288px as a phone drawer), and page content padded 40px horizontally and 32px vertically. Component spacing follows the `xsmall` to `2xlarge` scale, a 4px-based rhythm aligned with Tailwind spacing (`p-2` to `p-20`). Interactive controls keep a 42px minimum touch target even when the visible icon is smaller.
 
 Single-line fields and buttons share `--dcf-control-height` (36px; 42px on a coarse pointer, never by window width; the touch value is read from `--dcf-size-touch`, the single touch token, so `.dcf-touch-target` and the graph `--gx-touch-target` follow it, each falling back to 44px if the token is missing): `small` is 0.5rem less, `large` 0.75rem more, computed in each component's class string rather than in derived root variables. List rows are 0.5rem taller than a control; action and select popover items match it; the `ion-select` trigger and terminal controls match the control height.
 
@@ -161,6 +162,8 @@ Motion is short and functional. Entering overlays slide up 50% while fading in o
 ## Components
 
 Components consume tokens only: Tailwind utilities in the component's `theme.ts` class map or template, or `var(--dcf-*)` in its stylesheet. Recurring pairs keep both palettes consistent: surface `bg-white dark:bg-white/[0.03]`, border `border-gray-200 dark:border-gray-700`, text `text-gray-900 dark:text-white`, muted text `text-gray-500 dark:text-gray-400`, active brand `bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400`. Solid semantic fills (`bg-primary-500 text-white`) are identical in both palettes. The shell header bottom border and the menu borders (the vertical edge, the line under the logo and the line above the footer) use `border-gray-200 dark:border-gray-800` so the menu edges match the header in both palettes.
+
+The side menu (`ngx-decaf-imenu`, `ngx-decaf-menu`) is themed by token; a consumer overrides a value on `:root` or any ancestor and writes no CSS over the component. Colours: `--dcf-menu-background` (default `--dcf-background-color`), `--dcf-menu-text` (default `--dcf-text-color`), `--dcf-menu-hover` and `--dcf-menu-active` (5% and 9% of the text colour); resting rows and icons take 72% of the text over the background. Widths: `--dcf-sidebar-width-expanded`, `--dcf-sidebar-width` (rail), `--dcf-sidebar-width-mobile` (drawer), set on `:root` or above the split pane because the page margin reads them too. Sizes derive from `--dcf-control-height` (36px): rows 8/9, header button and rail item 1, row icon and arrows 7/18, header and rail icon 4/9, logo 2/3; text is `text-sm`.
 
 Tooltip surfaces use the named role `--dcf-tooltip-background` (bridged as `--color-tooltip`), with no border. The light palette keeps the original neutral fills (`dark`: gray-500 with white text; `light`: gray-100 with gray-700 text) and the coloured badge tints; `--dcf-tooltip-background` defaults to `gray-500` in `:root`. The dark palette overrides the same variable with the page background mixed 30% lighter (`--dcf-tooltip-shade`, `color-mix(in oklch, var(--dcf-background-color), white ...)`), so every dark-palette balloon takes that surface. The arrow inherits the balloon fill; dark-palette neutral text is white, and coloured dark-palette balloons use a lighter step of their own scale for AA text.
 

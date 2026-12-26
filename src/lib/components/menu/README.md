@@ -153,6 +153,11 @@ The header toggle reaches the menu via `NgxMenuService.register`
   Angular drops parent-declared signal inputs from the compiled subclass def — see the
   imenu README before touching those fields.
 
+## Tokens
+
+Colours (`--dcf-menu-*`), sizes (fractions of `--dcf-control-height`) and the open width
+(`--dcf-sidebar-width-expanded`) are tokens (`DESIGN.md`, side menu paragraph). This component keeps its own 90px rail.
+
 ## Testing
 
 Specs: `menu.component.spec.ts` (C7–C46: rendering, a11y wiring, active-route rules, handler
