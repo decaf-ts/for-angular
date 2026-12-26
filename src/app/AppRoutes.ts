@@ -128,11 +128,6 @@ export class AppRoutes {
       },
 
       {
-        path: 'chat',
-        loadComponent: () => import('./pages/chat/chat.page').then((m) => m.ChatPage),
-        menu: { label: 'menu.chat', icon: 'ti-message-circle' },
-      },
-      {
         path: 'calendar',
         model: () => import('./models/CalendarPageModel').then((m) => m.CalendarPageModel),
         isCrud: false,

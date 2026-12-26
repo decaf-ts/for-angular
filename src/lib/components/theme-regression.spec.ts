@@ -12,8 +12,6 @@ import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { GLOBAL_CONTEXT_KEYS } from '../engine/types';
 import { NgxRenderingEngine } from '../engine/NgxRenderingEngine';
-import { DcfChatIconComponent } from '../../agent/components/chat-icon/chat-icon.component';
-import { chatIconTheme } from '../../agent/components/chat-icon/theme';
 import { TerminalApprovalComponent } from '../../terminal/components/terminal-approval/terminal-approval.component';
 import { terminalApprovalTheme } from '../../terminal/components/terminal-approval/theme';
 import { DcfTextComponent } from '../text/text.component';
@@ -91,20 +89,6 @@ describe('theme regression', () => {
   });
 
   describe('secondary-entry public theme class maps', () => {
-    it('keeps agent chat icon default theme classes', async () => {
-      await TestBed.configureTestingModule({
-        imports: [DcfChatIconComponent, TranslateModule.forRoot()],
-      }).compileComponents();
-      const fixture = TestBed.createComponent(DcfChatIconComponent);
-      fixture.detectChanges();
-      expect(typeof (fixture.componentInstance as unknown as { theme: unknown }).theme).toBe('object');
-      const tokens = chatIconTheme.root.split(/\s+/).filter(Boolean);
-      const root = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('*')).find((element) =>
-        tokens.every((token) => element.classList.contains(token))
-      );
-      expect(root, 'chat icon root classes rendered').toBeTruthy();
-    });
-
     it('keeps terminal approval default theme classes', async () => {
       await TestBed.configureTestingModule({
         imports: [TerminalApprovalComponent, TranslateModule.forRoot()],

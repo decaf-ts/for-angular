@@ -70,8 +70,7 @@ Phase 1 feature-to-feature debt.
 `@decaf-ts/as-zod` can still appear transitively through `@decaf-ts/as-graph`,
 never through this package.
 
-The feature→feature edges in the package are `/scrum → /kanban` and
-`/agent → /diagrams`.
+The feature→feature edge in the package is `/scrum → /kanban`.
 
 ## Controlled-view contract
 

@@ -24,7 +24,6 @@
       "./src/code-editor",
       "./src/barcode",
       "./src/diagrams",
-      "./src/agent",
       "./src/cron",
       "./src/storyboard",
       "./src/builders",

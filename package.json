@@ -103,7 +103,6 @@
     "npm": ">=10.0.0"
   },
   "peerDependencies": {
-    "@ai-sdk/angular": "latest",
     "@angular/animations": "^21.2.0",
     "@angular/cdk": "^21.2.14",
     "@angular/common": "^21.2.0",
@@ -160,9 +159,6 @@
       "optional": true
     },
     "@inquirer/prompts": {
-      "optional": true
-    },
-    "@ai-sdk/angular": {
       "optional": true
     },
     "@angular/cdk": {
@@ -278,7 +274,6 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@ai-sdk/angular": "^3.0.166",
     "@analogjs/vite-plugin-angular": "^2.9.8",
     "@angular-builders/custom-esbuild": "^21.1.0",
     "@angular-devkit/core": "^21.2.24",

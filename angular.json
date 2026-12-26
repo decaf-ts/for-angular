@@ -187,7 +187,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  // The demo app eagerly carries the full secondary surface (agent, diagrams,
+                  // The demo app eagerly carries the full secondary surface (diagrams,
                   // charts, gantt...); the measured initial bundle is 8.79 MB (2026-11-21).
                   // Lazy-split boundaries are asserted separately by the graph bundle-wall spec.
                   "maximumWarning": "9mb",

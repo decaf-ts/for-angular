@@ -80,7 +80,6 @@
     "barcode": "Barcode",
     "kanban": "Kanban",
     "gantt": "Gantt",
-    "chat": "Chat",
     "calendar": "Calendário",
     "codeEditor": "Editor de código",
     "graph": "Grafo",
@@ -632,30 +631,7 @@
     "overrides": {
       "formHint": "As propriedades da visualização CRUD estão ativas."
     },
-    "title": "Formulário de demonstração",
-    "chat": {
-      "eyebrow": "Superfície de agente simulada",
-      "title": "Demonstração de chat de agente",
-      "subtitle": "Todas as respostas desta página são geradas localmente a partir de dados determinísticos. Não é feita qualquer chamada a backend, rede ou modelo.",
-      "scenario": {
-        "label": "Cenário da demonstração",
-        "conversation": "Ida e volta completa",
-        "structured": "Objeto estruturado"
-      },
-      "header": "Chat de agente (modo simulado)",
-      "host": {
-        "aria": "Chat de agente simulado"
-      },
-      "panels": {
-        "aria": "Componentes da ronda",
-        "tools": "Resultados das ferramentas",
-        "workflow": "Estado do fluxo de trabalho",
-        "progress": "Progresso",
-        "agent": "Passo do agente",
-        "nested": "Agente aninhado",
-        "approval": "Aprovação"
-      }
-    }
+    "title": "Formulário de demonstração"
   },
   "employee": {
     "id": {
@@ -929,21 +905,6 @@
     "viewScale": "Escala de visualização",
     "chart": "Gráfico de Gantt",
     "chartTasks": "Tarefas do gráfico de Gantt"
-  },
-  "demoChat": {
-    "subtitle": "Toda resposta desta página é gerada localmente a partir de fixtures determinísticas. Nenhum backend, rede ou modelo é chamado.",
-    "scenarioLabel": "Cenário de demonstração",
-    "scenarioConversation": "Roundtrip completo",
-    "scenarioStructured": "Objeto estruturado",
-    "hostAria": "Chat de agente (modo fake)",
-    "panelsAria": "Componentes do roundtrip",
-    "header": "Chat de agente (modo fake)",
-    "panelsTools": "Resultados de ferramentas",
-    "panelsWorkflow": "Status do workflow",
-    "panelsProgress": "Progresso",
-    "panelsAgent": "Passo do agente",
-    "panelsNested": "Agente aninhado",
-    "panelsApproval": "Aprovação"
   },
   "storyboardPage": {
     "title": "Tutorial storyboard",

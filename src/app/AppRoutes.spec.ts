@@ -159,7 +159,6 @@ describe('AppRoutes — login variants', () => {
       'storyboard',
       'barcode-model',
       'gantt',
-      'chat',
       'calendar',
       'charts',
       'code-editor',
