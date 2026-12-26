@@ -27,6 +27,8 @@
  * the CI check (`npm run check:lib-css`) compares at the end.
  */
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Generated assets committed to the package and staged after a build. */
 const GENERATED = ['src/assets/core.css', 'src/assets/tailwind.consumer.css', 'src/assets/tailwind.theme.css'];
@@ -51,7 +53,7 @@ const SCAN_EXCLUDED_PREFIXES = [
   '.git/',
 ];
 
-/** Files Tailwind's automatic scan excludes by name (`@source not "../**\/*.stories.ts"`). */
+/** Stories under `src/` only: `@source not "../**\/*.stories.ts"` resolves relative to `src/lib/tailwind.lib.css`. */
 const SCAN_EXCLUDED_SUFFIXES = ['.stories.ts'];
 
 /**
@@ -60,10 +62,10 @@ const SCAN_EXCLUDED_SUFFIXES = ['.stories.ts'];
  * @param {string} file repository-relative path.
  * @returns {boolean} true when the file is a build script or a scanned source.
  */
-function isRelevant(file) {
+export function isRelevant(file) {
   if (BUILD_SCRIPTS.has(file)) return true;
   if (SCAN_EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix))) return false;
-  if (SCAN_EXCLUDED_SUFFIXES.some((suffix) => file.endsWith(suffix))) return false;
+  if (file.startsWith('src/') && SCAN_EXCLUDED_SUFFIXES.some((suffix) => file.endsWith(suffix))) return false;
   return true;
 }
 
@@ -82,41 +84,48 @@ function gitSucceeds(args) {
   }
 }
 
-if (process.argv.includes('--post-commit')) {
-  for (const file of GENERATED) {
-    const worktreeMatchesHead = gitSucceeds(['diff', '--quiet', 'HEAD', '--', file]);
-    const indexMatchesHead = gitSucceeds(['diff', '--cached', '--quiet', 'HEAD', '--', file]);
-    if (worktreeMatchesHead && !indexMatchesHead) {
-      execFileSync('git', ['add', '--', file], { stdio: 'inherit' });
+/** Runs the hook (`bin/pre-commit-lib-css.mjs` as a script). */
+function runHook() {
+  if (process.argv.includes('--post-commit')) {
+    for (const file of GENERATED) {
+      const worktreeMatchesHead = gitSucceeds(['diff', '--quiet', 'HEAD', '--', file]);
+      const indexMatchesHead = gitSucceeds(['diff', '--cached', '--quiet', 'HEAD', '--', file]);
+      if (worktreeMatchesHead && !indexMatchesHead) {
+        execFileSync('git', ['add', '--', file], { stdio: 'inherit' });
+      }
     }
+    process.exit(0);
   }
-  process.exit(0);
+
+  const envValue = (process.env.SKIP_LIB_CSS ?? '').trim().toLowerCase();
+  if (envValue && envValue !== '0' && envValue !== 'false') {
+    console.log('skip: SKIP_LIB_CSS — library CSS not regenerated or staged');
+    process.exit(0);
+  }
+
+  let staged = [];
+  try {
+    staged = execFileSync('git', ['diff', '--cached', '--name-only', '--no-renames', '-z'], { encoding: 'utf8' })
+      .split('\0')
+      .filter(Boolean);
+  } catch {
+    // No staged diff available (unborn HEAD or unusual index): fall through to a build.
+    staged = GENERATED;
+  }
+
+  if (!staged.some(isRelevant)) {
+    console.log('skip: no staged file can change the library CSS');
+    process.exit(0);
+  }
+
+  try {
+    execFileSync(process.execPath, ['bin/build-lib-css.mjs'], { stdio: 'inherit' });
+    execFileSync('git', ['add', '--', ...GENERATED], { stdio: 'inherit' });
+  } catch (error) {
+    process.exitCode = typeof error?.status === 'number' && error.status !== 0 ? error.status : 1;
+  }
 }
 
-const envValue = (process.env.SKIP_LIB_CSS ?? '').trim().toLowerCase();
-if (envValue && envValue !== '0' && envValue !== 'false') {
-  console.log('skip: SKIP_LIB_CSS — library CSS not regenerated or staged');
-  process.exit(0);
-}
-
-let staged = [];
-try {
-  staged = execFileSync('git', ['diff', '--cached', '--name-only', '--no-renames', '-z'], { encoding: 'utf8' })
-    .split('\0')
-    .filter(Boolean);
-} catch {
-  // No staged diff available (unborn HEAD or unusual index): fall through to a build.
-  staged = GENERATED;
-}
-
-if (!staged.some(isRelevant)) {
-  console.log('skip: no staged file can change the library CSS');
-  process.exit(0);
-}
-
-try {
-  execFileSync(process.execPath, ['bin/build-lib-css.mjs'], { stdio: 'inherit' });
-  execFileSync('git', ['add', '--', ...GENERATED], { stdio: 'inherit' });
-} catch (error) {
-  process.exitCode = typeof error?.status === 'number' && error.status !== 0 ? error.status : 1;
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runHook();
 }

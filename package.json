@@ -39,6 +39,7 @@
     "test:fast": "node bin/vite-runner.mjs",
     "test:graph": "ng test for-angular-app --watch=false --include='diagrams/components/graph/**/*.spec.ts'",
     "test:patch-env": "vitest run bin/patch-env.spec.mjs",
+    "test:precommit-lib-css": "vitest run bin/pre-commit-lib-css.spec.mjs",
     "build:ui-skill": "node bin/build-ui-skill.mjs",
     "check:ui-skill": "node skills/decaf-angular-ui/scripts/check.mjs",
     "check:ui-blocks": "node bin/build-ui-skill.mjs --check-blocks",
