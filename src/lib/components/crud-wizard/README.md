@@ -77,6 +77,21 @@ Contract:
   (`this.log`); showing a message belongs to the consumer. A component destroyed while waiting
   ignores the settled answer.
 
+### Actions between Back and Next (`wizardActions`)
+
+In the paginated mode, any element marked with the `wizardActions` attribute is projected
+directly into the button row between Back and Next (no wrapper element), on every page. The slot
+exists only in the paginated mode: in the sectioned mode nothing is projected. With nothing
+projected the row stays exactly as it was (Back and Next only). There is no input or theme slot
+for it.
+
+```html
+<ngx-decaf-crud-wizard [pages]="3" [paginated]="true">
+  <button wizardActions type="button" (click)="saveDraft()">Save draft</button>
+  <button wizardActions type="button" (click)="preview()">Preview</button>
+</ngx-decaf-crud-wizard>
+```
+
 Spacing of the component's own layout grid: the `gap` input (`FormLayoutGap`, the
 `FormLayoutGaps` values `default | small | medium | large | none`). Unset, the `gap` model prop
 applies (`@uimodel`, `@uilayout` or `@uichild` props); a value outside the vocabulary (e.g.
@@ -137,7 +152,7 @@ Spec: `crud-wizard.component.spec.ts` (C1–C8 plus "page events and page gate")
 page-gating validity, final submit data, invalid modal `ValidationError`, sectioned mode +
 reset, page array/synthesis/clamping, `startPage`, the theme contract, `pageEvent` per-page
 data, gate false/promise/rejection/success, double click, destroy while waiting, final page,
-synchronous no-callback path and the model-driven gate through the renderer. Run:
+synchronous no-callback path, the model-driven gate through the renderer and the projected `wizardActions` (between Back and Next on every page, absent in sectioned mode, row unchanged with nothing projected). Run:
 
 ```bash
 npm run test:fast -- --include="**/crud-wizard.component.spec.ts"

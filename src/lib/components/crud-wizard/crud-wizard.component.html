@@ -95,6 +95,7 @@
           >
             {{ locale() + '.previous' | translate }}
           </ngx-decaf-button>
+          <ng-content select="[wizardActions]" />
           <ngx-decaf-button
             type="button"
             color="primary"

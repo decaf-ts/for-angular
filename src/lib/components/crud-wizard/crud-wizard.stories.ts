@@ -18,8 +18,9 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * paginated steps with the step indicator, controllable live), the `States` gallery (paginated
  * versus sectioned side by side), the preserved `wizard`, `Start page two` and `Sectioned`
  * stories (custom start page and the non-paginated sectioned mode), `Slow save` (a page gate
- * promise that keeps the loading state and Back off until it resolves) and `Refused save` (a
- * page gate returning false, which keeps the page and its typed data), and the closing
+ * promise that keeps the loading state and Back off until it resolves), `Refused save` (a
+ * page gate returning false, which keeps the page and its typed data) and `Projected actions`
+ * (the `wizardActions` slot placing two consumer actions between Back and Next), and the closing
  * `Dark mode` story, which enters in dark (a story decorator forces `dcf-palette-dark` on mount)
  * and carries the in-canvas theme toggle button. Per-page validation is driven by the decorator
  * validation keys (`required`, `email`, `minlength` — the same keys `@required()`/`@email()`/`@minlength()`
@@ -371,6 +372,51 @@ export const RefusedSave: Story = {
         (pageEvent)="pageEvent($event)"
         (submitEvent)="submitEvent($event)"
       />
+    `,
+  }),
+};
+
+/**
+ * Projected actions: two consumer buttons marked with `wizardActions` sit between Back and Next
+ * on every page of the paginated wizard (no wrapper; the slot is absent in sectioned mode).
+ */
+export const ProjectedActions: Story = {
+  name: 'Projected actions',
+  render: () => ({
+    props: {
+      children: toChildren(ALL_FIELDS) as never,
+      pages: PAGE_DEFS as never,
+      parentForm: buildParentForm([ACCOUNT_FIELDS, PROFILE_FIELDS, REVIEW_FIELDS]),
+      createOperation: OperationKeys.CREATE,
+      saveDraft: fn(),
+      preview: fn(),
+    },
+    template: `
+      <ngx-decaf-crud-wizard
+        [children]="children"
+        [pages]="pages"
+        [startPage]="1"
+        [paginated]="true"
+        [operation]="createOperation"
+        [parentForm]="parentForm"
+      >
+        <button
+          wizardActions
+          type="button"
+          class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+          (click)="saveDraft()"
+        >
+          Save draft
+        </button>
+        <button
+          wizardActions
+          type="button"
+          class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+          (click)="preview()"
+        >
+          Preview
+        </button>
+      </ngx-decaf-crud-wizard>
     `,
   }),
 };

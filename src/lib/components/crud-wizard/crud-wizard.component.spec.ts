@@ -1,6 +1,7 @@
 import { Component, Injector, ViewChild, inject, ViewContainerRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { OperationKeys, ValidationError } from '@decaf-ts/db-decorators';
 import { ComponentEventNames, RenderingEngine, uihandlers } from '@decaf-ts/ui-decorators';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
@@ -20,6 +21,37 @@ const metadata = (page: number) => ({ tag: 'input', props: { name: `field${page}
 
 @Component({ standalone: true, imports: [DcfCrudWizardComponent], template: '<ngx-decaf-crud-wizard />' })
 class WizardHost {}
+
+@Component({
+  standalone: true,
+  imports: [DcfCrudWizardComponent],
+  template: `
+    <ngx-decaf-crud-wizard
+      [children]="children"
+      [pages]="pages"
+      [paginated]="paginated"
+      [parentForm]="parentForm"
+    >
+      <button type="button" wizardActions data-action="draft">Save draft</button>
+      <button type="button" wizardActions data-action="preview">Preview</button>
+    </ngx-decaf-crud-wizard>
+  `,
+})
+class WizardActionsHost {
+  paginated = true;
+  readonly pages = [
+    { title: 'One', description: '' },
+    { title: 'Two', description: '' },
+    { title: 'Three', description: '' },
+  ];
+  readonly children = [1, 2, 3].map((page) => ({
+    tag: 'input',
+    props: { name: `field${page}`, page },
+  })) as never;
+  readonly parentForm = new FormArray(
+    [1, 2, 3].map((page) => new FormGroup({ [`field${page}`]: new FormControl(`value${page}`) }))
+  );
+}
 
 @model()
 @uimodel('ngx-decaf-crud-wizard', { pages: 2 })
@@ -93,7 +125,7 @@ describe('DcfCrudWizardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DcfCrudWizardComponent, WizardEngineHost],
+      imports: [DcfCrudWizardComponent, WizardEngineHost, WizardActionsHost],
       providers: ModalTestProviders,
     }).compileComponents();
     fixture = TestBed.createComponent(DcfCrudWizardComponent);
@@ -650,6 +682,66 @@ describe('DcfCrudWizardComponent', () => {
       wizard.handleNext(false);
       expect(WizardGateHandler.calls).toBe(2);
       expect(wizard['currentPage']()).toBe(2);
+    });
+  });
+
+  describe('projected actions', () => {
+    const expectBackActionsNext = (host: HTMLElement): void => {
+      const row = host.querySelector('.dcf-crud-wizard-buttons') as HTMLElement;
+      expect(row).toBeTruthy();
+      const back = row.querySelector('ngx-decaf-button.dcf-crud-wizard-back') as HTMLElement;
+      const next = row.querySelector('ngx-decaf-button.dcf-crud-wizard-next') as HTMLElement;
+      const actions = Array.from(row.querySelectorAll('button[wizardActions]')) as HTMLElement[];
+      expect(actions).toHaveLength(2);
+      for (const action of actions) expect(action.parentElement).toBe(row);
+      const ordered = [back, ...actions, next];
+      for (let index = 0; index < ordered.length - 1; index++) {
+        expect(
+          ordered[index].compareDocumentPosition(ordered[index + 1] as Node) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+      }
+    };
+
+    it('draws the projected actions between back and next', async () => {
+      const hostFixture = TestBed.createComponent(WizardActionsHost);
+      hostFixture.detectChanges();
+      await vi.waitFor(() => {
+        hostFixture.detectChanges();
+        expect(hostFixture.nativeElement.querySelector('.dcf-crud-wizard-buttons button')).toBeTruthy();
+      });
+      const wizard = hostFixture.debugElement.query(By.directive(DcfCrudWizardComponent))
+        .componentInstance as DcfCrudWizardComponent;
+      for (const page of [1, 2, 3]) {
+        expect(wizard['currentPage']()).toBe(page);
+        hostFixture.detectChanges();
+        expectBackActionsNext(hostFixture.nativeElement);
+        if (page < 3) wizard.handleNext(false);
+      }
+      hostFixture.destroy();
+      const sectionedFixture = TestBed.createComponent(WizardActionsHost);
+      sectionedFixture.componentInstance.paginated = false;
+      sectionedFixture.detectChanges();
+      await vi.waitFor(() => {
+        sectionedFixture.detectChanges();
+        expect(sectionedFixture.nativeElement.querySelector('.dcf-crud-wizard-buttons button')).toBeTruthy();
+      });
+      expect(sectionedFixture.nativeElement.querySelectorAll('button[wizardActions]')).toHaveLength(0);
+    });
+
+    it('keeps the row as it was with nothing projected', async () => {
+      fixture.componentRef.setInput('pages', [
+        { title: 'One', description: '' },
+        { title: 'Two', description: '' },
+        { title: 'Three', description: '' },
+      ]);
+      await component.ngOnInit();
+      fixture.detectChanges();
+      const row = fixture.nativeElement.querySelector('.dcf-crud-wizard-buttons') as HTMLElement;
+      expect(row).toBeTruthy();
+      const children = Array.from(row.children) as HTMLElement[];
+      expect(children).toHaveLength(2);
+      expect(children[0].classList.contains('dcf-crud-wizard-back')).toBe(true);
+      expect(children[1].classList.contains('dcf-crud-wizard-next')).toBe(true);
     });
   });
 
