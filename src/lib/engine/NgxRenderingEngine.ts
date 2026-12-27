@@ -119,6 +119,22 @@ import { uiDecorationOf, uiListModelOf, uiModelOf, uiPropertiesOf } from './uide
 export type { DynamicComponentEntry } from './types';
 
 /**
+ * @description Reads the current decoration metadata revision for cache invalidation.
+ * @summary `Metadata.revision` increments whenever decoration metadata changes, so
+ * caches keyed on this value discard entries built from an earlier revision.
+ * Returns `NaN` when `Metadata.revision` is missing or non-finite, so cached
+ * revisions never compare equal and every entry rebuilds (fail-safe).
+ * @return {number} The current metadata revision, or `NaN` when unavailable or non-finite.
+ * @function metadataRevisionOf
+ * @private
+ * @memberOf module:lib/engine/NgxRenderingEngine
+ */
+function metadataRevisionOf(): number {
+  const revision = (Metadata as unknown as { readonly revision?: unknown }).revision;
+  return typeof revision === 'number' && Number.isFinite(revision) ? revision : NaN;
+}
+
+/**
  * @description Resolves the decorated constructor of a model source.
  * @summary Instances contribute their class, registered names resolve through `Model.get`,
  * lazy loaders (functions without prototype) and unregistered names resolve to `undefined` —
@@ -334,6 +350,83 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
 
   /** @description Cached immutable-by-convention list item metadata, keyed by decorated model class. */
   private static readonly listItemMetadata = new WeakMap<Constructor<Model>, IListMetadata>();
+
+  /**
+   * @description Cached `@hideOn` operation lists keyed by owning model constructor and property name.
+   * @summary Each entry records the `Metadata.revision` it was read under, so metadata
+   * changes rebuild the operation map instead of serving stale operations.
+   * @private
+   */
+  private static readonly hiddenOperationsCache = new WeakMap<
+    Constructor<Model>,
+    { revision: number; operations: Map<string, string[] | undefined> }
+  >();
+
+  /**
+   * @description Cached `@uichild` property key lists keyed by model constructor.
+   * @summary Each entry records the `Metadata.revision` used to collect the keys, so a
+   * metadata change rebuilds the list instead of reusing stale child properties.
+   * @private
+   */
+  private static readonly childPropertyCache = new WeakMap<
+    Constructor<Model>,
+    { revision: number; keys: string[] }
+  >();
+
+  /**
+   * @description Returns a defensive copy of the cached `@hideOn` operations for a child property.
+   * @summary Reads `Metadata.get(owner, getUIAttributeKey(name, UIKeys.HIDDEN))` and
+   * memoizes an internal copy of the result per owner constructor and property name,
+   * invalidated by `Metadata.revision`. Non-array values normalize to `undefined`;
+   * `undefined` results are cached too so repeated renders do not re-read metadata.
+   * Both the cached array and each returned array are separate copies, so caller
+   * mutations cannot poison later renders.
+   * @param {Constructor<Model>} owner - Owning model constructor.
+   * @param {string} name - Child element property name.
+   * @return {string[]|undefined} A fresh copy of the hidden operations, or `undefined` when none are declared.
+   * @private
+   */
+  private static hiddenOperationsFor(owner: Constructor<Model>, name: string): string[] | undefined {
+    const revision = metadataRevisionOf();
+    let entry = NgxRenderingEngine.hiddenOperationsCache.get(owner);
+    if (!entry || entry.revision !== revision) {
+      entry = { revision, operations: new Map<string, string[] | undefined>() };
+      NgxRenderingEngine.hiddenOperationsCache.set(owner, entry);
+    }
+    if (entry.operations.has(name)) {
+      const cached = entry.operations.get(name);
+      return cached ? [...cached] : undefined;
+    }
+    const value = Metadata.get(owner, getUIAttributeKey(name, UIKeys.HIDDEN));
+    const operations = Array.isArray(value) ? [...(value as string[])] : undefined;
+    entry.operations.set(name, operations);
+    return operations ? [...operations] : undefined;
+  }
+
+  /**
+   * @description Returns a defensive copy of the cached `@uichild` property keys for a model constructor.
+   * @summary Walks `uiPropertiesOf(ctor)` once per constructor and metadata revision and
+   * keeps only properties whose decoration includes `UIKeys.CHILD`, so `definitionModel`
+   * does not re-inspect every property on each render. The cached array is never
+   * exposed; every call returns a fresh copy so caller mutations cannot poison the cache.
+   * @param {Constructor<Model>} ctor - Model constructor to inspect.
+   * @return {string[]} A fresh copy of the cached child property names.
+   * @private
+   */
+  private static childPropertiesFor(ctor: Constructor<Model>): string[] {
+    const revision = metadataRevisionOf();
+    let entry = NgxRenderingEngine.childPropertyCache.get(ctor);
+    if (!entry || entry.revision !== revision) {
+      const keys: string[] = [];
+      for (const key of uiPropertiesOf(ctor)) {
+        const decorations = uiDecorationOf(ctor, key);
+        if (UIKeys.CHILD in decorations) keys.push(key);
+      }
+      entry = { revision, keys };
+      NgxRenderingEngine.childPropertyCache.set(ctor, entry);
+    }
+    return [...entry.keys];
+  }
 
   /** @description Fixed selector used when a model declares list mode. */
   static readonly LIST_CONTAINER_TAG = ENGINE_LIST_CONTAINER_TAG;
@@ -1177,7 +1270,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * legacy AD-024 rule (see `INCLUDE-HIDDEN.md`) reads the `@hideOn` operations from the model
    * metadata (`getUIAttributeKey(prop, UIKeys.HIDDEN)`) while the owning model is still known, and
    * stores them under `props[NgxRenderingEngine.HIDDEN_ON_KEY]`. ui-decorators recurses through this
-   * method for `@uichild` models, so every depth is stamped with its own owner class.
+   * method for `@uichild` models, so every depth is stamped with its own owner class. Hidden metadata
+   * reads are memoized per owner constructor and `Metadata.revision`; the returned definition is
+   * still materialized per render.
    * @param {M} model - Model being converted
    * @param {Record<string, unknown>} [globalProps] - Global props
    * @param {boolean} [generateId] - Whether ui-decorators generates ids
@@ -1195,7 +1290,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     for (const child of definition.children ?? []) {
       const name = (child.props as KeyValue | undefined)?.['name'];
       if (typeof name !== 'string' || !name) continue;
-      const operations = Metadata.get(owner, getUIAttributeKey(name, UIKeys.HIDDEN));
+      const operations = NgxRenderingEngine.hiddenOperationsFor(owner, name);
       if (Array.isArray(operations) && operations.length)
         child.props = { ...child.props, [NgxRenderingEngine.HIDDEN_ON_KEY]: [...operations] };
     }
@@ -1229,15 +1324,16 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @summary Array-valued `@uichild` properties hold fieldset data, not a child schema. The
    * ui-decorators renderer expects a model instance there, so derive the schema from its declared
    * child model while leaving the actual model and its collection untouched for form and persistence.
+   * The `@uichild` property key list is memoized per constructor and metadata revision; array-valued
+   * child data is still cloned away from the derived view.
    * @param {Model} model - Model whose decorated definition is requested.
    * @return {Model} Original model, or a shallow view with collection-valued child data omitted.
    * @private
    */
   private definitionModel(model: Model, collectionChildValues?: KeyValue): Model {
     let definitionModel = model;
-    for (const key of uiPropertiesOf(model.constructor as Constructor<Model>)) {
-      const decorations = uiDecorationOf(model.constructor as Constructor<Model>, key);
-      if (!(UIKeys.CHILD in decorations) || !Array.isArray((model as KeyValue)[key])) continue;
+    for (const key of NgxRenderingEngine.childPropertiesFor(model.constructor as Constructor<Model>)) {
+      if (!Array.isArray((model as KeyValue)[key])) continue;
       if (collectionChildValues) collectionChildValues[key] = (model as KeyValue)[key];
       if (definitionModel === model) {
         definitionModel = Object.assign(Object.create(Object.getPrototypeOf(model)), model) as Model;
