@@ -1,7 +1,9 @@
 /**
  * @module lib/components/crud-wizard/crud-wizard.component
  * @description Metadata-driven multi-step CRUD wizard.
- * @summary Validates each page before navigation and emits the base form event on final submission.
+ * @summary Validates each page before navigation, emits a `pageEvent` per completed or shown page,
+ * asks an optional page gate callback before changing pages, and emits the base form event on final
+ * submission.
  */
 
 import {
@@ -13,12 +15,13 @@ import {
   model,
   OnDestroy,
   OnInit,
+  output,
   signal,
 } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { OperationKeys, ValidationError } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
-import type { IPagedComponentProperties, UIModelMetadata } from '@decaf-ts/ui-decorators';
+import type { IPagedComponentProperties, UIFunctionLike, UIModelMetadata } from '@decaf-ts/ui-decorators';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, timer } from 'rxjs';
@@ -31,7 +34,7 @@ import { DcfLayoutComponent } from '../layout/layout.component';
 import { DcfSpinnerComponent } from '../spinner/spinner.component';
 import { crudWizardTheme, ICrudWizardTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
-import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
+import type { FormLayoutGap, KeyValue, LayoutGridGap } from '../../shared/types';
 import { mergeTheme } from '../../shared/helpers';
 
 /**
@@ -53,9 +56,58 @@ export interface ICrudWizardSection {
 type CrudWizardSection = ICrudWizardSection;
 
 /**
+ * @description Handler registry key of the optional page gate callback.
+ * @summary Put a {@link CrudWizardPageChangeHandler} under this key in the component `handlers`
+ * registry (template `[handlers]` binding, `@uihandlers` or route `handlers`) to answer whether a
+ * completed page may change.
+ * @const CRUD_WIZARD_PAGE_CHANGE_HANDLER
+ * @type {string}
+ * @memberOf module:lib/components/crud-wizard/crud-wizard.component
+ */
+export const CRUD_WIZARD_PAGE_CHANGE_HANDLER = 'pageChange';
+
+/**
+ * @description Payload of the wizard `pageEvent` output.
+ * @summary Describes a valid page completed by Next (`completed: true`, the page being left) or a
+ * page shown after a move (`completed: false`, the page now active). `data` carries only that
+ * page's fields, read through `NgxFormService.getFormData`.
+ * @interface ICrudWizardPageEvent
+ * @property {number} page - One-based page number this event describes.
+ * @property {number} total - Total number of configured pages.
+ * @property {KeyValue} data - Data of the described page only.
+ * @property {boolean} completed - `true` when a valid page is completed by Next; `false` when the
+ * page is shown after a Next or Back move.
+ * @property {'next' | 'back'} direction - Move that produced the event.
+ * @memberOf module:lib/components/crud-wizard/crud-wizard.component
+ */
+export interface ICrudWizardPageEvent {
+  /** @description One-based page number this event describes. */
+  page: number;
+  /** @description Total number of configured pages. */
+  total: number;
+  /** @description Data of the described page only, read through `NgxFormService.getFormData`. */
+  data: KeyValue;
+  /** @description Whether a valid page was completed by Next (`true`) or shown after a move (`false`). */
+  completed: boolean;
+  /** @description Move that produced the event. */
+  direction: 'next' | 'back';
+}
+
+/**
+ * @description Optional page gate callback accepted through the `handlers` registry.
+ * @summary Called bound to the wizard with the completed page event. Return `false` or reject to
+ * keep the page and its typed data; return `true`, nothing, or a promise settling that way to move
+ * on (or emit the submit event on the last page).
+ * @typedef CrudWizardPageChangeHandler
+ * @memberOf module:lib/components/crud-wizard/crud-wizard.component
+ */
+export type CrudWizardPageChangeHandler = (event: ICrudWizardPageEvent) => boolean | void | Promise<boolean | void>;
+
+/**
  * @description Metadata-driven multi-step CRUD wizard.
- * @summary Validates each page before navigation and emits the base form event on final
- * submission; supports paginated fields and section-style layouts.
+ * @summary Validates each page before navigation, emits `pageEvent` for completed and shown pages,
+ * runs the optional `pageChange` handler gate before changing pages, and emits the base form event
+ * on final submission; supports paginated fields and section-style layouts.
  * @class DcfCrudWizardComponent
  * @extends DcfFormDirective
  * @implements OnInit
@@ -120,8 +172,21 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
 
   /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
   protected readonly layoutRowGap = computed<string>(() => this.resolvedTheme().layoutRowGap[this.layoutGap()]);
+  /**
+   * @description Emits for each valid page completed by Next and for each page shown after a
+   * Next or Back move.
+   * @summary `completed` tells the two apart: `true` carries the completed page's own data before
+   * any move, `false` carries the newly shown page's data after the move. The final submit keeps
+   * emitting through `submitEvent`.
+   * @type {OutputEmitterRef<ICrudWizardPageEvent>}
+   */
+  readonly pageEvent = output<ICrudWizardPageEvent>();
   /** @description One-based index of the currently selected page. */
   protected readonly currentPage = signal(1);
+  /** @description Whether a valid completed page is waiting for the page gate callback's answer. */
+  protected readonly busy = signal(false);
+  /** @description Set on destroy so a pending gate answer performs no action after teardown. */
+  private destroyed = false;
   /** @description Page titles resolved from explicit input or configured page count. */
   protected readonly resolvedTitles = signal<CrudWizardSection[]>([]);
   /** @description Child field groups arranged as sections when pagination is disabled. */
@@ -183,6 +248,7 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
    * @return {Promise<void>} Resolves after inherited teardown completes.
    */
   override async ngOnDestroy(): Promise<void> {
+    this.destroyed = true;
     this.pageTimer?.unsubscribe();
     await super.ngOnDestroy();
   }
@@ -253,50 +319,76 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
   }
 
   /** @description Validates the current page and advances or submits the wizard.
-   * @summary Invalid fields prevent navigation; a valid intermediate page advances, while a
-   * valid final page emits the base CRUD submit event. A configured modal may also receive a
-   * validation event when final submission is invalid.
+   * @summary Invalid fields prevent navigation (a modal child may emit a validation event on the
+   * final page); a valid page first emits `pageEvent` and then asks the optional page gate
+   * callback in the `handlers` registry (`pageChange`, {@link CRUD_WIZARD_PAGE_CHANGE_HANDLER}).
+   * A synchronous callback keeps the move synchronous; `false` or a rejection keeps the page and
+   * its typed data, while `true` or nothing advances or, on the last page, emits the base CRUD
+   * submit event. While a promise answer is pending the wizard is busy and ignores further
+   * navigation.
    * @param {boolean} lastPage - Whether to treat the current page as the final page.
    * @return {void} Performs navigation or emits the relevant form event.
    */
   handleNext(lastPage: boolean = this.isLastPage()): void {
+    if (this.busy()) return;
     const valid = NgxFormService.validateFields(this.formGroup as never);
     // upstream relied on the global Zone CD after markAsTouched; zoneless needs an explicit
     // full tick so the engine-materialized crud-fields re-evaluate their error messages
     this.injector.get(ApplicationRef).tick();
-    if (!lastPage) {
-      if (valid) {
-        const next = this.currentPage() + 1;
-        this.currentPage.set(next);
-        this.gotoPage(next);
+    if (!valid) {
+      if (lastPage && this.isModalChild() && this.notifyOnInvalidSubmit()) {
+        this.submitEventEmit(
+          new ValidationError('Form is invalid. Please correct the errors and try again.'),
+          'CrudWizardComponent',
+          ComponentEventNames.ValidationError,
+          this.handlers()
+        );
       }
       return;
     }
-    if (valid) {
-      const root = this.childOf()
-        ? this.formGroup instanceof FormArray
-          ? this.formGroup
-          : this.formGroup?.parent || this.formGroup
-        : this.formGroup?.root || this.formGroup;
-      const raw = NgxFormService.getFormData(root as never, this.model() as Model);
-      const data = root instanceof FormArray ? Object.assign({}, ...Object.values(raw)) : raw;
-      this.submitEventEmit(data, 'CrudWizardComponent', this.action() || ComponentEventNames.Submit, this.handlers());
-    } else if (this.isModalChild() && this.notifyOnInvalidSubmit()) {
-      this.submitEventEmit(
-        new ValidationError('Form is invalid. Please correct the errors and try again.'),
-        'CrudWizardComponent',
-        ComponentEventNames.ValidationError,
-        this.handlers()
-      );
+    const event: ICrudWizardPageEvent = {
+      page: this.currentPage(),
+      total: this.totalPages(),
+      data: this.pageData(),
+      completed: true,
+      direction: 'next',
+    };
+    this.pageEvent.emit(event);
+    const gate = this.pageChangeHandler();
+    if (!gate) {
+      this.commitPage(lastPage);
+      return;
     }
+    let answer: boolean | void | Promise<boolean | void>;
+    try {
+      answer = gate.call(this, event) as boolean | void | Promise<boolean | void>;
+    } catch (error: unknown) {
+      this.log.for(this.handleNext).error('Page change callback failed', error as Error);
+      return;
+    }
+    if (answer && typeof (answer as { then?: unknown }).then === 'function') {
+      this.busy.set(true);
+      void Promise.resolve(answer).then(
+        (resolved) => this.finishPageChange(resolved, lastPage),
+        (error: unknown) => {
+          if (this.destroyed) return;
+          this.log.for(this.handleNext).error('Page change callback failed', error as Error);
+          this.busy.set(false);
+        }
+      );
+      return;
+    }
+    this.finishPageChange(answer as boolean | void, lastPage);
   }
 
   /** @description Returns from the current wizard page to the preceding page.
-   * @summary Moves back only when the current page is beyond the first page, then publishes the
-   * previous page's child fields after the base directive resolves its active page.
+   * @summary Moves back only when the current page is beyond the first page and the wizard is not
+   * waiting on a page gate, then publishes the previous page's child fields and emits the shown
+   * page event.
    * @return {void} Updates the selected page when a previous page exists.
    */
   handleBack(): void {
+    if (this.busy()) return;
     if (!this.paginated()) {
       this.handleReset();
       return;
@@ -305,5 +397,78 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
     const previous = this.currentPage() - 1;
     this.currentPage.set(previous);
     this.gotoPage(previous);
+    this.emitShownPage(previous, 'back');
+  }
+
+  /** @description Resolves the optional page gate callback from the handlers registry.
+   * @return {UIFunctionLike | undefined} The callback registered under the page change key, if any.
+   */
+  private pageChangeHandler(): UIFunctionLike | undefined {
+    const handler = this.handlers()?.[CRUD_WIZARD_PAGE_CHANGE_HANDLER];
+    return typeof handler === 'function' ? handler : undefined;
+  }
+
+  /** @description Returns the total page count used by `pageEvent`.
+   * @return {number} Configured page count, at least 1.
+   */
+  private totalPages(): number {
+    return this.resolvedTitles().length || 1;
+  }
+
+  /** @description Reads the active page's own field data through `NgxFormService.getFormData`.
+   * @return {KeyValue} The active page data, or an empty record when no form group is active.
+   */
+  private pageData(): KeyValue {
+    if (!this.formGroup) return {};
+    return (NgxFormService.getFormData(this.formGroup as never, this.model() as Model) ?? {}) as KeyValue;
+  }
+
+  /** @description Emits `pageEvent` for the page shown after a move.
+   * @param {number} page - One-based shown page number.
+   * @param {'next' | 'back'} direction - Move that showed the page.
+   * @return {void}
+   */
+  private emitShownPage(page: number, direction: 'next' | 'back'): void {
+    this.pageEvent.emit({
+      page,
+      total: this.totalPages(),
+      data: this.pageData(),
+      completed: false,
+      direction,
+    });
+  }
+
+  /** @description Applies the page gate answer and performs the allowed move or submit.
+   * @param {boolean | void} answer - Gate result; only `false` keeps the page.
+   * @param {boolean} lastPage - Whether the completed page is the final page.
+   * @return {void}
+   */
+  private finishPageChange(answer: boolean | void, lastPage: boolean): void {
+    if (this.destroyed) return;
+    this.busy.set(false);
+    if (answer === false) return;
+    this.commitPage(lastPage);
+  }
+
+  /** @description Advances to the next page or emits the final submit event.
+   * @param {boolean} lastPage - Whether the completed page is the final page.
+   * @return {void}
+   */
+  private commitPage(lastPage: boolean): void {
+    if (!lastPage) {
+      const next = this.currentPage() + 1;
+      this.currentPage.set(next);
+      this.gotoPage(next);
+      this.emitShownPage(next, 'next');
+      return;
+    }
+    const root = this.childOf()
+      ? this.formGroup instanceof FormArray
+        ? this.formGroup
+        : this.formGroup?.parent || this.formGroup
+      : this.formGroup?.root || this.formGroup;
+    const raw = NgxFormService.getFormData(root as never, this.model() as Model);
+    const data = root instanceof FormArray ? Object.assign({}, ...Object.values(raw)) : raw;
+    this.submitEventEmit(data, 'CrudWizardComponent', this.action() || ComponentEventNames.Submit, this.handlers());
   }
 }

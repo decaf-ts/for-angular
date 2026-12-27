@@ -7,6 +7,7 @@
   } @else {
     <form
       [class]="resolvedTheme().form"
+      [attr.aria-busy]="busy() ? 'true' : null"
       novalidate
     >
       @if (paginated()) {
@@ -89,7 +90,7 @@
             type="button"
             color="primary"
             [class]="resolvedTheme().backButton"
-            [disabled]="currentPage() <= 1"
+            [disabled]="currentPage() <= 1 || busy()"
             (clickEvent)="handleBack()"
           >
             {{ locale() + '.previous' | translate }}
@@ -98,12 +99,19 @@
             type="button"
             color="primary"
             [class]="resolvedTheme().nextButton"
+            [disabled]="busy()"
             (clickEvent)="handleNext(isLastPage())"
           >
-            {{
+            @if (busy()) {
+              <ngx-decaf-spinner
+                size="small"
+                [label]="(locale() + '.saving') | translate"
+              />
+            }
+            <span>{{
               (isLastPage() ? locale() + '.submit' : locale() + '.next')
                 | translate
-            }}
+            }}</span>
           </ngx-decaf-button>
         </div>
       } @else {
@@ -135,6 +143,7 @@
             fill="outline"
             type="button"
             color="primary"
+            [disabled]="busy()"
             (clickEvent)="handleBack()"
           >
             {{ locale() + '.cancel' | translate }}
@@ -142,9 +151,16 @@
           <ngx-decaf-button
             type="button"
             color="primary"
+            [disabled]="busy()"
             (clickEvent)="handleNext(true)"
           >
-            {{ locale() + '.submit' | translate }}
+            @if (busy()) {
+              <ngx-decaf-spinner
+                size="small"
+                [label]="(locale() + '.saving') | translate"
+              />
+            }
+            <span>{{ locale() + '.submit' | translate }}</span>
           </ngx-decaf-button>
         </div>
       }

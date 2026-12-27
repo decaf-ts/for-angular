@@ -2,12 +2,14 @@ import { Component, Injector, ViewChild, inject, ViewContainerRef } from '@angul
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OperationKeys, ValidationError } from '@decaf-ts/db-decorators';
-import { ComponentEventNames, RenderingEngine } from '@decaf-ts/ui-decorators';
+import { ComponentEventNames, RenderingEngine, uihandlers } from '@decaf-ts/ui-decorators';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { ModalTestProviders } from '../modal/testing/theme';
+import { NgxEventHandler } from '../../handlers';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
-import { DcfCrudWizardComponent } from './crud-wizard.component';
+import { CRUD_WIZARD_PAGE_CHANGE_HANDLER, DcfCrudWizardComponent } from './crud-wizard.component';
+import type { ICrudWizardPageEvent } from './crud-wizard.component';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { crudWizardTheme } from './theme';
@@ -32,6 +34,51 @@ class WizardSpecModel extends Model {
   constructor() {
     super({});
   }
+}
+
+/** Handler class used to prove the model-driven page gate through the renderer. */
+class WizardGateHandler extends NgxEventHandler {
+  static calls = 0;
+  static allow = false;
+
+  pageChange(): boolean {
+    WizardGateHandler.calls++;
+    return WizardGateHandler.allow;
+  }
+}
+
+@uimodel('ngx-decaf-crud-wizard', { pages: 2 })
+@uihandlers({ [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: WizardGateHandler })
+@model()
+class WizardGateModel extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { page: 1 })
+  first!: string;
+
+  @uielement('ngx-decaf-crud-field', { page: 2 })
+  second!: string;
+
+  constructor() {
+    super({});
+  }
+}
+
+/**
+ * Builds an externally resolvable promise for gate tests.
+ * @return {{ promise: Promise<boolean | void>; resolve: (value?: boolean | void) => void; reject: (reason?: unknown) => void }} Deferred promise handles.
+ */
+function createDeferred(): {
+  promise: Promise<boolean | void>;
+  resolve: (value?: boolean | void) => void;
+  reject: (reason?: unknown) => void;
+} {
+  let resolve!: (value?: boolean | void) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<boolean | void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
 }
 
 @Component({ standalone: true, template: '<ng-template #host></ng-template>' })
@@ -391,6 +438,219 @@ describe('DcfCrudWizardComponent', () => {
       for (const token of rowGap) expect(grid.classList.contains(token), token).toBe(true);
       if (!rowGap.length) expect(Array.from(grid.classList).some((c) => c.includes('gap-y-'))).toBe(false);
     }
+  });
+
+  describe('page events and page gate', () => {
+    const setupWizard = async (pages: number = 2): Promise<FormArray> => {
+      vi.restoreAllMocks();
+      const root = new FormArray(
+        Array.from(
+          { length: pages },
+          (_, index) => new FormGroup({ [`field${index + 1}`]: new FormControl(`value${index + 1}`) })
+        )
+      );
+      const titles = Array.from({ length: pages }, (_, index) => ({
+        title: `Page ${index + 1}`,
+        description: '',
+      }));
+      component.formGroup = root;
+      fixture.componentRef.setInput('pages', titles);
+      fixture.componentRef.setInput(
+        'children',
+        titles.map((_, index) => ({
+          tag: 'input',
+          props: { name: `field${index + 1}`, page: index + 1 },
+        })) as never
+      );
+      await component.ngOnInit();
+      fixture.detectChanges();
+      return root;
+    };
+
+    const nextButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.dcf-crud-wizard-next button') as HTMLButtonElement;
+    const backButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.dcf-crud-wizard-back button') as HTMLButtonElement;
+
+    it('emits pageEvent with the completed page data only and the shown page data after a move', async () => {
+      await setupWizard(2);
+      const events: ICrudWizardPageEvent[] = [];
+      component.pageEvent.subscribe((event) => events.push(event));
+      component.handleNext(false);
+      expect(events).toEqual([
+        { page: 1, total: 2, data: { field1: 'value1' }, completed: true, direction: 'next' },
+        { page: 2, total: 2, data: { field2: 'value2' }, completed: false, direction: 'next' },
+      ]);
+      component.handleBack();
+      expect(events[2]).toEqual({ page: 1, total: 2, data: { field1: 'value1' }, completed: false, direction: 'back' });
+    });
+
+    it('emits pageEvent for the final page before submitEvent', async () => {
+      await setupWizard(2);
+      const events: ICrudWizardPageEvent[] = [];
+      component.pageEvent.subscribe((event) => events.push(event));
+      const submit = vi.spyOn(component['submitEvent'], 'emit');
+      component.handleNext(false);
+      component.handleNext(true);
+      expect(events.filter((event) => event.completed)).toEqual([
+        { page: 1, total: 2, data: { field1: 'value1' }, completed: true, direction: 'next' },
+        { page: 2, total: 2, data: { field2: 'value2' }, completed: true, direction: 'next' },
+      ]);
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(submit).toHaveBeenCalledWith(expect.objectContaining({ data: { field1: 'value1', field2: 'value2' } }));
+    });
+
+    it('keeps the page and typed data when the page gate returns false', async () => {
+      const root = await setupWizard(2);
+      const gate = vi.fn().mockReturnValue(false);
+      fixture.componentRef.setInput('handlers', { [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: gate });
+      (root.at(0) as FormGroup).get('field1')?.setValue('typed');
+      const events: ICrudWizardPageEvent[] = [];
+      component.pageEvent.subscribe((event) => events.push(event));
+      component.handleNext(false);
+      expect(gate).toHaveBeenCalledTimes(1);
+      expect(gate).toHaveBeenCalledWith({
+        page: 1,
+        total: 2,
+        data: { field1: 'typed' },
+        completed: true,
+        direction: 'next',
+      });
+      expect(component['currentPage']()).toBe(1);
+      expect((root.at(0) as FormGroup).get('field1')?.value).toBe('typed');
+      expect(component['busy']()).toBe(false);
+      expect(events.some((event) => !event.completed)).toBe(false);
+    });
+
+    it('holds the page while the gate promise is pending, blocks a double click and Back, then advances on true', async () => {
+      await setupWizard(2);
+      const deferred = createDeferred();
+      const gate = vi.fn().mockReturnValue(deferred.promise);
+      fixture.componentRef.setInput('handlers', { [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: gate });
+      fixture.detectChanges();
+      nextButton().click();
+      fixture.detectChanges();
+      expect(gate).toHaveBeenCalledTimes(1);
+      expect(component['currentPage']()).toBe(1);
+      expect(component['busy']()).toBe(true);
+      expect(nextButton().disabled).toBe(true);
+      expect(backButton().disabled).toBe(true);
+      const spinner = fixture.nativeElement.querySelector(
+        '.dcf-crud-wizard-next ngx-decaf-spinner [role="status"]'
+      ) as HTMLElement | null;
+      expect(spinner).toBeTruthy();
+      expect(spinner?.querySelector('.sr-only')?.textContent?.trim()).toBeTruthy();
+      nextButton().click();
+      component.handleNext(false);
+      component.handleBack();
+      expect(gate).toHaveBeenCalledTimes(1);
+      deferred.resolve(true);
+      await deferred.promise;
+      await vi.waitFor(() => expect(component['currentPage']()).toBe(2));
+      fixture.detectChanges();
+      expect(component['busy']()).toBe(false);
+      expect(nextButton().disabled).toBe(false);
+    });
+
+    it('keeps the page, logs the rejection and returns to normal when the gate rejects', async () => {
+      await setupWizard(2);
+      const deferred = createDeferred();
+      fixture.componentRef.setInput('handlers', {
+        [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: vi.fn().mockReturnValue(deferred.promise),
+      });
+      const logSpy = vi.spyOn(component['log'].for(component.handleNext), 'error').mockImplementation(() => undefined);
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      component.handleNext(false);
+      expect(component['busy']()).toBe(true);
+      deferred.reject(new Error('save failed'));
+      await vi.waitFor(() => expect(component['busy']()).toBe(false));
+      expect(component['currentPage']()).toBe(1);
+      expect(component['busy']()).toBe(false);
+      expect(logSpy).toHaveBeenCalledWith('Page change callback failed', expect.objectContaining({ message: 'save failed' }));
+      expect(consoleSpy.mock.calls.flat().join(' ')).not.toContain('save failed');
+      consoleSpy.mockRestore();
+    });
+
+    it('runs the gate on the last page before submitEvent and holds the submit when false', async () => {
+      await setupWizard(2);
+      component.handleNext(false);
+      const gate = vi.fn().mockReturnValue(false);
+      fixture.componentRef.setInput('handlers', { [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: gate });
+      const submit = vi.spyOn(component['submitEvent'], 'emit');
+      component.handleNext(true);
+      expect(gate).toHaveBeenCalledTimes(1);
+      expect(gate).toHaveBeenCalledWith(expect.objectContaining({ page: 2, total: 2, completed: true }));
+      expect(submit).not.toHaveBeenCalled();
+      expect(component['currentPage']()).toBe(2);
+      gate.mockReturnValue(true);
+      component.handleNext(true);
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing after destroy while the gate promise is pending', async () => {
+      await setupWizard(2);
+      component.handleNext(false);
+      const deferred = createDeferred();
+      fixture.componentRef.setInput('handlers', {
+        [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: vi.fn().mockReturnValue(deferred.promise),
+      });
+      const submit = vi.spyOn(component['submitEvent'], 'emit');
+      component.handleNext(true);
+      fixture.destroy();
+      deferred.resolve(true);
+      await deferred.promise;
+      await Promise.resolve();
+      expect(submit).not.toHaveBeenCalled();
+      expect(component['currentPage']()).toBe(2);
+    });
+
+    it('advances synchronously when no gate callback is registered', async () => {
+      await setupWizard(2);
+      const events: ICrudWizardPageEvent[] = [];
+      component.pageEvent.subscribe((event) => events.push(event));
+      component.handleNext(false);
+      expect(component['currentPage']()).toBe(2);
+      expect(component['busy']()).toBe(false);
+      expect(events.map((event) => [event.page, event.completed])).toEqual([
+        [1, true],
+        [2, false],
+      ]);
+    });
+
+    it('runs a model-driven page gate resolved by the renderer', async () => {
+      vi.restoreAllMocks();
+      WizardGateHandler.calls = 0;
+      WizardGateHandler.allow = false;
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        /* already registered */
+      }
+      registerProductionRendererComponents();
+      const hostFixture = TestBed.createComponent(WizardEngineHost);
+      hostFixture.detectChanges();
+      const result = NgxRenderingEngine.instance().renderRequest({
+        source: { kind: 'model', model: new WizardGateModel() },
+        operation: OperationKeys.CREATE,
+        globals: { operation: OperationKeys.CREATE },
+        injector: hostFixture.componentInstance.injector,
+        vcr: hostFixture.componentInstance.vcr,
+      });
+      for (let i = 0; i < 6; i++) {
+        hostFixture.detectChanges();
+        await hostFixture.whenStable();
+      }
+      const wizard = result.instance as DcfCrudWizardComponent;
+      const root = result.formGroup as FormArray;
+      (root.at(0) as FormGroup).get('first')?.setValue('ready');
+      wizard.handleNext(false);
+      expect(WizardGateHandler.calls).toBe(1);
+      expect(wizard['currentPage']()).toBe(1);
+      WizardGateHandler.allow = true;
+      wizard.handleNext(false);
+      expect(WizardGateHandler.calls).toBe(2);
+      expect(wizard['currentPage']()).toBe(2);
+    });
   });
 
   it('DcfCrudWizardComponent theme input overrides every theme slot', () => {

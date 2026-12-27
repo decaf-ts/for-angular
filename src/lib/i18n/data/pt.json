@@ -1150,7 +1150,8 @@
       "next": "Próximo",
       "submit": "Submeter",
       "cancel": "Cancelar",
-      "steps": "Passos do assistente"
+      "steps": "Passos do assistente",
+      "saving": "A guardar a página…"
     },
     "theme_toggle": {
       "to_light": "Mudar para modo claro",

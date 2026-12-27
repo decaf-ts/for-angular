@@ -4,7 +4,8 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { ValidatorFactory } from '../../shared/ValidatorFactory';
-import { DcfCrudWizardComponent } from './crud-wizard.component';
+import { CRUD_WIZARD_PAGE_CHANGE_HANDLER, DcfCrudWizardComponent } from './crud-wizard.component';
+import type { ICrudWizardPageEvent } from './crud-wizard.component';
 import type { KeyValue } from '../../shared/types';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
@@ -16,10 +17,12 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * @summary Covers the metadata-driven multi-step wizard: the args-driven `Default` canvas (three
  * paginated steps with the step indicator, controllable live), the `States` gallery (paginated
  * versus sectioned side by side), the preserved `wizard`, `Start page two` and `Sectioned`
- * stories (custom start page and the non-paginated sectioned mode), and the closing `Dark mode`
- * story, which enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries
- * the in-canvas theme toggle button. Per-page validation is driven by the decorator validation
- * keys (`required`, `email`, `minlength` — the same keys `@required()`/`@email()`/`@minlength()`
+ * stories (custom start page and the non-paginated sectioned mode), `Slow save` (a page gate
+ * promise that keeps the loading state and Back off until it resolves) and `Refused save` (a
+ * page gate returning false, which keeps the page and its typed data), and the closing
+ * `Dark mode` story, which enters in dark (a story decorator forces `dcf-palette-dark` on mount)
+ * and carries the in-canvas theme toggle button. Per-page validation is driven by the decorator
+ * validation keys (`required`, `email`, `minlength` — the same keys `@required()`/`@email()`/`@minlength()`
  * emit into field metadata, resolved into real validators through the decorator layer's own
  * {@link ValidatorFactory}). The `parentForm` FormArray (one FormGroup per wizard page) is built
  * inside `render()` props — live FormGroups are circular and would break docs-page serialization
@@ -29,8 +32,9 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * registration — only the wizard, which page-indexes its children, tolerates it).
  * `notifyOnInvalidSubmit` is deliberately omitted from dedicated stories: it only fires when the
  * wizard is a modal child (`isModalChild`), which the standalone canvas cannot express.
- * `submitEvent` is wired with `fn()` for the Actions panel. The `flexMode` control renders the
- * wizard fields in the row-flex layout when set; unset keeps the model decoration (grid).
+ * `submitEvent` and `pageEvent` are wired with `fn()` for the Actions panel. The `flexMode`
+ * control renders the wizard fields in the row-flex layout when set; unset keeps the model
+ * decoration (grid).
  */
 
 interface WizardField {
@@ -139,9 +143,15 @@ const meta: Meta<DcfCrudWizardComponent> = {
       operation: OperationKeys.CREATE,
       children: toChildren(ALL_FIELDS) as never,
       pages: PAGE_DEFS as never,
+      handlers: {},
       submitEvent: fn(),
+      pageEvent: fn(),
     },
     argTypes: {
+      handlers: {
+        control: 'object',
+        description: `Handlers registry; a ${CRUD_WIZARD_PAGE_CHANGE_HANDLER} callback can hold or allow each completed page`,
+      },
       gap: {
         control: 'select',
         options: ['default', 'small', 'medium', 'large', 'none'],
@@ -190,6 +200,8 @@ const meta: Meta<DcfCrudWizardComponent> = {
             [parentForm]="parentForm"
             [gap]="gap"
             [flexMode]="flexMode"
+            [handlers]="handlers"
+            (pageEvent)="pageEvent($event)"
             (submitEvent)="submitEvent($event)"
           />
         </div>
@@ -279,6 +291,88 @@ export const sectioned: Story = {
       { title: 'Profile', description: 'Where you live', items: toChildren(PROFILE_FIELDS) },
     ] as never,
   },
+};
+
+const SAVE_FIELDS: WizardField[] = [
+  wizardField('provider', 'Provider', 'text', 1, {}),
+  wizardField('plugins', 'Plugins', 'text', 2, {}),
+  wizardField('workspace', 'Workspace', 'text', 3, {}),
+];
+
+const SAVE_PAGES = [
+  { title: 'Provider', description: 'Where the data lives' },
+  { title: 'Plugins', description: 'What gets enabled' },
+  { title: 'Workspace', description: 'How it is named' },
+];
+
+/**
+ * Slow save: the page gate returns a promise resolving `true` after 1.2 s. Next shows the
+ * loading spinner and stays disabled, Back is off, and the wizard advances when the promise
+ * settles. Every `pageEvent` lands in the Actions panel.
+ */
+export const SlowSave: Story = {
+  name: 'Slow save',
+  render: () => ({
+    props: {
+      children: toChildren(SAVE_FIELDS) as never,
+      pages: SAVE_PAGES as never,
+      parentForm: buildParentForm([SAVE_FIELDS.slice(0, 1), SAVE_FIELDS.slice(1, 2), SAVE_FIELDS.slice(2)]),
+      handlers: {
+        [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: (_event: ICrudWizardPageEvent) =>
+          new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1200)),
+      },
+      createOperation: OperationKeys.CREATE,
+      pageEvent: fn(),
+      submitEvent: fn(),
+    },
+    template: `
+      <ngx-decaf-crud-wizard
+        [children]="children"
+        [pages]="pages"
+        [startPage]="1"
+        [paginated]="true"
+        [operation]="createOperation"
+        [parentForm]="parentForm"
+        [handlers]="handlers"
+        (pageEvent)="pageEvent($event)"
+        (submitEvent)="submitEvent($event)"
+      />
+    `,
+  }),
+};
+
+/**
+ * Refused save: the page gate returns `false`, so Next keeps the page and its typed data; only
+ * the `pageEvent` reaches the Actions panel.
+ */
+export const RefusedSave: Story = {
+  name: 'Refused save',
+  render: () => ({
+    props: {
+      children: toChildren(SAVE_FIELDS) as never,
+      pages: SAVE_PAGES as never,
+      parentForm: buildParentForm([SAVE_FIELDS.slice(0, 1), SAVE_FIELDS.slice(1, 2), SAVE_FIELDS.slice(2)]),
+      handlers: {
+        [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: (_event: ICrudWizardPageEvent) => false,
+      },
+      createOperation: OperationKeys.CREATE,
+      pageEvent: fn(),
+      submitEvent: fn(),
+    },
+    template: `
+      <ngx-decaf-crud-wizard
+        [children]="children"
+        [pages]="pages"
+        [startPage]="1"
+        [paginated]="true"
+        [operation]="createOperation"
+        [parentForm]="parentForm"
+        [handlers]="handlers"
+        (pageEvent)="pageEvent($event)"
+        (submitEvent)="submitEvent($event)"
+      />
+    `,
+  }),
 };
 
 /** Every `gap` value side by side. */

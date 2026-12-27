@@ -24,6 +24,8 @@ until the form directive finishes initializing. Registered for dynamic rendering
   [operation]="'create'"
   [locale]="'component.crud_wizard'"  <!-- translation prefix for button labels -->
   [notifyOnInvalidSubmit]="false"     <!-- modal children: emit ValidationError event -->
+  [handlers]="{ pageChange: onPageChange }"  <!-- optional page gate; see below -->
+  (pageEvent)="onPage($event)"         <!-- completed page / shown page -->
   (submitEvent)="onSubmit($event)"
 />
 ```
@@ -35,7 +37,45 @@ until the form directive finishes initializing. Registered for dynamic rendering
   (BUG-08-12-2026-02). The step indicator stretches its connector to the available width and fills it
   once the step is passed (`stepConnectorPassed`), so it holds in a modal (~460px) and a full page.
 - Button labels are translated under `locale()`: `.previous` / `.next` / `.submit` /
-  `.cancel`.
+  `.cancel`; `.saving` announces the page gate wait to screen readers.
+
+### Page event (`pageEvent` output)
+
+`pageEvent` is `output<ICrudWizardPageEvent>()` with payload `{ page, total, data, completed,
+direction }`:
+
+- `completed: true, direction: 'next'` — emitted when a valid page is completed by Next, before
+  any move; `data` holds only that completed page's fields (read through
+  `NgxFormService.getFormData`).
+- `completed: false` — emitted when the page is shown after a move: `direction: 'next'` after a
+  Next advance, `direction: 'back'` after Back; `data` holds only the newly shown page's fields.
+
+`page` is one-based, `total` is the configured page count. The final `submitEvent` keeps its
+name, moment and merged flat payload.
+
+### Page gate (`pageChange` handler)
+
+The optional way for a consumer to answer whether a completed page may change is the engine
+`handlers` registry under the key `CRUD_WIZARD_PAGE_CHANGE_HANDLER` (`'pageChange'`):
+
+- Template: `[handlers]="{ pageChange: (event) => boolean | void | Promise<boolean | void> }"`.
+- Model-driven: `@uihandlers({ [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: HandlerClass })` (engine resolves
+  the class member named `pageChange`, else `handle`, unbound) or route `handlers`. The callback
+  receives the completed `ICrudWizardPageEvent` and is called bound to the wizard.
+
+Contract:
+
+- Runs on each valid page completed by Next, including the last page before `submitEvent`.
+- `false` or a rejection keeps the page and the typed data; `true`, `undefined`, or a promise
+  resolving to either moves on (and emits `submitEvent` on the last page).
+- Synchronous return keeps the move synchronous — no callback means the same synchronous
+  behavior as before.
+- While a promise is pending the wizard is busy: Next shows `ngx-decaf-spinner` (with the
+  translated `.saving` label, announced through its `role="status"`) and is disabled, Back is
+  disabled, further `handleNext`/`handleBack` calls are ignored, and the form carries
+  `aria-busy="true"`. A rejection returns to the normal state and logs through the library logger
+  (`this.log`); showing a message belongs to the consumer. A component destroyed while waiting
+  ignores the settled answer.
 
 Spacing of the component's own layout grid: the `gap` input (`FormLayoutGap`, the
 `FormLayoutGaps` values `default | small | medium | large | none`). Unset, the `gap` model prop
@@ -83,15 +123,24 @@ the layouts stay in grid mode (`false`). An explicit value wins in both directio
    re-materialization forever.
 4. `withPageForm` skips props injection when `session()?.formGroup` exists; engine-managed
    trees resolve controls through the shared session group.
+5. **The page gate key is `pageChange`, not `pageEvent`** — putting the callback under the output
+   key would also make the engine's node-event dispatch consume the `pageEvent` emission (the
+   callback would run twice, with a different signature). Do not reuse the output name as the
+   handler key.
+6. **The busy guard lives in `handleNext`/`handleBack`, not only in the template** — a second
+   click or programmatic call never runs the gate twice, and Back is off while a gate promise is
+   pending.
 
 ## Testing
 
-Spec: `crud-wizard.component.spec.ts` (C1–C8) — step tokens, page-gating validity,
-final submit data, invalid modal `ValidationError`, sectioned mode + reset, page
-array/synthesis/clamping, `startPage`, and the theme contract. Run:
+Spec: `crud-wizard.component.spec.ts` (C1–C8 plus "page events and page gate") — step tokens,
+page-gating validity, final submit data, invalid modal `ValidationError`, sectioned mode +
+reset, page array/synthesis/clamping, `startPage`, the theme contract, `pageEvent` per-page
+data, gate false/promise/rejection/success, double click, destroy while waiting, final page,
+synchronous no-callback path and the model-driven gate through the renderer. Run:
 
 ```bash
-npm test -- --include="**/crud-wizard.component.spec.ts"
+npm run test:fast -- --include="**/crud-wizard.component.spec.ts"
 ```
 
 Stories: `src/lib/components/crud-wizard/crud-wizard.stories.ts`.
