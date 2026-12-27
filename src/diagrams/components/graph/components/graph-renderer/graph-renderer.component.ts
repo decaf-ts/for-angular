@@ -1,3 +1,8 @@
+/**
+ * @module for-angular/graph/components/graph-renderer/graph-renderer.component
+ * @summary Canvas renderer component for the graph editor.
+ * @description Hosts the ng-diagram canvas, binds it to the canonical document store through the diagram adapter, delegates palette, panel, canvas, annotation, workflow-input and state concerns to extracted controllers and exposes canvas snapshots for autosave/history.
+ */
 import {
   AfterViewInit,
   Component,
@@ -17,23 +22,9 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  FormBuilder,
-  FormControl,
-  ReactiveFormsModule,
-  Validators,
-  type AbstractControl,
-  FormGroup,
-} from '@angular/forms';
-import { Constructor } from '@decaf-ts/decoration';
-import { Model, ModelBuilder } from '@decaf-ts/decorator-validation';
-import type {
-  GraphNodeManifest,
-  GraphPortDefinition,
-  GraphWorkflowPortInstance,
-  GraphWorkflowSnapshot,
-} from '@decaf-ts/as-graph/shared';
-import { graphNodeEndpointId, graphWorkflowDefinitionOf, PortDirection } from '@decaf-ts/as-graph/shared';
+import { FormBuilder, ReactiveFormsModule, type AbstractControl } from '@angular/forms';
+import type { GraphNodeManifest, GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
+import { graphNodeEndpointId } from '@decaf-ts/as-graph/shared';
 import { IonSpinner } from '@ionic/angular';
 import {
   createMiddlewares,
@@ -60,60 +51,43 @@ import { GraphDiagramAdapter, graphWorkflowDocumentBoundaryNodeIdsOf } from '../
 import { isGraphNodeGhost, type NgDiagramMutation } from '../../document/GraphDocumentMutation';
 import { graphDocumentHandleOfNodeCanvasPortId } from '../../document/GraphCanvasPortIds';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
-import {
-  type GraphCanvasAnnotation,
-  GRAPH_CANVAS_ANNOTATION_DEFAULT_COLOR,
-  graphCanvasAnnotationOf,
-  graphWorkflowAnnotationsOf,
-} from '../../document/GraphCanvasAnnotations';
+import type { GraphCanvasAnnotation } from '../../document/GraphCanvasAnnotations';
 import { ghostNodeStore } from '../../execution/GhostNodeStore';
-import { graphExecutionState } from '../../execution/GraphExecutionStateService';
-import {
-  graphForeachLoopIdsOf,
-  graphLoopBodyOrderOf,
-  graphLoopBodyOrdersOf,
-  graphLoopChainCommandsFor,
-  type GraphLoopBodyStep,
-} from '../../document/LoopChainRepair';
+import { graphLoopBodyOrdersOf, type GraphLoopBodyStep } from '../../document/LoopChainRepair';
 import { graphRunLog } from '../../execution/GraphRunLogStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphSelection } from '../../execution/GraphSelectionStore';
 import { GraphCanvasControlService, type GraphCanvasController } from './graph-canvas-control.service';
-import { GraphRendererViewModel } from '../../types';
+import { GraphRendererAnnotations } from './graph-renderer-annotations';
+import { GraphRendererCanvas } from './graph-renderer-canvas';
+import { GraphRendererPalette } from './graph-renderer-palette';
+import { GraphRendererState } from './graph-renderer-state';
+import { GraphRendererPanels, type GraphDockTab } from './graph-renderer-panels';
+import { GraphRendererWorkflowInputs } from './graph-renderer-workflow-inputs';
+import {
+  appendGraphNodeToLoop,
+  connectGraphTriggerToAction,
+  graphLoopContainingNodeId,
+  graphPaletteInputPortOf,
+  graphPaletteOutputPortOf,
+  insertGraphNodeAfter,
+  isGraphForeachLoopNode,
+  prependGraphNodeToLoop,
+  repairGraphLoopChains,
+} from './graph-renderer-loop-mutations';
 import {
   buildGraphRendererModel,
-  buildGraphRendererSnapshot,
-  buildGraphRendererViewModel,
-  graphPaletteEntriesOf,
   graphWorkflowUnresolvedNodeKinds,
   parseGraphRendererSnapshot,
-  stringifyGraphRendererSnapshot,
   type GraphPaletteEntry,
 } from '../../utils';
-import {
-  graphPaletteGroupsOf,
-  isTriggerPaletteEntry,
-  readGraphPaletteFavorites,
-  readGraphPaletteRecents,
-  recordGraphPaletteRecent,
-  toggleGraphPaletteFavorite,
-  type GraphPaletteCommand,
-  type GraphPaletteGroup,
-  type GraphPaletteMode,
-  type GraphPaletteStep,
-} from './graph-node-picker';
+import type { GraphPaletteMode } from './graph-node-picker';
 import {
   GraphKeyboardShortcutsService,
   type GraphEditorShortcutCommands,
 } from '../../services/GraphKeyboardShortcutsService';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
-import {
-  buildWorkflowInputFields,
-  buildWorkflowInputFieldsFromPorts,
-  graphWorkflowDefinitionWithUiMetadata,
-  normalizeWorkflowInputValues,
-  WorkflowInputFieldDefinition,
-} from '../../workflow-inputs';
+import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
 import { GraphBoundaryNodeTemplateComponent } from '../boundary-node-template/boundary-node-template.component';
 import { GraphEdgeTemplateComponent } from '../graph-edge-template/graph-edge-template.component';
 import { GraphGhostNodeTemplateComponent } from '../graph-ghost-node-template/graph-ghost-node-template.component';
@@ -124,37 +98,11 @@ import {
   type GraphRunValidationIssue,
 } from '../graph-node-inspection/graph-node-inspection.component';
 import { GraphNodeTemplateComponent } from '../graph-node-template/graph-node-template.component';
-import {
-  graphIoBinariesOf,
-  graphIoBinaryUrl,
-  graphIoWithoutBinaries,
-  type GraphIoBinaryEntry,
-} from '../graph-io-viewer/graph-io-viewer.component';
+import type { GraphIoBinaryEntry } from '../graph-io-viewer/graph-io-viewer.component';
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
-import { graphRunState } from '../../runs/GraphRunStateStore';
 
+/** @description Custom drag data type carrying a dragged workflow input field path. */
 const WORKFLOW_INPUT_DRAG_TYPE = 'application/x-graph-workflow-input';
-const DOCK_MIN_WIDTH = 260;
-const DOCK_MAX_WIDTH = 560;
-/** One explicit canvas zoom step for the toolbar's +/− controls (P4-10/UI7). */
-const GRAPH_CANVAS_ZOOM_STEP = 1.2;
-
-/**
- * Entry-trigger kinds whose run payload is supplied through the run request's
- * `payload` input (`triggerRunPayload`). A workflow that declares no boundary
- * input but is started by one of these still needs that payload at run time
- * (D3/SAA-2988, the SAA-720 input-form gap), so the run form exposes it.
- */
-const GRAPH_RUN_PAYLOAD_TRIGGER_KINDS: ReadonlySet<string> = new Set([
-  'core.trigger.event',
-  'core.trigger.manual',
-  'core.trigger.schedule',
-  'core.trigger.webhook',
-  'core.trigger.form',
-]);
-
-/** Tabs of the unified right-hand inspector dock (§4.1/§4.3, UI8). */
-type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
 
 @Component({
   selector: 'app-graph-renderer',
@@ -175,9 +123,9 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
   encapsulation: ViewEncapsulation.None,
 })
 /**
- * Rete.js-based canvas renderer for the graph editor: hosts the diagram,
- * binds it to the document store through the diagram adapter and mutation
- * translator, and exposes canvas snapshots for autosave/history.
+ * @description Canvas renderer for the graph editor.
+ * @summary Hosts the diagram, binds it to the document store through the diagram adapter and mutation translator, and exposes canvas snapshots for autosave/history. Delegates palette, panels, canvas viewport, annotations, workflow inputs and state to extracted controllers.
+ * @class GraphRendererComponent
  */
 export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private readonly formBuilder = inject(FormBuilder);
@@ -216,9 +164,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * callbacks instead of the toolbar reaching across injectors.
    */
   private readonly canvasController: GraphCanvasController = {
-    zoomIn: () => this.zoomCanvasBy(GRAPH_CANVAS_ZOOM_STEP),
-    zoomOut: () => this.zoomCanvasBy(1 / GRAPH_CANVAS_ZOOM_STEP),
-    fitToContent: () => this.fitDiagramToViewport(),
+    zoomIn: () => this.canvasView.zoomCanvasIn(),
+    zoomOut: () => this.canvasView.zoomCanvasOut(),
+    fitToContent: () => this.canvasView.fitDiagramToViewport(),
     // Reading the viewport's zoom signals before the `ng-diagram` engine is
     // initialized throws ("Library engine not initialized yet"), so the
     // controller reports neutral values until the diagram is ready.
@@ -226,99 +174,127 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     canZoomIn: () => (this.diagramService?.isInitialized() ? (this.viewportService?.canZoomIn() ?? false) : false),
     canZoomOut: () => (this.diagramService?.isInitialized() ? (this.viewportService?.canZoomOut() ?? false) : false),
   };
-  /** Pending trigger source for the trigger → action two-step creation flow. */
-  private firstTriggerSource: { nodeId: string; portId: string } | null = null;
+  /** Canvas viewport/geometry controller (decomposed from the component). */
+  private readonly canvasView: GraphRendererCanvas = new GraphRendererCanvas({
+    diagramService: this.diagramService ?? null,
+    viewportService: this.viewportService ?? null,
+    canvasRoot: () => this.canvasRoot?.nativeElement ?? null,
+    canvasFitPadding: () => this.canvasFitPadding(),
+    canvasScale: () => this.canvasControls.scale(),
+    beforeScheduledFit: () => this.panels.measureDock(),
+    fitToViewport: () => this.fitDiagramToViewport(),
+  });
+  /** Side-panel and inspector-dock controller (decomposed from the component). */
+  private readonly panels = new GraphRendererPanels({
+    dockPanel: () => this.dockPanel?.nativeElement ?? null,
+    scheduleFitToViewport: () => this.canvasView.scheduleFitToViewport(),
+  });
+  /** Workflow run-form and output state controller (decomposed from the component). */
+  private readonly workflowInputs: GraphRendererWorkflowInputs = new GraphRendererWorkflowInputs({
+    documentStore: this.documentStore ?? null,
+    formBuilder: this.formBuilder,
+    workflowDefinition: () => this.workflowDefinition(),
+    outputs: () => this.outputs(),
+    backendUrl: this.backendUrl,
+  });
+  /** Model/view-model and snapshot state controller (decomposed from the component). */
+  private readonly state: GraphRendererState = new GraphRendererState({
+    injector: this.injector,
+    documentStore: this.documentStore ?? null,
+    catalogService: () => this.catalogService ?? null,
+    workflowInputs: this.workflowInputs,
+    graphRoot: () => this.graphRoot(),
+    availableNodes: () => this.availableNodes(),
+    runResultState: () => this.runResultState(),
+  });
+  /** Sticky-note annotation controller (decomposed from the component). */
+  private readonly annotationsController = new GraphRendererAnnotations({
+    documentStore: this.documentStore ?? null,
+    canEditWorkflow: () => this.canEditWorkflow(),
+    i18n: this.i18n,
+    viewportRevision: () => this.canvasView.viewportRevision(),
+    canvasViewportScale: () => this.canvasView.canvasViewportScale(),
+    annotationCanvasRect: () => this.canvasView.annotationCanvasRect(),
+    clientToFlowPosition: (clientX, clientY) => this.canvasView.clientToFlowPosition(clientX, clientY),
+    flowToClientPoint: (point) => this.canvasView.flowToClientPoint(point),
+  });
+  /** Add-node/command palette controller (decomposed from the component). */
+  private readonly palette = new GraphRendererPalette({
+    availableNodes: () => this.availableNodes(),
+    canEditWorkflow: () => this.canEditWorkflow(),
+    documentStore: this.documentStore ?? null,
+    catalogService: () => this.catalogService ?? null,
+    i18n: this.i18n,
+    paletteRoot: () => this.paletteRoot?.nativeElement ?? null,
+    addNode: (entry, options) => this.addNode(entry, options),
+    connectTriggerToAction: (source, entry, targetNodeId) =>
+      connectGraphTriggerToAction(this.documentStore ?? undefined, source, entry, targetNodeId),
+    paletteOutputPortOf: (entry) => graphPaletteOutputPortOf(entry),
+    setActiveDockTab: (tab) => this.panels.setActiveDockTab(tab),
+    reloadCatalogue: () => this.reloadCatalogue(),
+  });
   private readonly canvasAdapter = new GraphDiagramAdapter();
   private restoreOptions: { restore: boolean; applyViewport?: boolean } | null = null;
-  private fitTimer?: ReturnType<typeof setTimeout>;
-  private readonly duplicateCounts = signal<Record<string, number>>({});
-  private readonly workflowInputValues = signal<Record<string, unknown>>({});
-  private readonly snapshotJson = signal('');
-  /**
-   * The run form's fields and `FormGroup` published together (G1/SAA-783): the
-   * template renders `workflowInputFields()` and binds `workflowInputForm()`
-   * from this single source, so the controls and the form's controls can never
-   * momentarily disagree (a field whose control name is absent from the form
-   * throws Angular's `_rawValidators` read on the null control).
-   */
-  private readonly workflowInputBinding = signal<{
-    form: FormGroup;
-    fields: WorkflowInputFieldDefinition[];
-  }>({ form: this.formBuilder.group({}), fields: [] });
-  readonly workflowInputForm = computed(() => this.workflowInputBinding().form);
-  readonly model = signal<ReturnType<typeof buildGraphRendererModel> | null>(null);
+  private readonly duplicateCounts = this.state.duplicateCounts;
+  /** Run-form values, shared with the workflow-inputs controller. */
+  private readonly workflowInputValues = this.workflowInputs.values;
+  private readonly snapshotJson = this.state.snapshotJson;
+  /** @description Reactive form bound to the served workflow inputs. */
+  readonly workflowInputForm = this.workflowInputs.form;
+  /** @description Current diagram model, or `null` before it is built. */
+  readonly model = this.state.model;
   /** Canvas-wide node expansion (P4-10/UI7), driven by the toolbar controls. */
   readonly nodesExpanded = this.canvasControls.nodesExpanded;
   /** Default sticky-note fill, exposed to the annotation template. */
-  readonly defaultAnnotationColor = GRAPH_CANVAS_ANNOTATION_DEFAULT_COLOR;
-  /** Bumped by `ng-diagram` viewport changes so the annotation overlay re-projects. */
-  private readonly viewportRevision = signal(0);
-  /** In-flight annotation drag preview (canvas-space position), cleared on drop. */
-  private readonly annotationPreview = signal<{ id: string; position: { x: number; y: number } } | null>(null);
+  readonly defaultAnnotationColor = this.annotationsController.defaultAnnotationColor;
   /** Persisted canvas annotations (P4-13 / UI12) read from the document UI block. */
-  readonly annotations = computed(() =>
-    graphWorkflowAnnotationsOf(this.documentStore?.signals.document() ?? undefined)
-  );
+  readonly annotations = this.annotationsController.annotations;
   /** Annotation overlay geometry: canvas-space notes projected into canvas pixels. */
-  readonly annotationViews = computed(() => {
-    this.viewportRevision();
-    const preview = this.annotationPreview();
-    const scale = this.canvasViewportScale();
-    const rect = this.annotationCanvasRect();
-    return this.annotations().map((annotation) => {
-      const position = preview?.id === annotation.id ? preview.position : annotation.position;
-      const client = this.flowToClientPoint(position);
-      return {
-        annotation,
-        left: client && rect ? client.x - rect.left : position.x * scale,
-        top: client && rect ? client.y - rect.top : position.y * scale,
-        width: annotation.size.width * scale,
-        height: annotation.size.height * scale,
-      };
-    });
-  });
-  /** Localized add-note affordance labels. */
-  protected readonly addNoteLabel = computed(() => this.i18n.key('graph.editor.annotations.add', 'Add note'));
-  protected readonly addNoteTitle = computed(() =>
-    this.canEditWorkflow()
-      ? this.i18n.key('graph.editor.annotations.addTitle', 'Add a sticky note to the canvas')
-      : this.i18n.key('graph.editor.node.readonly.body', 'The selected engine does not support editing workflows.')
-  );
-  protected readonly annotationsLabel = computed(() =>
-    this.i18n.key('graph.editor.annotations.region', 'Canvas annotations')
-  );
-  protected readonly annotationHeaderLabel = computed(() =>
-    this.i18n.key('graph.editor.annotations.title', 'Sticky note')
-  );
-  protected readonly removeNoteLabel = computed(() =>
-    this.i18n.key('graph.editor.annotations.remove', 'Delete sticky note')
-  );
-  protected readonly noteTextLabel = computed(() => this.i18n.key('graph.editor.annotations.text', 'Sticky note text'));
-  protected readonly notePlaceholder = computed(() =>
-    this.i18n.key('graph.editor.annotations.placeholder', 'Add a note…')
-  );
-  readonly inputsPanelCollapsed = signal(false);
-  readonly outputsPanelCollapsed = signal(false);
-  readonly inputsPanelWidth = signal(280);
-  readonly outputsPanelWidth = signal(280);
+  readonly annotationViews = this.annotationsController.annotationViews;
+  /** @description Localized add-note affordance label. */
+  protected readonly addNoteLabel = this.annotationsController.addNoteLabel;
+  /** @description Title for the add-note control; explains read-only mode when editing is disabled. */
+  protected readonly addNoteTitle = this.annotationsController.addNoteTitle;
+  /** @description Accessible region label for the canvas annotation overlay. */
+  protected readonly annotationsLabel = this.annotationsController.annotationsLabel;
+  /** @description Localized header label for a sticky-note card. */
+  protected readonly annotationHeaderLabel = this.annotationsController.annotationHeaderLabel;
+  /** @description Label for deleting a sticky note. */
+  protected readonly removeNoteLabel = this.annotationsController.removeNoteLabel;
+  /** @description Accessible label for a sticky note's text area. */
+  protected readonly noteTextLabel = this.annotationsController.noteTextLabel;
+  /** @description Placeholder shown in an empty sticky-note text area. */
+  protected readonly notePlaceholder = this.annotationsController.notePlaceholder;
+  /** @description Whether the workflow inputs side panel is collapsed. */
+  readonly inputsPanelCollapsed = this.panels.inputsPanelCollapsed;
+  /** @description Whether the workflow outputs side panel is collapsed. */
+  readonly outputsPanelCollapsed = this.panels.outputsPanelCollapsed;
+  /** @description Width of the workflow inputs side panel, in CSS pixels. */
+  readonly inputsPanelWidth = this.panels.inputsPanelWidth;
+  /** @description Width of the workflow outputs side panel, in CSS pixels. */
+  readonly outputsPanelWidth = this.panels.outputsPanelWidth;
   /** The unified right-hand inspector dock (§4.1/§4.3, UI8). */
   readonly inspection = graphInspection;
   /** Active workflow-scoped tab in the dock (node selection owns its own tabs). */
-  readonly activeDockTab = signal<GraphDockTab>('parameters');
+  readonly activeDockTab = this.panels.activeDockTab;
   /** Resizable width of the inspector dock, in CSS pixels. */
-  readonly dockWidth = signal(332);
+  readonly dockWidth = this.panels.dockWidth;
+  /** @description Path of the workflow input field currently being dragged onto the canvas, or `null`. */
   readonly draggingInputPath = signal<string | null>(null);
+  /** @description Whether a valid workflow-input drag is hovering over the canvas. */
   readonly canvasDropActive = signal(false);
   /**
    * Viewport coordinates the add-node palette is anchored at when it was opened
    * from a loop ghost; null keeps the default button-anchored popup.
    */
-  readonly paletteAnchor = signal<{ x: number; y: number } | null>(null);
+  readonly paletteAnchor = this.palette.paletteAnchor;
   /** Palette root (button + popup): the outside-click close target (R2-3(5)). */
   @ViewChild('paletteRoot') private paletteRoot?: ElementRef<HTMLElement>;
 
+  /** @description Unified right-hand inspector dock element, when rendered. */
   @ViewChild('dockPanel') private dockPanel?: ElementRef<HTMLElement>;
 
+  /** @description Canvas host element used for coordinate projection and drag/drop. */
   @ViewChild('canvasRoot') private canvasRoot?: ElementRef<HTMLElement>;
 
   /**
@@ -329,7 +305,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   @ViewChild('floatingControls') private floatingControlsRoot?: ElementRef<HTMLElement>;
 
   /** Canvas-relative top offset (px) for the add-node palette actions. */
-  readonly paletteTop = signal<number | null>(null);
+  readonly paletteTop = this.palette.paletteTop;
 
   /**
    * Viewport-bounded max height (px) for the open palette popup, measured from
@@ -337,7 +313,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * short phone the popup would otherwise overflow the canvas bottom and be
    * clipped, hiding the last node options.
    */
-  readonly paletteMaxHeight = signal<number | null>(null);
+  readonly paletteMaxHeight = this.palette.paletteMaxHeight;
 
   /**
    * Inverse of the live canvas zoom. The diagram scales all canvas content,
@@ -348,25 +324,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * otherwise rounds a 44px box down to 43.9999px and trips a strict >=44 touch
    * target check.
    */
-  protected readonly canvasInverseScale = computed(() => {
-    const scale = this.canvasControls.scale();
-    return scale > 0 ? 1.02 / scale : 1;
-  });
+  protected readonly canvasInverseScale = this.canvasView.canvasInverseScale;
 
   private floatingControlsObserver?: ResizeObserver;
 
-  /**
-   * R4-3: the palette search input is focused as soon as the popup renders so a
-   * keyboard-first user can start typing the node name immediately. The `@if`
-   * around the popup recreates the input on each open, re-firing the setter.
-   */
-  private paletteSearchEl?: ElementRef<HTMLInputElement>;
-
-  @ViewChild('paletteSearch')
-  set paletteSearchInput(ref: ElementRef<HTMLInputElement> | undefined) {
-    this.paletteSearchEl = ref;
-    if (ref) queueMicrotask(() => ref.nativeElement.focus());
-  }
   /**
    * Highest document version already reconciled to the canvas. Reconcile runs
    * at most once per document version so render-cycle effect re-firing can
@@ -375,8 +336,21 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    */
   private reconciledVersion = -1;
 
+  /**
+   * R4-3: the palette search input is focused as soon as the popup renders so a
+   * keyboard-first user can start typing the node name immediately. The `@if`
+   * around the popup recreates the input on each open, re-firing the setter.
+   */
+  @ViewChild('paletteSearch')
+  set paletteSearchInput(ref: ElementRef<HTMLInputElement> | undefined) {
+    this.palette.setSearchInput(ref);
+  }
+
+  /** @description Workflow root: a decorated model class or model instance to render. */
   readonly graphRoot = input.required<unknown>();
+  /** @description Last run outputs keyed by output port, or `null` when no run result is available. */
   readonly outputs = input<Record<string, unknown> | null>(null);
+  /** @description Node manifests available to the editor's palette and canvas templates. */
   readonly availableNodes = input<GraphNodeManifest[]>([]);
   /** Run-result lifecycle of the last run (drives the split view's run panes, G3-12). */
   readonly runResultState = input<GraphInspectionRunState>('idle');
@@ -393,9 +367,13 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * renderer feeds the projection continuously as the document changes; the
    * toolbar/page read the same singleton to gate Run.
    */
+  /** @description Validity status of the current workflow document. */
   readonly graphValidityStatus = graphValidity.status;
+  /** @description Human-readable validity status label. */
   readonly graphValidityLabel = graphValidity.label;
+  /** @description Structured validation issues for the current workflow document. */
   readonly graphIssues = graphValidity.issues;
+  /** @description Whether the current workflow document is invalid. */
   readonly graphInvalid = graphValidity.isInvalid;
 
   /** Whether the selected engine allows editing the workflow document. */
@@ -430,12 +408,16 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         );
   });
 
+  /** @description Emits after a node drag-end has been committed to the document. */
   readonly nodeDragEndedEvent = output<void>();
+  /** @description Emits after a drawn edge has been committed to the document. */
   readonly edgeDrawnEvent = output<void>();
+  /** @description Emits after canvas elements have been removed from the document. */
   readonly elementsRemovedEvent = output<void>();
   /** Requests a run-result re-fetch from the page (split-view retry, G3-33). */
   readonly retryRunResultEvent = output<void>();
 
+  /** @description Middleware that strips orphaned port-only bulk updates from diagram model changes. */
   readonly portGuardMiddleware: Middleware = {
     name: 'port-guard',
     execute: async (context, next, _cancel) => {
@@ -513,6 +495,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     },
   };
 
+  /** @description Diagram middleware chain combining ng-diagram defaults with the graph editor guards. */
   readonly middlewares = createMiddlewares((defaults) => [
     ...defaults,
     this.portGuardMiddleware,
@@ -581,480 +564,120 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    */
   readonly edgeTemplateMap = new NgDiagramEdgeTemplateMap([['graph-edge', GraphEdgeTemplateComponent]]);
 
-  readonly workflowRootClass = computed(() => this.resolveGraphRoot(this.graphRoot()));
+  /** @description Resolved decorated workflow root class. */
+  readonly workflowRootClass: GraphRendererState['workflowRootClass'] = this.state.workflowRootClass;
 
-  readonly workflowDefinition = computed(() => {
-    const root = this.workflowRootClass();
-    return graphWorkflowDefinitionWithUiMetadata(root, graphWorkflowDefinitionOf(root as never));
-  });
+  /** @description Workflow definition merged with its UI metadata. */
+  readonly workflowDefinition: GraphRendererState['workflowDefinition'] = this.state.workflowDefinition;
 
-  /**
-   * Declared input ports of the loaded canonical document (G1/SAA-783). When a
-   * document owns the canvas — every fixture catalog load — its own declared
-   * inputs drive the run form; with no document (a bare decorated demo root)
-   * the fallback is the decorated root's compiled ports.
-   */
-  private readonly declaredWorkflowInputPorts = computed<readonly GraphWorkflowPortInstance[] | null>(() => {
-    const document = this.documentStore?.document();
-    // A loaded document is authoritative even when it declares zero inputs:
-    // never fall back to the decorated demo root's fields for a fixture that
-    // takes no input.
-    if (!document) return null;
-    return document.inputs ?? [];
-  });
+  /** @description Run-form field definitions published with {@link workflowInputForm}. */
+  readonly workflowInputFields = this.workflowInputs.fields;
 
-  /**
-   * Declared output ports of the loaded canonical document. The right-hand
-   * "Run result" panel reads its labels from here so a fixture's outputs
-   * (`collected`, …) match the keys the engine returns, instead of the
-   * decorated demo root's ports.
-   */
-  private readonly declaredWorkflowOutputPorts = computed<readonly GraphPortDefinition[] | null>(() => {
-    const outputs = this.documentStore?.document()?.outputs;
-    if (!outputs || outputs.length === 0) return null;
-    return outputs.map((port) => ({
-      property: port.id,
-      path: port.id,
-      direction: PortDirection.OUTPUT,
-      name: port.id,
-      label: port.label ?? port.id,
-      type: port.schema?.type,
-      required: Boolean(port.required),
-      hidden: false,
-    }));
-  });
+  /** @description Projected renderer view model. */
+  readonly viewModel = this.state.viewModel;
 
-  /**
-   * Builds the run form's editable fields from whichever input source is
-   * authoritative: the loaded document's declared ports when present, else the
-   * decorated root's compiled ports.
-   */
-  private workflowInputFieldsFor(values?: Record<string, unknown>): WorkflowInputFieldDefinition[] {
-    const ports = this.declaredWorkflowInputPorts();
-    if (!ports) return buildWorkflowInputFields(this.workflowDefinition(), values);
-    const modelFields = buildWorkflowInputFields(this.workflowDefinition(), values);
-    const modelFieldsByPath = new Map(modelFields.map((field) => [field.path, field]));
-    const fields = buildWorkflowInputFieldsFromPorts(ports, values).map((docField) => {
-      const modelField = modelFieldsByPath.get(docField.path) ?? modelFieldsByPath.get(docField.property);
-      if (!modelField) return docField;
-      const validators = [...modelField.validators];
-      if (docField.required && !modelField.required) validators.push(Validators.required);
-      return {
-        ...modelField,
-        property: docField.property,
-        path: docField.path,
-        controlName: docField.controlName,
-        label: modelField.label || docField.label,
-        placeholder: docField.placeholder ?? modelField.placeholder,
-        value: docField.value !== undefined ? docField.value : modelField.value,
-        required: docField.required || modelField.required,
-        validators,
-      };
-    });
-    this.appendTriggerRunPayloadField(fields);
-    return fields;
-  }
-
-  /**
-   * D3/SAA-2988 (the SAA-720 run-form gap): a workflow started by an entry
-   * trigger consumes the event payload from the run request's `payload` input,
-   * but such fixtures declare no boundary input, so the run form had nowhere to
-   * supply it. Append an optional JSON `payload` field for trigger-started
-   * documents unless an input already owns that name.
-   *
-   * @param fields - The run form's declared fields, mutated in place.
-   */
-  private appendTriggerRunPayloadField(fields: WorkflowInputFieldDefinition[]): void {
-    const document = this.documentStore?.document();
-    if (!document) return;
-    if (!document.nodes.some((node) => GRAPH_RUN_PAYLOAD_TRIGGER_KINDS.has(node.kind))) return;
-    if (fields.some((field) => field.path === 'payload' || field.property === 'payload')) return;
-    fields.push({
-      property: 'payload',
-      path: 'payload',
-      controlName: 'payload',
-      label: 'Payload',
-      placeholder: 'JSON payload delivered to the trigger',
-      controlType: 'textarea',
-      value: undefined,
-      validators: [],
-      required: false,
-      valueType: 'json',
-    });
-  }
-
-  /**
-   * Builds the reactive form backing the served workflow inputs.
-   *
-   * @param fields - The workflow input field definitions to bind.
-   * @returns A form group keyed by each field's control name.
-   */
-  private workflowInputFormForFields(fields: WorkflowInputFieldDefinition[]): FormGroup {
-    return new FormGroup(
-      Object.fromEntries(
-        fields.map((field) => [
-          field.controlName,
-          new FormControl(field.value, {
-            validators: field.validators,
-            nonNullable: false,
-          }),
-        ])
-      )
-    );
-  }
-
-  readonly workflowInputFields = computed<WorkflowInputFieldDefinition[]>(() => this.workflowInputBinding().fields);
-
-  readonly viewModel = computed<GraphRendererViewModel>(() => {
-    // R2-1: the frontend knows no node classes; kind-only workflow entries
-    // resolve their display from the metadata catalogue manifests. The catalogue
-    // load is asynchronous, so while a kind-only entry's manifest has not landed
-    // the projection stays empty and re-evaluates once the manifest signal
-    // resolves — never throwing from inside the computed, which would abort the
-    // page's change detection before the seed effect can run.
-    const manifests = this.catalogService?.manifests?.() ?? [];
-    if (graphWorkflowUnresolvedNodeKinds(this.workflowRootClass() as never, manifests).length) {
-      const workflow = this.workflowDefinition();
-      return { workflow, inputs: [], outputs: [], nodes: [], edges: [], workflowOutputs: workflow.outputs };
-    }
-    const viewModel = buildGraphRendererViewModel(
-      this.workflowRootClass() as never,
-      this.workflowInputValues(),
-      this.duplicateCounts(),
-      manifests,
-      this.workflowDefinition()
-    );
-    const declaredOutputs = this.declaredWorkflowOutputPorts();
-    if (!declaredOutputs) return viewModel;
-    const modelOutputs = new Map(this.workflowDefinition().outputs.map((port) => [port.property, port]));
-    return {
-      ...viewModel,
-      workflowOutputs: declaredOutputs.map((port) => {
-        const modelPort = modelOutputs.get(port.property);
-        return modelPort ? { ...port, label: modelPort.label } : port;
-      }) as GraphRendererViewModel['workflowOutputs'],
-    };
-  });
-
-  readonly rootTitle = computed(() =>
-    String(this.workflowDefinition().graph?.metadata?.['title'] ?? this.workflowDefinition().tag)
-  );
+  /** @description Workflow title from graph metadata, falling back to the workflow tag. */
+  readonly rootTitle = this.state.rootTitle;
 
   /** Workflow description surfaced in the dock's Docs tab, when authored. */
-  readonly workflowDescription = computed(() => {
-    const description = this.workflowDefinition().graph?.metadata?.['description'];
-    return typeof description === 'string' && description ? description : '';
-  });
+  readonly workflowDescription = this.state.workflowDescription;
 
   /**
    * Fit padding for the canvas. The inspector is a flex sibling of the canvas,
    * so it no longer overlays the diagram; only the docked run console reaches
    * into the canvas and needs bottom clearance.
    */
-  readonly canvasFitPadding = computed<[number, number, number, number]>(() => {
-    const bottom = graphRunLog.open() && !graphRunLog.collapsed() ? 380 : 64;
-    return [24, 24, bottom + 24, 24];
-  });
+  readonly canvasFitPadding = this.state.canvasFitPadding;
 
-  readonly diagramConfig = computed(() => ({
-    zoom: { zoomToFit: { onInit: true, padding: this.canvasFitPadding() } },
-  }));
+  /** @description Initial diagram configuration, including fit-to-viewport padding. */
+  readonly diagramConfig = this.state.diagramConfig;
 
   /**
    * Whether the canvas is showing a run (execution) rather than edit mode.
    * Loop add-node ghosts are editor affordances and must not be projected while
    * run state is on the canvas: they are not really part of the workflow.
    */
-  readonly executionActive = computed(
-    () => this.runResultState() !== 'idle' || Object.keys(graphExecutionState.nodeStates()).length > 0
-  );
+  readonly executionActive = this.state.executionActive;
+
+  /** @description Inline offset style for the palette popup when anchored to a loop ghost. */
+  readonly palettePopupStyle = this.palette.palettePopupStyle;
+
+  /** @description Snapshot JSON exposed to the developer snapshot preview. */
+  readonly snapshotPreview = this.state.snapshotPreview;
 
   /**
-   * Inline offset for the palette popup when a loop ghost opened it, expressed
-   * relative to the palette root (its positioned ancestor). Empty when the
-   * palette is button-anchored. Placement is clamped/flipped to the viewport by
-   * {@link paletteAnchorOffsetOf}.
-   */
-  readonly palettePopupStyle = computed<{ left?: string; top?: string }>(() => {
-    const anchor = this.paletteAnchor();
-    return anchor ? { left: `${anchor.x}px`, top: `${anchor.y}px` } : {};
-  });
-
-  readonly snapshotPreview = computed(() => this.snapshotJson());
-
-  /**
-   * Snapshot of the workflow-input form for a run (G3-13): the same form the
-   * renderer builds and validates drives the run inputs, so a boundary edit and a
-   * Run share one input source. Returns the normalized values, whether the form is
-   * valid, and the structured validation messages when it is not.
+   * @description Snapshot of the workflow-input form for a run (G3-13).
+   * @returns The normalized values, whether the form is valid, and the structured validation messages when it is not.
    */
   workflowInputPayload(): {
     valid: boolean;
     inputs: Record<string, unknown>;
     errors: GraphRunValidationIssue[];
   } {
-    const form = this.workflowInputForm();
-    const values = normalizeWorkflowInputValues(
-      this.workflowInputFields(),
-      form.getRawValue() as Record<string, unknown>
-    );
-    const errors: GraphRunValidationIssue[] = [];
-    for (const field of this.workflowInputFields()) {
-      const control = form.get(field.controlName);
-      if (!control || !control.errors) continue;
-      for (const message of this.controlErrorMessages(field)) {
-        errors.push({ path: field.path, message, code: 'workflow-input' });
-      }
-    }
-    return { valid: form.valid, inputs: values, errors };
+    return this.workflowInputs.workflowInputPayload();
   }
 
-  readonly paletteOpen = signal(false);
+  /** @description Whether the add-node/command palette popup is open. */
+  readonly paletteOpen = this.palette.paletteOpen;
   /**
    * Palette search query (R6, DECAF-50 gate-4 follow-up): the node add list
    * filters its manifest entries by title, kind, and category as the user types.
    */
-  readonly paletteQuery = signal('');
-  /**
-   * Manifest-driven palette entries (P7 cutover §4.14): entries derive from
-   * {@link GraphNodeManifest}s through {@link graphPaletteEntriesOf} — no node
-   * constructors participate in discovery.
-   */
-  readonly paletteEntries = computed(() => graphPaletteEntriesOf(this.availableNodes()));
-
-  /**
-   * Search-filtered palette entries (R6): the palette list renders these so the
-   * search field filters the catalogue by title, kind, or category.
-   */
-  readonly filteredPaletteEntries = computed(() => {
-    const query = this.paletteQuery().trim().toLowerCase();
-    const entries = this.paletteEntries();
-    if (!query) return entries;
-    return entries.filter(
-      (entry) =>
-        entry.title.toLowerCase().includes(query) ||
-        entry.kind.toLowerCase().includes(query) ||
-        (entry.category ?? '').toLowerCase().includes(query)
-    );
-  });
-
+  readonly paletteQuery = this.palette.paletteQuery;
+  /** Manifest-driven palette entries (P7 cutover §4.14). */
+  readonly paletteEntries = this.palette.paletteEntries;
+  /** Search-filtered palette entries (R6). */
+  readonly filteredPaletteEntries = this.palette.filteredPaletteEntries;
   /** Whether the search query matched no catalogue entry (R6 empty state). */
-  readonly paletteSearchEmpty = computed(
-    () => this.paletteQuery().trim().length > 0 && this.filteredPaletteEntries().length === 0
-  );
-
+  readonly paletteSearchEmpty = this.palette.paletteSearchEmpty;
   /** Which surface the popup presents: node discovery or the command palette (UI9). */
-  readonly paletteMode = signal<GraphPaletteMode>('nodes');
+  readonly paletteMode = this.palette.paletteMode;
   /** Current step of the trigger-first creation flow (§4.2). */
-  readonly paletteStep = signal<GraphPaletteStep>('all');
+  readonly paletteStep = this.palette.paletteStep;
   /** Whether the palette was opened as a first-run trigger → action flow. */
-  readonly paletteTriggerFirst = signal(false);
+  readonly paletteTriggerFirst = this.palette.paletteTriggerFirst;
   /** Whether the keyboard cheat sheet is expanded inside the picker. */
-  readonly paletteShortcutsVisible = signal(false);
+  readonly paletteShortcutsVisible = this.palette.paletteShortcutsVisible;
   /** Favorite node kinds (persisted, newest toggle wins). */
-  readonly paletteFavorites = signal<string[]>(readGraphPaletteFavorites());
+  readonly paletteFavorites = this.palette.paletteFavorites;
   /** Recently added node kinds (persisted, newest first). */
-  readonly paletteRecents = signal<string[]>(readGraphPaletteRecents());
-
+  readonly paletteRecents = this.palette.paletteRecents;
   /** Whether the current document has no member nodes yet (first-run trigger flow). */
-  readonly graphEmpty = computed(() => {
-    const document = this.documentStore?.document();
-    return !document || (document.nodes?.length ?? 0) === 0;
-  });
-
-  /**
-   * Entries visible for the current step: step 1 lists triggers, step 2 lists
-   * everything else, and the general "add a node" step shows both.
-   */
-  readonly paletteStepEntries = computed<GraphPaletteEntry[]>(() => {
-    const entries = this.filteredPaletteEntries();
-    switch (this.paletteStep()) {
-      case 'trigger':
-        return entries.filter((entry) => isTriggerPaletteEntry(entry));
-      case 'action':
-        return entries.filter((entry) => !isTriggerPaletteEntry(entry));
-      default:
-        return entries;
-    }
-  });
-
+  readonly graphEmpty = this.palette.graphEmpty;
+  /** Entries visible for the current step. */
+  readonly paletteStepEntries = this.palette.paletteStepEntries;
   /** Step entries grouped into the report's discovery categories. */
-  readonly paletteGroups = computed<GraphPaletteGroup[]>(() => graphPaletteGroupsOf(this.paletteStepEntries()));
-
+  readonly paletteGroups = this.palette.paletteGroups;
   /** Favorite entries within the current step/query, in catalog order. */
-  readonly paletteFavoriteEntries = computed<GraphPaletteEntry[]>(() => {
-    const favorites = this.paletteFavorites();
-    return this.paletteStepEntries().filter((entry) => favorites.includes(entry.kind));
-  });
-
+  readonly paletteFavoriteEntries = this.palette.paletteFavoriteEntries;
   /** Recent entries within the current step/query, most recent first. */
-  readonly paletteRecentEntries = computed<GraphPaletteEntry[]>(() => {
-    const entries = this.paletteStepEntries();
-    return this.paletteRecents()
-      .map((kind) => entries.find((entry) => entry.kind === kind))
-      .filter((entry): entry is GraphPaletteEntry => !!entry);
-  });
-
-  /** Whether the current step has no entries to show (e.g. catalogue has no triggers). */
-  readonly paletteStepEmpty = computed(
-    () =>
-      !this.paletteSearchEmpty() && this.paletteStepEntries().length === 0 && this.paletteQuery().trim().length === 0
-  );
-
+  readonly paletteRecentEntries = this.palette.paletteRecentEntries;
+  /** Whether the current step has no entries to show. */
+  readonly paletteStepEmpty = this.palette.paletteStepEmpty;
   /** Whether the query matched nothing within the current step. */
-  readonly paletteStepSearchEmpty = computed(
-    () => this.paletteQuery().trim().length > 0 && this.paletteStepEntries().length === 0
-  );
-
+  readonly paletteStepSearchEmpty = this.palette.paletteStepSearchEmpty;
   /** Header question for the current picker surface/step. */
-  readonly paletteHeaderText = computed<string>(() => {
-    if (this.paletteMode() === 'commands') {
-      return this.paletteText('commands_title', 'Command palette');
-    }
-    switch (this.paletteStep()) {
-      case 'trigger':
-        return this.paletteText('trigger_step_title', 'What triggers this workflow?');
-      case 'action':
-        return this.paletteText('action_step_title', 'What happens next?');
-      default:
-        return this.paletteText('add_title', 'Add a node');
-    }
-  });
-
+  readonly paletteHeaderText = this.palette.paletteHeaderText;
   /** "+ Add node" trigger label. */
-  readonly paletteAddLabel = computed<string>(() => this.paletteText('add_node', 'Add node'));
-
-  /**
-   * The keyboard-first command list (UI9). Commands are scoped to the editor
-   * surfaces the renderer owns; the toolbar keeps Run/Save/Undo/Redo (P1-08).
-   */
-  readonly paletteCommands = computed<GraphPaletteCommand[]>(() => {
-    const commands: GraphPaletteCommand[] = [
-      {
-        id: 'add-node',
-        label: this.paletteText('command_add_node', 'Add a node'),
-        keywords: 'create insert palette node n',
-        run: () => this.setPaletteStepFromCommand('all'),
-      },
-      {
-        id: 'node-search',
-        label: this.paletteText('command_search', 'Search nodes'),
-        keywords: 'find filter search slash',
-        run: () => this.focusNodeSearch(),
-      },
-      {
-        id: 'tab-parameters',
-        label: this.paletteText('command_parameters', 'Show workflow parameters'),
-        keywords: 'inputs parameters dock inspector',
-        run: () => this.runDockCommand('parameters'),
-      },
-      {
-        id: 'tab-settings',
-        label: this.paletteText('command_settings', 'Show workflow settings'),
-        keywords: 'validation settings dock inspector',
-        run: () => this.runDockCommand('settings'),
-      },
-      {
-        id: 'tab-docs',
-        label: this.paletteText('command_docs', 'Show workflow documentation'),
-        keywords: 'docs documentation help dock inspector',
-        run: () => this.runDockCommand('docs'),
-      },
-      {
-        id: 'tab-output',
-        label: this.paletteText('command_output', 'Show run output'),
-        keywords: 'output result run dock inspector',
-        run: () => this.runDockCommand('output'),
-      },
-      {
-        id: 'shortcuts',
-        label: this.paletteText('command_shortcuts', 'Keyboard shortcuts'),
-        keywords: 'shortcuts keys help cheat sheet question mark',
-        run: () => this.showShortcuts(),
-      },
-    ];
-    if (this.catalogStatus() === 'failed' || this.catalogStatus() === 'degraded') {
-      commands.push({
-        id: 'retry-catalogue',
-        label: this.paletteText('command_retry', 'Retry node catalogue'),
-        keywords: 'retry reload catalogue backend',
-        run: () => {
-          void this.reloadCatalogue();
-        },
-      });
-    }
-    return commands;
-  });
-
+  readonly paletteAddLabel = this.palette.paletteAddLabel;
+  /** The keyboard-first command list (UI9). */
+  readonly paletteCommands = this.palette.paletteCommands;
   /** Command list filtered by the current query (label + keywords). */
-  readonly filteredPaletteCommands = computed<GraphPaletteCommand[]>(() => {
-    if (this.paletteMode() !== 'commands') return [];
-    const query = this.paletteQuery().trim().toLowerCase();
-    const commands = this.paletteCommands();
-    if (!query) return commands;
-    return commands.filter(
-      (command) => command.label.toLowerCase().includes(query) || command.keywords.toLowerCase().includes(query)
-    );
-  });
-
-  /**
-   * Live catalogue status (G3-26): the palette renders the catalogue's
-   * loading/degraded/failed state instead of silently rendering an empty list.
-   * A renderer without a catalogue service (isolated component tests) reports
-   * `ready` so it never shows a spurious failure state.
-   */
-  readonly catalogStatus = computed(() => this.catalogService?.status() ?? 'ready');
-
+  readonly filteredPaletteCommands = this.palette.filteredPaletteCommands;
+  /** Live catalogue status (G3-26). */
+  readonly catalogStatus = this.palette.catalogStatus;
   /** Structured failure of the last degraded/failed catalogue load (G3-27). */
-  readonly catalogFailure = computed(() => this.catalogService?.failure() ?? null);
-
+  readonly catalogFailure = this.palette.catalogFailure;
   /** Whether the palette has no entries at all, driving its empty state (G3-26). */
-  readonly paletteEmpty = computed(() => this.paletteEntries().length === 0);
-
-  /**
-   * Human-readable catalogue status message (G3-26/G3-27): distinguishes a
-   * backend that is down from one that answered out of contract, and reports the
-   * fixture-only degraded fallback instead of a silently empty palette.
-   */
-  readonly catalogStatusMessage = computed<string>(() => {
-    const failure = this.catalogFailure();
-    switch (this.catalogStatus()) {
-      case 'loading':
-        return 'Loading the node catalogue…';
-      case 'degraded':
-        return failure?.kind === 'malformed-response'
-          ? 'The node catalogue backend returned an unexpected response; showing the built-in nodes only.'
-          : 'The node catalogue backend is unavailable; showing the built-in nodes only.';
-      case 'failed':
-        return failure?.message ?? 'The node catalogue could not be loaded.';
-      case 'ready':
-        return 'Node catalogue ready.';
-      default:
-        return 'The node catalogue has not loaded yet.';
-    }
-  });
+  readonly paletteEmpty = this.palette.paletteEmpty;
+  /** Human-readable catalogue status message (G3-26/G3-27). */
+  readonly catalogStatusMessage = this.palette.catalogStatusMessage;
 
   constructor() {
     this.canvasControls.register(this.canvasController);
     effect((onCleanup) => {
-      // The authoritative input source (the loaded document's declared ports,
-      // else the decorated root) rebuilds the form. Existing values — set by a
-      // snapshot restore before the document load — seed the rebuilt controls,
-      // so a rebuild never clobbers restored inputs. Reading the values
-      // untracked keeps this effect from re-firing on every keystroke (the
-      // form's own `valueChanges` publishes them).
-      const currentValues = untracked(() => this.workflowInputValues());
-      const fields = this.workflowInputFieldsFor(currentValues);
-      const form = this.workflowInputFormForFields(fields);
-      this.workflowInputBinding.set({ form, fields });
-      this.workflowInputValues.set(normalizeWorkflowInputValues(fields, form.getRawValue() as Record<string, unknown>));
-
-      const subscription = form.valueChanges.subscribe((value) => {
-        const currentValues = (value ?? {}) as Record<string, unknown>;
-        this.workflowInputValues.set(normalizeWorkflowInputValues(fields, currentValues));
-      });
-
-      onCleanup(() => subscription.unsubscribe());
+      const cleanup = this.workflowInputs.rebuildBinding();
+      onCleanup(() => cleanup());
     });
 
     effect(() => {
@@ -1197,6 +820,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * @description Publishes the current canvas node selection to the selection store.
+   * @param event - Selection payload carrying the selected node ids.
+   */
   onSelectionChanged(event: { selectedNodes?: { id: string }[] }) {
     graphSelection.setSelected((event.selectedNodes ?? []).map((n) => n.id));
   }
@@ -1223,6 +850,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.nodeDragEndedEvent.emit();
   }
 
+  /**
+   * @description Commits a newly drawn canvas edge to the document and notifies the page.
+   * @param event - Edge-drawn payload carrying the source and target endpoints.
+   */
   onEdgeDrawn(event: EdgeDrawnEvent): void {
     if (event?.source?.id && event?.target?.id) {
       this.applyCanvasMutation({
@@ -1266,6 +897,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.paletteOpen.set(true);
   }
 
+  /**
+   * @description Commits removed canvas elements to the document, repairs affected loop chains and notifies the page.
+   * @param event - Selection-removed payload listing the deleted edges and nodes.
+   */
   onElementsRemoved(event: SelectionRemovedEvent): void {
     // Capture each loop's ordered body before the removal so a deleted mid-loop
     // node can be spliced out and its surviving neighbours reconnected.
@@ -1277,7 +912,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const nodeIds = (event?.deletedNodes ?? []).map((node) => node.id);
     if (edgeIds.length) this.applyCanvasMutation({ type: 'edges-removed', edgeIds });
     if (nodeIds.length) this.applyCanvasMutation({ type: 'nodes-removed', nodeIds });
-    this.repairLoopChains(beforeOrders);
+    repairGraphLoopChains(this.documentStore ?? undefined, beforeOrders);
     this.elementsRemovedEvent.emit();
   }
 
@@ -1324,39 +959,25 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Collapses or expands the workflow inputs side panel. */
   toggleInputsPanel(): void {
-    this.inputsPanelCollapsed.update((collapsed) => !collapsed);
+    this.panels.toggleInputsPanel();
   }
 
   /** Collapses or expands the workflow outputs side panel. */
   toggleOutputsPanel(): void {
-    this.outputsPanelCollapsed.update((collapsed) => !collapsed);
+    this.panels.toggleOutputsPanel();
   }
 
   /** Selects the workflow-scoped tab shown in the unified inspector dock. */
   setActiveDockTab(tab: GraphDockTab): void {
-    this.activeDockTab.set(tab);
+    this.panels.setActiveDockTab(tab);
   }
 
   /**
-   * Begins a pointer drag that resizes the inspector dock. The dock is on the
-   * right edge, so dragging left widens it (full-height resizable dock, §4.3).
+   * @description Begins a pointer drag that resizes the inspector dock. The dock is on the right edge, so dragging left widens it (full-height resizable dock, §4.3).
+   * @param event - Primary pointer-down event starting the resize gesture.
    */
   startDockResize(event: PointerEvent): void {
-    if (typeof window === 'undefined') return;
-    event.preventDefault();
-    const startX = event.clientX;
-    const startWidth = this.dockWidth();
-    const onMove = (moveEvent: PointerEvent) => {
-      const next = Math.min(DOCK_MAX_WIDTH, Math.max(DOCK_MIN_WIDTH, startWidth - (moveEvent.clientX - startX)));
-      this.dockWidth.set(Math.round(next));
-    };
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      this.scheduleFitToViewport();
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    this.panels.startDockResize(event);
   }
 
   /**
@@ -1495,22 +1116,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @returns The flow-space point, or `null` before the diagram is initialised.
    */
   private clientToFlowPosition(clientX: number, clientY: number): { x: number; y: number } | null {
-    if (!this.viewportService || !this.diagramService?.isInitialized()) return null;
-    try {
-      const point = this.viewportService.clientToFlowPosition({ x: clientX, y: clientY });
-      return { x: point.x, y: point.y };
-    } catch {
-      return null;
-    }
+    return this.canvasView.clientToFlowPosition(clientX, clientY);
   }
 
   /** Records the rendered width of the inspector dock (desktop only). */
   private measureDock(): void {
-    if (typeof window !== 'undefined' && window.innerWidth <= 1100) return;
-    const width = this.dockPanel?.nativeElement.getBoundingClientRect().width;
-    if (width && Math.abs(width - this.dockWidth()) > 1) {
-      this.dockWidth.set(Math.min(DOCK_MAX_WIDTH, Math.max(DOCK_MIN_WIDTH, Math.round(width))));
-    }
+    this.panels.measureDock();
   }
 
   /**
@@ -1537,24 +1148,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Positions the palette a small gap below the toolbar's rendered bottom edge. */
   private measurePaletteTop(): void {
-    const toolbar = this.floatingToolbarElement();
-    const canvas = this.canvasRoot?.nativeElement;
-    if (!toolbar || !canvas) return;
-    const canvasRect = canvas.getBoundingClientRect();
-    const toolbarRect = toolbar.getBoundingClientRect();
-    if (!toolbarRect.height) return;
-    const top = Math.ceil(toolbarRect.bottom - canvasRect.top + 8);
-    if (top !== this.paletteTop()) this.paletteTop.set(top);
-
-    const root = this.paletteRoot?.nativeElement;
-    if (!root) return;
-    // The popup opens at `calc(100% + gap)` below the palette root, whose top we
-    // just set, so its canvas-relative top is the new `top` plus the root height.
-    const popupTop = Math.ceil(top + root.getBoundingClientRect().height + 8);
-    const available = Math.floor(canvasRect.height - popupTop - 16);
-    // Cap at the palette's 420px design height but never exceed the canvas space.
-    const maxHeight = Math.max(180, Math.min(420, available));
-    if (maxHeight !== this.paletteMaxHeight()) this.paletteMaxHeight.set(maxHeight);
+    this.palette.measurePlacement(this.canvasRoot?.nativeElement ?? null, this.floatingToolbarElement());
   }
 
   /**
@@ -1562,24 +1156,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * console open/close) so the canvas is measured before it is framed.
    */
   private scheduleFitToViewport(): void {
-    if (typeof setTimeout === 'undefined') return;
-    if (this.fitTimer) clearTimeout(this.fitTimer);
-    this.fitTimer = setTimeout(() => {
-      this.fitTimer = undefined;
-      this.measureDock();
-      void this.fitDiagramToViewport();
-    }, 300);
+    this.canvasView.scheduleFitToViewport();
   }
 
   /** Frames the whole workflow inside the canvas, honouring the fit padding. */
   private async fitDiagramToViewport(): Promise<void> {
-    if (!this.viewportService || !this.diagramService?.isInitialized()) return;
-    try {
-      await this.viewportService.zoomToFit({ padding: this.canvasFitPadding() });
-    } catch {
-      // A detached or not-yet-measured canvas rejects the fit; the next
-      // layout change retries.
-    }
+    await this.canvasView.fitDiagramToViewport();
   }
 
   /**
@@ -1587,7 +1169,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * controls and the shortcut surface; the viewport clamps to its own bounds.
    */
   zoomCanvasIn(): Promise<void> {
-    return this.zoomCanvasBy(GRAPH_CANVAS_ZOOM_STEP);
+    return this.canvasView.zoomCanvasIn();
   }
 
   /**
@@ -1595,23 +1177,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * controls and the shortcut surface; the viewport clamps to its own bounds.
    */
   zoomCanvasOut(): Promise<void> {
-    return this.zoomCanvasBy(1 / GRAPH_CANVAS_ZOOM_STEP);
+    return this.canvasView.zoomCanvasOut();
   }
 
   /** Fits the workflow content to the canvas (P4-10/UI7 explicit fit control). */
   fitCanvasToContent(): Promise<void> {
-    return this.fitDiagramToViewport();
-  }
-
-  /** Applies a bounded zoom factor to the connected viewport. */
-  private async zoomCanvasBy(factor: number): Promise<void> {
-    if (!this.viewportService || !this.diagramService?.isInitialized()) return;
-    try {
-      await this.viewportService.zoom(factor);
-    } catch {
-      // A detached or not-yet-measured canvas rejects the zoom; the next
-      // gesture or layout pass retries.
-    }
+    return this.canvasView.fitCanvasToContent();
   }
 
   /**
@@ -1620,27 +1191,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * 280x420 popup so it stays inside the viewport.
    */
   private paletteAnchorOffsetOf(anchor: { x: number; y: number } | null): { x: number; y: number } | null {
-    if (!anchor || typeof window === 'undefined') return null;
-    const root = this.paletteRoot?.nativeElement;
-    if (!root) return null;
-    const rect = root.getBoundingClientRect();
-    const width = 280;
-    const height = 420;
-    const margin = 12;
-    const maxLeft = Math.max(margin, window.innerWidth - width - margin);
-    const left = Math.min(Math.max(margin, anchor.x), maxLeft);
-    const below = anchor.y + 8;
-    const top = below + height > window.innerHeight - margin ? Math.max(margin, anchor.y - height - 8) : below;
-    return { x: left - rect.left, y: top - rect.top };
+    return this.palette.paletteAnchorOffsetOf(anchor);
   }
 
-  togglePalette() {
-    if (this.paletteOpen()) {
-      this.closePalette();
-      return;
-    }
-    this.paletteAnchor.set(null);
-    this.openPalette('nodes');
+  /**
+   * @description Opens the node-creation palette when closed, or closes the open palette.
+   */
+  togglePalette(): void {
+    this.palette.togglePalette();
   }
 
   /**
@@ -1651,26 +1209,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param mode - `nodes` for the creation picker, `commands` for Cmd/Ctrl+K.
    */
   openPalette(mode: GraphPaletteMode): void {
-    if (mode === 'nodes' && !this.canEditWorkflow()) return;
-    const pendingAdd = ghostNodeStore.pendingAddSource() !== null || ghostNodeStore.pendingParentId() !== null;
-    const triggerFirst = mode === 'nodes' && !pendingAdd && this.graphEmpty();
-    this.paletteMode.set(mode);
-    this.paletteTriggerFirst.set(triggerFirst);
-    this.paletteStep.set(triggerFirst ? 'trigger' : 'all');
-    this.firstTriggerSource = null;
-    this.paletteShortcutsVisible.set(false);
-    this.paletteQuery.set('');
-    this.paletteOpen.set(true);
+    this.palette.openPalette(mode);
   }
 
   /**
    * `/` shortcut: focuses node search, opening the picker if it is closed.
    */
   focusNodeSearch(): void {
-    if (!this.paletteOpen()) {
-      this.openPalette('nodes');
-    }
-    this.queuePaletteSearchFocus();
+    this.palette.focusNodeSearch();
   }
 
   /**
@@ -1678,23 +1224,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * sheet so a keyboard-first user can learn the surface in place.
    */
   showShortcuts(): void {
-    if (!this.paletteOpen()) {
-      this.openPalette('commands');
-    }
-    this.paletteShortcutsVisible.set(true);
-    this.queuePaletteSearchFocus();
+    this.palette.showShortcuts();
   }
 
-  closePalette() {
-    ghostNodeStore.clear();
-    this.firstTriggerSource = null;
-    this.paletteAnchor.set(null);
-    this.paletteQuery.set('');
-    this.paletteMode.set('nodes');
-    this.paletteStep.set('all');
-    this.paletteTriggerFirst.set(false);
-    this.paletteShortcutsVisible.set(false);
-    this.paletteOpen.set(false);
+  /**
+   * @description Closes the palette, clears any pending add-node request and resets search, mode and step state.
+   */
+  closePalette(): void {
+    this.palette.closePalette();
   }
 
   /**
@@ -1702,16 +1239,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * already placed on the canvas.
    */
   backToTriggerStep(): void {
-    this.firstTriggerSource = null;
-    this.paletteTriggerFirst.set(true);
-    this.paletteStep.set('trigger');
-    this.paletteQuery.set('');
-    this.queuePaletteSearchFocus();
+    this.palette.backToTriggerStep();
   }
 
   /** Toggles the keyboard cheatsheet inside the picker. */
   toggleShortcuts(): void {
-    this.paletteShortcutsVisible.update((visible) => !visible);
+    this.palette.toggleShortcuts();
   }
 
   /**
@@ -1723,28 +1256,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param entry - The chosen catalogue entry.
    */
   selectPaletteEntry(entry: GraphPaletteEntry): void {
-    const triggerFirst =
-      this.paletteMode() === 'nodes' && this.paletteStep() === 'trigger' && isTriggerPaletteEntry(entry);
-    if (triggerFirst) {
-      const created = this.addNode(entry, { close: false });
-      if (created) {
-        this.firstTriggerSource = {
-          nodeId: created.id,
-          portId: this.paletteOutputPortOf(entry),
-        };
-        this.paletteStep.set('action');
-        this.paletteQuery.set('');
-        this.queuePaletteSearchFocus();
-      }
-      return;
-    }
-
-    const pendingTrigger = this.firstTriggerSource;
-    const created = this.addNode(entry);
-    if (created && pendingTrigger) {
-      this.firstTriggerSource = null;
-      this.connectTriggerToAction(pendingTrigger, entry, created.id);
-    }
+    this.palette.selectPaletteEntry(entry);
   }
 
   /**
@@ -1755,9 +1267,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param event - The originating click; stopped so it never adds the node.
    */
   toggleFavorite(entry: GraphPaletteEntry, event: Event): void {
-    event.stopPropagation();
-    event.preventDefault();
-    this.paletteFavorites.set(toggleGraphPaletteFavorite(entry.kind));
+    this.palette.toggleFavorite(entry, event);
   }
 
   /**
@@ -1766,7 +1276,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param entry - The entry to test.
    */
   isFavorite(entry: GraphPaletteEntry): boolean {
-    return this.paletteFavorites().includes(entry.kind);
+    return this.palette.isFavorite(entry);
   }
 
   /**
@@ -1776,26 +1286,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param event - The keydown event on the search input.
    */
   onPaletteSearchKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closePalette();
-      return;
-    }
-    if (event.key === 'ArrowDown') {
-      const first = this.paletteItemButtons()[0];
-      if (first) {
-        event.preventDefault();
-        first.focus();
-      }
-      return;
-    }
-    if (event.key === 'Enter') {
-      const entries = this.paletteStepEntries();
-      if (entries.length === 1) {
-        event.preventDefault();
-        this.selectPaletteEntry(entries[0]);
-      }
-    }
+    this.palette.onPaletteSearchKeydown(event);
   }
 
   /**
@@ -1805,60 +1296,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param event - The keydown event on a palette item.
    */
   onPaletteItemKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closePalette();
-      return;
-    }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const items = this.paletteItemButtons();
-    const current = items.indexOf(event.target as HTMLElement);
-    if (current < 0) return;
-    const delta = event.key === 'ArrowDown' ? 1 : -1;
-    const next = (current + delta + items.length) % items.length;
-    items[next]?.focus();
-  }
-
-  /** The main add buttons currently rendered in the palette, in DOM order. */
-  private paletteItemButtons(): HTMLElement[] {
-    const root = this.paletteRoot?.nativeElement;
-    if (!root) return [];
-    return Array.from(root.querySelectorAll<HTMLElement>('.graph-renderer__palette-item'));
-  }
-
-  /** Moves focus into the search field once the popup has rendered. */
-  private queuePaletteSearchFocus(): void {
-    if (typeof queueMicrotask !== 'function') return;
-    queueMicrotask(() => this.paletteSearchEl?.nativeElement.focus());
-  }
-
-  /** Runs a dock command from the command palette and closes the picker. */
-  private runDockCommand(tab: GraphDockTab): void {
-    if (this.inspection.openNodeId()) {
-      graphInspection.close();
-    }
-    this.setActiveDockTab(tab);
-    this.closePalette();
-  }
-
-  /** Switches the command palette into the node-creation surface. */
-  private setPaletteStepFromCommand(step: GraphPaletteStep): void {
-    this.paletteMode.set('nodes');
-    this.paletteStep.set(step);
-    this.paletteTriggerFirst.set(false);
-    this.paletteQuery.set('');
-    this.queuePaletteSearchFocus();
+    this.palette.onPaletteItemKeydown(event);
   }
 
   /** Fallback from an empty trigger step to the full grouped catalogue. */
   showAllNodes(): void {
-    this.setPaletteStepFromCommand('all');
-  }
-
-  /** Resolves picker copy through the graph locale service with an English fallback. */
-  private paletteText(key: string, fallback: string): string {
-    return this.i18n.key(`graph.editor.palette.${key}`, fallback);
+    this.palette.showAllNodes();
   }
 
   /**
@@ -1869,24 +1312,20 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    */
   @HostListener('document:pointerdown', ['$event'])
   onDocumentPointerDown(event: Event): void {
-    if (!this.paletteOpen()) return;
-    const root = this.paletteRoot?.nativeElement;
-    const target = event.target as Node | null;
-    if (root && target && root.contains(target)) return;
-    this.closePalette();
+    this.palette.onDocumentPointerDown(event);
   }
 
   /**
    * Applies the palette search query (R6): the node add list filters its
    * manifest entries by title/kind/category.
    */
-  onPaletteQueryChange(value: string) {
-    this.paletteQuery.set(value ?? '');
+  onPaletteQueryChange(value: string): void {
+    this.palette.onPaletteQueryChange(value);
   }
 
   /** Clears the palette search query (R6). */
-  clearPaletteQuery() {
-    this.paletteQuery.set('');
+  clearPaletteQuery(): void {
+    this.palette.clearPaletteQuery();
   }
 
   /**
@@ -1940,24 +1379,24 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     // The manifest marks the default data ports; a configuration field that
     // happens to be declared first is never the port an auto-created edge
     // lands on.
-    const inputPort = this.paletteInputPortOf(entry);
-    const outputPort = this.paletteOutputPortOf(entry);
-    this.paletteRecents.set(recordGraphPaletteRecent(entry.kind));
+    const inputPort = graphPaletteInputPortOf(entry);
+    const outputPort = graphPaletteOutputPortOf(entry);
+    this.palette.recordRecent(entry.kind);
 
     if (ghostParentId) {
       // A loop ghost only exists for an empty loop: the added node becomes the
       // first body node and the ghost is not persisted anywhere. The canonical
       // chain is `for-each:item → added → for-each:loop`.
-      this.appendNodeToLoop(documentStore, ghostParentId, node.id, inputPort, outputPort);
+      appendGraphNodeToLoop(documentStore, ghostParentId, node.id, inputPort, outputPort);
     } else if (addSource) {
-      const loopId = this.loopContainingNode(addSource.nodeId);
+      const loopId = graphLoopContainingNodeId(documentStore.document(), addSource.nodeId);
       if (loopId) {
         // A node-side add from inside a loop body splices the new node after
         // its source instead of creating a parallel edge, so the loop chain
         // stays a single ordered path.
-        this.insertNodeAfter(documentStore, loopId, addSource.nodeId, node.id, inputPort, outputPort);
-      } else if (this.isForeachLoop(addSource.nodeId) && addSource.portId === 'item') {
-        this.prependNodeToLoop(documentStore, addSource.nodeId, node.id, inputPort, outputPort);
+        insertGraphNodeAfter(documentStore, loopId, addSource.nodeId, node.id, inputPort, outputPort);
+      } else if (isGraphForeachLoopNode(documentStore.document(), addSource.nodeId) && addSource.portId === 'item') {
+        prependGraphNodeToLoop(documentStore, addSource.nodeId, node.id, inputPort, outputPort);
       } else {
         documentStore.addEdge({
           id: `${addSource.nodeId}:${addSource.portId}->${node.id}:${inputPort}`,
@@ -1979,324 +1418,83 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Resolves the input port an auto-created edge lands on for a palette entry.
-   *
-   * @param entry - The palette entry whose manifest declares the ports.
-   * @returns The default input port id.
+   * @description Resolves the form control for a run-form field.
+   * @param controlName - The field's form control name.
+   * @returns The matching control, or `null` when absent.
    */
-  private paletteInputPortOf(entry: GraphPaletteEntry): string {
-    const inputs = entry.manifest.inputs ?? [];
-    return (
-      (
-        inputs.find((port) => port.metadata?.['defaultInput'] === true) ??
-        inputs.find((port) => port.configurable !== true) ??
-        inputs[0]
-      )?.id ?? 'value'
-    );
-  }
-
-  /**
-   * Resolves the output port a trigger connects from into the next action.
-   *
-   * @param entry - The palette entry whose manifest declares the ports.
-   * @returns The default output port id.
-   */
-  private paletteOutputPortOf(entry: GraphPaletteEntry): string {
-    const outputs = entry.manifest.outputs ?? [];
-    return (
-      (
-        outputs.find((port) => port.metadata?.['defaultOutput'] === true) ??
-        outputs.find((port) => port.metadata?.['loopBody'] === undefined) ??
-        outputs[0]
-      )?.id ?? 'result'
-    );
-  }
-
-  /**
-   * Connects the trigger chosen in step 1 to the action chosen in step 2,
-   * completing the two-step creation flow with one canonical `edge.add` path.
-   *
-   * @param source - The trigger node/output the edge starts from.
-   * @param entry - The chosen action entry (resolves the input port).
-   * @param targetNodeId - The freshly created action node id.
-   */
-  private connectTriggerToAction(
-    source: { nodeId: string; portId: string },
-    entry: GraphPaletteEntry,
-    targetNodeId: string
-  ): void {
-    const documentStore = this.documentStore;
-    if (!documentStore) return;
-    const inputPort = this.paletteInputPortOf(entry);
-    documentStore.addEdge({
-      id: `${source.nodeId}:${source.portId}->${targetNodeId}:${inputPort}`,
-      type: 'data',
-      source: { scope: 'node', nodeId: source.nodeId, port: source.portId },
-      target: { scope: 'node', nodeId: targetNodeId, port: inputPort },
-      label: inputPort,
-    });
-  }
-
-  /**
-   * Whether the node is a foreach loop in the current document.
-   *
-   * @param nodeId - The node id to classify.
-   * @returns `true` when the node is a canonical foreach loop.
-   */
-  private isForeachLoop(nodeId: string): boolean {
-    const document = this.documentStore?.document();
-    return !!document && graphForeachLoopIdsOf(document).includes(nodeId);
-  }
-
-  /**
-   * Finds the foreach loop whose body currently contains a node.
-   *
-   * @param nodeId - The candidate body node id.
-   * @returns The owning loop id, or `undefined` when the node is not in a loop body.
-   */
-  private loopContainingNode(nodeId: string): string | undefined {
-    const document = this.documentStore?.document();
-    if (!document) return undefined;
-    for (const loopId of graphForeachLoopIdsOf(document)) {
-      if (graphLoopBodyOrderOf(document, loopId).some((step) => step.nodeId === nodeId)) {
-        return loopId;
-      }
-    }
-    return undefined;
-  }
-
-  /**
-   * Appends a node to the end of a loop's ordered body chain.
-   *
-   * @param documentStore - The store owning the workflow document.
-   * @param loopId - The foreach loop to extend.
-   * @param nodeId - The node entering the loop body.
-   * @param inputPort - The body node's input port bound by the chain edge.
-   * @param outputPort - The body node's output port bound by the chain edge.
-   */
-  private appendNodeToLoop(
-    documentStore: GraphWorkflowDocumentStore,
-    loopId: string,
-    nodeId: string,
-    inputPort: string,
-    outputPort: string
-  ): void {
-    const document = documentStore.document();
-    if (!document) return;
-    const steps = [...graphLoopBodyOrderOf(document, loopId), { nodeId, inputPort, outputPort }];
-    this.applyLoopBodyOrder(documentStore, loopId, steps);
-  }
-
-  /**
-   * Prepends a node to the front of a loop's ordered body chain.
-   *
-   * @param documentStore - The store owning the workflow document.
-   * @param loopId - The foreach loop to extend.
-   * @param nodeId - The node entering the loop body.
-   * @param inputPort - The body node's input port bound by the chain edge.
-   * @param outputPort - The body node's output port bound by the chain edge.
-   */
-  private prependNodeToLoop(
-    documentStore: GraphWorkflowDocumentStore,
-    loopId: string,
-    nodeId: string,
-    inputPort: string,
-    outputPort: string
-  ): void {
-    const document = documentStore.document();
-    if (!document) return;
-    const steps = [{ nodeId, inputPort, outputPort }, ...graphLoopBodyOrderOf(document, loopId)];
-    this.applyLoopBodyOrder(documentStore, loopId, steps);
-  }
-
-  /**
-   * Inserts a node into a loop's body chain directly after another body node.
-   *
-   * @param documentStore - The store owning the workflow document.
-   * @param loopId - The foreach loop to extend.
-   * @param afterNodeId - The body node the new node follows.
-   * @param nodeId - The node entering the loop body.
-   * @param inputPort - The body node's input port bound by the chain edge.
-   * @param outputPort - The body node's output port bound by the chain edge.
-   */
-  private insertNodeAfter(
-    documentStore: GraphWorkflowDocumentStore,
-    loopId: string,
-    afterNodeId: string,
-    nodeId: string,
-    inputPort: string,
-    outputPort: string
-  ): void {
-    const document = documentStore.document();
-    if (!document) return;
-    const steps = [...graphLoopBodyOrderOf(document, loopId)];
-    const index = steps.findIndex((step) => step.nodeId === afterNodeId);
-    const step = { nodeId, inputPort, outputPort };
-    if (index >= 0) steps.splice(index + 1, 0, step);
-    else steps.push(step);
-    this.applyLoopBodyOrder(documentStore, loopId, steps);
-  }
-
-  /**
-   * Makes a loop's canvas chain match the supplied body order.
-   *
-   * @param documentStore - The store owning the workflow document.
-   * @param loopId - The foreach loop to rewrite.
-   * @param steps - The desired ordered body steps.
-   */
-  private applyLoopBodyOrder(
-    documentStore: GraphWorkflowDocumentStore,
-    loopId: string,
-    steps: GraphLoopBodyStep[]
-  ): void {
-    const document = documentStore.document();
-    if (!document) return;
-    for (const command of graphLoopChainCommandsFor(document, new Map([[loopId, steps]]))) {
-      documentStore.dispatchCommand(command);
-    }
-  }
-
-  /**
-   * Regenerates every loop's ordered chain from the body order captured before
-   * the removal, so deleting a mid-loop node reconnects its surviving
-   * neighbours (a loop can never be left broken). A no-op pass dispatches
-   * nothing and cannot churn the document.
-   */
-  private repairLoopChains(beforeOrders: Map<string, GraphLoopBodyStep[]>): void {
-    const documentStore = this.documentStore;
-    const document = documentStore?.document();
-    if (!documentStore || !document) return;
-    const surviving = new Set(document.nodes.map((node) => node.id));
-    const orders = new Map<string, GraphLoopBodyStep[]>();
-    for (const [loopId, steps] of beforeOrders) {
-      if (!surviving.has(loopId)) continue;
-      orders.set(
-        loopId,
-        steps.filter((step) => surviving.has(step.nodeId))
-      );
-    }
-    for (const loopId of graphForeachLoopIdsOf(document)) {
-      if (!orders.has(loopId)) {
-        orders.set(loopId, graphLoopBodyOrderOf(document, loopId));
-      }
-    }
-    for (const command of graphLoopChainCommandsFor(document, orders)) {
-      documentStore.dispatchCommand(command);
-    }
-  }
-
   controlFor(controlName: string): AbstractControl | null {
-    return this.workflowInputForm().get(controlName);
-  }
-
-  fieldErrors(field: WorkflowInputFieldDefinition): string[] {
-    const control = this.controlFor(field.controlName);
-    if (!control || !control.errors || (!control.dirty && !control.touched)) return [];
-    return this.controlErrorMessages(field);
+    return this.workflowInputs.controlFor(controlName);
   }
 
   /**
-   * Validation messages for a field's control regardless of dirty/touched state
-   * (used by the run gate so a pristine invalid form still reports why, G3-33).
+   * @description Validation messages for a field, shown once its control is dirty or touched.
+   * @param field - The field whose errors are requested.
+   * @returns The validation messages, or an empty array when the field is valid or untouched.
    */
-  private controlErrorMessages(field: WorkflowInputFieldDefinition): string[] {
-    const control = this.controlFor(field.controlName);
-    if (!control || !control.errors) return [];
-
-    return Object.entries(control.errors).map(([key, value]) => {
-      switch (key) {
-        case 'required':
-          return `${field.label} is required`;
-        case 'minlength':
-          return `${field.label} must be at least ${(value as { requiredLength?: number })?.requiredLength ?? 0} characters`;
-        case 'maxlength':
-          return `${field.label} must be at most ${(value as { requiredLength?: number })?.requiredLength ?? 0} characters`;
-        case 'min':
-          return `${field.label} must be greater than or equal to ${(value as { min?: unknown })?.min ?? 'the minimum value'}`;
-        case 'max':
-          return `${field.label} must be less than or equal to ${(value as { max?: unknown })?.max ?? 'the maximum value'}`;
-        case 'pattern':
-          return `${field.label} does not match the expected format`;
-        case 'email':
-          return `${field.label} must be a valid email address`;
-        case 'enum':
-          return `${field.label} must be one of the allowed values`;
-        case 'step':
-          return `${field.label} must use the configured step`;
-        default:
-          return `${field.label} is invalid`;
-      }
-    });
+  fieldErrors(field: WorkflowInputFieldDefinition): string[] {
+    return this.workflowInputs.fieldErrors(field);
   }
 
-  inputLabel(property: string) {
-    return this.workflowInputFields().find((field) => field.path === property)?.label || property;
+  /**
+   * @description Resolves the display label of a workflow input field.
+   * @param property - The field path or property name.
+   * @returns The field's label, falling back to the property name.
+   */
+  inputLabel(property: string): string {
+    return this.workflowInputs.inputLabel(property);
   }
 
-  displayValue(value: unknown) {
-    if (value === undefined || value === null || value === '') return 'empty';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-    if (value instanceof Date) return value.toISOString();
-    try {
-      return JSON.stringify(value);
-    } catch {
-      return String(value);
-    }
+  /**
+   * @description Formats an arbitrary value for display in output and input readouts.
+   * @param value - The value to format.
+   * @returns A readable string; empty values become `empty`, dates use ISO-8601 and objects are JSON-serialized.
+   */
+  displayValue(value: unknown): string {
+    return this.workflowInputs.displayValue(value);
   }
 
-  workflowOutputValue(portProperty: string) {
-    const outs = this.outputs();
-    if (!outs) return 'pending run result';
-    const value = outs[portProperty];
-    return this.displayValue(graphIoWithoutBinaries(value));
+  /**
+   * @description Formats a workspace output port value from the last run.
+   * @param portProperty - The output port property name.
+   * @returns The binary-stripped value, `pending run result` when no run outputs exist, or `empty` for an empty value.
+   */
+  workflowOutputValue(portProperty: string): string {
+    return this.workflowInputs.workflowOutputValue(portProperty);
   }
 
   /**
    * Whether a workflow output holds a real value (not a status label such as
-   * "empty" or "pending run result"). Data renders as-is — status labels are
-   * uppercased pills, which would misrepresent data.
+   * "empty" or "pending run result"). Data renders as-is.
    */
   workflowOutputHasValue(portProperty: string): boolean {
-    const outs = this.outputs();
-    if (!outs) return false;
-    const value = outs[portProperty];
-    return value !== undefined && value !== null && value !== '';
+    return this.workflowInputs.workflowOutputHasValue(portProperty);
   }
 
   /**
    * Files a workflow output carries. A run never sends bytes to the editor;
    * each binary is a store reference, listed with links to the run binary
-   * endpoint (same as the node I/O panels' binary tab).
+   * endpoint.
    */
   workflowOutputBinaries(portProperty: string): GraphIoBinaryEntry[] {
-    const outs = this.outputs();
-    return outs ? graphIoBinariesOf(outs[portProperty]) : [];
+    return this.workflowInputs.workflowOutputBinaries(portProperty);
   }
 
   /** Link to a workflow output binary on the last run, or `null`. */
   workflowOutputBinaryUrl(entry: GraphIoBinaryEntry, action: 'view' | 'download') {
-    return graphIoBinaryUrl(this.backendUrl, graphRunState.runId(), entry, action);
+    return this.workflowInputs.workflowOutputBinaryUrl(entry, action);
   }
 
-  saveSnapshot() {
-    const snapshot = this.buildSnapshot();
-    if (snapshot) {
-      this.snapshotJson.set(stringifyGraphRendererSnapshot(snapshot));
-    }
+  /** @description Saves the current canvas as a serialized snapshot for the dev preview. */
+  saveSnapshot(): void {
+    this.state.saveSnapshot();
   }
 
+  /**
+   * @description Builds the serializable snapshot of the current workflow canvas.
+   * @returns The canonical snapshot, or `null` before the diagram model exists.
+   */
   buildSnapshot(): GraphWorkflowSnapshot | null {
-    const diagram = this.model();
-    if (!diagram) return null;
-    return buildGraphRendererSnapshot(
-      this.workflowRootClass() as never,
-      diagram,
-      this.workflowInputValues(),
-      this.duplicateCounts(),
-      {},
-      this.availableNodes()
-    );
+    return this.state.buildSnapshot();
   }
 
   /**
@@ -2305,26 +1503,17 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * workflow and is authorable through the builder/JSON path too.
    */
   addStickyNote(): void {
-    const store = this.documentStore;
-    if (!store || !this.canEditWorkflow()) return;
-    const used = new Set(this.annotations().map((annotation) => annotation.id));
-    const position = this.defaultAnnotationPosition(used.size);
-    const annotation = graphCanvasAnnotationOf({ text: '', x: position.x, y: position.y }, used);
-    store.addAnnotation(annotation);
+    this.annotationsController.addStickyNote();
   }
 
   /** Persists a sticky note's edited text. */
   updateAnnotationText(annotationId: string, event: Event): void {
-    if (!this.canEditWorkflow()) return;
-    const value = (event.target as HTMLTextAreaElement | null)?.value ?? '';
-    this.documentStore?.updateAnnotation(annotationId, { text: value });
+    this.annotationsController.updateAnnotationText(annotationId, event);
   }
 
   /** Deletes a sticky note through the document store. */
   removeAnnotation(annotationId: string, event: Event): void {
-    event.stopPropagation();
-    if (!this.canEditWorkflow()) return;
-    this.documentStore?.removeAnnotation(annotationId);
+    this.annotationsController.removeAnnotation(annotationId, event);
   }
 
   /**
@@ -2333,73 +1522,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * node drag-end commit path.
    */
   onAnnotationPointerDown(event: PointerEvent, annotation: GraphCanvasAnnotation): void {
-    if (!this.canEditWorkflow() || event.button !== 0) return;
-    if (typeof document === 'undefined') return;
-    event.preventDefault();
-    event.stopPropagation();
-    const startClientX = event.clientX;
-    const startClientY = event.clientY;
-    const origin = { ...annotation.position };
-    const scale = this.canvasViewportScale() || 1;
-    const move = (moveEvent: PointerEvent) => {
-      this.annotationPreview.set({
-        id: annotation.id,
-        position: {
-          x: origin.x + (moveEvent.clientX - startClientX) / scale,
-          y: origin.y + (moveEvent.clientY - startClientY) / scale,
-        },
-      });
-    };
-    const finish = () => {
-      document.removeEventListener('pointermove', move);
-      document.removeEventListener('pointerup', finish);
-      document.removeEventListener('pointercancel', finish);
-      const preview = this.annotationPreview();
-      this.annotationPreview.set(null);
-      if (preview) {
-        this.documentStore?.moveAnnotation(annotation.id, preview.position);
-      }
-    };
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', finish);
-    document.addEventListener('pointercancel', finish);
+    this.annotationsController.onAnnotationPointerDown(event, annotation);
   }
 
   /** Re-projects the annotation overlay whenever the viewport pans or zooms. */
   onCanvasViewportChanged(_event: ViewportChangedEvent): void {
-    this.viewportRevision.update((revision) => revision + 1);
-  }
-
-  /** A fresh note position: canvas centre, offset so stacked notes stay visible. */
-  private defaultAnnotationPosition(offset: number): GraphCanvasAnnotation['position'] {
-    const rect = this.annotationCanvasRect();
-    const centre = rect ? this.clientToFlowPosition(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
-    const base = centre ?? { x: 80, y: 80 };
-    return { x: base.x + offset * 16, y: base.y + offset * 16 };
-  }
-
-  /** Current canvas scale, or `1` before the diagram is initialised. */
-  private canvasViewportScale(): number {
-    return this.diagramService?.isInitialized() ? (this.viewportService?.scale() ?? 1) : 1;
-  }
-
-  /** Canvas element bounds, used to project flow coordinates into overlay pixels. */
-  private annotationCanvasRect(): DOMRect | null {
-    const element = this.canvasRoot?.nativeElement;
-    if (!element || typeof element.getBoundingClientRect !== 'function') return null;
-    const rect = element.getBoundingClientRect();
-    return rect && (rect.width || rect.height) ? rect : null;
-  }
-
-  /** Converts a flow-space point into client pixels, or `null` before init. */
-  private flowToClientPoint(point: { x: number; y: number }): { x: number; y: number } | null {
-    if (!this.viewportService || !this.diagramService?.isInitialized()) return null;
-    try {
-      const client = this.viewportService.flowToClientPosition({ x: point.x, y: point.y });
-      return { x: client.x, y: client.y };
-    } catch {
-      return null;
-    }
+    this.canvasView.onCanvasViewportChanged();
   }
 
   /**
@@ -2456,16 +1584,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Fits a restored document once ng-diagram has measured and initialized. */
   private async fitRestoredDiagramWhenReady(attempts = 20): Promise<void> {
-    for (let attempt = 0; attempt < attempts; attempt += 1) {
-      if (this.viewportService && this.diagramService?.isInitialized()) {
-        if (typeof requestAnimationFrame !== 'undefined') {
-          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-        }
-        await this.fitDiagramToViewport();
-        return;
-      }
-      await new Promise<void>((resolve) => setTimeout(resolve, 150));
-    }
+    await this.canvasView.fitRestoredDiagramWhenReady(attempts);
   }
 
   /**
@@ -2495,15 +1614,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.restoreFromDocument(snapshot);
   }
 
-  private setUpCanvasViewport(viewport: { x: number; y: number; zoom: number }) {
-    const diagram = this.model();
-    if (!diagram) return;
-    diagram.updateMetadata({
-      ...diagram.getMetadata(),
-      viewport: { x: viewport.x, y: viewport.y, scale: viewport.zoom },
-    } as never);
-  }
-
+  /**
+   * @description Parses the raw snapshot JSON, restores its input values and loads the document onto the canvas.
+   */
   loadSnapshot() {
     const raw = this.snapshotJson().trim();
     if (!raw) return;
@@ -2516,23 +1629,19 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.restoreFromDocument(snapshot);
   }
 
-  snapshotValue() {
-    return this.snapshotJson();
+  /**
+   * @description Current raw snapshot JSON value.
+   * @returns The serialized snapshot JSON, or an empty string when none has been built.
+   */
+  snapshotValue(): string {
+    return this.state.snapshotValue();
   }
 
-  updateSnapshotValue(value: string) {
-    this.snapshotJson.set(value);
-  }
-
-  private resolveGraphRoot(root: unknown): Constructor<Model> {
-    if (typeof root === 'function') {
-      return root as Constructor<Model>;
-    }
-
-    if (root instanceof Model) {
-      return root.constructor as Constructor<Model>;
-    }
-
-    return ModelBuilder.builder<Model & Record<string, unknown>>().setName('GeneratedGraphRoot').build();
+  /**
+   * @description Updates the raw snapshot JSON value.
+   * @param value - The snapshot JSON text to store.
+   */
+  updateSnapshotValue(value: string): void {
+    this.state.updateSnapshotValue(value);
   }
 }

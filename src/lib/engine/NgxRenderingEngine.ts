@@ -15,19 +15,7 @@
  * MIGRATION NOTES — decisions taken while porting from `for-angular`, to revisit as the port advances.
  * Remove each entry once the underlying divergence is resolved; do not let these casts calcify.
  *
- * 1. `child.props as IFormComponentProperties` in `fromFieldDefinition` (addControlFromProps call).
- *    A `FieldDefinition.props` here is `AngularFieldDefinition`, an open record, while
- *    `NgxFormService.addControlFromProps` demands the closed `IFormComponentProperties`
- *    (name, path, type, value). Upstream compiles because its `props` type is narrower.
- *    Consolidate by tightening `AngularFieldDefinition` — or by having the field definition
- *    carry `IFormComponentProperties` directly — rather than by widening the service signature.
- *
- * 2. `asLength(props.pages)` in `render`, where upstream reads `(props.pages ?? 0) >= 1`.
- *    Local `pages` is `number | IPagedComponentProperties[]`; upstream's is a plain number.
- *    `asLength` is the same helper `NgxFormService` already applies to this field, so both
- *    sides agree today. Once `pages` settles on one shape, drop the helper at the comparison.
- *
- * 3. `getModal` returns `modal as unknown as IDecafModal`: `IDecafModal` (`@decaf-ts/ui-decorators`)
+ * 1. `getModal` returns `modal as unknown as IDecafModal`: `IDecafModal` (`@decaf-ts/ui-decorators`)
  *    types the contract around plain `DecafComponent` properties (`isOpen: boolean`), while the
  *    local signal-based `DcfModalComponent` exposes `isOpen()` as a `ModelSignal` and
  *    intentionally does not declare `implements IDecafModal` — declaring it cannot compile
@@ -35,7 +23,7 @@
  *    runtime, so the cast stands for as long as upstream `ui-decorators` types the contract
  *    around plain properties.
  *
- * 4. DECISION (2026-09-23, BUG-22-09-2026-08) — DIVERGES FROM UPSTREAM. `NgxFormService.getFormData`
+ * 2. DECISION (2026-09-23, BUG-22-09-2026-08) — DIVERGES FROM UPSTREAM. `NgxFormService.getFormData`
  *    coerces a checkbox by the model's declared property type (`Metadata.type(...)?.name`, the
  *    model passed in by the submitting form): `String` -> string, `Boolean` -> `true`/`false`.
  *    Upstream keeps a string as is and defaults anything else to `false`; `DemoModel.agree` is
@@ -90,7 +78,6 @@ import type { IListMetadata } from '../components/list/theme';
 import { NgxFormService, NgxRouterService } from '../services';
 import { AngularEngineKeys, BaseComponentProps } from '../shared/constants';
 import {
-  asLength,
   getLogger,
   isDefinitionVisibilityHidden,
   isFormOperation,
@@ -368,10 +355,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * metadata change rebuilds the list instead of reusing stale child properties.
    * @private
    */
-  private static readonly childPropertyCache = new WeakMap<
-    Constructor<Model>,
-    { revision: number; keys: string[] }
-  >();
+  private static readonly childPropertyCache = new WeakMap<Constructor<Model>, { revision: number; keys: string[] }>();
 
   /**
    * @description Returns a defensive copy of the cached `@hideOn` operations for a child property.
@@ -721,7 +705,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * builds a per-tree session, prepares the definition tree (form state when applicable), materializes
    * the root node and returns a structured {@link IDcfRenderResult}. Child definitions are returned
    * unmaterialized so each descendant goes through the same pipeline (recursively, via the public
-   * renderer component or {@link NgxRenderingEngine.renderNode}).
+   * renderer component or {@link NgxRenderingEngine.renderNode}). A root form is array-backed when
+   * `pages` declares at least one page (a positive page count or a non-empty page array) or `multiple`
+   * is true.
    * @param {IDcfRenderRequest} request - The normalized render request.
    * @return {IDcfRenderResult} The materialized root result with pending child definitions.
    * @throws {InternalError} When the request is invalid or rendering fails.
@@ -753,7 +739,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         fieldDef = this.toFieldDefinition(definitionModel, {
           ...(request.globals ?? {}),
           ...(operation !== undefined ? { operation } : {}),
-        }) as AngularFieldDef;
+        });
         for (const [key, value] of Object.entries(collectionChildValues)) {
           const child = fieldDef.children?.find(
             (definition) => definition.props?.['name'] === key || definition.props?.['childOf'] === key
@@ -772,7 +758,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         };
         fieldDef = {
           props,
-          children: source.children as unknown as AngularFieldDef[] | undefined,
+          children: source.children,
         } as unknown as AngularFieldDef;
         fieldDef.tag = '';
         if (typeof source.component === 'string') fieldDef.tag = source.component;
@@ -813,8 +799,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         inheritedIncludeHidden: request.globals?.['includeHidden'] === true,
         operation,
       });
-      const props = fieldDef.props as Partial<IFormComponentProperties>;
-      const isArray = asLength(props.pages) >= 1 || props.multiple === true;
+      const pages = fieldDef.props.pages;
+      const pageCount = typeof pages === 'number' ? pages : (pages?.length ?? 0);
+      const isArray = pageCount >= 1 || fieldDef.props.multiple === true;
       const formGroup =
         request.parentForm ??
         (!rootVisibility.shouldSkip && isFormOperation(operation)
@@ -909,14 +896,14 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * registration for editable children, and `pages` inheritance remain. Returns child definitions
    * ready for materialization.
    * @param {AngularFieldDef} fieldDef - The node definition whose children are prepared.
-   * @param {KeyValue} inputs - The node's final inputs.
+   * @param {IFormComponentProperties} inputs - The node's final inputs (intersected with `KeyValue`).
    * @param {NodeContext} ctx - The node context carrying the session.
    * @return {AngularFieldDef[]} Prepared child definitions.
    * @private
    */
   private prepareChildren(
     fieldDef: AngularFieldDef,
-    inputs: KeyValue,
+    inputs: IFormComponentProperties & KeyValue,
     ctx: NodeContext,
     inheritedHidden: boolean = false,
     inheritedIncludeHidden: boolean = false
@@ -958,8 +945,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
           : (child.props[BaseComponentProps.OPERATION] as OperationKeys | undefined);
       const readonly =
         parentReadonly ||
-        (childOperation === OperationKeys.UPDATE &&
-          NgxRenderingEngine.isLegacyReadonly(child.props as KeyValue, childOperation));
+        (childOperation === OperationKeys.UPDATE && NgxRenderingEngine.isLegacyReadonly(child.props, childOperation));
       if (readonly || !session.formGroup) {
         if (readonly) {
           child.props = {
@@ -974,11 +960,8 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       } else {
         NgxFormService.addControlFromProps(
           session.formGroup,
-          child.props as IFormComponentProperties,
-          {
-            ...inputs,
-            ...(session.parentProps ?? {}),
-          } as IFormComponentProperties,
+          child.props,
+          Object.assign({}, inputs, session.parentProps),
           NgxRenderingEngine.isDisplayOnly(child as AngularFieldDef)
         );
       }
@@ -1004,7 +987,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       fieldDef.props[BaseComponentProps.OPERATION] === undefined
         ? session.operation
         : (fieldDef.props[BaseComponentProps.OPERATION] as CrudOperations | string | undefined);
-    const inputs: KeyValue = { ...fieldDef.props };
+    const inputs: IFormComponentProperties & KeyValue = { ...fieldDef.props };
     const result: IDcfRenderResult = {
       componentType: undefined,
       inputs,

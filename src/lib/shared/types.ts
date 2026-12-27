@@ -28,6 +28,7 @@ import type {
   I18nResourceConfig,
   IBaseCustomEvent,
   ICrudFormEvent,
+  IFormComponentProperties,
   IDcfMenuItem,
   IDcfRouteOptions,
   InputOption,
@@ -418,7 +419,8 @@ export type PossibleInputTypes = TextFieldTypes | HTML5InputType;
  * @summary A comprehensive type that combines properties from various Ionic components
  * to define the structure of a field in an Angular form. It omits certain properties
  * from IonInput, picks specific properties from IonSelect, IonTextarea, and IonCheckbox,
- * and adds custom properties like type and className.
+ * intersects the form-specific component properties (`IFormComponentProperties`) and adds
+ * custom properties like type and className.
  * @typedef {Object} AngularFieldDefinition
  * @property {PossibleInputTypes} type - The type of input field
  * @property {string|string[]} className - CSS class name(s) for the field
@@ -431,6 +433,8 @@ export type PossibleInputTypes = TextFieldTypes | HTML5InputType;
  * @property {string} [alignment] - Alignment of checkbox (from IonCheckbox)
  * @property {string} [justify] - Justification of checkbox (from IonCheckbox)
  * @property {boolean} [checked] - Whether checkbox is checked (from IonCheckbox)
+ * @property {string} [operation] - Rendering operation: a known CRUD operation or a custom operation string forwarded unchanged to handlers
+ * @property {boolean} [mergeInParent] - Whether the field should merge its value into the parent form
  * @memberOf module:lib/shared/types
  */
 export type AngularFieldDefinition = Omit<
@@ -439,7 +443,8 @@ export type AngularFieldDefinition = Omit<
 > &
   Pick<IonSelect, 'cancelText' | 'interface' | 'selectedText' | 'interfaceOptions'> &
   Pick<IonTextarea, 'rows' | 'cols'> &
-  Pick<IonCheckbox, 'alignment' | 'justify' | 'checked'> & {
+  Pick<IonCheckbox, 'alignment' | 'justify' | 'checked'> &
+  IFormComponentProperties & {
     type: PossibleInputTypes;
     className: string | string[];
   } & Record<string, unknown>;

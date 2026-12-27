@@ -11,13 +11,7 @@ import { AllOperationKeys, ContextOf, ContextualArgs, EventIds, OrderDirection, 
 import { CrudOperations, PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { Constructor } from '@decaf-ts/decoration';
 import { Model } from '@decaf-ts/decorator-validation';
-import {
-  CrudFormField,
-  CrudOperationKeys,
-  FieldProperties,
-  IPagedComponentProperties,
-  UIFunctionLike,
-} from '@decaf-ts/ui-decorators';
+import { CrudOperationKeys, FieldProperties, IPagedComponentProperties, UIFunctionLike } from '@decaf-ts/ui-decorators';
 import type { ButtonExpand } from '../components/button/theme';
 import type { DcfModelDirective } from '../directives/model/model.directive';
 import type {
@@ -395,12 +389,15 @@ export interface IComponentProperties extends FieldProperties, IPagedComponentPr
 
 /**
  * @description Form-specific component input properties.
- * @summary Extends component properties with update timing, operation and Angular form-control
- * references used while rendering and validating a form field.
+ * @summary Extends component properties with update timing, operation, form-merge control and Angular
+ * form-control references used while rendering and validating a form field. The optional `operation`
+ * accepts either a known CRUD operation or a custom operation string forwarded unchanged to handlers.
  * @interface IFormComponentProperties
  * @memberOf module:lib/shared/interfaces
  */
-export interface IFormComponentProperties extends IComponentProperties, Partial<Pick<CrudFormField, 'operation'>> {
+export interface IFormComponentProperties extends IComponentProperties {
+  /** @description Rendering operation; custom operation strings are forwarded unchanged to handlers. */
+  operation?: CrudOperations | string;
   /** @description Whether the field should merge its value into the parent form. */
   mergeInParent?: boolean;
 }
