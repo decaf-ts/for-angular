@@ -35,7 +35,9 @@
     "src/slots/**/*.ts",
     "src/storyboard/**/*.ts",
     "src/terminal/**/*.ts",
-    "src/ascii/**/*.ts"
+    "src/ascii-core/**/*.ts",
+    "src/ascii/**/*.ts",
+    "src/ascii-kit/**/*.ts"
   ],
   "exclude": ["**/*.spec.ts"]
 }

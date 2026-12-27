@@ -104,7 +104,7 @@ export async function buildPortBundle() {
       `export { svg, bannerSvg, loopOf, part, wrap, namespaced, inkOf } from ${spec('svg.ts')};`,
       `export { mount, pieceIn } from ${spec('mount.ts')};`,
       `export { cellWidth } from ${spec('width.ts')};`,
-      `export * as kit from ${spec('kit/index.ts')};`,
+      `export * as kit from ${spec('../ascii-kit/kit/index.ts')};`,
     ].join('\n')
   );
   await esbuild.build({
@@ -115,6 +115,7 @@ export async function buildPortBundle() {
     outfile,
     mainFields: ['module', 'main'],
     resolveExtensions: ['.ts', '.mjs', '.js', '.json'],
+    tsconfig: join(REPO_ROOT, 'tsconfig.json'),
     logLevel: 'silent',
   });
   const port = await import(pathToFileURL(outfile).href);

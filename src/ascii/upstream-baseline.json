@@ -309,19 +309,23 @@
     "src/kit/recipes/*.test.ts"
   ],
   "intentionalDeviations": [
-    "Angular secondary entry point layout (src/ascii/**, public-api.ts, ng-package.json, components/**)",
+    "Angular secondary entry point layout across src/ascii/** (pieces, components, public-api, ng-package.json), src/ascii-core/** (types, banner, public-api, ng-package.json) and src/ascii-kit/** (kit modules, public-api, ng-package.json)",
+    "src/ascii/banner.ts and src/ascii/types.ts are thin re-export shims from @decaf-ts/for-angular/ascii-core kept for the historical relative imports of pieces and components",
+    "Kit modules under src/ascii-kit/kit/** import the shared piece contract from the @decaf-ts/for-angular/ascii-core entry instead of relative src/types imports; their specs import svg from @decaf-ts/for-angular/ascii",
+    "The kit barrel is exposed from @decaf-ts/for-angular/ascii-kit (named exports plus the kit namespace); the ascii entry keeps a deprecated kit namespace re-export for one minor",
     "Node-only terminal/print/cli, Astro and React wrappers excluded from the browser-targeted entry",
     "React wrappers replaced by DcfAsciiComponent and DcfAsciiBannerComponent",
     "Relative import specifiers have the .ts extension stripped for the Angular TypeScript configuration",
-    "noPropertyAccessFromIndexSignature adaptations use bracket notation in kit material/particle/vector/code checks without changing runtime behavior",
+    "noPropertyAccessFromIndexSignature adaptations use bracket notation in kit material/particle/vector/code checks (now under src/ascii-kit/kit/) without changing runtime behavior",
     "override modifiers added to the Look recipe chain methods (named, over, behind) for noImplicitOverride",
-    "one forEach callback in kit/vector.ts uses an explicit block return to satisfy noImplicitReturns",
+    "one forEach callback in src/ascii-kit/kit/vector.ts uses an explicit block return to satisfy noImplicitReturns",
     "README claims 245 pieces; the pinned commit's loader map contains 246 (246 piece files plus index.ts)"
   ],
   "notes": [
     "No prior upstream-baseline.json precedent existed in for-angular; this file defines the baseline format for the ascii entry.",
     "Hashes are SHA-256 of the upstream file bytes at the pinned commit, for drift detection against future upstream revisions.",
-    "Files under src/pieces and src/kit were copied with imports adapted only as recorded in intentionalDeviations; rendering algorithms, glyph data, ramps and frame semantics are unchanged."
+    "Files under src/pieces and the kit modules (now under src/ascii-kit/kit) were copied with imports adapted only as recorded in intentionalDeviations; rendering algorithms, glyph data, ramps and frame semantics are unchanged.",
+    "The local secondary entry layout (src/ascii-core, src/ascii-kit, src/ascii shims) and import specifier rewrites are documented in src/ascii/README.md; they do not change the pinned commit, version, counts or upstream file hashes."
   ],
   "files": {
     "src/banner.ts": "a3c560d1279aba4f547f3b3c9ef0d34dd1cdc0d8eabe1dbfeac779a6ec530b69",

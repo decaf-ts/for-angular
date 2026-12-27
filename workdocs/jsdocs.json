@@ -37,7 +37,9 @@
       "./src/primitives",
       "./src/slots",
       "./src/terminal",
-      "./src/ascii"
+      "./src/ascii-core",
+      "./src/ascii",
+      "./src/ascii-kit"
     ],
     "exclude": [
       "cli.(ts|js)"

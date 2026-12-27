@@ -9,7 +9,7 @@ import svgFixture from './fixtures/svg.json';
 import baseline from '../upstream-baseline.json';
 import { banner } from '../banner';
 import type { BannerOptions } from '../banner';
-import * as kit from '../kit/index';
+import * as kit from '@decaf-ts/for-angular/ascii-kit';
 import { load, names, canvas } from '../library';
 import { mount } from '../mount';
 import { bannerSvg, svg } from '../svg';

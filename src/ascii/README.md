@@ -6,20 +6,55 @@ components: `DcfAsciiComponent` (`ngx-decaf-ascii`) and `DcfAsciiBannerComponent
 (`ngx-decaf-ascii-banner`). Everything the upstream browser renderer does is ported unchanged:
 frame math, ramps, glyph data, palettes, easing, banner fonts/shadows, SVG output and the kit.
 
+The port is split across three related secondary entry points:
+
+| Entry | Contents | Use it for |
+| --- | --- | --- |
+| `@decaf-ts/for-angular/ascii` | Pieces, `load`/`names`/`canvas`/`isPiece`, `mount`, `svg`, `banner`, the piece types, `UPSTREAM`, `DcfAsciiComponent` and `DcfAsciiBannerComponent`. | Rendering pieces and mounting them in Angular. |
+| `@decaf-ts/for-angular/ascii-kit` | All of upstream `ascii.rest/kit` as named exports and as the `kit` namespace (`kit.sea(...)` and `sea(...)` both work). | Authoring custom pieces: recipes plus the draw, field, vector, particle, image and FX modules. |
+| `@decaf-ts/for-angular/ascii-core` | The piece contract types (`Category`, `Env`, `Frame`, `Meta`, `Options`, `Piece`) and `banner()` plus its types. | Sharing the piece contract or building banners without the full `ascii` entry. |
+
 Upstream attribution: `ascii.rest` by [@bas3line](https://github.com/bas3line), MIT licensed.
 The upstream license text is kept in `src/ascii/UPSTREAM-LICENSE.md`; the package `NOTICE` carries
-the attribution entry. All ported source files retain their upstream headers and comments.
+the attribution entry. The split into `ascii-core` and `ascii-kit` does not change the attribution or
+scope: all ported source files retain their upstream headers and comments.
 
 ## Consumer API
 
-Import everything from the single `ascii` entry point:
+The preferred kit import is `@decaf-ts/for-angular/ascii-kit`; both the namespace and named styles
+are supported:
+
+```ts
+// Namespace style
+import { kit } from '@decaf-ts/for-angular/ascii-kit';
+
+const ocean = kit.sea({ palette: 'ocean' });
+
+// Named style
+import { sea, spinning, torus } from '@decaf-ts/for-angular/ascii-kit';
+
+const donut = spinning(torus(), { speed: 'slow' });
+```
+
+`import { kit } from '@decaf-ts/for-angular/ascii'` remains as a compatibility re-export for one
+minor and is deprecated; prefer `@decaf-ts/for-angular/ascii-kit`:
+
+```ts
+// Deprecated for one minor: import { kit } from '@decaf-ts/for-angular/ascii-kit' instead
+import { kit } from '@decaf-ts/for-angular/ascii';
+```
+
+`banner` and the piece contract types are still exported from `@decaf-ts/for-angular/ascii`; its
+`src/ascii/banner.ts` and `src/ascii/types.ts` shims re-export them from
+`@decaf-ts/for-angular/ascii-core`.
+
+Import the pieces, mounting helpers, SVG output and Angular components from the `ascii` entry point:
 
 ```ts
 import {
   banner,
   canvas,
   isPiece,
-  kit,
   load,
   mount,
   names,
@@ -92,10 +127,14 @@ const stop = mount(document.querySelector('pre')!, await load['donut']());
 - `mount()` accesses browser globals (`ResizeObserver`, `IntersectionObserver`, `matchMedia`,
   `requestAnimationFrame`); specs run under jsdom must stub them exactly as upstream
   `src/mount.test.ts` does.
-- The single entry re-exports the kit as a namespace (`kit.sea(...)`, `kit.spinning(...)`) to avoid
-  the four upstream export collisions with the core (`Themed`, `wrap`, `Colors`, `Part`). Every
-  piece is reachable lazily by name through `load`, `names`, `isPiece` and `canvas`; named piece
-  namespaces are not re-exported statically so the entry keeps upstream's lazy chunking.
+- The kit lives in its own `@decaf-ts/for-angular/ascii-kit` entry, which exports every kit member
+  as a named export and as the `kit` namespace (`kit.sea(...)`, `kit.spinning(...)`). The `ascii`
+  entry keeps only the `kit` namespace re-export, deprecated for one minor, so its own names stay
+  free of the four upstream collisions with the core (`Themed`, `wrap`, `Colors`, `Part`). Shared
+  piece types and `banner()` live in `@decaf-ts/for-angular/ascii-core`; `src/ascii/banner.ts` and
+  `src/ascii/types.ts` are shims kept for the historical relative imports. Every piece is reachable
+  lazily by name through `load`, `names`, `isPiece` and `canvas`; named piece namespaces are not
+  re-exported statically so the entry keeps upstream's lazy chunking.
 - Do not change the ported rendering math, ramps, easing, glyph data, palettes or frame semantics.
   Re-port from upstream instead of editing vendored logic.
 
@@ -111,6 +150,9 @@ version, counts, ported paths, SHA-256 hashes, deviations, notes), mirrored at r
 - Pinned date: 2026-12-23
 - Counts: 246 piece files / 246 loader entries (upstream README says 245), 113 coloured canvas
   pieces, 21 kit TypeScript modules.
+- Local layout: shared piece types and the banner builder are in `src/ascii-core/**` (`banner.ts`,
+  `types.ts`, `public-api.ts`); the kit modules are in `src/ascii-kit/kit/**` (`index.ts` is the kit
+  barrel); pieces and the remaining core modules are under `src/ascii/**`.
 
 ### 1. Detect drift
 
@@ -157,16 +199,23 @@ root, and each baseline path is resolved against `$UPSTREAM`.
 
 1. Checkout the target upstream commit and run its generators if the change touches generated files
    (`npm run gen` regenerates `src/library.ts` and `src/pieces/index.ts` from `src/pieces`).
-2. Copy changed files from the pinned paths into the matching `src/ascii/` locations: core
-   (`types`, `width`, `mount`, `library`, `banner`, `svg`), `src/pieces/*`, and `src/kit/**`
-   (excluding `*.test.ts`/`*.spec.ts`).
+2. Copy changed files from the pinned upstream paths into their local homes: shared types and
+   banner (`src/types.ts`, `src/banner.ts`) into `src/ascii-core/**` (the `src/ascii/types.ts` and
+   `src/ascii/banner.ts` shims re-export from there), the kit modules into `src/ascii-kit/kit/**`,
+   pieces (`src/pieces/*`) into `src/ascii/pieces/*`, and the remaining core modules (`width`,
+   `mount`, `library`, `svg`) into `src/ascii/` (excluding `*.test.ts`/`*.spec.ts`).
 3. Re-apply the Angular TypeScript adaptations:
    - strip `.ts` from relative import/export specifiers;
+   - import shared types and `banner()` from `@decaf-ts/for-angular/ascii-core` (as the kit modules
+     do) or through the `src/ascii/types.ts` / `src/ascii/banner.ts` shims, and keep kit imports
+     pointing at `@decaf-ts/for-angular/ascii-kit`;
    - with the library's `noPropertyAccessFromIndexSignature`, convert dot access on index
-     signatures to bracket access (as in `kit/materials.ts`, `kit/particles.ts`, `kit/vector.ts`,
-     `kit/recipes/checks.ts`);
+     signatures to bracket access (as in `src/ascii-kit/kit/materials.ts`,
+     `src/ascii-kit/kit/particles.ts`, `src/ascii-kit/kit/vector.ts`,
+     `src/ascii-kit/kit/recipes/checks.ts`);
    - add `override` on `Look` chain methods that override `Chainable`;
-   - keep explicit block returns where `noImplicitReturns` requires them (`kit/vector.ts`).
+   - keep explicit block returns where `noImplicitReturns` requires them
+     (`src/ascii-kit/kit/vector.ts`).
 4. Keep Node-only files out: `src/terminal.ts`, `src/print.ts`, `src/cli.ts`, `scripts/*`, and the
    Astro/React wrappers (`src/react.tsx`, `src/ascii.ts`, `src/astro/*`), plus upstream site,
    registry and examples. Replace only the React/element glue with the Angular components in
@@ -184,14 +233,14 @@ clone at the pinned commit). With a clone at `/tmp/ascii`:
 # Regenerate goldens when upstream changes (not needed for normal CI)
 node src/ascii/parity/generate.mjs /tmp/ascii
 
-# Run all ascii specs and the parity suite
-npm run test:fast -- --include='src/ascii/**/*.spec.ts'
+# Run all ascii specs (entry, shims and parity) plus the ascii-kit specs
+npm run test:fast -- --include='src/ascii/**/*.spec.ts' --include='src/ascii-kit/**/*.spec.ts'
 
 # Offline fixture check (no upstream clone or network needed)
 node src/ascii/parity/verify.mjs
 
-# Lint the entry and build the library package
-npx eslint "src/ascii/**/*.ts" "src/ascii/**/*.html"
+# Lint the entries and build the library package
+npx eslint "src/ascii/**/*.ts" "src/ascii/**/*.html" "src/ascii-core/**/*.ts" "src/ascii-kit/**/*.ts"
 npm run lint
 npm run build:lib
 

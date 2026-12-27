@@ -36,6 +36,8 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./src/storyboard/README.md) |
 | `@decaf-ts/for-angular/harness-ui` | none (Angular surface of `@decaf-ts/harness`) | [harness-ui/README.md](./src/harness-ui/README.md) |
 | `@decaf-ts/for-angular/ascii` | none | [ascii/README.md](./src/ascii/README.md) |
+| `@decaf-ts/for-angular/ascii-kit` | none | [ascii-kit/README.md](./src/ascii-kit/README.md) |
+| `@decaf-ts/for-angular/ascii-core` | none | [ascii-core/README.md](./src/ascii-core/README.md) |
 | `@decaf-ts/for-angular/builders` | `gridstack` | source `src/builders/public-api.ts` |
 | `@decaf-ts/for-angular/camera` | none | [camera/README.md](./src/camera/README.md) |
 | `@decaf-ts/for-angular/files` | none | source `src/files/index.ts` |
@@ -51,9 +53,21 @@ builder (`DcfBuilderDashboardComponent`) and its catalog service instead.
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
 backlog compose the shared Kanban primitives instead of shipping a second
-drag/drop engine) and **`/agent → /diagrams`** (the chat transcript reuses the
-graph I/O viewer). `/diagrams` receives its code-editor and model-builder
-surfaces through injection tokens, so it does not import those entry points.
+drag/drop engine), **`/agent → /diagrams`** (the chat transcript reuses the
+graph I/O viewer), and **`/ascii → /ascii-kit → /ascii-core`** (`/ascii` keeps
+a deprecated `kit` namespace re-export from `/ascii-kit` for one minor and
+re-exports `banner()` and the piece types from `/ascii-core` through its
+`src/ascii/banner.ts` and `src/ascii/types.ts` shims; `/ascii-kit` builds on the
+`/ascii-core` piece contract and `banner()` without depending on the piece
+registry or the Angular components). `/diagrams` receives its code-editor and
+model-builder surfaces through injection tokens, so it does not import those
+entry points.
+
+Because `/ascii` statically re-exports the deprecated `kit` alias, importing
+`/ascii` still brings the `/ascii-kit` implementation into the bundle: the demo
+`/features/ascii` route chunk includes the kit code and no separate kit chunk is
+emitted yet. The split only reduces that chunk after the one-minor compatibility
+alias is removed.
 
 ### Migrating to 1.2.0
 

@@ -1,73 +1,22 @@
-/*
- * The piece contract. A piece module exports `meta` and a default function:
- * the function takes the options and returns `frame(t, env)`, which returns
- * the picture at `t` seconds as one string of `rows` lines of `cols` characters.
+/**
+ * @module for-angular/ascii/types
+ * @description Compatibility shim re-exporting the piece contract types from
+ * `@decaf-ts/for-angular/ascii-core`.
+ * @summary Keeps the historical `src/ascii/types.ts` import path working for the ported pieces and
+ * Angular components now that the implementation lives in the `ascii-core` entry
+ * (`src/ascii-core/types.ts`). New code should import from `@decaf-ts/for-angular/ascii-core` or
+ * the `@decaf-ts/for-angular/ascii` public entry.
+ *
+ * Part of the browser-targeted port of `bas3line/ascii` (`ascii.rest` v0.4.0, MIT). Upstream
+ * attribution and license: `src/ascii/UPSTREAM-LICENSE.md`.
+ *
+ * @link {@link Piece}
  */
-
-export type Category =
-  | "scenes"
-  | "shapes"
-  | "space"
-  | "physics"
-  | "nature"
-  | "creatures"
-  | "objects"
-  | "generative"
-  | "effects"
-  | "ui"
-  | "data"
-  | "type"
-  | "logos"
-  | "companies"
-  | "distros";
-
-export type Options = Record<string, unknown>;
-
-export interface Meta<O extends Options = Options> {
-  /** Lowercase display name: "newton's cradle". */
-  name: string;
-  category: Category;
-  /** One lowercase line, at most 72 characters, saying what you see. */
-  note: string;
-  /** Frame size in cells: every frame is exactly `rows` lines of `cols` characters. */
-  cols: number;
-  rows: number;
-  /** Frames a second; 0 for a still. */
-  fps: number;
-  /** Defaults for every option the default function takes. */
-  options?: O;
-  /** True if the picture depends on the real time or date. */
-  clock?: boolean;
-  /** Up to 64 colours as #rrggbb, indexed by `env.color`; such a piece draws on a canvas. */
-  palette?: readonly string[];
-  /** The colour behind a coloured piece. */
-  ground?: string;
-  /** Cell height in cell widths on a canvas: 2, the shape of a character, by default; 1 is square. */
-  cell?: 1 | 2;
-  /** For a piece that repeats exactly: its period in seconds, the loop an SVG of it plays (svg() in ascii.rest/svg). */
-  loop?: number;
-  /** The moment to show when it can't move, for a reader who prefers reduced motion: 0 by default. */
-  still?: number;
-}
-
-export interface Env {
-  /** True when the text is dark on a light ground, so shaded pieces can flip their ramp. */
-  paper?: boolean;
-  /**
-   * For coloured pieces drawn in colour: one palette index a cell, row by row,
-   * written by the frame. Absent when the piece is drawn as text in one ink.
-   */
-  color?: Uint8Array;
-}
-
-/** The picture at `t` seconds of play time. */
-export type Frame = (t: number, env?: Env) => string;
-
-/** A piece module, as `import * as donut from ".../donut"` gives it. */
-export interface Piece<O extends Options = Options> {
-  meta: Meta<O>;
-  /** Full loop in seconds when its length depends on the piece options. */
-  loopDuration?(options?: Partial<O>): number;
-  // A method, so a piece whose options are { text: string } still counts as a Piece.
-  default(options?: Partial<O>): Frame;
-}
+export type {
+  Category,
+  Env,
+  Frame,
+  Meta,
+  Options,
+  Piece,
+} from '@decaf-ts/for-angular/ascii-core';
