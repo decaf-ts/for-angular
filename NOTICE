@@ -57,12 +57,15 @@ date-fns                         4.1.0      MIT             LICENSE.md
 Ported source code
 ------------------
 
-- src/ascii/** -- port of bas3line/ascii (package ascii.rest v0.4.0, commit
+- src/ascii/**, src/ascii-core/**, src/ascii-kit/** -- port of bas3line/ascii
+  (package ascii.rest v0.4.0, commit
   c0db8a4b3f4303bcb0b12aec69a695fe413f7f65), Copyright (c) 2026 bas3line
   (https://github.com/bas3line), MIT licensed. The upstream MIT license text
-  is retained at src/ascii/UPSTREAM-LICENSE.md; see src/ascii/README.md and
-  src/ascii/upstream-baseline.json for the pinned baseline, update steps and
-  intentional browser-only deviations.
+  ships with this package at ascii/UPSTREAM-LICENSE.md (source repository:
+  src/ascii/UPSTREAM-LICENSE.md); see the packaged ascii/README.md and, in the
+  source repository, src/ascii/README.md and src/ascii/upstream-baseline.json
+  for the pinned baseline, update steps and intentional browser-only
+  deviations.
 
 Embedded assets
 ---------------

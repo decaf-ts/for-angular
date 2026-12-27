@@ -38,6 +38,11 @@
       "glob": "NOTICE",
       "input": ".",
       "output": "."
+    },
+    {
+      "glob": "UPSTREAM-LICENSE.md",
+      "input": "ascii",
+      "output": "ascii"
     }
   ],
   "allowedNonPeerDependencies": [

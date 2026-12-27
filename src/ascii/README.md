@@ -15,9 +15,10 @@ The port is split across three related secondary entry points:
 | `@decaf-ts/for-angular/ascii-core` | The piece contract types (`Category`, `Env`, `Frame`, `Meta`, `Options`, `Piece`) and `banner()` plus its types. | Sharing the piece contract or building banners without the full `ascii` entry. |
 
 Upstream attribution: `ascii.rest` by [@bas3line](https://github.com/bas3line), MIT licensed.
-The upstream license text is kept in `src/ascii/UPSTREAM-LICENSE.md`; the package `NOTICE` carries
-the attribution entry. The split into `ascii-core` and `ascii-kit` does not change the attribution or
-scope: all ported source files retain their upstream headers and comments.
+The upstream license text is kept in `src/ascii/UPSTREAM-LICENSE.md` and shipped with the package
+as `ascii/UPSTREAM-LICENSE.md`; the package `NOTICE` carries the attribution entry. The split into
+`ascii-core` and `ascii-kit` does not change the attribution or scope: all ported source files
+retain their upstream headers and comments.
 
 ## Consumer API
 

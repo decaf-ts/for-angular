@@ -57,7 +57,7 @@ other `@decaf-ts/for-angular/ascii` entry points.
 ## Attribution and license
 
 Port of [`bas3line/ascii`](https://github.com/bas3line/ascii) (`ascii.rest` v0.4.0, MIT). The
-upstream MIT license text is kept in `src/ascii/UPSTREAM-LICENSE.md` and the package `NOTICE`
-carries the attribution entry. The pinned baseline, update steps and intentional deviations live in
-`src/ascii/README.md` (including the `src/ascii-kit/kit/**` re-port locations) and
-`src/ascii/upstream-baseline.json`.
+upstream MIT license text is kept in `src/ascii/UPSTREAM-LICENSE.md`, shipped with the package
+as `ascii/UPSTREAM-LICENSE.md`, and the package `NOTICE` carries the attribution entry. The pinned
+baseline, update steps and intentional deviations live in `src/ascii/README.md` (including the
+`src/ascii-kit/kit/**` re-port locations) and `src/ascii/upstream-baseline.json`.
