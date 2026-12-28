@@ -88,9 +88,13 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
 - **Desktop hover and keyboard focus behavior** (unpinned rail only): `mouseenter` expands after
   `IMENU_HOVER_OPEN_DELAY` (200 ms) by writing the real `collapsed` state; `mouseleave`
   collapses after `IMENU_HOVER_CLOSE_DELAY` (1000 ms) only when `relatedTarget` is set —
-  leaving the window keeps the rail open. Keyboard `focusin` on the collapsed rail expands
-  immediately (ignoring pointer clicks so the 3-state pin cycle stays intact), and `focusout`
-  leaving the panel collapses it back unless the pointer is hovering over it.
+  leaving the window keeps the rail open. The close timer does not collapse while a
+  `:focus-visible` element inside the panel holds focus (a text box does; a clicked button does
+  not), and pointer re-entry cancels a pending close. Keyboard `focusin` on the collapsed rail
+  expands immediately (ignoring pointer clicks so the 3-state pin cycle stays intact), and
+  `focusout` leaving the panel collapses it back unless the pointer is hovering over it; when
+  focus is lost without a target the decision waits one microtask, so an element removed by a
+  panel content swap schedules the hover close instead of collapsing at once.
 - **The scrollbar of the item list and of the footer** is transparent until the menu is hovered or
   holds keyboard focus; its space stays reserved so the icons do not move. Touch devices and
   forced-colors mode keep it visible. Size and shape come from `assets/main.no-core.scss`.

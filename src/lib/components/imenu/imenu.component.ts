@@ -303,7 +303,8 @@ export class DcfIMenuComponent extends DcfMenuComponent {
    * @description Debounce-collapses the expanded unpinned rail on mouseleave.
    * @summary Mirrors the ew-frontend rule: after the close delay the rail collapses only
    * when the pointer moved to another element in the document (`relatedTarget` defined);
-   * leaving the window entirely keeps the rail open.
+   * leaving the window entirely keeps the rail open. A focus-visible element inside the
+   * panel keeps it open too.
    * @param {EventTarget | null} relatedTarget - Element now under the pointer, if any.
    * @return {void}
    */
@@ -312,10 +313,41 @@ export class DcfIMenuComponent extends DcfMenuComponent {
     if (!this.isMatchingBreakpoint() || this.fixed() || this.collapsed()) {
       return;
     }
+    if (relatedTarget === null) {
+      return;
+    }
+    this.scheduleHoverClose();
+  }
+
+  /**
+   * @description Whether keyboard focus currently holds the expanded panel open.
+   * @summary True only when the active element is inside the panel, is not the panel
+   * itself and matches `:focus-visible` (a clicked button does not; a text box does).
+   * @return {boolean} `true` when a focus-visible element inside the panel holds it open.
+   */
+  private focusHoldsPanel(): boolean {
+    const panel = this.panelElement()?.nativeElement;
+    const active = document.activeElement;
+    return !!panel && !!active && active !== panel && panel.contains(active) && active.matches(':focus-visible');
+  }
+
+  /**
+   * @description Schedules the debounced hover collapse.
+   * @summary Cancels a pending close timer and, after `IMENU_HOVER_CLOSE_DELAY`, collapses
+   * the rail unless the component was destroyed, is pinned, or a focus-visible element
+   * inside the panel holds it open.
+   * @return {void}
+   */
+  private scheduleHoverClose(): void {
+    clearTimeout(this.hoverCloseTimer);
     this.hoverCloseTimer = setTimeout(() => {
-      if (!this.imenuDestroyed && relatedTarget !== null && !this.fixed()) {
-        this.collapsed.set(true);
+      if (this.imenuDestroyed || this.fixed()) {
+        return;
       }
+      if (this.focusHoldsPanel()) {
+        return;
+      }
+      this.collapsed.set(true);
     }, IMENU_HOVER_CLOSE_DELAY);
   }
 
@@ -370,6 +402,10 @@ export class DcfIMenuComponent extends DcfMenuComponent {
 
   /**
    * @description Collapses the unpinned rail when keyboard focus leaves the panel unless the pointer is hovering over it.
+   * @summary When `relatedTarget` is null (focus lost without a target) the decision is deferred
+   * one microtask: if the focused element is still in the DOM the rail closes immediately as
+   * before; if it was removed (the panel swapped its content while opening) the hover-close
+   * timer is scheduled instead, so a replacement focus can take over.
    * @param {FocusEvent} event - Focus-out event emitted by the panel.
    * @return {void}
    */
@@ -385,6 +421,20 @@ export class DcfIMenuComponent extends DcfMenuComponent {
     if (panel?.matches(':hover')) {
       return;
     }
-    this.collapsed.set(true);
+    if (relatedTarget !== null) {
+      this.collapsed.set(true);
+      return;
+    }
+    const target = event.target as Node | null;
+    queueMicrotask(() => {
+      if (this.imenuDestroyed || this.fixed() || this.collapsed()) {
+        return;
+      }
+      if (target?.isConnected) {
+        this.collapsed.set(true);
+      } else {
+        this.scheduleHoverClose();
+      }
+    });
   }
 }

@@ -470,6 +470,139 @@ describe('DcfIMenuComponent', () => {
     }
   });
 
+  describe('hover close with focus inside the panel', () => {
+    function stubFocusVisible(el: Element, visible: boolean): void {
+      Object.defineProperty(el, 'matches', {
+        configurable: true,
+        value: (selector: string): boolean =>
+          selector === ':focus-visible' ? visible : Element.prototype.matches.call(el, selector),
+      });
+    }
+
+    async function flushMicrotasks(): Promise<void> {
+      await Promise.resolve();
+      vi.advanceTimersByTime(0);
+    }
+
+    function setupExpanded(): { fixture: ReturnType<typeof createFixture>; aside: HTMLElement } {
+      vi.spyOn(window, 'matchMedia').mockReturnValue({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      } as unknown as MediaQueryList);
+      const fixture = createFixture();
+      fixture.detectChanges();
+      if (!document.body.contains(fixture.nativeElement)) document.body.appendChild(fixture.nativeElement);
+      vi.useFakeTimers();
+      const aside = fixture.nativeElement.querySelector('aside') as HTMLElement;
+      aside.dispatchEvent(new MouseEvent('mouseenter'));
+      vi.advanceTimersByTime(IMENU_HOVER_OPEN_DELAY + 60);
+      expect(fixture.componentInstance.collapsed()).toBe(false);
+      return { fixture, aside };
+    }
+
+    it('keeps the panel open while a focus-visible input inside holds focus, then closes when focus leaves outside', () => {
+      const { fixture, aside } = setupExpanded();
+      try {
+        const input = document.createElement('input');
+        aside.appendChild(input);
+        stubFocusVisible(input, true);
+        input.focus();
+        expect(document.activeElement).toBe(input);
+        aside.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY + 100);
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+
+        const outside = document.createElement('button');
+        document.body.appendChild(outside);
+        input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+        outside.remove();
+        expect(fixture.componentInstance.collapsed()).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('closes after the delay when the focused element inside is a clicked (not focus-visible) button', () => {
+      const { fixture, aside } = setupExpanded();
+      try {
+        const button = document.createElement('button');
+        aside.appendChild(button);
+        stubFocusVisible(button, false);
+        button.focus();
+        aside.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY - 100);
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+        vi.advanceTimersByTime(200);
+        expect(fixture.componentInstance.collapsed()).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('closes after the delay, not before, when the focused element is removed and nothing takes focus', async () => {
+      const { fixture, aside } = setupExpanded();
+      try {
+        const input = document.createElement('input');
+        aside.appendChild(input);
+        stubFocusVisible(input, true);
+        input.focus();
+        // remove the target while the focusout event is being dispatched, as a content swap does
+        input.addEventListener('focusout', () => input.remove(), { once: true });
+        input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+        await flushMicrotasks();
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY - 100);
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+        vi.advanceTimersByTime(200);
+        expect(fixture.componentInstance.collapsed()).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('stays open when the focused element is removed and another panel element takes focus', async () => {
+      const { fixture, aside } = setupExpanded();
+      try {
+        const first = document.createElement('input');
+        const second = document.createElement('input');
+        aside.appendChild(first);
+        aside.appendChild(second);
+        stubFocusVisible(first, true);
+        stubFocusVisible(second, true);
+        first.focus();
+        first.addEventListener(
+          'focusout',
+          () => {
+            first.remove();
+            second.focus();
+            aside.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+          },
+          { once: true }
+        );
+        first.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+        await flushMicrotasks();
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY + 100);
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('cancels a pending hover close when the pointer re-enters the panel', () => {
+      const { fixture, aside } = setupExpanded();
+      try {
+        aside.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY - 100);
+        aside.dispatchEvent(new MouseEvent('mouseenter'));
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY + 100);
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   it('C10: a completed navigation collapses the hover-expanded unpinned rail - the pointer staying over the panel does not hold it open', async () => {
     const router = TestBed.inject(Router);
     vi.spyOn(window, 'matchMedia').mockReturnValue({
