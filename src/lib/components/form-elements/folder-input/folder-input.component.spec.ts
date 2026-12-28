@@ -633,7 +633,6 @@ describe('DcfFolderInputComponent', () => {
       expect(qa('[data-folder-crumb] button').map((el) => el.textContent?.trim())).toEqual(['C:\\', 'Users']);
       expect(qa('[data-folder-panel] nav span[aria-hidden="true"]').map((el) => el.textContent?.trim())).toEqual([
         '\\',
-        '\\',
       ]);
       expect(q('[aria-current="location"]')?.textContent?.trim()).toBe('Ana');
       click(upButton());
@@ -1023,7 +1022,7 @@ describe('DcfFolderInputComponent', () => {
         [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: list,
         [FOLDER_INPUT_CREATE_FOLDER_HANDLER]: () => Promise.resolve(row('/home/docs', 'docs')),
       });
-      await openTree('/home');
+      await openTree('/home/ana');
       expectSlot(folderInputTheme.chevron + ' ' + folderInputTheme.chevronOpen, 'chevronOpen');
       expectSlot(folderInputTheme.panel, 'panel');
       expectSlot(folderInputTheme.path, 'path');

@@ -36,6 +36,7 @@ import { DcfLabelComponent } from '../label/label.component';
 import {
   childFolder,
   folderName,
+  folderRoot,
   folderSeparator,
   folderSteps,
   isInsideFolder,
@@ -785,6 +786,22 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
    */
   protected enterLabel(folder: IFolderInputEntry): string {
     return String(this.translateService.instant('component.folder_input.enter', { name: folder.name }));
+  }
+
+  /**
+   * @description Whether a separator is drawn before the path step at `index`
+   * @summary A root step already ends with its separator (`/`, `C:\`, `\\server\share\`), so
+   * no extra separator is drawn after it.
+   * @param {number} index - zero-based step index in {@link crumbs}.
+   * @return {boolean} `true` when a separator belongs before that step.
+   * @method
+   */
+  protected showSeparator(index: number): boolean {
+    if (index <= 0) return false;
+    const previous = this.crumbs()[index - 1];
+    if (!previous) return false;
+    const root = folderRoot(previous.path);
+    return !(root && normalizeFolderPath(previous.path) === root);
   }
 
   /** Reads a callback from the handlers registry. */

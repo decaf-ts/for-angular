@@ -149,10 +149,10 @@
             @for (
               crumb of crumbs();
               track crumb.path;
-              let first = $first;
-              let last = $last
+              let last = $last;
+              let index = $index
             ) {
-              @if (!first) {
+              @if (showSeparator(index)) {
                 <span
                   [class]="resolvedTheme().crumbSeparator"
                   aria-hidden="true"
