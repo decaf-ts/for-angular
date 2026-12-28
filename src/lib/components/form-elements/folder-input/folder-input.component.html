@@ -24,41 +24,63 @@
         [required]="required()"
         [className]="className()"
       />
+    } @else {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="'component.folder_input.field'"
+        className="sr-only"
+      />
     }
 
-    <div [class]="rowClasses">
-      <input
-        #textInput
-        type="text"
+    <div [class]="resolvedTheme().inputWrap">
+      <ngx-decaf-input
         data-folder-text
-        [id]="inputId()"
+        type="text"
+        [for]="inputId()"
         [name]="name()"
-        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
         [value]="text()"
+        [placeholder]="placeholder()"
         [disabled]="disabled()"
-        [attr.autocomplete]="autocomplete()"
-        [attr.inputmode]="inputmode() || null"
+        [error]="error()"
+        [success]="success()"
+        [autocomplete]="autocomplete()"
         [spellcheck]="spellcheck()"
-        [attr.aria-label]="
-          label()
-            ? null
-            : placeholder() || ('component.folder_input.field' | translate)
-        "
-        [attr.aria-invalid]="error() || handlerError() ? true : null"
-        [attr.aria-describedby]="describedBy()"
-        [class]="resolvedTheme().input"
-        (input)="handleInput($event)"
-        (change)="handleChange($event)"
-        (blur)="handleBlur($event)"
-        (focus)="handleFocus($event)"
-      />
+        [inputmode]="inputmode()"
+        [ariaDescribedBy]="describedBy()"
+        [className]="controlClasses"
+        (inputEvent)="handleInput($event)"
+        (changeEvent)="handleChange($event)"
+        (blurEvent)="handleBlur($event)"
+        (focusEvent)="handleFocus($event)"
+      ></ngx-decaf-input>
 
-      @if (showTree() || showPick()) {
-        <div [class]="resolvedTheme().actions">
+      @if (showPick() || showTree()) {
+        <div
+          [class]="resolvedTheme().actions"
+          data-folder-actions
+        >
+          @if (showPick()) {
+            <ngx-decaf-button
+              type="button"
+              [unstyled]="true"
+              [class]="resolvedTheme().actionHost"
+              [className]="resolvedTheme().actionButton"
+              data-folder-pick
+              ariaLabel="component.folder_input.pick"
+              [disabled]="disabled() || resolvedReadonly() || picking()"
+              (clickEvent)="handlePick()"
+            >
+              <ngx-decaf-icon
+                name="folder-open"
+                [size]="iconSize"
+              />
+            </ngx-decaf-button>
+          }
           @if (showTree()) {
             <ngx-decaf-button
               type="button"
               [unstyled]="true"
+              [class]="resolvedTheme().actionHost"
               [className]="resolvedTheme().actionButton"
               data-folder-toggle
               ariaLabel="component.folder_input.browse"
@@ -77,22 +99,6 @@
                       resolvedTheme().chevronOpen
                     : resolvedTheme().chevron
                 "
-              />
-            </ngx-decaf-button>
-          }
-          @if (showPick()) {
-            <ngx-decaf-button
-              type="button"
-              [unstyled]="true"
-              [className]="resolvedTheme().actionButton"
-              data-folder-pick
-              ariaLabel="component.folder_input.pick"
-              [disabled]="disabled() || resolvedReadonly() || picking()"
-              (clickEvent)="handlePick()"
-            >
-              <ngx-decaf-icon
-                name="folder-open"
-                [size]="iconSize"
               />
             </ngx-decaf-button>
           }
@@ -326,65 +332,20 @@
         </div>
 
         <div [class]="resolvedTheme().footer">
-          <ngx-decaf-button
-            type="button"
-            color="primary"
-            fill="solid"
-            size="small"
-            data-folder-use
-            [className]="resolvedTheme().button"
-            [disabled]="!canUse()"
-            (clickEvent)="handleUseListed()"
-          >
-            {{ 'component.folder_input.use' | translate }}
-          </ngx-decaf-button>
-          @if (showNewFolder()) {
-            @if (creating()) {
-              <div [class]="resolvedTheme().createRow">
-                <ngx-decaf-label
-                  [for]="newFolderInputId()"
-                  [label]="'component.folder_input.new_folder_name'"
-                  className="sr-only"
-                />
-                <input
-                  type="text"
-                  data-folder-new-name
-                  [id]="newFolderInputId()"
-                  [class]="resolvedTheme().createInput"
-                  [placeholder]="
-                    'component.folder_input.new_folder_name' | translate
-                  "
-                  [value]="newFolderName()"
-                  [disabled]="creatingBusy()"
-                  (input)="handleNewFolderInput($event)"
-                  (keydown)="handleNewFolderKeydown($event)"
-                />
-                <ngx-decaf-button
-                  type="button"
-                  color="primary"
-                  fill="solid"
-                  size="small"
-                  data-folder-create
-                  [className]="resolvedTheme().button"
-                  [disabled]="creatingBusy() || !newFolderName().trim()"
-                  (clickEvent)="handleCreateFolder()"
-                >
-                  {{ 'component.folder_input.create' | translate }}
-                </ngx-decaf-button>
-                <ngx-decaf-button
-                  type="button"
-                  color="default"
-                  fill="clear"
-                  size="small"
-                  data-folder-cancel
-                  [className]="resolvedTheme().button"
-                  [disabled]="creatingBusy()"
-                  (clickEvent)="handleCancelCreate()"
-                >
-                  {{ 'component.folder_input.cancel' | translate }}
-                </ngx-decaf-button>
-              </div>
-            } @else {
+          <div [class]="resolvedTheme().footerActions">
+            <ngx-decaf-button
+              type="button"
+              color="primary"
+              fill="solid"
+              size="small"
+              data-folder-use
+              [className]="resolvedTheme().button"
+              [disabled]="!canUse()"
+              (clickEvent)="handleUseListed()"
+            >
+              {{ 'component.folder_input.use' | translate }}
+            </ngx-decaf-button>
+            @if (showNewFolder() && !creating()) {
               <ngx-decaf-button
                 type="button"
                 color="default"
@@ -401,6 +362,52 @@
                 {{ 'component.folder_input.new_folder' | translate }}
               </ngx-decaf-button>
             }
+          </div>
+          @if (showNewFolder() && creating()) {
+            <div [class]="resolvedTheme().createRow">
+              <ngx-decaf-label
+                [for]="newFolderInputId()"
+                [label]="'component.folder_input.new_folder_name'"
+                className="sr-only"
+              />
+              <ngx-decaf-input
+                data-folder-new-name
+                type="text"
+                size="small"
+                [class]="resolvedTheme().createHost"
+                [for]="newFolderInputId()"
+                [name]="newFolderInputId()"
+                [placeholder]="'component.folder_input.new_folder_name'"
+                [value]="newFolderName()"
+                [disabled]="creatingBusy()"
+                (inputEvent)="handleNewFolderInput($event)"
+                (keydown)="handleNewFolderKeydown($event)"
+              ></ngx-decaf-input>
+              <ngx-decaf-button
+                type="button"
+                color="primary"
+                fill="solid"
+                size="small"
+                data-folder-create
+                [className]="resolvedTheme().button"
+                [disabled]="creatingBusy() || !newFolderName().trim()"
+                (clickEvent)="handleCreateFolder()"
+              >
+                {{ 'component.folder_input.create' | translate }}
+              </ngx-decaf-button>
+              <ngx-decaf-button
+                type="button"
+                color="default"
+                fill="clear"
+                size="small"
+                data-folder-cancel
+                [className]="resolvedTheme().button"
+                [disabled]="creatingBusy()"
+                (clickEvent)="handleCancelCreate()"
+              >
+                {{ 'component.folder_input.cancel' | translate }}
+              </ngx-decaf-button>
+            </div>
           }
         </div>
       </div>

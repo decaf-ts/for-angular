@@ -3,6 +3,7 @@ import { fn } from 'storybook/test';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { storySections } from 'src/stories/utils/story-frame';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { DcfInputFieldComponent } from '../input-field/input-field.component';
 import { DcfFolderInputComponent } from './folder-input.component';
 import type {
   FolderInputListFoldersHandler,
@@ -94,15 +95,16 @@ const openNewFolder = async ({ canvasElement }: { canvasElement: HTMLElement }):
  * hint, disabled, read-only branch, error, success); `Browse options` (tree only, chooser only,
  * `browse=false` plain field, list-only handler); `Tree open` with the in-memory tree; `New folder`
  * inline row; `Loading`, `Empty` and `Error` tree states; `Root path` and `Windows paths`; `Long
- * content`; the `theme` override story; and the closing `Dark mode` and `Dark mode (open)` stories
- * that enter in dark and carry the in-canvas theme toggle. Every handler (`listFolders`,
+ * content`; `Side by side` (the folder input beside a plain `ngx-decaf-input` for geometry and
+ * style comparison); the `theme` override story; and the closing `Dark mode` and `Dark mode
+ * (open)` stories that enter in dark and carry the in-canvas theme toggle. Every handler (`listFolders`,
  * `createFolder`, `pickFolder`) runs against the in-memory tree; every output
  * (`inputEvent`/`changeEvent`/`blurEvent`/`focusEvent`/`folderChosenEvent`) is wired with `fn()`.
  */
 const meta: Meta<DcfFolderInputComponent> = {
   title: 'For Angular/Form Elements/Folder Input',
   component: DcfFolderInputComponent,
-  ...getStoryMeta([], [], {
+  ...getStoryMeta([DcfInputFieldComponent], [], {
     parameters: { dcfFrame: 'small' },
     args: {
       theme: undefined,
@@ -173,6 +175,27 @@ export const States: Story = {
         <ngx-decaf-folder-input label="Read only" value="/projects/atlas" [readonly]="true"></ngx-decaf-folder-input>
         <ngx-decaf-folder-input label="Error" value="/projects/atlas" [error]="true" hint="This folder is not allowed"></ngx-decaf-folder-input>
         <ngx-decaf-folder-input label="Success" value="/projects/atlas" [success]="true"></ngx-decaf-folder-input>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * The folder input beside a plain `ngx-decaf-input`: both use the kit field, so height,
+ * padding-left, font-size and border match (geometry proof in the browser).
+ */
+export const SideBySide: Story = {
+  name: 'Side by side',
+  render: () => ({
+    props: { handlers: memoryHandlers() },
+    template: `
+      <div class="space-y-4">
+        <ngx-decaf-folder-input
+          label="Folder input"
+          value="/projects/atlas"
+          [handlers]="handlers"
+        ></ngx-decaf-folder-input>
+        <ngx-decaf-input label="Plain input" value="/projects/atlas"></ngx-decaf-input>
       </div>
     `,
   }),

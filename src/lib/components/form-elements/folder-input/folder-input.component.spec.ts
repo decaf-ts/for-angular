@@ -25,6 +25,7 @@ import type {
   IFolderInputListing,
 } from './folder-input.component';
 import { folderInputTheme } from './theme';
+import { inputFieldTheme } from '../input-field/theme';
 
 const TREE: Record<string, IFolderInputEntry[]> = {
   '/': [
@@ -58,7 +59,7 @@ describe('DcfFolderInputComponent', () => {
     fixture.nativeElement.querySelector(selector) as T | null;
   const qa = <T extends HTMLElement = HTMLElement>(selector: string): T[] =>
     Array.from(fixture.nativeElement.querySelectorAll(selector)) as T[];
-  const input = (): HTMLInputElement => q<HTMLInputElement>('[data-folder-text]')!;
+  const input = (): HTMLInputElement => q<HTMLInputElement>('[data-folder-text] input')!;
   const toggle = (): HTMLButtonElement | null => q<HTMLButtonElement>('[data-folder-toggle] button');
   const pick = (): HTMLButtonElement | null => q<HTMLButtonElement>('[data-folder-pick] button');
   const panel = (): HTMLElement | null => q('[data-folder-panel]');
@@ -73,7 +74,7 @@ describe('DcfFolderInputComponent', () => {
   const newButton = (): HTMLButtonElement | null => q<HTMLButtonElement>('[data-folder-new] button');
   const createButton = (): HTMLButtonElement | null => q<HTMLButtonElement>('[data-folder-create] button');
   const cancelButton = (): HTMLButtonElement | null => q<HTMLButtonElement>('[data-folder-cancel] button');
-  const newNameInput = (): HTMLInputElement | null => q<HTMLInputElement>('[data-folder-new-name]');
+  const newNameInput = (): HTMLInputElement | null => q<HTMLInputElement>('[data-folder-new-name] input');
   const live = (): HTMLElement => q<HTMLElement>('[data-folder-live]')!;
 
   const click = (el: Element | null | undefined): void => {
@@ -179,14 +180,73 @@ describe('DcfFolderInputComponent', () => {
       expect(q('ngx-decaf-label label')?.getAttribute('for')).toBe(component.inputId());
     });
 
-    it('names the input with the placeholder or a translated fallback when it has no label', () => {
-      expect(input().getAttribute('aria-label')).toBe('Folder path');
-      fixture.componentRef.setInput('placeholder', 'Pick a folder');
-      fixture.detectChanges();
-      expect(input().getAttribute('aria-label')).toBe('Pick a folder');
+    it('labels the input with a translated sr-only label when it has no label', () => {
+      const labels = qa('ngx-decaf-label');
+      expect(labels).toHaveLength(1);
+      expect(labels[0].textContent).toContain('Folder path');
+      expect(q('ngx-decaf-label label')?.getAttribute('for')).toBe(component.inputId());
+      expect(input().getAttribute('aria-label')).toBeNull();
       fixture.componentRef.setInput('label', 'Folder');
       fixture.detectChanges();
-      expect(input().getAttribute('aria-label')).toBeNull();
+      expect(qa('ngx-decaf-label')).toHaveLength(1);
+      expect(q('ngx-decaf-label')?.textContent).toContain('Folder');
+      expect(q('ngx-decaf-label')?.classList.contains('sr-only')).toBe(false);
+    });
+
+    it('uses the kitchen-sink input for the path field with the kit size, border and state classes', () => {
+      expect(input().closest('ngx-decaf-input')).toBeTruthy();
+      for (const token of inputFieldTheme.size.default.split(' ').filter(Boolean)) {
+        expect(input().classList.contains(token), token).toBe(true);
+      }
+      expect(input().classList.contains('border')).toBe(true);
+      expect(input().classList.contains('rounded-lg')).toBe(true);
+      expect(input().classList.contains('px-4')).toBe(true);
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(input().disabled).toBe(true);
+      expect(input().classList.contains('bg-gray-100')).toBe(true);
+      fixture.componentRef.setInput('disabled', false);
+      fixture.componentRef.setInput('error', true);
+      fixture.detectChanges();
+      expect(input().classList.contains('border-error-500')).toBe(true);
+      expect(input().getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('renders the folder chooser first and the chevron last inside the centred actions wrapper', () => {
+      setHandlers({
+        [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(),
+        [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
+      });
+      const field = q('[data-folder-text]')!;
+      const actions = q('[data-folder-actions]')!;
+      expect(actions).toBeTruthy();
+      expect(field.nextElementSibling).toBe(actions);
+      expect(actions.classList.contains('absolute')).toBe(true);
+      expect(actions.classList.contains('top-1/2')).toBe(true);
+      expect(actions.classList.contains('-translate-y-1/2')).toBe(true);
+      const buttons = Array.from(actions.querySelectorAll('ngx-decaf-button'));
+      expect(buttons).toHaveLength(2);
+      expect(buttons[0].hasAttribute('data-folder-pick')).toBe(true);
+      expect(buttons[1].hasAttribute('data-folder-toggle')).toBe(true);
+      expect(buttons[0].classList.contains('flex')).toBe(true);
+      expect(buttons[1].classList.contains('flex')).toBe(true);
+      expect(buttons[1].querySelector('button')?.classList.contains('flex')).toBe(true);
+    });
+
+    it('reserves the end padding of the kit input for the actions that show', () => {
+      setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler() });
+      expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(true);
+      expect(input().classList.contains(folderInputTheme.controlTwoActions)).toBe(false);
+      setHandlers({
+        [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(),
+        [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
+      });
+      expect(input().classList.contains(folderInputTheme.controlTwoActions)).toBe(true);
+      expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(false);
+      fixture.componentRef.setInput('browse', false);
+      fixture.detectChanges();
+      expect(input().classList.contains(folderInputTheme.controlTwoActions)).toBe(false);
+      expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(false);
     });
 
     it('draws neither button without handlers and without a browser chooser', () => {
@@ -388,7 +448,7 @@ describe('DcfFolderInputComponent', () => {
       const alert = q('[role="alert"]');
       expect(alert?.textContent).toContain('No access to the disk');
       expect(component.value()).toBe('/home/typed');
-      expect(input().getAttribute('aria-invalid')).toBe('true');
+      expect(input().getAttribute('aria-invalid')).toBeNull();
       expect(input().getAttribute('aria-describedby')).toContain(alert?.id);
       expect(pick()?.disabled).toBe(false);
       click(pick());
@@ -573,7 +633,7 @@ describe('DcfFolderInputComponent', () => {
       await flush();
       const alert = q('[role="alert"]');
       expect(alert?.textContent).toContain('Server unavailable');
-      expect(input().getAttribute('aria-invalid')).toBe('true');
+      expect(input().getAttribute('aria-invalid')).toBeNull();
       expect(input().getAttribute('aria-describedby')).toContain(alert?.id);
       expect(component.value()).toBe('/home');
       expect(panel()?.textContent).toContain('Server unavailable');
@@ -704,6 +764,25 @@ describe('DcfFolderInputComponent', () => {
       });
       return { list, create };
     };
+
+    it('uses the small kit input for the new folder name', async () => {
+      const { list, create } = createListing();
+      setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: list, [FOLDER_INPUT_CREATE_FOLDER_HANDLER]: create });
+      await openTree('/home');
+      click(newButton());
+      await flush();
+      const host = q('[data-folder-new-name]');
+      const native = newNameInput();
+      expect(host?.tagName.toLowerCase()).toBe('ngx-decaf-input');
+      expect(native?.closest('ngx-decaf-input')).toBeTruthy();
+      expect(native?.id).toBe(component.newFolderInputId());
+      expect(native?.classList.contains('h-[calc(var(--dcf-control-height)-0.5rem)]')).toBe(true);
+      expect(native?.classList.contains('border')).toBe(true);
+      expect(native?.classList.contains('rounded-lg')).toBe(true);
+      for (const token of folderInputTheme.createHost.split(' ').filter(Boolean)) {
+        expect(host?.classList.contains(token), token).toBe(true);
+      }
+    });
 
     it('offers "New folder" only with a createFolder handler and newFolder on', async () => {
       const { list } = createListing();
@@ -976,7 +1055,7 @@ describe('DcfFolderInputComponent', () => {
       expect(found, `slot ${label}: ${classes}`).toBe(true);
     };
 
-    it('renders every field row slot through the DOM', async () => {
+    it('renders every field slot through the DOM', async () => {
       setHandlers({
         [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(),
         [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
@@ -984,24 +1063,14 @@ describe('DcfFolderInputComponent', () => {
       fixture.componentRef.setInput('value', '/home');
       fixture.detectChanges();
       expectSlot(folderInputTheme.root, 'root');
-      expectSlot(folderInputTheme.row, 'row');
-      expectSlot(folderInputTheme.rowState.default, 'rowState.default');
-      expectSlot(folderInputTheme.input, 'input');
+      expectSlot(folderInputTheme.inputWrap, 'inputWrap');
+      expectSlot(folderInputTheme.controlTwoActions, 'controlTwoActions');
       expectSlot(folderInputTheme.actions, 'actions');
+      expectSlot(folderInputTheme.actionHost, 'actionHost');
       expectSlot(folderInputTheme.actionButton, 'actionButton');
       expectSlot(folderInputTheme.chevron, 'chevron');
-      fixture.componentRef.setInput('disabled', true);
-      fixture.detectChanges();
-      expectSlot(folderInputTheme.rowState.disabled, 'rowState.disabled');
-      fixture.componentRef.setInput('disabled', false);
-      fixture.componentRef.setInput('success', true);
-      fixture.detectChanges();
-      expectSlot(folderInputTheme.rowState.success, 'rowState.success');
-      fixture.componentRef.setInput('success', false);
-      fixture.componentRef.setInput('error', true);
-      fixture.detectChanges();
-      expectSlot(folderInputTheme.rowState.error, 'rowState.error');
-      fixture.componentRef.setInput('error', false);
+      setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler() });
+      expectSlot(folderInputTheme.controlOneAction, 'controlOneAction');
       fixture.componentRef.setInput('hint', 'Hint');
       fixture.detectChanges();
       expectSlot(folderInputTheme.hint, 'hint');
@@ -1041,11 +1110,12 @@ describe('DcfFolderInputComponent', () => {
       expectSlot(folderInputTheme.enterButton, 'enterButton');
       expectSlot(folderInputTheme.notice, 'notice');
       expectSlot(folderInputTheme.footer, 'footer');
+      expectSlot(folderInputTheme.footerActions, 'footerActions');
       expectSlot(folderInputTheme.button, 'button');
       click(newButton());
       await flush();
       expectSlot(folderInputTheme.createRow, 'createRow');
-      expectSlot(folderInputTheme.createInput, 'createInput');
+      expectSlot(folderInputTheme.createHost, 'createHost');
       click(cancelButton());
       await flush();
       const empty = listHandler(() => ({ path: '/home', folders: [] }));
@@ -1090,12 +1160,13 @@ describe('DcfFolderInputComponent', () => {
         [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
       });
       await openTree('/home');
-      fixture.componentRef.setInput('theme', { row: 'theme-probe-row' });
+      fixture.componentRef.setInput('theme', { panel: 'theme-probe-panel' });
       fixture.detectChanges();
-      const rowEl = fixture.nativeElement.querySelector('.theme-probe-row') as HTMLElement | null;
-      expect(rowEl).toBeTruthy();
-      for (const token of folderInputTheme.rowState.default.split(' ').filter(Boolean)) {
-        expect(rowEl?.classList.contains(token), token).toBe(true);
+      const panelEl = fixture.nativeElement.querySelector('.theme-probe-panel') as HTMLElement | null;
+      expect(panelEl).toBeTruthy();
+      const pathEl = q('[data-folder-panel] nav');
+      for (const token of folderInputTheme.path.split(' ').filter(Boolean)) {
+        expect(pathEl?.classList.contains(token), token).toBe(true);
       }
       expectThemeOverrideRendered(fixture);
     });

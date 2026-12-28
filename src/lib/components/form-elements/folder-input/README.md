@@ -11,11 +11,15 @@ renderer. It knows nothing about any server or workspace: a folder tree comes fr
 `listFolders` handler, folder creation from `createFolder`, and the folder chooser from `pickFolder`
 (or the browser folder chooser when no handler is registered).
 
-One row draws the field border and the focus (`focus-within`): the text input plus, inside its
-border at the end, an open-folder icon button (chooser) and a chevron (tree). The tree panel opens
-in the flow of the page under the field: clickable path on top, an up row, one row per folder (the
-name chooses the folder and closes; the chevron enters it), "Use this folder" and the inline
-"New folder" row at the bottom. It ships loading, empty, error and truncated states.
+The field is a kit `ngx-decaf-input` (height, padding, text size, border, focus, disabled and
+error come from the input field theme). Overlaid at the end of the field, vertically centred, are
+an open-folder icon button (chooser) first and a chevron (tree) last, at the far end; the field
+reserves end padding for the actions that show. The tree panel opens in the flow of the page under
+the field, styled after the select and dropdown panels: clickable path on top, an up row, one row
+per folder (the name chooses the folder and closes; the chevron enters it), and a footer with
+"Use this folder" and "New folder" (same kit button size, one line) or the inline new folder row
+(the new folder name is a small kit `ngx-decaf-input`). It ships loading, empty, error and
+truncated states.
 
 ## Consumer API
 
@@ -38,10 +42,10 @@ name chooses the folder and closes; the chevron enters it), "Use this folder" an
 ```
 
 Inherited field bindings: `value`, `label`, `placeholder`, `hint`/`helperText`, `required`,
-`disabled`, `readonly`, `error`, `success`, `formControl`, `formGroup`, `name`, `path`, `className`,
-`theme` (partial override of `folderInputTheme`). Outputs: `inputEvent` on typing, `changeEvent` on
-commit and on any chosen folder, `blurEvent`/`focusEvent`, and `folderChosenEvent` carrying
-`IFolderInputFolder` (`{ name, path?, handle? }`).
+`disabled`, `readonly`, `error`, `success`, `formControl`, `formGroup`, `name`, `path`, `className`
+(forwarded to the kit input), `theme` (partial override of `folderInputTheme`). Outputs:
+`inputEvent` on typing, `changeEvent` on commit and on any chosen folder, `blurEvent`/`focusEvent`,
+and `folderChosenEvent` carrying `IFolderInputFolder` (`{ name, path?, handle? }`).
 
 ### Handlers (`handlers` registry, also `@uihandlers` / route `handlers`)
 
@@ -103,6 +107,9 @@ Linux, Windows and UNC paths are handled by `paths.ts` (exported: `folderRoot`, 
   `folderChosenEvent`; do not expect a path string from it.
 - `rootPath` is a screen bound only; never treat it as an access control.
 - The handler messages are shown verbatim (not translated); only the fallback text uses i18n.
+- Never replace the field with a native `<input>` or `ngx-decaf-input` with field look classes: the
+  kit input owns border, focus, disabled and error; `className` is the only styling hook. Without a
+  `label` a translated `sr-only` label names the field.
 
 ## Tests
 

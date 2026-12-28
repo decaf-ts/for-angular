@@ -27,11 +27,13 @@ import { afterNextRender } from '@angular/core';
 import type { AbstractControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
+import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/config';
 import { Dynamic } from '../../../engine/decorators';
 import { mergeTheme } from '../../../shared/helpers';
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfIconComponent } from '../../icon/icon.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
+import { DcfInputFieldComponent } from '../input-field/input-field.component';
 import { DcfLabelComponent } from '../label/label.component';
 import {
   childFolder,
@@ -45,7 +47,7 @@ import {
 } from './paths';
 import type { FolderStep } from './paths';
 import { FOLDER_INPUT_ICON_SIZE, folderInputTheme } from './theme';
-import type { FolderInputRowState, IFolderInputTheme } from './theme';
+import type { IFolderInputTheme } from './theme';
 
 /**
  * @description Handler registry key of the folder listing callback
@@ -240,6 +242,7 @@ export async function pickFolderFromBrowser(_value = ''): Promise<IFolderInputFo
     TranslatePipe,
     DcfLabelComponent,
     DcfFieldErrorComponent,
+    DcfInputFieldComponent,
     DcfButtonComponent,
     DcfIconComponent,
   ],
@@ -379,20 +382,12 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   });
 
   /** IDs that describe the input: validation error while set, handler failure, then the helper. */
-  protected readonly describedBy = computed<string | null>(() => {
+  protected readonly describedBy = computed<string | undefined>(() => {
     const ids: string[] = [];
     if (this.error() && (this.inCrudField || this.formControl())) ids.push(this.errorDomId());
     if (this.handlerError()) ids.push(this.handlerErrorDomId());
     if (this.hint() || this.helperText()) ids.push(this.helperDomId());
-    return [...new Set(ids)].join(' ') || null;
-  });
-
-  /** Field row state driving its border, surface and focus classes. */
-  protected readonly rowState = computed<FolderInputRowState>(() => {
-    if (this.disabled()) return 'disabled';
-    if (this.error() || this.handlerError()) return 'error';
-    if (this.success()) return 'success';
-    return 'default';
+    return [...new Set(ids)].join(' ') || undefined;
   });
 
   /** Clickable path steps on top of the panel, cut at `rootPath` when the listed folder is inside it. */
@@ -429,10 +424,15 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   /** Whether "Use this folder" can choose the listed folder. */
   protected readonly canUse = computed<boolean>(() => !!this.listedPath() && !this.loading() && !this.listFailed());
 
-  /** Classes of the field row. */
-  protected get rowClasses(): string {
+  /** Number of action buttons shown at the end of the field. */
+  protected readonly actionCount = computed<number>(() => (this.showPick() ? 1 : 0) + (this.showTree() ? 1 : 0));
+
+  /** Classes forwarded to the kit input: end padding reserved for the actions and the caller classes. */
+  protected get controlClasses(): string {
     const theme = this.resolvedTheme();
-    return `${theme.row} ${theme.rowState[this.rowState()]} ${this.className()}`.trim();
+    const reserve =
+      this.actionCount() === 2 ? theme.controlTwoActions : this.actionCount() === 1 ? theme.controlOneAction : '';
+    return `${reserve} ${this.className()}`.trim();
   }
 
   constructor() {
@@ -453,27 +453,27 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   }
 
   /**
-   * @description Take the path typed in the field
-   * @param {Event} event - native input event.
+   * @description Take the path typed in the kit input
+   * @param {InputInputEventDetail} detail - input event detail emitted by `ngx-decaf-input`.
    * @return {void}
    * @method
    */
-  handleInput(event: Event): void {
-    const path = (event.target as HTMLInputElement).value;
+  handleInput(detail: InputInputEventDetail): void {
+    const path = detail?.value == null ? '' : String(detail.value);
     this.writeValue(path);
-    this.inputEvent.emit({ value: path, event });
+    this.inputEvent.emit({ value: path, event: detail?.event });
   }
 
   /**
-   * @description Take the path committed in the field
-   * @param {Event} event - native change event.
+   * @description Take the path committed in the kit input
+   * @param {InputChangeEventDetail} detail - change event detail emitted by `ngx-decaf-input`.
    * @return {void}
    * @method
    */
-  handleChange(event: Event): void {
-    const path = (event.target as HTMLInputElement).value;
+  handleChange(detail: InputChangeEventDetail): void {
+    const path = detail?.value == null ? '' : String(detail.value);
     this.writeValue(path);
-    this.changeEvent.emit({ value: path, event });
+    this.changeEvent.emit({ value: path, event: detail?.event });
   }
 
   /**
@@ -601,13 +601,13 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   }
 
   /**
-   * @description Take the name typed in the inline new folder input
-   * @param {Event} event - native input event.
+   * @description Take the name typed in the inline new folder kit input
+   * @param {InputInputEventDetail} detail - input event detail emitted by `ngx-decaf-input`.
    * @return {void}
    * @method
    */
-  handleNewFolderInput(event: Event): void {
-    this.newFolderName.set((event.target as HTMLInputElement).value);
+  handleNewFolderInput(detail: InputInputEventDetail): void {
+    this.newFolderName.set(detail?.value == null ? '' : String(detail.value));
   }
 
   /**
@@ -923,7 +923,7 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   }
 
   private textInput(): HTMLInputElement | null {
-    return this.host.nativeElement.querySelector<HTMLInputElement>('[data-folder-text]');
+    return this.host.nativeElement.querySelector<HTMLInputElement>('[data-folder-text] input');
   }
 
   private toggleButton(): HTMLButtonElement | null {
@@ -943,7 +943,7 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   }
 
   private newFolderInput(): HTMLInputElement | null {
-    return this.host.nativeElement.querySelector<HTMLInputElement>('[data-folder-new-name]');
+    return this.host.nativeElement.querySelector<HTMLInputElement>('[data-folder-new-name] input');
   }
 
   private rowButtons(): HTMLElement[] {
