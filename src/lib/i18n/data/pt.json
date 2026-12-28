@@ -1104,6 +1104,27 @@
       "select_files": "Selecionar arquivos",
       "drop_area_label": "Carregamento de ficheiros"
     },
+    "folder_input": {
+      "browse": "Explorar pastas",
+      "pick": "Escolher pasta",
+      "field": "Caminho da pasta",
+      "path": "Caminho",
+      "panel": "Pastas",
+      "up": "Subir",
+      "enter": "Abrir {name}",
+      "use": "Usar esta pasta",
+      "new_folder": "Nova pasta",
+      "new_folder_name": "Nome da pasta",
+      "create": "Criar",
+      "cancel": "Cancelar",
+      "loading": "Carregando pastas…",
+      "empty": "Nenhuma pasta aqui",
+      "retry": "Tentar novamente",
+      "truncated": "Mostrando as primeiras {count} pastas",
+      "chosen": "Pasta escolhida: {name}",
+      "created": "Pasta criada: {name}",
+      "failed": "Não foi possível concluir a ação"
+    },
     "dashboard": {
       "palette": "Componentes",
       "emptyPalette": "Nenhum componente de dashboard registado.",

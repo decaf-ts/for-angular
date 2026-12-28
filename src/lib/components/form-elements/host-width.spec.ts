@@ -19,6 +19,7 @@ const AFFECTED_TAGS = [
   'ngx-decaf-input',
   'ngx-decaf-password-field',
   'ngx-decaf-date-picker',
+  'ngx-decaf-folder-input',
   'ngx-decaf-time-picker',
   'ngx-decaf-text-area',
   'ngx-decaf-range',

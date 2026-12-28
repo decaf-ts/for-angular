@@ -1104,6 +1104,27 @@
       "select_files": "Select files",
       "drop_area_label": "File upload"
     },
+    "folder_input": {
+      "browse": "Browse folders",
+      "pick": "Choose folder",
+      "field": "Folder path",
+      "path": "Path",
+      "panel": "Folders",
+      "up": "Go up",
+      "enter": "Open {name}",
+      "use": "Use this folder",
+      "new_folder": "New folder",
+      "new_folder_name": "Folder name",
+      "create": "Create",
+      "cancel": "Cancel",
+      "loading": "Loading folders…",
+      "empty": "No folders here",
+      "retry": "Try again",
+      "truncated": "Showing the first {count} folders",
+      "chosen": "Folder chosen: {name}",
+      "created": "Folder created: {name}",
+      "failed": "Could not complete the action"
+    },
     "dashboard": {
       "palette": "Components",
       "emptyPalette": "No dashboard components registered.",

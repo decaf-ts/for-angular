@@ -20,6 +20,7 @@ import { selectTheme } from './components/form-elements/select/theme';
 import { pinTheme } from './components/form-elements/pin/theme';
 import { fileInputTheme } from './components/form-elements/file-input/theme';
 import { datePickerTheme } from './components/form-elements/date-picker/theme';
+import { folderInputTheme } from './components/form-elements/folder-input/theme';
 import { timePickerTheme } from './components/form-elements/time-picker/theme';
 import { progressTheme } from './components/progress/theme';
 import { tooltipTheme } from './directives/tooltip/config';
@@ -97,6 +98,10 @@ describe('placeholder contrast (owner decision 2026-12-10)', () => {
         /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/,
       ],
       [
+        'src/lib/components/form-elements/folder-input/theme.ts',
+        /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/,
+      ],
+      [
         'src/lib/components/form-elements/select/theme.ts',
         /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/,
       ],
@@ -122,6 +127,10 @@ describe('placeholder contrast (owner decision 2026-12-10)', () => {
       ['src/lib/directives/form-field/config.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/form-elements/multi-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/form-elements/file-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      [
+        'src/lib/components/form-elements/folder-input/theme.ts',
+        /placeholder:text-gray-400|placeholder:text-white\/30/,
+      ],
       ['src/lib/components/form-elements/select/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/searchbar/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       [
@@ -620,6 +629,8 @@ describe('control size tokens', () => {
       multiInputRow: multiInputTheme.row,
       pinBox: pinTheme.box,
       fileInput: fileInputTheme.input,
+      folderInputRow: folderInputTheme.row,
+      folderInputInput: folderInputTheme.input,
       datePickerControl: datePickerTheme.control,
       timePickerControl: timePickerTheme.control,
     };

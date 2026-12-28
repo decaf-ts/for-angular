@@ -26,6 +26,8 @@ export * from './form-elements/checkbox/checkbox.component';
 export * from './form-elements/date-picker/date-picker.component';
 export * from './form-elements/error-message/error.component';
 export * from './form-elements/file-input/file-input.component';
+export * from './form-elements/folder-input/folder-input.component';
+export * from './form-elements/folder-input/paths';
 export * from './form-elements/input-field/input-field.component';
 export * from './form-elements/input-field/theme';
 export * from './form-elements/label/label.component';
