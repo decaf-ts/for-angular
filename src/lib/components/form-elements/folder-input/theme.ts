@@ -57,7 +57,7 @@ export const FOLDER_INPUT_ICON_SIZE = 'calc(var(--dcf-control-height)*1/2)';
  * @property {string} skeletonBar - Pulsing name placeholder of a loading row.
  * @property {string} notice - Note shown under a truncated folder list.
  * @property {string} footer - Bottom area of the panel: the actions row and the inline create row.
- * @property {string} footerActions - One-line row holding "Use this folder" and "New folder".
+ * @property {string} footerActions - One-line row, aligned to the right, holding "Use this folder" and "New folder".
  * @property {string} createRow - Inline name field with create and cancel buttons.
  * @property {string} createHost - Flex layout classes of the host of the kit input used for the new folder name.
  * @property {string} button - `normal-case!` for the standard kit buttons inside the panel.
@@ -166,7 +166,7 @@ export const folderInputTheme = {
     'h-[calc(var(--dcf-control-height)*1/3)] w-32 max-w-[60%] animate-pulse rounded bg-gray-200 motion-reduce:animate-none dark:bg-gray-700',
   notice: 'm-0 px-3 py-1 text-xs text-gray-500 dark:text-gray-400',
   footer: 'flex flex-col gap-2 border-t border-gray-200 p-2 dark:border-gray-700',
-  footerActions: 'flex flex-wrap items-center gap-2',
+  footerActions: 'flex flex-wrap items-center justify-end gap-2',
   createRow: 'flex w-full min-w-0 items-center gap-2',
   createHost: 'flex min-w-24 flex-1',
   button: 'normal-case!',

@@ -20,7 +20,7 @@ keyboard order. The tree chevron sits alone at the END of the field, vertically 
 select chevron does. The field reserves start/end padding for the buttons that show. The tree
 panel opens in the flow of the page under the field, styled after the select and dropdown panels:
 clickable path on top, an up row, one row per folder (the name chooses the folder and closes; the
-chevron enters it), and a footer with "Use this folder" and "New folder" (same kit button size,
+chevron enters it), and a footer with "Use this folder" and "New folder" at the right (same kit button size,
 one line) or the inline new folder row (the new folder name is a small kit `ngx-decaf-input`).
 It ships loading, empty, error and truncated states.
 
