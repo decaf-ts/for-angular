@@ -62,8 +62,10 @@ describe('DcfMultiInputComponent', () => {
     const input = rowInputs()[0];
     for (const token of ['placeholder:text-gray-500', 'dark:placeholder:text-white/50'])
       expect(input.classList.contains(token)).toBe(true);
-    expect(input.className).not.toContain('placeholder:text-gray-400');
+    expect(input.className).not.toMatch(/(?<!disabled:)placeholder:text-gray-400/);
     expect(input.className).not.toContain('placeholder:text-white/30');
+    for (const token of ['disabled:placeholder:text-gray-600!', 'dark:disabled:placeholder:text-gray-400!'])
+      expect(multiInputTheme.rowInput).toContain(token);
 
     // The remove affordance only renders past the last-row invariant (one row stays undeletable).
     fixture.componentRef.setInput('value', ['alpha', 'beta']);

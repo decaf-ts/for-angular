@@ -79,6 +79,8 @@ const code = await presentModalPin({ length: 4, mustConfirmCode: false }, true, 
 - `codeCompleteEvent` carries `data: code` so a pin rendered inside `ngx-decaf-modal` confirms and
   dismisses with the code; `codeChangeEvent` is in `MODAL_FIELD_EVENTS` so partial typing never
   dismisses the modal.
+- Disabled boxes use the shared `DISABLED_FIELD_CLASSES` palette (`gray-600` text on
+  `gray-100` light, `gray-400` on `gray-800` dark, no opacity, 4.5:1).
 - READ/DELETE operations and `readonly` render the label plus a masked value (dots; never plain
   when `isCodeHidden`).
 - Per-box `<label class="sr-only">` labels use `component.pin.digit` ("Digit {0} of {1}"); titles

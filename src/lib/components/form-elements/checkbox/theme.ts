@@ -6,6 +6,7 @@
  * toggle-switch appearance (track and knob state maps per color) and the hint margins of each
  * rendering branch.
  */
+import { DISABLED_TEXT_CLASSES } from '../../../shared/constants';
 
 /**
  * @description Class map describing the visual contract of the checkbox component.
@@ -32,6 +33,8 @@
  * @property {Readonly<Record<'blue' | 'gray', string>>} minusIcon - Class string of the minus
  * sprite overlaid on an indeterminate box, keyed by the `color` input.
  * @property {string} optionText - Option/label text beside a box; its font size is `--dcf-control-height` * 7/18 (14px at the 36px base).
+ * @property {string} optionTextDisabled - Disabled text palette appended to every label text
+ * element inside a disabled checkbox label (the inner span carries its own text colour).
  * @property {string} requiredMark - Required asterisk appended to the label.
  * @property {Readonly<Record<'options' | 'single' | 'switcher', string>>} hint - Helper/hint
  * text classes per rendering branch (each branch carries its own margin).
@@ -69,6 +72,7 @@ export interface ICheckboxTheme {
   readonly checkIcon: Readonly<Record<'blue' | 'gray', string>>;
   readonly minusIcon: Readonly<Record<'blue' | 'gray', string>>;
   readonly optionText: string;
+  readonly optionTextDisabled: string;
   readonly requiredMark: string;
   readonly hint: Readonly<Record<'options' | 'single' | 'switcher', string>>;
   readonly switch: Readonly<Record<'knobBase' | 'trackBase' | 'trackDisabled', string>>;
@@ -101,19 +105,19 @@ export const checkboxTheme = {
   inlineGroup: 'flex flex-row gap-2',
   boxLabel: {
     base: 'flex min-h-6 items-center group',
-    disabled: 'cursor-not-allowed opacity-60',
+    disabled: `cursor-not-allowed ${DISABLED_TEXT_CLASSES}`,
     enabled: 'cursor-pointer',
   },
   switchLabel: {
     base: 'flex cursor-pointer select-none gap-3 text-sm font-medium',
-    disabled: 'text-gray-400 cursor-not-allowed opacity-60',
+    disabled: `cursor-not-allowed ${DISABLED_TEXT_CLASSES}`,
     enabled: 'text-gray-700 dark:text-gray-300',
   },
   hiddenInput:
     'peer sr-only focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   boxWrap: 'relative w-[calc(var(--dcf-control-height)*5/9)] h-[calc(var(--dcf-control-height)*5/9)] shrink-0 flex items-center justify-center',
   boxInput:
-    'w-[calc(var(--dcf-control-height)*5/9)] h-[calc(var(--dcf-control-height)*5/9)] appearance-none cursor-pointer dark:border-gray-400 border border-gray-500 checked:border-transparent rounded-md disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint focus:ring-2',
+    'w-[calc(var(--dcf-control-height)*5/9)] h-[calc(var(--dcf-control-height)*5/9)] appearance-none cursor-pointer dark:border-gray-400 border border-gray-500 checked:border-transparent rounded-md disabled:cursor-not-allowed disabled:border-gray-300 dark:disabled:border-gray-700 disabled:checked:bg-gray-500! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint focus:ring-2',
   checkIcon: {
     blue: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white',
     gray: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
@@ -123,6 +127,7 @@ export const checkboxTheme = {
     gray: 'absolute pointer-events-none top-1/2 left-1/2 w-[calc(var(--dcf-control-height)/3)] h-[calc(var(--dcf-control-height)/3)] -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
   },
   optionText: 'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-800 dark:text-gray-200',
+  optionTextDisabled: DISABLED_TEXT_CLASSES,
   requiredMark: 'text-error-500 ml-0.5',
   hint: {
     options: 'text-xs text-gray-500 dark:text-gray-400',

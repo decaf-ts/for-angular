@@ -9,6 +9,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../../engine/decorators';
+import { DISABLED_FIELD_CLASSES } from '../../../shared/constants';
 
 import { ElementSizes } from '@decaf-ts/ui-decorators';
 import type { InputFieldSize } from '../../../shared/types';
@@ -182,7 +183,7 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
     let inputClasses = `${this.resolvedTheme().size[this.size()]} w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50 ${this.className()}`;
 
     if (this.disabled()) {
-      inputClasses += ` text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;
+      inputClasses += ` ${DISABLED_FIELD_CLASSES}`;
     } else if (this.error()) {
       inputClasses += ` bg-transparent border-error-500 focus:border-error-500 focus:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus:border-error-400`;
     } else {

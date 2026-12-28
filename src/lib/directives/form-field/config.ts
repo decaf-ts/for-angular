@@ -5,6 +5,7 @@
  */
 import type { InputChangeEventDetail, SelectCustomEvent } from '@ionic/angular';
 import type { InputInputEventDetail } from '@ionic/core';
+import { DISABLED_FIELD_CLASSES } from '../../shared/constants';
 
 export type { InputChangeEventDetail, InputInputEventDetail, SelectCustomEvent };
 
@@ -40,8 +41,7 @@ export interface IFormFieldTheme {
  */
 export const formFieldTheme: IFormFieldTheme = {
   base: 'w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50',
-  disabled:
-    'text-gray-500 border-gray-300 opacity-40 bg-gray-100 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700',
+  disabled: DISABLED_FIELD_CLASSES,
   error:
     'bg-transparent border-error-500 focus:border-error-500 focus:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus:border-error-400',
   success:

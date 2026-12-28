@@ -114,7 +114,12 @@
                 </div>
               }
             } @else {
-              <span [class]="resolvedTheme().placeholder">
+              <span
+                [class]="
+                  resolvedTheme().placeholder +
+                  (disabled() ? ' ' + resolvedTheme().placeholderDisabled : '')
+                "
+              >
                 {{
                   placeholder()
                     ? (placeholder() | translate)

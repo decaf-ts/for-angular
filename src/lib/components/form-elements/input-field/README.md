@@ -38,7 +38,9 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   (blurEvent)=".." (focusEvent)=".."/>
 ```
 
-- Validation-state classes: `error` -> error border/ring, `disabled` -> muted/opacity,
+- Validation-state classes: `error` -> error border/ring, `disabled` -> shared
+  `DISABLED_FIELD_CLASSES` (no opacity): `gray-600` text on `gray-100` (light) and
+  `gray-400` on `gray-800` (dark), 4.5:1 (locked by `src/lib/tokens.spec.ts`),
   `success` -> the default palette (no colour change), else the neutral focus-primary set
   (see the `elementClass` override). Focus contract (single indicator, do not
   regress): the control carries `focus:outline-none` (browser default outline

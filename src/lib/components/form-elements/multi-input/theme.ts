@@ -6,6 +6,7 @@
  * state palettes, the row drag handle, the row remove affordance, the action buttons row, the
  * max-items message area (with its pending and reached palettes) and the hint text.
  */
+import { DISABLED_FIELD_CLASSES } from '../../../shared/constants';
 
 /**
  * @description Row state palettes of the multi-input surface.
@@ -86,15 +87,14 @@ export const multiInputTheme = {
   rowStates: {
     default:
       'bg-transparent text-gray-800 border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus-within:border-primary-300',
-    disabled:
-      'text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700',
+    disabled: DISABLED_FIELD_CLASSES,
     error:
       'bg-transparent border-error-500 focus-within:border-error-500 focus-within:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus-within:border-error-400',
     success:
       'bg-transparent text-gray-800 border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus-within:border-primary-300',
   },
   rowInput:
-    'h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm leading-5 outline-hidden placeholder:text-gray-500 disabled:cursor-not-allowed dark:placeholder:text-white/50',
+    'h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm leading-5 outline-hidden placeholder:text-gray-500 disabled:cursor-not-allowed disabled:placeholder:text-gray-600! dark:placeholder:text-white/50 dark:disabled:placeholder:text-gray-400!',
   dragHandle: 'dcf-drag-handle shrink-0 cursor-grab text-gray-500 dark:text-gray-500',
   dragHandleButton:
     'rounded-md p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',

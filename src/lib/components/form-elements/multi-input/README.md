@@ -66,7 +66,10 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
   margins or a `space-y-*` on the outer list, which only reach the group element.
 - **Surface** — the row follows the text-input reference: `dark:bg-gray-900` enabled,
   `dark:bg-gray-800` disabled, `bg-transparent` in light, one state entry appended to
-  `theme.row` (`rowStates`); the disabled entry always wins over error/success.
+  `theme.row` (`rowStates`); the disabled entry always wins over error/success. The
+  disabled entry is the shared `DISABLED_FIELD_CLASSES` (no opacity: `gray-600` text on
+  `gray-100` light, `gray-400` on `gray-800` dark, 4.5:1) and `rowInput` carries
+  `disabled:placeholder:text-gray-600! dark:disabled:placeholder:text-gray-400!`.
 - **Focus** — the row SURFACE owns the one focus indicator (text-field pattern,
   TICKET-10-12-2026-01): `focus-within:outline-hidden`, strong border
   `focus-within:border-primary-500` / `dark:focus-within:border-primary-300`,

@@ -379,10 +379,12 @@ describe('DcfCheckboxComponent', () => {
       }
     });
 
-    it('renders the box label disabled state and the disabled input opacity', () => {
+    it('renders the box label disabled state and the disabled input state', () => {
+      fixture.componentRef.setInput('label', 'Accept terms');
       fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();
       expectSlotRendered(`${checkboxTheme.boxLabel.base} ${checkboxTheme.boxLabel.disabled}`);
+      expectSlotRendered(`${checkboxTheme.optionText} ${checkboxTheme.optionTextDisabled}`);
       expectSlotRendered(checkboxTheme.boxInput);
     });
 

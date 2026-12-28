@@ -23,6 +23,11 @@ import { datePickerTheme } from './components/form-elements/date-picker/theme';
 import { folderInputTheme } from './components/form-elements/folder-input/theme';
 import { timePickerTheme } from './components/form-elements/time-picker/theme';
 import { progressTheme } from './components/progress/theme';
+import { checkboxTheme } from './components/form-elements/checkbox/theme';
+import { passwordFieldTheme } from './components/form-elements/password-field/theme';
+import { rangeTheme } from './components/form-elements/range/theme';
+import { formFieldTheme } from './directives/form-field/config';
+import { DISABLED_FIELD_CLASSES, DISABLED_TEXT_CLASSES } from './shared/constants';
 import { tooltipTheme } from './directives/tooltip/config';
 import type { ElementColor } from './shared/types';
 
@@ -121,7 +126,7 @@ describe('placeholder contrast (owner decision 2026-12-10)', () => {
 
     const forbidden: Array<[string, RegExp]> = [
       ['src/lib/directives/form-field/config.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
-      ['src/lib/components/form-elements/multi-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      ['src/lib/components/form-elements/multi-input/theme.ts', /(?<!disabled:)placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/form-elements/file-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/form-elements/select/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/searchbar/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
@@ -163,6 +168,69 @@ describe('muted text token contrast (S8)', () => {
         'text-gray-400 dark:text-gray-500'
       );
     }
+  });
+});
+
+describe('disabled field contrast', () => {
+  // Tailwind 4 palette hexes (gray-600, gray-400, gray-100, gray-800).
+  const GRAY_600_V4 = '#4a5565';
+  const GRAY_400_V4 = '#99a1af';
+  const GRAY_100_V4 = '#f3f4f6';
+  const GRAY_800_V4 = '#1e2939';
+
+  it('keeps disabled text at 4.5:1 over the disabled and page surfaces', () => {
+    expect(contrast(GRAY_600_V4, GRAY_100_V4)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(GRAY_600_V4, WHITE)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(GRAY_400_V4, GRAY_800_V4)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(GRAY_400_V4, DARK_SURFACE)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('names exactly gray-600 and gray-400 in the shared disabled text palette', () => {
+    const grays = DISABLED_TEXT_CLASSES.match(/gray-\d+/g) ?? [];
+    expect(new Set(grays)).toEqual(new Set(['gray-600', 'gray-400']));
+  });
+
+  it('replaces every disabled opacity with the shared classes', () => {
+    const fieldSlots: Array<[string, string]> = [
+      ['formFieldTheme.disabled', formFieldTheme.disabled],
+      ['multiInputTheme.rowStates.disabled', multiInputTheme.rowStates.disabled],
+      ['multiSelectTheme.trigger.disabled', multiSelectTheme.trigger.disabled],
+      ['pinTheme.boxDisabled', pinTheme.boxDisabled],
+      ['fileInputTheme.inputDisabled', fileInputTheme.inputDisabled],
+    ];
+    for (const [name, classes] of fieldSlots) {
+      expect(classes, name).toContain(DISABLED_FIELD_CLASSES);
+    }
+    const textSlots: Array<[string, string]> = [
+      ['multiSelectTheme.placeholderDisabled', multiSelectTheme.placeholderDisabled],
+      ['selectTheme.optionDisabled', selectTheme.optionDisabled],
+      ['checkboxTheme.boxLabel.disabled', checkboxTheme.boxLabel.disabled],
+      ['checkboxTheme.switchLabel.disabled', checkboxTheme.switchLabel.disabled],
+      ['checkboxTheme.optionTextDisabled', checkboxTheme.optionTextDisabled],
+    ];
+    for (const [name, classes] of textSlots) {
+      expect(classes, name).toContain(DISABLED_TEXT_CLASSES);
+    }
+    const noOpacity: Array<[string, string]> = [
+      ...fieldSlots,
+      ...textSlots,
+      ['multiInputTheme.rowInput', multiInputTheme.rowInput],
+      ['passwordFieldTheme.toggleIcon', passwordFieldTheme.toggleIcon],
+      ['rangeTheme.disabled', rangeTheme.disabled],
+      ['checkboxTheme.boxInput', checkboxTheme.boxInput],
+    ];
+    for (const [name, classes] of noOpacity) {
+      expect(classes, name).not.toMatch(/(^|\s|:)opacity-/);
+    }
+    expect(multiInputTheme.rowInput).toContain('disabled:placeholder:text-gray-600!');
+    expect(multiInputTheme.rowInput).toContain('dark:disabled:placeholder:text-gray-400!');
+    expect(passwordFieldTheme.toggleIcon).toContain('disabled:text-gray-600!');
+    expect(passwordFieldTheme.toggleIcon).toContain('dark:disabled:text-gray-400!');
+    expect(rangeTheme.disabled).toBe('cursor-not-allowed bg-gray-100 dark:bg-gray-800');
+    expect(checkboxTheme.boxInput).toContain('disabled:cursor-not-allowed');
+    expect(checkboxTheme.boxInput).toContain('disabled:border-gray-300');
+    expect(checkboxTheme.boxInput).toContain('dark:disabled:border-gray-700');
+    expect(checkboxTheme.boxInput).toContain('disabled:checked:bg-gray-500!');
   });
 });
 

@@ -264,6 +264,18 @@ describe('DcfMultiSelectComponent', () => {
       expect(chipSvg.getAttribute('width')).toBe('14');
     });
 
+    it('appends the disabled text palette to the placeholder only while disabled', () => {
+      const tokens = multiSelectTheme.placeholderDisabled.split(' ').filter(Boolean);
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      const placeholder = fixture.nativeElement.querySelector('span.select-none') as HTMLElement;
+      expect(placeholder).toBeTruthy();
+      for (const token of tokens) expect(placeholder.classList.contains(token)).toBe(true);
+      fixture.componentRef.setInput('disabled', false);
+      fixture.detectChanges();
+      for (const token of tokens) expect(placeholder.classList.contains(token)).toBe(false);
+    });
+
     it('should resolve option accents from the theme for selected and unselected values', () => {
       component.selectedOptions.set(['a']);
       expect(component.optionStateClasses('a')).toBe(multiSelectTheme.optionSelected);

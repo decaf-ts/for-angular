@@ -75,8 +75,9 @@ counterpart of `ngx-decaf-file-upload` (which owns drag-drop and multi-file grid
   outline next to the border (double indicator).
 - **Dark picker** — the native `file:` button uses `dark:file:bg-white/[0.06]`, `dark:file:border-gray-600`, `dark:file:text-gray-200` (plus a `dark:hover:` step so the light hover does not win) and the input sets `dark:[color-scheme:dark]` so the native "No file chosen" text and scrollbars follow the palette. Do not regress.
 - **Surface** — the base `input` slot carries no background; the template appends
-  `inputDefault` (`bg-transparent dark:bg-gray-900`) or `inputDisabled`
-  (`bg-gray-100 dark:bg-gray-800`) so the state always wins. This matches the text-input
+  `inputDefault` (`bg-transparent dark:bg-gray-900`) or `inputDisabled` (the shared
+  `DISABLED_FIELD_CLASSES` plus its trailing space: `gray-600` text on `gray-100` light,
+  `gray-400` on `gray-800` dark, no opacity, 4.5:1) so the state always wins. This matches the text-input
   reference: a background in the base list competes with the state entry and Tailwind's
   emitted order decides the winner (BUG-10-12-2026-03).
 - The two editable branches share ONE `ng-template` for the message lines. Error and

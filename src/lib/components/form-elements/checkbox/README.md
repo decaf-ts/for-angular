@@ -53,6 +53,12 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   (`toggleOptionSelection`) emits the full selection array
   (`{ value: (string | number)[] }`) instead.
 - Disabled (and readonly, and group mode under disabled/readonly) paths no-op.
+- Disabled styling carries no opacity: labels take `DISABLED_TEXT_CLASSES` (`gray-600`
+  light, `gray-400` dark) through `boxLabel.disabled`, `switchLabel.disabled` and
+  `optionTextDisabled` (appended to every label text span in every branch); `boxInput`
+  disables with `disabled:cursor-not-allowed`, `disabled:border-gray-300
+  dark:disabled:border-gray-700` and `disabled:checked:bg-gray-500!` so the check mark
+  stays visible on a disabled checked box (the radio `checkbox` mode reuses it).
 - The check/minus glyph is keyed by `color`: the `gray` box fills with a LIGHT neutral in
   dark mode (`dark:checked:bg-gray-200`), so its glyph inverts to `dark:text-gray-900`
   while the blue box keeps `text-white`. Changing `boxChecked.gray` without changing

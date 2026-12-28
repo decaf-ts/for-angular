@@ -575,3 +575,27 @@ export const DEFAULT_TOAST_OPTIONS: Partial<DecafToastOptions> = {
   position: 'top',
   animated: true,
 };
+
+/**
+ * @description Text color classes shared by every disabled form control.
+ * @summary Uses `gray-600` in light and `gray-400` in dark, the pair that reaches 4.5:1 over the
+ * disabled surface (`gray-100` light, `gray-800` dark) and over the page surface. The `!`
+ * suffix is intentional: the field base classes carry `dark:text-white/90` and
+ * `placeholder:text-gray-500`, and the disabled text must win over them.
+ * @const DISABLED_TEXT_CLASSES
+ * @type {string}
+ * @memberOf module:lib/shared/constants
+ */
+export const DISABLED_TEXT_CLASSES =
+  'text-gray-600! placeholder:text-gray-600! dark:text-gray-400! dark:placeholder:text-gray-400!';
+
+/**
+ * @description Surface, border, cursor and text classes of a disabled form field.
+ * @summary Replaces the previous whole-field opacity so disabled values keep 4.5:1 contrast:
+ * `gray-100` surface and `gray-300` border in light, `gray-800` surface and `gray-700` border in
+ * dark, plus {@link DISABLED_TEXT_CLASSES}.
+ * @const DISABLED_FIELD_CLASSES
+ * @type {string}
+ * @memberOf module:lib/shared/constants
+ */
+export const DISABLED_FIELD_CLASSES = `cursor-not-allowed bg-gray-100 border-gray-300 dark:bg-gray-800 dark:border-gray-700 ${DISABLED_TEXT_CLASSES}`;
