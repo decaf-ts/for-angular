@@ -36,7 +36,8 @@ import { mergeTheme } from '../../shared/helpers';
  * `currentColor`, `duration` the animation length in milliseconds and `paused` the play state.
  * The wrapper carries `role="status"` and an `sr-only` announcement: the `label` input when set,
  * otherwise the translated `component.spinner.loading` catalog value. Size follows the wrapper
- * box (24px by default); pass `className="h-8 w-8"` to scale it.
+ * box (`size.default` preset, 24px, when no size is passed); pass `size="small"|"large"` or
+ * `className="h-8 w-8"` to scale it.
  * @class DcfSpinnerComponent
  * @example
  * <ngx-decaf-spinner color="primary" />
@@ -57,7 +58,8 @@ export class DcfSpinnerComponent implements IDecafComponent {
   /**
    * @description Additional classes appended to the status wrapper.
    * @summary Lets callers extend the generated utility classes; `h-*`/`w-*` utilities resize the
-   * spinner box (24px by default) because the svg fills the wrapper.
+   * spinner box (the `size.default` preset, 24px, when no size is passed) because the svg fills
+   * the wrapper.
    */
   className = input<string>('');
 
@@ -204,12 +206,12 @@ export class DcfSpinnerComponent implements IDecafComponent {
 
   /**
    * @description Classes applied to the wrapper for the current named size.
-   * @summary Empty when the `size` input carries a numeric pixel value (explicit styles win) or
-   * is unset (the theme base default box applies).
+   * @summary Empty when the `size` input carries a numeric pixel value (explicit styles win);
+   * an unset `size` returns the theme's `size.default` preset, and a named size its own entry.
    */
   protected readonly sizeClasses = computed<string>(() => {
     const size = this.size();
-    return typeof size === 'number' ? '' : size ? this.resolvedTheme().size[size] : '';
+    return typeof size === 'number' ? '' : size ? this.resolvedTheme().size[size] : this.resolvedTheme().size.default;
   });
 
   /**
