@@ -675,6 +675,28 @@ describe('DcfTooltipDirective', () => {
       }
     });
 
+    it('places an unconstrained panel at rect.top - height when it cannot fit above either', () => {
+      const hostEl = fixture.nativeElement.querySelector('#object-tooltip') as HTMLElement;
+      const rect = (left: number, top: number, width: number, height: number): DOMRect =>
+        ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        return this === hostEl ? rect(100, 240, 50, 20) : rect(0, 0, 0, 0);
+      });
+      vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(400);
+      const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 300 });
+      try {
+        hostEl.dispatchEvent(new MouseEvent('mouseenter'));
+        const span = hostEl.querySelector('.dcf-tooltip') as HTMLElement;
+        // panel (300) is taller than the space above (240) and the space below (140) is smaller still
+        expect(span.classList.contains('dcf-tooltip-top')).toBe(true);
+        expect(span.style.top).toBe('-60px');
+      } finally {
+        if (offsetHeight) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', offsetHeight);
+        else delete prototype['offsetHeight'];
+      }
+    });
+
     it('re-shows the bubble on pointer re-entry after Escape when focus came from a pointer press', () => {
       const hostEl = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
       document.dispatchEvent(new Event('pointerdown', { bubbles: true }));

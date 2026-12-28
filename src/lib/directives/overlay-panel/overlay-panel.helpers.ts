@@ -115,7 +115,8 @@ export function openOverlayPanel(
       align === 'center' ? rect.left + rect.width / 2 - panelWidth / 2 : align === 'end' ? rect.right - panelWidth : rect.left;
     const clampedLeft = Math.max(0, Math.min(left, viewportWidth - panelWidth));
     panel.style.left = `${clampedLeft}px`;
-    panel.style.top = `${placed === 'bottom' ? rect.bottom + gap : rect.top - gap - Math.min(height, available)}px`;
+    const topOffset = constrain ? Math.min(height, available) : height;
+    panel.style.top = `${placed === 'bottom' ? rect.bottom + gap : rect.top - gap - topOffset}px`;
     options.onPlace?.(placed, clampedLeft, rect);
   };
   const handleScroll = (event: Event): void => {
