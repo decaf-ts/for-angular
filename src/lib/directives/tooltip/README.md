@@ -3,7 +3,9 @@
 Builds a `.dcf-tooltip` help balloon inside the host element only while it is shown (host hover or
 keyboard focus). The bubble lives in the top layer through the shared overlay-panel positioning
 helper (`src/lib/directives/overlay-panel/overlay-panel.helpers.ts`) and is removed from the DOM
-when hidden; Escape dismisses it until the pointer and focus leave. The directive writes a role
+when hidden; Escape dismisses it until the pointer and keyboard focus leave (leaving and
+re-entering with the pointer re-shows it unless keyboard focus is what holds the host). The
+directive writes a role
 and name on a plain `div`, `span` or `i` host it can judge and on hosts with no text of their
 own (icons included); native controls, links, buttons and hosts with their own name keep
 theirs.
@@ -85,7 +87,9 @@ theirs.
 - Keyboard focus (including focus on a descendant) and pointer hover show the bubble; a pointer
   press does not count as keyboard focus, so clicking a focusable host with the mouse does not by
   itself show the bubble. Blur or leaving with the pointer removes it. Escape removes the shown
-  bubble and dismisses it until the pointer and focus leave.
+  bubble and dismisses it until the pointer and keyboard focus leave; leaving and re-entering with
+  the pointer clears a dismissal held only by pointer-origin focus, while keyboard focus keeps it
+  dismissed across pointer leave and re-entry.
 
 ## Behavior contracts
 

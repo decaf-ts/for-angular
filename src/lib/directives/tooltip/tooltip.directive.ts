@@ -201,7 +201,7 @@ export class DcfTooltipDirective {
     };
     const onPointerLeave = (): void => {
       this.pointerInside = false;
-      if (!this.focusInside) {
+      if (!this.keyboardFocusInside) {
         this.clearDismissed();
       }
       this.sync();

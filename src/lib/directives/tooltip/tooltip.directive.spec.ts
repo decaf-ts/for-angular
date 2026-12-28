@@ -674,6 +674,32 @@ describe('DcfTooltipDirective', () => {
         else delete prototype['offsetHeight'];
       }
     });
+
+    it('re-shows the bubble on pointer re-entry after Escape when focus came from a pointer press', () => {
+      const hostEl = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
+      document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      hostEl.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      hostEl.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeTruthy();
+      hostEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeNull();
+      hostEl.dispatchEvent(new MouseEvent('mouseleave'));
+      hostEl.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeTruthy();
+    });
+
+    it('stays dismissed across pointer leave and re-entry while keyboard focus holds the host', () => {
+      const hostEl = fixture.nativeElement.querySelector('#help-tooltip') as HTMLElement;
+      hostEl.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeTruthy();
+      hostEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeNull();
+      hostEl.dispatchEvent(new MouseEvent('mouseenter'));
+      hostEl.dispatchEvent(new MouseEvent('mouseleave'));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeNull();
+      hostEl.dispatchEvent(new MouseEvent('mouseenter'));
+      expect(hostEl.querySelector('.dcf-tooltip')).toBeNull();
+    });
   });
 
   describe('theme contract', () => {
