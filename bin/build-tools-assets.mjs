@@ -1,10 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const srcDir = path.resolve('tools');
 const destDir = path.resolve('dist/lib/tools');
+const binDir = path.dirname(fileURLToPath(import.meta.url));
 
 fs.mkdirSync(destDir, { recursive: true });
+
+// The UI skill generator ships under tools/ui-skill so consumers of the package (the harness) can
+// run it from node_modules/@decaf-ts/for-angular/tools/ui-skill/build-ui-skill.mjs.
+const generatorSource = path.join(binDir, 'build-ui-skill.mjs');
+if (fs.existsSync(generatorSource)) {
+  const generatorDest = path.join(destDir, 'ui-skill', 'build-ui-skill.mjs');
+  fs.mkdirSync(path.dirname(generatorDest), { recursive: true });
+  fs.copyFileSync(generatorSource, generatorDest);
+}
 
 // Copy collection.json
 if (fs.existsSync(path.join(srcDir, 'collection.json'))) {

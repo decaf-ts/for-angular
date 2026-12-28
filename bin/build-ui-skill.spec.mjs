@@ -8,8 +8,10 @@ import {
   DEFAULT_SKILL_DIR,
   REPO_ROOT,
   buildSkill,
+  defaultConfig,
   entryFiles,
   extractComponents,
+  loadConfig,
   renderIndex,
   renderSkill,
   replaceGuideApi,
@@ -275,9 +277,9 @@ describe('decaf-angular-ui generator', () => {
   it('api.json holds every exported component once', () => {
     const entries = entryFiles(ROOT);
     expect(entries).toHaveLength(16);
-    expect(realExtracted.size).toBe(145);
+    expect(realExtracted.size).toBe(146);
     const classes = new Set([...realExtracted.values()].map((record) => record.class));
-    expect(classes.size).toBe(145);
+    expect(classes.size).toBe(146);
 
     // A class exported by two entries keeps one record; directives and pipes stay out.
     const fixture = makeTempDir('ui-skill-extract-');
@@ -304,7 +306,7 @@ describe('decaf-angular-ui generator', () => {
     const skillDir = path.join(makeTempDir('ui-skill-gen-'), 'skills/decaf-angular-ui');
     writeFile(skillDir, 'components/.keep', '');
     const rendered = renderSkill({ rootDir: ROOT, skillDir, extracted: realExtracted });
-    expect(Object.keys(JSON.parse(rendered.apiText))).toHaveLength(145);
+    expect(Object.keys(JSON.parse(rendered.apiText))).toHaveLength(146);
     expect(rendered.api.has('ngx-decaf-button')).toBe(true);
     expect([...rendered.api.values()].every((record) => typeof record.class === 'string')).toBe(true);
   });
@@ -724,6 +726,119 @@ describe('decaf-angular-ui checker', () => {
     // The host attribute never reaches the native button.
     const host = scanHtml(`<ngx-decaf-button [attr.aria-label]="'Close'" startIcon="ti ti-x"></ngx-decaf-button>\n`, { file: 'a.html', api });
     expect(host).toHaveLength(1);
+  });
+
+  it('default configuration keeps the library entries, folders and required blocks', () => {
+    const config = defaultConfig(ROOT);
+    expect(config.tsconfig).toBe('tsconfig.json');
+    expect(config.entries.map((entry) => entry.file)).toEqual(entryFiles(ROOT));
+    expect(config.entries[0]).toMatchObject({ name: 'lib', root: 'src/lib', package: '@decaf-ts/for-angular' });
+    expect(config.guides.form).toBe('frontmatter');
+    expect(config.guides.dir).toBe('components');
+    expect(config.requiredBlocks).toEqual(REQUIRED_BLOCKS);
+  });
+
+  it('a configuration file drives entries, exclusions, packages and README guides', () => {
+    const root = makeTempDir('ui-skill-config-');
+    writeFile(
+      root,
+      'tsconfig.json',
+      JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'preserve', experimentalDecorators: true } }),
+    );
+    writeFile(root, 'plugins/alpha/src/ui/public-api.ts', `export { AlphaComponent } from './components/alpha/alpha.component';\n`);
+    writeFile(
+      root,
+      'plugins/alpha/src/ui/components/alpha/alpha.component.ts',
+      `@Component({ selector: 'ngx-decaf-harness-alpha', template: '' })\nexport class AlphaComponent {\n  readonly label = input<string>('');\n  readonly saved = output<string>();\n}\n`,
+    );
+    writeFile(
+      root,
+      'plugins/alpha/src/ui/components/alpha/README.md',
+      `# alpha (ngx-decaf-harness-alpha)\n\nHand-written text.\n\n<!-- api:start -->\nold table\n<!-- api:end -->\n\nTrailing text.\n`,
+    );
+    writeFile(root, 'plugins/beta/src/ui/public-api.ts', `export { BetaComponent } from './components/beta/beta.component';\n`);
+    writeFile(
+      root,
+      'plugins/beta/src/ui/components/beta/beta.component.ts',
+      `@Component({ selector: 'ngx-decaf-harness-beta', template: '' })\nexport class BetaComponent {}\n`,
+    );
+    writeFile(root, 'plugins/beta/src/ui/components/beta/README.md', `# beta\n\n<ngx-decaf-harness-beta></ngx-decaf-harness-beta>\n`);
+    const skillDir = path.join(root, 'workdocs/ai/skills/harness-ui');
+    const configPath = path.join(skillDir, 'config.json');
+    writeFile(
+      root,
+      'workdocs/ai/skills/harness-ui/config.json',
+      JSON.stringify({
+        rootDir: '../../../..',
+        skillDir: 'workdocs/ai/skills/harness-ui',
+        tsconfig: 'tsconfig.json',
+        entries: [
+          { name: 'alpha', file: 'plugins/alpha/src/ui/public-api.ts', package: '@scope/alpha/ui' },
+          { name: 'beta', file: 'plugins/beta/src/ui/public-api.ts', package: '@scope/beta/ui' },
+        ],
+        exclude: ['plugins/beta/**'],
+        guides: {
+          form: 'readme',
+          selectors: ['ngx-decaf-harness-alpha'],
+          start: '<!-- api:start -->',
+          end: '<!-- api:end -->',
+          heading: '## API',
+        },
+        requiredBlocks: ['only-this'],
+        indexTitle: 'fixture ui index',
+      }),
+    );
+    const config = loadConfig(configPath);
+    expect(config.rootDir).toBe(root);
+    expect(config.skillDir).toBe(skillDir);
+
+    const rendered = renderSkill({ configPath });
+    expect([...rendered.api.keys()]).toEqual(['ngx-decaf-harness-alpha']);
+    expect(rendered.api.get('ngx-decaf-harness-alpha').internal).toBe(false);
+    expect(rendered.guides).toHaveLength(1);
+    expect(rendered.guides[0].file).toBe(path.join(root, 'plugins/alpha/src/ui/components/alpha/README.md'));
+    expect(rendered.config.requiredBlocks).toEqual(['only-this']);
+    expect(rendered.indexText).toContain('# fixture ui index');
+    expect(rendered.indexText).toContain('## @scope/alpha/ui');
+    expect(rendered.indexText).not.toContain('@scope/beta/ui');
+    expect(rendered.indexText).toContain('`ngx-decaf-harness-alpha`');
+    expect(rendered.guideSections.get(rendered.guides[0].file)).toContain('| `label` | `string` |');
+    expect(rendered.guideSections.get(rendered.guides[0].file)).toContain('| `saved` | `string` |');
+
+    const summary = buildSkill({ configPath, logger: null });
+    expect(summary.components).toBe(1);
+    expect(summary.guides).toBe(1);
+    const readme = fs.readFileSync(rendered.guides[0].file, 'utf8');
+    expect(readme).toContain('# alpha (ngx-decaf-harness-alpha)\n\nHand-written text.');
+    expect(readme).toContain('\n\nTrailing text.');
+    expect(readme).not.toContain('old table');
+    expect(readme).toContain('| `label` | `string` |');
+    expect(fs.readFileSync(rendered.apiPath, 'utf8')).toBe(rendered.apiText);
+    expect(fs.readFileSync(rendered.indexPath, 'utf8')).toBe(rendered.indexText);
+  });
+
+  it('the command line accepts --config', () => {
+    const root = makeTempDir('ui-skill-config-cli-');
+    writeFile(root, 'tsconfig.json', JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'preserve' } }));
+    writeFile(root, 'src/lib/public-apis.ts', `export { AComponent } from './a.component';\n`);
+    writeFile(root, 'src/lib/a.component.ts', `@Component({ selector: 'ngx-decaf-a', template: '' })\nexport class AComponent {}\n`);
+    writeFile(root, 'workdocs/ai/skills/readme-ui/components/a.md', `---\ncomponents:\n  - selector: ngx-decaf-a\n---\n\n# a\n`);
+    writeFile(
+      root,
+      'workdocs/ai/skills/readme-ui/config.json',
+      JSON.stringify({
+        rootDir: '../../../..',
+        skillDir: 'workdocs/ai/skills/readme-ui',
+        tsconfig: 'tsconfig.json',
+      }),
+    );
+    const run = spawnSync(process.execPath, [path.join(ROOT, 'bin/build-ui-skill.mjs'), '--config', 'workdocs/ai/skills/readme-ui/config.json'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toContain('ui-skill: 1 components, 1 guides');
+    expect(fs.existsSync(path.join(root, 'workdocs/ai/skills/readme-ui/api.json'))).toBe(true);
   });
 
   it('pre-commit job is skipped without the skill folder', () => {
