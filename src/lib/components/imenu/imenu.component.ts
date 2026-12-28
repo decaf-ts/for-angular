@@ -432,6 +432,9 @@ export class DcfIMenuComponent extends DcfMenuComponent {
         return;
       }
       if (target?.isConnected) {
+        if (panel?.contains(document.activeElement) || panel?.matches(':hover')) {
+          return;
+        }
         this.collapsed.set(true);
       } else {
         this.scheduleHoverClose();

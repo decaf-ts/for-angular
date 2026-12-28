@@ -582,6 +582,27 @@ describe('DcfIMenuComponent', () => {
       }
     });
 
+    it('stays open when another panel control takes focus before the deferred focusout decision', async () => {
+      const { fixture, aside } = setupExpanded();
+      try {
+        const first = document.createElement('input');
+        const second = document.createElement('input');
+        aside.appendChild(first);
+        aside.appendChild(second);
+        stubFocusVisible(second, true);
+        first.focus();
+        first.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+        second.focus();
+        expect(document.activeElement).toBe(second);
+        await flushMicrotasks();
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+        vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY + 100);
+        expect(fixture.componentInstance.collapsed()).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('cancels a pending hover close when the pointer re-enters the panel', () => {
       const { fixture, aside } = setupExpanded();
       try {
