@@ -656,20 +656,25 @@ describe('DcfTableComponent (table checks)', () => {
       fixture.nativeElement.querySelectorAll('tbody td:not(.dcf-col-actions)')
     ) as HTMLElement[];
 
-    const shortCell = dataCells.find((cell) => !cell.querySelector('.dcf-tooltip')) as HTMLElement;
+    const shortCell = dataCells.find((cell) => !cell.classList.contains('dcf-tooltip-parent')) as HTMLElement;
     expect(shortCell, `cells: ${JSON.stringify(dataCells.map((cell) => cell.textContent))}`).toBeTruthy();
     expect(shortCell.getAttribute('role')).toBeNull();
     expect(shortCell.getAttribute('aria-label')).toBeNull();
     expect(shortCell.getAttribute('aria-describedby')).toBeNull();
-    expect(shortCell.classList.contains('dcf-tooltip-parent')).toBe(false);
+    expect(shortCell.querySelector('.dcf-tooltip')).toBeNull();
 
-    const longCell = dataCells.find((cell) => cell.querySelector('.dcf-tooltip')) as HTMLElement;
+    const longCell = dataCells.find((cell) => cell.classList.contains('dcf-tooltip-parent')) as HTMLElement;
     expect(longCell).toBeTruthy();
+    expect(longCell.querySelector('.dcf-tooltip')).toBeNull();
     expect(longCell.getAttribute('role')).toBeNull();
     expect(longCell.getAttribute('aria-label')).toBeNull();
     expect(longCell.getAttribute('aria-describedby')).toBeNull();
+    longCell.dispatchEvent(new MouseEvent('mouseenter'));
     expect(longCell.querySelector('.dcf-tooltip')?.getAttribute('aria-hidden')).toBe('true');
     expect(longCell.querySelector('.dcf-tooltip')?.textContent).toContain('parsed-name');
+    expect(longCell.getAttribute('aria-describedby')).toBeNull();
+    longCell.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(longCell.querySelector('.dcf-tooltip')).toBeNull();
 
     await createTable({
       mapper: SEQUENCED_MAPPER,
@@ -680,6 +685,7 @@ describe('DcfTableComponent (table checks)', () => {
     const actionCell = fixture.nativeElement.querySelector('td[role="button"]') as HTMLElement;
     expect(actionCell).toBeTruthy();
     expect(actionCell.getAttribute('aria-label')).toBeTruthy();
+    actionCell.dispatchEvent(new MouseEvent('mouseenter'));
     expect(actionCell.querySelector('.dcf-tooltip')?.getAttribute('aria-hidden')).toBe('true');
   });
 

@@ -1,10 +1,11 @@
 # DcfTooltipDirective (`[ngx-decaf-tooltip]`)
 
-Appends a `.dcf-tooltip` help balloon inside the host element when its text exceeds the limit.
-The balloon reveals on host hover and keyboard focus, closes when focus leaves, and is dismissed
-by Escape through the global `src/assets/theme/utils/tooltip.scss` sheet. The directive writes
-a role and name on a plain `div`, `span` or `i` host it can judge and on hosts with no text of
-their own (icons included); native controls, links, buttons and hosts with their own name keep
+Builds a `.dcf-tooltip` help balloon inside the host element only while it is shown (host hover or
+keyboard focus). The bubble lives in the top layer through the shared overlay-panel positioning
+helper (`src/lib/directives/overlay-panel/overlay-panel.helpers.ts`) and is removed from the DOM
+when hidden; Escape dismisses it until the pointer and focus leave. The directive writes a role
+and name on a plain `div`, `span` or `i` host it can judge and on hosts with no text of their
+own (icons included); native controls, links, buttons and hosts with their own name keep
 theirs.
 
 ## Consumer API
@@ -21,7 +22,7 @@ theirs.
 | `truncate`                               | `false`  | Replace the host's visible text with the cut text    |
 | `limit`                                  | `30`     | Minimum text length that renders the balloon; `0` always shows it for any non-empty text |
 | `trail`                                  | `'...'`  | Suffix appended to the truncated host text           |
-| `position`                               | `'top'`  | `'top'`, `'bottom'` or `'over'`; a plain string input defaults to `'bottom'` |
+| `position`                               | `'top'`  | `'top'`, `'bottom'` or `'over'` (`over` maps to `top`); a plain string input defaults to `'bottom'` |
 | `color` (`TooltipColor`)                 | `'dark'` | `'primary'`, `'success'`, `'error'`, `'warning'`, `'info'`, `'light'`, `'dark'` |
 | `announce`                               | `true`   | Synthesize host semantics and `aria-describedby`; `false` writes nothing and hides the balloon from assistive technology |
 
@@ -69,9 +70,10 @@ theirs.
   control get `role="group"` so their content stays exposed. Ionic may copy the host `aria-label`
   to its inner button while it loads (`ion-button`); that inner button keeps its button role.
 - Every other host keeps its own semantics: table cells, wrappers around a named control or
-  around a focusable non-control, and hosts with their own text or name. The balloon only
-  describes the host through `aria-describedby`, and an existing value is preserved and restored.
-  That description stays on the host: it does not reach a control inside a custom element.
+  around a focusable non-control, and hosts with their own text or name. While the bubble is
+  shown it describes the host through `aria-describedby`, and an existing value is preserved and
+  restored; the attribute exists only while the bubble exists. That description stays on the host:
+  it does not reach a control inside a custom element.
 - `announce: false` writes no `role`, `aria-label` or `aria-describedby`; the balloon is not
   referenced anywhere. Use it on wrappers/view hosts that already carry their own name (the
   table passes it for truncated cells so a cell stays a cell). The balloon itself is always
@@ -80,29 +82,36 @@ theirs.
 - Apart from the name of a host with no text of its own, attributes are written only when the
   balloon renders; text shorter than `limit` (or empty) writes nothing else on the host. When the text becomes empty, cleanup removes only the values the
   directive wrote and restores the host's previous attributes and class ownership.
-- Keyboard focus adds `dcf-tooltip-focus` to the host (including focus on a descendant) and
-  opens the balloon; blur removes it and closes the balloon. A pointer press never adds that
-  class, so clicking a focusable host with the mouse does not leave the balloon open after the
-  pointer leaves. Escape adds `dcf-tooltip-dismissed` while focus or hover stays; leaving the
-  host clears it. Mouse hover is unchanged.
+- Keyboard focus (including focus on a descendant) and pointer hover show the bubble; a pointer
+  press does not count as keyboard focus, so clicking a focusable host with the mouse does not by
+  itself show the bubble. Blur or leaving with the pointer removes it. Escape removes the shown
+  bubble and dismisses it until the pointer and focus leave.
 
 ## Behavior contracts
 
+- The balloon exists in the DOM only while shown: hover (or keyboard focus) builds the
+  `.dcf-tooltip` span, writes `aria-describedby` (when `announce` is not `false`) and lifts the
+  span to the top layer with `openOverlayPanel` (`align: 'center'`, `matchWidth: false`, `gap: 0`,
+  `inheritColor: false`, `constrain: false`); hiding runs the positioning cleanup, removes the
+  span and restores `aria-describedby`. Nothing of the bubble is in the DOM at rest.
+- The side class (`dcf-tooltip-top` / `dcf-tooltip-bottom`) and the `--dcf-tooltip-arrow` offset
+  follow the side and left position actually used by the helper, so a flip updates both.
 - The balloon renders only when the sanitized text is non-empty and longer than `limit`; an empty
   or whitespace-only config leaves the host untouched.
 - The balloon is appended as plain text (`Renderer2.createText`), never HTML.
-- Each rendered balloon gets a unique `dcf-tooltip-<n>` id.
+- Each rendered balloon gets a unique `dcf-tooltip-<n>` id while shown.
+- Host destroy runs the cleanup and removes the span.
 
 ## Gotchas
 
 1. **The host span carries the bubble.** Renderer-created DOM is outside Angular style
    encapsulation, so the visual rules stay in the global sheet; keep them at single-class
    specificity so consumer `.dcf-tooltip` rules keep winning.
-2. **`over` has no positioning rule** in `tooltip.scss`; use `top` or `bottom` (the stories
-   omit a gallery for `over`).
-3. **Hover reveal is `:hover`; keyboard focus uses `dcf-tooltip-focus`.** A synthetic
-   `dispatchEvent` does not activate `:hover`; verify hover reveal and Escape dismissal in a
-   browser, not only in a class-only unit spec.
+2. **`over` maps to `top`** for placement; the fallback absolute rules in `tooltip.scss` apply
+   only without the Popover API (`:not([popover])`), the top layer positions the shown bubble.
+3. **The bubble is directive-driven, not CSS-hover-driven.** Synthetic `mouseenter`/`mouseleave`
+   and `focusin`/`focusout` events exercise the reveal in unit specs; the stylesheet no longer
+   carries reveal rules.
 
 ## Testing
 

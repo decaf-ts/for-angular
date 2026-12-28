@@ -310,10 +310,12 @@ describe('DcfBuilderDashboardComponent', () => {
     for (const icon of helpIcons) {
       expect(icon.getAttribute('role')).not.toBe('button');
       expect((icon.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0);
+      icon.dispatchEvent(new MouseEvent('mouseenter'));
       const describedBy = icon.getAttribute('aria-describedby');
       expect(describedBy).toBeTruthy();
       expect(fixture.nativeElement.querySelector(`#${describedBy}`)?.textContent).toBe(icon.getAttribute('aria-label'));
       expect(icon.querySelector('.dcf-tooltip')).toBeTruthy();
+      icon.dispatchEvent(new MouseEvent('mouseleave'));
     }
   });
 

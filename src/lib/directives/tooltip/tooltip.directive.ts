@@ -1,11 +1,12 @@
 /**
  * @module lib/directives/tooltip
- * @description Standalone directive that dynamically appends a tooltip span to the host element.
+ * @description Standalone directive that renders a top-layer tooltip bubble while hovered or keyboard focused.
  * @summary Exposes {@link DcfTooltipDirective}, a standalone directive that processes tooltip
- * configuration or text strings, optionally truncates visible content, and decorates the host with
- * a `.dcf-tooltip` span. The balloon reveals on hover and on keyboard focus and is dismissed by
- * Escape; host semantics are only written when the host has none of its own, and cleanup removes
- * only attributes the directive wrote.
+ * configuration or text strings, optionally truncates visible content, and builds a `.dcf-tooltip`
+ * bubble inside the host only while it is shown (pointer inside or keyboard focus inside, not
+ * dismissed). The bubble is lifted to the top layer through the shared overlay-panel helper. Host
+ * semantics are only written when the host has none of its own, and cleanup removes only
+ * attributes the directive wrote.
  */
 import { DOCUMENT } from '@angular/common';
 import {
@@ -24,6 +25,7 @@ import {
 import { DcfTruncatePipe } from '../../pipes/truncate/truncate.pipe';
 import { ITooltipConfig } from '../../shared/interfaces';
 import type { TooltipColor } from '../../shared/types';
+import { openOverlayPanel } from '../overlay-panel/overlay-panel.helpers';
 import { tooltipTheme } from './config';
 
 /**
@@ -95,9 +97,32 @@ export class DcfTooltipDirective {
   private static tooltipSequence = 0;
 
   /**
-   * @description Balloon span currently owned by this directive.
+   * @description Balloon span currently owned by this directive (present only while shown).
    */
   private tooltipElement: HTMLElement | null = null;
+
+  /**
+   * @description Cleanup returned by the top-layer positioning helper for the shown bubble.
+   */
+  private tooltipCleanup: (() => void) | null = null;
+
+  /**
+   * @description Bubble data stored by the last options update; `null` when the text does not qualify.
+   * @summary `text` is the sanitized balloon text, `placement` the preferred side (`over` maps to
+   * `top`), `color` the theme fill and `announce` whether the host description is written.
+   */
+  private pendingBubble: { text: string; placement: 'top' | 'bottom'; color: TooltipColor; announce: boolean } | null =
+    null;
+
+  /**
+   * @description Whether Escape dismissed the bubble until the pointer and focus leave.
+   */
+  private dismissed = false;
+
+  /**
+   * @description Whether keyboard focus (not pointer-press focus) is inside the host.
+   */
+  private keyboardFocusInside = false;
 
   /**
    * @description Role the directive wrote on the host, if it wrote one.
@@ -147,12 +172,11 @@ export class DcfTooltipDirective {
   }
 
   /**
-   * @description Attaches the Escape, pointer and focus listeners that control dismissal.
-   * @summary Keyboard focus adds `dcf-tooltip-focus`; pointer presses never do, so a mouse click
-   * does not leave the balloon stuck open. Escape hides the balloon while hover or keyboard
-   * focus remains; leaving the host clears the dismissal so the balloon can open again. The
-   * document keydown listener covers the hover-only and Escape cases. Listeners are detached on
-   * destroy.
+   * @description Attaches the Escape, pointer and focus listeners that control the bubble.
+   * @summary Keyboard focus (not pointer-press focus) and pointer hover each drive `sync()`; Escape
+   * dismisses the bubble until the pointer and focus leave; a pointer press never counts as
+   * keyboard focus. The document keydown listener covers the hover-only and Escape cases.
+   * Listeners are detached on destroy.
    * @return {void}
    */
   private bindDismissListeners(): void {
@@ -164,7 +188,8 @@ export class DcfTooltipDirective {
         this.tooltipElement &&
         (this.pointerInside || this.focusInside)
       ) {
-        this.renderer.addClass(element, 'dcf-tooltip-dismissed');
+        this.dismissed = true;
+        this.sync();
       }
     };
     const onPointerDown = (): void => {
@@ -172,11 +197,14 @@ export class DcfTooltipDirective {
     };
     const onPointerEnter = (): void => {
       this.pointerInside = true;
-      this.clearDismissed();
+      this.sync();
     };
     const onPointerLeave = (): void => {
       this.pointerInside = false;
-      this.clearDismissed();
+      if (!this.focusInside) {
+        this.clearDismissed();
+      }
+      this.sync();
     };
     const onFocusIn = (): void => {
       if (!this.focusInside) {
@@ -184,15 +212,19 @@ export class DcfTooltipDirective {
       }
       this.focusInside = true;
       if (!this.lastInputWasPointer) {
-        this.renderer.addClass(element, 'dcf-tooltip-focus');
+        this.keyboardFocusInside = true;
       }
+      this.sync();
     };
     const onFocusOut = (event: FocusEvent): void => {
       const next = event.relatedTarget as Node | null;
       if (!next || !element.contains(next)) {
         this.focusInside = false;
-        this.clearDismissed();
-        this.renderer.removeClass(element, 'dcf-tooltip-focus');
+        this.keyboardFocusInside = false;
+        if (!this.pointerInside) {
+          this.clearDismissed();
+        }
+        this.sync();
       }
     };
     const listeners = [
@@ -217,7 +249,98 @@ export class DcfTooltipDirective {
    * @return {void}
    */
   private clearDismissed(): void {
-    this.renderer.removeClass(this.element.nativeElement, 'dcf-tooltip-dismissed');
+    this.dismissed = false;
+  }
+
+  /**
+   * @description Reconciles the DOM bubble with the current visibility condition.
+   * @summary Shown = the stored text qualifies, the pointer or keyboard focus is inside, and the
+   * bubble was not dismissed. Builds the span and writes `aria-describedby` when it becomes shown;
+   * runs the positioning cleanup, removes the span and restores `aria-describedby` when hidden.
+   * @return {void}
+   */
+  private sync(): void {
+    const qualifies = this.pendingBubble !== null;
+    const shown = qualifies && (this.pointerInside || this.keyboardFocusInside) && !this.dismissed;
+    if (shown && !this.tooltipElement) {
+      this.showBubble();
+    } else if (!shown && this.tooltipElement) {
+      this.removeBubble();
+    }
+  }
+
+  /**
+   * @description Builds the bubble span for the stored options and lifts it to the top layer.
+   * @return {void}
+   */
+  private showBubble(): void {
+    const bubble = this.pendingBubble;
+    if (!bubble || this.tooltipElement) {
+      return;
+    }
+    const element = this.element.nativeElement;
+    const tooltip = this.renderer.createElement('span');
+    this.renderer.addClass(tooltip, 'dcf-tooltip');
+    this.renderer.addClass(tooltip, `dcf-tooltip-${bubble.placement}`);
+    for (const cls of tooltipTheme.base.split(' ').filter(Boolean)) {
+      this.renderer.addClass(tooltip, cls);
+    }
+    for (const cls of tooltipTheme.color[bubble.color].split(' ').filter(Boolean)) {
+      this.renderer.addClass(tooltip, cls);
+    }
+    const tooltipId = `dcf-tooltip-${DcfTooltipDirective.tooltipSequence++}`;
+    this.renderer.setAttribute(tooltip, 'id', tooltipId);
+    // The balloon is exposed only as the host's description: aria-hidden keeps its text
+    // out of a native host's content name while aria-describedby still resolves it.
+    this.renderer.setAttribute(tooltip, 'aria-hidden', 'true');
+    if (bubble.announce) {
+      const previous = element.getAttribute('aria-describedby');
+      this.previousDescribedBy = previous && previous.trim().length > 0 ? previous : null;
+      this.writtenDescribedBy = this.previousDescribedBy ? `${this.previousDescribedBy} ${tooltipId}` : tooltipId;
+      this.renderer.setAttribute(element, 'aria-describedby', this.writtenDescribedBy);
+    }
+    this.renderer.appendChild(tooltip, this.renderer.createText(bubble.text));
+    this.renderer.appendChild(element, tooltip);
+    this.tooltipElement = tooltip;
+    this.tooltipCleanup = openOverlayPanel(tooltip, element, {
+      align: 'center',
+      placement: bubble.placement,
+      matchWidth: false,
+      gap: 0,
+      inheritColor: false,
+      constrain: false,
+      onPlace: (side, left, anchorRect) => {
+        tooltip.classList.remove('dcf-tooltip-top', 'dcf-tooltip-bottom');
+        tooltip.classList.add(`dcf-tooltip-${side}`);
+        const anchorCentre = anchorRect.left + anchorRect.width / 2;
+        tooltip.style.setProperty('--dcf-tooltip-arrow', `${anchorCentre - left}px`);
+      },
+    });
+  }
+
+  /**
+   * @description Removes the shown bubble, its listeners and the host description it wrote.
+   * @return {void}
+   */
+  private removeBubble(): void {
+    const element = this.element.nativeElement;
+    this.tooltipCleanup?.();
+    this.tooltipCleanup = null;
+    if (this.tooltipElement) {
+      if (this.tooltipElement.parentNode === element) {
+        this.renderer.removeChild(element, this.tooltipElement);
+      }
+      this.tooltipElement = null;
+    }
+    if (this.writtenDescribedBy !== null && element.getAttribute('aria-describedby') === this.writtenDescribedBy) {
+      if (this.previousDescribedBy === null) {
+        this.renderer.removeAttribute(element, 'aria-describedby');
+      } else {
+        this.renderer.setAttribute(element, 'aria-describedby', this.previousDescribedBy);
+      }
+    }
+    this.writtenDescribedBy = null;
+    this.previousDescribedBy = null;
   }
 
   /**
@@ -228,34 +351,19 @@ export class DcfTooltipDirective {
     const element = this.element.nativeElement;
     this.pendingName?.destroy();
     this.pendingName = null;
-    if (this.tooltipElement) {
-      if (this.tooltipElement.parentNode === element) {
-        this.renderer.removeChild(element, this.tooltipElement);
-      }
-      this.tooltipElement = null;
-    }
+    this.removeBubble();
+    this.pendingBubble = null;
     if (this.writtenRole !== null && element.getAttribute('role') === this.writtenRole) {
       this.renderer.removeAttribute(element, 'role');
     }
     if (this.writtenLabel !== null && element.getAttribute('aria-label') === this.writtenLabel) {
       this.renderer.removeAttribute(element, 'aria-label');
     }
-    if (this.writtenDescribedBy !== null && element.getAttribute('aria-describedby') === this.writtenDescribedBy) {
-      if (this.previousDescribedBy === null) {
-        this.renderer.removeAttribute(element, 'aria-describedby');
-      } else {
-        this.renderer.setAttribute(element, 'aria-describedby', this.previousDescribedBy);
-      }
-    }
     if (this.addedParentClass) {
       this.renderer.removeClass(element, 'dcf-tooltip-parent');
     }
-    this.renderer.removeClass(element, 'dcf-tooltip-focus');
-    this.renderer.removeClass(element, 'dcf-tooltip-dismissed');
     this.writtenRole = null;
     this.writtenLabel = null;
-    this.writtenDescribedBy = null;
-    this.previousDescribedBy = null;
     this.addedParentClass = false;
   }
 
@@ -493,33 +601,16 @@ export class DcfTooltipDirective {
           this.renderer.appendChild(element, textNode);
         }
 
-        const tooltip = this.renderer.createElement('span');
-        this.renderer.addClass(tooltip, 'dcf-tooltip');
-        this.renderer.addClass(tooltip, `dcf-tooltip-${options.position ?? 'top'}`);
-        for (const cls of tooltipTheme.base.split(' ').filter(Boolean)) {
-          this.renderer.addClass(tooltip, cls);
-        }
-        for (const cls of tooltipTheme.color[color].split(' ').filter(Boolean)) {
-          this.renderer.addClass(tooltip, cls);
-        }
-        const tooltipId = `dcf-tooltip-${DcfTooltipDirective.tooltipSequence++}`;
-        this.renderer.setAttribute(tooltip, 'id', tooltipId);
-        // The balloon is exposed only as the host's description: aria-hidden keeps its text
-        // out of a native host's content name while aria-describedby still resolves it.
-        this.renderer.setAttribute(tooltip, 'aria-hidden', 'true');
-
         const announce = options.announce !== false;
+        this.pendingBubble = {
+          text: value,
+          placement: options.position === 'bottom' ? 'bottom' : 'top',
+          color,
+          announce,
+        };
         if (announce) {
           this.applyHostSemantics(element, value);
-          const previous = element.getAttribute('aria-describedby');
-          this.previousDescribedBy = previous && previous.trim().length > 0 ? previous : null;
-          this.writtenDescribedBy = this.previousDescribedBy ? `${this.previousDescribedBy} ${tooltipId}` : tooltipId;
-          this.renderer.setAttribute(element, 'aria-describedby', this.writtenDescribedBy);
         }
-
-        this.renderer.appendChild(tooltip, this.renderer.createText(value));
-        this.renderer.appendChild(element, tooltip);
-        this.tooltipElement = tooltip;
         if (!element.classList.contains('dcf-tooltip-parent')) {
           this.renderer.addClass(element, 'dcf-tooltip-parent');
           this.addedParentClass = true;
@@ -532,5 +623,6 @@ export class DcfTooltipDirective {
         );
       }
     }
+    this.sync();
   }
 }

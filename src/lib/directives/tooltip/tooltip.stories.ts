@@ -21,7 +21,7 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * tooltip surface follows the page background (`--dcf-tooltip-background`, mixed 30% lighter),
  * while the light palette keeps its original neutral fills and coloured tints, so the static
  * previews move with the palette. The `over`
- * position has no positioning rule in `tooltip.scss` and is deliberately not given a gallery. The meta is
+ * position maps to the `top` placement and is deliberately not given a gallery of its own. The meta is
  * typed against a plain args interface because the directive input is an aliased signal
  * Storybook cannot infer, so every story renders through the shared inline template binding the
  * config object.
