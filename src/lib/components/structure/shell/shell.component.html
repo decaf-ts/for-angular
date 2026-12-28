@@ -10,6 +10,9 @@
   <ng-template #menuMainContent>
     <ng-content select="[menuMain]" />
   </ng-template>
+  <ng-template #menuTopContent>
+    <ng-content select="[menuTop]" />
+  </ng-template>
   @if (menuService.visible()) {
     <ng-template #menuHeaderLogo>
       <ngx-decaf-logo
@@ -46,6 +49,10 @@
           [ngTemplateOutlet]="menuHeaderLogo"
         />
         <ng-container
+          ngProjectAs="[menuTop]"
+          [ngTemplateOutlet]="menuTopContent"
+        />
+        <ng-container
           ngProjectAs="[menuMain]"
           [ngTemplateOutlet]="menuMainContent"
         />
@@ -72,6 +79,10 @@
         <ng-container
           ngProjectAs="[menuHeader]"
           [ngTemplateOutlet]="menuHeaderLogo"
+        />
+        <ng-container
+          ngProjectAs="[menuTop]"
+          [ngTemplateOutlet]="menuTopContent"
         />
         <ng-container
           ngProjectAs="[menuMain]"

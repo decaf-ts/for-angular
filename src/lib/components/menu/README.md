@@ -20,7 +20,7 @@ back to the route path; a menu route with children defaults to a separator unles
 wildcard/redirect/parameterized/CRUD-segment routes excluded; duplicate URLs deduped
 first-declared-wins). Explicit `items` bypass the router entirely. Supports
 separators, dropdowns, leaf links, active-route highlighting, collapsed icon rail, pinning,
-`menuHeader` and `menuFooter` content projection, sticky footer items (`footer: true`), and
+`menuHeader`, `menuTop`, `menuMain` and `menuFooter` content projection, sticky footer items (`footer: true`), and
 ARIA keyboard disclosure navigation. Registered via `@Dynamic()`.
 
 ## Consumer API
@@ -39,6 +39,8 @@ ARIA keyboard disclosure navigation. Registered via `@Dynamic()`.
   (navigateEvent)="onNavigate($event)" <!-- IMenuItem, leaf clicks only -->
 >
   <div menuHeader class="p-4 font-bold">App Brand</div>
+  <!-- Optional: renders above the item list inside the nav -->
+  <div menuTop class="px-3">Top content</div>
   <!-- Optional: replaces the item list when present -->
   <div menuMain class="px-3">Custom content</div>
   <!-- Optional: replaces fallback footer: true items when present -->
@@ -118,6 +120,11 @@ The header toggle reaches the menu via `NgxMenuService.register`
   - Through `DcfShellComponent`, `provideDecafMenu({ footer: MyFooterComponent })` projects the
     component via `ngComponentOutlet` into `menuFooter` (taking precedence over `footer: true`
     items). When `footer` is omitted, the shell renders fallback `footer: true` items.
+- **`menuTop`**: content rendered at the top of the scrolling `<nav>`, before the item list and
+  before `menuMain` when both are given. Its `data-menu-top` wrapper carries `menuTheme.top`
+  (`contents`) so the content sits directly in the nav layout. Nothing given, or an `@if` that is
+  off, leaves an empty wrapper that never counts as projected main content, so the item list
+  stays. Keyboard navigation ignores it: its controls keep their own keys.
 - **`menuMain`**: content that replaces the item list inside the scrolling `<nav>`; header and
   footer stay. Nothing given, or an `@if` that is off, keeps the list (checked on the rendered
   DOM, after each render). Menu keys ignore it; the rail (90px, widening on hover by CSS without

@@ -18,6 +18,8 @@
  * @property {string} collapseButton - Fixed/collapse toggle button in the header.
  * @property {string} collapseLabel - Text label revealed next to the collapse icon.
  * @property {string} nav - Scrollable primary navigation container.
+ * @property {string} top - Wrapper of the `menuTop` slot inside the navigation container; `contents`
+ * makes the projected content participate directly in the nav layout.
  * @property {string} footer - Sticky footer container pinned below the primary navigation container.
  * @property {string} list - Item list of each nesting level (the depth indent stays in template).
  * @property {string} separatorSection - Wrapper of one separator entry.
@@ -54,6 +56,7 @@ export interface IMenuTheme {
   readonly collapseButton: string;
   readonly collapseLabel: string;
   readonly nav: string;
+  readonly top: string;
   readonly footer: string;
   readonly list: string;
   readonly itemsInset: string;
@@ -96,6 +99,7 @@ export const menuTheme: IMenuTheme = {
     'dcf-menu-collapse-button relative flex items-center gap-2 shrink-0 rounded-lg h-(--dcf-control-height) min-w-(--dcf-control-height) px-2.5 text-menu-muted hover:bg-menu-hover hover:text-menu-text transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-menu-text',
   collapseLabel: 'dcf-menu-collapse-label truncate text-sm font-medium',
   nav: 'dcf-menu-nav flex-1 min-h-0 overflow-y-auto overflow-x-hidden pt-3 pb-3',
+  top: 'contents',
   footer:
     'dcf-menu-footer shrink-0 max-h-[50%] overflow-y-auto overflow-x-hidden border-t border-gray-200 dark:border-gray-800 py-2 [&_.menu-item]:min-h-(--dcf-control-height)',
   list: 'flex flex-col gap-0.5 relative',

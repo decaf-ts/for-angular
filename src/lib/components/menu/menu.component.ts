@@ -3,7 +3,7 @@
  * @description Route-driven, framework-agnostic navigation menu component.
  * @summary Renders hierarchical navigation menus derived from Angular router configurations,
  * supporting collapsible separators, dropdowns, leaf links, active route highlighting,
- * collapsed icon-only rail presentation, content projection slots (`menuHeader`, `menuMain`, `menuFooter`), and ARIA keyboard navigation.
+ * collapsed icon-only rail presentation, content projection slots (`menuHeader`, `menuTop`, `menuMain`, `menuFooter`), and ARIA keyboard navigation.
  */
 
 import type { AfterContentChecked, ElementRef } from '@angular/core';
@@ -379,6 +379,8 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
 
   /**
    * @description Synchronizes projected `menuMain` and `menuFooter` detection after Angular evaluates content children.
+   * @summary The internal `data-menu-top` wrapper of the `menuTop` slot never counts as projected
+   * main content, so the fallback item list stays unless real `menuMain` content is given.
    * @return {void}
    */
   ngAfterContentChecked(): void {
@@ -415,7 +417,8 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
     }
     const hasProjected = Array.from(container.childNodes).some((node) => {
       if (node.nodeType === Node.ELEMENT_NODE) {
-        return !(node as HTMLElement).classList.contains(fallbackClass);
+        const element = node as HTMLElement;
+        return !element.classList.contains(fallbackClass) && !element.hasAttribute('data-menu-top');
       }
       return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
     });

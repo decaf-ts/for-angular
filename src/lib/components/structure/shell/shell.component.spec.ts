@@ -543,6 +543,17 @@ class MenuMainHostComponent {
 })
 class MainHostComponent {}
 
+@Component({
+  standalone: true,
+  imports: [DcfShellComponent, IonRouterOutlet],
+  template: `
+    <ngx-decaf-shell>
+      <div menuTop class="app-menu-top">Top bar</div>
+    </ngx-decaf-shell>
+  `,
+})
+class MenuTopHostComponent {}
+
 describe('DcfShellComponent content places', () => {
   const fixtures: Array<{ destroy: () => void; nativeElement: HTMLElement }> = [];
 
@@ -597,6 +608,20 @@ describe('DcfShellComponent content places', () => {
     expect(el.querySelector('.dcf-menu-main-items')).toBeNull();
     expect(el.querySelector('ngx-decaf-imenu [menuHeader]')).toBeTruthy();
     expect(!!el.querySelector('ngx-decaf-imenu .dcf-menu-footer')).toBe(footer);
+  });
+
+  it('forwards menuTop to the hosted menu, keeps the item list, and never lands in the main content', async () => {
+    const fixture = await render(MenuTopHostComponent);
+    const el = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(el.querySelector('ngx-decaf-imenu nav [data-menu-top] .app-menu-top')).toBeTruthy());
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('ngx-decaf-imenu nav .dcf-menu-main-items')).toBeTruthy();
+    });
+    expect(el.querySelector('.dcf-shell-content .app-menu-top')).toBeNull();
+    expect(el.querySelector('.app-menu-top')).toBe(
+      el.querySelector('ngx-decaf-imenu nav [data-menu-top] .app-menu-top')
+    );
   });
 
   it('follows a conditional menuMain and keeps it across a hidden menu', async () => {

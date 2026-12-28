@@ -782,6 +782,38 @@ export const MenuMain: Story = {
   args: { contentId: 'imenu-menu-main-content', collapsed: false, fixed: true },
 };
 
+export const MenuTop: Story = {
+  name: 'Menu top content',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Application content in the `menuTop` place renders at the top of the scrolling nav above the item list; the list stays below it.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, ...menuStateFor(args) },
+    template: `
+      <div class="flex h-screen bg-gray-50 dark:bg-gray-950">
+        <ngx-decaf-imenu [contentId]="contentId" [items]="items" [(collapsed)]="collapsed" [(fixed)]="fixed">
+          <div menuHeader class="px-4 py-5 font-bold text-gray-900 dark:text-white">Decaf</div>
+          <div menuTop class="px-3 pb-2">
+            <input
+              type="search"
+              placeholder="Filter menu"
+              class="w-full rounded-md border border-gray-200 bg-white px-2 py-1 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+            />
+          </div>
+          <div menuFooter class="px-4 py-2 text-xs text-gray-500">v1.0.0</div>
+        </ngx-decaf-imenu>
+        <main [attr.id]="contentId" class="flex-1 p-8 text-gray-900 dark:text-white">Page</main>
+      </div>
+    `,
+  }),
+  args: { contentId: 'imenu-menu-top-content', collapsed: false, fixed: true, items: imenuItems },
+};
+
 export const TokenOverride: Story = {
   name: 'Colour and width tokens',
   parameters: {

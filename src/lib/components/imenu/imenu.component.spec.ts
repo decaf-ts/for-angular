@@ -1024,3 +1024,92 @@ describe('DcfIMenuComponent menuMain', () => {
     fixture.destroy();
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [DcfIMenuComponent],
+  template: `
+    <ngx-decaf-imenu contentId="test-content" [items]="items">
+      <div menuTop class="app-menu-top"><input type="text" /></div>
+      @if (showMain()) {
+        <div menuMain class="app-menu"><button type="button">Panel</button></div>
+      }
+    </ngx-decaf-imenu>
+  `,
+})
+class MenuTopIMenuHostComponent {
+  readonly showMain = signal(false);
+  items: IDcfMenuItem[] = [{ label: 'Dashboard', url: '/dashboard' }];
+}
+
+@Component({
+  standalone: true,
+  imports: [DcfIMenuComponent],
+  template: `
+    <ngx-decaf-imenu contentId="test-content" [items]="items">
+      <div menuTop class="app-menu-top">Top</div>
+      <div menuMain class="dcf-menu-main-items"><button type="button">Panel</button></div>
+    </ngx-decaf-imenu>
+  `,
+})
+class MenuTopFallbackClassIMenuHostComponent {
+  items: IDcfMenuItem[] = [{ label: 'Dashboard', url: '/dashboard' }];
+}
+
+describe('DcfIMenuComponent menuTop', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideZonelessChangeDetection(), provideIonicAngular(), provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('renders menuTop content above the item list, which stays, and leaves typing keys unprevented', async () => {
+    const fixture = TestBed.createComponent(MenuTopIMenuHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const nav = el.querySelector('nav') as HTMLElement;
+    const top = nav.querySelector('[data-menu-top] .app-menu-top') as HTMLElement;
+    expect(top).toBeTruthy();
+    expect(nav.querySelector('.dcf-menu-main-items ngx-decaf-menu-list')).toBeTruthy();
+    expect(nav.children[0]).toBe(nav.querySelector('[data-menu-top]'));
+
+    const input = top.querySelector('input') as HTMLInputElement;
+    input.focus();
+    for (const key of ['Home', 'End', 'ArrowDown']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented, key).toBe(false);
+    }
+    fixture.destroy();
+    el.remove();
+  });
+
+  it('renders menuTop and menuMain together, menuTop first, and hides the item list', async () => {
+    const fixture = TestBed.createComponent(MenuTopIMenuHostComponent);
+    fixture.componentInstance.showMain.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const nav = el.querySelector('nav') as HTMLElement;
+    const top = nav.querySelector('[data-menu-top] .app-menu-top');
+    const main = nav.querySelector('.app-menu');
+    expect(top).toBeTruthy();
+    expect(main).toBeTruthy();
+    expect(top!.compareDocumentPosition(main!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(nav.querySelector('.dcf-menu-main-items')).toBeNull();
+    expect(nav.querySelector('ngx-decaf-menu-list')).toBeNull();
+  });
+
+  it('keeps the item list when the projected menuMain carries the dcf-menu-main-items class', async () => {
+    const fixture = TestBed.createComponent(MenuTopFallbackClassIMenuHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav [data-menu-top] .app-menu-top')).toBeTruthy();
+    expect(el.querySelector('nav .dcf-menu-main-items ngx-decaf-menu-list')).toBeTruthy();
+  });
+});

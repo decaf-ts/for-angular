@@ -33,6 +33,8 @@ navigation) is inherited unchanged. Registered via `@Dynamic()`.
   (navigateEvent)="onNavigate($item)"
 >
   <div menuHeader class="p-4 font-bold">App Brand</div>
+  <!-- Optional: renders above the item list inside the nav -->
+  <div menuTop class="px-3">Top content</div>
   <!-- Optional: replaces the item list when present -->
   <div menuMain class="px-3">Custom content</div>
   <!-- Optional: replaces fallback footer: true items when present -->
@@ -104,9 +106,14 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   groups render a `...` dots marker carrying the translated group label; their children stay as
   icon rows. Nested dropdowns keep their own icon; any item without an icon shows
   `MENU_FALLBACK_ICON` (`ti-file`) in the collapsed rail and no icon while the menu is open.
-- **Slots**: `menuHeader` projects into the header brand row; `menuFooter` projects into the
+- **Slots**: `menuHeader` projects into the header brand row; `menuTop` projects above the item
+  list; `menuFooter` projects into the
   sticky bottom footer area, falling back to `footer: true` items from the single route/item
   tree whenever `menuFooter` is unprojected or conditionally off (or omitted entirely when empty).
+- **`menuTop`**: content at the top of the scrolling `<nav>` (before the item list and before
+  `menuMain` when both are given). Its `data-menu-top` wrapper carries `menuTheme.top`
+  (`contents`) and never counts as projected main content, so the item list stays; its controls
+  keep their own keys.
 - **`menuMain`**: content between header and footer that replaces the item list (footer items
   stay); nothing given, or an `@if` that is off, keeps the list. It sits inside the scrolling
   `<nav>` (labelled "main navigation"), so it scrolls like the list and the footer stays pinned.

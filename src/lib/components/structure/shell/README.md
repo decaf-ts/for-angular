@@ -89,6 +89,7 @@ the frame) keep at least 4.5:1 against the frame colour in both palettes (contra
 
 ```html
 <ngx-decaf-shell>
+  <div menuTop>Application bar above the menu list</div>
   <div menuMain>Application panel in the side menu</div>
   <div main class="flex h-full">
     <div class="relative flex-1"><ion-router-outlet /></div>
@@ -97,6 +98,8 @@ the frame) keep at least 4.5:1 against the frame colour in both palettes (contra
 </ngx-decaf-shell>
 ```
 
+- `menuTop` reaches the hosted `ngx-decaf-imenu` and renders above its item list (and before
+  `menuMain` when both are given); the item list stays, and it never lands in the main content.
 - `menuMain` reaches the hosted `ngx-decaf-imenu` and replaces its item list, with or without a
   configured menu footer; an `@if` that is off brings the list back (see the imenu README).
 - `main` replaces the content below the header. The application brings its own

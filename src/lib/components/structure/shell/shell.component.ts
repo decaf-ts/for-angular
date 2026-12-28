@@ -57,7 +57,8 @@ import { mergeTheme } from '../../../shared/helpers';
  * class defaults apply — every default equals the application shell this component mirrors.
  * Inset mode (`ShellModel.inset: true`, desktop split pane only) binds `dcf-shell-inset` on the
  * split pane and lets `shell.component.scss` draw the frame and panel over the same DOM.
- * Content places: an element with `menuMain` replaces the hosted menu item list; an element with
+ * Content places: an element with `menuTop` renders above the hosted menu item list; an element
+ * with `menuMain` replaces the hosted menu item list; an element with
  * `main` replaces the content outlet (the application brings its own `ion-router-outlet`).
  * @component DcfShellComponent
  * @example

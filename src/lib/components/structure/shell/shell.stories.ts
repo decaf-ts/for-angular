@@ -336,6 +336,25 @@ export const MenuMain: Story = {
   }),
 };
 
+export const MenuTop: Story = {
+  name: 'Menu top content',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Application content given as `menuTop` reaches the hosted menu and renders above its item list; the item list stays.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <ngx-decaf-shell>
+        <div menuTop class="px-3 pb-2 text-sm text-gray-700 dark:text-gray-200">3 tasks waiting for review</div>
+      </ngx-decaf-shell>
+    `,
+  }),
+};
+
 export const MainContent: Story = {
   name: 'Main content',
   decorators: [moduleMetadata({ imports: [IonRouterOutlet] })],
