@@ -66,6 +66,8 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
   language change.
 - **Visibility toggle**: every instance reacts to the global `toggleSearchbarVisibility`
   window event, flipping `isVisible`; becoming visible focuses the input after 125 ms.
+- **Focus indicator**: the shell shows it through `focus-within:` (primary border plus a 3px ring, the
+  same as the other text fields); the input draws none, so only one indicator shows.
 - **⌘K/Ctrl+K**: with `showShortcutBadge`, focuses and selects the input text (no emission).
 - **Cancel**: clears (emitting `undefined`), blurs, and — in `focus` mode — disappears with
   the focus loss. `showClearButton`/`showCancelButton` accept `'always' | 'focus' | 'never'`.
@@ -101,7 +103,7 @@ no-attribute / unregistered fallbacks), visibility toggle focus, ⌘K badge, eng
 registration. Run:
 
 ```bash
-npm test -- --include="**/searchbar.component.spec.ts"
+npm run test:fast -- --include="**/searchbar.component.spec.ts"
 ```
 
 Story: `src/lib/components/searchbar/searchbar.stories.ts`.

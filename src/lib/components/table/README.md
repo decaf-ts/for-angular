@@ -106,7 +106,7 @@ bookmark cursor), shared `resolveEventHandlers` behavior, and engine/public-API 
 Run:
 
 ```bash
-npm test -- --include="**/table.component.spec.ts"
+npm run test:fast -- --include="**/table.component.spec.ts"
 ```
 
 Story: `src/lib/components/table/table.stories.ts`.

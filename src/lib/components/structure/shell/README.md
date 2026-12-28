@@ -54,12 +54,15 @@ default; below it the mode does not exist and the page takes the whole screen):
 - The split pane paints the frame (`--dcf-shell-inset-frame-color`: light gray-50, one palette
   step below the white page; dark gray-950, darker than the gray-900 panel) and carries
   `dcf-shell-inset`. The menu takes the same frame colour with no vertical edge (the horizontal
-  `borders` lines stay); a consumer `--dcf-menu-background` still wins for the menu.
+  `borders` lines stay); a consumer `--dcf-menu-background` still wins for the menu. A menu
+  placed inside the page keeps the page background: the frame colour belongs to the side menu
+  only.
 - The page column (`.dcf-shell`, holding the header and the content outlet) becomes the panel:
   one gap around it (`--dcf-shell-inset-gap`, 0.5rem), page background, `--dcf-shell-inset-radius`
   (0.5rem) and a 1px ring in `--dcf-border-color`, clipped around the header. A faint dark shadow
   shows on the light palette only: on dark the ring and the lighter panel set it apart from the
-  frame (owner decision: no light-coloured shadow there).
+  frame (owner decision: no light-coloured shadow there). Forced-colors mode drops the ring, so the
+  panel gets a 1px `CanvasText` outline there.
 - Every menu state keeps the gap: pinned (menu in the flow, gap on the four sides), collapsed
   rail (panel beside the rail with the same gap), hover-opened overlay (still the glass menu
   over the panel), `NgxMenuService.visible()` false (equal gap on the four sides), `fixedOnly`,

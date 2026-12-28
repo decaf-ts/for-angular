@@ -203,7 +203,7 @@ groups + separator dots, and header-toggle split by breakpoint, plus the shipped
 tests (the pane/drawer/collapsed rules in `assets/main.scss`). Run:
 
 ```bash
-npm test -- --include="**/imenu.component.spec.ts"
+npm run test:fast -- --include="**/imenu.component.spec.ts"
 ```
 
 Story: `src/lib/components/imenu/imenu.stories.ts`.

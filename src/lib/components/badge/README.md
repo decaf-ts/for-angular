@@ -67,7 +67,7 @@ exhaustive `badgeTheme` contract sweep over every `fill x color`, size and shape
 The dark contrast ratios are proven in `src/lib/tokens.spec.ts`. Run:
 
 ```bash
-npm test -- --include="**/badge.component.spec.ts"
+npm run test:fast -- --include="**/badge.component.spec.ts"
 ```
 
 ## Theme override (`theme` input)

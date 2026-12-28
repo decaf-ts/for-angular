@@ -53,6 +53,16 @@ direction }`:
 `page` is one-based, `total` is the configured page count. The final `submitEvent` keeps its
 name, moment and merged flat payload.
 
+In the sectioned mode (`[paginated]="false"`) there is one completed event, on Submit: `page` is 1 and
+`data` holds every section (the flat values with a single `FormGroup`; one object per page index with a
+`FormArray`). Read the merged payload from `submitEvent` there.
+
+Order: on a valid Next (or the sectioned mode Submit, which calls the same `handleNext(true)`),
+`pageEvent` (`completed: true`) fires first, then the page gate runs; an allowed move then emits
+either `pageEvent` (`completed: false`) for the next page or, on the last page, the final
+`submitEvent`. A gate that holds the page ends the sequence there. Back moves first and emits
+only the shown-page `pageEvent` (`completed: false`, `direction: 'back'`); it never runs the gate.
+
 ### Page gate (`pageChange` handler)
 
 The optional way for a consumer to answer whether a completed page may change is the engine
@@ -65,25 +75,34 @@ The optional way for a consumer to answer whether a completed page may change is
 
 Contract:
 
-- Runs on each valid page completed by Next, including the last page before `submitEvent`.
-- `false` or a rejection keeps the page and the typed data; `true`, `undefined`, or a promise
-  resolving to either moves on (and emits `submitEvent` on the last page).
+- Runs on each valid page completed by Next, including the last page before `submitEvent`; the
+  sectioned mode's Submit goes through the same `handleNext(true)` path, so the gate and the
+  completed `pageEvent` run there too.
+- Only `false`, a rejected promise or a synchronous throw keeps the page and the typed data. Any
+  other synchronous answer (`true`, `undefined`) and a promise resolving to either moves on (and
+  emits `submitEvent` on the last page). A synchronous throw is caught and logged through the
+  library logger (`this.log`).
+- Runs again each time the same page is completed (Back, then Next): a gate that saves must update
+  what it saved before.
 - Synchronous return keeps the move synchronous — no callback means the same synchronous
   behavior as before.
-- While a promise is pending the wizard is busy: Next shows `ngx-decaf-spinner` (with the
-  translated `.saving` label, announced through its `role="status"`) and is disabled, Back is
-  disabled, further `handleNext`/`handleBack` calls are ignored, and the form carries
-  `aria-busy="true"`. A rejection returns to the normal state and logs through the library logger
-  (`this.log`); showing a message belongs to the consumer. A component destroyed while waiting
-  ignores the settled answer.
+- While a promise is pending the wizard is busy: the Next button (Submit in the sectioned mode)
+  shows `ngx-decaf-spinner` (with the translated `.saving` label, announced through its
+  `role="status"`) and is disabled, Back (Cancel in the sectioned mode) is disabled, further
+  `handleNext`/`handleBack` calls are ignored, and the form carries `aria-busy="true"`. A
+  rejection returns to the normal state and logs through the library logger (`this.log`);
+  showing a message belongs to the consumer, and a gate that awaits the message keeps the wizard busy
+  until it is shown. A component destroyed while waiting ignores the
+  settled answer.
 
 ### Actions between Back and Next (`wizardActions`)
 
-In the paginated mode, any element marked with the `wizardActions` attribute is projected
+In the paginated mode, any direct child marked with the `wizardActions` attribute is projected
 directly into the button row between Back and Next (no wrapper element), on every page. The slot
 exists only in the paginated mode: in the sectioned mode nothing is projected. With nothing
 projected the row stays exactly as it was (Back and Next only). There is no input or theme slot
-for it.
+for it. The actions sit inside the wizard `form`, so a native button needs `type="button"`, and the
+wizard does not disable them while the page gate is pending.
 
 ```html
 <ngx-decaf-crud-wizard [pages]="3" [paginated]="true">
@@ -91,6 +110,17 @@ for it.
   <button wizardActions type="button" (click)="preview()">Preview</button>
 </ngx-decaf-crud-wizard>
 ```
+
+A wizard rendered from a model takes the same region through the renderer: the content of
+`ngx-decaf-renderer` goes to the only region the wizard has, with or without the attribute.
+
+```html
+<ngx-decaf-renderer [model]="wizardModel">
+  <button type="button" (click)="saveDraft()">Save draft</button>
+</ngx-decaf-renderer>
+```
+
+### Layout spacing
 
 Spacing of the component's own layout grid: the `gap` input (`FormLayoutGap`, the
 `FormLayoutGaps` values `default | small | medium | large | none`). Unset, the `gap` model prop
@@ -115,8 +145,9 @@ the layouts stay in grid mode (`false`). An explicit value wins in both directio
   advances when valid; Back is disabled on page 1 and never validates.
 - **Final page + valid**: extracts form data from the wizard's root `FormArray` and merges all page groups into one flat payload (`Object.assign({}, ...Object.values(...))`, matching upstream `SteppedFormComponent`) before emitting via
   `submitEventEmit` (event name: `action()` or `ComponentEventNames.Submit`).
-- **Invalid + modal child + `notifyOnInvalidSubmit`**: emits a `ValidationError` under
-  `ComponentEventNames.ValidationError` instead of advancing.
+- **Invalid + modal child + `notifyOnInvalidSubmit`**: on the final page (or the sectioned Submit),
+  emits a `ValidationError` under `ComponentEventNames.ValidationError` instead of submitting. An
+  invalid earlier page only shows its field errors.
 - **Non-paginated mode**: renders every section (title, description, its page's
   children) at once; Back delegates to `handleReset()`.
 - Page children are published into the `pageChildren` signal ~25ms after navigation

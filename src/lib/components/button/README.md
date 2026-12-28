@@ -111,7 +111,7 @@ theme contract sweeps (color x fill, size, expand, shape, weight, interaction). 
 text contrast ratios are proven in `src/lib/tokens.spec.ts`. Run:
 
 ```bash
-npm test -- --include="**/button.component.spec.ts"
+npm run test:fast -- --include="**/button.component.spec.ts"
 ```
 
 Stories: `src/lib/components/button/button.stories.ts`.

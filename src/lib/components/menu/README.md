@@ -178,7 +178,7 @@ override, shell config component), `menu.builder.spec.ts` (C1–C9:
 route tree transformation rules). Run:
 
 ```bash
-npm test -- --include="**/menu.component.spec.ts" --include="**/menu-footer.spec.ts" --include="**/menu.builder.spec.ts"
+npm run test:fast -- --include="**/menu.component.spec.ts" --include="**/menu-footer.spec.ts" --include="**/menu.builder.spec.ts"
 ```
 
 Stories: `src/lib/components/menu/menu.stories.ts`.
