@@ -99,6 +99,8 @@ Durable project decisions go in `instructions.md` under Decisions.
 
 Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/skills/`) useful in this repo, invoked via the `Skill` tool.
 
+**Documentation leaves with the component.** A component created or changed updates, in the same change, its `README.md`, its story and its guide in `skills/decaf-angular-ui/components/`, plus any skill that names it; with no skill for it, add it to the closest one or create one. Work without this is not done, delegated work included. An internal fix that changes nothing for who uses it needs neither. Details: `decaf-angular-component`, Completion by mode.
+
 **Project-local skills are mandatory.** Always invoke the matching one before touching its area; its rules override the global `angular`/`typescript` skills where they differ.
 
 | Local skill (always use)           | Always use it to                                                                                                                                                                                           |
