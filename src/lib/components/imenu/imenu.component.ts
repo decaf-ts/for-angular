@@ -403,7 +403,8 @@ export class DcfIMenuComponent extends DcfMenuComponent {
   /**
    * @description Collapses the unpinned rail when keyboard focus leaves the panel unless the pointer is hovering over it.
    * @summary When `relatedTarget` is null (focus lost without a target) the decision is deferred
-   * one microtask: if the focused element is still in the DOM the rail closes immediately as
+   * one zero-delay timer tick (not a microtask, which zone.js can drain before `removeChild`
+   * finishes): if the focused element is still in the DOM the rail closes immediately as
    * before; if it was removed (the panel swapped its content while opening) the hover-close
    * timer is scheduled instead, so a replacement focus can take over.
    * @param {FocusEvent} event - Focus-out event emitted by the panel.
@@ -426,7 +427,7 @@ export class DcfIMenuComponent extends DcfMenuComponent {
       return;
     }
     const target = event.target as Node | null;
-    queueMicrotask(() => {
+    setTimeout(() => {
       if (this.imenuDestroyed || this.fixed() || this.collapsed()) {
         return;
       }
@@ -435,6 +436,6 @@ export class DcfIMenuComponent extends DcfMenuComponent {
       } else {
         this.scheduleHoverClose();
       }
-    });
+    }, 0);
   }
 }

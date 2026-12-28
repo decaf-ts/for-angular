@@ -547,9 +547,8 @@ describe('DcfIMenuComponent', () => {
         aside.appendChild(input);
         stubFocusVisible(input, true);
         input.focus();
-        // remove the target while the focusout event is being dispatched, as a content swap does
-        input.addEventListener('focusout', () => input.remove(), { once: true });
         input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+        input.remove();
         await flushMicrotasks();
         expect(fixture.componentInstance.collapsed()).toBe(false);
         vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY - 100);
@@ -571,16 +570,10 @@ describe('DcfIMenuComponent', () => {
         stubFocusVisible(first, true);
         stubFocusVisible(second, true);
         first.focus();
-        first.addEventListener(
-          'focusout',
-          () => {
-            first.remove();
-            second.focus();
-            aside.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-          },
-          { once: true }
-        );
         first.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+        first.remove();
+        second.focus();
+        aside.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
         await flushMicrotasks();
         vi.advanceTimersByTime(IMENU_HOVER_CLOSE_DELAY + 100);
         expect(fixture.componentInstance.collapsed()).toBe(false);

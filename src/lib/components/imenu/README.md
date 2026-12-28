@@ -95,7 +95,7 @@ const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFi
   not), and pointer re-entry cancels a pending close. Keyboard `focusin` on the collapsed rail
   expands immediately (ignoring pointer clicks so the 3-state pin cycle stays intact), and
   `focusout` leaving the panel collapses it back unless the pointer is hovering over it; when
-  focus is lost without a target the decision waits one microtask, so an element removed by a
+  focus is lost without a target the decision waits one zero-delay timer tick, so an element removed by a
   panel content swap schedules the hover close instead of collapsing at once.
 - **The scrollbar of the item list and of the footer** is transparent until the menu is hovered or
   holds keyboard focus; its space stays reserved so the icons do not move. Touch devices and
