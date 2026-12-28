@@ -33,6 +33,23 @@
     }
 
     <div [class]="resolvedTheme().inputWrap">
+      @if (showPick()) {
+        <ngx-decaf-button
+          type="button"
+          [unstyled]="true"
+          [class]="resolvedTheme().pickHost"
+          [className]="resolvedTheme().pickButton"
+          data-folder-pick
+          ariaLabel="component.folder_input.pick"
+          [disabled]="disabled() || resolvedReadonly() || picking()"
+          (clickEvent)="handlePick()"
+        >
+          <ngx-decaf-icon
+            name="folder-open"
+            [size]="iconSize"
+          />
+        </ngx-decaf-button>
+      }
       <ngx-decaf-input
         data-folder-text
         type="text"
@@ -54,28 +71,11 @@
         (focusEvent)="handleFocus($event)"
       ></ngx-decaf-input>
 
-      @if (showPick() || showTree()) {
+      @if (showTree()) {
         <div
           [class]="resolvedTheme().actions"
           data-folder-actions
         >
-          @if (showPick()) {
-            <ngx-decaf-button
-              type="button"
-              [unstyled]="true"
-              [class]="resolvedTheme().actionHost"
-              [className]="resolvedTheme().actionButton"
-              data-folder-pick
-              ariaLabel="component.folder_input.pick"
-              [disabled]="disabled() || resolvedReadonly() || picking()"
-              (clickEvent)="handlePick()"
-            >
-              <ngx-decaf-icon
-                name="folder-open"
-                [size]="iconSize"
-              />
-            </ngx-decaf-button>
-          }
           @if (showTree()) {
             <ngx-decaf-button
               type="button"

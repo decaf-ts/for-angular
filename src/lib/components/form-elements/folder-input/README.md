@@ -11,15 +11,18 @@ renderer. It knows nothing about any server or workspace: a folder tree comes fr
 `listFolders` handler, folder creation from `createFolder`, and the folder chooser from `pickFolder`
 (or the browser folder chooser when no handler is registered).
 
-The field is a kit `ngx-decaf-input` (height, padding, text size, border, focus, disabled and
-error come from the input field theme). Overlaid at the end of the field, vertically centred, are
-an open-folder icon button (chooser) first and a chevron (tree) last, at the far end; the field
-reserves end padding for the actions that show. The tree panel opens in the flow of the page under
-the field, styled after the select and dropdown panels: clickable path on top, an up row, one row
-per folder (the name chooses the folder and closes; the chevron enters it), and a footer with
-"Use this folder" and "New folder" (same kit button size, one line) or the inline new folder row
-(the new folder name is a small kit `ngx-decaf-input`). It ships loading, empty, error and
-truncated states.
+The field is `[ folder strip | text ... chevron ]` built on a kit `ngx-decaf-input` (height,
+padding, text size, border, focus, disabled and error come from the input field theme). When a
+chooser exists, the folder strip sits at the START of the field as the kit clear button does
+(same position, width formula, divider on its right side, rounded left corners, colours, hover
+and focus), and the text starts after the divider; `[data-folder-pick]` comes first in DOM and
+keyboard order. The tree chevron sits alone at the END of the field, vertically centred, as the
+select chevron does. The field reserves start/end padding for the buttons that show. The tree
+panel opens in the flow of the page under the field, styled after the select and dropdown panels:
+clickable path on top, an up row, one row per folder (the name chooses the folder and closes; the
+chevron enters it), and a footer with "Use this folder" and "New folder" (same kit button size,
+one line) or the inline new folder row (the new folder name is a small kit `ngx-decaf-input`).
+It ships loading, empty, error and truncated states.
 
 ## Consumer API
 
@@ -110,6 +113,9 @@ Linux, Windows and UNC paths are handled by `paths.ts` (exported: `folderRoot`, 
 - Never replace the field with a native `<input>` or `ngx-decaf-input` with field look classes: the
   kit input owns border, focus, disabled and error; `className` is the only styling hook. Without a
   `label` a translated `sr-only` label names the field.
+- The folder strip copies the kit clear button (`pickHost`/`pickButton`/`controlPick` against
+  `input-field/theme.ts` `clearButton`/`controlClearable`): keep its position, width formula,
+  divider and left radius in sync; it is a `ngx-decaf-button` `[unstyled]`, never a native button.
 
 ## Tests
 

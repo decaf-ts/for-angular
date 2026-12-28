@@ -212,41 +212,70 @@ describe('DcfFolderInputComponent', () => {
       expect(input().getAttribute('aria-invalid')).toBe('true');
     });
 
-    it('renders the folder chooser first and the chevron last inside the centred actions wrapper', () => {
+    it('places the folder strip, the text field and the chevron in DOM order', () => {
       setHandlers({
         [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(),
         [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
       });
+      const pickHost = q('[data-folder-pick]')!;
       const field = q('[data-folder-text]')!;
       const actions = q('[data-folder-actions]')!;
-      expect(actions).toBeTruthy();
-      expect(field.nextElementSibling).toBe(actions);
+      const toggleHost = q('[data-folder-toggle]')!;
+      expect(pickHost).toBeTruthy();
+      expect(pickHost.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(field.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(actions.contains(toggleHost)).toBe(true);
+      expect(actions.contains(pickHost)).toBe(false);
+      for (const token of folderInputTheme.pickHost.split(' ').filter(Boolean)) {
+        expect(pickHost.classList.contains(token), token).toBe(true);
+      }
+      const pickButton = pickHost.querySelector('button')!;
+      for (const token of folderInputTheme.pickButton.split(' ').filter(Boolean)) {
+        expect(pickButton.classList.contains(token), token).toBe(true);
+      }
+      expect(pickButton.classList.contains('h-full')).toBe(true);
+      expect(pickButton.classList.contains('w-full')).toBe(true);
       expect(actions.classList.contains('absolute')).toBe(true);
+      expect(actions.classList.contains('right-3')).toBe(true);
       expect(actions.classList.contains('top-1/2')).toBe(true);
       expect(actions.classList.contains('-translate-y-1/2')).toBe(true);
-      const buttons = Array.from(actions.querySelectorAll('ngx-decaf-button'));
-      expect(buttons).toHaveLength(2);
-      expect(buttons[0].hasAttribute('data-folder-pick')).toBe(true);
-      expect(buttons[1].hasAttribute('data-folder-toggle')).toBe(true);
-      expect(buttons[0].classList.contains('flex')).toBe(true);
-      expect(buttons[1].classList.contains('flex')).toBe(true);
-      expect(buttons[1].querySelector('button')?.classList.contains('flex')).toBe(true);
+      expect(Array.from(actions.querySelectorAll('ngx-decaf-button'))).toHaveLength(1);
+      expect(toggleHost.classList.contains('flex')).toBe(true);
+      expect(toggleHost.querySelector('button')?.classList.contains('flex')).toBe(true);
     });
 
-    it('reserves the end padding of the kit input for the actions that show', () => {
+    it('reserves the start and end padding of the kit input for the buttons that show', () => {
       setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler() });
+      expect(input().classList.contains(folderInputTheme.controlPick)).toBe(false);
       expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(true);
-      expect(input().classList.contains(folderInputTheme.controlTwoActions)).toBe(false);
+      setHandlers({ [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null });
+      expect(input().classList.contains(folderInputTheme.controlPick)).toBe(true);
+      expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(false);
       setHandlers({
         [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(),
         [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
       });
-      expect(input().classList.contains(folderInputTheme.controlTwoActions)).toBe(true);
-      expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(false);
+      expect(input().classList.contains(folderInputTheme.controlPick)).toBe(true);
+      expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(true);
       fixture.componentRef.setInput('browse', false);
       fixture.detectChanges();
-      expect(input().classList.contains(folderInputTheme.controlTwoActions)).toBe(false);
+      expect(input().classList.contains(folderInputTheme.controlPick)).toBe(false);
       expect(input().classList.contains(folderInputTheme.controlOneAction)).toBe(false);
+    });
+
+    it('draws no strip when showPick is false', () => {
+      setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler() });
+      expect(q('[data-folder-pick]')).toBeNull();
+      expect(input().classList.contains(folderInputTheme.controlPick)).toBe(false);
+      setHandlers({
+        [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(),
+        [FOLDER_INPUT_PICK_FOLDER_HANDLER]: () => null,
+      });
+      expect(q('[data-folder-pick]')).toBeTruthy();
+      fixture.componentRef.setInput('browse', false);
+      fixture.detectChanges();
+      expect(q('[data-folder-pick]')).toBeNull();
+      expect(input().classList.contains(folderInputTheme.controlPick)).toBe(false);
     });
 
     it('draws neither button without handlers and without a browser chooser', () => {
@@ -1064,13 +1093,14 @@ describe('DcfFolderInputComponent', () => {
       fixture.detectChanges();
       expectSlot(folderInputTheme.root, 'root');
       expectSlot(folderInputTheme.inputWrap, 'inputWrap');
-      expectSlot(folderInputTheme.controlTwoActions, 'controlTwoActions');
+      expectSlot(folderInputTheme.pickHost, 'pickHost');
+      expectSlot(folderInputTheme.pickButton, 'pickButton');
+      expectSlot(folderInputTheme.controlPick, 'controlPick');
+      expectSlot(folderInputTheme.controlOneAction, 'controlOneAction');
       expectSlot(folderInputTheme.actions, 'actions');
       expectSlot(folderInputTheme.actionHost, 'actionHost');
       expectSlot(folderInputTheme.actionButton, 'actionButton');
       expectSlot(folderInputTheme.chevron, 'chevron');
-      setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler() });
-      expectSlot(folderInputTheme.controlOneAction, 'controlOneAction');
       fixture.componentRef.setInput('hint', 'Hint');
       fixture.detectChanges();
       expectSlot(folderInputTheme.hint, 'hint');

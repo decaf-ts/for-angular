@@ -181,8 +181,10 @@ export const States: Story = {
 };
 
 /**
- * The folder input beside a plain `ngx-decaf-input`: both use the kit field, so height,
- * padding-left, font-size and border match (geometry proof in the browser).
+ * The folder input beside a plain `ngx-decaf-input` and a date `ngx-decaf-input` holding a value
+ * (its clear strip): field height, padding-left, font-size and border match the plain input, and
+ * the folder strip matches the clear strip (width, left radius, divider); geometry proof in the
+ * browser.
  */
 export const SideBySide: Story = {
   name: 'Side by side',
@@ -196,15 +198,17 @@ export const SideBySide: Story = {
           [handlers]="handlers"
         ></ngx-decaf-folder-input>
         <ngx-decaf-input label="Plain input" value="/projects/atlas"></ngx-decaf-input>
+        <ngx-decaf-input label="Date input" type="date" value="2026-12-28"></ngx-decaf-input>
       </div>
     `,
   }),
 };
 
 /**
- * Browse affordances side by side: both buttons (list + chooser handlers), tree only (no chooser
- * handler in a browser without `showDirectoryPicker`), chooser only, and `browse=false` (plain
- * typed field).
+ * Browse affordances side by side: both buttons (folder strip at the START of the field, tree
+ * chevron alone at the END), tree only (no chooser handler in a browser without
+ * `showDirectoryPicker`), chooser only (strip at the start, plain text after it), and `browse=false`
+ * (plain typed field, no strip).
  */
 export const BrowseOptions: Story = {
   name: 'Browse options',

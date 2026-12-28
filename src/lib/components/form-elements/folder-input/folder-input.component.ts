@@ -424,14 +424,11 @@ export class DcfFolderInputComponent extends DcfFormFieldDirective {
   /** Whether "Use this folder" can choose the listed folder. */
   protected readonly canUse = computed<boolean>(() => !!this.listedPath() && !this.loading() && !this.listFailed());
 
-  /** Number of action buttons shown at the end of the field. */
-  protected readonly actionCount = computed<number>(() => (this.showPick() ? 1 : 0) + (this.showTree() ? 1 : 0));
-
-  /** Classes forwarded to the kit input: end padding reserved for the actions and the caller classes. */
+  /** Classes forwarded to the kit input: start/end padding reserved for the shown buttons and the caller classes. */
   protected get controlClasses(): string {
     const theme = this.resolvedTheme();
     const reserve =
-      this.actionCount() === 2 ? theme.controlTwoActions : this.actionCount() === 1 ? theme.controlOneAction : '';
+      `${this.showPick() ? theme.controlPick : ''} ${this.showTree() ? theme.controlOneAction : ''}`.trim();
     return `${reserve} ${this.className()}`.trim();
   }
 

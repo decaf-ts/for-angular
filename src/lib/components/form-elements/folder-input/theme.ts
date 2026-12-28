@@ -26,11 +26,13 @@ export const FOLDER_INPUT_ICON_SIZE = 'calc(var(--dcf-control-height)*1/2)';
  * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
  * @property {string} readonlyText - Static path text of the read-only branch.
  * @property {string} inputWrap - Positioning wrapper of the kit input and its overlaid actions.
- * @property {string} controlOneAction - End padding appended to the kit input while one action shows, so the value never runs under it.
- * @property {string} controlTwoActions - End padding appended to the kit input while both actions show, so the value never runs under them.
- * @property {string} actions - Absolutely positioned wrapper of the actions at the end of the field, centred on the field.
- * @property {string} actionHost - Host layout of an action button (flex, so the inner button has no line-height gap).
- * @property {string} actionButton - In-row icon action (folder chooser and tree chevron), with a padded hit area.
+ * @property {string} pickHost - Host of the folder chooser strip at the start of the field: the clear-button position and width formula.
+ * @property {string} pickButton - Folder chooser strip look (same as the kit clear button: divider on its right, rounded left corners, colours, hover and focus).
+ * @property {string} controlPick - Start padding appended to the kit input while the folder chooser strip shows (exact kit clear-button padding).
+ * @property {string} controlOneAction - End padding appended to the kit input while the tree chevron shows, so the value never runs under it.
+ * @property {string} actions - Absolutely positioned wrapper of the tree chevron at the end of the field, centred on the field.
+ * @property {string} actionHost - Host layout of the tree chevron action button (flex, so the inner button has no line-height gap).
+ * @property {string} actionButton - Tree chevron icon action at the end of the field, with a padded hit area.
  * @property {string} chevron - Always-applied chevron classes (rotation transition).
  * @property {string} chevronOpen - Rotation applied to the chevron while the folder tree is open.
  * @property {string} panel - Folder tree panel rendered in the flow of the page under the field.
@@ -69,8 +71,10 @@ export interface IFolderInputTheme {
   readonly readonlyGroup: string;
   readonly readonlyText: string;
   readonly inputWrap: string;
+  readonly pickHost: string;
+  readonly pickButton: string;
+  readonly controlPick: string;
   readonly controlOneAction: string;
-  readonly controlTwoActions: string;
   readonly actions: string;
   readonly actionHost: string;
   readonly actionButton: string;
@@ -119,8 +123,12 @@ export const folderInputTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
   inputWrap: 'relative flex w-full',
+  pickHost:
+    'absolute inset-y-px left-px z-10 flex w-[max(2rem,calc(var(--dcf-control-height)*8/9))] [&>div]:flex [&>div]:w-full',
+  pickButton:
+    'flex h-full w-full cursor-pointer items-center justify-center rounded-l-[calc(0.5rem-1px)] border-r border-gray-300 bg-transparent p-0 text-primary-shade hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-shade dark:border-gray-700 dark:text-primary-tint dark:hover:text-primary-tint dark:focus-visible:outline-primary-tint',
+  controlPick: 'pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]',
   controlOneAction: 'pr-[calc(var(--dcf-control-height)*5/9+1.25rem)]',
-  controlTwoActions: 'pr-[calc(var(--dcf-control-height)*10/9+1.5rem)]',
   actions: 'pointer-events-none absolute right-3 top-1/2 z-10 inline-flex -translate-y-1/2 items-center gap-0.5',
   actionHost: 'flex shrink-0 items-center',
   actionButton:
