@@ -25,6 +25,34 @@ describe('DcfCheckboxComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required with aria-required on the single checkbox inputs, never on the options group', () => {
+    const input = () => fixture.nativeElement.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(input().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(input().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.componentRef.setInput('switcher', true);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('switcher', false);
+    fixture.componentRef.setInput('options', [
+      { value: 'a', text: 'A' },
+      { value: 'b', text: 'B' },
+    ]);
+    fixture.detectChanges();
+    for (const option of Array.from(
+      fixture.nativeElement.querySelectorAll('input[type="checkbox"]')
+    ) as HTMLInputElement[]) {
+      expect(option.hasAttribute('aria-required')).toBe(false);
+    }
+  });
+
   it('defaults unchecked', () => expect(component.checked()).toBe(false));
 
   it('toggles on change event and emits changeEvent', () => {

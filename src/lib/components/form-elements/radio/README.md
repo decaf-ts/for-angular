@@ -52,6 +52,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on both `role="radiogroup"` elements; the radios inside carry none, and a single radio outside a group gets the binding itself; no native `required` attribute is emitted.
 - **Two rendering branches keyed on `options`**: with `options` present it renders a
   `role="radiogroup"` list of native radio inputs; without, a single radio bound to
   `value`/`checked`.

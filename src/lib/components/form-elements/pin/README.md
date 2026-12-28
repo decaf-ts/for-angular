@@ -59,6 +59,7 @@ const code = await presentModalPin({ length: 4, mustConfirmCode: false }, true, 
 
 ## Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on every box input; no native `required` attribute is emitted.
 - Boxes are held in the `boxes` signal (one character per box); the control value is the current
   entry code string on every user change (`inputEvent` and `changeEvent` emitted), marking the
   control dirty so metadata validators (`required`, `minlength`, `maxlength`, `pattern`) apply.

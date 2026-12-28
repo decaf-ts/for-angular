@@ -35,6 +35,7 @@ for dynamic rendering via `@Dynamic()`.
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the `role="combobox"` trigger; the search input carries none, and no native `required` attribute is emitted.
 - **Generic empty label**: inherited from the select; read `resolvedOptions()` (never `options()`) so a blank-label empty-value
   option renders `component.select.no_selection` in chips and rows.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /

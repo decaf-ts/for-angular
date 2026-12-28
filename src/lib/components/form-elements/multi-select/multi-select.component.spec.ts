@@ -41,6 +41,25 @@ describe('DcfMultiSelectComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required on the combobox trigger only', () => {
+    const combobox = () => fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+    expect(combobox().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.componentRef.setInput('options', Array.from({ length: 8 }, (_, i) => ({ value: `v${i}`, text: `V${i}` })));
+    fixture.detectChanges();
+    expect(combobox().getAttribute('aria-required')).toBe('true');
+    expect(combobox().hasAttribute('required')).toBe(false);
+    combobox().click();
+    fixture.detectChanges();
+    const search = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+    expect(search).toBeTruthy();
+    expect(search.hasAttribute('aria-required')).toBe(false);
+    expect(search.hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(combobox().hasAttribute('aria-required')).toBe(false);
+  });
+
   it('renders ngx-decaf-label when label is provided', () => {
     fixture.componentRef.setInput('label', 'Categories');
     fixture.detectChanges();

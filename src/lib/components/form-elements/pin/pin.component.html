@@ -66,6 +66,7 @@
           [value]="boxValue(i)"
           [disabled]="disabled()"
           [attr.readonly]="resolvedReadonly() ? true : null"
+          [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-invalid]="error() ? true : null"
           [attr.aria-describedby]="describedBy()"
           [ngClass]="boxClasses(i)"

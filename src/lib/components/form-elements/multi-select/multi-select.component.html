@@ -50,6 +50,7 @@
           [attr.aria-controls]="inputId() + '-listbox'"
           [attr.aria-labelledby]="inputId() + '-label'"
           [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-describedby]="resolvedAriaDescribedBy()"
           [attr.aria-activedescendant]="
             isOpen() && !searchable()

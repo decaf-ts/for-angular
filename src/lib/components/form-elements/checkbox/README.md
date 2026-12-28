@@ -47,6 +47,7 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the single checkbox inputs (switch and single box); the options group inputs and its `role="group"` carry none, and no native `required` attribute is emitted.
 - Every toggle path (`handleChange`, `toggleChecked`, `setChecked`) updates `checked`
   and `value`, sets the form control and marks it dirty, clears `indeterminate`, and
   emits `changeEvent` with `{ value: 'true' | 'false' }`. Group mode

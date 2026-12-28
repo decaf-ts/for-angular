@@ -58,6 +58,19 @@ describe('DcfMultiInputComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required only on the first row input', () => {
+    fixture.componentRef.setInput('value', ['alpha', 'beta']);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    const inputs = rowInputs();
+    expect(inputs[0].getAttribute('aria-required')).toBe('true');
+    expect(inputs[0].hasAttribute('required')).toBe(false);
+    expect(inputs[1].hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(rowInputs()[0].hasAttribute('aria-required')).toBe(false);
+  });
+
   it('carries the AA placeholder palette on the row input and a focusable 16px row action', () => {
     const input = rowInputs()[0];
     for (const token of ['placeholder:text-gray-500', 'dark:placeholder:text-white/50'])

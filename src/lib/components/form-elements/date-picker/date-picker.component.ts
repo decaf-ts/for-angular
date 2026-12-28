@@ -339,7 +339,6 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     visible.placeholder = this.placeholder() ? this.appTranslateService.instant(this.placeholder()) : '';
     visible.disabled = this.disabled();
     visible.readOnly = this.readonly();
-    visible.required = this.required() ?? false;
     // Flatpickr copies the classes once at creation: keep the clear-button padding in step.
     visible.classList.toggle(this.resolvedTheme().controlClearable, this.showClear());
 
@@ -347,6 +346,7 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     // helper id last (the helper is an independent block and stays visible in error).
     const describedBy = this.describedBy();
     const attributes: Record<string, string | null> = {
+      'aria-required': this.required() ? 'true' : null,
       'aria-invalid': this.error() ? 'true' : null,
       'aria-describedby': describedBy,
       'aria-label': original.getAttribute('aria-label'),

@@ -57,6 +57,7 @@
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
             [formControlName]="name()"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -103,6 +104,7 @@
             (input)="handleInput($event)"
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -232,6 +234,7 @@
             (focus)="handleFocus($event)"
             [disabled]="disabled()"
             [formControlName]="name()"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -314,6 +317,7 @@
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
             [disabled]="disabled()"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />

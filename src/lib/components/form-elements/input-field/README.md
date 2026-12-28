@@ -83,6 +83,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the native `<input>`; no native `required` attribute is emitted.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and

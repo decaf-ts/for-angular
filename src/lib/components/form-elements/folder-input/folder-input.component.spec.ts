@@ -172,6 +172,18 @@ describe('DcfFolderInputComponent', () => {
       expect(input().getAttribute('role')).toBeNull();
     });
 
+    it('forwards required to the inner input as aria-required without a native required attribute', () => {
+      expect(input().hasAttribute('aria-required')).toBe(false);
+      fixture.componentRef.setInput('required', true);
+      fixture.componentRef.setInput('value', '/projects/atlas');
+      fixture.detectChanges();
+      expect(input().getAttribute('aria-required')).toBe('true');
+      expect(input().hasAttribute('required')).toBe(false);
+      fixture.componentRef.setInput('required', false);
+      fixture.detectChanges();
+      expect(input().hasAttribute('aria-required')).toBe(false);
+    });
+
     it('renders the label linked to the input', () => {
       fixture.componentRef.setInput('label', 'Folder');
       fixture.detectChanges();
@@ -1045,6 +1057,7 @@ describe('DcfFolderInputComponent', () => {
         [FOLDER_INPUT_CREATE_FOLDER_HANDLER]: vi.fn(),
       });
       fixture.componentRef.setInput('label', 'Folder');
+      fixture.componentRef.setInput('required', true);
       fixture.detectChanges();
       const run = async (): Promise<void> => {
         const host = fixture.nativeElement as HTMLElement;

@@ -28,6 +28,18 @@ describe('DcfTextAreaComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required with aria-required and never adds the native required attribute', () => {
+    const textarea = () => fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    expect(textarea().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(textarea().getAttribute('aria-required')).toBe('true');
+    expect(textarea().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(textarea().hasAttribute('aria-required')).toBe(false);
+  });
+
   it('renders ngx-decaf-label when label is provided', () => {
     fixture.componentRef.setInput('label', 'Biography');
     fixture.detectChanges();

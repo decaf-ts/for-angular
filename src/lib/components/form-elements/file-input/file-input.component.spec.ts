@@ -58,6 +58,18 @@ describe('DcfFileInputComponent', () => {
 
   it('creates', () => expect(fixture.componentInstance).toBeTruthy());
 
+  it('announces required with aria-required and never adds the native required attribute', () => {
+    const input = () => fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(input().hasAttribute('aria-required')).toBe(false);
+  });
+
   it('renders ngx-decaf-label when label is provided', () => {
     fixture.componentRef.setInput('label', 'Upload Document');
     fixture.detectChanges();
@@ -537,6 +549,12 @@ describe('DcfFileInputComponent', () => {
         rules: { 'color-contrast': { enabled: false } },
       });
       expect(results.violations.map((v) => v.id)).toEqual([]);
+      const required = mount({ required: true, label: 'Logo' });
+      const requiredResults = await axe.run(required.f.nativeElement as HTMLElement, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+        rules: { 'color-contrast': { enabled: false } },
+      });
+      expect(requiredResults.violations.map((v) => v.id)).toEqual([]);
     });
 
     it('keeps the native input after a choice when multiple or selectionPreview is false', async () => {

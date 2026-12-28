@@ -102,6 +102,7 @@
           [accept]="acceptAttribute || null"
           [multiple]="multiple()"
           [disabled]="isDisabled()"
+          [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-invalid]="error() ? true : null"
           [attr.aria-describedby]="describedBy()"
           [class]="

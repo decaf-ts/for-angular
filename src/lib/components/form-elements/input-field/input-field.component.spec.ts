@@ -25,6 +25,18 @@ describe('DcfInputFieldComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required with aria-required and never adds the native required attribute', () => {
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(input().hasAttribute('aria-required')).toBe(false);
+  });
+
   it.each([false, true])('combines description IDs and the error ID without duplicates (form group: %s)', (form) => {
     if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
     // the error id must be rendered, not just referenced: a required touched control carries it
