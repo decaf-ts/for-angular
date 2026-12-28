@@ -61,7 +61,7 @@ describe('DcfDatePickerComponent', () => {
     fixture.detectChanges();
     await settlePicker();
     expect(visibleInput().getAttribute('aria-required')).toBe('true');
-    expect(visibleInput().hasAttribute('required')).toBe(false);
+    expect(visibleInput().hasAttribute('required')).toBe(true);
     fixture.componentRef.setInput('formGroup', new FormGroup({ dob: new FormControl('') }));
     fixture.componentRef.setInput('name', 'dob');
     fixture.detectChanges();
@@ -72,6 +72,7 @@ describe('DcfDatePickerComponent', () => {
     fixture.detectChanges();
     await settlePicker();
     expect(visibleInput().hasAttribute('aria-required')).toBe(false);
+    expect(visibleInput().hasAttribute('required')).toBe(false);
   });
 
   it('renders ngx-decaf-label when label is provided', () => {

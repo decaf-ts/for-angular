@@ -339,6 +339,7 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     visible.placeholder = this.placeholder() ? this.appTranslateService.instant(this.placeholder()) : '';
     visible.disabled = this.disabled();
     visible.readOnly = this.readonly();
+    visible.required = this.required() ?? false;
     // Flatpickr copies the classes once at creation: keep the clear-button padding in step.
     visible.classList.toggle(this.resolvedTheme().controlClearable, this.showClear());
 

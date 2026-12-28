@@ -89,7 +89,7 @@ Linux, Windows and UNC paths are handled by `paths.ts` (exported: `folderRoot`, 
 
 ## Behavior contracts
 
-- **Required announcement**: `required` is forwarded to the main inner `ngx-decaf-input` (`data-folder-text`) as `[required]` and `[clearInput]="true"`; the inner input renders `aria-required="true"` without a native `required` attribute.
+- **Required announcement**: `required` is forwarded to the main inner `ngx-decaf-input` (`data-folder-text`) as `[required]`; the inner input renders `aria-required="true"` without a native `required` attribute.
 - Typing writes the value model and the bound control (`dirty`), emits `inputEvent`; committing
   emits `changeEvent`. Choosing a folder writes the value, marks the control dirty, emits
   `changeEvent` and `folderChosenEvent`, and announces "Folder chosen: {name}" in the polite live
