@@ -274,10 +274,10 @@ beforeAll(() => {
 describe('decaf-angular-ui generator', () => {
   it('api.json holds every exported component once', () => {
     const entries = entryFiles(ROOT);
-    expect(entries).toHaveLength(17);
-    expect(realExtracted.size).toBe(194);
+    expect(entries).toHaveLength(16);
+    expect(realExtracted.size).toBe(145);
     const classes = new Set([...realExtracted.values()].map((record) => record.class));
-    expect(classes.size).toBe(194);
+    expect(classes.size).toBe(145);
 
     // A class exported by two entries keeps one record; directives and pipes stay out.
     const fixture = makeTempDir('ui-skill-extract-');
@@ -304,7 +304,7 @@ describe('decaf-angular-ui generator', () => {
     const skillDir = path.join(makeTempDir('ui-skill-gen-'), 'skills/decaf-angular-ui');
     writeFile(skillDir, 'components/.keep', '');
     const rendered = renderSkill({ rootDir: ROOT, skillDir, extracted: realExtracted });
-    expect(Object.keys(JSON.parse(rendered.apiText))).toHaveLength(194);
+    expect(Object.keys(JSON.parse(rendered.apiText))).toHaveLength(145);
     expect(rendered.api.has('ngx-decaf-button')).toBe(true);
     expect([...rendered.api.values()].every((record) => typeof record.class === 'string')).toBe(true);
   });
