@@ -4,6 +4,7 @@ import { DcfCheckboxComponent } from '../lib/components/form-elements/checkbox/c
 import { DcfDatePickerComponent } from '../lib/components/form-elements/date-picker/date-picker.component';
 import { DcfFieldErrorComponent } from '../lib/components/form-elements/error-message/error.component';
 import { DcfFileInputComponent } from '../lib/components/form-elements/file-input/file-input.component';
+import { DcfFolderInputComponent } from '../lib/components/form-elements/folder-input/folder-input.component';
 import { DcfInputFieldComponent } from '../lib/components/form-elements/input-field/input-field.component';
 import { DcfLabelComponent } from '../lib/components/form-elements/label/label.component';
 import { DcfMultiInputComponent } from '../lib/components/form-elements/multi-input/multi-input.component';
@@ -39,6 +40,26 @@ const choiceOptions = [
  * Multi-entry value rendered by the multi-input rows.
  */
 const multiInputValue = ['alpha', 'beta'];
+
+/**
+ * In-memory folder tree answering the folder input handlers (content, not engine mocking).
+ */
+const folderHandlers = {
+  listFolders: async (path?: string) => {
+    const tree: Record<string, { name: string; path: string }[]> = {
+      '/projects': [
+        { name: 'atlas', path: '/projects/atlas' },
+        { name: 'reports', path: '/projects/reports' },
+      ],
+      '/projects/atlas': [{ name: 'src', path: '/projects/atlas/src' }],
+      '/projects/atlas/src': [],
+      '/projects/reports': [],
+    };
+    const listed = path || '/projects';
+    return { path: listed, folders: tree[listed] ?? [] };
+  },
+  pickFolder: async () => ({ name: 'atlas', path: '/projects/atlas' }),
+};
 
 /**
  * Renders every form element the library ships, with each variation, in one canvas so the
@@ -175,6 +196,17 @@ const galleryTemplate = `
     </section>
 
     <section class="space-y-4">
+      <h3 class="text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Folder input</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ngx-decaf-folder-input label="Plain typed path" placeholder="Enter a folder path" [browse]="false"></ngx-decaf-folder-input>
+        <ngx-decaf-folder-input label="With tree and chooser" value="/projects/atlas" [startPath]="'/projects'" [handlers]="folderHandlers"></ngx-decaf-folder-input>
+        <ngx-decaf-folder-input label="Disabled" value="/projects" [disabled]="true"></ngx-decaf-folder-input>
+        <ngx-decaf-folder-input label="Read only" [value]="'/projects/atlas'" [readonly]="true"></ngx-decaf-folder-input>
+        <ngx-decaf-folder-input label="Error" [error]="true" hint="Invalid value"></ngx-decaf-folder-input>
+      </div>
+    </section>
+
+    <section class="space-y-4">
       <h3 class="text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Password field</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <ngx-decaf-password-field label="Default" placeholder="Enter password"></ngx-decaf-password-field>
@@ -218,7 +250,8 @@ const galleryTemplate = `
  * (combobox, ion-select interfaces, states), multi select, checkbox (checked, indeterminate,
  * switcher, color, states), radio (sizes, colors, modes, states), range (sizes, value label,
  * disabled), date picker (modes and states), time picker, file input (value types and states),
- * password field (toggle and states), multi input (rows and states), label and field error. The
+ * folder input (typed, with tree, states), password field (toggle and states), multi input
+ * (rows and states), label and field error. The
  * `DarkMode` story renders the same canvas under the dark palette with the in-canvas toggle.
  */
 const meta: Meta<DcfInputFieldComponent> = {
@@ -236,6 +269,7 @@ const meta: Meta<DcfInputFieldComponent> = {
       DcfDatePickerComponent,
       DcfTimePickerComponent,
       DcfFileInputComponent,
+      DcfFolderInputComponent,
       DcfPasswordFieldComponent,
       DcfMultiInputComponent,
       DcfLabelComponent,
@@ -277,7 +311,7 @@ type Story = StoryObj<DcfInputFieldComponent>;
 export const Gallery: Story = {
   name: 'All form elements',
   render: () => ({
-    props: { selectOptions, choiceOptions, multiInputValue },
+    props: { selectOptions, choiceOptions, multiInputValue, folderHandlers },
     template: galleryTemplate,
   }),
 };
@@ -300,6 +334,6 @@ export const DarkMode: Story = {
   ],
   render: () => ({
     ...darkModeTemplate(galleryTemplate, 'Gallery', { subtitle: 'Dark mode' }),
-    props: { selectOptions, choiceOptions, multiInputValue },
+    props: { selectOptions, choiceOptions, multiInputValue, folderHandlers },
   }),
 };
