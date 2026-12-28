@@ -86,6 +86,28 @@ describe('DcfSectionComponent', () => {
     expect(flexLayout.flexMode()).toBe(true);
   });
 
+  it('applies the flex slot classes only in flex mode and lets a theme override replace them', async () => {
+    const tokens = sectionTheme.flex.split(' ').filter(Boolean);
+    const classesOf = async (inputs: Record<string, unknown>): Promise<string[]> => {
+      const fixture = await createSection(inputs);
+      const layout = fixture.debugElement.query(By.directive(DcfLayoutComponent))
+        .componentInstance as DcfLayoutComponent;
+      const classes = layout.className().split(' ').filter(Boolean);
+      TestBed.resetTestingModule();
+      return classes;
+    };
+    const flexClasses = await classesOf({ flexMode: true });
+    expect(tokens.every((token) => flexClasses.includes(token))).toBe(true);
+    const gridClasses = await classesOf({ flexMode: false });
+    expect(tokens.some((token) => gridClasses.includes(token))).toBe(false);
+    const noClasses = await classesOf({});
+    expect(tokens.some((token) => noClasses.includes(token))).toBe(false);
+    const overridden = await classesOf({ flexMode: true, theme: { flex: 'flex-slot-a flex-slot-b' } });
+    expect(overridden).toContain('flex-slot-a');
+    expect(overridden).toContain('flex-slot-b');
+    expect(tokens.some((token) => overridden.includes(token))).toBe(false);
+  });
+
   it('drops the centering class when centered is false', async () => {
     const fixture = await createSection({ centered: false });
     const layout = fixture.debugElement.query(By.directive(DcfLayoutComponent)).componentInstance as DcfLayoutComponent;

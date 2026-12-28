@@ -28,8 +28,15 @@ surface, an explicit value forces it.
 ## Theme
 
 `theme.ts` exports `sectionTheme`: `root`, `outline`, `rounded`, `padding(scale)`, `layout` (row gap
-between wrapped columns of the section's own grid) and `centered`. Change classes
+between wrapped columns of the section's own grid), `centered` and `flex`. Change classes
 there, never in the template.
+
+The `flex` slot applies only when the section renders in `flexMode` (the `flexMode` input or the
+model's `flexMode` prop). It carries two corrections: the flex-width columns switch to `w-auto` at
+every breakpoint (the global width rules otherwise make them full width on narrow screens) and the
+card title's inner wrapper drops its bottom margin so title and buttons sit on the same line.
+Outside flex mode neither class is emitted, so grid sections and forms are unchanged. A `theme`
+override of `flex` replaces both classes.
 
 ## Gotchas
 

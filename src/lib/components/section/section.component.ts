@@ -100,6 +100,7 @@ export class DcfSectionComponent extends DcfCrudFormComponent {
     [
       this.resolvedTheme().layout,
       this.match() ? this.resolvedTheme().match && this.resolvedTheme().match : this.centered() && this.resolvedTheme().centered,
+      this.layoutFlexMode() && this.resolvedTheme().flex,
     ]
       .filter(Boolean)
       .join(' ')

@@ -23,6 +23,9 @@ export type SectionPadding = 'blank' | 'small' | 'default' | 'large';
  * ported grid's form-oriented column bottom margin.
  * @property {string} centered - Vertical centering of the columns, applied when `centered` is on.
  * @property {string} match - Match heigth of childs
+ * @property {string} flex - Flex mode row corrections, applied only when the section renders in
+ * `flexMode`: auto widths for the flex-width columns and removal of the card title bottom margin
+ * so the title and its inline buttons share one baseline.
  * @interface ISectionTheme
  * @memberOf module:lib/components/section/theme
  */
@@ -34,6 +37,7 @@ export interface ISectionTheme {
   readonly layout: string;
   readonly centered: string;
   readonly match: string;
+  readonly flex: string;
 }
 
 /**
@@ -63,4 +67,5 @@ export const sectionTheme = {
   layout: 'gap-y-3',
   centered: 'dcf-flex dcf-flex-midlle items-center',
   match: 'dcf-grid-match-item',
+  flex: '[&>[class*=dcf-width-auto]]:w-auto! [&>ngx-decaf-col:not(:only-child)>ngx-decaf-renderer>ngx-decaf-card-title>*]:mb-0!',
 } as const satisfies ISectionTheme;
