@@ -91,33 +91,40 @@
     >
       @for (view of annotationViews(); track view.annotation.id) {
         <article
-          class="graph-annotation"
+          [class]="'graph-annotation ' + annotationTheme.note"
           data-graph-annotation
           [style.left.px]="view.left"
           [style.top.px]="view.top"
           [style.width.px]="view.width"
           [style.height.px]="view.height"
-          [style.background]="view.annotation.color || defaultAnnotationColor"
+          [style.--graph-annotation-fill]="view.annotation.color || defaultAnnotationColor"
         >
           <header
-            class="graph-annotation__header"
+            [class]="'graph-annotation__header ' + annotationTheme.header"
             [title]="annotationHeaderLabel()"
             (pointerdown)="onAnnotationPointerDown($event, view.annotation)"
           >
-            <span class="graph-annotation__title">{{ annotationHeaderLabel() }}</span>
-            <button
-              type="button"
-              class="graph-annotation__delete"
-              [attr.aria-label]="removeNoteLabel()"
+            <ngx-decaf-icon
+              name="grip-vertical"
+              [size]="annotationTheme.iconSize"
+              [class]="annotationTheme.grip"
+            />
+            <ngx-decaf-button
+              [unstyled]="true"
+              [className]="'graph-annotation__delete ' + annotationTheme.deleteButton"
+              [ariaLabel]="removeNoteLabel()"
               [title]="removeNoteLabel()"
               (pointerdown)="$event.stopPropagation()"
-              (click)="removeAnnotation(view.annotation.id, $event)"
+              (clickEvent)="removeAnnotation(view.annotation.id, $event)"
             >
-              ×
-            </button>
+              <ngx-decaf-icon
+                name="x"
+                [size]="annotationTheme.iconSize"
+              />
+            </ngx-decaf-button>
           </header>
           <textarea
-            class="graph-annotation__text"
+            [class]="'graph-annotation__text ' + annotationTheme.text"
             [value]="view.annotation.text"
             [attr.aria-label]="noteTextLabel()"
             [placeholder]="notePlaceholder()"

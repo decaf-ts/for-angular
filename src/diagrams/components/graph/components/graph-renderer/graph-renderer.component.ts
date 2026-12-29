@@ -120,11 +120,12 @@ import {
   type GraphPaletteMode,
   type GraphPaletteStep,
 } from './graph-node-picker';
-import type { IGraphRendererPaletteTheme, IGraphRendererDockTheme } from './theme';
+import type { IGraphRendererPaletteTheme, IGraphRendererDockTheme, IGraphRendererAnnotationTheme } from './theme';
 import {
   graphRendererPaletteTheme,
   graphRendererDockTheme,
   graphRendererDockTabsTheme,
+  graphRendererAnnotationTheme,
 } from './theme';
 import {
   GraphKeyboardShortcutsService,
@@ -881,6 +882,8 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   protected readonly dockTheme: IGraphRendererDockTheme = graphRendererDockTheme;
   /** Theme override of the kit tab component used by the dock (`theme.ts`). */
   protected readonly dockTabsTheme = graphRendererDockTabsTheme;
+  /** Tailwind class map of the canvas sticky-note annotations (`theme.ts`). */
+  protected readonly annotationTheme: IGraphRendererAnnotationTheme = graphRendererAnnotationTheme;
   /** Dock tabs, in display order: Parameters, Settings and Output left; Docs pushed right. */
   protected readonly dockTabs = [
     { title: 'Parameters', value: 'parameters' },

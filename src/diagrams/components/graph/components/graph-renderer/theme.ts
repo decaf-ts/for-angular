@@ -1,6 +1,7 @@
 /**
  * @module for-angular/graph/components/graph-renderer/theme
- * @description Theme class maps and types of the graph renderer add-node palette and side dock.
+ * @description Theme class maps and types of the graph renderer add-node palette, side dock and
+ * sticky-note annotations.
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
  * component stylesheet carries no palette or dock visual rules. The palette follows the n8n node
@@ -352,3 +353,56 @@ export const graphRendererDockTabsTheme = {
   disabled: 'cursor-not-allowed opacity-50',
   panel: 'min-w-0 min-h-0 flex-1 overflow-auto p-0 text-gray-900 empty:hidden dark:text-gray-100',
 } as const;
+
+/**
+ * @description Class map of the graph canvas sticky-note annotations.
+ * @summary A paper note resting on the canvas: the stored fill is the only colour and drives the
+ * surface, hairline edge and ink through `--graph-annotation-fill` (derived in the component
+ * stylesheet for light and dark palettes). The note has no title eyebrow; a slim drag row carries
+ * a muted grip glyph and the icon delete action, and the transparent body textarea keeps the
+ * focus ring and placeholder legible. Sizes derive from `--dcf-control-height`.
+ * @property {string} note - Note root box: column layout, radius, hairline border and restrained neutral shadow.
+ * @property {string} header - Slim drag row holding the grip glyph and the delete action.
+ * @property {string} grip - Grip glyph alignment and muted emphasis.
+ * @property {string} iconSize - Glyph size shared by the grip and delete icons, a `--dcf-control-height` fraction.
+ * @property {string} deleteButton - Icon delete button classes (complete list passed through `ngx-decaf-button` `unstyled`): floored 24px round target, hover wash, visible focus ring.
+ * @property {string} text - Transparent body textarea: comfortable padding, relaxed line height, legible placeholder and inset focus ring.
+ * @interface IGraphRendererAnnotationTheme
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export interface IGraphRendererAnnotationTheme {
+  readonly note: string;
+  readonly header: string;
+  readonly grip: string;
+  readonly iconSize: string;
+  readonly deleteButton: string;
+  readonly text: string;
+}
+
+/**
+ * @description Tailwind class strings used by the graph canvas sticky-note annotations.
+ * @summary `as const satisfies` keeps the class strings literal while the compiler enforces that
+ * every slot of {@link IGraphRendererAnnotationTheme} is covered.
+ * @const graphRendererAnnotationTheme
+ * @type {IGraphRendererAnnotationTheme}
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export const graphRendererAnnotationTheme = {
+  note:
+    'flex min-h-24 min-w-30 flex-col overflow-hidden rounded-xl border shadow-theme-sm dark:shadow-none',
+  header:
+    'flex shrink-0 cursor-grab touch-none items-center justify-between px-3 py-1 select-none ' +
+    'active:cursor-grabbing',
+  grip: 'shrink-0 opacity-60',
+  iconSize: 'calc(var(--dcf-control-height)*4/9)',
+  deleteButton:
+    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
+    'justify-center rounded-full border-0 bg-transparent p-0 leading-none transition-colors ' +
+    'hover:bg-[color:var(--graph-annotation-hover)] focus-visible:outline-2 ' +
+    'focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-primary-300',
+  text:
+    'min-h-0 flex-1 resize-none border-0 bg-transparent px-3 pt-1 pb-3 ' +
+    'text-[length:var(--gx-font-size-body-sm)] leading-[var(--gx-line-height-body-sm)] text-inherit ' +
+    'placeholder:text-inherit placeholder:opacity-80 focus-visible:outline-2 ' +
+    'focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--gx-focus-ring-color)]',
+} as const satisfies IGraphRendererAnnotationTheme;

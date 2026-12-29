@@ -399,90 +399,43 @@
   pointer-events: none;
 }
 
+/* Sticky-note colours derive from the stored `annotation.color`, exposed as
+   `--graph-annotation-fill`: the fill is the note surface and the hairline
+   edge and ink are mixed from it. The dark palette turns the fill into a deep
+   tinted surface with light ink so custom stored colours stay legible. */
 .graph-annotation {
+  --graph-annotation-surface: var(--graph-annotation-fill, #fde68a);
+  --graph-annotation-ink: color-mix(
+    in srgb,
+    var(--graph-annotation-fill, #fde68a) 28%,
+    var(--dcf-color-contrast-black, #000000)
+  );
+  --graph-annotation-edge: color-mix(
+    in srgb,
+    var(--graph-annotation-fill, #fde68a) 55%,
+    var(--dcf-color-contrast-black, #000000)
+  );
+  --graph-annotation-hover: color-mix(in srgb, var(--graph-annotation-ink) 12%, transparent);
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  min-width: 120px;
-  min-height: 96px;
-  border: var(--gx-border-width) solid rgba(120, 90, 10, 0.35);
-  border-radius: var(--gx-radius-md);
-  box-shadow: var(--gx-shadow-panel);
-  color: #3f2d05;
+  border-color: var(--graph-annotation-edge);
+  background: var(--graph-annotation-surface);
+  color: var(--graph-annotation-ink);
   pointer-events: auto;
-  overflow: hidden;
 }
 
-.graph-annotation__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gx-space-1);
-  padding: var(--gx-space-1) var(--gx-space-2);
-  background: rgba(120, 90, 10, 0.14);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.graph-annotation__header:active {
-  cursor: grabbing;
-}
-
-.graph-annotation__title {
-  font-family: var(--gx-font-sans);
-  font-size: var(--gx-font-size-label);
-  line-height: var(--gx-line-height-label);
-  font-weight: var(--gx-font-weight-semibold);
-  letter-spacing: var(--gx-label-letter-spacing);
-  text-transform: var(--gx-label-text-transform);
-  color: #6b4e07;
-}
-
-.graph-annotation__delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--gx-control-height);
-  height: var(--gx-control-height);
-  padding: 0;
-  border: none;
-  border-radius: var(--gx-radius-pill);
-  background: transparent;
-  color: #6b4e07;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.graph-annotation__delete:hover,
-.graph-annotation__delete:focus-visible {
-  background: rgba(120, 90, 10, 0.2);
-}
-
-.graph-annotation__text {
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 0;
-  padding: var(--gx-space-2);
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-family: var(--gx-font-sans);
-  font-size: var(--gx-font-size-body-sm);
-  line-height: 1.4;
-  resize: none;
-}
-
-.graph-annotation__text:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: calc(-1 * var(--gx-focus-ring-width));
-}
-
-.graph-annotation__delete:focus-visible,
-.graph-annotation__header:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
+html.dcf-palette-dark .graph-annotation {
+  --graph-annotation-surface: color-mix(
+    in srgb,
+    var(--graph-annotation-fill, #fde68a) 30%,
+    var(--dcf-background-color, #111827)
+  );
+  --graph-annotation-ink: color-mix(
+    in srgb,
+    var(--graph-annotation-fill, #fde68a) 20%,
+    var(--dcf-color-contrast-white, #ffffff)
+  );
+  --graph-annotation-edge: color-mix(in srgb, var(--graph-annotation-fill, #fde68a) 40%, transparent);
+  --graph-annotation-hover: color-mix(in srgb, var(--graph-annotation-ink) 16%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
