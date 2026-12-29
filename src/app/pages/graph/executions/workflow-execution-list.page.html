@@ -1,23 +1,42 @@
-<ion-content [fullscreen]="true">
-  <div>
+<ion-content
+  [fullscreen]="true"
+  data-testid="workflow-execution-list-page"
+>
+  <div [class]="theme.page">
     <ngx-decaf-container>
-      <app-card-title
-        [locale]="locale"
-        [route]="route"
-        [title]="title | translate"
-        [subtitle]="subtitle | translate"
-      />
-      @if (replayError()) {
-      <p class="graph-executions__error">{{ replayError() }}</p>
-      } @if (deleteError()) {
-      <p
-        class="graph-executions__error"
-        role="alert"
-      >
-        {{ deleteError() }}
-      </p>
-      }
-      <div class="dcf-list-container">
+      <ngx-decaf-card>
+        <div [class]="theme.header">
+          <div [class]="theme.headerText">
+            <ngx-decaf-card-title
+              data-testid="workflow-execution-list-title"
+              [content]="title"
+              [translatable]="true"
+            />
+            <ngx-decaf-card-description
+              [content]="subtitle"
+              [translatable]="true"
+            />
+          </div>
+        </div>
+
+        @if (replayError()) {
+          <p
+            data-testid="workflow-execution-replay-error"
+            [class]="theme.error"
+          >
+            {{ replayError() }}
+          </p>
+        }
+        @if (deleteError()) {
+          <p
+            data-testid="workflow-execution-delete-error"
+            role="alert"
+            [class]="theme.error"
+          >
+            {{ deleteError() }}
+          </p>
+        }
+
         <ngx-decaf-list
           [model]="listModel"
           [data]="runs()"
@@ -25,13 +44,14 @@
           [mapper]="mapper"
           [route]="route"
           [locale]="locale"
+          [className]="theme.list"
           [customSource]="true"
           [showSearchbar]="false"
           [loadMoreData]="false"
           [showRefresher]="true"
           (listenEvent)="onListEvent($event)"
         />
-      </div>
+      </ngx-decaf-card>
     </ngx-decaf-container>
   </div>
 </ion-content>

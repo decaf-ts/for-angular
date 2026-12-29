@@ -7,6 +7,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphRunListModel } from 'src/app/models/GraphListModels';
 import { GraphRunItemComponent } from 'src/app/pages/graph/executions/graph-run-item.component';
 import 'src/stories/setup';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<GraphRunItemComponent> = {
@@ -65,4 +66,10 @@ export const queued: Story = {
       createdAt: '2026-01-02T03:00:00.000Z',
     }),
   },
+};
+
+/** Completed run row entered in dark: palette utilities follow `html.dcf-palette-dark`. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
 };

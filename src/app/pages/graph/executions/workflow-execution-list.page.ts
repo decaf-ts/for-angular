@@ -3,13 +3,15 @@ import { AfterViewInit, Component, OnInit, ViewChild, signal } from '@angular/co
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AppCardTitleComponent } from 'src/app/components/card-title/card-title.component';
 import { GraphRunListModel } from 'src/app/models/GraphListModels';
 import { GraphListService, GraphRunRow } from 'src/app/services/graph-list/graph-list.service';
 import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
 import type { KeyValue } from 'src/lib/shared/types';
 import { GraphRunItemComponent } from './graph-run-item.component';
 import { DcfListComponent } from '../../../../lib/components/list/list.component';
+import { DcfCardComponent, DcfCardDescriptionComponent, DcfCardTitleComponent } from '../../../../lib/components/card/card.component';
+import type { IWorkflowExecutionListTheme } from './theme';
+import { workflowExecutionListTheme } from './theme';
 
 /**
  * Workflow execution list page (SAA-68 D2): lists a workflow's past executions
@@ -24,9 +26,16 @@ import { DcfListComponent } from '../../../../lib/components/list/list.component
   standalone: true,
   selector: 'app-workflow-execution-list',
   templateUrl: './workflow-execution-list.page.html',
-  styleUrls: ['./workflow-execution-list.page.scss'],
   providers: [GraphRunItemComponent],
-  imports: [IonContent, AppCardTitleComponent, TranslatePipe, DcfListComponent, DcfContainerComponent],
+  imports: [
+    IonContent,
+    TranslatePipe,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfCardDescriptionComponent,
+    DcfListComponent,
+    DcfContainerComponent,
+  ],
 })
 export class WorkflowExecutionListPage implements OnInit, AfterViewInit {
   @ViewChild(DcfListComponent) list?: DcfListComponent<GraphRunListModel>;
@@ -55,6 +64,8 @@ export class WorkflowExecutionListPage implements OnInit, AfterViewInit {
     text: item['runId'] as string,
     value: item['status'] as string,
   });
+  /** Tailwind class map of the page (`theme.ts`). */
+  protected readonly theme: IWorkflowExecutionListTheme = workflowExecutionListTheme;
 
   private workflowId = '';
 

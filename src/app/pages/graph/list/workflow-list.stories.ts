@@ -16,6 +16,7 @@ import {
   type GraphEngineWorkflowSummary,
 } from '@decaf-ts/for-angular/diagrams';
 import 'src/stories/setup';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const LOCAL_ENGINE: GraphEngineDescriptor = {
@@ -134,3 +135,13 @@ export const createBlocked: Story = scenarioStory('createBlocked');
 
 /** Empty catalogue: the list renders its empty state. */
 export const empty: Story = scenarioStory('empty');
+
+/** Closing dark-palette story: the workflow list page under the dark palette. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  render: (args) => {
+    currentScenario = 'catalogue';
+    return { props: args };
+  },
+};

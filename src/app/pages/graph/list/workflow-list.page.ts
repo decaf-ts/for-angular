@@ -1,15 +1,19 @@
 import { DcfContainerComponent } from '../../../../lib/components/container/container.component';
 import { AfterViewInit, Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
+import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AppCardTitleComponent } from 'src/app/components/card-title/card-title.component';
 import { GraphWorkflowListModel } from 'src/app/models/GraphListModels';
 import { GraphListService, GraphWorkflowSummary } from 'src/app/services/graph-list/graph-list.service';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
-import type { KeyValue } from 'src/lib/shared/types';
+import type { KeyValue, SelectOption } from 'src/lib/shared/types';
 import { GraphWorkflowItemComponent } from './graph-workflow-item.component';
 import { DcfListComponent } from '../../../../lib/components/list/list.component';
+import { DcfButtonComponent } from '../../../../lib/components/button/button.component';
+import { DcfCardComponent, DcfCardDescriptionComponent, DcfCardTitleComponent } from '../../../../lib/components/card/card.component';
+import { DcfSelectComponent } from '../../../../lib/components/form-elements/select/select.component';
+import type { IWorkflowListTheme } from './theme';
+import { workflowListTheme } from './theme';
 
 /**
  * Workflow list page (SAA-68 D1, SAA-707): lists every workflow the selected
@@ -30,14 +34,15 @@ import { DcfListComponent } from '../../../../lib/components/list/list.component
   standalone: true,
   selector: 'app-workflow-list',
   templateUrl: './workflow-list.page.html',
-  styleUrls: ['./workflow-list.page.scss'],
   providers: [GraphWorkflowItemComponent],
   imports: [
     IonContent,
-    IonSelect,
-    IonSelectOption,
-    AppCardTitleComponent,
     TranslatePipe,
+    DcfButtonComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfCardDescriptionComponent,
+    DcfSelectComponent,
     DcfListComponent,
     DcfContainerComponent,
   ],
@@ -78,6 +83,12 @@ export class WorkflowListPage implements OnInit, AfterViewInit {
   readonly canCreateWorkflow = computed(() => this.capabilities?.canCreateWorkflow() ?? true);
   /** The classified capability failure, when degraded/failed. */
   readonly failure = computed(() => this.capabilities?.failure() ?? null);
+  /** Served engines shaped as options for the kit select control. */
+  readonly engineOptions = computed<SelectOption[]>(() =>
+    this.engines().map((engine) => ({ value: engine.engineId, text: engine.displayName }))
+  );
+  /** Tailwind class map of the page (`theme.ts`). */
+  protected readonly theme: IWorkflowListTheme = workflowListTheme;
 
   constructor(
     private readonly service: GraphListService,
@@ -155,11 +166,15 @@ export class WorkflowListPage implements OnInit, AfterViewInit {
   /**
    * Re-selects the engine and refreshes its catalogue.
    *
-   * @param event - The Ionic select change event.
+   * Accepts both the kit select `changeEvent` payload (`{ value }`) and the legacy
+   * `ionChange` `CustomEvent` detail (`{ detail: { value } }`).
+   *
+   * @param event - The kit select change event or a legacy Ionic select change event.
    * @returns Resolves once the new engine's rows are loaded.
    */
-  async onEngineChange(event: CustomEvent): Promise<void> {
-    const value = String((event.detail as { value?: unknown })?.value ?? '');
+  async onEngineChange(event: CustomEvent | { value?: unknown }): Promise<void> {
+    const detail = (event as CustomEvent)?.detail as { value?: unknown } | undefined;
+    const value = String(detail?.value ?? (event as { value?: unknown })?.value ?? '');
     if (!value || !this.capabilities) return;
     this.capabilities.selectEngine(value);
     await this.refreshWorkflows();

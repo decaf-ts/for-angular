@@ -9,6 +9,7 @@ import { GraphWorkflowListModel } from 'src/app/models/GraphListModels';
 import { GraphWorkflowItemComponent } from 'src/app/pages/graph/list/graph-workflow-item.component';
 import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
 import 'src/stories/setup';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CAN_RUN = signal(true);
@@ -74,6 +75,16 @@ export const unnamed: Story = {
 export const runBlocked: Story = {
   render: (args) => {
     withRunCapability(false, 'dagster');
+    return { props: args };
+  },
+};
+
+/** Workflow row entered in dark: palette utilities follow `html.dcf-palette-dark`. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  render: (args) => {
+    withRunCapability(true, 'local');
     return { props: args };
   },
 };

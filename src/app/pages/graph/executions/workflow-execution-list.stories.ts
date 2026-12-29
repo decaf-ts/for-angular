@@ -5,6 +5,7 @@ import { GraphListService } from 'src/app/services/graph-list/graph-list.service
 import { WorkflowExecutionListPage } from 'src/app/pages/graph/executions/workflow-execution-list.page';
 import { GraphRunClient } from '@decaf-ts/for-angular/diagrams';
 import 'src/stories/setup';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const RUNS: GraphRunRow[] = [
@@ -64,3 +65,9 @@ type Story = StoryObj<WorkflowExecutionListPage>;
 
 /** The execution list for a workflow with completed, failed, and running runs. */
 export const executions: Story = {};
+
+/** Closing dark-palette story: the execution list page under the dark palette. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+};
