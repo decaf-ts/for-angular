@@ -1,7 +1,9 @@
 /**
  * @module for-angular/stories/graph-toolbar
  * @summary Storybook stories for the graph toolbar.
- * @description Covers {@link GraphToolbarComponent} across capability-gated affordances (save/run/create), validation issues and auto-save state.
+ * @description Covers {@link GraphToolbarComponent} across capability-gated affordances (save/run/create),
+ * validation issues, auto-save state, the canvas zoom/expand cluster, a narrow canvas (the floating
+ * pills wrap as units instead of clipping labels) and the closing dark-palette story.
  */
 import { computed, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -11,6 +13,7 @@ import { GraphAutoSaveService } from '@decaf-ts/for-angular/diagrams';
 import { GraphSaveService } from '@decaf-ts/for-angular/diagrams';
 import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
 import type { GraphValidationIssue } from '@decaf-ts/for-angular/diagrams';
+import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const ISSUES: GraphValidationIssue[] = [
@@ -154,6 +157,45 @@ export const canvasControlsMaxZoom: Story = toolbarStory({}, { scale: 4, canZoom
 /** P4-10 (UI7): zoom bound at minimum — + stays available, − is disabled. */
 export const canvasControlsMinZoom: Story = toolbarStory({}, { scale: 0.1, canZoomOut: false });
 
+/** A read-only canonical workflow: Run is disabled and titled with the reason. */
+export const notRunnable: Story = toolbarStory({});
+
+/**
+ * BUG-29-12-2026-01: the toolbar inside a ~920px canvas. The floating pills wrap as
+ * units; no label wraps inside a control or clips.
+ */
+export const narrowCanvas: Story = {
+  name: 'Narrow canvas (920px)',
+  args: { workflowId: 'demo-workflow', canRun: true, invalid: true, validationIssues: ISSUES },
+  render: (args) => {
+    withToolbarState({});
+    withCanvasState({});
+    return {
+      props: args,
+      template: `<div class="relative h-64 w-[920px] max-w-full rounded-xl bg-gray-100 dark:bg-gray-950">
+        <app-graph-toolbar
+          [workflowId]="workflowId"
+          [canRun]="canRun"
+          [invalid]="invalid"
+          [validationIssues]="validationIssues"
+        ></app-graph-toolbar>
+      </div>`,
+    };
+  },
+};
+
+/** Closing dark-palette story: the floating pills on a dark canvas. */
+export const DarkMode: Story = darkStory(
+  `<div class="relative h-64 rounded-xl bg-gray-100 dark:bg-gray-950">
+    <app-graph-toolbar [workflowId]="workflowId" [canRun]="canRun"></app-graph-toolbar>
+  </div>`,
+  (args) => {
+    withToolbarState({});
+    withCanvasState({});
+    return { ...args, workflowId: 'demo-workflow', canRun: true };
+  }
+);
+
 readyToRun.args = { workflowId: 'demo-workflow', canRun: true };
 running.args = { workflowId: 'demo-workflow', canRun: true, isRunning: true };
 invalidGraph.args = { workflowId: 'demo-workflow', canRun: true, invalid: true, validationIssues: ISSUES };
@@ -165,3 +207,4 @@ engineUnsupported.args = { workflowId: 'demo-workflow', canRun: false };
 canvasControls.args = { workflowId: 'demo-workflow', canRun: true };
 canvasControlsMaxZoom.args = { workflowId: 'demo-workflow', canRun: true };
 canvasControlsMinZoom.args = { workflowId: 'demo-workflow', canRun: true };
+notRunnable.args = { workflowId: 'demo-workflow', canRun: true, workflowRunnable: false };

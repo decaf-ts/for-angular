@@ -1,8 +1,10 @@
 # `app-graph-toolbar`
 
 Floating control bar for the graph canvas: undo/redo, auto-arrange, zoom and fit, node
-expand/collapse, save status menu with auto-save toggle, engine label, invalid badge,
-Edit, retry-failed-node, Cancel and Run.
+expand/collapse, save status menu with auto-save switch, engine label, invalid badge,
+Edit, retry-failed-node, Cancel and Run. Built on the kit standard: `ngx-decaf-button`,
+`ngx-decaf-icon`, `ngx-decaf-spinner` and `ngx-decaf-checkbox` (switch appearance), with
+the Tailwind class map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
@@ -41,8 +43,28 @@ with a `GraphWorkflowSnapshot`.
 - The toolbar registers its workflow with `GraphHistoryService` and attaches
   `GraphKeyboardShortcutsService` on init and detaches it on destroy.
 
+## Styling
+
+- Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `right`,
+  `cluster`, `divider`, `zoomLevel`, `chip`, `invalidChip`, `errorChip`, `button`,
+  `menuWrap`, `menu`, `menuItem`, `menuRow`, `spinnerTheme`, `iconSize`.
+- Light and dark are Tailwind utilities with `dark:` counterparts (driven by
+  `html.dcf-palette-dark`); no component SCSS.
+- Floating n8n control look: each control cluster and secondary action is a white pill
+  (`rounded-full`, thin border, `shadow-theme-xs`); the status chips share the surface;
+  Run is the one filled primary (`ngx-decaf-button color="primary" fill="solid"`) and
+  Cancel the filled error action. Sizes derive from `--dcf-control-height`: icon buttons
+  use `ngx-decaf-button shape="round"`, glyphs are `calc(var(--dcf-control-height)*5/9)`,
+  readout and chip text `calc(var(--dcf-control-height)*7/18)`.
+
 ## Gotchas (do not regress)
 
+- BUG-29-12-2026-01: every button carries `theme.button` (`shrink-0 whitespace-nowrap`)
+  and every pill `shrink-0`, so labels never wrap or clip inside a control; a narrow
+  canvas (about 920 px with the dock open) makes the clusters wrap as units instead.
+- The root element keeps the `.graph-float-controls` class: `app-graph-renderer` observes
+  and measures it to park the add-node palette below the toolbar. Dropping the class
+  breaks that measurement.
 - The toolbar only emits intents; persistence, run clients and snapshot restore live in
   the page.
 - It injects `GraphHistoryService`, `GraphSaveService`, `GraphAutoSaveService`,
@@ -50,15 +72,28 @@ with a `GraphWorkflowSnapshot`.
   `GraphCanvasControlService`, `GraphWorkflowDocumentStore` and
   `GraphNodeExecutionService`; provide them (and the active renderer for canvas
   controls) or zoom/expand controls stay neutral.
+- The auto-save switch is `ngx-decaf-checkbox [switcher]="true"` bound one-way with
+  `(changeEvent)` (never `[(checked)]`, which emits on first render).
 - Place it inside `<app-graph-renderer>` so the `graphFloatingControls` slot projects it.
+- Deferred to the pending spec round: the specs beside this file and
+  `src/theme/entry-tokens.spec.ts` still reference the removed BEM hooks
+  (`.graph-float-btn--*`, `.graph-float-zoom-level`) and the removed
+  `graph-toolbar.component.scss` entry; `src/app/pages/graph/graph.page.spec.ts` still
+  selects `button.graph-float-btn--run`.
 
 ## Accessibility
 
-Buttons carry `aria-label` and title; the zoom percentage is a `role="status"` live
-region; the save menu uses `aria-haspopup`, `aria-expanded` and menu roles; disabled
-controls also expose `aria-disabled`. Icons are `aria-hidden`.
+Buttons carry `aria-label` and title through the kit `ngx-decaf-button` (`ariaLabel`,
+`title`); the zoom percentage is a `role="status"` live region; the save menu uses
+`aria-haspopup`, `aria-expanded` and menu roles; disabled controls use the native
+`disabled` property; icons are `aria-hidden` (kit icon default).
 
-## Spec
+## Spec and story
 
-`graph-toolbar.component.spec.ts`, `graph-toolbar-canvas-controls.spec.ts` and
-`graph-toolbar-retry.spec.ts` beside this file.
+`graph-toolbar.stories.ts` beside this file: `readyToRun`, `running`, `invalidGraph`,
+`backendUnavailable`, `afterRun`, `autoSaveEnabled`, `saving`, `engineUnsupported`,
+`canvasControls`, `canvasControlsMaxZoom`, `canvasControlsMinZoom`, `notRunnable`,
+`narrowCanvas` and the closing `DarkMode`.
+
+Specs beside this file: `graph-toolbar.component.spec.ts`,
+`graph-toolbar-canvas-controls.spec.ts` and `graph-toolbar-retry.spec.ts`.

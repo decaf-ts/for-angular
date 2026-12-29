@@ -10,7 +10,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
-import { IonSpinner, IonToggle } from '@ionic/angular';
+import { DcfButtonComponent, DcfCheckboxComponent, DcfIconComponent, DcfSpinnerComponent } from '@decaf-ts/for-angular';
 import { GraphHistoryService } from '../../services/GraphHistoryService';
 import { GraphSaveService } from '../../services/GraphSaveService';
 import { GraphAutoSaveService } from '../../services/GraphAutoSaveService';
@@ -24,6 +24,8 @@ import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphVisualState } from '@decaf-ts/as-graph/shared';
 import type { GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 import type { GraphValidationIssue } from '../../validation';
+import type { IGraphToolbarTheme } from './theme';
+import { graphToolbarTheme } from './theme';
 
 /** Snapshot form the toolbar hands to its restore callback: the canonical wrapper (§4.26 R2-2). */
 export type GraphToolbarRestoreSnapshot = GraphWorkflowSnapshot;
@@ -31,16 +33,20 @@ export type GraphToolbarRestoreSnapshot = GraphWorkflowSnapshot;
 /**
  * Graph editor toolbar: run/autosave toggles plus undo/redo/save controls,
  * wired to the history, save, autosave, and keyboard-shortcut services and
- * emitting restore requests for undo/redo.
+ * emitting restore requests for undo/redo. Built on the kit standard: kit
+ * buttons, icons, spinner and auto-save switch, with the Tailwind class map in
+ * `theme.ts` and no component stylesheet.
  */
 @Component({
   selector: 'app-graph-toolbar',
   standalone: true,
-  imports: [IonSpinner, IonToggle],
+  imports: [DcfButtonComponent, DcfCheckboxComponent, DcfIconComponent, DcfSpinnerComponent],
   templateUrl: './graph-toolbar.component.html',
-  styleUrl: './graph-toolbar.component.scss',
 })
 export class GraphToolbarComponent implements OnInit, OnDestroy {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphToolbarTheme = graphToolbarTheme;
+
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly history = inject(GraphHistoryService);
   readonly saveService = inject(GraphSaveService);
@@ -253,9 +259,13 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     this.canvasControls.collapseAllNodes();
   }
 
-  onAutoSaveToggle(event: CustomEvent): void {
-    const checked = (event.detail as { checked: boolean }).checked;
-    this.autoSave.setEnabled(checked);
+  /**
+   * Applies the auto-save switch state emitted by the kit checkbox.
+   *
+   * @param event - Change detail emitted by `ngx-decaf-checkbox`; `value` is `'true'` when on.
+   */
+  onAutoSaveToggle(event: { value?: unknown }): void {
+    this.autoSave.setEnabled(event.value === 'true');
   }
 
   async onSave(): Promise<void> {
