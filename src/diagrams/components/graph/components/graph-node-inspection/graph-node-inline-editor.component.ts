@@ -16,7 +16,12 @@
  * `ConditionExpression` into `parameters.condition`.
  */
 import { Component, Input, computed, signal, output, OnChanges, inject } from '@angular/core';
-import { IonCheckbox, IonInput, IonTextarea } from '@ionic/angular';
+import {
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfInputFieldComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -130,9 +135,15 @@ function graphParameterValueOf(param: GraphParameterDefinition | undefined, raw:
 @Component({
   selector: 'app-graph-node-inline-editor',
   standalone: true,
-  imports: [IonCheckbox, IonInput, IonTextarea, GraphPortFieldComponent, GraphConditionEditorComponent],
+  imports: [
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfInputFieldComponent,
+    DcfTextAreaComponent,
+    GraphPortFieldComponent,
+    GraphConditionEditorComponent,
+  ],
   templateUrl: './graph-node-inline-editor.component.html',
-  styleUrl: './graph-node-inline-editor.component.scss',
 })
 export class GraphNodeInlineEditorComponent implements OnChanges {
   /** Canvas node id the form edits. */
@@ -288,6 +299,15 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   onConditionChange(change: GraphConditionEditorChange): void {
     this._condition.set(change.condition);
     this._conditionValid.set(change.valid);
+  }
+
+  /**
+   * Coerces a kit control value into the raw string the parameter handler expects.
+   * @param value - Value emitted by the kit input, textarea or checkbox.
+   * @return {string} The string form, or an empty string for nullish values.
+   */
+  parameterText(value: unknown): string {
+    return value === undefined || value === null ? '' : String(value);
   }
 
   onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: string): void {

@@ -1,14 +1,23 @@
-<ion-content fullscreen="true">
-  <div class="graph-page">
+<ion-content
+  [fullscreen]="true"
+  data-testid="graph-page"
+>
+  <div [class]="theme.root">
     @if (backendAvailable() === false) {
-      <div class="graph-page__backend-warning">
-        <strong>Graph backend not running.</strong>
-        Start it with <code>npm run start:backend</code> or run <code>npm run start:dev</code> to start both.
-      </div>
+      <ngx-decaf-alert
+        class="shrink-0"
+        header="Graph backend not running."
+        message="Start it with npm run start:backend or run npm run start:dev to start both."
+        color="warning"
+        [translatable]="false"
+        [closable]="false"
+        [animated]="false"
+      />
     }
 
     @if (operation !== 'demo') {
       <app-graph-breadcrumbs
+        [class]="theme.breadcrumbs"
         [steps]="breadcrumbSteps()"
         [workflowName]="workflowName()"
         [renamable]="renamable()"
@@ -17,6 +26,7 @@
     }
 
     <app-graph-renderer
+      [class]="theme.renderer"
       [graphRoot]="workflowRoot"
       [outputs]="lastResult()"
       [availableNodes]="availableNodes()"
@@ -24,10 +34,13 @@
       [runFailed]="runStatus() === 'workflow.failed'"
       [runError]="runError()"
       [validationIssues]="runValidationIssues()"
+      [canRun]="canRun()"
+      [isRunning]="isRunning()"
       (nodeDragEndedEvent)="onNodeDragEnded()"
       (edgeDrawnEvent)="onEdgeDrawn()"
       (elementsRemovedEvent)="onElementsRemoved()"
       (retryRunResultEvent)="retryRunResult()"
+      (runWorkflowEvent)="runWorkflow()"
     >
       <app-graph-toolbar
         graphFloatingControls

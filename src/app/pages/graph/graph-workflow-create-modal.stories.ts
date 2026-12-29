@@ -1,12 +1,15 @@
 /**
  * @module for-angular/stories/graph-workflow-create-modal
  * @summary Storybook stories for the workflow creation modal.
- * @description Covers {@link GraphWorkflowCreateModalComponent} name/namespace entry and capability gating.
+ * @description Covers {@link GraphWorkflowCreateModalComponent}: the kit modal rendering the shared
+ * create form model, the private and explicit namespace defaults, the closed state and the
+ * dark-palette story.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { GraphWorkflowCreateModalComponent } from 'src/app/pages/graph/graph-workflow-create.modal';
 import 'src/stories/setup';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<GraphWorkflowCreateModalComponent> = {
@@ -41,4 +44,10 @@ export const closed: Story = {
   args: {
     open: false,
   },
+};
+
+/** Dark mode: the create modal opened under the dark palette. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
 };

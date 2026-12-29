@@ -1,24 +1,8 @@
-<ion-modal
-  class="graph-workflow-create-modal gx-editor"
+<ngx-decaf-modal
   [isOpen]="open()"
-  (didDismiss)="onDismiss()"
->
-  <ion-header>
-    <ion-toolbar>
-      <ion-title>{{ 'graph.workflow.create.title' | translate }}</ion-title>
-      <ion-buttons slot="end">
-        <ion-button (click)="onDismiss()" [attr.aria-label]="'graph.workflow.create.cancel' | translate">
-          {{ 'graph.workflow.create.cancel' | translate }}
-        </ion-button>
-      </ion-buttons>
-    </ion-toolbar>
-  </ion-header>
-  <ion-content class="ion-padding">
-    <ngx-decaf-renderer
-      [model]="model()"
-      [projectable]="false"
-      [globals]="globals"
-      (listenEvent)="onSubmit($any($event))"
-    ></ngx-decaf-renderer>
-  </ion-content>
-</ion-modal>
+  [className]="theme.className"
+  [title]="'graph.workflow.create.title'"
+  [model]="model()"
+  [globals]="globals"
+  (willDismissEvent)="onWillDismiss($event)"
+/>

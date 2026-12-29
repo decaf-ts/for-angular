@@ -491,14 +491,19 @@
 
   <aside
     #dockPanel
-    class="graph-renderer__dock"
-    [class.graph-renderer__dock--node]="inspection.openNodeId()"
-    [style.width.px]="dockWidth()"
+    [class]="
+      dockTheme.dock +
+      ' graph-renderer__dock' +
+      (inspection.openNodeId() ? ' graph-renderer__dock--node' : '')
+    "
+    [style.width.px]="effectiveDockWidth()"
     aria-label="Inspector dock"
+    data-testid="graph-dock"
   >
     <button
       type="button"
-      class="graph-renderer__dock-resize"
+      [class]="dockTheme.resizeHandle + ' graph-renderer__dock-resize'"
+      data-testid="graph-dock-resize"
       tabindex="-1"
       aria-label="Resize inspector"
       title="Drag to resize the inspector"
@@ -507,408 +512,434 @@
 
     @if (inspection.openNodeId()) {
       <app-graph-node-inspection
+        class="flex min-h-0 flex-1 flex-col"
         [runState]="runResultState()"
         [validationIssues]="validationIssues()"
         [workflowInputForm]="workflowInputForm()"
         [workflowInputFields]="workflowInputFields()"
+        [dockExpanded]="dockExpanded()"
         (retryEvent)="retryRunResultEvent.emit()"
+        (expandEvent)="toggleDockExpand()"
       />
     } @else {
-      <div
-        class="graph-renderer__dock-tabs"
-        role="tablist"
-        aria-label="Workflow inspector"
-      >
-        <button
-          type="button"
-          role="tab"
-          id="graph-dock-tab-parameters"
-          class="graph-renderer__dock-tab"
-          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'parameters'"
-          [attr.aria-selected]="activeDockTab() === 'parameters'"
-          aria-controls="graph-dock-panel"
-          (click)="setActiveDockTab('parameters')"
-        >
-          Parameters
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="graph-dock-tab-settings"
-          class="graph-renderer__dock-tab"
-          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'settings'"
-          [attr.aria-selected]="activeDockTab() === 'settings'"
-          aria-controls="graph-dock-panel"
-          (click)="setActiveDockTab('settings')"
-        >
-          Settings
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="graph-dock-tab-docs"
-          class="graph-renderer__dock-tab"
-          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'docs'"
-          [attr.aria-selected]="activeDockTab() === 'docs'"
-          aria-controls="graph-dock-panel"
-          (click)="setActiveDockTab('docs')"
-        >
-          Docs
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="graph-dock-tab-output"
-          class="graph-renderer__dock-tab"
-          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'output'"
-          [attr.aria-selected]="activeDockTab() === 'output'"
-          aria-controls="graph-dock-panel"
-          (click)="setActiveDockTab('output')"
-        >
-          Output
-        </button>
-      </div>
+      <header [class]="dockTheme.header">
+        <ngx-decaf-icon
+          name="graph"
+          color="primary"
+          fill="light"
+          shape="rounded"
+          [size]="18"
+          ariaLabel=""
+        />
+        <div [class]="dockTheme.headerTitles">
+          <h2 [class]="dockTheme.headerTitle">{{ rootTitle() }}</h2>
+          <small [class]="dockTheme.headerSubtitle">Workflow</small>
+        </div>
+        <div [class]="dockTheme.headerActions">
+          <ngx-decaf-button
+            shape="round"
+            color="light"
+            fill="clear"
+            [ariaPressed]="dockExpanded()"
+            [ariaLabel]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
+            [title]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
+            (clickEvent)="toggleDockExpand()"
+          >
+            <ngx-decaf-icon
+              [name]="dockExpanded() ? 'minimize' : 'maximize'"
+              [size]="dockTheme.iconSize"
+            />
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            shape="round"
+            color="primary"
+            fill="solid"
+            ariaLabel="Run workflow"
+            title="Run workflow"
+            [disabled]="!canRun() || isRunning()"
+            (clickEvent)="requestWorkflowRun()"
+          >
+            <ngx-decaf-icon
+              name="player-play"
+              [size]="dockTheme.iconSize"
+            />
+          </ngx-decaf-button>
+        </div>
+      </header>
 
-      <div
-        id="graph-dock-panel"
-        class="graph-renderer__dock-body"
-        role="tabpanel"
-        [attr.aria-labelledby]="'graph-dock-tab-' + activeDockTab()"
+      <ngx-decaf-tab
+        [className]="dockTheme.tabsHost"
+        [items]="dockTabs"
+        [activeIndex]="activeDockTabIndex()"
+        [theme]="dockTabsTheme"
+        (tabChangeEvent)="onDockTabChange($event.item)"
       >
-        @switch (activeDockTab()) {
+        <ng-template let-item>
+          @if (activeDockTab() === item.value) {
+            @switch (activeDockTab()) {
           @case ('parameters') {
-            <div class="graph-renderer__dock-section">
-              <div class="graph-renderer__dock-heading">
-                <p>Workflow inputs</p>
-                <h2>{{ rootTitle() }}</h2>
-                <small>
+            <div [class]="dockTheme.section + ' graph-renderer__dock-section'">
+              <div [class]="dockTheme.validationRow">
+                <h2 [class]="dockTheme.sectionTitle">Workflow inputs</h2>
+                <p [class]="dockTheme.description">
                   Editable controls are built from the workflow input metadata and
                   validated by a generated model class.
-                </small>
+                </p>
               </div>
 
               <form
-                class="graph-renderer__form"
-                [formGroup]="workflowInputForm()"
-              >
-                @for (field of workflowInputFields(); track field.path) {
-                  <article
-                    class="graph-renderer__field"
-                    [class.graph-renderer__field--dragging]="draggingInputPath() === field.path"
-                  >
-                    <div
-                      class="graph-renderer__field-head"
-                      draggable="true"
-                      [attr.title]="'Drag ' + field.label + ' onto the canvas to place its input boundary'"
-                      (dragstart)="onInputDragStart(field, $event)"
-                      (dragend)="onInputDragEnd()"
+                  [class]="dockTheme.form + ' graph-renderer__form'"
+                  [formGroup]="workflowInputForm()"
+                >
+                  @for (field of workflowInputFields(); track field.path) {
+                    <article
+                      [class]="
+                        dockTheme.fieldRow +
+                        ' graph-renderer__field' +
+                        (draggingInputPath() === field.path
+                          ? ' ' + dockTheme.fieldDragging + ' graph-renderer__field--dragging'
+                          : '')
+                      "
                     >
-                      <span class="graph-renderer__field-grip" aria-hidden="true">
-                        <svg viewBox="0 0 16 16">
-                          <circle cx="5" cy="4" r="1.2" />
-                          <circle cx="11" cy="4" r="1.2" />
-                          <circle cx="5" cy="8" r="1.2" />
-                          <circle cx="11" cy="8" r="1.2" />
-                          <circle cx="5" cy="12" r="1.2" />
-                          <circle cx="11" cy="12" r="1.2" />
-                        </svg>
-                      </span>
-                      <span class="graph-renderer__field-titles">
+                      <div
+                        [class]="dockTheme.fieldHead + ' graph-renderer__field-head'"
+                        draggable="true"
+                        [attr.title]="'Drag ' + field.label + ' onto the canvas to place its input boundary'"
+                        (dragstart)="onInputDragStart(field, $event)"
+                        (dragend)="onInputDragEnd()"
+                      >
+                        <ngx-decaf-icon
+                          name="grip-vertical"
+                          [size]="dockTheme.iconSize"
+                          [className]="dockTheme.fieldGrip + ' graph-renderer__field-grip'"
+                          ariaLabel=""
+                        />
                         <label
-                          class="graph-renderer__field-label"
+                          [class]="dockTheme.fieldLabel + ' graph-renderer__field-label'"
                           id="label-{{ field.controlName }}"
                           [attr.for]="'graph-input-' + field.controlName"
                         >
                           {{ field.label }}
                         </label>
-                        <span class="graph-renderer__field-meta">
+                        <span [class]="dockTheme.fieldMeta + ' graph-renderer__field-meta'">
                           {{ field.path }} · {{ field.controlType }}
                         </span>
-                      </span>
-                      <button
-                        type="button"
-                        class="graph-renderer__field-place"
-                        [attr.aria-label]="'Place ' + field.label + ' on the canvas'"
-                        title="Place on canvas"
-                        (click)="addInputToCanvas(field)"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    @switch (field.controlType) {
-                      @case ('textarea') {
-                        <textarea
-                          class="gx-field-focus"
-                          [attr.aria-label]="field.label"
-                          [id]="'graph-input-' + field.controlName"
-                          [formControlName]="field.controlName"
-                          [placeholder]="field.placeholder || field.label"
-                          rows="5"
-                        ></textarea>
-                      }
-                      @case ('number') {
-                        <input
-                          class="gx-field-focus"
-                          [attr.aria-label]="field.label"
-                          [id]="'graph-input-' + field.controlName"
-                          [formControlName]="field.controlName"
-                          type="number"
-                          [placeholder]="field.placeholder || field.label"
-                        />
-                      }
-                      @case ('checkbox') {
-                        <label
-                          class="graph-renderer__checkbox"
-                          [attr.for]="'graph-input-' + field.controlName"
+                        <ngx-decaf-button
+                          shape="round"
+                          color="light"
+                          fill="clear"
+                          [className]="dockTheme.fieldPlace + ' graph-renderer__field-place'"
+                          [ariaLabel]="'Place ' + field.label + ' on the canvas'"
+                          title="Place on canvas"
+                          (clickEvent)="addInputToCanvas(field)"
                         >
-                          <input
-                            [id]="'graph-input-' + field.controlName"
-                            [formControlName]="field.controlName"
-                            type="checkbox"
+                          <ngx-decaf-icon
+                            name="plus"
+                            [size]="dockTheme.iconSize"
                           />
-                          <span>{{ field.placeholder || field.label }}</span>
-                        </label>
-                      }
-                      @case ('date') {
-                        <input
-                          class="gx-field-focus"
-                          [attr.aria-label]="field.label"
-                          [id]="'graph-input-' + field.controlName"
-                          [formControlName]="field.controlName"
-                          type="date"
-                          [placeholder]="field.placeholder || field.label"
-                        />
-                      }
-                      @case ('email') {
-                        <input
-                          class="gx-field-focus"
-                          [attr.aria-label]="field.label"
-                          [id]="'graph-input-' + field.controlName"
-                          [formControlName]="field.controlName"
-                          type="email"
-                          [placeholder]="field.placeholder || field.label"
-                        />
-                      }
-                      @case ('url') {
-                        <input
-                          class="gx-field-focus"
-                          [attr.aria-label]="field.label"
-                          [id]="'graph-input-' + field.controlName"
-                          [formControlName]="field.controlName"
-                          type="url"
-                          [placeholder]="field.placeholder || field.label"
-                        />
-                      }
-                      @default {
-                        <input
-                          class="gx-field-focus"
-                          [attr.aria-label]="field.label"
-                          [id]="'graph-input-' + field.controlName"
-                          [formControlName]="field.controlName"
-                          type="text"
-                          [placeholder]="field.placeholder || field.label"
-                        />
-                      }
-                    }
+                        </ngx-decaf-button>
+                      </div>
 
-                    @if (fieldErrors(field).length) {
-                      <ul class="graph-renderer__errors">
-                        @for (message of fieldErrors(field); track message) {
-                          <li>{{ message }}</li>
+                      @switch (field.controlType) {
+                        @case ('textarea') {
+                          <ngx-decaf-text-area
+                            [formGroup]="workflowInputForm()"
+                            [name]="field.controlName"
+                            [for]="'graph-input-' + field.controlName"
+                            [rows]="5"
+                            [value]="fieldControl(field)?.value"
+                            [placeholder]="field.placeholder || field.label"
+                          />
                         }
-                      </ul>
-                    }
-                  </article>
-                }
+                        @case ('checkbox') {
+                          <ngx-decaf-checkbox
+                            [for]="'graph-input-' + field.controlName"
+                            [name]="field.controlName"
+                            [label]="field.placeholder || field.label"
+                            [checked]="checkboxChecked(field)"
+                            (changeEvent)="onCheckboxValueChange(field, $event)"
+                            className="graph-renderer__checkbox"
+                          />
+                        }
+                        @default {
+                          <ngx-decaf-input
+                            [formGroup]="workflowInputForm()"
+                            [name]="field.controlName"
+                            [for]="'graph-input-' + field.controlName"
+                            [type]="field.controlType"
+                            [placeholder]="field.placeholder || field.label"
+                          />
+                        }
+                      }
+
+                      @if (fieldErrors(field).length) {
+                        <ul [class]="dockTheme.errors + ' graph-renderer__errors'">
+                          @for (message of fieldErrors(field); track message) {
+                            <li>{{ message }}</li>
+                          }
+                        </ul>
+                      }
+                    </article>
+                  } @empty {
+                    <ngx-decaf-empty-state
+                      title="No workflow inputs"
+                      subtitle="Workflow input metadata declares the editable controls."
+                      icon="adjustments-horizontal"
+                      [translatable]="false"
+                    />
+                  }
               </form>
+
+              @if (workflowInputFields().length) {
+                <div [class]="dockTheme.dropArea + ' graph-renderer__field-drop'">
+                  <ngx-decaf-icon
+                    name="arrows-diagonal"
+                    [size]="18"
+                    ariaLabel=""
+                  />
+                  <span>Drag a field header onto the canvas to place its boundary node.</span>
+                </div>
+              }
             </div>
           }
           @case ('settings') {
-            <div class="graph-renderer__dock-section">
-              <div class="graph-renderer__dock-heading">
-                <p>Workflow settings</p>
-                <h2>Validation &amp; runtime</h2>
-                <small>
+            <div [class]="dockTheme.section + ' graph-renderer__dock-section'">
+              <div [class]="dockTheme.validationRow">
+                <h2 [class]="dockTheme.sectionTitle">Workflow settings</h2>
+                <p [class]="dockTheme.description">
                   The graph is validated against the backend before it can run.
-                </small>
+                </p>
               </div>
 
-              <div
-                class="graph-renderer__validation"
-                [class.graph-renderer__validation--invalid]="graphInvalid()"
-              >
-                <p>Graph validation</p>
-                <strong>{{ graphValidityLabel() }}</strong>
-                <small>
-                  @if (graphValidityStatus() === 'valid') {
-                    No graph validation issues.
-                  } @else if (graphValidityStatus() === 'unavailable') {
-                    Validation backend unavailable; Run is gated on backend availability.
-                  } @else if (graphValidityStatus() === 'checking') {
-                    Checking the graph against the backend…
-                  } @else if (graphValidityStatus() === 'idle') {
-                    Not validated yet.
-                  } @else {
-                    The graph cannot run until these issues are fixed.
-                  }
-                </small>
+              <div [class]="dockTheme.validationRow">
+                <div>
+                  <ngx-decaf-badge
+                    [color]="graphValidityBadgeColor()"
+                    fill="light"
+                    size="small"
+                    [startIcon]="graphValidityBadgeIcon()"
+                    ariaLive="polite"
+                  >
+                    {{ graphValidityLabel() }}
+                  </ngx-decaf-badge>
+                </div>
+                <p [class]="dockTheme.description">{{ graphValidityDescription() }}</p>
 
                 @if (graphIssues().length) {
-                  <ul class="graph-renderer__validation-issues">
-                    @for (issue of graphIssues(); track $index) {
-                      <li class="graph-renderer__validation-issue">
-                        @if (issue.path) {
-                          <strong>{{ issue.path }}</strong>
-                        }
-                        <span>{{ issue.message }}</span>
-                      </li>
-                    }
-                  </ul>
+                  @for (issue of graphIssues(); track $index) {
+                    <ngx-decaf-alert
+                      [visible]="true"
+                      color="danger"
+                      [header]="issue.path || 'Validation issue'"
+                      [message]="issue.message"
+                      [translatable]="false"
+                      [closable]="false"
+                      [animated]="false"
+                    />
+                  }
                 }
               </div>
             </div>
           }
           @case ('docs') {
-            <div class="graph-renderer__dock-section">
-              <div class="graph-renderer__dock-heading">
-                <p>Documentation</p>
-                <h2>{{ rootTitle() }}</h2>
-                @if (workflowDescription()) {
-                  <small>{{ workflowDescription() }}</small>
-                }
+            <div [class]="dockTheme.section + ' graph-renderer__dock-section'">
+              <div [class]="dockTheme.validationRow">
+                <h2 [class]="dockTheme.sectionTitle">Documentation</h2>
               </div>
 
-              <dl class="graph-renderer__docs-facts">
-                <div>
-                  <dt>Inputs</dt>
-                  <dd>{{ workflowInputFields().length }}</dd>
+              <ngx-decaf-card
+                [size]="'small'"
+                [translatable]="false"
+                [boxShadow]="'none'"
+                className="graph-renderer__docs-card"
+              >
+                <div [class]="dockTheme.validationRow">
+                  <h3 [class]="dockTheme.sectionTitle">{{ rootTitle() }}</h3>
+                  @if (workflowDescription()) {
+                    <p [class]="dockTheme.description">{{ workflowDescription() }}</p>
+                  }
                 </div>
-                <div>
-                  <dt>Outputs</dt>
-                  <dd>{{ viewModel().workflowOutputs.length }}</dd>
-                </div>
-                <div>
-                  <dt>Validation</dt>
-                  <dd>{{ graphValidityLabel() }}</dd>
-                </div>
-              </dl>
+                <dl [class]="dockTheme.facts + ' graph-renderer__docs-facts'">
+                  <div [class]="dockTheme.factRow">
+                    <dt [class]="dockTheme.factTerm">Inputs</dt>
+                    <dd [class]="dockTheme.factValue">{{ workflowInputFields().length }}</dd>
+                  </div>
+                  <div [class]="dockTheme.factRow">
+                    <dt [class]="dockTheme.factTerm">Outputs</dt>
+                    <dd [class]="dockTheme.factValue">{{ viewModel().workflowOutputs.length }}</dd>
+                  </div>
+                  <div [class]="dockTheme.factRow">
+                    <dt [class]="dockTheme.factTerm">Validation</dt>
+                    <dd [class]="dockTheme.factValue">{{ graphValidityLabel() }}</dd>
+                  </div>
+                </dl>
+              </ngx-decaf-card>
 
-              <p class="graph-renderer__docs-tip">
-                Select a node on the canvas to open its parameters, settings,
-                documentation, and run output in this dock.
-              </p>
+              <ngx-decaf-alert
+                [visible]="true"
+                color="info"
+                message="Select a node on the canvas to open its parameters, settings, documentation, and run output in this dock."
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+                className="graph-renderer__docs-tip"
+              />
             </div>
           }
           @case ('output') {
-            <div class="graph-renderer__dock-section">
-              <div class="graph-renderer__dock-heading">
-                <p>Workflow outputs</p>
-                <h2>Run result</h2>
-                <small>
+            <div [class]="dockTheme.section + ' graph-renderer__dock-section'">
+              <div [class]="dockTheme.validationRow">
+                <h2 [class]="dockTheme.sectionTitle">Run result</h2>
+                <p [class]="dockTheme.description">
                   Outputs are returned by the workflow engine and are not rendered
                   as canvas nodes.
-                </small>
+                </p>
               </div>
 
-              <div class="graph-renderer__ports">
-                @for (port of viewModel().workflowOutputs; track port.property) {
-                  <article
-                    class="graph-renderer__port-card graph-renderer__port-card--output"
-                  >
-                    <div>
-                      <strong>{{ port.label }}</strong>
-                      <small>{{ port.property }} · {{ port.type || 'unknown' }}</small>
-                    </div>
-                    @if (workflowOutputBinaries(port.property); as files) {
-                      @if (files.length) {
-                        <ul class="graph-renderer__output-files" aria-label="Files">
-                          @for (file of files; track file.id) {
-                            <li class="graph-renderer__output-file">
-                              <span class="graph-renderer__output-file-name" [title]="file.mimeType + ' · ' + file.size">{{ file.fileName }}</span>
-                              @if (workflowOutputBinaryUrl(file, 'view'); as viewUrl) {
-                                <a [href]="viewUrl" target="_blank" rel="noopener noreferrer">View</a>
-                              }
-                              @if (workflowOutputBinaryUrl(file, 'download'); as downloadUrl) {
-                                <a [href]="downloadUrl" [attr.download]="file.fileName">Download</a>
-                              }
-                            </li>
-                          }
-                        </ul>
-                      } @else {
-                        <span
-                          class="graph-renderer__output-value"
-                          [class.graph-renderer__output-value--data]="workflowOutputHasValue(port.property)"
-                        >{{ workflowOutputValue(port.property) }}</span>
+              @if (viewModel().workflowOutputs.length) {
+                <div [class]="dockTheme.ports + ' graph-renderer__ports'">
+                  @for (port of viewModel().workflowOutputs; track port.property) {
+                    <article
+                      [class]="dockTheme.portRow + ' graph-renderer__port-card graph-renderer__port-card--output'"
+                    >
+                      <div [class]="dockTheme.portInfo">
+                        <strong [class]="dockTheme.portTitle">{{ port.label }}</strong>
+                        <small [class]="dockTheme.portMeta">{{ port.property }} · {{ port.type || 'unknown' }}</small>
+                      </div>
+                      @if (workflowOutputBinaries(port.property); as files) {
+                        @if (files.length) {
+                          <ul
+                            [class]="dockTheme.outputFiles + ' graph-renderer__output-files'"
+                            aria-label="Files"
+                          >
+                            @for (file of files; track file.id) {
+                              <li [class]="dockTheme.outputFile + ' graph-renderer__output-file'">
+                                <span
+                                  [class]="dockTheme.outputFileName + ' graph-renderer__output-file-name'"
+                                  [title]="file.mimeType + ' · ' + file.size"
+                                >{{ file.fileName }}</span>
+                                @if (workflowOutputBinaryUrl(file, 'view'); as viewUrl) {
+                                  <ngx-decaf-button
+                                    size="small"
+                                    color="primary"
+                                    fill="clear"
+                                    [href]="viewUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >View</ngx-decaf-button>
+                                }
+                                @if (workflowOutputBinaryUrl(file, 'download'); as downloadUrl) {
+                                  <ngx-decaf-button
+                                    size="small"
+                                    color="primary"
+                                    fill="clear"
+                                    [href]="downloadUrl"
+                                    [download]="file.fileName"
+                                  >Download</ngx-decaf-button>
+                                }
+                              </li>
+                            }
+                          </ul>
+                        } @else if (workflowOutputHasValue(port.property)) {
+                          <span [class]="dockTheme.outputValueData">{{ workflowOutputValue(port.property) }}</span>
+                        } @else {
+                          <ngx-decaf-badge
+                            color="light"
+                            fill="light"
+                            size="small"
+                          >{{ workflowOutputValue(port.property) }}</ngx-decaf-badge>
+                        }
                       }
-                    }
-                  </article>
-                }
-              </div>
+                    </article>
+                  }
+                </div>
+              } @else {
+                <ngx-decaf-empty-state
+                  title="No workflow outputs"
+                  subtitle="Outputs are returned by the workflow engine and are not rendered as canvas nodes."
+                  icon="file-text"
+                  [translatable]="false"
+                  className="graph-renderer__empty"
+                />
+              }
 
               @if (validationIssues().length) {
-                <ul class="graph-renderer__validation-issues">
+                <div [class]="dockTheme.validationRow">
                   @for (issue of validationIssues(); track $index) {
-                    <li class="graph-renderer__validation-issue">
-                      @if (issue.path) {
-                        <strong>{{ issue.path }}</strong>
-                      }
-                      <span>{{ issue.message }}</span>
-                    </li>
+                    <ngx-decaf-alert
+                      [visible]="true"
+                      color="danger"
+                      [header]="issue.path || 'Validation issue'"
+                      [message]="issue.message"
+                      [translatable]="false"
+                      [closable]="false"
+                      [animated]="false"
+                    />
                   }
-                </ul>
+                </div>
               }
 
               @if (runResultState() === 'failed' && !runFailed()) {
-                <button
-                  type="button"
-                  class="graph-renderer__retry"
-                  (click)="retryRunResultEvent.emit()"
+                <ngx-decaf-button
+                  color="primary"
+                  fill="outline"
+                  size="small"
+                  [className]="'self-start graph-renderer__retry'"
+                  (clickEvent)="retryRunResultEvent.emit()"
                 >
                   Retry result fetch
-                </button>
+                </ngx-decaf-button>
               }
 
               @if (devMode) {
-                <div class="graph-renderer__snapshot">
-                  <div class="graph-renderer__snapshot-header">
-                    <p>Snapshot</p>
-                    <small>
+                <ngx-decaf-card
+                  [size]="'small'"
+                  [translatable]="false"
+                  [boxShadow]="'none'"
+                  className="graph-renderer__snapshot"
+                >
+                  <div [class]="dockTheme.validationRow">
+                    <h3 [class]="dockTheme.sectionTitle">Snapshot</h3>
+                    <p [class]="dockTheme.description">
                       Save the live graph state or restore a previously serialized snapshot.
-                    </small>
-                  </div>
+                    </p>
+                    <ngx-decaf-text-area
+                      [rows]="12"
+                      [autoGrow]="false"
+                      [value]="snapshotValue()"
+                      [className]="dockTheme.snapshotText + ' graph-renderer__snapshot-text'"
+                      (inputEvent)="updateSnapshotValue($event.value?.toString() ?? '')"
+                    />
 
-                  <textarea
-                    #snapshotArea
-                    class="graph-renderer__snapshot-text gx-field-focus"
-                    [value]="snapshotValue()"
-                    (input)="updateSnapshotValue(snapshotArea.value)"
-                    rows="12"
-                    spellcheck="false"
-                  ></textarea>
-
-                  <div class="graph-renderer__snapshot-actions">
-                    <button
-                      type="button"
-                      class="graph-renderer__snapshot-button"
-                      (click)="saveSnapshot()"
-                    >
-                      Save snapshot
-                    </button>
-                    <button
-                      type="button"
-                      class="graph-renderer__snapshot-button"
-                      (click)="loadSnapshot()"
-                    >
-                      Load snapshot
-                    </button>
+                    <div [class]="dockTheme.snapshotActions + ' graph-renderer__snapshot-actions'">
+                      <ngx-decaf-button
+                        size="small"
+                        color="primary"
+                        fill="light"
+                        className="graph-renderer__snapshot-button"
+                        (clickEvent)="saveSnapshot()"
+                      >
+                        Save snapshot
+                      </ngx-decaf-button>
+                      <ngx-decaf-button
+                        size="small"
+                        color="light"
+                        fill="outline"
+                        className="graph-renderer__snapshot-button"
+                        (clickEvent)="loadSnapshot()"
+                      >
+                        Load snapshot
+                      </ngx-decaf-button>
+                    </div>
                   </div>
-                </div>
+                </ngx-decaf-card>
               }
             </div>
           }
-        }
-      </div>
+            }
+          }
+        </ng-template>
+      </ngx-decaf-tab>
     }
   </aside>
 </section>

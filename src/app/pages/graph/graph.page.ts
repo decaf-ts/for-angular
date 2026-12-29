@@ -56,12 +56,16 @@ import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from './graph-breadcrumbs.component';
 import { GraphWorkflowCreateModalComponent, type GraphWorkflowCreateResult } from './graph-workflow-create.modal';
 import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFormModel';
+import { DcfAlertComponent } from '../../../lib/components/alert/alert.component';
+import type { IAppGraphPageTheme } from './theme';
+import { appGraphPageTheme } from './theme';
 
 @Component({
   selector: 'app-graph',
   standalone: true,
   imports: [
     IonContent,
+    DcfAlertComponent,
     GraphRendererComponent,
     GraphToolbarComponent,
     GraphBreadcrumbsComponent,
@@ -88,13 +92,15 @@ import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFo
     { provide: GRAPH_DEV_MODE, useFactory: () => isDevMode() },
   ],
   templateUrl: './graph.page.html',
-  styleUrl: './graph.page.scss',
+  host: { class: 'block h-full' },
 })
 /**
  * Graph editor demo page (DECAF-50 canonical frontend): hosts the catalogue
  * service and composite source, the document store, run clients, and the
  * diagram renderer; wires mutations to history/autosave and drives the run
- * lifecycle UI.
+ * lifecycle UI. Built on the kit standard: `ngx-decaf-alert` for the backend
+ * warning, the Tailwind class map in `theme.ts` for the page shell layout and
+ * no component stylesheet.
  */
 export class GraphPage implements OnInit, OnDestroy {
   /** Bounded backoff (ms) between run-result fetch attempts (G3-33). */
@@ -102,6 +108,9 @@ export class GraphPage implements OnInit, OnDestroy {
 
   /** Canonical demo workflow id (bare `graph` route, e2e fixture). */
   private static readonly DEMO_WORKFLOW_ID = 'text-pipeline-workflow';
+
+  /** Tailwind class map of the page shell (`theme.ts`). */
+  protected readonly theme: IAppGraphPageTheme = appGraphPageTheme;
 
   readonly workflowRoot = TextPipelineWorkflow;
 

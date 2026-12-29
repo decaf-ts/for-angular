@@ -35,7 +35,18 @@ import type {
 } from '@decaf-ts/as-graph/shared';
 import { graphNodeEndpointId, graphWorkflowDefinitionOf, PortDirection } from '@decaf-ts/as-graph/shared';
 import { IonSpinner } from '@ionic/angular';
-import { DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent } from '@decaf-ts/for-angular';
+import {
+  DcfAlertComponent,
+  DcfBadgeComponent,
+  DcfButtonComponent,
+  DcfCardComponent,
+  DcfCheckboxComponent,
+  DcfEmptyStateComponent,
+  DcfIconComponent,
+  DcfInputFieldComponent,
+  DcfTabComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
 import {
   createMiddlewares,
   NgDiagramBackgroundComponent,
@@ -108,8 +119,12 @@ import {
   type GraphPaletteMode,
   type GraphPaletteStep,
 } from './graph-node-picker';
-import type { IGraphRendererPaletteTheme } from './theme';
-import { graphRendererPaletteTheme } from './theme';
+import type { IGraphRendererPaletteTheme, IGraphRendererDockTheme } from './theme';
+import {
+  graphRendererPaletteTheme,
+  graphRendererDockTheme,
+  graphRendererDockTabsTheme,
+} from './theme';
 import {
   GraphKeyboardShortcutsService,
   type GraphEditorShortcutCommands,
@@ -176,9 +191,16 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     NgDiagramBackgroundComponent,
     NgDiagramMinimapComponent,
     IonSpinner,
+    DcfAlertComponent,
+    DcfBadgeComponent,
     DcfButtonComponent,
+    DcfCardComponent,
+    DcfCheckboxComponent,
+    DcfEmptyStateComponent,
     DcfIconComponent,
     DcfInputFieldComponent,
+    DcfTabComponent,
+    DcfTextAreaComponent,
     GraphLogsWidgetComponent,
     GraphNodeInspectionComponent,
   ],
@@ -321,6 +343,16 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly activeDockTab = signal<GraphDockTab>('parameters');
   /** Resizable width of the inspector dock, in CSS pixels. */
   readonly dockWidth = signal(332);
+  /** Whether the inspector dock is expanded to its maximum width. */
+  readonly dockExpanded = signal(false);
+  /** Effective dock width: the maximum while expanded, otherwise the resizable width. */
+  protected readonly effectiveDockWidth = computed(() =>
+    this.dockExpanded() ? DOCK_MAX_WIDTH : this.dockWidth()
+  );
+  /** Index of the active workflow dock tab in {@link dockTabs}. */
+  protected readonly activeDockTabIndex = computed(() =>
+    this.dockTabs.findIndex((tab) => tab.value === this.activeDockTab())
+  );
   readonly draggingInputPath = signal<string | null>(null);
   readonly canvasDropActive = signal(false);
   /**
@@ -449,6 +481,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly elementsRemovedEvent = output<void>();
   /** Requests a run-result re-fetch from the page (split-view retry, G3-33). */
   readonly retryRunResultEvent = output<void>();
+  /** Requests a workflow run from the dock header's run action. */
+  readonly runWorkflowEvent = output<void>();
+  /** Whether the selected engine and workflow may run (dock header run action gate). */
+  readonly canRun = input<boolean>(true);
+  /** Whether a workflow run is currently in flight (dock header run action state). */
+  readonly isRunning = input<boolean>(false);
 
   readonly portGuardMiddleware: Middleware = {
     name: 'port-guard',
@@ -825,6 +863,17 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Tailwind class map of the add-node palette (`theme.ts`). */
   protected readonly theme: IGraphRendererPaletteTheme = graphRendererPaletteTheme;
+  /** Tailwind class map of the right-hand inspector dock (`theme.ts`). */
+  protected readonly dockTheme: IGraphRendererDockTheme = graphRendererDockTheme;
+  /** Theme override of the kit tab component used by the dock (`theme.ts`). */
+  protected readonly dockTabsTheme = graphRendererDockTabsTheme;
+  /** Dock tabs, in display order: Parameters, Settings and Output left; Docs pushed right. */
+  protected readonly dockTabs = [
+    { title: 'Parameters', value: 'parameters' },
+    { title: 'Settings', value: 'settings' },
+    { title: 'Output', value: 'output' },
+    { title: 'Docs', value: 'docs', icon: 'external-link' },
+  ];
   /** Unique id linking the visually hidden search label to the palette search input. */
   protected readonly paletteSearchId = `graph-palette-search-${++paletteSearchUid}`;
   readonly paletteOpen = signal(false);
@@ -1402,6 +1451,84 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Selects the workflow dock tab from the kit tab component's change event.
+   * @param item - Activated tab item; its `value` is the tab identifier.
+   * @return {void} Does not return a value.
+   */
+  protected onDockTabChange(item: { value?: string }): void {
+    const value = item.value;
+    if (value === 'parameters' || value === 'settings' || value === 'docs' || value === 'output') {
+      this.setActiveDockTab(value);
+    }
+  }
+
+  /** Toggles the inspector dock between its current width and the maximum width. */
+  toggleDockExpand(): void {
+    this.dockExpanded.update((expanded) => !expanded);
+  }
+
+  /**
+   * Emits a workflow run request from the dock header, gated by edit/capability state.
+   * @return {void} Does not return a value.
+   */
+  requestWorkflowRun(): void {
+    if (!this.canRun() || this.isRunning()) return;
+    this.runWorkflowEvent.emit();
+  }
+
+  /**
+   * Semantic badge colour of the current graph validity status.
+   * @return {'success' | 'error' | 'warning' | 'info' | 'light'} Badge colour matching the status.
+   */
+  protected graphValidityBadgeColor(): 'success' | 'error' | 'warning' | 'info' | 'light' {
+    switch (this.graphValidityStatus()) {
+      case 'valid':
+        return 'success';
+      case 'invalid':
+        return 'error';
+      case 'unavailable':
+        return 'warning';
+      case 'checking':
+        return 'info';
+      default:
+        return 'light';
+    }
+  }
+
+  /**
+   * Tabler icon name paired with the current graph validity status.
+   * @return {string} Icon name for the validity badge.
+   */
+  protected graphValidityBadgeIcon(): string {
+    switch (this.graphValidityStatus()) {
+      case 'valid':
+        return 'check';
+      case 'invalid':
+        return 'alert-triangle';
+      case 'unavailable':
+        return 'alert-triangle';
+      case 'checking':
+        return 'loader-2';
+      default:
+        return 'circle-dot';
+    }
+  }
+
+  /**
+   * Human-readable summary of the current graph validity status.
+   * @return {string} Status sentence rendered in the settings tab.
+   */
+  protected graphValidityDescription(): string {
+    if (this.graphValidityStatus() === 'valid') return 'No graph validation issues.';
+    if (this.graphValidityStatus() === 'unavailable') {
+      return 'Validation backend unavailable; Run is gated on backend availability.';
+    }
+    if (this.graphValidityStatus() === 'checking') return 'Checking the graph against the backend…';
+    if (this.graphValidityStatus() === 'idle') return 'Not validated yet.';
+    return 'The graph cannot run until these issues are fixed.';
+  }
+
+  /**
    * Begins a pointer drag that resizes the inspector dock. The dock is on the
    * right edge, so dragging left widens it (full-height resizable dock, §4.3).
    */
@@ -1409,7 +1536,8 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     if (typeof window === 'undefined') return;
     event.preventDefault();
     const startX = event.clientX;
-    const startWidth = this.dockWidth();
+    const startWidth = this.effectiveDockWidth();
+    this.dockExpanded.set(false);
     const onMove = (moveEvent: PointerEvent) => {
       const next = Math.min(DOCK_MAX_WIDTH, Math.max(DOCK_MIN_WIDTH, startWidth - (moveEvent.clientX - startX)));
       this.dockWidth.set(Math.round(next));
@@ -2264,6 +2392,39 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   controlFor(controlName: string): AbstractControl | null {
     return this.workflowInputForm().get(controlName);
+  }
+
+  /**
+   * Resolves the reactive form control that drives a workflow input field's kit control.
+   * @param field - Workflow input field definition.
+   * @return {FormControl | undefined} The field's control, or `undefined` when it is not a FormControl.
+   */
+  fieldControl(field: WorkflowInputFieldDefinition): FormControl | undefined {
+    const control = this.controlFor(field.controlName);
+    return control instanceof FormControl ? control : undefined;
+  }
+
+  /**
+   * Reads the current boolean value of a workflow checkbox field.
+   * @param field - Workflow input field definition.
+   * @return {boolean} True only when the control value is the boolean `true`.
+   */
+  checkboxChecked(field: WorkflowInputFieldDefinition): boolean {
+    return this.controlFor(field.controlName)?.value === true;
+  }
+
+  /**
+   * Applies a kit checkbox change onto the workflow input control.
+   * @param field - Workflow input field definition.
+   * @param event - Change detail emitted by `ngx-decaf-checkbox`; `value` is `'true'` when on.
+   * @return {void} Does not return a value.
+   */
+  onCheckboxValueChange(field: WorkflowInputFieldDefinition, event: { value?: unknown }): void {
+    const control = this.fieldControl(field);
+    if (!control) return;
+    control.setValue(event.value === true || event.value === 'true');
+    control.markAsDirty();
+    control.updateValueAndValidity();
   }
 
   fieldErrors(field: WorkflowInputFieldDefinition): string[] {

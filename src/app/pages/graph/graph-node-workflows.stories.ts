@@ -1111,8 +1111,7 @@ const meta: Meta<GraphPage> = {
           },
         },
       },
-    },
-    'page'
+    }
   ),
 };
 export default meta;

@@ -1,111 +1,98 @@
 @if (store.openNodeId(); as openNodeId) {
   <section
     class="graph-node-inspection"
+    [class]="theme.root + ' graph-node-inspection'"
     [class.graph-node-inspection--crud-only]="!showRunPanes()"
     [attr.data-open-node-id]="openNodeId"
   >
-    <header class="graph-node-inspection__header">
-      <div class="graph-node-inspection__identity">
+    <header [class]="theme.header">
+      <ngx-decaf-icon
+        [name]="headerIconName()"
+        color="primary"
+        fill="light"
+        shape="rounded"
+        [size]="18"
+        ariaLabel=""
+      />
+      <div [class]="theme.identity + ' graph-node-inspection__identity'">
         @if (meta(); as metaInfo) {
-          <strong>{{ metaInfo.title }}</strong>
-          <small>{{ metaInfo.sourceClass }} · {{ metaInfo.kind }}</small>
+          <strong [class]="theme.title">{{ metaInfo.title }}</strong>
+          <small [class]="theme.subtitle">{{ metaInfo.sourceClass }} · {{ metaInfo.kind }}</small>
         } @else {
-          <strong>{{ nodeTitle() }}</strong>
+          <strong [class]="theme.title">{{ nodeTitle() }}</strong>
         }
       </div>
-      <span
-        class="graph-node-inspection__badge {{ statusPillClass() }}"
-        role="status"
-        [attr.data-status]="statusPill().state"
-      >
-        <span class="graph-node-inspection__badge-icon" aria-hidden="true">{{ statusIcon() }}</span>
-        <span class="graph-node-inspection__badge-label">{{ statusPill().label }}</span>
-      </span>
-      <button
-        type="button"
-        class="graph-node-inspection__close"
-        title="Close inspector"
-        aria-label="Close inspector"
-        (click)="close()"
-      >
-        &times;
-      </button>
+      <div [class]="theme.headerActions">
+        <ngx-decaf-button
+          shape="round"
+          color="light"
+          fill="clear"
+          [ariaPressed]="dockExpanded()"
+          [ariaLabel]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
+          [title]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
+          (clickEvent)="requestExpand()"
+        >
+          <ngx-decaf-icon
+            [name]="dockExpanded() ? 'minimize' : 'maximize'"
+            [size]="theme.iconSize"
+          />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          color="primary"
+          fill="solid"
+          [disabled]="!canDebugNode() || debugRunning()"
+          [ariaLabel]="testStepLabel()"
+          [title]="testStepLabel()"
+          (clickEvent)="runTestStep()"
+        >
+          <ngx-decaf-icon
+            name="player-play"
+            [size]="theme.iconSize"
+          />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          color="light"
+          fill="clear"
+          ariaLabel="Close inspector"
+          title="Close inspector"
+          className="graph-node-inspection__close"
+          (clickEvent)="close()"
+        >
+          <ngx-decaf-icon
+            name="x"
+            [size]="theme.iconSize"
+          />
+        </ngx-decaf-button>
+      </div>
     </header>
 
-    <div
-      class="graph-node-inspection__tabs"
-      role="tablist"
-      aria-label="Node inspector"
+    <ngx-decaf-tab
+      [className]="theme.tabsHost"
+      [items]="tabs"
+      [activeIndex]="activeTabIndex()"
+      [theme]="tabsTheme"
+      (tabChangeEvent)="onTabChange($event.item)"
     >
-      <button
-        type="button"
-        role="tab"
-        id="node-inspection-tab-parameters"
-        class="graph-node-inspection__tab"
-        [class.graph-node-inspection__tab--active]="activeTab() === 'parameters'"
-        [attr.aria-selected]="activeTab() === 'parameters'"
-        aria-controls="node-inspection-panel"
-        (click)="setActiveTab('parameters')"
-      >
-        Parameters
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="node-inspection-tab-settings"
-        class="graph-node-inspection__tab"
-        [class.graph-node-inspection__tab--active]="activeTab() === 'settings'"
-        [attr.aria-selected]="activeTab() === 'settings'"
-        aria-controls="node-inspection-panel"
-        (click)="setActiveTab('settings')"
-      >
-        Settings
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="node-inspection-tab-docs"
-        class="graph-node-inspection__tab"
-        [class.graph-node-inspection__tab--active]="activeTab() === 'docs'"
-        [attr.aria-selected]="activeTab() === 'docs'"
-        aria-controls="node-inspection-panel"
-        (click)="setActiveTab('docs')"
-      >
-        Docs
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="node-inspection-tab-output"
-        class="graph-node-inspection__tab"
-        [class.graph-node-inspection__tab--active]="activeTab() === 'output'"
-        [attr.aria-selected]="activeTab() === 'output'"
-        aria-controls="node-inspection-panel"
-        (click)="setActiveTab('output')"
-      >
-        Output
-      </button>
-    </div>
-
-    <div
-      id="node-inspection-panel"
-      class="graph-node-inspection__body"
-      role="tabpanel"
-      [attr.aria-labelledby]="'node-inspection-tab-' + activeTab()"
-    >
-      @switch (activeTab()) {
+      <ng-template let-item>
+        @if (activeTab() === item.value) {
+          @switch (activeTab()) {
         @case ('parameters') {
           <!-- CRUD workbench: parameter/port editing through the document model. -->
-          <section class="graph-node-inspection__pane graph-node-inspection__pane--crud">
+          <section [class]="theme.pane + ' graph-node-inspection__pane graph-node-inspection__pane--crud'">
             @if (!canEditWorkflow()) {
-              <div
-                class="graph-node-inspection__readonly"
+              <ngx-decaf-alert
+                [visible]="true"
+                color="info"
                 role="status"
+                [header]="readonlyTitle()"
+                [message]="readonlyBody()"
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
                 data-node-readonly="true"
-              >
-                <strong>{{ readonlyTitle() }}</strong>
-                <small>{{ readonlyBody() }}</small>
-              </div>
+              />
             } @else if (isBoundary()) {
               <app-graph-workflow-input-editor
                 [role]="boundaryRole() ?? 'input'"
@@ -125,75 +112,87 @@
           </section>
         }
         @case ('settings') {
-          <section class="graph-node-inspection__pane graph-node-inspection__pane--settings">
-            <dl class="graph-node-inspection__facts">
-              <div>
-                <dt>Node id</dt>
-                <dd>{{ openNodeId }}</dd>
+          <section [class]="theme.pane + ' graph-node-inspection__pane graph-node-inspection__pane--settings'">
+            <h2 [class]="theme.sectionTitle">Settings</h2>
+            <dl [class]="theme.facts + ' graph-node-inspection__facts'">
+              <div [class]="theme.factRow">
+                <dt [class]="theme.factTerm">Node id</dt>
+                <dd [class]="theme.factValue">{{ openNodeId }}</dd>
               </div>
-              <div>
-                <dt>Kind</dt>
-                <dd>{{ meta()?.kind || 'node' }}</dd>
+              <div [class]="theme.factRow">
+                <dt [class]="theme.factTerm">Kind</dt>
+                <dd [class]="theme.factValue">{{ meta()?.kind || 'node' }}</dd>
               </div>
-              <div>
-                <dt>Source class</dt>
-                <dd>{{ meta()?.sourceClass || '—' }}</dd>
+              <div [class]="theme.factRow">
+                <dt [class]="theme.factTerm">Source class</dt>
+                <dd [class]="theme.factValue">{{ meta()?.sourceClass || '—' }}</dd>
               </div>
-              <div>
-                <dt>State</dt>
-                <dd>{{ nodeState() || 'idle' }}</dd>
+              <div [class]="theme.factRow">
+                <dt [class]="theme.factTerm">State</dt>
+                <dd [class]="theme.factValue">{{ nodeState() || 'idle' }}</dd>
               </div>
             </dl>
 
+            <h2 [class]="theme.sectionTitle">Validation</h2>
             @if (validationIssues().length) {
-              <div class="graph-node-inspection__section">
-                <h3>Validation</h3>
-                <ul class="graph-node-inspection__issues">
-                  @for (issue of validationIssues(); track $index) {
-                    <li class="graph-node-inspection__issue">
-                      @if (issue.path) {
-                        <strong>{{ issue.path }}</strong>
-                      }
-                      <span>{{ issue.message }}</span>
-                    </li>
-                  }
-                </ul>
+              <div [class]="theme.issues + ' graph-node-inspection__issues'">
+                @for (issue of validationIssues(); track $index) {
+                  <ngx-decaf-alert
+                    [visible]="true"
+                    color="danger"
+                    [header]="issue.path || 'Validation issue'"
+                    [message]="issue.message"
+                    [translatable]="false"
+                    [closable]="false"
+                    [animated]="false"
+                    className="graph-node-inspection__issue"
+                  />
+                }
               </div>
             } @else {
-              <p class="graph-node-inspection__note">
-                No validation issues are recorded for this node.
-              </p>
+              <ngx-decaf-alert
+                [visible]="true"
+                color="success"
+                message="No validation issues are recorded for this node."
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+                className="graph-node-inspection__note"
+              />
             }
           </section>
         }
         @case ('docs') {
-          <section class="graph-node-inspection__pane graph-node-inspection__pane--docs">
-            <div class="graph-node-inspection__section">
-              <h3>{{ nodeTitle() }}</h3>
-              @if (nodeDescription()) {
-                <p class="graph-node-inspection__note">{{ nodeDescription() }}</p>
-              } @else {
-                <p class="graph-node-inspection__note">
-                  No description is published for this node kind.
+          <section [class]="theme.pane + ' graph-node-inspection__pane graph-node-inspection__pane--docs'">
+            <ngx-decaf-card
+              [size]="'small'"
+              [translatable]="false"
+              [boxShadow]="'none'"
+              className="graph-node-inspection__section"
+            >
+              <div [class]="theme.issues">
+                <h3 [class]="theme.sectionTitle">{{ nodeTitle() }}</h3>
+                <p [class]="theme.description">
+                  {{ nodeDescription() || 'No description is published for this node kind.' }}
                 </p>
-              }
-              <dl class="graph-node-inspection__facts">
-                <div>
-                  <dt>Kind</dt>
-                  <dd>{{ meta()?.kind || 'node' }}</dd>
+              </div>
+              <dl [class]="theme.facts + ' graph-node-inspection__facts'">
+                <div [class]="theme.factRow">
+                  <dt [class]="theme.factTerm">Kind</dt>
+                  <dd [class]="theme.factValue">{{ meta()?.kind || 'node' }}</dd>
                 </div>
-                <div>
-                  <dt>Source class</dt>
-                  <dd>{{ meta()?.sourceClass || '—' }}</dd>
+                <div [class]="theme.factRow">
+                  <dt [class]="theme.factTerm">Source class</dt>
+                  <dd [class]="theme.factValue">{{ meta()?.sourceClass || '—' }}</dd>
                 </div>
               </dl>
-            </div>
+            </ngx-decaf-card>
           </section>
         }
         @case ('output') {
-          <div class="graph-node-inspection__output">
+          <div [class]="theme.pane + ' graph-node-inspection__output'">
             @if (payload(); as inspection) {
-              <div class="graph-node-inspection__io-split">
+              <div [class]="theme.ioSplit + ' graph-node-inspection__io-split'">
                 <app-graph-io-viewer
                   title="Run inputs"
                   [value]="inspection.inputs"
@@ -218,236 +217,277 @@
                 }
               </div>
             } @else {
-              <div class="graph-node-inspection__empty">
-                <strong>No run data yet</strong>
-                <small>{{ emptyReason() }}</small>
+              <div [class]="theme.emptyWrap + ' graph-node-inspection__empty'">
+                <ngx-decaf-empty-state
+                  title="No run data yet"
+                  [subtitle]="emptyReason()"
+                  icon="player-play"
+                  [translatable]="false"
+                />
                 @if (runFailed()) {
-                  <button
-                    type="button"
-                    class="graph-node-inspection__retry"
-                    (click)="requestRetry()"
+                  <ngx-decaf-button
+                    color="primary"
+                    fill="outline"
+                    size="small"
+                    className="graph-node-inspection__retry"
+                    (clickEvent)="requestRetry()"
                   >
                     Retry result fetch
-                  </button>
+                  </ngx-decaf-button>
                 }
               </div>
             }
 
             @if (nestedBodyNodes().length) {
-              <section class="graph-node-inspection__nested" data-nested-body="true">
-                <header class="graph-node-inspection__nested-header">
-                  <strong>Loop body nodes</strong>
-                  <small>
-                    Executed inside this loop · select a node to review its run inputs and outputs
-                  </small>
-                </header>
-                <div class="graph-node-inspection__nested-list">
-                  @for (entry of nestedBodyNodes(); track entry.node.id) {
-                    <article
-                      class="graph-node-inspection__nested-node"
-                      [attr.data-node-id]="entry.node.id"
-                      [attr.data-node-kind]="entry.node.kind"
-                      [attr.data-nested-derived]="entry.derived ? 'true' : null"
-                    >
-                      <button
-                        type="button"
-                        class="graph-node-inspection__nested-toggle"
-                        [attr.aria-expanded]="isNestedExpanded(entry.node.id)"
-                        (click)="toggleNestedNode(entry.node.id)"
+              <section [class]="theme.nested + ' graph-node-inspection__nested'" data-nested-body="true">
+                <ngx-decaf-card
+                  [translatable]="false"
+                  [size]="'small'"
+                  [boxShadow]="'none'"
+                  className="graph-node-inspection__nested-header"
+                >
+                  <div [class]="theme.issues">
+                    <h3 [class]="theme.sectionTitle">Loop body nodes</h3>
+                    <p [class]="theme.description">
+                      Executed inside this loop · select a node to review its run inputs and outputs
+                    </p>
+                  </div>
+                  <div [class]="theme.nestedList + ' graph-node-inspection__nested-list'">
+                    @for (entry of nestedBodyNodes(); track entry.node.id) {
+                      <article
+                        [class]="theme.nestedNode + ' graph-node-inspection__nested-node'"
+                        [attr.data-node-id]="entry.node.id"
+                        [attr.data-node-kind]="entry.node.kind"
+                        [attr.data-nested-derived]="entry.derived ? 'true' : null"
                       >
-                        <span class="graph-node-inspection__nested-identity">
-                          <strong>{{ nestedNodeTitle(entry.node) }}</strong>
-                          <small>{{ entry.node.id }} · {{ entry.node.kind }}</small>
-                        </span>
-                        <span
-                          class="graph-node-inspection__badge"
-                          [class]="'graph-node-inspection__badge--' + entry.state"
+                        <ngx-decaf-button
+                          color="light"
+                          fill="clear"
+                          [expand]="'block'"
+                          [ariaExpanded]="isNestedExpanded(entry.node.id)"
+                          [className]="theme.nestedToggle + ' graph-node-inspection__nested-toggle'"
+                          (clickEvent)="toggleNestedNode(entry.node.id)"
                         >
-                          {{ entry.state }}
-                        </span>
-                        <span class="graph-node-inspection__nested-caret" aria-hidden="true">
-                          {{ isNestedExpanded(entry.node.id) ? '▾' : '▸' }}
-                        </span>
-                      </button>
+                          <span [class]="theme.nestedIdentity + ' graph-node-inspection__nested-identity'">
+                            <strong [class]="theme.nestedTitle">{{ nestedNodeTitle(entry.node) }}</strong>
+                            <small [class]="theme.subtitle">{{ entry.node.id }} · {{ entry.node.kind }}</small>
+                          </span>
+                          <ngx-decaf-badge
+                            [color]="nestedBadgeColor(entry.state)"
+                            fill="light"
+                            size="small"
+                          >{{ entry.state }}</ngx-decaf-badge>
+                          <ngx-decaf-icon
+                            [name]="isNestedExpanded(entry.node.id) ? 'chevron-down' : 'chevron-right'"
+                            [size]="theme.iconSize"
+                            ariaLabel=""
+                          />
+                        </ngx-decaf-button>
 
-                      @if (isNestedExpanded(entry.node.id)) {
-                        <div class="graph-node-inspection__nested-io">
-                          @if (entry.payload; as nestedPayload) {
-                            <app-graph-io-viewer
-                              title="Run inputs"
-                              [value]="nestedPayload.inputs"
-                              [runId]="nestedPayload.runId"
-                              [nodeId]="nestedPayload.nodeId"
-                              field="inputs"
-                            />
-                            @if (nestedPayload.error) {
+                        @if (isNestedExpanded(entry.node.id)) {
+                          <div [class]="theme.nestedIo + ' graph-node-inspection__nested-io'">
+                            @if (entry.payload; as nestedPayload) {
                               <app-graph-io-viewer
-                                title="Run outputs"
-                                [value]="null"
-                                [error]="nestedPayload.error"
-                              />
-                            } @else if (nestedPayload.outputs !== undefined) {
-                              <app-graph-io-viewer
-                                title="Run outputs"
-                                [value]="nestedPayload.outputs"
+                                title="Run inputs"
+                                [value]="nestedPayload.inputs"
                                 [runId]="nestedPayload.runId"
                                 [nodeId]="nestedPayload.nodeId"
-                                field="outputs"
+                                field="inputs"
                               />
-                            } @else {
-                              <div class="graph-node-inspection__empty graph-node-inspection__empty--outputs">
-                                <strong>No run outputs</strong>
-                                <small>
-                                  {{
+                              @if (nestedPayload.error) {
+                                <app-graph-io-viewer
+                                  title="Run outputs"
+                                  [value]="null"
+                                  [error]="nestedPayload.error"
+                                />
+                              } @else if (nestedPayload.outputs !== undefined) {
+                                <app-graph-io-viewer
+                                  title="Run outputs"
+                                  [value]="nestedPayload.outputs"
+                                  [runId]="nestedPayload.runId"
+                                  [nodeId]="nestedPayload.nodeId"
+                                  field="outputs"
+                                />
+                              } @else {
+                                <ngx-decaf-empty-state
+                                  title="No run outputs"
+                                  [subtitle]="
                                     entry.node.kind === 'core.flow.break'
                                       ? 'Break declares no output port; it ends the enclosing loop.'
                                       : 'The nested node recorded no output value.'
-                                  }}
-                                </small>
-                              </div>
+                                  "
+                                  icon="file-text"
+                                  [translatable]="false"
+                                />
+                              }
+                              @if (entry.derived) {
+                                <p [class]="theme.nestedNote + ' graph-node-inspection__nested-note'">
+                                  Derived from the loop's <code>broken</code> output: the break carried
+                                  <code>value</code> into the collected results.
+                                </p>
+                              }
+                            } @else {
+                              <ngx-decaf-empty-state
+                                title="No per-node run data"
+                                subtitle="This node runs inside the loop body; the engine records its results on the enclosing loop node."
+                                icon="player-play"
+                                [translatable]="false"
+                              />
                             }
-                            @if (entry.derived) {
-                              <p class="graph-node-inspection__nested-note">
-                                Derived from the loop's <code>broken</code> output: the break carried
-                                <code>value</code> into the collected results.
-                              </p>
-                            }
-                          } @else {
-                            <div class="graph-node-inspection__empty">
-                              <strong>No per-node run data</strong>
-                              <small>
-                                This node runs inside the loop body; the engine records its results on the
-                                enclosing loop node.
-                              </small>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </article>
-                  }
-                </div>
+                          </div>
+                        }
+                      </article>
+                    }
+                  </div>
+                </ngx-decaf-card>
               </section>
             }
           </div>
         }
-      }
-    </div>
+          }
+        }
+      </ng-template>
+    </ngx-decaf-tab>
 
-    <footer class="graph-node-inspection__footer">
-      <span
-        class="graph-node-inspection__status graph-node-inspection__status--{{ statusPill().state }}"
+    <footer [class]="theme.footer + ' graph-node-inspection__footer'">
+      <ngx-decaf-badge
+        class="graph-node-inspection__status"
         role="status"
+        [color]="statusBadgeColor()"
+        fill="light"
+        size="small"
+        [startIcon]="statusBadgeIcon()"
+        ariaLive="polite"
         [attr.data-status]="statusPill().state"
       >
-        <span class="graph-node-inspection__status-icon" aria-hidden="true">{{ statusIcon() }}</span>
-        <span>{{ statusPill().label }}</span>
-      </span>
-      <div class="graph-node-inspection__footer-controls">
+        {{ statusPill().label }}
+      </ngx-decaf-badge>
+      <div [class]="theme.footerControls + ' graph-node-inspection__footer-controls'">
         @if (canPinNode()) {
-          <div class="graph-node-inspection__pin" data-node-pin-actions="true">
-            <button
-              type="button"
-              class="graph-node-inspection__pin-toggle"
-              data-node-pin-toggle="true"
-              [class.graph-node-inspection__pin-toggle--pinned]="isEnginePinned()"
-              [attr.data-pinned]="isEnginePinned()"
-              [attr.aria-pressed]="isEnginePinned()"
+          <div data-node-pin-actions="true">
+            <ngx-decaf-button
+              size="small"
+              [color]="isEnginePinned() ? 'primary' : 'light'"
+              [fill]="isEnginePinned() ? 'light' : 'outline'"
+              [ariaPressed]="isEnginePinned()"
               [disabled]="pinPending()"
-              [attr.aria-label]="pinLabel()"
+              [ariaLabel]="pinLabel()"
               [title]="pinLabel()"
-              (click)="togglePin()"
+              className="graph-node-inspection__pin-toggle"
+              [attr.data-pinned]="isEnginePinned()"
+              data-node-pin-toggle="true"
+              (clickEvent)="togglePin()"
             >
               {{ pinLabel() }}
-            </button>
+            </ngx-decaf-button>
             @if (isEnginePinned()) {
-              <span
-                class="graph-node-inspection__pin-state"
-                data-node-pin-state="pinned"
+              <ngx-decaf-badge
+                color="primary"
+                fill="light"
+                size="small"
                 role="status"
-              >
-                {{ pinnedLabel() }}
-              </span>
+                data-node-pin-state="pinned"
+              >{{ pinnedLabel() }}</ngx-decaf-badge>
             }
           </div>
         }
         @if (canDebugNode()) {
-          <div class="graph-node-inspection__debug" data-node-debug-actions="true">
-            <button
-              type="button"
-              class="graph-node-inspection__debug-run"
-              data-node-test-step="true"
+          <div
+            [class]="theme.footerControls"
+            data-node-debug-actions="true"
+          >
+            <ngx-decaf-button
+              size="small"
+              color="light"
+              fill="outline"
               [disabled]="debugRunning()"
-              [attr.aria-label]="testStepLabel()"
+              [ariaLabel]="testStepLabel()"
               [title]="testStepLabel()"
-              (click)="runTestStep()"
+              className="graph-node-inspection__debug-run"
+              data-node-test-step="true"
+              (clickEvent)="runTestStep()"
             >
               {{ testStepLabel() }}
-            </button>
-            <button
-              type="button"
-              class="graph-node-inspection__debug-run"
-              data-node-run-from="true"
+            </ngx-decaf-button>
+            <ngx-decaf-button
+              size="small"
+              color="light"
+              fill="outline"
               [disabled]="debugRunning()"
-              [attr.aria-label]="runFromNodeLabel()"
+              [ariaLabel]="runFromNodeLabel()"
               [title]="runFromNodeLabel()"
-              (click)="runFromNode()"
+              className="graph-node-inspection__debug-run"
+              data-node-run-from="true"
+              (clickEvent)="runFromNode()"
             >
               {{ runFromNodeLabel() }}
-            </button>
+            </ngx-decaf-button>
             @if (isFailedNode()) {
-              <button
-                type="button"
-                class="graph-node-inspection__debug-run graph-node-inspection__debug-run--retry"
-                data-node-retry-failed="true"
+              <ngx-decaf-button
+                size="small"
+                color="error"
+                fill="outline"
                 [disabled]="debugRunning()"
-                [attr.aria-label]="retryFromFailedLabel()"
+                [ariaLabel]="retryFromFailedLabel()"
                 [title]="retryFromFailedLabel()"
-                (click)="retryFromFailedNode()"
+                className="graph-node-inspection__debug-run"
+                data-node-retry-failed="true"
+                (clickEvent)="retryFromFailedNode()"
               >
                 {{ retryFromFailedLabel() }}
-              </button>
+              </ngx-decaf-button>
             }
             @if (debugRunning()) {
-              <span
-                class="graph-node-inspection__debug-busy"
-                role="status"
-                aria-live="polite"
-              >
-                Running…
-              </span>
+              <span [class]="theme.description" role="status" aria-live="polite">Running…</span>
             }
           </div>
         }
         @if (canDelete()) {
-          <div class="graph-node-inspection__footer-actions">
-            <button
-              type="button"
-              class="graph-node-inspection__disable"
+          <div [class]="theme.footerActions + ' graph-node-inspection__footer-actions'">
+            <ngx-decaf-button
+              size="small"
+              color="light"
+              fill="outline"
+              [ariaPressed]="isDisabled()"
+              className="graph-node-inspection__disable"
               data-node-disable-toggle="true"
-              [attr.aria-pressed]="isDisabled()"
-              (click)="toggleDisabled()"
+              (clickEvent)="toggleDisabled()"
             >
               {{ disableLabel() }}
-            </button>
-            <button
-              type="button"
-              class="graph-node-inspection__delete"
-              (click)="deleteNode()"
+            </ngx-decaf-button>
+            <ngx-decaf-button
+              size="small"
+              color="error"
+              fill="outline"
+              className="graph-node-inspection__delete"
+              (clickEvent)="deleteNode()"
             >
               Delete node
-            </button>
+            </ngx-decaf-button>
           </div>
         }
       </div>
       @if (debugError()) {
-        <p class="graph-node-inspection__debug-error" role="alert">
-          {{ debugError() }}
-        </p>
+        <ngx-decaf-alert
+          [visible]="true"
+          color="danger"
+          [message]="debugError()!"
+          [translatable]="false"
+          [closable]="false"
+          [animated]="false"
+          className="graph-node-inspection__debug-error"
+        />
       }
       @if (pinError(); as error) {
-        <p class="graph-node-inspection__pin-error" role="alert">
-          {{ error }}
-        </p>
+        <ngx-decaf-alert
+          [visible]="true"
+          color="danger"
+          [message]="error"
+          [translatable]="false"
+          [closable]="false"
+          [animated]="false"
+          className="graph-node-inspection__pin-error"
+        />
       }
     </footer>
   </section>

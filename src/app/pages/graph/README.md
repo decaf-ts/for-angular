@@ -78,6 +78,49 @@ Public members kept for hosts and stories: `editing`, `draftName`, `startRename(
 `graph-breadcrumbs.component.spec.ts` and `graph-breadcrumbs.stories.ts` beside this
 README. Stories: `editable`, `readOnly`, `untitled`, `renameEditing`, `DarkMode`.
 
+## `GraphPage` (`app-graph`)
+
+### What it is
+
+The routed graph editor page (`graph.page.ts` / `.html`). It hosts the canvas
+renderer, the floating toolbar and the first-save create modal. Built on the kit
+standard: `ngx-decaf-alert` for the backend warning, Tailwind class map in
+`theme.ts` (`appGraphPageTheme`) for the shell layout and no component stylesheet
+(`graph.page.scss` was removed).
+
+### Layout contracts
+
+- The page host is `block h-full`; the root column (`theme.root`) is
+  `flex h-full min-h-0 flex-col` so the breadcrumb trail sits on top and the
+  renderer (`theme.renderer`: `flex-1 min-h-0`) fills the rest without scrolling.
+- Below 1100px (`max-[1100px]`) the root falls back to block flow and auto height,
+  matching the renderer's own responsive dock (canvas over the inspector sheet).
+- The backend warning renders as a non-closable `ngx-decaf-alert` (`warning`,
+  `translatable=false`); its English text is still hardcoded (no i18n key exists
+  in the app catalogs).
+
+## `GraphWorkflowCreateModalComponent` (`app-graph-workflow-create-modal`)
+
+### What it is
+
+First-save create modal (design spec §13). It renders `GraphWorkflowFormModel`
+through the kit `ngx-decaf-modal` (`[model]`, `[globals]`, `[title]`), replacing
+the former Ionic modal markup. The host classes `graph-workflow-create-modal` and
+`gx-editor` stay on the modal overlay (`appGraphWorkflowCreateModalTheme`).
+
+### Behavior contracts
+
+- A confirmed form submit dismisses the modal with the form payload, which the
+  component re-emits as `submittedEvent` (`GraphWorkflowCreateResult`); the close
+  button, backdrop, Escape or the form Back action (the form runs as a modal
+  child) emit `cancelledEvent`.
+- The form model is a local subclass of `GraphWorkflowFormModel` carrying
+  `@uihandlers`: the kit modal's model renderer drops globals handlers
+  (`toFieldDefinition` keeps only class handlers), so the submit handler is
+  declared on the class and forwards the crud form's submit event through the
+  renderer `listenEvent`. A no-op `submitInvalidEvent` handler keeps validation
+  errors from bubbling into the kit modal's data-less-event cancellation.
+
 ## Sibling files
 
 - `graph.page.ts` / `graph.page.html` / `graph.page.scss` — the routed editor page.

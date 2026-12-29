@@ -1,11 +1,13 @@
 /**
  * @module for-angular/graph/components/graph-renderer/theme
- * @description Theme class map and types of the graph renderer add-node palette.
+ * @description Theme class maps and types of the graph renderer add-node palette and side dock.
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
- * component stylesheet carries no palette visual rules. The palette follows the n8n node creator:
- * floating round controls on top, a panel with the search fixed at the top and rows with an icon
- * tile, the node name and its description.
+ * component stylesheet carries no palette or dock visual rules. The palette follows the n8n node
+ * creator: floating round controls on top, a panel with the search fixed at the top and rows with
+ * an icon tile, the node name and its description. The dock follows the n8n right panel: header
+ * with the workflow icon and name, underline tabs, and a roomy form with small labels and dashed
+ * drop/empty areas.
  */
 
 /**
@@ -163,3 +165,183 @@ export const graphRendererPaletteTheme = {
   favoriteOn: 'text-warning-600 dark:text-warning-400',
   favoriteOff: 'text-gray-400 dark:text-gray-500',
 } as const satisfies IGraphRendererPaletteTheme;
+
+/**
+ * @description Class map of the graph renderer right-hand inspector dock.
+ * @summary The dock follows the n8n right panel: a header row with the workflow icon, name and
+ * expand/run actions, kit underline tabs (Parameters, Settings and Output on the left, Docs pushed
+ * right with its external-link icon) and flat sections split by hairlines. Every colour utility
+ * carries its `dark:` counterpart; sizes derive from `--dcf-control-height`; on narrow editors
+ * the dock becomes a full-width bottom sheet and its resize handle hides.
+ * @property {string} dock - Dock root: card surface, column layout and the narrow bottom-sheet rules.
+ * @property {string} resizeHandle - Full-height left-edge resize affordance (hidden on narrow editors).
+ * @property {string} header - Header row with the icon, workflow name and actions, closed by a hairline.
+ * @property {string} headerTitles - Two-line title block of the header.
+ * @property {string} headerTitle - Workflow name line.
+ * @property {string} headerSubtitle - Secondary line under the workflow name.
+ * @property {string} headerActions - Right-aligned header action group.
+ * @property {string} tabsHost - Host sizing of the kit tab component inside the dock column.
+ * @property {string} section - One dock section: flat stack with roomy padding.
+ * @property {string} sectionTitle - Sentence-case section title (never an uppercase eyebrow).
+ * @property {string} description - Section description and secondary copy.
+ * @property {string} form - Workflow inputs form grid.
+ * @property {string} fieldRow - One workflow input row: small label, full-width control and hairline divider.
+ * @property {string} fieldDragging - Dragging state of a field row.
+ * @property {string} fieldHead - Draggable label row: grip, label, meta and place action.
+ * @property {string} fieldGrip - Grip icon colour and alignment.
+ * @property {string} fieldLabel - Small label above the full-width field.
+ * @property {string} fieldMeta - Field path and control type caption.
+ * @property {string} fieldPlace - Place-on-canvas action pushed to the row end.
+ * @property {string} iconSize - Glyph size inside dock controls, a `--dcf-control-height` fraction.
+ * @property {string} errors - Field validation message list.
+ * @property {string} dropArea - Dashed drop/hint area under the field list.
+ * @property {string} validationRow - Validation card body stack.
+ * @property {string} facts - Docs facts definition list.
+ * @property {string} factRow - One docs fact row split by a hairline.
+ * @property {string} factTerm - Docs fact term.
+ * @property {string} factValue - Docs fact value.
+ * @property {string} ports - Workflow outputs list.
+ * @property {string} portRow - One workflow output row split by a hairline.
+ * @property {string} portInfo - Output name and meta stack.
+ * @property {string} portTitle - Output label.
+ * @property {string} portMeta - Output property and type caption.
+ * @property {string} outputValueData - Real output value rendered as monospace data.
+ * @property {string} outputFiles - Binary files list of an output.
+ * @property {string} outputFile - One binary file row.
+ * @property {string} outputFileName - Binary file name.
+ * @property {string} snapshotText - Monospace snapshot textarea sizing.
+ * @property {string} snapshotActions - Snapshot action row.
+ * @interface IGraphRendererDockTheme
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export interface IGraphRendererDockTheme {
+  readonly dock: string;
+  readonly resizeHandle: string;
+  readonly header: string;
+  readonly headerTitles: string;
+  readonly headerTitle: string;
+  readonly headerSubtitle: string;
+  readonly headerActions: string;
+  readonly tabsHost: string;
+  readonly section: string;
+  readonly sectionTitle: string;
+  readonly description: string;
+  readonly form: string;
+  readonly fieldRow: string;
+  readonly fieldDragging: string;
+  readonly fieldHead: string;
+  readonly fieldGrip: string;
+  readonly fieldLabel: string;
+  readonly fieldMeta: string;
+  readonly fieldPlace: string;
+  readonly iconSize: string;
+  readonly errors: string;
+  readonly dropArea: string;
+  readonly validationRow: string;
+  readonly facts: string;
+  readonly factRow: string;
+  readonly factTerm: string;
+  readonly factValue: string;
+  readonly ports: string;
+  readonly portRow: string;
+  readonly portInfo: string;
+  readonly portTitle: string;
+  readonly portMeta: string;
+  readonly outputValueData: string;
+  readonly outputFiles: string;
+  readonly outputFile: string;
+  readonly outputFileName: string;
+  readonly snapshotText: string;
+  readonly snapshotActions: string;
+}
+
+/**
+ * @description Tailwind class strings used by the graph renderer right-hand inspector dock.
+ * @summary `as const satisfies` keeps the class strings literal while the compiler enforces that
+ * every slot of {@link IGraphRendererDockTheme} is covered.
+ * @const graphRendererDockTheme
+ * @type {IGraphRendererDockTheme}
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export const graphRendererDockTheme = {
+  dock:
+    'relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200 ' +
+    'bg-white shadow-theme-sm [@media(max-width:1100px)]:h-auto [@media(max-width:1100px)]:max-h-[60vh] ' +
+    '[@media(max-width:1100px)]:min-h-[240px] [@media(max-width:1100px)]:w-full! dark:border-gray-700 dark:bg-gray-900',
+  resizeHandle:
+    'absolute top-0 -left-[3px] bottom-0 z-[3] w-1.5 cursor-col-resize touch-none border-0 bg-transparent p-0 ' +
+    'hover:bg-primary-500/15 focus-visible:bg-primary-500/15 focus-visible:outline-none [@media(max-width:1100px)]:hidden ' +
+    'dark:hover:bg-primary-400/20 dark:focus-visible:bg-primary-400/20',
+  header:
+    'flex shrink-0 items-center gap-2 border-b border-gray-200 px-3 py-2.5 dark:border-gray-700',
+  headerTitles: 'grid min-w-0 flex-1 gap-0.5',
+  headerTitle: 'm-0 truncate text-sm font-semibold text-gray-900 dark:text-white',
+  headerSubtitle: 'block truncate text-xs text-gray-500 dark:text-gray-400',
+  headerActions: 'ml-auto flex shrink-0 items-center gap-1',
+  tabsHost: 'min-h-0 flex flex-1 flex-col',
+  section: 'grid gap-4 p-4',
+  sectionTitle: 'm-0 text-sm font-semibold text-gray-900 dark:text-white',
+  description: 'm-0 text-sm text-gray-500 dark:text-gray-400',
+  form: 'grid',
+  fieldRow:
+    'grid gap-1.5 border-b border-gray-200 py-4 first:pt-0 last:border-b-0 dark:border-gray-700',
+  fieldDragging: 'opacity-50',
+  fieldHead: 'flex cursor-grab items-center gap-1.5 select-none active:cursor-grabbing',
+  fieldGrip: 'shrink-0 text-gray-400 dark:text-gray-500',
+  fieldLabel: 'text-xs font-medium text-gray-700 dark:text-gray-300',
+  fieldMeta: 'truncate text-xs text-gray-500 dark:text-gray-400',
+  fieldPlace: 'ml-auto shrink-0',
+  iconSize: 'calc(var(--dcf-control-height)*4/9)',
+  errors: 'm-0 grid list-none gap-0.5 p-0 text-xs text-error-600 dark:text-error-400',
+  dropArea:
+    'flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border border-dashed ' +
+    'border-gray-300 px-3 py-6 text-center text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400',
+  validationRow: 'grid gap-3',
+  facts: 'm-0 grid gap-0',
+  factRow:
+    'flex items-baseline justify-between gap-3 border-b border-gray-200 py-2 last:border-b-0 dark:border-gray-700',
+  factTerm: 'text-xs font-medium text-gray-500 dark:text-gray-400',
+  factValue: 'm-0 text-sm text-gray-900 dark:text-white',
+  ports: 'grid',
+  portRow:
+    'flex flex-wrap items-start justify-between gap-2 border-b border-gray-200 py-3 first:pt-0 last:border-b-0 ' +
+    'dark:border-gray-700',
+  portInfo: 'min-w-0',
+  portTitle: 'block text-sm font-medium text-gray-900 dark:text-white',
+  portMeta: 'block truncate text-xs text-gray-500 dark:text-gray-400',
+  outputValueData:
+    'max-w-[60%] min-w-0 [overflow-wrap:anywhere] rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs ' +
+    'text-gray-900 dark:bg-white/[0.06] dark:text-gray-100',
+  outputFiles: 'm-0 flex min-w-0 flex-col items-end gap-1 list-none p-0 text-xs',
+  outputFile: 'flex flex-wrap items-center justify-end gap-1',
+  outputFileName:
+    'min-w-0 max-w-48 truncate text-right font-medium text-gray-900 dark:text-gray-100',
+  snapshotText: 'min-h-[220px] font-mono text-xs',
+  snapshotActions: 'flex flex-wrap gap-2',
+} as const satisfies IGraphRendererDockTheme;
+
+/**
+ * @description Theme override of the kit tab component used by the dock.
+ * @summary Keeps the kit underline tab treatment, pushes the last tab (Docs) to the right and
+ * reverses its icon so the external-link glyph trails the label, and lets the projected panel
+ * fill the dock so each section scrolls on its own.
+ * @const graphRendererDockTabsTheme
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export const graphRendererDockTabsTheme = {
+  root: (_position: string) => 'flex min-h-0 flex-1 flex-col',
+  tabList: (_position: string, _mode: string) =>
+    'flex flex-row items-center gap-0.5 overflow-x-auto overflow-y-clip border-b border-gray-200 ' +
+    'text-center dark:border-gray-700',
+  tab: (_position: string, _mode: string) =>
+    'inline-flex shrink-0 items-center justify-center gap-1.5 border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
+    'transition-colors focus-visible:outline-none focus-visible:border-gray-900 last:ml-auto ' +
+    'last:flex-row-reverse dark:focus-visible:border-white',
+  active: (_position: string, _mode: string) =>
+    'border-primary-500 text-primary-700 dark:border-primary-400 dark:text-primary-300',
+  inactive: (_position: string, _mode: string) =>
+    'border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 ' +
+    'dark:hover:bg-white/[0.04] dark:hover:text-white',
+  disabled: 'cursor-not-allowed opacity-50',
+  panel: 'min-w-0 min-h-0 flex-1 overflow-auto p-0 text-gray-900 empty:hidden dark:text-gray-100',
+} as const;

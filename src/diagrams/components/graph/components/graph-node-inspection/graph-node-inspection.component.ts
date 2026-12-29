@@ -21,6 +21,15 @@ import {
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
 import { GraphNodePinningService } from './graph-node-pinning.service';
+import {
+  DcfAlertComponent,
+  DcfBadgeComponent,
+  DcfButtonComponent,
+  DcfCardComponent,
+  DcfEmptyStateComponent,
+  DcfIconComponent,
+  DcfTabComponent,
+} from '@decaf-ts/for-angular';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { normalizeWorkflowInputValues, type WorkflowInputFieldDefinition } from '../../workflow-inputs';
@@ -32,6 +41,8 @@ import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphNodeExecutionService, type GraphNodeExecutionMode } from '../../execution/GraphNodeExecutionService';
 import { graphNodeStatusPillOf } from '../graph-node-template/graph-node-status';
+import type { IGraphNodeInspectionTheme } from './theme';
+import { graphNodeInspectionTheme, graphNodeInspectionTabsTheme } from './theme';
 
 /** Run-result lifecycle the split view renders its run panes from (G3-12). */
 export type GraphInspectionRunState = 'idle' | 'pending' | 'ready' | 'failed';
@@ -136,9 +147,19 @@ function nodeMeta(node: Node | undefined, nodeId: string): InspectionNodeMeta {
 @Component({
   selector: 'app-graph-node-inspection',
   standalone: true,
-  imports: [GraphIoViewerComponent, GraphNodeInlineEditorComponent, GraphWorkflowInputEditorComponent],
+  imports: [
+    DcfAlertComponent,
+    DcfBadgeComponent,
+    DcfButtonComponent,
+    DcfCardComponent,
+    DcfEmptyStateComponent,
+    DcfIconComponent,
+    DcfTabComponent,
+    GraphIoViewerComponent,
+    GraphNodeInlineEditorComponent,
+    GraphWorkflowInputEditorComponent,
+  ],
   templateUrl: './graph-node-inspection.component.html',
-  styleUrl: './graph-node-inspection.component.scss',
 })
 export class GraphNodeInspectionComponent {
   private readonly modelService = inject(NgDiagramModelService);
@@ -162,9 +183,13 @@ export class GraphNodeInspectionComponent {
   readonly workflowInputForm = input<FormGroup | null>(null);
   /** The renderer's workflow-input field definitions (boundary CRUD, G3-13). */
   readonly workflowInputFields = input<WorkflowInputFieldDefinition[]>([]);
+  /** Whether the surrounding renderer dock is expanded to its maximum width. */
+  readonly dockExpanded = input<boolean>(false);
 
   /** Re-fetch the run result when a pane renders the failed state (G3-33). */
   readonly retryEvent = output<void>();
+  /** Requests the surrounding renderer to expand/collapse the dock from the header. */
+  readonly expandEvent = output<void>();
 
   /** Payload of the currently-open node, or `null` when no payload landed. */
   protected readonly payload = this.store.openPayload;
@@ -178,10 +203,42 @@ export class GraphNodeInspectionComponent {
   protected readonly activeTab = computed<GraphInspectionTab>(
     () => this.activeTabOverride() ?? (this.payload() ? 'output' : 'parameters')
   );
+  /** Tailwind class map of the inspection panel (`theme.ts`). */
+  protected readonly theme: IGraphNodeInspectionTheme = graphNodeInspectionTheme;
+  /** Theme override of the kit tab component used by the panel (`theme.ts`). */
+  protected readonly tabsTheme = graphNodeInspectionTabsTheme;
+  /** Panel tabs, in display order: Parameters, Settings and Output left; Docs pushed right. */
+  protected readonly tabs = [
+    { title: 'Parameters', value: 'parameters' },
+    { title: 'Settings', value: 'settings' },
+    { title: 'Output', value: 'output' },
+    { title: 'Docs', value: 'docs', icon: 'external-link' },
+  ];
+  /** Index of {@link activeTab} in {@link tabs}. */
+  protected readonly activeTabIndex = computed(() =>
+    this.tabs.findIndex((tab) => tab.value === this.activeTab())
+  );
 
   /** Selects a tab in the node inspector dock. */
   protected setActiveTab(tab: GraphInspectionTab): void {
     this.activeTabOverride.set(tab);
+  }
+
+  /**
+   * Selects the inspector tab from the kit tab component's change event.
+   * @param item - Activated tab item; its `value` is the tab identifier.
+   * @return {void} Does not return a value.
+   */
+  protected onTabChange(item: { value?: string }): void {
+    const value = item.value;
+    if (value === 'parameters' || value === 'settings' || value === 'docs' || value === 'output') {
+      this.setActiveTab(value);
+    }
+  }
+
+  /** Requests the surrounding dock to toggle its expanded width. */
+  protected requestExpand(): void {
+    this.expandEvent.emit();
   }
 
   /** Canvas node the split view is showing, when it is still on canvas. */
@@ -252,26 +309,72 @@ export class GraphNodeInspectionComponent {
     };
   });
 
-  /** CSS modifier class for the header/footer status pill. */
-  protected readonly statusPillClass = computed(() => `graph-node-inspection__badge--${this.statusPill().state}`);
-
-  /** Icon paired with the status label so status never relies on colour alone (OD11). */
-  protected readonly statusIcon = computed(() => {
+  /** Semantic badge colour of the open node's status pill. */
+  protected readonly statusBadgeColor = computed<
+    'success' | 'error' | 'warning' | 'info' | 'primary' | 'light'
+  >(() => {
     switch (this.statusPill().state) {
-      case 'running':
-        return '◔';
       case 'success':
-        return '✓';
+        return 'success';
       case 'error':
-        return '✕';
-      case 'skipped':
-        return '⤼';
+        return 'error';
+      case 'running':
+        return 'info';
       case 'pinned':
-        return '◈';
+        return 'primary';
       default:
-        return '•';
+        return 'light';
     }
   });
+
+  /** Tabler icon paired with the status label so status never relies on colour alone (OD11). */
+  protected readonly statusBadgeIcon = computed(() => {
+    switch (this.statusPill().state) {
+      case 'running':
+        return 'loader-2';
+      case 'success':
+        return 'check';
+      case 'error':
+        return 'x';
+      case 'pinned':
+        return 'pin';
+      case 'skipped':
+        return 'minus';
+      default:
+        return 'circle-dot';
+    }
+  });
+
+  /** Tabler icon name shown in the header tile for the open node. */
+  protected readonly headerIconName = computed(() => {
+    const data = (this.openNode()?.data ?? {}) as {
+      iconReference?: { type?: string; name?: string };
+      icon?: unknown;
+    };
+    const reference = data.iconReference;
+    const name =
+      reference?.type === 'catalogue' && reference.name
+        ? reference.name
+        : typeof data.icon === 'string'
+          ? data.icon
+          : '';
+    return name ? name.replace(/^ti-/, '') : 'puzzle';
+  });
+
+  /**
+   * Semantic badge colour for a nested loop body node state.
+   * @param state - Nested node run state label.
+   * @return {'success' | 'error' | 'warning' | 'light' | 'info'} Badge colour.
+   */
+  protected nestedBadgeColor(
+    state: string
+  ): 'success' | 'error' | 'warning' | 'light' | 'info' {
+    if (state === 'success' || state === 'succeeded') return 'success';
+    if (state === 'error' || state === 'failed') return 'error';
+    if (state === 'break' || state === 'blocked') return 'warning';
+    if (state === 'running') return 'info';
+    return 'light';
+  }
 
   /** Localized disable-toggle label (`Disable node`/`Enable node`). */
   protected readonly disableLabel = computed(() =>

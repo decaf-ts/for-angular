@@ -1,11 +1,12 @@
 /**
  * @module for-angular/stories/graph.page
  * @summary Storybook stories for the graph editor page.
- * @description Covers {@link GraphPage}: toolbar affordances, run-form inputs, run lifecycle wiring and the served-catalog load path. The mock returns simulated run and per-node results; with this default simulation the run status shows `unknown` and the inspection panes stay empty. Pass `?graphBackend=<url>` to use a real backend.
+ * @description Covers {@link GraphPage}: toolbar affordances, run-form inputs, run lifecycle wiring and the served-catalog load path, plus the closing dark-palette story. The mock returns simulated run and per-node results; with this default simulation the run status shows `unknown` and the inspection panes stay empty. Pass `?graphBackend=<url>` to use a real backend.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphPage } from 'src/app/pages/graph/graph.page';
 import 'src/stories/setup';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 import { provideGraphBackendMock } from 'src/stories/utils/graph-backend-mock';
 import { GRAPH_CODE_EDITOR_COMPONENT, GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
@@ -31,8 +32,7 @@ const meta: Meta<GraphPage> = {
           },
         },
       },
-    },
-    'page'
+    }
   ),
 };
 export default meta;
@@ -56,4 +56,11 @@ export const read: Story = {
 /** Update operation: editable existing workflow. */
 export const update: Story = {
   args: { operation: 'update', workflowId: 'text-pipeline-workflow' },
+};
+
+/** Dark mode: the update operation under the dark palette (no extra frame; the page fills the canvas). */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  args: { operation: 'update', workflowId: 'text-pipeline-workflow' },
+  decorators: [enterDarkMode()],
 };
