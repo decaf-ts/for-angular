@@ -1,7 +1,10 @@
 /**
  * @module for-angular/stories/graph-boundary-nodes
  * @summary Storybook stories for the graph boundary (`value`/`result`) node template.
- * @description Covers {@link GraphBoundaryNodeTemplateComponent} across selection, connected ports and the run-status badge states (SAA-783 G2), so a boundary node carries the same status classes as a member node.
+ * @description Covers {@link GraphBoundaryNodeTemplateComponent} on the kit standard: the flat
+ * trigger (rounded left side) and result tiles with the small label below, selection, connected
+ * ports, extra input/output ports, every run-status face (SAA-783 G2) and the closing `Dark mode`
+ * story entered in dark.
  */
 import { CommonModule } from '@angular/common';
 import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
@@ -10,6 +13,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   GraphBoundaryNodeTemplateComponent,
   GraphNodeCatalogService,
+  graphExecutionState,
   graphSelection,
   type GraphBoundaryNodeData,
 } from '@decaf-ts/for-angular/diagrams';
@@ -20,7 +24,10 @@ import {
   provideNgDiagram,
   type ModelAdapter,
 } from 'ng-diagram';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
+
+const RUN_STATUSES = ['running', 'blocked', 'succeeded', 'failed', 'skipped', 'cached'] as const;
 
 function boundaryData(role: 'input' | 'output', title: string, property: string): GraphBoundaryNodeData {
   return {
@@ -59,7 +66,7 @@ function boundaryData(role: 'input' | 'output', title: string, property: string)
     },
   ],
   template: `
-    <div style="height: 320px; width: 100%">
+    <div style="height: 420px; width: 100%">
       @if (model(); as graphModel) {
         <ng-diagram [model]="graphModel" [nodeTemplateMap]="nodeTemplateMap" />
       }
@@ -70,6 +77,7 @@ class GraphBoundaryNodesHostComponent implements OnInit, OnDestroy {
   private readonly injector = inject(Injector);
   @Input() selected = false;
   @Input() connected = false;
+  @Input() statuses = false;
   @Input() inputData: GraphBoundaryNodeData = boundaryData('input', 'Text', 'text');
   @Input() outputData: GraphBoundaryNodeData = boundaryData('output', 'Result', 'result');
 
@@ -80,6 +88,14 @@ class GraphBoundaryNodesHostComponent implements OnInit, OnDestroy {
   readonly model = signal<ModelAdapter | null>(null);
 
   ngOnInit(): void {
+    const badges = RUN_STATUSES.map((status, index) => ({
+      id: `status-${status}`,
+      type: 'core.boundary.input',
+      position: { x: 60 + (index % 3) * 170, y: 190 + Math.floor(index / 3) * 110 },
+      size: { width: 160, height: 64 },
+      data: boundaryData('input', status, status),
+    }));
+    for (const status of RUN_STATUSES) graphExecutionState.setNodeState(`status-${status}`, { status });
     this.model.set(
       initializeModel(
         {
@@ -98,6 +114,7 @@ class GraphBoundaryNodesHostComponent implements OnInit, OnDestroy {
               size: { width: 160, height: 64 },
               data: this.outputData,
             },
+            ...(this.statuses ? badges : []),
           ],
           edges: this.connected
             ? [
@@ -121,6 +138,7 @@ class GraphBoundaryNodesHostComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     graphSelection.clear();
+    graphExecutionState.reset();
   }
 }
 
@@ -140,6 +158,11 @@ export const selectedBadge: Story = {
 
 export const connectedPorts: Story = {
   args: { connected: true },
+};
+
+/** Every run-status face (running, blocked, succeeded, failed, skipped, cached). */
+export const runStatuses: Story = {
+  args: { statuses: true },
 };
 
 export const inputBadgeWithInputPort: Story = {
@@ -214,4 +237,11 @@ export const outputBadgeWithMultiplePorts: Story = {
       ],
     },
   },
+};
+
+/** Badges entered in dark: palette utilities follow `html.dcf-palette-dark`. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: { statuses: true },
 };

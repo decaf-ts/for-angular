@@ -1,7 +1,10 @@
 /**
  * @module for-angular/stories/graph-ghost-node-template
  * @summary Storybook stories for the ghost (drag-preview) node template.
- * @description Covers {@link GraphGhostNodeTemplateComponent} palette drag previews across node kinds.
+ * @description Covers {@link GraphGhostNodeTemplateComponent} palette drag previews across node
+ * kinds: the flat dashed placeholder tile with its plus affordance and label below, the empty-loop
+ * always-visible state, the muted/revealed populated-loop states and the closing `Dark mode` story
+ * entered in dark.
  */
 import { CommonModule } from '@angular/common';
 import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
@@ -16,6 +19,7 @@ import {
 import { GraphGhostNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
 import { ghostNodeStore } from '@decaf-ts/for-angular/diagrams';
 import type { GraphRendererNodeData } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const LOOP_ID = 'loop-1';
@@ -47,7 +51,7 @@ function ghostData(): GraphRendererNodeData {
   imports: [CommonModule, NgDiagramComponent],
   providers: [provideNgDiagram()],
   template: `
-    <div style="height: 260px; width: 100%; background: #0b1220">
+    <div style="height: 260px; width: 100%">
       @if (model(); as graphModel) {
         <ng-diagram [model]="graphModel" [nodeTemplateMap]="nodeTemplateMap" />
       }
@@ -112,4 +116,11 @@ export const mutedWithLoopBody: Story = {
 /** Populated loop, hovered: the ghost is revealed again as the insertion anchor. */
 export const revealedOnHover: Story = {
   args: { hasLoopBody: true, hovered: true },
+};
+
+/** Ghost entered in dark: palette utilities follow `html.dcf-palette-dark`. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: { hasLoopBody: false },
 };

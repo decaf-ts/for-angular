@@ -1,4 +1,6 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject, input, computed } from '@angular/core';
+import { DcfButtonComponent, DcfIconComponent } from '@decaf-ts/for-angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
   NgDiagramNodeTemplate,
@@ -7,25 +9,35 @@ import {
   type Node,
 } from 'ng-diagram';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
+import type { GraphPortDefinition } from '@decaf-ts/as-graph/shared';
 import { GraphBoundaryNodeData } from '../../types';
 import { graphSelection } from '../../execution/GraphSelectionStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import type { GraphBoundaryRunStatus, GraphBoundaryVisualState, IGraphBoundaryNodeTheme } from './theme';
+import { GRAPH_BOUNDARY_RUN_STATUSES, graphBoundaryNodeTheme } from './theme';
 /**
- * Canvas template rendering the graph's input/output boundary nodes: title,
- * primary/duplicate markers, per-port value chips and the pinned-state badge,
- * driven by {@link GraphBoundaryNodeData} (DECAF-48 §4.5).
+ * Canvas template rendering the graph's input/output boundary nodes on the kit
+ * standard: a flat 56px tile (thin translucent border, role icon centred, small
+ * property label below) with the input (trigger) badge rounding only its left
+ * side, per-port value chips and the pinned-state badge, driven by
+ * {@link GraphBoundaryNodeData} (DECAF-48 §4.5). Visual classes live in
+ * `theme.ts`; the stylesheet keeps only the ng-diagram wrapper neutralisation,
+ * the port-dot surface fallback and the touch reveal rules.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-boundary-node-template',
   standalone: true,
-  imports: [NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
+  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
   templateUrl: './boundary-node-template.component.html',
   styleUrl: './boundary-node-template.component.scss',
 })
 export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate<GraphBoundaryNodeData> {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphBoundaryNodeTheme = graphBoundaryNodeTheme;
+
   node = input.required<Node<GraphBoundaryNodeData>>();
   private readonly modelService = inject(NgDiagramModelService);
   private readonly i18n = inject(GraphTranslateService);
@@ -37,6 +49,9 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
   readonly nodeAccessibleLabel = computed(() =>
     this.i18n.key('graph.editor.node.open', `${this.node().data.property}: open boundary (press Enter)`)
   );
+
+  /** Tabler sprite glyph naming the boundary direction (`input` flows out, `output` flows in). */
+  readonly roleIcon = computed<string>(() => this.theme.roleIcon[this.node().data.role]);
 
   /**
    * Keyboard activation for the boundary surface (OD11). Ignores keystrokes that
@@ -66,6 +81,17 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
     return String(state['status'] ?? '');
   });
 
+  /**
+   * Exclusive visual state of the badge face: the run status wins over the
+   * selection ring, which wins over the resting `idle` face, matching the
+   * member node template precedence.
+   */
+  readonly visualState = computed<GraphBoundaryVisualState>(() => {
+    const status = this.statusLabel() as GraphBoundaryRunStatus;
+    if (GRAPH_BOUNDARY_RUN_STATUSES.includes(status)) return status;
+    return this.isSelected() ? 'selected' : 'idle';
+  });
+
   readonly connectedPortIds = computed(() => {
     const nodeId = this.node().id;
     const edges = this.modelService.edges();
@@ -82,12 +108,17 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
    * trigger/result port, not a synthesized handle. The input badge (trigger)
    * exposes its `value` output port; the output badge (result) exposes its
    * `value` input port. Port labels are readable on the badge (the D2 rule).
+   * @returns The badge's input port definitions, in manifest order.
    */
-  inputPorts() {
+  inputPorts(): GraphPortDefinition[] {
     return this.node().data.ports.filter((port) => port.direction === PortDirection.INPUT);
   }
 
-  outputPorts() {
+  /**
+   * Output ports ordered with the default (`value`/`default`) handles last.
+   * @returns The badge's output port definitions, default ports trailing.
+   */
+  outputPorts(): GraphPortDefinition[] {
     const isDefault = (port: { property: string; path?: string }) =>
       port.property === 'value' || port.path === 'value' || port.property === 'default' || port.path === 'default';
     return this.node()
@@ -99,6 +130,10 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
       });
   }
 
+  /**
+   * Deletes this boundary node from the canvas model.
+   * @param event - The triggering click event.
+   */
   async deleteNode(event: Event) {
     event.preventDefault();
     event.stopPropagation();
@@ -109,6 +144,7 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
    * Double-click on a boundary badge opens its CRUD form (D3/G3-10, DECAF-50
    * §4.22): a workflow input boundary renders the editable workflow-input form,
    * an output boundary its run value — both in the split view's CENTER pane.
+   * @param event - The activating double-click or keydown event.
    */
   openEditor(event: Event): void {
     event.preventDefault();

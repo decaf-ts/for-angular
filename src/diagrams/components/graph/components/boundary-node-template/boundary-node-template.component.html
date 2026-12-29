@@ -1,6 +1,7 @@
 <ng-diagram-base-node-template [node]="node()" [removeDefaultPorts]="true">
   <article
-    class="graph-badge"
+    class="graph-badge group"
+    [ngClass]="[theme.badge, theme.role[node().data.role], theme.state[visualState()]]"
     [class.graph-badge--selected]="isSelected()"
     [class.graph-badge--input]="node().data.role === 'input'"
     [class.graph-badge--output]="node().data.role === 'output'"
@@ -17,39 +18,75 @@
     (dblclick)="openEditor($event)"
     (keydown)="onNodeKeydown($event)"
   >
-    <span class="graph-badge__name">{{ node().data.property }}</span>
+    <ngx-decaf-icon
+      [name]="roleIcon()"
+      [size]="20"
+      [className]="theme.icon"
+    />
 
-    <button
-      type="button"
-      class="graph-badge__btn graph-badge__btn--delete"
-      [attr.aria-label]="deleteLabel()"
-      [attr.title]="deleteLabel()"
-      (click)="deleteNode($event)"
-      (mousedown)="$event.stopPropagation()"
-    >&times;</button>
+    <span
+      class="graph-badge__name"
+      [ngClass]="theme.name"
+    >{{ node().data.property }}</span>
+
+    <div
+      class="graph-badge__actions"
+      [ngClass]="[theme.actions, theme.actionsHidden]"
+    >
+      <ngx-decaf-button
+        shape="round"
+        fill="clear"
+        color="light"
+        [unstyled]="true"
+        [className]="theme.actionButton + ' graph-badge__btn graph-badge__btn--delete ' + theme.actionTone"
+        [ariaLabel]="deleteLabel()"
+        [attr.title]="deleteLabel()"
+        (clickEvent)="deleteNode($event)"
+        (mousedown)="$event.stopPropagation()"
+      >
+        <ngx-decaf-icon
+          name="x"
+          [size]="12"
+        />
+      </ngx-decaf-button>
+    </div>
 
     @if (inputPorts().length) {
-      <div class="graph-badge__ports graph-badge__ports--in">
+      <div
+        class="graph-badge__ports graph-badge__ports--in"
+        [ngClass]="[theme.ports, theme.portsIn]"
+      >
         @for (port of inputPorts(); track port.path || port.property) {
           <div
             class="graph-badge__port graph-badge__port--in"
+            [ngClass]="[theme.port, theme.portIn]"
             [class.graph-badge__port--connected]="connectedPortIds().has(port.path || port.property)"
           >
             <ng-diagram-port [id]="port.path || port.property" type="target" side="left" />
-            <span class="graph-badge__port-label">{{ port.label || port.property }}</span>
+            <span
+              class="graph-badge__port-label"
+              [ngClass]="[theme.portLabel, theme.portLabelIn]"
+            >{{ port.label || port.property }}</span>
           </div>
         }
       </div>
     }
 
-    <div class="graph-badge__ports graph-badge__ports--out">
+    <div
+      class="graph-badge__ports graph-badge__ports--out"
+      [ngClass]="[theme.ports, theme.portsOut]"
+    >
       @for (port of outputPorts(); track port.property) {
         <div
           class="graph-badge__port graph-badge__port--out"
+          [ngClass]="[theme.port, theme.portOut]"
           [class.graph-badge__port--connected]="connectedPortIds().has(port.path || port.property)"
         >
           <ng-diagram-port [id]="port.path || port.property" type="source" side="right" />
-          <span class="graph-badge__port-label">{{ port.label || port.property }}</span>
+          <span
+            class="graph-badge__port-label"
+            [ngClass]="[theme.portLabel, theme.portLabelOut]"
+          >{{ port.label || port.property }}</span>
         </div>
       }
     </div>

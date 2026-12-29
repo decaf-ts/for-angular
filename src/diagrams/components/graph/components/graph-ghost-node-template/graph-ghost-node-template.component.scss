@@ -8,6 +8,10 @@
   height: 100%;
 }
 
+/* ---- neutralize ng-diagram base node template's outer wrapper ---- */
+/* The base template wraps <ng-content> in a .node div with its own border, */
+/* background, and adds port-left/port-right. We neutralize those so only */
+/* our inner <article> is the visible ghost. Visual rules live in theme.ts. */
 :host ::ng-deep .node {
   border: none !important;
   background: transparent !important;
@@ -17,94 +21,19 @@
   height: 100% !important;
 }
 
-:host ::ng-deep ng-diagram-base-node-template {
+:host ::ng-deep ng-diagram-base-node-template,
+:host ::ng-deep ng-diagram-node-resize-adornment {
   display: block;
   height: 100%;
 }
 
-:host ::ng-deep ng-diagram-port[id="port-left"],
-:host ::ng-deep ng-diagram-port[id="port-right"] {
+:host ::ng-deep ng-diagram-port[id='port-left'],
+:host ::ng-deep ng-diagram-port[id='port-right'] {
   display: none !important;
 }
 
-.graph-ghost-node {
-  position: relative;
-  width: 56px;
-  height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
-  background: var(--gx-node-surface);
-  border: 1.5px dashed var(--gx-node-border);
-  border-radius: var(--dcf-radius-md);
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s,
-    transform 0.15s;
-}
-
-.graph-ghost-node:hover {
-  border-color: var(--gx-node-status-warning);
-  background: color-mix(in srgb, var(--gx-node-status-warning) 12%, var(--gx-node-surface));
-  transform: scale(1.05);
-}
-
-/* R2-3(3): when the for-each loop already holds a real body node the ghost
-   fades out; hovering the loop (or the ghost itself) reveals it as the insertion
-   anchor. Opacity is used instead of `visibility` so the anchor stays hover- and
-   click-reachable while revealed. */
-.graph-ghost-node--muted {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.graph-ghost-node__plus {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--gx-node-status-warning) 18%, var(--gx-node-surface));
-  border: 1.5px solid color-mix(in srgb, var(--gx-node-status-warning) 60%, transparent);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--gx-warning-fg);
-  line-height: 1;
-}
-
-.graph-ghost-node__label {
-  font-size: var(--gx-font-size-label);
-  font-weight: 600;
-  color: var(--gx-node-text-muted);
-  white-space: nowrap;
-}
-
-.graph-ghost-node__ports {
-  position: absolute;
-  display: flex;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.graph-ghost-node__ports--in {
-  top: 50%;
-  left: -0.4rem;
-  transform: translateY(-50%);
-}
-
-.graph-ghost-node__ports--out {
-  top: 50%;
-  right: -0.4rem;
-  transform: translateY(-50%);
-}
-
-.graph-ghost-node__port {
-  position: relative;
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
+/* Port handle dots keep the flat canvas node surface and border. */
+:host ::ng-deep .graph-ghost-node__port ng-diagram-port .ng-diagram-port__anchor {
+  background: var(--dcf-color-surface) !important;
+  border-color: var(--gx-node-border) !important;
 }

@@ -1,4 +1,6 @@
-import { Component, computed, input, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+import { DcfIconComponent } from '@decaf-ts/for-angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
   NgDiagramPortComponent,
@@ -7,20 +9,29 @@ import {
 } from 'ng-diagram';
 import { GraphRendererNodeData } from '../../types';
 import { ghostNodeStore } from '../../execution/GhostNodeStore';
+import type { IGraphGhostNodeTheme } from './theme';
+import { graphGhostNodeTheme } from './theme';
 /**
  * Canvas template rendering ghost/placeholder nodes created by loop and switch
  * expansion: non-deletable chrome tied to its parent via
- * {@link GraphRendererNodeData}`ghostParentId` (DECAF-50 §4.20).
+ * {@link GraphRendererNodeData}`ghostParentId` (DECAF-50 §4.20). On the kit
+ * standard the ghost is an n8n placeholder tile: a flat 56px dashed tile with
+ * the plus affordance centred and a small label below. Visual classes live in
+ * `theme.ts`; the stylesheet keeps only the ng-diagram wrapper neutralisation
+ * and the port-dot surface fallback.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-ghost-node-template',
   standalone: true,
-  imports: [NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
+  imports: [CommonModule, DcfIconComponent, NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
   templateUrl: './graph-ghost-node-template.component.html',
   styleUrl: './graph-ghost-node-template.component.scss',
 })
 export class GraphGhostNodeTemplateComponent implements NgDiagramNodeTemplate<GraphRendererNodeData> {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphGhostNodeTheme = graphGhostNodeTheme;
+
   node = input.required<Node<GraphRendererNodeData>>();
 
   /**
@@ -34,17 +45,23 @@ export class GraphGhostNodeTemplateComponent implements NgDiagramNodeTemplate<Gr
     return ghostNodeStore.hoveredLoopId() !== parent && ghostNodeStore.hoveredGhostId() !== this.node().id;
   });
 
-  onHoverStart() {
+  /** Marks this ghost as the hovered one so a muted ghost is revealed. */
+  onHoverStart(): void {
     ghostNodeStore.hoveredGhostId.set(this.node().id);
   }
 
-  onHoverEnd() {
+  /** Clears the hover marker when it still belongs to this ghost. */
+  onHoverEnd(): void {
     if (ghostNodeStore.hoveredGhostId() === this.node().id) {
       ghostNodeStore.hoveredGhostId.set(null);
     }
   }
 
-  onAddNode(event: Event) {
+  /**
+   * Requests the add-node palette anchored at the activation pointer.
+   * @param event - The click or keyboard activation event.
+   */
+  onAddNode(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
     const parentNodeId = this.node().data.ghostParentId;
@@ -68,7 +85,11 @@ export class GraphGhostNodeTemplateComponent implements NgDiagramNodeTemplate<Gr
     return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : undefined;
   }
 
-  onAddNodeKeydown(event: KeyboardEvent) {
+  /**
+   * Keyboard activation (Enter or Space) mirrors the click affordance.
+   * @param event - The keydown event on the ghost surface.
+   */
+  onAddNodeKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
     event.preventDefault();

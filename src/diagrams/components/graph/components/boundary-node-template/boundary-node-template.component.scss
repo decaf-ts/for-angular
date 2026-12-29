@@ -8,6 +8,9 @@
 }
 
 /* ---- neutralize ng-diagram base node template's outer wrapper ---- */
+/* The base template wraps <ng-content> in a .node div with its own border, */
+/* background, and adds port-left/port-right. We neutralize those so only */
+/* our inner <article> is the visible badge. Visual rules live in theme.ts. */
 :host ::ng-deep .node {
   border: none !important;
   background: transparent !important;
@@ -16,250 +19,38 @@
   margin: 0 !important;
 }
 
-:host ::ng-deep ng-diagram-port[id="port-left"],
-:host ::ng-deep ng-diagram-port[id="port-right"] {
+:host ::ng-deep ng-diagram-base-node-template,
+:host ::ng-deep ng-diagram-node-resize-adornment {
+  display: block;
+}
+
+:host ::ng-deep ng-diagram-port[id='port-left'],
+:host ::ng-deep ng-diagram-port[id='port-right'] {
   display: none !important;
 }
 
-/* ---- badge ---- */
-
-.graph-badge {
-  --badge-w: 72px;
-  --badge-h: 32px;
-  --badge-border: color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 55%, var(--gx-node-border));
-
-  position: relative;
-  width: var(--badge-w);
-  height: var(--badge-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gx-node-text);
-  background: var(--gx-node-surface);
-  border: 1.5px solid var(--badge-border);
-  border-radius: calc(var(--badge-h) / 2);
-  box-shadow: var(--gx-node-shadow-sm);
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.15s;
+/* Port handle dots keep the flat canvas node surface and border. */
+:host ::ng-deep .graph-badge__port ng-diagram-port .ng-diagram-port__anchor {
+  background: var(--dcf-color-surface) !important;
+  border-color: var(--gx-node-border) !important;
 }
 
-.graph-badge:hover {
-  transform: scale(1.05);
-}
-
-/* OD11: focusable boundary surface gets the shared token-driven ring. */
-.graph-badge:focus-visible {
-  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset, 2px);
-}
-
-.graph-badge--selected {
-  border-color: var(--graph-accent, var(--gx-node-status-accent));
-  box-shadow:
-    var(--gx-node-shadow-sm),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-accent) 50%, transparent);
-}
-
-/* ---- run status (D1/G3-11, SAA-783 G2): a boundary badge is a run node, so it
-   carries the same terminal-state outline as the member node template. ---- */
-
-.graph-badge--running {
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    var(--gx-node-shadow-sm),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
-  animation: graph-badge-pulse 1.2s ease-in-out infinite;
-}
-
-.graph-badge--blocked {
-  border-color: var(--gx-node-status-warning);
-  box-shadow:
-    var(--gx-node-shadow-sm),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-warning) 25%, transparent);
-}
-
-.graph-badge--succeeded {
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    var(--gx-node-shadow-sm),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
-}
-
-.graph-badge--failed {
-  border-color: var(--gx-node-status-danger);
-  box-shadow:
-    var(--gx-node-shadow-sm),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-danger) 30%, transparent);
-}
-
-.graph-badge--skipped,
-.graph-badge--cached {
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    var(--gx-node-shadow-sm),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent);
-}
-
-@keyframes graph-badge-pulse {
-  0%,
-  100% {
-    box-shadow:
-      var(--gx-node-shadow-sm),
-      0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
-  }
-  50% {
-    box-shadow:
-      var(--gx-node-shadow-sm),
-      0 0 0 4px color-mix(in srgb, var(--gx-node-status-success) 15%, transparent);
-  }
-}
-
-/* ---- label ---- */
-
-.graph-badge__name {
-  font-size: var(--gx-font-size-label);
-  font-weight: 600;
-  text-align: center;
-  max-width: calc(var(--badge-w) - 0.75rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--gx-node-text);
-  text-transform: lowercase;
-}
-
-/* ---- delete button ---- */
-
-.graph-badge__btn {
-  position: absolute;
-  top: -0.3rem;
-  right: -0.3rem;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 0.7rem;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
-  border: 1px solid color-mix(in srgb, var(--gx-node-status-danger) 60%, transparent);
-  background: var(--gx-node-action-bg);
-  color: var(--gx-danger-fg);
-}
-
-.graph-badge:hover .graph-badge__btn {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.graph-badge__btn:focus-visible {
-  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset, 2px);
-}
-
-/* OD11: same reveal model as the member node template — a single selected or
-   focused badge shows its counter-scaled delete target, so neighbouring
-   badges/nodes never obscure it. Selected reveal is touch-only (see the media
-   block) to keep desktop hover semantics unchanged. */
-.graph-badge:focus-within .graph-badge__btn {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* OD11: 44x44 touch targets, revealed on selection/focus to avoid overlap. */
+/* OD11: on touch a selected or focused badge reveals its counter-scaled delete
+   target, so neighbouring badges/nodes never obscure it. The canvas zoom
+   transform scales the button with the graph; cancel it to keep a real touch
+   target even when zoomed far out. Visual classes live in theme.ts. */
 @media (max-width: 640px), (pointer: coarse) {
-  .graph-badge__btn {
-    width: var(--gx-touch-target, 44px);
-    height: var(--gx-touch-target, 44px);
-    /* Hidden target must not intercept taps meant for the badge or neighbours. */
+  .graph-badge__actions {
+    /* Hidden targets must not intercept taps meant for the badge or neighbours. */
     pointer-events: none;
-    font-size: 1rem;
-    /* Counter the canvas viewport zoom so the rendered target stays 44x44. */
     transform: scale(var(--graph-canvas-inverse-scale, 1));
     transform-origin: top right;
   }
 
-  .graph-badge:focus-within .graph-badge__btn,
-  .graph-badge--selected .graph-badge__btn {
+  .graph-badge:hover .graph-badge__actions,
+  .graph-badge:focus-within .graph-badge__actions,
+  .graph-badge--selected .graph-badge__actions {
     opacity: 1;
     pointer-events: auto;
   }
-}
-
-/* ---- ports ---- */
-
-.graph-badge__ports {
-  position: absolute;
-  display: flex;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.graph-badge__ports--out {
-  top: 0;
-  bottom: 0;
-  right: -0.4rem;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* Result boundary: the real `value` input handle sits on the left edge
-   (D2/G3-09). */
-.graph-badge__ports--in {
-  top: 0;
-  bottom: 0;
-  left: -0.4rem;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.graph-badge__port {
-  position: relative;
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-}
-
-.graph-badge__port--in {
-  justify-content: flex-start;
-}
-
-.graph-badge__port--out {
-  justify-content: flex-end;
-}
-
-/* ---- port labels — readable on every visible badge port (D2/G3-09) ---- */
-
-.graph-badge__port-label {
-  position: absolute;
-  white-space: nowrap;
-  font-size: 0.5rem;
-  font-weight: 600;
-  line-height: 1.2;
-  padding: 1px 4px;
-  border-radius: 3px;
-  color: var(--gx-node-port-label-fg);
-  background: var(--gx-node-port-label-bg);
-  border: 1px solid var(--gx-node-port-label-border);
-  pointer-events: none;
-  opacity: 1;
-  z-index: 4;
-}
-
-.graph-badge__port--in .graph-badge__port-label {
-  right: 100%;
-  margin-right: 0.3rem;
-}
-
-.graph-badge__port--out .graph-badge__port-label {
-  left: 100%;
-  margin-left: 0.3rem;
 }
