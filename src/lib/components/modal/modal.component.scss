@@ -411,3 +411,15 @@
 //     }
 //   }
 // }
+// dcf-safe-parsed-image sizing restored from master (BUG-16-12-2026-01), adapted to the
+// current de-Ionic modal markup: content mounts inside the `.dcf-modal-component` shell.
+.dcf-modal-component {
+  ::ng-deep {
+    .dcf-safe-parsed-image img {
+      width: 100%;
+      height: auto;
+      position: relative;
+      top: 1rem;
+    }
+  }
+}
