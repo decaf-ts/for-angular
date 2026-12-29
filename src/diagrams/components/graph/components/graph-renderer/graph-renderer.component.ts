@@ -140,6 +140,7 @@ import {
 } from '../../workflow-inputs';
 import { GraphBoundaryNodeTemplateComponent } from '../boundary-node-template/boundary-node-template.component';
 import { GraphCanvasDockComponent } from '../graph-canvas-dock/graph-canvas-dock.component';
+import { GraphCanvasRailComponent } from '../graph-canvas-rail/graph-canvas-rail.component';
 import { GraphEdgeTemplateComponent } from '../graph-edge-template/graph-edge-template.component';
 import { GraphGhostNodeTemplateComponent } from '../graph-ghost-node-template/graph-ghost-node-template.component';
 import { GraphLogsWidgetComponent } from '../graph-logs-widget/graph-logs-widget.component';
@@ -211,6 +212,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfTabComponent,
     DcfTextAreaComponent,
     GraphCanvasDockComponent,
+    GraphCanvasRailComponent,
     GraphLogsWidgetComponent,
     GraphNodeInspectionComponent,
   ],
@@ -359,6 +361,11 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly inspection = graphInspection;
   /** Active workflow-scoped tab in the dock (node selection owns its own tabs). */
   readonly activeDockTab = signal<GraphDockTab>('parameters');
+  /**
+   * Whether the right inspector dock is open. Starts collapsed and is toggled
+   * only by the canvas rail's inspector control.
+   */
+  readonly dockOpen = signal(false);
   /** Resizable width of the inspector dock, in CSS pixels. */
   readonly dockWidth = signal(332);
   /** Whether the inspector dock is expanded to its maximum width. */
@@ -380,6 +387,8 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly paletteAnchor = signal<{ x: number; y: number } | null>(null);
   /** Palette root (button + popup): the outside-click close target (R2-3(5)). */
   @ViewChild('paletteRoot') private paletteRoot?: ElementRef<HTMLElement>;
+  /** Canvas right rail: pointerdowns inside it never close the palette. */
+  @ViewChild('canvasRail', { read: ElementRef }) private canvasRail?: ElementRef<HTMLElement>;
 
   @ViewChild('dockPanel') private dockPanel?: ElementRef<HTMLElement>;
 
@@ -1286,6 +1295,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      this.dockOpen();
       this.dockWidth();
       this.activeDockTab();
       this.inspection.openNodeId();
@@ -1583,6 +1593,11 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Toggles the inspector dock between its current width and the maximum width. */
   toggleDockExpand(): void {
     this.dockExpanded.update((expanded) => !expanded);
+  }
+
+  /** Opens or collapses the right inspector dock from the canvas rail. */
+  handleDockPanelToggle(): void {
+    this.dockOpen.update((open) => !open);
   }
 
   /**
@@ -2201,8 +2216,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   onDocumentPointerDown(event: Event): void {
     if (!this.paletteOpen()) return;
     const root = this.paletteRoot?.nativeElement;
+    const rail = this.canvasRail?.nativeElement;
     const target = event.target as Node | null;
     if (root && target && root.contains(target)) return;
+    if (rail && target && rail.contains(target)) return;
     this.closePalette();
   }
 

@@ -768,6 +768,15 @@
       }
     },
     "editor": {
+      "rail": {
+        "aria": "Ferramentas do canvas",
+        "add-node": "Adicionar nó",
+        "search": "Pesquisar comandos",
+        "note": "Adicionar nota",
+        "panel": "Alternar inspetor",
+        "assistant": "Assistente de IA",
+        "assistant-unavailable": "O assistente de IA ainda não está disponível"
+      },
       "node": {
         "cancel": "Cancelar",
         "save": "Guardar",

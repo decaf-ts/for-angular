@@ -17,6 +17,7 @@ export * from './feature-host/graph-code-editor-host.component';
 export * from './feature-host/graph-feature-components';
 export * from './feature-host/graph-model-builder-host.component';
 export * from './graph-canvas-dock/graph-canvas-dock.component';
+export * from './graph-canvas-rail/graph-canvas-rail.component';
 export * from './graph-condition-editor/graph-condition-editor.component';
 export * from './graph-edge-template/graph-edge-template.component';
 export * from './graph-ghost-node-template/graph-ghost-node-template.component';

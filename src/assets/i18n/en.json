@@ -768,6 +768,15 @@
       }
     },
     "editor": {
+      "rail": {
+        "aria": "Canvas tools",
+        "add-node": "Add node",
+        "search": "Search commands",
+        "note": "Add sticky note",
+        "panel": "Toggle inspector",
+        "assistant": "AI assistant",
+        "assistant-unavailable": "AI assistant is not available yet"
+      },
       "node": {
         "cancel": "Cancel",
         "save": "Save",

@@ -509,12 +509,25 @@
       <ng-content select="[graphFloatingControls]"></ng-content>
     </div>
 
+    <app-graph-canvas-rail
+      #canvasRail
+      [canEdit]="canEditWorkflow()"
+      [panelOpen]="dockOpen()"
+      [paletteOpen]="paletteOpen()"
+      [style.--graph-rail-top]="(paletteTop() ?? 80) + 'px'"
+      (addNodeEvent)="togglePalette()"
+      (searchEvent)="openPalette('commands')"
+      (addNoteEvent)="addStickyNote()"
+      (panelToggleEvent)="handleDockPanelToggle()"
+    />
+
     <app-graph-canvas-dock />
   </div>
 
   <app-graph-logs-widget />
   </div>
 
+  @if (dockOpen()) {
   <aside
     #dockPanel
     [class]="
@@ -969,4 +982,5 @@
       </ngx-decaf-tab>
     }
   </aside>
+  }
 </section>

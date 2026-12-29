@@ -1,0 +1,82 @@
+<div
+  [class]="theme.root"
+  role="group"
+  [attr.aria-label]="railLabel()"
+>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [disabled]="!canEdit()"
+    [ariaLabel]="addNodeLabel()"
+    [ariaExpanded]="paletteOpen()"
+    ariaHasPopup="dialog"
+    [ngx-decaf-tooltip]="{ text: addNodeLabel(), position: 'left', limit: 0 }"
+    (clickEvent)="handleAddNode()"
+  >
+    <ngx-decaf-icon
+      name="plus"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [ariaLabel]="searchLabel()"
+    [ngx-decaf-tooltip]="{ text: searchLabel(), position: 'left', limit: 0 }"
+    (clickEvent)="handleSearch()"
+  >
+    <ngx-decaf-icon
+      name="search"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [disabled]="!canEdit()"
+    [ariaLabel]="noteLabel()"
+    [ngx-decaf-tooltip]="{ text: noteLabel(), position: 'left', limit: 0 }"
+    (clickEvent)="handleAddNote()"
+  >
+    <ngx-decaf-icon
+      name="note"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [ariaLabel]="panelLabel()"
+    [ariaExpanded]="panelOpen()"
+    [ngx-decaf-tooltip]="{ text: panelLabel(), position: 'left', limit: 0 }"
+    (clickEvent)="handlePanelToggle()"
+  >
+    <ngx-decaf-icon
+      name="layout-sidebar-right"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [disabled]="true"
+    [ariaLabel]="assistantLabel()"
+    [attr.title]="assistantTitle()"
+    [ngx-decaf-tooltip]="{ text: assistantTitle(), position: 'left', limit: 0 }"
+  >
+    <ngx-decaf-icon
+      name="sparkles"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+</div>
