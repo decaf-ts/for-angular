@@ -17,7 +17,9 @@ component stylesheet.
 Placed by `app-graph-renderer` (`<app-graph-logs-widget />`) inside the
 `.graph-renderer__workspace` column below `.graph-renderer__canvas`; it is a flex item, so
 raising the console pushes the canvas (and its floating controls) up instead of overlaying
-them. The component has no inputs or outputs; the page drives it through `graphRunLog`
+them. Opening, closing or resizing the console never re-frames the canvas: the renderer keeps
+its fit padding fixed and does not run `zoomToFit` on console state changes, so the graph
+stays where the user left it. The component has no inputs or outputs; the page drives it through `graphRunLog`
 (`setOpen`, `setCollapsed`, `setFilter`, `append`, `recordLifecycle`, `clear`, `reset`).
 
 Public members kept for hosts: `theme`, `store`, `raised`, `filterLabels`, `levelOptions`,

@@ -93,7 +93,6 @@ import {
   graphLoopChainCommandsFor,
   type GraphLoopBodyStep,
 } from '../../document/LoopChainRepair';
-import { graphRunLog } from '../../execution/GraphRunLogStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphSelection } from '../../execution/GraphSelectionStore';
 import { GraphCanvasControlService, type GraphCanvasController } from './graph-canvas-control.service';
