@@ -40,6 +40,17 @@ export interface GraphPosition {
   x: number;
   y: number;
 }
+/**
+ * Measured canvas box of a node, in flow units: the full drawn size (port labels
+ * included) and the offset of the node body inside it. Layout input only, never
+ * persisted in the document.
+ */
+export interface GraphNodeLayoutBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 /** Current version or 0 when no document was set yet. */
 function incrementVersion(version: number): number {
   return version + 1;
@@ -336,24 +347,23 @@ export class GraphWorkflowDocumentStore {
   /**
    * Auto-arranges the workflow through the canonical drag-end commit path
    * (DECAF-50 §4.12): snapshots the current document, dynamically imports
-   * the shared `computeGraphWorkflowLayout` (the layout/elk code never reaches
-   * an eager bundle) and dispatches the returned positions as the SAME
-   * `node.moves` command a drag-end produces, so drag and auto-layout share
-   * one commit path, one history step and one autosave notification.
-   * @param options - Layout mode/spacing options; defaults to BALANCED.
+   * the shared layout (the layout/elk code never reaches an eager bundle) and
+   * dispatches the returned positions as the SAME `node.moves`/`boundary.moves`
+   * commands a drag-end produces, so drag and auto-layout share one commit path,
+   * one history step and one autosave notification.
+   * @param options - Layout mode/spacing options; defaults to READABILITY.
+   * @param boxes - Measured canvas box per node id, boundary badges included.
    * @returns {Promise<boolean>} true when at least one node moved.
    */
-  async arrange(options?: GraphLayoutOptions): Promise<boolean> {
+  async arrange(options?: GraphLayoutOptions, boxes?: Record<string, GraphNodeLayoutBox>): Promise<boolean> {
     const current = this.documentSignal();
     if (!current) return false;
     const snapshot = this.snapshot();
-    const result = await this.computeLayout(snapshot, options);
-    const moves: GraphDiagramNodeMove[] = [];
-    for (const node of snapshot.nodes) {
-      const position = result.nodes[node.id];
-      if (!position) continue;
-      moves.push({ nodeId: node.id, position: { x: position.x, y: position.y } });
-    }
+    const result = await this.computeLayout(snapshot, options, boxes);
+    const moves: GraphDiagramNodeMove[] = Object.entries(result.nodes).map(([nodeId, { x, y }]) => ({
+      nodeId,
+      position: { x, y },
+    }));
     const commands = graphNodeMovesCommandsOf(current, moves);
     if (!commands.length) return false;
     for (const command of commands) {
@@ -363,9 +373,13 @@ export class GraphWorkflowDocumentStore {
   }
 
   /** Loads the shared layout engine lazily; overridable for deterministic tests. */
-  protected async computeLayout(document: GraphWorkflowDocument, options?: GraphLayoutOptions) {
-    const { computeGraphWorkflowLayout } = await import('./GraphWorkflowLayoutLoader');
-    return computeGraphWorkflowLayout(document, options);
+  protected async computeLayout(
+    document: GraphWorkflowDocument,
+    options?: GraphLayoutOptions,
+    boxes?: Record<string, GraphNodeLayoutBox>
+  ) {
+    const { computeGraphCanvasLayout } = await import('./GraphWorkflowLayoutLoader');
+    return computeGraphCanvasLayout(document, options, boxes);
   }
 
   /**

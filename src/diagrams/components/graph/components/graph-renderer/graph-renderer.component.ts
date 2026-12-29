@@ -42,6 +42,7 @@ import {
   NgDiagramEdgeTemplateMap,
   NgDiagramMinimapComponent,
   NgDiagramNodeTemplateMap,
+  NgDiagramModelService,
   NgDiagramService,
   NgDiagramViewportService,
   provideNgDiagram,
@@ -56,10 +57,14 @@ import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphWorkflowValidateClient, graphValidity } from '../../validation';
 import { GRAPH_DEV_MODE } from '../../tokens/graph-configuration.tokens';
-import { GraphDiagramAdapter, graphWorkflowDocumentBoundaryNodeIdsOf } from '../../document/GraphDiagramAdapter';
+import {
+  GraphDiagramAdapter,
+  graphWorkflowDocumentBoundaryNodeIdsOf,
+  graphWorkflowDocumentCanvasModelOf,
+} from '../../document/GraphDiagramAdapter';
 import { isGraphNodeGhost, type NgDiagramMutation } from '../../document/GraphDocumentMutation';
 import { graphDocumentHandleOfNodeCanvasPortId } from '../../document/GraphCanvasPortIds';
-import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
+import { GraphWorkflowDocumentStore, type GraphNodeLayoutBox } from '../../document/GraphWorkflowDocumentStore';
 import {
   type GraphCanvasAnnotation,
   GRAPH_CANVAS_ANNOTATION_DEFAULT_COLOR,
@@ -184,6 +189,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private readonly injector = inject(Injector);
   private readonly diagramService = inject(NgDiagramService, { optional: true });
   private readonly viewportService = inject(NgDiagramViewportService, { optional: true });
+  private readonly diagramModelService = inject(NgDiagramModelService, { optional: true });
   /** Canvas control bridge (P4-10/UI7): the toolbar drives zoom/expand through it. */
   private readonly canvasControls = inject(GraphCanvasControlService);
   private readonly documentStore = inject(GraphWorkflowDocumentStore, { optional: true });
@@ -1307,19 +1313,65 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * Auto-arranges the workflow through the canonical drag-end commit path
    * (DECAF-50 §4.12): the document store computes the layout lazily and
-   * commits it as one `node.moves` command — the same path a drag-end uses —
-   * and the document-driven reconcile projects the result.
+   * commits it through the same commands a drag-end uses. As in a drag, the
+   * canvas nodes move through ng-diagram itself: the reconcile keeps the canvas
+   * position of a moved node, and only ng-diagram reroutes the edges.
    * @returns {Promise<boolean>} true when at least one node moved.
    */
   async arrangeWorkflow(): Promise<boolean> {
     const documentStore = this.documentStore;
     if (!documentStore) return false;
-    const arranged = await documentStore.arrange();
+    const arranged = await documentStore.arrange(undefined, this.measureNodeBoxes());
+    const document = documentStore.document();
+    const catalogue = this.catalogService?.reader();
+    if (arranged && document && catalogue && this.diagramService?.isInitialized()) {
+      const { nodes } = graphWorkflowDocumentCanvasModelOf(document, catalogue, {
+        includeLoopGhosts: !this.executionActive(),
+      });
+      await this.diagramModelService?.updateNodes(nodes.map(({ id, position }) => ({ id, position })));
+    }
     if (typeof requestAnimationFrame !== 'undefined') {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     }
     await this.fitDiagramToViewport();
     return arranged;
+  }
+
+  /**
+   * Measures the drawn box of every canvas node, port labels included, in flow
+   * units. The "add node" ghost of an empty loop counts as part of its loop,
+   * because its position follows the loop.
+   */
+  private measureNodeBoxes(): Record<string, GraphNodeLayoutBox> {
+    const elements = new Map<string, Element>();
+    this.canvasRoot?.nativeElement
+      .querySelectorAll('ng-diagram-node[data-node-id]')
+      .forEach((element: Element) => elements.set(element.getAttribute('data-node-id') as string, element));
+    const scale = this.canvasViewportScale();
+    const boxes: Record<string, GraphNodeLayoutBox> = {};
+    for (const [id, element] of elements) {
+      const ghost = elements.get(`ghost-${id}`);
+      const origin = element.getBoundingClientRect();
+      const rects = [
+        element,
+        ...element.querySelectorAll('*'),
+        ...(ghost ? [ghost, ...ghost.querySelectorAll('*')] : []),
+      ]
+        .map((part) => part.getBoundingClientRect())
+        .filter((rect) => rect.width && rect.height);
+      if (!rects.length) continue;
+      const left = Math.min(...rects.map((rect) => rect.left));
+      const top = Math.min(...rects.map((rect) => rect.top));
+      const right = Math.max(...rects.map((rect) => rect.right));
+      const bottom = Math.max(...rects.map((rect) => rect.bottom));
+      boxes[id] = {
+        left: Math.round((origin.left - left) / scale),
+        top: Math.round((origin.top - top) / scale),
+        width: Math.round((right - left) / scale),
+        height: Math.round((bottom - top) / scale),
+      };
+    }
+    return boxes;
   }
 
   /** Collapses or expands the workflow inputs side panel. */

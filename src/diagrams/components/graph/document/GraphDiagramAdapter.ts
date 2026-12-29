@@ -1034,7 +1034,8 @@ function reconcileNodeOf(current: Node, projected: Node, lastPositions: Map<stri
   // Runtime node state (`measuredPorts`/`_internalId`/selection/z-index): ng-diagram
   // re-init loses otherwise-measured port geometry, so the reconcile carries it
   // onto the merged node for nodes whose id survives the document update.
-  const runtimeNodeKeys = ['measuredPorts', '_internalId', 'selected', 'computedZIndex'] as const;
+  // `measuredBounds` included: zoom-to-fit skips every node that lacks it.
+  const runtimeNodeKeys = ['measuredPorts', 'measuredBounds', '_internalId', 'selected', 'computedZIndex'] as const;
   const merged = preservePosition
     ? ({ ...projected } as Node)
     : ({ ...projected, position: prev.position ?? projected.position } as Node);
