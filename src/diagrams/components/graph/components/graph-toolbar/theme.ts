@@ -17,6 +17,7 @@
  * @property {string} center - Centered Start/Cancel slot, absolutely centered on the canvas box's horizontal axis.
  * @property {string} right - Right cluster wrapper (status, edit, retry); right aligned even when wrapped.
  * @property {string} cluster - Floating rounded container holding one control cluster or a single secondary action.
+ * @property {string} editCluster - Compact surface for the lone Edit button: same kit surface radius, border and shadow as `chip`, with the button's own height so Edit matches its neighbouring status chips, separators and toolbar controls.
  * @property {string} divider - Separator inside a cluster.
  * @property {string} chip - Neutral status chip (engine label).
  * @property {string} invalidChip - Validation status chip (`Invalid (n)`).
@@ -34,6 +35,7 @@ export interface IGraphToolbarTheme {
   readonly center: string;
   readonly right: string;
   readonly cluster: string;
+  readonly editCluster: string;
   readonly divider: string;
   readonly chip: string;
   readonly invalidChip: string;
@@ -56,6 +58,9 @@ export const graphToolbarTheme = {
   right: 'pointer-events-auto ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2',
   cluster:
     'inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5 shadow-theme-xs ' +
+    'dark:border-gray-700 dark:bg-gray-900',
+  editCluster:
+    'inline-flex shrink-0 items-center rounded-lg border border-gray-200 bg-white shadow-theme-xs ' +
     'dark:border-gray-700 dark:bg-gray-900',
   divider: 'mx-0.5 h-[calc(var(--dcf-control-height)*5/9)] w-px bg-gray-200 dark:bg-gray-700',
   chip:

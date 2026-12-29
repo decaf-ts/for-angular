@@ -52,8 +52,10 @@ split control and calls its save path directly.
 ## Styling
 
 - Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `center`,
-  `right`, `cluster`, `divider`, `chip`, `invalidChip`, `errorChip`, `button`,
-  `buttonTheme`, `iconSize`.
+  `right`, `cluster`, `editCluster`, `divider`, `chip`, `invalidChip`, `errorChip`,
+  `button`, `buttonTheme`, `iconSize`. `editCluster` gives the lone Edit button the
+  kit surface without cluster padding, so its height equals the neighbouring status
+  chips.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
 - Floating n8n control look with the kit surface radius: each control cluster and secondary
