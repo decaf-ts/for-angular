@@ -30,29 +30,24 @@
         #saveControl
         [class]="theme.menuWrap"
       >
-        <div [class]="theme.cluster">
+        <div [class]="theme.actions">
           <ngx-decaf-button
-            [theme]="theme.buttonTheme"
-            fill="clear"
-            color="light"
             [className]="theme.button"
             [disabled]="saveDisabled()"
             [title]="saveTitle()"
             (clickEvent)="onSave()"
           >
             @if (isSaving()) {
-              <ngx-decaf-spinner [theme]="theme.spinnerTheme" />
+              <ngx-decaf-spinner size="small" />
               <span>Saving…</span>
             } @else {
               <span>Save</span>
             }
           </ngx-decaf-button>
           <ngx-decaf-button
-            [theme]="theme.buttonTheme"
             shape="round"
             fill="clear"
             color="light"
-            [className]="theme.button"
             [ariaExpanded]="saveMenuOpen()"
             ariaHasPopup="menu"
             ariaLabel="Save options"

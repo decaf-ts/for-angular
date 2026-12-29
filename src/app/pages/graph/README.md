@@ -107,12 +107,15 @@ floating toolbar and the first-save create modal. Built on the kit standard:
 
 ### Save control contract
 
-- The Save split control moved here from `app-graph-toolbar`: one kit pill with the
-  Save button (`Save` / `Saving…` with a kit spinner) and a round Save options chevron
-  (`aria-haspopup="menu"`, `aria-expanded`) opening the options menu.
+- The Save split control moved here from `app-graph-toolbar`: a default kit
+  `ngx-decaf-button` for Save (`Save` / `Saving…` with a `ngx-decaf-spinner size="small"`)
+  beside a default kit round Save options chevron (`shape="round" fill="clear"
+  color="light"`, `aria-haspopup="menu"`, `aria-expanded`), laid out as plain buttons
+  (`theme.actions`, no custom pill wrapper or button theme override).
 - The menu holds **Save now** (`role="menuitem"`) and the **Auto-save** switch
   (`role="menuitemcheckbox"`, `aria-checked`, `ngx-decaf-checkbox [switcher]="true"`
-  bound one-way with `(changeEvent)` — never `[(checked)]`).
+  bound one-way with `(changeEvent)` — never `[(checked)]`); the panel and rows mirror
+  the kit dropdown skin (`rounded-xl border shadow-lg`, `px-4 py-2 text-sm`).
 - Save is disabled while `GraphSaveService.saving` is true, while the graph is invalid
   (`graphValidity.isInvalid`) or when `GraphEngineCapabilityService.canUpdateWorkflow`
   is false; `saveTitle()` explains why. Auto-save is wired through
@@ -120,9 +123,9 @@ floating toolbar and the first-save create modal. Built on the kit standard:
 - Clicking outside the Save control (`#saveControl` wrapper) closes the menu
   (`document:click` host listener); Save and Save now close it before calling
   `onSaveWorkflow()`.
-- The page theme (`appGraphPageTheme`) carries the Save slots (`menuWrap`, `cluster`,
-  `button`, `menu`, `menuItem`, `menuRow`, `buttonTheme`, `spinnerTheme`, `iconSize`)
-  copied from the toolbar theme strings.
+- The page theme (`appGraphPageTheme`) carries the Save layout slots (`menuWrap`,
+  `actions`, `button`, `menu`, `menuItem`, `menuRow`, `iconSize`); button sizing and
+  surface come from the kit defaults (`--dcf-control-height`).
 
 ## `GraphWorkflowCreateModalComponent` (`app-graph-workflow-create-modal`)
 

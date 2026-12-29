@@ -72,14 +72,11 @@ export const appGraphBreadcrumbsTheme = {
  * @property {string} breadcrumbs - Host sizing of the breadcrumb trail (fixed-height row that never shrinks).
  * @property {string} renderer - Host sizing of the graph renderer (fills the remaining height).
  * @property {string} menuWrap - Far-right positioning wrapper of the Save split control and its options menu.
- * @property {string} cluster - Floating pill holding the Save button and its options chevron.
- * @property {string} button - Added to the Save kit buttons so labels never shrink or wrap.
- * @property {string} menu - Save options menu panel (Save now + Auto-save switch).
- * @property {string} menuItem - Save menu row rendered as a plain button (`role="menuitem"`).
- * @property {string} menuRow - Auto-save menu row (`role="menuitemcheckbox"`) hosting the kit switch.
- * @property {object} buttonTheme - `ngx-decaf-button` theme override: tighter horizontal padding and
- * the `--dcf-control-height` text fraction for the default size.
- * @property {object} spinnerTheme - `ngx-decaf-spinner` theme override sizing the saving spinner as a `--dcf-control-height` fraction.
+ * @property {string} actions - Plain inline row holding the kit Save button and its options chevron (no custom pill surface).
+ * @property {string} button - Added to the Save kit button so its label never shrinks or wraps beside the chevron.
+ * @property {string} menu - Save options menu panel (Save now + Auto-save switch), matching the kit dropdown skin.
+ * @property {string} menuItem - Save menu row rendered as a plain button (`role="menuitem"`), matching the kit dropdown item.
+ * @property {string} menuRow - Auto-save menu row (`role="menuitemcheckbox"`) hosting the kit switch, matching the kit dropdown item.
  * @property {string} iconSize - Glyph size inside the Save options chevron, a `--dcf-control-height` fraction.
  * @interface IAppGraphPageTheme
  * @memberOf module:app/pages/graph/theme
@@ -90,13 +87,11 @@ export interface IAppGraphPageTheme {
   readonly breadcrumbs: string;
   readonly renderer: string;
   readonly menuWrap: string;
-  readonly cluster: string;
+  readonly actions: string;
   readonly button: string;
   readonly menu: string;
   readonly menuItem: string;
   readonly menuRow: string;
-  readonly buttonTheme: { readonly size: { readonly default: string } };
-  readonly spinnerTheme: { readonly size: Readonly<Record<'small' | 'default' | 'large', string>> };
   readonly iconSize: string;
 }
 
@@ -112,32 +107,18 @@ export const appGraphPageTheme = {
   breadcrumbs: 'shrink-0',
   renderer: 'block min-h-0 w-full flex-1',
   menuWrap: 'relative ml-auto inline-flex shrink-0 items-center',
-  cluster:
-    'inline-flex shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-white p-0.5 shadow-theme-xs ' +
-    'dark:border-gray-700 dark:bg-gray-900',
+  actions: 'inline-flex shrink-0 items-center gap-1',
   button: 'shrink-0 whitespace-nowrap',
   menu:
-    'absolute top-[calc(100%+0.25rem)] right-0 z-30 grid min-w-48 gap-0.5 rounded-xl border border-gray-200 ' +
-    'bg-white p-1 shadow-theme-sm dark:border-gray-700 dark:bg-gray-900',
+    'absolute top-full right-0 z-40 mt-2 grid min-w-48 overflow-hidden rounded-xl border border-gray-200 ' +
+    'bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800',
   menuItem:
-    'flex min-h-(--dcf-control-height) w-full cursor-pointer items-center rounded-lg px-3 text-left ' +
-    'text-[length:calc(var(--dcf-control-height)*7/18)] text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed ' +
-    'disabled:opacity-50 dark:text-gray-300 dark:hover:bg-white/[0.03]',
+    'block min-h-(--dcf-control-height) w-full cursor-pointer px-4 py-2 text-left text-sm text-gray-700 ' +
+    'hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50 ' +
+    'dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300',
   menuRow:
-    'flex min-h-(--dcf-control-height) items-center justify-between gap-3 rounded-lg px-3 ' +
-    'text-[length:calc(var(--dcf-control-height)*7/18)] text-gray-700 dark:text-gray-300',
-  buttonTheme: {
-    size: {
-      default: 'h-(--dcf-control-height) px-3 text-[length:calc(var(--dcf-control-height)*7/18)]',
-    },
-  },
-  spinnerTheme: {
-    size: {
-      small: 'h-[calc(var(--dcf-control-height)*4/9)] w-[calc(var(--dcf-control-height)*4/9)]',
-      default: 'h-[calc(var(--dcf-control-height)*5/9)] w-[calc(var(--dcf-control-height)*5/9)]',
-      large: 'h-[calc(var(--dcf-control-height)*7/9)] w-[calc(var(--dcf-control-height)*7/9)]',
-    },
-  },
+    'flex min-h-(--dcf-control-height) items-center justify-between gap-3 px-4 py-2 text-sm text-gray-700 ' +
+    'dark:text-gray-300',
   iconSize: 'calc(var(--dcf-control-height)*5/9)',
 } as const satisfies IAppGraphPageTheme;
 
