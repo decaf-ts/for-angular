@@ -213,7 +213,7 @@ export class GraphNodeInspectionComponent {
     { title: 'Parameters', value: 'parameters' },
     { title: 'Settings', value: 'settings' },
     { title: 'Output', value: 'output' },
-    { title: 'Docs', value: 'docs', icon: 'external-link' },
+    { title: 'Docs', value: 'docs' },
   ];
   /** Index of {@link activeTab} in {@link tabs}. */
   protected readonly activeTabIndex = computed(() =>

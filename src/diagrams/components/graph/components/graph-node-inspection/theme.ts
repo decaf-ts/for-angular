@@ -3,8 +3,8 @@
  * @description Theme class map and tab override of the node inspection dock panel.
  * @summary The inspection panel fills the renderer dock with the same n8n right-panel look as the
  * workflow dock: header row (icon, name, expand/run/close actions) closed by a hairline, kit
- * underline tabs (Parameters, Settings and Output left; Docs pushed right with its external-link
- * icon) and flat sections split by hairlines. Every colour utility carries its `dark:` counterpart;
+ * underline tabs (Parameters, Settings and Output left; Docs pushed right; Docs opens internally
+ * and carries no icon) and flat sections split by hairlines. Every colour utility carries its `dark:` counterpart;
  * sizes derive from `--dcf-control-height`.
  */
 
@@ -122,9 +122,9 @@ export const graphNodeInspectionTheme = {
 
 /**
  * @description Theme override of the kit tab component used by the node inspection panel.
- * @summary Same underline treatment as the workflow dock: the last tab (Docs) is pushed right
- * with its external-link glyph trailing the label, the tab list wraps instead of scrolling
- * sideways in narrow docks, and the projected panel fills the column.
+ * @summary Same underline treatment as the workflow dock: the last tab (Docs) is pushed right,
+ * the tab list wraps instead of scrolling sideways in narrow docks, and the projected panel fills
+ * the column.
  * @const graphNodeInspectionTabsTheme
  * @memberOf module:for-angular/graph/components/graph-node-inspection/theme
  */
@@ -136,7 +136,7 @@ export const graphNodeInspectionTabsTheme = {
   tab: (_position: string, _mode: string) =>
     'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
     'transition-colors focus-visible:outline-none focus-visible:border-gray-900 last:ml-auto ' +
-    'last:flex-row-reverse dark:focus-visible:border-white',
+    'dark:focus-visible:border-white',
   active: (_position: string, _mode: string) =>
     'border-primary-500 text-primary-700 dark:border-primary-400 dark:text-primary-300',
   inactive: (_position: string, _mode: string) =>

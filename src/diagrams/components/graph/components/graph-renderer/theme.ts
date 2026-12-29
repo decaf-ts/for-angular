@@ -175,7 +175,7 @@ export const graphRendererPaletteTheme = {
  * @description Class map of the graph renderer right-hand inspector dock.
  * @summary The dock follows the n8n right panel: a header row with the workflow icon, name and
  * expand/run actions, kit underline tabs (Parameters, Settings and Output on the left, Docs pushed
- * right with its external-link icon) and flat sections split by hairlines. Every colour utility
+ * right; Docs opens internally and carries no icon) and flat sections split by hairlines. Every colour utility
  * carries its `dark:` counterpart; sizes derive from `--dcf-control-height`; on narrow editors
  * the dock becomes a full-width bottom sheet and its resize handle hides. The dock
  * surface uses the kit surface radius (`rounded-lg`) and opens/closes with the native
@@ -335,10 +335,9 @@ export const graphRendererDockTheme = {
 
 /**
  * @description Theme override of the kit tab component used by the dock.
- * @summary Keeps the kit underline tab treatment, pushes the last tab (Docs) to the right and
- * reverses its icon so the external-link glyph trails the label, wraps the tab list instead of
- * scrolling sideways in narrow docks, and lets the projected panel fill the dock so each section
- * scrolls on its own.
+ * @summary Keeps the kit underline tab treatment, pushes the last tab (Docs) to the right,
+ * wraps the tab list instead of scrolling sideways in narrow docks, and lets the projected panel
+ * fill the dock so each section scrolls on its own.
  * @const graphRendererDockTabsTheme
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
@@ -350,7 +349,7 @@ export const graphRendererDockTabsTheme = {
   tab: (_position: string, _mode: string) =>
     'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
     'transition-colors focus-visible:outline-none focus-visible:border-gray-900 last:ml-auto ' +
-    'last:flex-row-reverse dark:focus-visible:border-white',
+    'dark:focus-visible:border-white',
   active: (_position: string, _mode: string) =>
     'border-primary-500 text-primary-700 dark:border-primary-400 dark:text-primary-300',
   inactive: (_position: string, _mode: string) =>

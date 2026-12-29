@@ -887,7 +887,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     { title: 'Parameters', value: 'parameters' },
     { title: 'Settings', value: 'settings' },
     { title: 'Output', value: 'output' },
-    { title: 'Docs', value: 'docs', icon: 'external-link' },
+    { title: 'Docs', value: 'docs' },
   ];
   /** Unique id linking the visually hidden search label to the palette search input. */
   protected readonly paletteSearchId = `graph-palette-search-${++paletteSearchUid}`;
