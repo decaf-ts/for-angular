@@ -111,7 +111,7 @@ export const graphRendererPaletteTheme = {
   searchIconSize: 'calc(var(--dcf-control-height)*4/9)',
   popup:
     'absolute z-40 flex max-h-[min(420px,60vh)] w-[320px] max-w-[calc(100vw-2rem)] flex-col ' +
-    'overflow-hidden rounded-xl border border-gray-200 bg-white shadow-theme-sm ' +
+    'overflow-hidden rounded-lg border border-gray-200 bg-white shadow-theme-sm ' +
     'dark:border-gray-700 dark:bg-gray-900',
   popupCentered: 'top-full left-1/2 mt-2 -translate-x-1/2',
   popupHeader:
@@ -179,7 +179,9 @@ export const graphRendererPaletteTheme = {
  * expand/run actions, kit underline tabs (Parameters, Settings and Output on the left, Docs pushed
  * right with its external-link icon) and flat sections split by hairlines. Every colour utility
  * carries its `dark:` counterpart; sizes derive from `--dcf-control-height`; on narrow editors
- * the dock becomes a full-width bottom sheet and its resize handle hides.
+ * the dock becomes a full-width bottom sheet and its resize handle hides. The dock
+ * surface uses the kit surface radius (`rounded-lg`) and opens/closes with the native
+ * `animate.enter`/`animate.leave` keyframe classes.
  * @property {string} dock - Dock root: card surface, column layout and the narrow bottom-sheet rules.
  * @property {string} resizeHandle - Full-height left-edge resize affordance (hidden on narrow editors).
  * @property {string} header - Header row with the icon, workflow name and actions, closed by a hairline.
@@ -218,6 +220,7 @@ export const graphRendererPaletteTheme = {
  * @property {string} outputFileName - Binary file name.
  * @property {string} snapshotText - Monospace snapshot textarea sizing.
  * @property {string} snapshotActions - Snapshot action row.
+ * @property {object} animation - Enter/leave keyframe classes bound through the native `animate.enter`/`animate.leave` attributes of the dock element.
  * @interface IGraphRendererDockTheme
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
@@ -260,6 +263,7 @@ export interface IGraphRendererDockTheme {
   readonly outputFileName: string;
   readonly snapshotText: string;
   readonly snapshotActions: string;
+  readonly animation: { readonly enter: string; readonly leave: string };
 }
 
 /**
@@ -272,7 +276,7 @@ export interface IGraphRendererDockTheme {
  */
 export const graphRendererDockTheme = {
   dock:
-    'relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200 ' +
+    'relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 ' +
     'bg-white shadow-theme-sm [@media(max-width:1100px)]:h-auto [@media(max-width:1100px)]:max-h-[60vh] ' +
     '[@media(max-width:1100px)]:min-h-[240px] [@media(max-width:1100px)]:w-full! dark:border-gray-700 dark:bg-gray-900',
   resizeHandle:
@@ -325,6 +329,10 @@ export const graphRendererDockTheme = {
     'min-w-0 max-w-48 truncate text-right font-medium text-gray-900 dark:text-gray-100',
   snapshotText: 'min-h-[220px] font-mono text-xs',
   snapshotActions: 'flex flex-wrap gap-2',
+  animation: {
+    enter: 'graph-renderer__dock-enter',
+    leave: 'graph-renderer__dock-leave',
+  },
 } as const satisfies IGraphRendererDockTheme;
 
 /**

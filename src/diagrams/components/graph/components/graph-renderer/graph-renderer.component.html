@@ -504,6 +504,8 @@
       ' graph-renderer__dock' +
       (inspection.openNodeId() ? ' graph-renderer__dock--node' : '')
     "
+    [animate.enter]="dockTheme.animation.enter"
+    [animate.leave]="dockTheme.animation.leave"
     [style.width.px]="effectiveDockWidth()"
     aria-label="Inspector dock"
     data-testid="graph-dock"

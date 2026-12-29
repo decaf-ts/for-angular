@@ -21,6 +21,38 @@
   color: var(--gx-text);
 }
 
+/* Right inspector dock open/close motion: the dock is mounted/unmounted by
+   `@if (dockOpen())` and the native `[animate.enter]` / `[animate.leave]`
+   bindings (modeled on the kit alert/loading pattern) add these classes.
+   Angular holds DOM removal until the leave `animationend` fires, so no timing
+   lives in the component class. The keyframes animate the dock's layout width
+   (resolving to the inline effective width), the flex gap compensation margin
+   and opacity with the graph motion tokens; `prefers-reduced-motion` is covered
+   by the global a11y guard and the graph reduced-motion block at the bottom. */
+@keyframes graph-renderer-dock-enter {
+  from {
+    width: 0;
+    margin-left: calc(-1 * var(--gx-space-3));
+    opacity: 0;
+  }
+}
+
+@keyframes graph-renderer-dock-leave {
+  to {
+    width: 0;
+    margin-left: calc(-1 * var(--gx-space-3));
+    opacity: 0;
+  }
+}
+
+.graph-renderer__dock-enter {
+  animation: graph-renderer-dock-enter var(--gx-motion-base) var(--gx-easing-standard);
+}
+
+.graph-renderer__dock-leave {
+  animation: graph-renderer-dock-leave var(--gx-motion-base) var(--gx-easing-standard);
+}
+
 /* Override ng-diagram's injected node wrapper styles to be transparent */
 .ng-diagram-node-wrapper.node {
   background-color: transparent !important;
@@ -44,7 +76,7 @@
   width: min(300px, 26vw);
   overflow: hidden;
   border: var(--gx-border-surface);
-  border-radius: var(--gx-radius-xl);
+  border-radius: var(--gx-radius-sm);
   background: var(--gx-surface-panel);
   box-shadow: var(--gx-shadow-panel);
   backdrop-filter: blur(18px);
@@ -305,7 +337,7 @@
   margin: 0;
   padding: 0;
   border: var(--gx-border-surface);
-  border-radius: var(--gx-radius-xl);
+  border-radius: var(--gx-radius-sm);
   background: var(--gx-canvas-bg);
   transition: box-shadow var(--gx-motion-base) var(--gx-easing-standard);
 }
@@ -368,7 +400,7 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  border-radius: var(--gx-radius-xl);
+  border-radius: var(--gx-radius-sm);
 }
 
 @media (max-width: 1100px) {
