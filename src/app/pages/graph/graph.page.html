@@ -41,6 +41,7 @@
       (elementsRemovedEvent)="onElementsRemoved()"
       (retryRunResultEvent)="retryRunResult()"
       (runWorkflowEvent)="runWorkflow()"
+      (arrangeWorkflowEvent)="onArrangeWorkflow()"
     >
       <app-graph-toolbar
         graphFloatingControls
@@ -55,7 +56,6 @@
         (cancelWorkflowEvent)="onCancelWorkflow()"
         (saveWorkflowEvent)="onSaveWorkflow()"
         (editWorkflowEvent)="onEditWorkflow()"
-        (arrangeWorkflowEvent)="onArrangeWorkflow()"
         (restoreSnapshotEvent)="onRestoreSnapshot($event)"
       />
     </app-graph-renderer>

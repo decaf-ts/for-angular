@@ -1,8 +1,9 @@
 # `app-graph-toolbar`
 
-Floating control bar for the graph canvas: undo/redo, auto-arrange, zoom and fit, node
-expand/collapse, save status menu with auto-save switch, engine label, invalid badge,
-Edit, retry-failed-node, Cancel and Run. Built on the kit standard: `ngx-decaf-button`,
+Floating control bar for the graph canvas: undo/redo, node expand/collapse, save status
+menu with auto-save switch, engine label, invalid badge, Edit, retry-failed-node, Cancel
+and Run. Fit, Zoom in, Zoom out and Arrange live in the bottom-left canvas control dock
+(`app-graph-canvas-dock`). Built on the kit standard: `ngx-decaf-button`,
 `ngx-decaf-icon`, `ngx-decaf-spinner` and `ngx-decaf-checkbox` (switch appearance), with
 the Tailwind class map in `theme.ts` and no component stylesheet.
 
@@ -21,7 +22,6 @@ the Tailwind class map in `theme.ts` and no component stylesheet.
     (saveWorkflowEvent)="save()"
     (cancelWorkflowEvent)="cancel()"
     (restoreSnapshotEvent)="restore($event)"
-    (arrangeWorkflowEvent)="arrange()"
     (editWorkflowEvent)="edit()"
   />
 </app-graph-renderer>
@@ -29,8 +29,8 @@ the Tailwind class map in `theme.ts` and no component stylesheet.
 
 Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `invalid`,
 `validationIssues`, `hasRun`. Outputs: `runWorkflowEvent`, `cancelWorkflowEvent`,
-`saveWorkflowEvent`, `arrangeWorkflowEvent`, `editWorkflowEvent`, `restoreSnapshotEvent`
-with a `GraphWorkflowSnapshot`.
+`saveWorkflowEvent`, `editWorkflowEvent`, `restoreSnapshotEvent` with a
+`GraphWorkflowSnapshot`.
 
 ## Behaviour contracts
 
@@ -46,8 +46,8 @@ with a `GraphWorkflowSnapshot`.
 ## Styling
 
 - Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `right`,
-  `cluster`, `divider`, `zoomLevel`, `chip`, `invalidChip`, `errorChip`, `button`,
-  `menuWrap`, `menu`, `menuItem`, `menuRow`, `spinnerTheme`, `iconSize`.
+  `cluster`, `divider`, `chip`, `invalidChip`, `errorChip`, `button`, `menuWrap`,
+  `menu`, `menuItem`, `menuRow`, `buttonTheme`, `spinnerTheme`, `iconSize`.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
 - Floating n8n control look: each control cluster and secondary action is a white pill
@@ -70,8 +70,8 @@ with a `GraphWorkflowSnapshot`.
 - It injects `GraphHistoryService`, `GraphSaveService`, `GraphAutoSaveService`,
   `GraphKeyboardShortcutsService`, `GraphEngineCapabilityService`,
   `GraphCanvasControlService`, `GraphWorkflowDocumentStore` and
-  `GraphNodeExecutionService`; provide them (and the active renderer for canvas
-  controls) or zoom/expand controls stay neutral.
+  `GraphNodeExecutionService`; provide them (and the active renderer for node
+  expansion) or expand/collapse controls stay neutral.
 - The auto-save switch is `ngx-decaf-checkbox [switcher]="true"` bound one-way with
   `(changeEvent)` (never `[(checked)]`, which emits on first render).
 - Place it inside `<app-graph-renderer>` so the `graphFloatingControls` slot projects it.
@@ -84,16 +84,14 @@ with a `GraphWorkflowSnapshot`.
 ## Accessibility
 
 Buttons carry `aria-label` and title through the kit `ngx-decaf-button` (`ariaLabel`,
-`title`); the zoom percentage is a `role="status"` live region; the save menu uses
-`aria-haspopup`, `aria-expanded` and menu roles; disabled controls use the native
-`disabled` property; icons are `aria-hidden` (kit icon default).
+`title`); the save menu uses `aria-haspopup`, `aria-expanded` and menu roles; disabled
+controls use the native `disabled` property; icons are `aria-hidden` (kit icon default).
 
 ## Spec and story
 
 `graph-toolbar.stories.ts` beside this file: `readyToRun`, `running`, `invalidGraph`,
 `backendUnavailable`, `afterRun`, `autoSaveEnabled`, `saving`, `engineUnsupported`,
-`canvasControls`, `canvasControlsMaxZoom`, `canvasControlsMinZoom`, `notRunnable`,
-`narrowCanvas` and the closing `DarkMode`.
+`nodeExpansion`, `notRunnable`, `narrowCanvas` and the closing `DarkMode`.
 
 Specs beside this file: `graph-toolbar.component.spec.ts`,
 `graph-toolbar-canvas-controls.spec.ts` and `graph-toolbar-retry.spec.ts`.

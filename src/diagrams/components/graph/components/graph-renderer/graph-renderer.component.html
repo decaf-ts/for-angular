@@ -447,9 +447,33 @@
               >
                 <span
                   [class]="theme.entryIcon + ' graph-renderer__palette-icon'"
-                  [style.background]="entry.color || '#64748b'"
+                  [style.--graph-accent]="entry.color || '#64748b'"
                 >
-                  {{ entry.icon ? '' : entry.title.charAt(0) }}
+                  @if (paletteBrandIcon(entry); as brand) {
+                    <span
+                      [class]="'graph-node__icon-brand ' + theme.entryIconBrand"
+                      [attr.data-brand]="brand"
+                      aria-hidden="true"
+                    ></span>
+                  } @else if (paletteIconSpriteHref(entry); as spriteHref) {
+                    <svg
+                      [class]="'graph-node__icon-svg ' + theme.entryIconSvg"
+                      aria-hidden="true"
+                    >
+                      <use [attr.href]="spriteHref"></use>
+                    </svg>
+                  } @else if (paletteIconImageSrc(entry); as imageSrc) {
+                    <img
+                      [class]="'graph-node__icon-img ' + theme.entryIconImg"
+                      [src]="imageSrc"
+                      alt=""
+                    />
+                  } @else {
+                    <span
+                      [class]="'graph-node__icon-fallback ' + theme.entryIconFallback"
+                      aria-hidden="true"
+                    >{{ paletteIconFallback(entry) }}</span>
+                  }
                 </span>
                 <span [class]="theme.entryInfo + ' graph-renderer__palette-info'">
                   <strong [class]="theme.entryTitle">{{ entry.title }}</strong>
@@ -484,6 +508,11 @@
     <div #floatingControls class="graph-renderer__floating-controls">
       <ng-content select="[graphFloatingControls]"></ng-content>
     </div>
+
+    <app-graph-canvas-dock
+      [isRunning]="isRunning()"
+      (arrangeWorkflowEvent)="handleDockArrange()"
+    />
   </div>
 
   <app-graph-logs-widget />
@@ -568,6 +597,7 @@
       </header>
 
       <ngx-decaf-tab
+        class="flex min-h-0 flex-1 flex-col"
         [className]="dockTheme.tabsHost"
         [items]="dockTabs"
         [activeIndex]="activeDockTabIndex()"

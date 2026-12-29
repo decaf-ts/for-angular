@@ -20,7 +20,7 @@
  * @property {string} subtitle - Node source class/kind/id caption.
  * @property {string} headerActions - Right-aligned header action group.
  * @property {string} tabsHost - Host sizing of the kit tab component inside the panel column.
- * @property {string} pane - One tab pane: flat stack with roomy padding.
+ * @property {string} pane - One tab pane: single-column flat stack with roomy padding that never outgrows the dock.
  * @property {string} sectionTitle - Sentence-case section title.
  * @property {string} description - Secondary copy and notes.
  * @property {string} issues - Validation issue stack.
@@ -94,7 +94,7 @@ export const graphNodeInspectionTheme = {
   subtitle: 'block truncate text-xs text-gray-500 dark:text-gray-400',
   headerActions: 'ml-auto flex shrink-0 items-center gap-1',
   tabsHost: 'min-h-0 flex flex-1 flex-col',
-  pane: 'grid min-w-0 gap-4 p-4',
+  pane: 'grid min-w-0 grid-cols-1 gap-4 p-4',
   sectionTitle: 'm-0 text-sm font-semibold text-gray-900 dark:text-white',
   description: 'm-0 text-sm text-gray-500 dark:text-gray-400',
   issues: 'grid gap-2',
@@ -103,15 +103,15 @@ export const graphNodeInspectionTheme = {
     'flex items-baseline justify-between gap-3 border-b border-gray-200 py-2 last:border-b-0 dark:border-gray-700',
   factTerm: 'text-xs font-medium text-gray-500 dark:text-gray-400',
   factValue: 'm-0 text-right text-sm text-gray-900 [overflow-wrap:anywhere] dark:text-white',
-  ioSplit: 'grid min-w-0 gap-4',
+  ioSplit: 'grid min-w-0 grid-cols-1 gap-4',
   emptyWrap: 'grid justify-items-start gap-3',
-  nested: 'grid gap-3',
+  nested: 'grid min-w-0 gap-3',
   nestedList: 'grid gap-0',
   nestedNode: 'grid gap-2 border-b border-gray-200 py-2 last:border-b-0 dark:border-gray-700',
   nestedToggle: 'flex w-full items-center gap-2 text-left',
   nestedIdentity: 'grid min-w-0 flex-1 gap-0.5',
   nestedTitle: 'block truncate text-sm font-medium text-gray-900 dark:text-white',
-  nestedIo: 'grid gap-3 pl-4',
+  nestedIo: 'grid min-w-0 grid-cols-1 gap-3 pl-4',
   nestedNote: 'm-0 text-xs text-gray-500 dark:text-gray-400',
   footer:
     'flex shrink-0 flex-wrap items-center gap-2 border-t border-gray-200 px-3 py-2.5 dark:border-gray-700',
@@ -123,17 +123,18 @@ export const graphNodeInspectionTheme = {
 /**
  * @description Theme override of the kit tab component used by the node inspection panel.
  * @summary Same underline treatment as the workflow dock: the last tab (Docs) is pushed right
- * with its external-link glyph trailing the label, and the projected panel fills the column.
+ * with its external-link glyph trailing the label, the tab list wraps instead of scrolling
+ * sideways in narrow docks, and the projected panel fills the column.
  * @const graphNodeInspectionTabsTheme
  * @memberOf module:for-angular/graph/components/graph-node-inspection/theme
  */
 export const graphNodeInspectionTabsTheme = {
   root: (_position: string) => 'flex min-h-0 flex-1 flex-col',
   tabList: (_position: string, _mode: string) =>
-    'flex flex-row items-center gap-0.5 overflow-x-auto overflow-y-clip border-b border-gray-200 ' +
+    'flex flex-row flex-wrap items-center gap-0.5 border-b border-gray-200 ' +
     'text-center dark:border-gray-700',
   tab: (_position: string, _mode: string) =>
-    'inline-flex shrink-0 items-center justify-center gap-1.5 border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
     'transition-colors focus-visible:outline-none focus-visible:border-gray-900 last:ml-auto ' +
     'last:flex-row-reverse dark:focus-visible:border-white',
   active: (_position: string, _mode: string) =>

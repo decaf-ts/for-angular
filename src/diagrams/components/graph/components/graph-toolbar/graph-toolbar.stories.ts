@@ -2,7 +2,7 @@
  * @module for-angular/stories/graph-toolbar
  * @summary Storybook stories for the graph toolbar.
  * @description Covers {@link GraphToolbarComponent} across capability-gated affordances (save/run/create),
- * validation issues, auto-save state, the canvas zoom/expand cluster, a narrow canvas (the floating
+ * validation issues, auto-save state, the node expansion cluster, a narrow canvas (the floating
  * pills wrap as units instead of clipping labels) and the closing dark-palette story.
  */
 import { computed, signal } from '@angular/core';
@@ -148,14 +148,8 @@ export const engineUnsupported: Story = toolbarStory({
   engineLabel: 'Dagster',
 });
 
-/** P4-10 (UI7): the explicit canvas zoom + expand/collapse-all cluster. */
-export const canvasControls: Story = toolbarStory({}, { scale: 1.5 });
-
-/** P4-10 (UI7): zoom bound at 100% — − stays available, + is disabled. */
-export const canvasControlsMaxZoom: Story = toolbarStory({}, { scale: 4, canZoomIn: false });
-
-/** P4-10 (UI7): zoom bound at minimum — + stays available, − is disabled. */
-export const canvasControlsMinZoom: Story = toolbarStory({}, { scale: 0.1, canZoomOut: false });
+/** P4-10 (UI7): the node expand/collapse-all cluster. */
+export const nodeExpansion: Story = toolbarStory({}, { nodesExpanded: false });
 
 /** A read-only canonical workflow: Run is disabled and titled with the reason. */
 export const notRunnable: Story = toolbarStory({});
@@ -204,7 +198,5 @@ afterRun.args = { workflowId: 'demo-workflow', canRun: true, hasRun: true };
 autoSaveEnabled.args = { workflowId: 'demo-workflow', canRun: true };
 saving.args = { workflowId: 'demo-workflow', canRun: true };
 engineUnsupported.args = { workflowId: 'demo-workflow', canRun: false };
-canvasControls.args = { workflowId: 'demo-workflow', canRun: true };
-canvasControlsMaxZoom.args = { workflowId: 'demo-workflow', canRun: true };
-canvasControlsMinZoom.args = { workflowId: 'demo-workflow', canRun: true };
+nodeExpansion.args = { workflowId: 'demo-workflow', canRun: true };
 notRunnable.args = { workflowId: 'demo-workflow', canRun: true, workflowRunnable: false };

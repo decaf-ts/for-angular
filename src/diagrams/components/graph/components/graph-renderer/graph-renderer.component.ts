@@ -71,6 +71,7 @@ import { GraphWorkflowValidateClient, graphValidity } from '../../validation';
 import { GRAPH_DEV_MODE } from '../../tokens/graph-configuration.tokens';
 import {
   GraphDiagramAdapter,
+  type GraphCanvasEdgeRoutes,
   graphWorkflowDocumentBoundaryNodeIdsOf,
   graphWorkflowDocumentCanvasModelOf,
 } from '../../document/GraphDiagramAdapter';
@@ -138,6 +139,7 @@ import {
   WorkflowInputFieldDefinition,
 } from '../../workflow-inputs';
 import { GraphBoundaryNodeTemplateComponent } from '../boundary-node-template/boundary-node-template.component';
+import { GraphCanvasDockComponent } from '../graph-canvas-dock/graph-canvas-dock.component';
 import { GraphEdgeTemplateComponent } from '../graph-edge-template/graph-edge-template.component';
 import { GraphGhostNodeTemplateComponent } from '../graph-ghost-node-template/graph-ghost-node-template.component';
 import { GraphLogsWidgetComponent } from '../graph-logs-widget/graph-logs-widget.component';
@@ -146,7 +148,14 @@ import {
   type GraphInspectionRunState,
   type GraphRunValidationIssue,
 } from '../graph-node-inspection/graph-node-inspection.component';
-import { GraphNodeTemplateComponent } from '../graph-node-template/graph-node-template.component';
+import {
+  GraphNodeTemplateComponent,
+  graphIconImageSrcOf,
+  graphIconSpriteHrefOf,
+  graphNodeBrandIconOf,
+  graphNodeLetterSilhouetteOf,
+  type GraphNodeBrandIcon,
+} from '../graph-node-template/graph-node-template.component';
 import {
   graphIoBinariesOf,
   graphIoBinaryUrl,
@@ -201,6 +210,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfInputFieldComponent,
     DcfTabComponent,
     DcfTextAreaComponent,
+    GraphCanvasDockComponent,
     GraphLogsWidgetComponent,
     GraphNodeInspectionComponent,
   ],
@@ -266,6 +276,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private firstTriggerSource: { nodeId: string; portId: string } | null = null;
   private readonly canvasAdapter = new GraphDiagramAdapter();
   private restoreOptions: { restore: boolean; applyViewport?: boolean } | null = null;
+  /**
+   * Canvas-only manual edge routes computed by the last auto-arrange, applied
+   * in manual routing mode and cleared on the first subsequent document edit
+   * (a node drag returns the edges to automatic routing).
+   */
+  private arrangedEdgeRoutes: GraphCanvasEdgeRoutes | null = null;
+  /** Document version the {@link arrangedEdgeRoutes} were computed for. */
+  private arrangedEdgeRoutesVersion = -1;
   private fitTimer?: ReturnType<typeof setTimeout>;
   private readonly duplicateCounts = signal<Record<string, number>>({});
   private readonly workflowInputValues = signal<Record<string, unknown>>({});
@@ -483,6 +501,8 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly retryRunResultEvent = output<void>();
   /** Requests a workflow run from the dock header's run action. */
   readonly runWorkflowEvent = output<void>();
+  /** Requests an auto-arrange of the workflow layout from the canvas control dock. */
+  readonly arrangeWorkflowEvent = output<void>();
   /** Whether the selected engine and workflow may run (dock header run action gate). */
   readonly canRun = input<boolean>(true);
   /** Whether a workflow run is currently in flight (dock header run action state). */
@@ -888,6 +908,48 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * constructors participate in discovery.
    */
   readonly paletteEntries = computed(() => graphPaletteEntriesOf(this.availableNodes()));
+
+  /**
+   * Brand logo key rendered in a palette entry tile, reusing the canvas node
+   * mapping ({@link graphNodeBrandIconOf}) so palette and canvas agree.
+   *
+   * @param entry - Palette entry whose manifest icon and kind are inspected.
+   * @returns The brand logo key, or `undefined` for kit icons.
+   */
+  protected paletteBrandIcon(entry: GraphPaletteEntry): GraphNodeBrandIcon | undefined {
+    return graphNodeBrandIconOf(entry.kind, entry.manifest.display?.icon, entry.icon);
+  }
+
+  /**
+   * Tabler sprite symbol href for a palette entry whose manifest uses a
+   * `catalogue` icon reference.
+   *
+   * @param entry - Palette entry whose manifest icon reference is resolved.
+   * @returns The sprite `<use>` href, or `null` when the reference is not a catalogue icon.
+   */
+  protected paletteIconSpriteHref(entry: GraphPaletteEntry): string | null {
+    return graphIconSpriteHrefOf(entry.manifest.display?.icon);
+  }
+
+  /**
+   * Image source for a palette entry whose manifest uses a `url` or `data:` icon reference.
+   *
+   * @param entry - Palette entry whose manifest icon reference is resolved.
+   * @returns The image source, or `null` when the reference carries no image.
+   */
+  protected paletteIconImageSrc(entry: GraphPaletteEntry): string | null {
+    return graphIconImageSrcOf(entry.manifest.display?.icon);
+  }
+
+  /**
+   * Two-letter category silhouette fallback for a palette entry without an icon.
+   *
+   * @param entry - Palette entry whose title feeds the silhouette.
+   * @returns The readable letter silhouette.
+   */
+  protected paletteIconFallback(entry: GraphPaletteEntry): string {
+    return graphNodeLetterSilhouetteOf(entry.title);
+  }
 
   /**
    * Search-filtered palette entries (R6): the palette list renders these so the
@@ -1364,6 +1426,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     try {
       const commands = this.canvasAdapter.commandsForDiagramMutation(current, mutation, catalogue);
       for (const command of commands) documentStore.dispatchCommand(command);
+      if (commands.length) {
+        // Any user edit invalidates the arranged manual edge routes: the next
+        // reconcile projects the affected edges back to automatic routing.
+        const routedEdgeIds = this.arrangedEdgeRoutes ? Object.keys(this.arrangedEdgeRoutes) : [];
+        this.arrangedEdgeRoutes = null;
+        this.arrangedEdgeRoutesVersion = -1;
+        if (routedEdgeIds.length) void this.restoreAutoEdgeRouting(routedEdgeIds);
+      }
     } catch (error) {
       // Invalid optimistic connections stay canvas-local: the document keeps
       // its pre-gesture shape so the next reconcile drops the rejected edge.
@@ -1372,17 +1442,31 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Forwards an arrange request from the canvas control dock to the host page,
+   * which owns the history/autosave bookkeeping around the layout commit. A run
+   * in flight is never disturbed by a re-arrange (DECAF-50 §4.12).
+   */
+  handleDockArrange(): void {
+    if (this.isRunning()) return;
+    this.arrangeWorkflowEvent.emit();
+  }
+
+  /**
    * Auto-arranges the workflow through the canonical drag-end commit path
    * (DECAF-50 §4.12): the document store computes the layout lazily and
-   * commits it through the same commands a drag-end uses. As in a drag, the
-   * canvas nodes move through ng-diagram itself: the reconcile keeps the canvas
-   * position of a moved node, and only ng-diagram reroutes the edges.
+   * commits it through the same commands a drag-end uses. The canvas nodes move
+   * through ng-diagram itself (the reconcile keeps the canvas position of a
+   * moved node), and the computed edge routes are applied in manual routing
+   * mode so the arranged wires stay clear until the next user edit clears them.
    * @returns {Promise<boolean>} true when at least one node moved.
    */
   async arrangeWorkflow(): Promise<boolean> {
     const documentStore = this.documentStore;
     if (!documentStore) return false;
     const arranged = await documentStore.arrange(undefined, this.measureNodeBoxes());
+    const routes = documentStore.arrangedEdgeRoutes();
+    this.arrangedEdgeRoutes = Object.keys(routes).length ? routes : null;
+    this.arrangedEdgeRoutesVersion = Object.keys(routes).length ? documentStore.version() : -1;
     const document = documentStore.document();
     const catalogue = this.catalogService?.reader();
     if (arranged && document && catalogue && this.diagramService?.isInitialized()) {
@@ -1391,6 +1475,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       });
       await this.diagramModelService?.updateNodes(nodes.map(({ id, position }) => ({ id, position })));
     }
+    if (this.arrangedEdgeRoutes) await this.applyManualEdgeRoutes(this.arrangedEdgeRoutes);
     if (typeof requestAnimationFrame !== 'undefined') {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     }
@@ -1399,8 +1484,41 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Applies the arranged routes to the canvas edges in ng-diagram manual
+   * routing mode so the drawn wires follow the computed route points.
+   */
+  private async applyManualEdgeRoutes(routes: GraphCanvasEdgeRoutes): Promise<void> {
+    const modelService = this.diagramModelService;
+    if (!modelService || !this.diagramService?.isInitialized()) return;
+    const updates = Object.entries(routes)
+      .filter(([, points]) => points.length > 1)
+      .map(([id, points]) => ({
+        id,
+        routingMode: 'manual' as const,
+        points: points.map(({ x, y }) => ({ x, y })),
+      }));
+    if (updates.length) await modelService.updateEdges(updates);
+  }
+
+  /**
+   * Returns edges whose arranged manual routes were dropped to ng-diagram's
+   * automatic routing, forcing a reroute through the semantic edge update path.
+   */
+  private async restoreAutoEdgeRouting(edgeIds: readonly string[]): Promise<void> {
+    const modelService = this.diagramModelService;
+    if (!modelService || !this.diagramService?.isInitialized()) return;
+    const edgeIdSet = new Set(edgeIds);
+    const existing = (modelService.edges?.() ?? []).filter((edge) => edgeIdSet.has(edge.id));
+    if (!existing.length) return;
+    await modelService.updateEdges(
+      existing.map((edge) => ({ id: edge.id, routingMode: 'auto' as const, points: undefined }))
+    );
+  }
+
+  /**
    * Measures the drawn box of every canvas node, port labels included, in flow
-   * units. The "add node" ghost of an empty loop counts as part of its loop,
+   * units, together with each port handle's measured center relative to the node
+   * body. The "add node" ghost of an empty loop counts as part of its loop,
    * because its position follows the loop.
    */
   private measureNodeBoxes(): Record<string, GraphNodeLayoutBox> {
@@ -1425,11 +1543,23 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       const top = Math.min(...rects.map((rect) => rect.top));
       const right = Math.max(...rects.map((rect) => rect.right));
       const bottom = Math.max(...rects.map((rect) => rect.bottom));
+      const ports: Record<string, { x: number; y: number }> = {};
+      element.querySelectorAll('ng-diagram-port[data-port-id]').forEach((portElement: Element) => {
+        const portId = portElement.getAttribute('data-port-id');
+        if (!portId) return;
+        const rect = portElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        ports[portId] = {
+          x: Math.round(((rect.left + rect.width / 2 - origin.left) / scale) * 100) / 100,
+          y: Math.round(((rect.top + rect.height / 2 - origin.top) / scale) * 100) / 100,
+        };
+      });
       boxes[id] = {
         left: Math.round((origin.left - left) / scale),
         top: Math.round((origin.top - top) / scale),
         width: Math.round((right - left) / scale),
         height: Math.round((bottom - top) / scale),
+        ...(Object.keys(ports).length ? { ports } : {}),
       };
     }
     return boxes;
@@ -1632,6 +1762,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Places the input boundary node for a field at the supplied flow position.
+   * The canonical command updates the document and the canvas node is moved
+   * directly (the same path {@link arrangeWorkflow} uses), because the doc-driven
+   * reconcile keeps the previous canvas position of an existing node.
    *
    * @param field - The workflow input field to materialise.
    * @param position - The flow-space position for the boundary node.
@@ -1643,10 +1776,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     if (!documentStore || !document) return;
     const port = document.inputs.find((input) => input.id === field.path || input.id === field.property);
     if (!port) return;
+    const nodeId = `input-${port.id}`;
     documentStore.dispatchCommand({
       type: 'boundary.moves',
-      moves: [{ nodeId: `input-${port.id}`, position }],
+      moves: [{ nodeId, position }],
     });
+    if (this.diagramService?.isInitialized()) {
+      void this.diagramModelService?.updateNodes([{ id: nodeId, position }]);
+    }
     this.nodeDragEndedEvent.emit();
   }
 
@@ -2654,6 +2791,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const documentStore = this.documentStore;
     const document = documentStore?.document();
     const version = documentStore?.version?.() ?? 0;
+    if (this.arrangedEdgeRoutes && this.arrangedEdgeRoutesVersion !== version) {
+      // A document change after auto-arrange invalidates the manual routes so
+      // the moved/edited graph returns to ng-diagram's automatic edge routing.
+      this.arrangedEdgeRoutes = null;
+      this.arrangedEdgeRoutesVersion = -1;
+    }
     if (document && version <= this.reconciledVersion) return;
     if (!document || !documentStore) {
       const seedSnapshot = this.buildSnapshot();
@@ -2679,6 +2822,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const diagram = this.canvasAdapter.reconcile(document, previousModel, catalogue, this.injector, {
       ...(restoredOptions ?? {}),
       includeLoopGhosts: !untracked(() => this.executionActive()),
+      ...(this.arrangedEdgeRoutes ? { edgeRoutes: this.arrangedEdgeRoutes } : {}),
     });
     this.restoreOptions = null;
     this.reconciledVersion = version;

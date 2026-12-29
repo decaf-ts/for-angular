@@ -2,10 +2,11 @@
   class="graph-float-controls"
   [class]="theme.root"
 >
-  <!-- Canvas control clusters: history/arrange, zoom and node expansion live
-       with the canvas, not with the page's single primary action (§4.1). Each
-       cluster is a floating pill; a narrow canvas wraps the clusters as units
-       instead of shrinking or clipping their labels. -->
+  <!-- History and node expansion clusters live with the canvas, not with the
+       page's single primary action (§4.1). Each cluster is a floating pill; a
+       narrow canvas wraps the clusters as units instead of shrinking or
+       clipping their labels. Viewport controls (fit, zoom, arrange) live in the
+       bottom-left canvas control dock. -->
   <div [class]="theme.left">
     <div [class]="theme.cluster">
       <ngx-decaf-button
@@ -39,78 +40,6 @@
           name="arrow-forward-up"
           [size]="theme.iconSize"
         />
-      </ngx-decaf-button>
-      <span
-        [class]="theme.divider"
-        aria-hidden="true"
-      ></span>
-      <ngx-decaf-button
-        [theme]="theme.buttonTheme"
-        fill="clear"
-        color="light"
-        [className]="theme.button"
-        [disabled]="isRunning()"
-        title="Auto-arrange graph"
-        (clickEvent)="onArrange()"
-      >
-        Arrange
-      </ngx-decaf-button>
-    </div>
-
-    <!-- Canvas zoom + node expansion cluster (P4-10/UI7). Zoom is clamped by
-         the diagram viewport; expand/collapse-all toggles the contextual port
-         detail across every node at once. -->
-    <div [class]="theme.cluster">
-      <ngx-decaf-button
-        [theme]="theme.buttonTheme"
-        shape="round"
-        fill="clear"
-        color="light"
-        [className]="theme.button"
-        [disabled]="!canZoomOut()"
-        ariaLabel="Zoom out"
-        title="Zoom out"
-        (clickEvent)="onZoomOut()"
-      >
-        <ngx-decaf-icon
-          name="minus"
-          [size]="theme.iconSize"
-        />
-      </ngx-decaf-button>
-      <span
-        [class]="theme.zoomLevel"
-        role="status"
-        aria-live="polite"
-        [attr.title]="'Zoom ' + zoomPercent() + '%'"
-      >
-        {{ zoomPercent() }}%
-      </span>
-      <ngx-decaf-button
-        [theme]="theme.buttonTheme"
-        shape="round"
-        fill="clear"
-        color="light"
-        [className]="theme.button"
-        [disabled]="!canZoomIn()"
-        ariaLabel="Zoom in"
-        title="Zoom in"
-        (clickEvent)="onZoomIn()"
-      >
-        <ngx-decaf-icon
-          name="plus"
-          [size]="theme.iconSize"
-        />
-      </ngx-decaf-button>
-      <ngx-decaf-button
-        [theme]="theme.buttonTheme"
-        fill="clear"
-        color="light"
-        [className]="theme.button"
-        ariaLabel="Zoom to fit"
-        title="Zoom to fit"
-        (clickEvent)="onZoomToFit()"
-      >
-        Fit
       </ngx-decaf-button>
     </div>
 

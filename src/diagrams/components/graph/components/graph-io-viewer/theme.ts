@@ -15,7 +15,7 @@
  * @property {string} header - Header row holding the title and the actions/mode tabs.
  * @property {string} title - Pane title caption.
  * @property {string} headerActions - Right-aligned group with the download action and mode tabs.
- * @property {string} modes - Underline mode tab strip.
+ * @property {string} modes - Underline mode tab strip (wraps inside narrow docks instead of overflowing).
  * @property {string} mode - Shared mode tab geometry and focus ring.
  * @property {string} modeActive - Selected mode tab (primary underline).
  * @property {string} modeInactive - Idle mode tab (muted text).
@@ -131,12 +131,13 @@ export interface IGraphIoViewerTheme {
  * @memberOf module:diagrams/components/graph/components/graph-io-viewer/theme
  */
 export const graphIoViewerTheme = {
-  root: 'flex h-full min-h-0 flex-col gap-2',
-  panel: 'flex min-h-0 flex-1 flex-col gap-2',
-  header: 'flex flex-wrap items-center justify-between gap-2',
+  root: 'flex h-full min-h-0 w-full min-w-0 flex-col gap-2',
+  panel: 'flex min-h-0 min-w-0 flex-1 flex-col gap-2',
+  header: 'flex min-w-0 flex-wrap items-center justify-between gap-2',
   title: 'm-0 text-xs font-semibold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400',
-  headerActions: 'ml-auto flex flex-wrap items-center gap-2',
-  modes: 'inline-flex items-center gap-1 border-b border-gray-200 dark:border-gray-700',
+  headerActions: 'ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2',
+  modes:
+    'flex min-w-0 max-w-full flex-wrap items-center gap-1 border-b border-gray-200 dark:border-gray-700',
   mode:
     'inline-flex min-h-(--dcf-control-height) items-center border-b-2 px-2 text-[length:calc(var(--dcf-control-height)*7/18)] ' +
     'font-medium uppercase tracking-[0.04em] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ' +

@@ -44,7 +44,11 @@
  * @property {string} entryRow - One palette entry row: the entry button plus its favorite toggle.
  * @property {string} entryHost - Host sizing of the entry button: shrinks inside the row and constrains the component's inner wrapper.
  * @property {string} entryButton - Entry button: icon tile, node name and subtitle.
- * @property {string} entryIcon - Coloured icon tile carrying the category colour or the node initial.
+ * @property {string} entryIcon - Flat icon tile mirroring the canvas node face; the category colour rides `--graph-accent`.
+ * @property {string} entryIconBrand - Brand logo background box inside the tile (asset per `data-brand`).
+ * @property {string} entryIconSvg - `catalogue` Tabler sprite glyph inside the tile (category accent stroke).
+ * @property {string} entryIconImg - `url`/`data:` icon image inside the tile.
+ * @property {string} entryIconFallback - Readable letter silhouette shown when the manifest has no icon.
  * @property {string} entryInfo - Two-line text column of an entry row.
  * @property {string} entryTitle - Node name line.
  * @property {string} entrySubtitle - Node description/category line.
@@ -85,6 +89,10 @@ export interface IGraphRendererPaletteTheme {
   readonly entryHost: string;
   readonly entryButton: string;
   readonly entryIcon: string;
+  readonly entryIconBrand: string;
+  readonly entryIconSvg: string;
+  readonly entryIconImg: string;
+  readonly entryIconFallback: string;
   readonly entryInfo: string;
   readonly entryTitle: string;
   readonly entrySubtitle: string;
@@ -153,7 +161,15 @@ export const graphRendererPaletteTheme = {
     'dark:hover:bg-white/10 dark:focus-visible:outline-primary-300',
   entryIcon:
     'inline-flex size-[calc(var(--dcf-control-height)*8/9)] shrink-0 items-center justify-center ' +
-    'rounded-lg text-sm font-semibold text-white',
+    'rounded-lg border border-gray-900/10 bg-white dark:border-white/15 dark:bg-gray-800',
+  entryIconBrand: 'size-[calc(var(--dcf-control-height)*5/9)] shrink-0 bg-contain bg-center bg-no-repeat',
+  entryIconSvg:
+    'size-[calc(var(--dcf-control-height)*5/9)] fill-none stroke-current stroke-2 ' +
+    'stroke-linecap-round stroke-linejoin-round text-[color:var(--graph-accent,var(--dcf-color-primary))]',
+  entryIconImg: 'size-[calc(var(--dcf-control-height)*5/9)] object-contain',
+  entryIconFallback:
+    'text-[length:calc(var(--dcf-control-height)*7/18)] font-semibold leading-none ' +
+    'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
   entryInfo: 'flex min-w-0 flex-1 flex-col',
   entryTitle: 'block truncate text-sm font-medium text-gray-900 dark:text-white',
   entrySubtitle: 'block truncate text-xs text-gray-500 dark:text-gray-400',
@@ -323,18 +339,19 @@ export const graphRendererDockTheme = {
 /**
  * @description Theme override of the kit tab component used by the dock.
  * @summary Keeps the kit underline tab treatment, pushes the last tab (Docs) to the right and
- * reverses its icon so the external-link glyph trails the label, and lets the projected panel
- * fill the dock so each section scrolls on its own.
+ * reverses its icon so the external-link glyph trails the label, wraps the tab list instead of
+ * scrolling sideways in narrow docks, and lets the projected panel fill the dock so each section
+ * scrolls on its own.
  * @const graphRendererDockTabsTheme
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
 export const graphRendererDockTabsTheme = {
   root: (_position: string) => 'flex min-h-0 flex-1 flex-col',
   tabList: (_position: string, _mode: string) =>
-    'flex flex-row items-center gap-0.5 overflow-x-auto overflow-y-clip border-b border-gray-200 ' +
+    'flex flex-row flex-wrap items-center gap-0.5 border-b border-gray-200 ' +
     'text-center dark:border-gray-700',
   tab: (_position: string, _mode: string) =>
-    'inline-flex shrink-0 items-center justify-center gap-1.5 border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
     'transition-colors focus-visible:outline-none focus-visible:border-gray-900 last:ml-auto ' +
     'last:flex-row-reverse dark:focus-visible:border-white',
   active: (_position: string, _mode: string) =>

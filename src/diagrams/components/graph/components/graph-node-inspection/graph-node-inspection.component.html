@@ -69,6 +69,7 @@
     </header>
 
     <ngx-decaf-tab
+      class="flex min-h-0 flex-1 flex-col"
       [className]="theme.tabsHost"
       [items]="tabs"
       [activeIndex]="activeTabIndex()"
@@ -194,6 +195,7 @@
             @if (payload(); as inspection) {
               <div [class]="theme.ioSplit + ' graph-node-inspection__io-split'">
                 <app-graph-io-viewer
+                  class="block min-w-0"
                   title="Run inputs"
                   [value]="inspection.inputs"
                   [runId]="inspection.runId"
@@ -202,12 +204,14 @@
                 />
                 @if (inspection.error) {
                   <app-graph-io-viewer
+                    class="block min-w-0"
                     title="Run outputs"
                     [value]="null"
                     [error]="inspection.error"
                   />
                 } @else {
                   <app-graph-io-viewer
+                    class="block min-w-0"
                     title="Run outputs"
                     [value]="inspection.outputs"
                     [runId]="inspection.runId"
@@ -288,6 +292,7 @@
                           <div [class]="theme.nestedIo + ' graph-node-inspection__nested-io'">
                             @if (entry.payload; as nestedPayload) {
                               <app-graph-io-viewer
+                                class="block min-w-0"
                                 title="Run inputs"
                                 [value]="nestedPayload.inputs"
                                 [runId]="nestedPayload.runId"
@@ -296,12 +301,14 @@
                               />
                               @if (nestedPayload.error) {
                                 <app-graph-io-viewer
+                                  class="block min-w-0"
                                   title="Run outputs"
                                   [value]="null"
                                   [error]="nestedPayload.error"
                                 />
                               } @else if (nestedPayload.outputs !== undefined) {
                                 <app-graph-io-viewer
+                                  class="block min-w-0"
                                   title="Run outputs"
                                   [value]="nestedPayload.outputs"
                                   [runId]="nestedPayload.runId"

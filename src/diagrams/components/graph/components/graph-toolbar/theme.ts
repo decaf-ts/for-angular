@@ -12,11 +12,10 @@
  * primary. Buttons never shrink and labels never wrap inside a control, so a narrow canvas makes
  * the clusters wrap as units instead of clipping their labels.
  * @property {string} root - Absolute floating row spanning the canvas; wraps its clusters as units.
- * @property {string} left - Left cluster wrapper (history, zoom, node expansion); wraps its pills.
+ * @property {string} left - Left cluster wrapper (history, node expansion); wraps its pills.
  * @property {string} right - Right cluster wrapper (status, save, run); right aligned even when wrapped.
  * @property {string} cluster - Floating pill holding one control cluster or a single secondary action.
  * @property {string} divider - Separator inside a cluster.
- * @property {string} zoomLevel - Live zoom percentage readout between the zoom out and zoom in buttons.
  * @property {string} chip - Neutral status chip (engine label).
  * @property {string} invalidChip - Validation status chip (`Invalid (n)`).
  * @property {string} errorChip - Debug failure status chip (`role="alert"`).
@@ -38,7 +37,6 @@ export interface IGraphToolbarTheme {
   readonly right: string;
   readonly cluster: string;
   readonly divider: string;
-  readonly zoomLevel: string;
   readonly chip: string;
   readonly invalidChip: string;
   readonly errorChip: string;
@@ -66,9 +64,6 @@ export const graphToolbarTheme = {
     'inline-flex shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-white p-0.5 shadow-theme-xs ' +
     'dark:border-gray-700 dark:bg-gray-900',
   divider: 'mx-0.5 h-[calc(var(--dcf-control-height)*5/9)] w-px bg-gray-200 dark:bg-gray-700',
-  zoomLevel:
-    'min-w-[calc(var(--dcf-control-height)*7/6)] text-center text-[length:calc(var(--dcf-control-height)*7/18)] ' +
-    'font-medium tabular-nums text-gray-500 select-none dark:text-gray-400',
   chip:
     'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap rounded-full border ' +
     'border-gray-200 bg-white px-3 text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-500 ' +

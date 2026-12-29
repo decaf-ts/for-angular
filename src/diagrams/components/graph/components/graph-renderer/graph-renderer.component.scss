@@ -1,3 +1,5 @@
+@use '../graph-brand-icons';
+
 .graph-renderer {
   --gx-control-height: var(--gx-density-control-height, var(--dcf-control-height));
   --gx-control-height-lg: calc(var(--dcf-control-height) + 0.75rem);

@@ -1,0 +1,69 @@
+<div
+  [class]="theme.root"
+  role="group"
+  aria-label="Canvas controls"
+>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    ariaLabel="Fit to view"
+    [ngx-decaf-tooltip]="{ text: 'Fit to view', position: 'top', limit: 0 }"
+    (clickEvent)="handleFit()"
+  >
+    <ngx-decaf-icon
+      name="arrows-maximize"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [disabled]="!canZoomIn()"
+    ariaLabel="Zoom in"
+    [ngx-decaf-tooltip]="{ text: 'Zoom in', position: 'top', limit: 0 }"
+    (clickEvent)="handleZoomIn()"
+  >
+    <ngx-decaf-icon
+      name="zoom-in"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [disabled]="!canZoomOut()"
+    ariaLabel="Zoom out"
+    [ngx-decaf-tooltip]="{ text: 'Zoom out', position: 'top', limit: 0 }"
+    (clickEvent)="handleZoomOut()"
+  >
+    <ngx-decaf-icon
+      name="zoom-out"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+  <span
+    [class]="theme.divider"
+    aria-hidden="true"
+  ></span>
+  <ngx-decaf-button
+    shape="round"
+    fill="clear"
+    color="light"
+    [className]="theme.button"
+    [disabled]="arrangeDisabled()"
+    ariaLabel="Arrange nodes"
+    [ngx-decaf-tooltip]="{ text: 'Arrange nodes automatically', position: 'top', limit: 0 }"
+    (clickEvent)="handleArrange()"
+  >
+    <ngx-decaf-icon
+      name="arrow-autofit-content"
+      [size]="theme.iconSize"
+    />
+  </ngx-decaf-button>
+</div>

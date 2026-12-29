@@ -755,7 +755,7 @@
       },
       "namespace": {
         "label": "Namespace",
-        "scope": {
+        "options": {
           "private": "Privado",
           "department": "Departamento",
           "project": "Projeto",

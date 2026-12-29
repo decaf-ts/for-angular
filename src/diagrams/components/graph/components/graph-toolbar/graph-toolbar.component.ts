@@ -90,8 +90,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    */
   readonly hasRun = input<boolean>(false);
   readonly restoreSnapshotEvent = output<GraphToolbarRestoreSnapshot>();
-  /** Emits when the user asks to auto-arrange the workflow layout. */
-  readonly arrangeWorkflowEvent = output<void>();
 
   readonly autoSaveEnabled = this.autoSave.enabled;
   readonly isSaving = this.saveService.saving;
@@ -118,12 +116,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   /** Whether the Save status menu (save now + auto-save) is open. */
   readonly saveMenuOpen = signal(false);
 
-  /** Rounded canvas zoom percentage shown by the +/− control cluster (UI7). */
-  readonly zoomPercent = this.canvasControls.zoomPercent;
-  /** Whether the canvas can zoom in any further (UI7). */
-  readonly canZoomIn = this.canvasControls.canZoomIn;
-  /** Whether the canvas can zoom out any further (UI7). */
-  readonly canZoomOut = this.canvasControls.canZoomOut;
   /** Whether node faces render their full contextual detail (UI7). */
   readonly nodesExpanded = this.canvasControls.nodesExpanded;
 
@@ -222,31 +214,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     if (entry) {
       this.restoreSnapshotEvent.emit(entry.snapshot);
     }
-  }
-
-  /**
-   * Requests an auto-arrange of the current workflow (DECAF-50 §4.12). The
-   * document store commits the layout through the same drag-end path a drag uses,
-   * so a run in flight must never be disturbed by a re-arrange.
-   */
-  onArrange(): void {
-    if (this.isRunning()) return;
-    this.arrangeWorkflowEvent.emit();
-  }
-
-  /** Zooms the canvas in one explicit step (P4-10/UI7). */
-  onZoomIn(): void {
-    this.canvasControls.zoomIn();
-  }
-
-  /** Zooms the canvas out one explicit step (P4-10/UI7). */
-  onZoomOut(): void {
-    this.canvasControls.zoomOut();
-  }
-
-  /** Fits the whole workflow into the canvas (P4-10/UI7). */
-  onZoomToFit(): void {
-    this.canvasControls.fitToContent();
   }
 
   /** Expands the contextual detail of every node on the canvas (P4-10/UI7). */
