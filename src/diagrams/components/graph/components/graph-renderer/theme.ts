@@ -363,9 +363,10 @@ export const graphRendererDockTabsTheme = {
  * @description Class map of the graph canvas sticky-note annotations.
  * @summary A paper note resting on the canvas: the stored fill is the only colour and drives the
  * surface, hairline edge and ink through `--graph-annotation-fill` (derived in the component
- * stylesheet for light and dark palettes). The note has no title eyebrow; a slim drag row carries
- * a muted grip glyph and the icon delete action, and the transparent body textarea keeps the
- * focus ring and placeholder legible. Sizes derive from `--dcf-control-height`.
+ * stylesheet for light and dark palettes, with the light palette choosing black or white ink by
+ * fill luminance). The note has no title eyebrow; a slim drag row carries a muted grip glyph and
+ * the icon delete action, and the transparent body textarea keeps the focus ring and placeholder
+ * legible (placeholder at full ink opacity). Sizes derive from `--dcf-control-height`.
  * @property {string} note - Note root box: column layout, radius, hairline border and restrained neutral shadow.
  * @property {string} header - Slim drag row holding the grip glyph and the delete action.
  * @property {string} grip - Grip glyph alignment and muted emphasis.
@@ -408,6 +409,6 @@ export const graphRendererAnnotationTheme = {
   text:
     'min-h-0 flex-1 resize-none border-0 bg-transparent px-3 pt-1 pb-3 ' +
     'text-[length:var(--gx-font-size-body-sm)] leading-[var(--gx-line-height-body-sm)] text-inherit ' +
-    'placeholder:text-inherit placeholder:opacity-80 focus-visible:outline-2 ' +
+    'placeholder:text-inherit placeholder:opacity-100 focus-visible:outline-2 ' +
     'focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--gx-focus-ring-color)]',
 } as const satisfies IGraphRendererAnnotationTheme;

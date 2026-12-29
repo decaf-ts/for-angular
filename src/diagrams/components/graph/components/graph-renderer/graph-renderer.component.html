@@ -91,7 +91,7 @@
     >
       @for (view of annotationViews(); track view.annotation.id) {
         <article
-          [class]="'graph-annotation ' + annotationTheme.note"
+          [class]="'graph-annotation ' + annotationTheme.note + (view.lightInk ? ' graph-annotation--light-ink' : '')"
           data-graph-annotation
           [style.left.px]="view.left"
           [style.top.px]="view.top"

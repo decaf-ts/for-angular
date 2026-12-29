@@ -435,16 +435,14 @@
 }
 
 /* Sticky-note colours derive from the stored `annotation.color`, exposed as
-   `--graph-annotation-fill`: the fill is the note surface and the hairline
-   edge and ink are mixed from it. The dark palette turns the fill into a deep
-   tinted surface with light ink so custom stored colours stay legible. */
+   `--graph-annotation-fill`: the fill is the note surface, the ink is the
+   contrast colour chosen per fill luminance (`--light-ink` for dark fills) so
+   text and placeholder stay >=4.5:1, and the hairline edge is mixed from the
+   fill. The dark palette turns the fill into a deep tinted surface with light
+   ink so custom stored colours stay legible. */
 .graph-annotation {
   --graph-annotation-surface: var(--graph-annotation-fill, #fde68a);
-  --graph-annotation-ink: color-mix(
-    in srgb,
-    var(--graph-annotation-fill, #fde68a) 28%,
-    var(--dcf-color-contrast-black, #000000)
-  );
+  --graph-annotation-ink: var(--dcf-color-contrast-black, #000000);
   --graph-annotation-edge: color-mix(
     in srgb,
     var(--graph-annotation-fill, #fde68a) 55%,
@@ -456,6 +454,10 @@
   background: var(--graph-annotation-surface);
   color: var(--graph-annotation-ink);
   pointer-events: auto;
+}
+
+.graph-annotation--light-ink {
+  --graph-annotation-ink: var(--dcf-color-contrast-white, #ffffff);
 }
 
 html.dcf-palette-dark .graph-annotation {

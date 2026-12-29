@@ -173,6 +173,36 @@ const DOCK_MAX_WIDTH = 560;
 const GRAPH_CANVAS_ZOOM_STEP = 1.2;
 /** Module-level counter keeping the palette search input id unique per renderer instance. */
 let paletteSearchUid = 0;
+/**
+ * WCAG relative-luminance crossover where black and white ink reach the same contrast
+ * (≈4.58:1 each); fills at or below it take light ink, lighter fills take dark ink.
+ */
+const GRAPH_ANNOTATION_INK_LUMINANCE_THRESHOLD = 0.179;
+
+/**
+ * WCAG relative luminance of a stored sticky-note fill, or `null` when the value is not a
+ * supported CSS hex or `rgb()`/`rgba()` colour.
+ */
+function graphAnnotationFillLuminance(color: string): number | null {
+  const value = color.trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/iu.exec(value);
+  let channels: number[] | null = null;
+  if (hex) {
+    const digits = hex[1];
+    channels =
+      digits.length === 3
+        ? digits.split('').map((digit) => Number.parseInt(`${digit}${digit}`, 16))
+        : [0, 2, 4].map((offset) => Number.parseInt(digits.slice(offset, offset + 2), 16));
+  } else if (value.startsWith('rgb')) {
+    channels = (value.match(/[\d.]+/gu) ?? []).slice(0, 3).map(Number);
+  }
+  if (!channels || channels.length < 3 || channels.some((channel) => !Number.isFinite(channel))) return null;
+  const [r = 0, g = 0, b = 0] = channels.map((channel) => {
+    const normalized = Math.min(255, Math.max(0, channel)) / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
 /**
  * Entry-trigger kinds whose run payload is supplied through the run request's
@@ -315,7 +345,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly annotations = computed(() =>
     graphWorkflowAnnotationsOf(this.documentStore?.signals.document() ?? undefined)
   );
-  /** Annotation overlay geometry: canvas-space notes projected into canvas pixels. */
+  /** Annotation overlay geometry: canvas-space notes projected into canvas pixels, with their ink tone. */
   readonly annotationViews = computed(() => {
     this.viewportRevision();
     const preview = this.annotationPreview();
@@ -324,12 +354,15 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     return this.annotations().map((annotation) => {
       const position = preview?.id === annotation.id ? preview.position : annotation.position;
       const client = this.flowToClientPoint(position);
+      const fillLuminance = graphAnnotationFillLuminance(annotation.color || this.defaultAnnotationColor);
       return {
         annotation,
         left: client && rect ? client.x - rect.left : position.x * scale,
         top: client && rect ? client.y - rect.top : position.y * scale,
         width: annotation.size.width * scale,
         height: annotation.size.height * scale,
+        /** Dark fill in the light palette needs light ink to stay legible (>=4.5:1). */
+        lightInk: fillLuminance !== null && fillLuminance <= GRAPH_ANNOTATION_INK_LUMINANCE_THRESHOLD,
       };
     });
   });
