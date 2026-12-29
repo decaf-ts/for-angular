@@ -12,8 +12,8 @@ import { ShellMenu, ShellModel } from '../lib/components/structure/shell/ShellMo
 })
 export class AppComponent {
   /**
-   * @description Shell configuration of the demo app: on desktop the page is an inset panel inside the
-   * menu-coloured frame, and the menu is only open or closed, with no hover expansion.
+   * @description Shell configuration of the demo app: the page is full-bleed on desktop, and the menu is
+   * only open or closed, with no hover expansion.
    */
-  readonly shell = new ShellModel({ inset: true, menu: new ShellMenu({ hoverable: false }) });
+  readonly shell = new ShellModel({ menu: new ShellMenu({ hoverable: false }) });
 }
