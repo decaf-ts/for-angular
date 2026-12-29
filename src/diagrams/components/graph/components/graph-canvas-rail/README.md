@@ -2,9 +2,10 @@
 
 Floating right-side vertical pill for the graph canvas, n8n style: five round icon
 buttons in order — add node, search, sticky note, inspector panel and AI assistant.
-Built on the kit standard: `ngx-decaf-button`, `ngx-decaf-icon` and the kit
-`ngx-decaf-tooltip` directive, with the Tailwind class map in `theme.ts` and no
-component stylesheet.
+It is the canvas's entry surface for add node, search and sticky note (the former
+top-centre palette action pill was removed). Built on the kit standard:
+`ngx-decaf-button`, `ngx-decaf-icon` and the kit `ngx-decaf-tooltip` directive, with
+the Tailwind class map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
@@ -57,7 +58,8 @@ button is rendered disabled and emits nothing.
   can both open and close the palette.
 - Icons must exist in `src/assets/icons-sprites.svg` (`plus`, `search`, `note`,
   `layout-sidebar-right`, `sparkles`).
-- The rail is a sibling of the top-centre palette action pill, not a replacement.
+- The rail is the entry surface for add node, search and sticky note; there is no
+  top-centre palette action pill any more, so these actions must stay reachable here.
 
 ## Accessibility
 

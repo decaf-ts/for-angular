@@ -83,21 +83,46 @@ README. Stories: `editable`, `readOnly`, `untitled`, `renameEditing`, `DarkMode`
 ### What it is
 
 The routed graph editor page (`graph.page.ts` / `.html`). It hosts the canvas
-renderer, the floating toolbar and the first-save create modal. Built on the kit
-standard: `ngx-decaf-alert` for the backend warning, Tailwind class map in
-`theme.ts` (`appGraphPageTheme`) for the shell layout and no component stylesheet
+renderer, the top row with the workflow breadcrumbs and the Save split control, the
+floating toolbar and the first-save create modal. Built on the kit standard:
+`ngx-decaf-alert` for the backend warning, Tailwind class map in `theme.ts`
+(`appGraphPageTheme`) for the shell layout and no component stylesheet
 (`graph.page.scss` was removed).
 
 ### Layout contracts
 
 - The page host is `block h-full`; the root column (`theme.root`) is
-  `flex h-full min-h-0 flex-col` so the breadcrumb trail sits on top and the
-  renderer (`theme.renderer`: `flex-1 min-h-0`) fills the rest without scrolling.
+  `flex h-full min-h-0 flex-col` so the top row sits on top and the renderer
+  (`theme.renderer`: `flex-1 min-h-0`) fills the rest without scrolling.
+- The top row (`theme.topRow`, `flex flex-wrap items-center gap-2`) holds the
+  workflow breadcrumb trail (`app-graph-breadcrumbs`) on the left and the Save split
+  control on the far right (`theme.menuWrap`, `ml-auto`). The row wraps its units at
+  narrow widths instead of overlapping. In the `demo` operation the breadcrumbs are
+  hidden and the row only shows the Save control.
 - Below 1100px (`max-[1100px]`) the root falls back to block flow and auto height,
   matching the renderer's own responsive dock (canvas over the inspector sheet).
 - The backend warning renders as a non-closable `ngx-decaf-alert` (`warning`,
   `translatable=false`); its English text is still hardcoded (no i18n key exists
   in the app catalogs).
+
+### Save control contract
+
+- The Save split control moved here from `app-graph-toolbar`: one kit pill with the
+  Save button (`Save` / `Saving…` with a kit spinner) and a round Save options chevron
+  (`aria-haspopup="menu"`, `aria-expanded`) opening the options menu.
+- The menu holds **Save now** (`role="menuitem"`) and the **Auto-save** switch
+  (`role="menuitemcheckbox"`, `aria-checked`, `ngx-decaf-checkbox [switcher]="true"`
+  bound one-way with `(changeEvent)` — never `[(checked)]`).
+- Save is disabled while `GraphSaveService.saving` is true, while the graph is invalid
+  (`graphValidity.isInvalid`) or when `GraphEngineCapabilityService.canUpdateWorkflow`
+  is false; `saveTitle()` explains why. Auto-save is wired through
+  `GraphAutoSaveService.setEnabled`.
+- Clicking outside the Save control (`#saveControl` wrapper) closes the menu
+  (`document:click` host listener); Save and Save now close it before calling
+  `onSaveWorkflow()`.
+- The page theme (`appGraphPageTheme`) carries the Save slots (`menuWrap`, `cluster`,
+  `button`, `menu`, `menuItem`, `menuRow`, `buttonTheme`, `spinnerTheme`, `iconSize`)
+  copied from the toolbar theme strings.
 
 ## `GraphWorkflowCreateModalComponent` (`app-graph-workflow-create-modal`)
 

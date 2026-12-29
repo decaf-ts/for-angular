@@ -1,12 +1,12 @@
 # `app-graph-toolbar`
 
 Floating control bar for the graph canvas: undo/redo, Arrange, node expand/collapse,
-save status menu with auto-save switch, engine label, invalid badge, Edit,
-retry-failed-node, Cancel and Run. Fit, Zoom in and Zoom out live in the bottom-left
-canvas control dock (`app-graph-canvas-dock`). Built on the kit standard:
-`ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-spinner` and `ngx-decaf-checkbox`
-(switch appearance), with the Tailwind class map in `theme.ts` and no component
-stylesheet.
+the centered Start/Cancel run affordance, engine label, invalid badge, Edit,
+retry-failed-node and the debug error chip. Save and its Auto-save switch moved to
+the far right of the graph page's breadcrumb top row (`app-graph-page`). Fit, Zoom in
+and Zoom out live in the bottom-left canvas control dock (`app-graph-canvas-dock`).
+Built on the kit standard: `ngx-decaf-button` and `ngx-decaf-icon`, with the Tailwind
+class map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
@@ -20,7 +20,6 @@ stylesheet.
     [invalid]="invalid()"
     [validationIssues]="issues()"
     (runWorkflowEvent)="run()"
-    (saveWorkflowEvent)="save()"
     (cancelWorkflowEvent)="cancel()"
     (restoreSnapshotEvent)="restore($event)"
     (editWorkflowEvent)="edit()"
@@ -31,15 +30,17 @@ stylesheet.
 
 Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `invalid`,
 `validationIssues`, `hasRun`. Outputs: `runWorkflowEvent`, `cancelWorkflowEvent`,
-`saveWorkflowEvent`, `editWorkflowEvent`, `restoreSnapshotEvent` with a
-`GraphWorkflowSnapshot`, and `arrangeWorkflowEvent`.
+`editWorkflowEvent`, `restoreSnapshotEvent` with a `GraphWorkflowSnapshot`, and
+`arrangeWorkflowEvent`. Save is no longer a toolbar output; the page owns the Save
+split control and calls its save path directly.
 
 ## Behaviour contracts
 
 - Run is disabled when `canRun` is false, a run or debug step is in flight, the graph
   is invalid, the workflow is not runnable, or the selected engine blocks running.
-- Save is disabled while saving, when the graph is invalid, or when the selected engine
-  blocks editing; both disabled controls explain why in their title.
+- Start/Cancel is horizontally centered on the canvas box on the same top row as
+  Expand all / Collapse all; Cancel replaces Start in that centered slot while a run is
+  in flight.
 - Undo/redo are disabled while auto-save is enabled; undo, redo and shortcut restores
   emit `restoreSnapshotEvent`, the host restores the document.
 - Arrange sits after Undo/Redo behind a divider; it is disabled while `isRunning` is
@@ -49,9 +50,9 @@ Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `inv
 
 ## Styling
 
-- Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `right`,
-  `cluster`, `divider`, `chip`, `invalidChip`, `errorChip`, `button`, `menuWrap`,
-  `menu`, `menuItem`, `menuRow`, `buttonTheme`, `spinnerTheme`, `iconSize`.
+- Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `center`,
+  `right`, `cluster`, `divider`, `chip`, `invalidChip`, `errorChip`, `button`,
+  `buttonTheme`, `iconSize`.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
 - Floating n8n control look: each control cluster and secondary action is a white pill
@@ -71,14 +72,16 @@ Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `inv
   breaks that measurement.
 - The toolbar only emits intents; persistence, run clients and snapshot restore live in
   the page.
-- It injects `GraphHistoryService`, `GraphSaveService`, `GraphAutoSaveService`,
+- It injects `GraphHistoryService`, `GraphAutoSaveService`,
   `GraphKeyboardShortcutsService`, `GraphEngineCapabilityService`,
   `GraphCanvasControlService`, `GraphWorkflowDocumentStore` and
   `GraphNodeExecutionService`; provide them (and the active renderer for node
   expansion) or expand/collapse controls stay neutral.
-- The auto-save switch is `ngx-decaf-checkbox [switcher]="true"` bound one-way with
-  `(changeEvent)` (never `[(checked)]`, which emits on first render).
 - Place it inside `<app-graph-renderer>` so the `graphFloatingControls` slot projects it.
+- Save and Auto-save live in `app-graph` (see
+  `src/app/pages/graph/README.md`); the Auto-save switch is
+  `ngx-decaf-checkbox [switcher]="true"` bound one-way with `(changeEvent)` (never
+  `[(checked)]`, which emits on first render).
 - Deferred to the pending spec round: the specs beside this file and
   `src/theme/entry-tokens.spec.ts` still reference the removed BEM hooks
   (`.graph-float-btn--*`, `.graph-float-zoom-level`) and the removed
@@ -88,13 +91,13 @@ Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `inv
 ## Accessibility
 
 Buttons carry `aria-label` and title through the kit `ngx-decaf-button` (`ariaLabel`,
-`title`); the save menu uses `aria-haspopup`, `aria-expanded` and menu roles; disabled
-controls use the native `disabled` property; icons are `aria-hidden` (kit icon default).
+`title`); disabled controls use the native `disabled` property; icons are `aria-hidden`
+(kit icon default).
 
 ## Spec and story
 
 `graph-toolbar.stories.ts` beside this file: `readyToRun`, `running`, `invalidGraph`,
-`backendUnavailable`, `afterRun`, `autoSaveEnabled`, `saving`, `engineUnsupported`,
+`backendUnavailable`, `afterRun`, `autoSaveEnabled`, `engineUnsupported`,
 `nodeExpansion`, `notRunnable`, `narrowCanvas` and the closing `DarkMode`.
 
 Specs beside this file: `graph-toolbar.component.spec.ts`,

@@ -1,16 +1,16 @@
 /**
  * @module for-angular/stories/graph-toolbar
  * @summary Storybook stories for the graph toolbar.
- * @description Covers {@link GraphToolbarComponent} across capability-gated affordances (save/run/create),
- * validation issues, auto-save state, the node expansion cluster, a narrow canvas (the floating
- * pills wrap as units instead of clipping labels) and the closing dark-palette story.
+ * @description Covers {@link GraphToolbarComponent} across capability-gated affordances (run/create),
+ * validation issues, auto-save state (undo/redo disabled), the node expansion cluster, a narrow
+ * canvas (the floating pills wrap as units instead of clipping labels) and the closing dark-palette
+ * story. Save and its Auto-save switch moved to the graph page's top row.
  */
 import { computed, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphToolbarComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphCanvasControlService } from '@decaf-ts/for-angular/diagrams';
 import { GraphAutoSaveService } from '@decaf-ts/for-angular/diagrams';
-import { GraphSaveService } from '@decaf-ts/for-angular/diagrams';
 import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
 import type { GraphValidationIssue } from '@decaf-ts/for-angular/diagrams';
 import { darkStory } from 'src/stories/utils/dark-mode';
@@ -22,7 +22,6 @@ const ISSUES: GraphValidationIssue[] = [
 ];
 
 const AUTO_SAVE_ENABLED = signal(false);
-const SAVING = signal(false);
 const CAN_UPDATE = signal(true);
 const CAN_RUN = signal(true);
 const CAN_TEST_STEP = signal(true);
@@ -37,8 +36,6 @@ const AUTO_SAVE_MOCK = {
   enabled: AUTO_SAVE_ENABLED,
   setEnabled: (value: boolean) => AUTO_SAVE_ENABLED.set(value),
 };
-
-const SAVE_MOCK = { saving: SAVING };
 
 const CAPABILITIES_MOCK = {
   canUpdateWorkflow: CAN_UPDATE,
@@ -80,14 +77,12 @@ function withCanvasState(state: {
 
 function withToolbarState(state: {
   autoSave?: boolean;
-  saving?: boolean;
   canUpdate?: boolean;
   canRun?: boolean;
   canTestStep?: boolean;
   engineLabel?: string;
 }): void {
   AUTO_SAVE_ENABLED.set(state.autoSave ?? false);
-  SAVING.set(state.saving ?? false);
   CAN_UPDATE.set(state.canUpdate ?? true);
   CAN_RUN.set(state.canRun ?? true);
   CAN_TEST_STEP.set(state.canTestStep ?? true);
@@ -101,7 +96,6 @@ const meta: Meta<GraphToolbarComponent> = {
     [],
     [
       { provide: GraphAutoSaveService, useValue: AUTO_SAVE_MOCK },
-      { provide: GraphSaveService, useValue: SAVE_MOCK },
       { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
       { provide: GraphCanvasControlService, useValue: CANVAS_CONTROLS_MOCK },
     ],
@@ -138,8 +132,6 @@ export const backendUnavailable: Story = toolbarStory({ canRun: false });
 export const afterRun: Story = toolbarStory({});
 
 export const autoSaveEnabled: Story = toolbarStory({ autoSave: true });
-
-export const saving: Story = toolbarStory({ saving: true });
 
 export const engineUnsupported: Story = toolbarStory({
   canUpdate: false,
@@ -196,7 +188,6 @@ invalidGraph.args = { workflowId: 'demo-workflow', canRun: true, invalid: true, 
 backendUnavailable.args = { workflowId: 'demo-workflow', canRun: false };
 afterRun.args = { workflowId: 'demo-workflow', canRun: true, hasRun: true };
 autoSaveEnabled.args = { workflowId: 'demo-workflow', canRun: true };
-saving.args = { workflowId: 'demo-workflow', canRun: true };
 engineUnsupported.args = { workflowId: 'demo-workflow', canRun: false };
 nodeExpansion.args = { workflowId: 'demo-workflow', canRun: true };
 notRunnable.args = { workflowId: 'demo-workflow', canRun: true, workflowRunnable: false };
