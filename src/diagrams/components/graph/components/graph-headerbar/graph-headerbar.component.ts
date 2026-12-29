@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import { DcfIconComponent } from '@decaf-ts/for-angular';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -24,7 +25,7 @@ interface GraphHeaderAction {
   selector: 'ngx-decaf-graph-headerbar',
   templateUrl: './graph-headerbar.component.html',
   styleUrls: ['./graph-headerbar.component.scss'],
-  imports: [CommonModule, GraphTemplatesGalleryComponent],
+  imports: [CommonModule, DcfIconComponent, GraphTemplatesGalleryComponent],
   standalone: true,
 })
 export class GraphHeaderbarComponent {
