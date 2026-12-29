@@ -84,6 +84,34 @@
     </div>
   </div>
 
+  <div [class]="theme.center">
+    @if (isRunning()) {
+      <ngx-decaf-button
+        [theme]="theme.buttonTheme"
+        fill="solid"
+        color="error"
+        [className]="theme.button"
+        title="Cancel run"
+        (clickEvent)="onCancel()"
+      >
+        Cancel
+      </ngx-decaf-button>
+    } @else {
+      <ngx-decaf-button
+        [theme]="theme.buttonTheme"
+        fill="solid"
+        color="primary"
+        [className]="theme.button"
+        [disabled]="runDisabled()"
+        [ariaLabel]="runTitle()"
+        [title]="runTitle()"
+        (clickEvent)="onRun()"
+      >
+        Start
+      </ngx-decaf-button>
+    }
+  </div>
+
   <div [class]="theme.right">
     @if (engineLabel()) {
       <span
@@ -104,75 +132,6 @@
         Invalid ({{ validationIssues().length }})
       </span>
     }
-
-    <!-- Save is a status, not a second filled primary. -->
-    <div [class]="theme.menuWrap">
-      <div [class]="theme.cluster">
-        <ngx-decaf-button
-          [theme]="theme.buttonTheme"
-          fill="clear"
-          color="light"
-          [className]="theme.button"
-          [disabled]="saveDisabled()"
-          [title]="saveTitle()"
-          (clickEvent)="onSave()"
-        >
-          @if (isSaving()) {
-            <ngx-decaf-spinner [theme]="theme.spinnerTheme" />
-            <span>Saving…</span>
-          } @else {
-            <span>Save</span>
-          }
-        </ngx-decaf-button>
-        <ngx-decaf-button
-          [theme]="theme.buttonTheme"
-          shape="round"
-          fill="clear"
-          color="light"
-          [className]="theme.button"
-          [ariaExpanded]="saveMenuOpen()"
-          ariaHasPopup="menu"
-          ariaLabel="Save options"
-          title="Save options"
-          (clickEvent)="toggleSaveMenu()"
-        >
-          <ngx-decaf-icon
-            name="chevron-down"
-            [size]="theme.iconSize"
-          />
-        </ngx-decaf-button>
-      </div>
-
-      @if (saveMenuOpen()) {
-        <div
-          [class]="theme.menu"
-          role="menu"
-        >
-          <button
-            type="button"
-            [class]="theme.menuItem"
-            role="menuitem"
-            [disabled]="saveDisabled()"
-            (click)="onSaveFromMenu()"
-          >
-            Save now
-          </button>
-          <div
-            [class]="theme.menuRow"
-            role="menuitemcheckbox"
-            [attr.aria-checked]="autoSaveEnabled()"
-          >
-            <ngx-decaf-checkbox
-              [switcher]="true"
-              name="autoSave"
-              label="Auto-save"
-              [checked]="autoSaveEnabled()"
-              (changeEvent)="onAutoSaveToggle($event)"
-            />
-          </div>
-        </div>
-      }
-    </div>
 
     @if (hasRun() && !isRunning()) {
       <div [class]="theme.cluster">
@@ -215,32 +174,6 @@
       >
         {{ debugErrorLabel() }}
       </span>
-    }
-
-    @if (isRunning()) {
-      <ngx-decaf-button
-        [theme]="theme.buttonTheme"
-        fill="solid"
-        color="error"
-        [className]="theme.button"
-        title="Cancel run"
-        (clickEvent)="onCancel()"
-      >
-        Cancel
-      </ngx-decaf-button>
-    } @else {
-      <ngx-decaf-button
-        [theme]="theme.buttonTheme"
-        fill="solid"
-        color="primary"
-        [className]="theme.button"
-        [disabled]="runDisabled()"
-        [ariaLabel]="runTitle()"
-        [title]="runTitle()"
-        (clickEvent)="onRun()"
-      >
-        Start
-      </ngx-decaf-button>
     }
   </div>
 </div>

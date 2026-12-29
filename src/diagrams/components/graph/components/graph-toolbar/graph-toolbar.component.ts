@@ -1,18 +1,14 @@
 import {
   Component,
-  ElementRef,
-  HostListener,
   inject,
   input,
   output,
   computed,
-  signal,
   OnDestroy,
   OnInit,
 } from '@angular/core';
-import { DcfButtonComponent, DcfCheckboxComponent, DcfIconComponent, DcfSpinnerComponent } from '@decaf-ts/for-angular';
+import { DcfButtonComponent, DcfIconComponent } from '@decaf-ts/for-angular';
 import { GraphHistoryService } from '../../services/GraphHistoryService';
-import { GraphSaveService } from '../../services/GraphSaveService';
 import { GraphAutoSaveService } from '../../services/GraphAutoSaveService';
 import { GraphKeyboardShortcutsService } from '../../services/GraphKeyboardShortcutsService';
 import { GraphEngineCapabilityService } from '../../capabilities';
@@ -31,25 +27,24 @@ import { graphToolbarTheme } from './theme';
 export type GraphToolbarRestoreSnapshot = GraphWorkflowSnapshot;
 
 /**
- * Graph editor toolbar: run/autosave toggles plus undo/redo/save controls,
- * wired to the history, save, autosave, and keyboard-shortcut services and
- * emitting restore requests for undo/redo. Built on the kit standard: kit
- * buttons, icons, spinner and auto-save switch, with the Tailwind class map in
- * `theme.ts` and no component stylesheet.
+ * Graph editor toolbar: undo/redo/arrange, node expand/collapse, the centered
+ * Start/Cancel run affordance and the status/retry chips, wired to the history,
+ * autosave, capability and keyboard-shortcut services and emitting restore
+ * requests for undo/redo. Save and its Auto-save switch live in the page's
+ * top row. Built on the kit standard: kit buttons and icons, with the Tailwind
+ * class map in `theme.ts` and no component stylesheet.
  */
 @Component({
   selector: 'app-graph-toolbar',
   standalone: true,
-  imports: [DcfButtonComponent, DcfCheckboxComponent, DcfIconComponent, DcfSpinnerComponent],
+  imports: [DcfButtonComponent, DcfIconComponent],
   templateUrl: './graph-toolbar.component.html',
 })
 export class GraphToolbarComponent implements OnInit, OnDestroy {
   /** Tailwind class map of the component (`theme.ts`). */
   protected readonly theme: IGraphToolbarTheme = graphToolbarTheme;
 
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly history = inject(GraphHistoryService);
-  readonly saveService = inject(GraphSaveService);
   private readonly autoSave = inject(GraphAutoSaveService);
   private readonly shortcuts = inject(GraphKeyboardShortcutsService);
   private readonly capabilities = inject(GraphEngineCapabilityService);
@@ -77,7 +72,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    * client and the run id, so the toolbar only forwards the intent.
    */
   readonly cancelWorkflowEvent = output<void>();
-  readonly saveWorkflowEvent = output<void>();
   /**
    * R2-3(9) (round-2): requests the editor return to the edit (unfaded)
    * mode after a run. The page owns the execution/inspection stores, so the
@@ -93,30 +87,20 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   /** Emits when the user asks to auto-arrange the workflow layout. */
   readonly arrangeWorkflowEvent = output<void>();
 
-  readonly autoSaveEnabled = this.autoSave.enabled;
-  readonly isSaving = this.saveService.saving;
-
-  /** Whether the selected engine allows editing/saving a workflow. */
-  readonly canSaveWorkflow = this.capabilities.canUpdateWorkflow;
   /** Whether the selected engine allows running a workflow. */
   readonly canRunWorkflow = this.capabilities.canRunWorkflow;
   /** Human-readable label for the selected engine, if any. */
   readonly engineLabel = this.capabilities.engineLabel;
 
   readonly canUndo = computed(() => {
-    if (this.autoSaveEnabled()) return false;
+    if (this.autoSave.enabled()) return false;
     return this.history.canUndoFor(this.workflowId());
   });
 
   readonly canRedo = computed(() => {
-    if (this.autoSaveEnabled()) return false;
+    if (this.autoSave.enabled()) return false;
     return this.history.canRedoFor(this.workflowId());
   });
-
-  readonly saveMessage = signal<string | null>(null);
-  readonly saveError = signal<string | null>(null);
-  /** Whether the Save status menu (save now + auto-save) is open. */
-  readonly saveMenuOpen = signal(false);
 
   /** Whether node faces render their full contextual detail (UI7). */
   readonly nodesExpanded = this.canvasControls.nodesExpanded;
@@ -173,24 +157,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
           : 'Start workflow'
   );
 
-  /**
-   * Whether Save is blocked (R2-3(8)): a loose/invalid graph must fail
-   * validation on save exactly as it does on Run (D5/G3-17), and the selected
-   * engine's capability manifest must not declare edit/update `NOT_SUPPORTED`
-   * (SAA-707). An invalid graph is never submittable from the toolbar, so Save
-   * is disabled and its title surfaces the structured issue count.
-   */
-  readonly saveDisabled = computed(() => this.isSaving() || this.invalid() || !this.canSaveWorkflow());
-
-  /** Save affordance title, surfacing the capability block or issue count. */
-  readonly saveTitle = computed(() =>
-    !this.canSaveWorkflow()
-      ? 'The selected engine does not support editing/saving workflows'
-      : this.invalid()
-        ? `Fix ${this.validationIssues().length} graph validation issue(s) before saving`
-        : 'Save workflow'
-  );
-
   ngOnInit(): void {
     this.history.setActiveWorkflow(this.workflowId());
     this.shortcuts.configure(this.workflowId(), (snapshot) => {
@@ -236,47 +202,6 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   /** Collapses every node to its compact canvas face (P4-10/UI7). */
   onCollapseAllNodes(): void {
     this.canvasControls.collapseAllNodes();
-  }
-
-  /**
-   * Applies the auto-save switch state emitted by the kit checkbox.
-   *
-   * @param event - Change detail emitted by `ngx-decaf-checkbox`; `value` is `'true'` when on.
-   */
-  onAutoSaveToggle(event: { value?: unknown }): void {
-    this.autoSave.setEnabled(event.value === 'true');
-  }
-
-  async onSave(): Promise<void> {
-    // R2-3(8): a loose/invalid graph must fail validation on save exactly
-    // as it does on Run — an invalid graph is never submittable.
-    if (this.saveDisabled()) return;
-    this.saveMenuOpen.set(false);
-    this.saveWorkflowEvent.emit();
-  }
-
-  /** Toggles the compact Save status menu (save now + auto-save). */
-  toggleSaveMenu(): void {
-    this.saveMenuOpen.update((open) => !open);
-  }
-
-  /** Saves from the Save status menu and closes it. */
-  async onSaveFromMenu(): Promise<void> {
-    if (this.saveDisabled()) return;
-    this.saveMenuOpen.set(false);
-    this.saveWorkflowEvent.emit();
-  }
-
-  /**
-   * Closes the save status menu when a click lands outside the toolbar.
-   *
-   * @param event - The document click event.
-   */
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.elementRef.nativeElement.contains(event.target as Node)) {
-      this.saveMenuOpen.set(false);
-    }
   }
 
   /**
