@@ -617,7 +617,9 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
     });
 
     it('reports unknown properties at debug level naming property and target component (REV-08)', () => {
-      const debugSpy = vi.spyOn(getLogger(NgxRenderingEngine), 'debug').mockImplementation(() => undefined);
+      const debugSpy = vi
+        .spyOn(Object.getPrototypeOf(getLogger(NgxRenderingEngine)), 'debug')
+        .mockImplementation(() => undefined);
       expect(() =>
         engine.renderRequest({
           source: { kind: 'component', component: FixturePlainComponent, props: { totallyUnknown: 1 } },
@@ -633,7 +635,9 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
     });
 
     it('does not report engine-owned event registries on components without those inputs', () => {
-      const debugSpy = vi.spyOn(getLogger(NgxRenderingEngine), 'debug').mockImplementation(() => undefined);
+      const debugSpy = vi
+        .spyOn(Object.getPrototypeOf(getLogger(NgxRenderingEngine)), 'debug')
+        .mockImplementation(() => undefined);
       const componentRef = {
         instance: {},
         setInput: vi.fn(),

@@ -34,6 +34,10 @@ describe('NgxEventHandler', () => {
     handler = new TestNgxEventHandler();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('reads the adapter from the DB_ADAPTER_PROVIDER_TOKEN token of its injector', () => {
     const adapter = { flavour: 'test' };
     handler.injector = { get: () => adapter } as unknown as EnvironmentInjector;
@@ -57,9 +61,10 @@ describe('NgxEventHandler', () => {
   });
 
   it('dispatches custom events via handle', async () => {
-    const logSpy = vi.spyOn(handler['log'].for(handler.handle), 'info');
+    const info = vi.fn();
+    vi.spyOn(handler['log'], 'for').mockReturnValue({ info } as never);
     await handler.handle({ name: 'custom' }, { key: 'val' } as unknown as Model);
-    expect(logSpy).toHaveBeenCalled();
+    expect(info).toHaveBeenCalled();
   });
 
   it('resolves lifecycle hooks and CRUD operations', async () => {
