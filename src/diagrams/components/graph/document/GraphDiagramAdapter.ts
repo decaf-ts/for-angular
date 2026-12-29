@@ -724,14 +724,24 @@ function graphCanvasEdgeDataOf(edge: GraphEdgeInstance): {
 }
 
 /**
+ * Canvas-only manual edge routes keyed by document edge id. Supplied by the
+ * renderer after auto-arrange so the projected edges draw the computed ELK
+ * routes (`routingMode: 'manual'`); never persisted in the document.
+ */
+export type GraphCanvasEdgeRoutes = Readonly<Record<string, readonly { x: number; y: number }[]>>;
+
+/**
  * Purely projects the canonical document into the ng-diagram model blueprint.
  * Canvas-only containment artifacts (loop-body ghost nodes and their mandatory
  * in/out edges) are projected from the document without constructor copies.
+ * When `edgeRoutes` carries a route for an edge, that edge projects in manual
+ * routing mode with the route points so the arranged layout keeps its clear
+ * edges until a user edit clears the routes.
  */
 export function graphWorkflowDocumentCanvasModelOf(
   document: GraphWorkflowDocument,
   catalogue: GraphNodeManifestReader,
-  options?: { includeLoopGhosts?: boolean }
+  options?: { includeLoopGhosts?: boolean; edgeRoutes?: GraphCanvasEdgeRoutes }
 ): GraphCanvasProjection {
   const nodes: Node[] = [];
   const edges: Edge[] = [];
@@ -882,6 +892,7 @@ export function graphWorkflowDocumentCanvasModelOf(
     const sourceId = canvasNodeIdFromEndpoint(edge.source, document, projectedBoundaryIds);
     const targetId = canvasNodeIdFromEndpoint(edge.target, document, projectedBoundaryIds);
     if (!sourceId || !targetId) continue;
+    const edgeRoute = options?.edgeRoutes?.[edge.id];
     const canvasEdge = {
       id: edge.id,
       type: 'graph-edge',
@@ -889,6 +900,9 @@ export function graphWorkflowDocumentCanvasModelOf(
       target: targetId,
       sourcePort: canvasConnectionPortOf(edge.source, document, catalogue, 'source'),
       targetPort: canvasConnectionPortOf(edge.target, document, catalogue, 'target'),
+      ...(edgeRoute && edgeRoute.length > 1
+        ? { routingMode: 'manual' as const, points: edgeRoute.map(({ x, y }) => ({ x, y })) }
+        : {}),
       data: graphCanvasEdgeDataOf(edge),
     } as Edge;
     edges.push(canvasEdge);
@@ -1068,6 +1082,18 @@ function canvasEdgeEndpointKeyOf(edge: Edge): string {
 }
 
 /**
+ * Runtime edge keys that survive a reconcile merge. A projected edge carrying
+ * manual routes (auto-arrange output) keeps its projected `points` and endpoint
+ * positions so the computed route wins over stale canvas-local runtime values.
+ */
+function reconciledRuntimeEdgeKeys<T extends string>(projected: Edge, keys: readonly T[]): readonly T[] {
+  const candidate = projected as { routingMode?: string; points?: unknown[] };
+  const hasManualRoute = candidate.routingMode === 'manual' && (candidate.points?.length ?? 0) > 0;
+  if (!hasManualRoute) return keys;
+  return keys.filter((key) => key !== 'points' && key !== 'sourcePosition' && key !== 'targetPosition');
+}
+
+/**
  * Canonical graph adapter bridging the document store and the ng-diagram canvas.
  */
 export class GraphDiagramAdapter {
@@ -1081,7 +1107,7 @@ export class GraphDiagramAdapter {
     document: GraphWorkflowDocument,
     catalogue: GraphNodeManifestReader,
     injector?: Injector,
-    options?: { includeLoopGhosts?: boolean }
+    options?: { includeLoopGhosts?: boolean; edgeRoutes?: GraphCanvasEdgeRoutes }
   ): ModelAdapter {
     const projection = graphWorkflowDocumentCanvasModelOf(document, catalogue, options);
     this.captureProjectedPositions(projection.nodes);
@@ -1139,7 +1165,12 @@ export class GraphDiagramAdapter {
     previousDiagram: ModelAdapter | null,
     catalogue: GraphNodeManifestReader,
     injector?: Injector,
-    options?: { restore?: boolean; applyViewport?: boolean; includeLoopGhosts?: boolean }
+    options?: {
+      restore?: boolean;
+      applyViewport?: boolean;
+      includeLoopGhosts?: boolean;
+      edgeRoutes?: GraphCanvasEdgeRoutes;
+    }
   ): ModelAdapter {
     if (!previousDiagram) {
       return this.toDiagram(document, catalogue, injector, options);
@@ -1194,7 +1225,7 @@ export class GraphDiagramAdapter {
         const projected = projectedById.get(canvasId);
         if (!projected) continue;
         const merged = { ...projected } as Edge;
-        for (const key of runtimeEdgeKeys) {
+        for (const key of reconciledRuntimeEdgeKeys(projected, runtimeEdgeKeys)) {
           if (current[key] !== undefined) {
             (merged as unknown as Record<string, unknown>)[key] = current[key];
           }
@@ -1230,7 +1261,7 @@ export class GraphDiagramAdapter {
         // semantic update pipeline).
         const renamed = { ...projectedEdge } as Edge;
         const currentCanvasEdge = canvasEdges[index] as Edge & Record<string, unknown>;
-        for (const key of runtimeEdgeKeys) {
+        for (const key of reconciledRuntimeEdgeKeys(projectedEdge, runtimeEdgeKeys)) {
           if (currentCanvasEdge[key] !== undefined) {
             (renamed as unknown as Record<string, unknown>)[key] = currentCanvasEdge[key];
           }
