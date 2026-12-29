@@ -2209,8 +2209,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * R2-3(5) (round-2): clicking outside the add-node popup closes it. The
    * pointerdown on the palette root (button + popup) is inside and never closes;
-   * a pointerdown anywhere else in the document closes the open palette and clears
-   * any pending add-node request so the next open starts clean.
+   * a pointerdown inside the canvas right rail is also ignored so its add-node
+   * button can both open and close the palette. A pointerdown anywhere else in
+   * the document closes the open palette and clears any pending add-node request
+   * so the next open starts clean.
    */
   @HostListener('document:pointerdown', ['$event'])
   onDocumentPointerDown(event: Event): void {
