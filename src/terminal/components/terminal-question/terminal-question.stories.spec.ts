@@ -1,6 +1,14 @@
 import { TerminalQuestionComponent } from '@decaf-ts/for-angular/terminal';
 
-import stories, { DarkMode, Default, Disabled, FreeText, MultiSelect, Secret } from './terminal-question.stories';
+import stories, {
+  DarkMode,
+  Default,
+  Disabled,
+  FreeText,
+  LongContent,
+  MultiSelect,
+  Secret,
+} from './terminal-question.stories';
 
 function argsOf(story: unknown): any {
   return ((story as { args?: any })?.args ?? {}) as any;
@@ -12,6 +20,7 @@ describe('terminal-question.stories — Storybook contract', () => {
     expect(stories.component).toBe(TerminalQuestionComponent);
     expect(Default).toBeDefined();
     expect(MultiSelect).toBeDefined();
+    expect(LongContent).toBeDefined();
     expect(FreeText).toBeDefined();
     expect(Secret).toBeDefined();
     expect(Disabled).toBeDefined();

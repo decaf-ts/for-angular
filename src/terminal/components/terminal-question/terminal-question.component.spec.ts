@@ -20,7 +20,7 @@ const QUESTIONS: TerminalQuestionItem[] = [
     header: 'Test suites',
     question: 'Which suites should run before the merge?',
     multiSelect: true,
-    options: [{ label: 'Unit' }, { label: 'End to end' }],
+    options: [{ label: 'Unit', description: 'Fast unit checks' }, { label: 'End to end' }],
   },
   {
     header: 'Deploy token',
@@ -141,10 +141,14 @@ describe('TerminalQuestionComponent', () => {
         'hint',
         'number',
         'option',
+        'optionBody',
+        'optionCheckbox',
         'optionDescription',
+        'optionDescriptionIndented',
         'optionLabel',
         'optionSelected',
         'options',
+        'optionsPanel',
         'prompt',
         'root',
       ].sort()
@@ -199,7 +203,7 @@ describe('TerminalQuestionComponent', () => {
     expect(groups(fixture)[0].querySelector('ngx-decaf-badge')).toBeNull();
   });
 
-  it('C12: every row is at least one control tall and the list is capped to four rows', () => {
+  it('C12: every row is at least one control tall, the option list scrolls to about half the window, and the answer row sits outside it', () => {
     const fixture = mount({ questions: QUESTIONS });
     const minHeight = 'min-h-(--dcf-control-height)';
 
@@ -212,10 +216,64 @@ describe('TerminalQuestionComponent', () => {
     expect(rowClasses).toHaveLength(5);
     for (const classList of rowClasses) expect(classList.contains(minHeight)).toBe(true);
 
-    const list = groups(fixture)[0].querySelector('[role="group"]') as HTMLElement;
+    const panel = groups(fixture)[0].querySelector('[role="group"]') as HTMLElement;
+    const list = groups(fixture)[0].querySelector('[data-terminal-question-options]') as HTMLElement;
     expect(list.classList.contains('overflow-y-auto')).toBe(true);
-    expect(terminalQuestionTheme.options).toContain('max-h-[calc(var(--dcf-control-height)*4+0.75rem)]');
-    expect(list.className).toContain('max-h-[calc(var(--dcf-control-height)*4+0.75rem)]');
+    expect(terminalQuestionTheme.options).toContain('max-h-[45dvh]');
+    expect(list.className).toContain('max-h-[45dvh]');
+    expect(panel.classList.contains('overflow-y-auto')).toBe(false);
+    expect(list.contains(answerRow(fixture, 0))).toBe(false);
+    expect(panel.contains(answerRow(fixture, 0))).toBe(true);
+    expect(list.contains(rows(fixture, 0)[0])).toBe(true);
+  });
+
+  it('stacks the label and the whole description in a column, number at the top, single and multi', () => {
+    const fixture = mount({ questions: QUESTIONS });
+    const body = terminalQuestionTheme.optionBody.split(/\s+/);
+
+    const single = rows(fixture, 0)[0].querySelector('button') as HTMLElement;
+    expect(single.classList.contains('items-start')).toBe(true);
+    expect(single.classList.contains('items-center')).toBe(false);
+    const singleNumber = single.querySelector('[aria-hidden="true"]') as HTMLElement;
+    expect(singleNumber.classList.contains('shrink-0')).toBe(true);
+    const singleBody = singleNumber.nextElementSibling as HTMLElement;
+    for (const token of body) expect(singleBody.classList.contains(token)).toBe(true);
+    const singleLabel = singleBody.querySelector('.terminal-question__option-label') as HTMLElement;
+    const singleDescription = singleBody.querySelector('.terminal-question__option-description') as HTMLElement;
+    expect(singleLabel.parentElement).toBe(singleBody);
+    expect(singleDescription.parentElement).toBe(singleBody);
+    expect(singleLabel.textContent?.trim()).toBe('Staging');
+    expect(singleDescription.textContent?.trim()).toBe('Ephemeral environment');
+
+    const multi = rows(fixture, 1)[0];
+    const multiNumber = multi.querySelector('[aria-hidden="true"]') as HTMLElement;
+    const multiBody = multiNumber.nextElementSibling as HTMLElement;
+    for (const token of body) expect(multiBody.classList.contains(token)).toBe(true);
+    const checkbox = multiBody.querySelector('ngx-decaf-checkbox') as HTMLElement;
+    const multiDescription = multiBody.querySelector('.terminal-question__option-description') as HTMLElement;
+    expect(checkbox.parentElement).toBe(multiBody);
+    expect(multiDescription.parentElement).toBe(multiBody);
+    expect(multiDescription.classList.contains('pl-[calc(var(--dcf-control-height)*5/9+0.5rem)]')).toBe(true);
+    const checkboxLabel = checkbox.querySelector('label') as HTMLElement;
+    for (const token of terminalQuestionTheme.optionCheckbox.split(/\s+/)) {
+      expect(checkboxLabel.classList.contains(token), token).toBe(true);
+    }
+  });
+
+  it('never truncates or hides overflow: descriptions and labels wrap and break long words', () => {
+    const fixture = mount({ questions: QUESTIONS });
+    const slots: string[] = Object.values(terminalQuestionTheme);
+
+    expect(terminalQuestionTheme.optionDescription).toContain('break-words');
+    expect(terminalQuestionTheme.optionLabel).toContain('break-words');
+    expect(terminalQuestionTheme.root).toContain('min-w-0');
+    for (const slot of slots) {
+      expect(slot).not.toContain('truncate');
+      expect(slot).not.toContain('overflow-x-hidden');
+    }
+    const description = rows(fixture, 0)[0].querySelector('.terminal-question__option-description') as HTMLElement;
+    expect(description.classList.contains('truncate')).toBe(false);
+    expect(description.classList.contains('break-words')).toBe(true);
   });
 
   it('marks the selected row with the important selected classes and aria-pressed (single)', () => {
@@ -345,6 +403,9 @@ describe('TerminalQuestionComponent', () => {
 
     expect(labels).toEqual(['Dismiss', 'Submit']);
     expect(actions.classList.contains('justify-end')).toBe(true);
+    expect(actions.classList.contains('ml-auto')).toBe(true);
+    expect(terminalQuestionTheme.footer).toContain('flex-wrap');
+    expect(terminalQuestionTheme.footer).not.toContain('justify-between');
     expect(button(fixture, 'Submit').type).toBe('submit');
     expect(button(fixture, 'Dismiss').type).toBe('button');
     expect(element(fixture).textContent).toContain('Use Tab / arrow keys to choose');

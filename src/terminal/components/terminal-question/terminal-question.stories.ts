@@ -9,9 +9,10 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * @module stories/terminal/terminal-question
  * @description Storybook stories for `TerminalQuestionComponent` (`ngx-decaf-terminal-question`).
  * @summary Covers a single-select question with option descriptions (`Default`, driven by the
- * `fn()` spies for `answeredEvent` and `cancelEvent`), a multi-select question (`MultiSelect`), a free-text
- * answer (`FreeText`), a secret answer (`Secret`), the disabled state and the closing `Dark mode`
- * story — it enters in dark and carries the in-canvas theme toggle.
+ * `fn()` spies for `answeredEvent` and `cancelEvent`), a multi-select question (`MultiSelect`), a
+ * long wrapping option (`LongContent`), a free-text answer (`FreeText`), a secret answer
+ * (`Secret`), the disabled state and the closing `Dark mode` story — it enters in dark and carries
+ * the in-canvas theme toggle.
  */
 const answeredEvent = fn();
 const cancelEvent = fn();
@@ -21,7 +22,10 @@ const QUESTIONS: TerminalQuestionItem[] = [
     header: 'Deploy target',
     question: 'Where should the build be deployed?',
     options: [
-      { label: 'Staging', description: 'Ephemeral environment, reset nightly' },
+      {
+        label: 'Staging',
+        description: 'Ephemeral environment, reset nightly after the smoke checks finish',
+      },
       { label: 'Production', description: 'Customer-facing cluster' },
     ],
   },
@@ -69,7 +73,34 @@ export const MultiSelect: Story = {
         header: 'Test suites',
         question: 'Which suites should run before the merge?',
         multiSelect: true,
-        options: [{ label: 'Unit' }, { label: 'Integration' }, { label: 'End to end' }],
+        options: [
+          { label: 'Unit', description: 'Fast checks for every component' },
+          { label: 'Integration' },
+          { label: 'End to end' },
+        ],
+      },
+    ],
+  },
+};
+
+export const LongContent: Story = {
+  name: 'Long content',
+  args: {
+    questions: [
+      {
+        header: 'Release channel',
+        question: 'Which release channel should receive the build, and how long should it stay pinned?',
+        options: [
+          {
+            label: 'Canary',
+            description:
+              'Routes the build to the first internal cohort and keeps it pinned until the operators promote or roll it back manually',
+          },
+          {
+            label: 'General availability',
+            description: 'Supercalifragilisticexpialidociousunbreakableclusteridentifier',
+          },
+        ],
       },
     ],
   },
