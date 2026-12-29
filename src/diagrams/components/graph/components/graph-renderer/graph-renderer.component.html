@@ -509,10 +509,7 @@
       <ng-content select="[graphFloatingControls]"></ng-content>
     </div>
 
-    <app-graph-canvas-dock
-      [isRunning]="isRunning()"
-      (arrangeWorkflowEvent)="handleDockArrange()"
-    />
+    <app-graph-canvas-dock />
   </div>
 
   <app-graph-logs-widget />

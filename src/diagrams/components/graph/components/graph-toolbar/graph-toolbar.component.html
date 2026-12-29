@@ -2,10 +2,10 @@
   class="graph-float-controls"
   [class]="theme.root"
 >
-  <!-- History and node expansion clusters live with the canvas, not with the
-       page's single primary action (§4.1). Each cluster is a floating pill; a
-       narrow canvas wraps the clusters as units instead of shrinking or
-       clipping their labels. Viewport controls (fit, zoom, arrange) live in the
+  <!-- History, arrange and node expansion clusters live with the canvas, not
+       with the page's single primary action (§4.1). Each cluster is a floating
+       pill; a narrow canvas wraps the clusters as units instead of shrinking or
+       clipping their labels. Viewport controls (fit, zoom) live in the
        bottom-left canvas control dock. -->
   <div [class]="theme.left">
     <div [class]="theme.cluster">
@@ -40,6 +40,21 @@
           name="arrow-forward-up"
           [size]="theme.iconSize"
         />
+      </ngx-decaf-button>
+      <span
+        [class]="theme.divider"
+        aria-hidden="true"
+      ></span>
+      <ngx-decaf-button
+        [theme]="theme.buttonTheme"
+        fill="clear"
+        color="light"
+        [className]="theme.button"
+        [disabled]="isRunning()"
+        title="Auto-arrange graph"
+        (clickEvent)="onArrange()"
+      >
+        Arrange
       </ngx-decaf-button>
     </div>
 

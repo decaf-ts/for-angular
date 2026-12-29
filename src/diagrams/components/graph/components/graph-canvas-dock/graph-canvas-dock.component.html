@@ -47,23 +47,4 @@
       [size]="theme.iconSize"
     />
   </ngx-decaf-button>
-  <span
-    [class]="theme.divider"
-    aria-hidden="true"
-  ></span>
-  <ngx-decaf-button
-    shape="round"
-    fill="clear"
-    color="light"
-    [className]="theme.button"
-    [disabled]="arrangeDisabled()"
-    ariaLabel="Arrange nodes"
-    [ngx-decaf-tooltip]="{ text: 'Arrange nodes automatically', position: 'top', limit: 0 }"
-    (clickEvent)="handleArrange()"
-  >
-    <ngx-decaf-icon
-      name="arrow-autofit-content"
-      [size]="theme.iconSize"
-    />
-  </ngx-decaf-button>
 </div>

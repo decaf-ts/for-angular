@@ -1,13 +1,11 @@
 /**
  * @module for-angular/stories/graph-canvas-dock
  * @summary Storybook stories for the graph canvas control dock.
- * @description Covers {@link GraphCanvasDockComponent}: the four-icon pill (Fit, Zoom in,
- * Zoom out, Arrange), the zoom-bound disabled states, Arrange disabled while a run is in
- * flight and the closing dark-palette story.
+ * @description Covers {@link GraphCanvasDockComponent}: the three-icon pill (Fit, Zoom in,
+ * Zoom out), the zoom-bound disabled states and the closing dark-palette story.
  */
 import { computed, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
 import { GraphCanvasControlService, GraphCanvasDockComponent } from '@decaf-ts/for-angular/diagrams';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
@@ -45,7 +43,6 @@ const meta: Meta<GraphCanvasDockComponent> = {
     [{ provide: GraphCanvasControlService, useValue: CANVAS_CONTROLS_MOCK }],
     {
       parameters: { dcfFrame: 'full' },
-      args: { isRunning: false, arrangeWorkflowEvent: fn() },
     }
   ),
 };
@@ -59,10 +56,7 @@ function dockStory(state: { canZoomIn?: boolean; canZoomOut?: boolean } = {}): S
       return {
         props: args,
         template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-          <app-graph-canvas-dock
-            [isRunning]="isRunning"
-            (arrangeWorkflowEvent)="arrangeWorkflowEvent()"
-          ></app-graph-canvas-dock>
+          <app-graph-canvas-dock></app-graph-canvas-dock>
         </div>`,
       };
     },
@@ -79,10 +73,7 @@ export const zoomAtMin: Story = {
     return {
       props: args,
       template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-canvas-dock
-          [isRunning]="isRunning"
-          (arrangeWorkflowEvent)="arrangeWorkflowEvent()"
-        ></app-graph-canvas-dock>
+        <app-graph-canvas-dock></app-graph-canvas-dock>
       </div>`,
     };
   },
@@ -96,27 +87,7 @@ export const zoomAtMax: Story = {
     return {
       props: args,
       template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-canvas-dock
-          [isRunning]="isRunning"
-          (arrangeWorkflowEvent)="arrangeWorkflowEvent()"
-        ></app-graph-canvas-dock>
-      </div>`,
-    };
-  },
-};
-
-/** A run in flight: Arrange is disabled; viewport controls stay available. */
-export const running: Story = {
-  args: { isRunning: true },
-  render: (args) => {
-    withZoomBounds({});
-    return {
-      props: args,
-      template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-canvas-dock
-          [isRunning]="isRunning"
-          (arrangeWorkflowEvent)="arrangeWorkflowEvent()"
-        ></app-graph-canvas-dock>
+        <app-graph-canvas-dock></app-graph-canvas-dock>
       </div>`,
     };
   },
@@ -125,7 +96,7 @@ export const running: Story = {
 /** Closing dark-palette story: the pill on a dark canvas. */
 export const DarkMode: Story = darkStory(
   `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-    <app-graph-canvas-dock [isRunning]="false"></app-graph-canvas-dock>
+    <app-graph-canvas-dock></app-graph-canvas-dock>
   </div>`,
   (args) => {
     withZoomBounds({});

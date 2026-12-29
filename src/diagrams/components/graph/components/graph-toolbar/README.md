@@ -1,11 +1,12 @@
 # `app-graph-toolbar`
 
-Floating control bar for the graph canvas: undo/redo, node expand/collapse, save status
-menu with auto-save switch, engine label, invalid badge, Edit, retry-failed-node, Cancel
-and Run. Fit, Zoom in, Zoom out and Arrange live in the bottom-left canvas control dock
-(`app-graph-canvas-dock`). Built on the kit standard: `ngx-decaf-button`,
-`ngx-decaf-icon`, `ngx-decaf-spinner` and `ngx-decaf-checkbox` (switch appearance), with
-the Tailwind class map in `theme.ts` and no component stylesheet.
+Floating control bar for the graph canvas: undo/redo, Arrange, node expand/collapse,
+save status menu with auto-save switch, engine label, invalid badge, Edit,
+retry-failed-node, Cancel and Run. Fit, Zoom in and Zoom out live in the bottom-left
+canvas control dock (`app-graph-canvas-dock`). Built on the kit standard:
+`ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-spinner` and `ngx-decaf-checkbox`
+(switch appearance), with the Tailwind class map in `theme.ts` and no component
+stylesheet.
 
 ## Consumer API
 
@@ -23,6 +24,7 @@ the Tailwind class map in `theme.ts` and no component stylesheet.
     (cancelWorkflowEvent)="cancel()"
     (restoreSnapshotEvent)="restore($event)"
     (editWorkflowEvent)="edit()"
+    (arrangeWorkflowEvent)="onArrangeWorkflow()"
   />
 </app-graph-renderer>
 ```
@@ -30,7 +32,7 @@ the Tailwind class map in `theme.ts` and no component stylesheet.
 Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `invalid`,
 `validationIssues`, `hasRun`. Outputs: `runWorkflowEvent`, `cancelWorkflowEvent`,
 `saveWorkflowEvent`, `editWorkflowEvent`, `restoreSnapshotEvent` with a
-`GraphWorkflowSnapshot`.
+`GraphWorkflowSnapshot`, and `arrangeWorkflowEvent`.
 
 ## Behaviour contracts
 
@@ -40,6 +42,8 @@ Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `inv
   blocks editing; both disabled controls explain why in their title.
 - Undo/redo are disabled while auto-save is enabled; undo, redo and shortcut restores
   emit `restoreSnapshotEvent`, the host restores the document.
+- Arrange sits after Undo/Redo behind a divider; it is disabled while `isRunning` is
+  true and emits `arrangeWorkflowEvent` (the page owns the history/autosave entry).
 - The toolbar registers its workflow with `GraphHistoryService` and attaches
   `GraphKeyboardShortcutsService` on init and detaches it on destroy.
 

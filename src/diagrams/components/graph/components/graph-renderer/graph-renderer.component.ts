@@ -501,8 +501,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly retryRunResultEvent = output<void>();
   /** Requests a workflow run from the dock header's run action. */
   readonly runWorkflowEvent = output<void>();
-  /** Requests an auto-arrange of the workflow layout from the canvas control dock. */
-  readonly arrangeWorkflowEvent = output<void>();
   /** Whether the selected engine and workflow may run (dock header run action gate). */
   readonly canRun = input<boolean>(true);
   /** Whether a workflow run is currently in flight (dock header run action state). */
@@ -1439,16 +1437,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       // its pre-gesture shape so the next reconcile drops the rejected edge.
       console.warn('[GraphRendererComponent] canvas mutation rejected', error);
     }
-  }
-
-  /**
-   * Forwards an arrange request from the canvas control dock to the host page,
-   * which owns the history/autosave bookkeeping around the layout commit. A run
-   * in flight is never disturbed by a re-arrange (DECAF-50 §4.12).
-   */
-  handleDockArrange(): void {
-    if (this.isRunning()) return;
-    this.arrangeWorkflowEvent.emit();
   }
 
   /**

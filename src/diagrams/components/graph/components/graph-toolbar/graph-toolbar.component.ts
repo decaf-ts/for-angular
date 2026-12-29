@@ -90,6 +90,8 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    */
   readonly hasRun = input<boolean>(false);
   readonly restoreSnapshotEvent = output<GraphToolbarRestoreSnapshot>();
+  /** Emits when the user asks to auto-arrange the workflow layout. */
+  readonly arrangeWorkflowEvent = output<void>();
 
   readonly autoSaveEnabled = this.autoSave.enabled;
   readonly isSaving = this.saveService.saving;
@@ -214,6 +216,16 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     if (entry) {
       this.restoreSnapshotEvent.emit(entry.snapshot);
     }
+  }
+
+  /**
+   * Requests an auto-arrange of the current workflow (DECAF-50 §4.12). The
+   * host owns the history/autosave bookkeeping, and a run in flight must never
+   * be disturbed by a re-arrange.
+   */
+  onArrange(): void {
+    if (this.isRunning()) return;
+    this.arrangeWorkflowEvent.emit();
   }
 
   /** Expands the contextual detail of every node on the canvas (P4-10/UI7). */
