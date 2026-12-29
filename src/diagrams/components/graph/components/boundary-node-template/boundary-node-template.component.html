@@ -10,7 +10,7 @@
     [class.graph-badge--failed]="statusLabel() === 'failed'"
     [class.graph-badge--skipped]="statusLabel() === 'skipped'"
     [class.graph-badge--cached]="statusLabel() === 'cached'"
-    [style.--graph-accent]="node().data.role === 'input' ? '#0f766e' : '#6d28d9'"
+    [style.--graph-accent]="node().data.role === 'input' ? 'var(--dcf-color-tertiary)' : 'var(--dcf-color-primary)'"
     tabindex="0"
     role="group"
     [attr.aria-label]="nodeAccessibleLabel()"

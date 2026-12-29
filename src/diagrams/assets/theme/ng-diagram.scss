@@ -5,6 +5,53 @@
 // the closest existing --dcf-* match to the package's default (see
 // node_modules/ng-diagram/{tokens,primitives}.css for the original values).
 :root {
+  /* Semantic tokens consumed directly by ng-diagram's own stylesheet. */
+  --ngd-diagram-background-color: var(--dcf-background-color);
+  --ngd-txt-primary-default: var(--dcf-color-text-primary);
+  --ngd-shadow: color-mix(in srgb, var(--dcf-color-contrast-black) 20%, transparent);
+  --ngd-node-bg-primary-default: var(--dcf-color-surface);
+  --ngd-node-stroke-primary-default: var(--dcf-color-outline);
+  --ngd-node-stroke-primary-hover: var(--dcf-color-primary);
+  --ngd-node-port-fill-default: var(--dcf-color-surface);
+  --ngd-node-port-fill-active: var(--dcf-color-primary);
+  --ngd-node-port-stroke-default: var(--dcf-color-neutral);
+  --ngd-node-port-stroke-active: var(--dcf-color-surface);
+  --ngd-pt-stroke-primary-default: var(--dcf-color-medium);
+  --ngd-ui-bg-primary-default: var(--dcf-color-surface);
+  --ngd-ui-bg-tertiary-default: var(--dcf-background-color);
+  --ngd-ui-border-color: var(--dcf-color-outline);
+  --ngd-ui-stroke-primary-focus: var(--dcf-color-outline);
+  --ngd-edge-handle-fill-default: var(--dcf-color-surface);
+  --ngd-edge-handle-fill-hover: var(--dcf-color-surface);
+  --ngd-edge-handle-fill-drag: var(--dcf-color-primary);
+  --ngd-edge-handle-stroke-default: var(--dcf-color-primary);
+  --ngd-edge-handle-stroke-hover: var(--dcf-color-primary);
+  --ngd-edge-handle-stroke-drag: var(--dcf-color-primary);
+  --ngd-edge-handle-halo-hover: rgba(var(--dcf-color-primary-rgb), 0.4);
+  --ngd-edge-handle-halo-drag: rgba(var(--dcf-color-primary-rgb), 0.4);
+  --ngd-relink-handle-fill: var(--ngd-edge-handle-fill-default);
+  --ngd-relink-handle-fill-hover: var(--ngd-edge-handle-fill-hover);
+  --ngd-relink-handle-fill-drag: var(--ngd-edge-handle-fill-drag);
+  --ngd-relink-handle-stroke: var(--ngd-edge-handle-stroke-default);
+  --ngd-relink-handle-stroke-hover: var(--ngd-edge-handle-stroke-hover);
+  --ngd-relink-handle-stroke-drag: var(--ngd-edge-handle-stroke-drag);
+  --ngd-relink-handle-halo-color-hover: var(--ngd-edge-handle-halo-hover);
+  --ngd-relink-handle-halo-color-drag: var(--ngd-edge-handle-halo-drag);
+  --ngd-transform-box: var(--dcf-color-tertiary);
+  --ngd-focus-ring-node-active: rgba(var(--dcf-color-primary-rgb), 0.4);
+  --ngd-button-gray-bg-default: var(--dcf-color-medium);
+  --ngd-button-gray-bg-hover: var(--dcf-color-medium-shade);
+  --ngd-button-gray-bg-active: var(--dcf-color-dark);
+  --ngd-background-line-minor-color: var(--dcf-color-outline);
+  --ngd-background-line-major-color: var(--dcf-color-neutral);
+  --ngd-default-edge-label-bg-primary-default: var(--dcf-color-surface);
+  --ngd-minimap-bg-primary-default: var(--dcf-color-surface);
+  --ngd-minimap-stroke-primary-default: var(--dcf-color-outline);
+  --ngd-nav-button-primary-default: var(--dcf-color-neutral);
+  --ngd-nav-button-primary-hover: rgba(var(--dcf-color-text-primary-rgb), 0.05);
+  --ngd-nav-button-primary-pressed: var(--dcf-color-primary);
+  --ngd-nav-button-primary-disabled: var(--dcf-color-text-disabled);
+
   --ngd-node-background-color: var(--dcf-color-surface);
   --ngd-node-border-color: var(--dcf-color-outline);
   --ngd-node-border-color-hover: var(--dcf-color-primary);

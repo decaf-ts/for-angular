@@ -178,9 +178,9 @@ describe('graph design foundation tokens — SCSS', () => {
   });
 
   it('exposes a single accent and its derived variants', () => {
-    expect(declaration(rootBlock, '--gx-accent')).toBe('#5b2ecc');
-    expect(declaration(rootBlock, '--gx-accent-strong')).toBe('#4c25b8');
-    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe('#ffffff');
+    expect(declaration(rootBlock, '--gx-accent')).toBe('var(--dcf-color-primary, #5b2ecc)');
+    expect(declaration(rootBlock, '--gx-accent-strong')).toBe('var(--dcf-color-primary-shade, #4c25b8)');
+    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe('var(--dcf-color-primary-contrast, #ffffff)');
     expect(declaration(rootBlock, '--gx-accent-soft')).toContain('var(--gx-accent)');
   });
 
@@ -271,15 +271,17 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
     expect(declaration(rootBlock, '--gx-line-height-body')).toBe(String(typography.lineHeightBody));
     expect(declaration(rootBlock, '--gx-line-height-label')).toBe(String(typography.lineHeightLabel));
     expect(declaration(rootBlock, '--gx-label-letter-spacing')).toBe(typography.labelLetterSpacing);
-    expect(declaration(rootBlock, '--gx-accent')).toBe(accent.primary);
-    expect(declaration(rootBlock, '--gx-accent-strong')).toBe(accent.strong);
-    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe(accent.contrast);
+    expect(declaration(rootBlock, '--gx-accent')).toBe(`var(--dcf-color-primary, ${accent.primary})`);
+    expect(declaration(rootBlock, '--gx-accent-strong')).toBe(`var(--dcf-color-primary-shade, ${accent.strong})`);
+    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe(
+      `var(--dcf-color-primary-contrast, ${accent.contrast})`
+    );
     expect(declaration(rootBlock, '--gx-border-width')).toBe(px(borders.width));
     expect(declaration(rootBlock, '--gx-border-width-strong')).toBe(px(borders.widthStrong));
-    expect(declaration(rootBlock, '--gx-radius-sm')).toBe(px(borders.radiusSmall));
-    expect(declaration(rootBlock, '--gx-radius-md')).toBe(px(borders.radiusMedium));
-    expect(declaration(rootBlock, '--gx-radius-lg')).toBe(px(borders.radiusLarge));
-    expect(declaration(rootBlock, '--gx-radius-xl')).toBe(px(borders.radiusExtraLarge));
+    expect(toPx(declaration(rootBlock, '--gx-radius-sm')!, resolvedDesktop)).toBe(borders.radiusSmall);
+    expect(toPx(declaration(rootBlock, '--gx-radius-md')!, resolvedDesktop)).toBe(borders.radiusMedium);
+    expect(toPx(declaration(rootBlock, '--gx-radius-lg')!, resolvedDesktop)).toBe(borders.radiusLarge);
+    expect(toPx(declaration(rootBlock, '--gx-radius-xl')!, resolvedDesktop)).toBe(borders.radiusExtraLarge);
     expect(declaration(rootBlock, '--gx-radius-pill')).toBe(px(borders.radiusPill));
     expect(toPx(declaration(rootBlock, '--gx-control-height')!, resolvedDesktop)).toBe(density.compactControlHeight);
     expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, resolvedDesktop)).toBe(
@@ -341,7 +343,9 @@ describe('graph design foundation tokens — a11y primitives', () => {
 
   it('ties the focus-ring colour to the single accent', () => {
     expect(declaration(rootBlock, '--gx-focus-ring-color')).toBe('var(--gx-accent)');
-    expect(declaration(rootBlock, '--gx-accent')).toBe(GRAPH_DESIGN_TOKEN_VALUES.accent.primary);
+    expect(declaration(rootBlock, '--gx-accent')).toBe(
+      `var(--dcf-color-primary, ${GRAPH_DESIGN_TOKEN_VALUES.accent.primary})`
+    );
   });
 });
 
@@ -356,6 +360,43 @@ describe('graph theme loads the foundation globally', () => {
     expect(css).toContain('.gx-focus-ring:focus-visible');
     expect(css).toContain('.gx-touch-target');
   });
+
+  it('remaps the ng-diagram component tokens and keeps dark mode class-based', () => {
+    const scss = readFileSync(themeFile, 'utf8');
+    const tokensScss = readFileSync(tokensFile, 'utf8');
+    expect(scss).toContain('@use "./ng-diagram"');
+    expect(scss).toContain('--gx-node-surface: var(--dcf-color-surface');
+    expect(scss).toContain('--gx-node-border: var(--dcf-color-outline');
+    expect(scss).toContain('--gx-node-text: var(--dcf-color-text-primary');
+    expect(scss).toContain('html.dcf-palette-dark');
+    expect(scss).not.toMatch(/@media\s*\(prefers-color-scheme/);
+    expect(tokensScss).not.toMatch(/@media\s*\(prefers-color-scheme/);
+    const ngDiagram = readFileSync(join(root, 'src/diagrams/assets/theme/ng-diagram.scss'), 'utf8');
+    expect(ngDiagram).toContain('--ngd-diagram-background-color: var(--dcf-background-color)');
+    expect(ngDiagram).toContain('--ngd-node-background-color: var(--dcf-color-surface)');
+    expect(ngDiagram).toContain('--ngd-port-background-color: var(--dcf-color-surface)');
+  });
+});
+
+describe('graph canvas node templates — flat, kit-token surfaces', () => {
+  const templates = [
+    'graph-node-template/graph-node-template.component.scss',
+    'boundary-node-template/boundary-node-template.component.scss',
+    'graph-ghost-node-template/graph-ghost-node-template.component.scss',
+  ];
+
+  for (const template of templates) {
+    it(`${template} has no colour literal and no gradient`, () => {
+      const scss = readFileSync(
+        join(root, 'src/diagrams/components/graph/components', template),
+        'utf8'
+      );
+      expect(scss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(scss).not.toMatch(/rgba?\(/);
+      expect(scss).not.toMatch(/(?:linear|radial)-gradient\(/);
+      expect(scss).toMatch(/var\(--gx-node-/);
+    });
+  }
 });
 
 describe('graph shell consumes the foundation tokens', () => {

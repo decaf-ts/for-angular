@@ -33,7 +33,7 @@
 }
 
 .graph-node {
-  --node-border: color-mix(in srgb, var(--graph-accent) 78%, white);
+  --node-border: color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 55%, var(--gx-node-border));
 
   position: relative;
   /* Geometry is manifest-authoritative (D1/G3-01): the node fills the
@@ -46,18 +46,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  color: #f8fafc;
-  background:
-    radial-gradient(
-      circle at 30% 20%,
-      color-mix(in srgb, var(--graph-accent) 32%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(160deg, rgba(15, 23, 42, 0.97), rgba(2, 6, 23, 0.95));
+  color: var(--gx-node-text);
+  background: var(--gx-node-surface);
   border: 1.5px solid var(--node-border);
+  border-radius: var(--gx-node-radius);
   box-shadow:
-    0 12px 30px rgba(2, 6, 23, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    var(--gx-node-shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--dcf-color-contrast-white) 6%, transparent);
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -73,83 +68,83 @@
 /* OD11: the node surface is in the tab order so keyboard users can open it.
    Give it the shared focus ring instead of relying on the hover lift. */
 .graph-node:focus-visible {
-  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color);
   outline-offset: var(--gx-focus-ring-offset, 2px);
 }
 
 /* ---- selection / connecting ---- */
 
 .graph-node--selected {
-  border-color: var(--graph-accent);
+  border-color: var(--graph-accent, var(--gx-node-status-accent));
   box-shadow:
-    0 12px 30px rgba(2, 6, 23, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 0 3px color-mix(in srgb, var(--graph-accent) 45%, transparent);
+    var(--gx-node-shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--dcf-color-contrast-white) 8%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--gx-node-status-accent) 45%, transparent);
 }
 
 .graph-node--connecting {
-  border-color: #f59e0b;
+  border-color: var(--gx-node-status-info);
   box-shadow:
-    0 12px 30px rgba(245, 158, 11, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 0 3px rgba(245, 158, 11, 0.35);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-info) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--dcf-color-contrast-white) 8%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--gx-node-status-info) 35%, transparent);
 }
 
 /* ---- execution status (DECAF-48 §4.5 visual styles) ---- */
 
 .graph-node--running {
-  border-color: #22c55e;
+  border-color: var(--gx-node-status-success);
   box-shadow:
-    0 12px 30px rgba(34, 197, 94, 0.25),
-    0 0 0 2px rgba(34, 197, 94, 0.3);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
   animation: graph-node-pulse 1.2s ease-in-out infinite;
 }
 
 .graph-node--blocked {
-  border-color: #eab308;
+  border-color: var(--gx-node-status-warning);
   box-shadow:
-    0 12px 30px rgba(234, 179, 8, 0.2),
-    0 0 0 2px rgba(234, 179, 8, 0.25);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-warning) 20%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-warning) 25%, transparent);
 }
 
 .graph-node--succeeded {
-  border-color: #22c55e;
+  border-color: var(--gx-node-status-success);
   box-shadow:
-    0 12px 30px rgba(34, 197, 94, 0.22),
-    0 0 0 2px rgba(34, 197, 94, 0.3);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 22%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
 }
 
 .graph-node--failed {
-  border-color: #ef4444;
+  border-color: var(--gx-node-status-danger);
   box-shadow:
-    0 12px 30px rgba(239, 68, 68, 0.25),
-    0 0 0 2px rgba(239, 68, 68, 0.3);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-danger) 25%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-danger) 30%, transparent);
 }
 
 .graph-node--skipped {
   /* R4-5: a skipped node still ran (the engine short-circuited it), so it gets
      the same green outline as every other executed node. The old
      opacity/grayscale fade made executed nodes harder to read. */
-  border-color: #22c55e;
+  border-color: var(--gx-node-status-success);
   box-shadow:
-    0 12px 30px rgba(34, 197, 94, 0.2),
-    0 0 0 2px rgba(34, 197, 94, 0.25);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 20%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent);
 }
 
 /* D5/G3-16: a node carrying a structured validation issue is highlighted on
    the canvas so the invalid graph state is visible per node. */
 .graph-node--invalid {
-  border-color: #f97316;
+  border-color: var(--gx-node-status-warning);
   box-shadow:
-    0 12px 30px rgba(249, 115, 22, 0.22),
-    0 0 0 2px rgba(249, 115, 22, 0.35);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-warning) 22%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-warning) 35%, transparent);
 }
 
 .graph-node--cached {
-  border-color: #22c55e;
+  border-color: var(--gx-node-status-success);
   box-shadow:
-    0 12px 30px rgba(34, 197, 94, 0.2),
-    0 0 0 2px rgba(34, 197, 94, 0.25);
+    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 20%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent);
 }
 
 @keyframes graph-node-pulse {
@@ -167,7 +162,7 @@
 .graph-node--pinned {
   opacity: 0.5;
   border-style: dashed;
-  border-color: #a855f7;
+  border-color: var(--gx-node-status-accent);
   /* D4/G3-10: a pinned node stays fully interactive — double-click must
      ALWAYS open the CRUD form. The old cosmetic pin disabled pointer events
      on the whole node, which swallowed the double-click after pinning. */
@@ -179,7 +174,7 @@
 .graph-node--disabled {
   opacity: 0.55;
   border-style: dashed;
-  border-color: rgba(148, 163, 184, 0.7);
+  border-color: color-mix(in srgb, var(--gx-node-border-strong) 70%, transparent);
   filter: grayscale(0.7);
 }
 
@@ -239,27 +234,27 @@
 
 .graph-node__status--running,
 .graph-node__status--success {
-  background: rgba(34, 197, 94, 0.85);
-  border-color: rgba(34, 197, 94, 0.95);
-  color: #052e16;
+  background: var(--gx-node-pill-success-bg);
+  border-color: var(--gx-node-pill-success-border);
+  color: var(--gx-node-pill-success-fg);
 }
 
 .graph-node__status--error {
-  background: rgba(239, 68, 68, 0.9);
-  border-color: rgba(239, 68, 68, 0.95);
-  color: #fff;
+  background: var(--gx-node-pill-error-bg);
+  border-color: var(--gx-node-pill-error-border);
+  color: var(--gx-node-pill-error-fg);
 }
 
 .graph-node__status--skipped {
-  background: rgba(148, 163, 184, 0.85);
-  border-color: rgba(148, 163, 184, 0.95);
-  color: #0f172a;
+  background: var(--gx-node-pill-skipped-bg);
+  border-color: var(--gx-node-pill-skipped-border);
+  color: var(--gx-node-pill-skipped-fg);
 }
 
 .graph-node__status--pinned {
-  background: rgba(168, 85, 247, 0.9);
-  border-color: rgba(168, 85, 247, 0.95);
-  color: #faf5ff;
+  background: var(--gx-node-pill-pinned-bg);
+  border-color: var(--gx-node-pill-pinned-border);
+  color: var(--gx-node-pill-pinned-fg);
 }
 
 /* ---- icon ---- */
@@ -271,8 +266,8 @@
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--graph-accent) 30%, rgba(15, 23, 42, 0.6));
-  border: 1.5px solid color-mix(in srgb, var(--graph-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 18%, var(--gx-node-surface));
+  border: 1.5px solid color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 45%, transparent);
   font-size: 1.3rem;
   line-height: 1;
   position: relative;
@@ -281,14 +276,14 @@
 .graph-node__icon-fallback {
   font-size: 1.1rem;
   font-weight: 700;
-  color: color-mix(in srgb, var(--graph-accent) 70%, white);
+  color: var(--gx-node-text);
 }
 
 .graph-node__icon-svg {
   width: 1.3rem;
   height: 1.3rem;
   fill: none;
-  stroke: color-mix(in srgb, var(--graph-accent) 70%, white);
+  stroke: var(--gx-node-text);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -310,7 +305,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgba(241, 245, 249, 0.9);
+  color: var(--gx-node-text);
 }
 
 /* ---- actions zone (top-right, grouped for RTL reorientation) ---- */
@@ -366,38 +361,39 @@
 }
 
 .graph-node__btn--delete {
-  border: 1px solid rgba(239, 68, 68, 0.6);
-  background: rgba(15, 23, 42, 0.9);
-  color: #fca5a5;
+  border: 1px solid color-mix(in srgb, var(--gx-node-status-danger) 60%, transparent);
+  background: var(--gx-node-action-bg);
+  color: var(--gx-danger-fg);
   font-size: 0.85rem;
 }
 
 .graph-node__btn--disable {
-  border: 1px solid rgba(148, 163, 184, 0.7);
-  background: rgba(15, 23, 42, 0.9);
-  color: #cbd5e1;
+  border: 1px solid color-mix(in srgb, var(--gx-node-border-strong) 70%, transparent);
+  background: var(--gx-node-action-bg);
+  color: var(--gx-node-text-muted);
   font-size: 0.55rem;
 }
 
 .graph-node__btn--disabled {
-  border-color: #fca5a5;
-  background: rgba(239, 68, 68, 0.75);
-  color: #fff;
+  border-color: var(--gx-node-status-danger);
+  background: var(--gx-node-status-danger);
+  color: var(--gx-node-pill-error-fg);
 }
 
 .graph-node__btn--pin {
-  border: 1px solid rgba(168, 85, 247, 0.6);
-  background: rgba(15, 23, 42, 0.9);
-  color: #c4b5fd;
+  border: 1px solid color-mix(in srgb, var(--gx-node-status-accent) 60%, transparent);
+  background: var(--gx-node-action-bg);
+  color: var(--gx-accent-fg);
 }
 
 .graph-node__btn--pinned {
-  background: rgba(168, 85, 247, 0.7);
-  border-color: #c4b5fd;
+  background: var(--gx-node-status-accent);
+  border-color: var(--gx-node-pill-pinned-border);
+  color: var(--gx-node-pill-pinned-fg);
 }
 
 .graph-node__btn:focus-visible {
-  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color);
   outline-offset: var(--gx-focus-ring-offset, 2px);
 }
 
@@ -572,7 +568,7 @@
 }
 
 .graph-node__port--ghost .graph-node__port-label {
-  color: #cbd5e1;
+  color: var(--gx-node-text-muted);
   border-style: dashed;
   opacity: 0.85;
 }
@@ -581,7 +577,7 @@
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 999px;
-  border: 1px dashed rgba(148, 163, 184, 0.8);
+  border: 1px dashed var(--gx-node-border-strong);
   background: transparent;
 }
 
@@ -589,12 +585,12 @@
 .graph-node__port--connection {
   justify-content: center;
   flex-direction: column;
-  --connection-color: var(--connection-color, #64748b);
+  --connection-color: var(--connection-color, var(--gx-node-border));
 }
 
 ::ng-deep .graph-node__port--connection ng-diagram-port .ng-diagram-port__anchor {
   background: var(--connection-color) !important;
-  border-color: color-mix(in srgb, var(--connection-color) 70%, white) !important;
+  border-color: color-mix(in srgb, var(--connection-color) 70%, var(--dcf-color-contrast-white)) !important;
 }
 
 /* ---- port labels — readable on every visible port (D2/G3-09) ---- */
@@ -607,9 +603,9 @@
   line-height: 1.2;
   padding: 1px 4px;
   border-radius: 3px;
-  color: #e2e8f0;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--gx-node-port-label-fg);
+  background: var(--gx-node-port-label-bg);
+  border: 1px solid var(--gx-node-port-label-border);
   pointer-events: none;
   /* D2: the hover-only `opacity: 0` treatment is superseded — a label on a
      visible port is persistent and readable. */
@@ -666,7 +662,7 @@
 /* value-bound (literal/expression) input port — visible with a value badge
    instead of vanishing (D2/G3-07). */
 .graph-node__port--value-bound .graph-node__port-label {
-  color: #fbbf24;
+  color: var(--gx-warning-fg);
 }
 
 .graph-node__port-value {
@@ -677,9 +673,9 @@
   line-height: 1.2;
   padding: 1px 4px;
   border-radius: 3px;
-  color: #0f172a;
-  background: rgba(251, 191, 36, 0.9);
-  border: 1px solid rgba(251, 191, 36, 0.6);
+  color: var(--gx-node-port-value-fg);
+  background: var(--gx-node-port-value-bg);
+  border: 1px solid var(--gx-node-port-value-border);
   pointer-events: none;
   z-index: 4;
 }
@@ -698,7 +694,7 @@
 
 /* required input ports stay visible even when unconnected (D2/G3-06) */
 .graph-node__port--required .graph-node__port-label {
-  color: #fca5a5;
+  color: var(--gx-danger-fg);
 }
 
 /* default port is always visible */

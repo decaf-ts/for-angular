@@ -36,9 +36,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1.5px dashed rgba(148, 163, 184, 0.5);
-  border-radius: 12px;
+  background: var(--gx-node-surface);
+  border: 1.5px dashed var(--gx-node-border);
+  border-radius: var(--dcf-radius-md);
   cursor: pointer;
   transition:
     border-color 0.15s,
@@ -47,8 +47,8 @@
 }
 
 .graph-ghost-node:hover {
-  border-color: #eab308;
-  background: rgba(234, 179, 8, 0.12);
+  border-color: var(--gx-node-status-warning);
+  background: color-mix(in srgb, var(--gx-node-status-warning) 12%, var(--gx-node-surface));
   transform: scale(1.05);
 }
 
@@ -68,18 +68,18 @@
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: rgba(234, 179, 8, 0.2);
-  border: 1.5px solid rgba(234, 179, 8, 0.6);
+  background: color-mix(in srgb, var(--gx-node-status-warning) 18%, var(--gx-node-surface));
+  border: 1.5px solid color-mix(in srgb, var(--gx-node-status-warning) 60%, transparent);
   font-size: 1.1rem;
   font-weight: 700;
-  color: #eab308;
+  color: var(--gx-warning-fg);
   line-height: 1;
 }
 
 .graph-ghost-node__label {
   font-size: var(--gx-font-size-label);
   font-weight: 600;
-  color: rgba(203, 213, 225, 0.7);
+  color: var(--gx-node-text-muted);
   white-space: nowrap;
 }
 
