@@ -157,6 +157,34 @@ describe('TerminalApprovalComponent', () => {
     expectSlotRendered(fixture, terminalApprovalTheme.optionSelected);
   });
 
+  it('sets the kit type tokens on every text part', () => {
+    const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
+    const classOf = (node: Element | null): string[] => Array.from(node?.classList ?? []);
+    const expectTokens = (node: Element | null, slot: string, tokens: string[]): void => {
+      const list = classOf(node);
+      for (const token of tokens) expect(list, `${slot} missing ${token}`).toContain(token);
+    };
+    const el = element(fixture);
+
+    expectTokens(el.querySelector('h3'), 'title', ['text-sm', 'font-semibold']);
+    expectTokens(el.querySelector('[role="status"]'), 'status', ['text-xs']);
+    expectTokens(el.querySelector('[data-terminal-approval-command]')?.closest('p') ?? null, 'blockLine', ['text-sm']);
+    for (const muted of Array.from(el.querySelectorAll(`.${terminalApprovalTheme.blockMuted.split(' ')[0]}`))) {
+      expectTokens(muted, 'blockMuted', ['text-sm']);
+    }
+    expectTokens(el.querySelector('[data-terminal-approval-arguments]'), 'arguments', ['text-xs']);
+    expectTokens(el.querySelector(`.${terminalApprovalTheme.number.split(' ')[0]}`), 'number', ['text-sm']);
+    expectTokens(el.querySelector(`.${terminalApprovalTheme.optionLabel.split(' ')[0]}`), 'optionLabel', [
+      'text-sm',
+      'font-semibold',
+    ]);
+    expectTokens(el.querySelector(`.${terminalApprovalTheme.optionDescription.split(' ')[0]}`), 'optionDescription', [
+      'text-sm',
+    ]);
+    expectTokens(choicesTrigger(fixture), 'trigger', ['text-sm']);
+    expectTokens(el.querySelector(`.${terminalApprovalTheme.hint.split(' ')[0]}`), 'hint', ['text-xs']);
+  });
+
   it('applies the tone slot of each choice to its trigger and menu item', () => {
     const fixture = mount({ payload: { ...PAYLOAD, choices: CHOICES } });
     const tone = (name: keyof typeof terminalApprovalTheme.tone): string[] =>

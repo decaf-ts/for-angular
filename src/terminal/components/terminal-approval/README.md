@@ -103,7 +103,7 @@ disabled guard), the `IDecafComponent` surface and the dark on/off reaction.
 
 ## Kit composition (2026-12-23)
 
-Options are flat numbered `role="radio"` rows (Allow, Always allow unless `disableAlways`, the choice picker when `payload.choices` is non-empty, Deny and the borderless free-text input) and the footer holds one solid Confirm `ngx-decaf-button`; Escape cancels. The theme sets no font-size or control height.
+Options are flat numbered `role="radio"` rows (Allow, Always allow unless `disableAlways`, the choice picker when `payload.choices` is non-empty, Deny and the borderless free-text input) and the footer holds one solid Confirm `ngx-decaf-button`; Escape cancels. Font sizes come from the kit type tokens on every text slot (`text-sm` on title, block lines, numbers, option labels and descriptions, trigger; `text-xs` on status, arguments and hint) so nothing is inherited from the host; the `--dcf-font-size` setting (14 px, 16 px in large windows) drives size and line height. Control heights still come from the kit.
 
 ## Layout and contract (owner reference, 2026-12-23)
 

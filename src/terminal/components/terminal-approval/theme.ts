@@ -1,8 +1,10 @@
 /**
  * @module terminal/components/terminal-approval/theme
  * @description Theme of the terminal approval card.
- * @summary Layout and colour slots only: sizes, fonts and control heights are inherited from the kit
- * components (`ngx-decaf-button`, `ngx-decaf-select`, `ngx-decaf-input`, `ngx-decaf-icon`). Colours use the
+ * @summary Layout and colour slots: font sizes and line heights come from the kit type tokens
+ * (`text-sm`, `text-xs` — both derived from `--dcf-font-size`), set on every text slot so nothing is
+ * inherited from outside the card; control heights still come from the kit components
+ * (`ngx-decaf-button`, `ngx-decaf-select`, `ngx-decaf-input`, `ngx-decaf-icon`). Colours use the
  * same light/`dark:` token pairs as the kit themes; there are no hex values.
  */
 
@@ -77,25 +79,29 @@ export interface ITerminalApprovalTheme {
  */
 export const terminalApprovalTheme = {
   root: 'terminal-approval flex flex-col gap-3 rounded-lg border border-gray-200 px-4 py-3 text-gray-900 dark:border-gray-700 dark:text-white',
-  title: 'terminal-approval__title m-0 font-semibold text-gray-900 dark:text-white',
-  status: 'terminal-approval__status m-0 flex items-center gap-1.5 text-gray-500 dark:text-gray-400',
+  title: 'terminal-approval__title m-0 text-sm font-semibold text-gray-900 dark:text-white',
+  status:
+    'terminal-approval__status m-0 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400',
   block:
     'terminal-approval__block flex flex-col gap-1 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-gray-900 dark:border-gray-700 dark:bg-white/[0.03] dark:text-white',
-  blockLine: 'terminal-approval__block-line m-0 wrap-anywhere whitespace-pre-wrap',
-  blockMuted: 'terminal-approval__block-muted m-0 wrap-anywhere text-gray-500 dark:text-gray-400',
+  blockLine: 'terminal-approval__block-line m-0 wrap-anywhere whitespace-pre-wrap text-sm',
+  blockMuted:
+    'terminal-approval__block-muted m-0 wrap-anywhere text-sm text-gray-500 dark:text-gray-400',
   prompt: 'terminal-approval__prompt text-gray-500 dark:text-gray-400',
   arguments:
-    'terminal-approval__arguments m-0 max-h-48 overflow-auto font-mono text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-white dark:focus-visible:outline-primary-400',
+    'terminal-approval__arguments m-0 max-h-48 overflow-auto font-mono text-xs text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-white dark:focus-visible:outline-primary-400',
   options: 'terminal-approval__options flex flex-col gap-0.5',
   option:
     'terminal-approval__option flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-2 rounded-sm min-h-(--dcf-control-height) rounded-sm px-2 py-1 text-left text-gray-900 transition-colors hover:bg-gray-100 focus-visible:bg-primary-50 focus-within:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500 motion-reduce:transition-none dark:text-white dark:hover:bg-white/[0.05] dark:focus-visible:bg-primary-500/15 dark:focus-within:bg-primary-500/15 dark:focus-visible:outline-primary-400',
   optionSelected: 'bg-primary-50! dark:bg-primary-500/15!',
-  number: 'terminal-approval__number min-w-6 shrink-0 tabular-nums text-gray-500 dark:text-gray-400',
-  optionLabel: 'terminal-approval__option-label shrink-0 font-semibold',
-  optionDescription: 'terminal-approval__option-description min-w-0 text-gray-500 dark:text-gray-400',
+  number:
+    'terminal-approval__number min-w-6 shrink-0 tabular-nums text-sm text-gray-500 dark:text-gray-400',
+  optionLabel: 'terminal-approval__option-label shrink-0 text-sm font-semibold',
+  optionDescription:
+    'terminal-approval__option-description min-w-0 text-sm text-gray-500 dark:text-gray-400',
   select: 'terminal-approval__select relative inline-block min-w-0',
   trigger:
-    'terminal-approval__trigger inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-primary-400',
+    'terminal-approval__trigger inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-primary-400',
   panel:
     'absolute z-40 left-0 bottom-full mb-1 min-w-max overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800',
   choiceItem: 'flex items-center gap-2',
@@ -108,6 +114,6 @@ export const terminalApprovalTheme = {
   field:
     'terminal-approval__field min-w-0 flex-1 [&_input]:border-0 [&_input]:bg-transparent! [&_input]:px-0 [&_input]:shadow-none [&_input]:ring-0 [&_input]:focus:ring-0 [&_input]:focus:border-0',
   footer: 'terminal-approval__footer flex flex-wrap items-center justify-between gap-2',
-  hint: 'terminal-approval__hint m-0 flex items-center gap-1.5 text-gray-500 dark:text-gray-400',
+  hint: 'terminal-approval__hint m-0 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400',
   actions: 'terminal-approval__actions flex flex-wrap justify-end gap-2',
 } as const satisfies ITerminalApprovalTheme;

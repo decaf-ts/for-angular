@@ -23,6 +23,13 @@
             color="light"
             fill="outline"
             shape="rounded"
+            [theme]="{
+              size: {
+                small: resolvedTheme().badge,
+                default: resolvedTheme().badge,
+                large: resolvedTheme().badge,
+              },
+            }"
           >
             {{ question.header }}
           </ngx-decaf-badge>
@@ -68,6 +75,7 @@
                 <span [class]="resolvedTheme().optionBody">
                   <ngx-decaf-checkbox
                     class="block min-w-0"
+                    [theme]="{ optionText: resolvedTheme().optionCheckboxText }"
                     [className]="resolvedTheme().optionCheckbox"
                     [name]="questionName(index) + '-' + n"
                     [label]="option.label"
@@ -133,7 +141,7 @@
           (keydown.enter)="handleEnter($event)"
         >
           <span
-            [class]="resolvedTheme().number"
+            [class]="resolvedTheme().number + ' ' + resolvedTheme().numberAnswer"
             aria-hidden="true"
           >
             {{ (question.options?.length ?? 0) + 1 }}.

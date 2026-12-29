@@ -133,6 +133,7 @@ describe('TerminalQuestionComponent', () => {
     expect(Object.keys(terminalQuestionTheme).sort()).toEqual(
       [
         'actions',
+        'badge',
         'error',
         'field',
         'footer',
@@ -140,9 +141,11 @@ describe('TerminalQuestionComponent', () => {
         'header',
         'hint',
         'number',
+        'numberAnswer',
         'option',
         'optionBody',
         'optionCheckbox',
+        'optionCheckboxText',
         'optionDescription',
         'optionDescriptionIndented',
         'optionLabel',
@@ -258,6 +261,48 @@ describe('TerminalQuestionComponent', () => {
     for (const token of terminalQuestionTheme.optionCheckbox.split(/\s+/)) {
       expect(checkboxLabel.classList.contains(token), token).toBe(true);
     }
+  });
+
+  it('sets the kit type tokens on every text part and aligns the rows on one left line', () => {
+    const fixture = mount({ questions: QUESTIONS });
+    const classOf = (node: Element | null): string[] => Array.from(node?.classList ?? []);
+    const expectTokens = (node: Element | null, slot: string, tokens: string[]): void => {
+      const list = classOf(node);
+      for (const token of tokens) expect(list, `${slot} missing ${token}`).toContain(token);
+    };
+
+    const first = groups(fixture)[0];
+    const badge = first.querySelector('ngx-decaf-badge span');
+    expectTokens(badge, 'badge', terminalQuestionTheme.badge.split(/\s+/));
+    expect(classOf(badge)).not.toContain('text-sm');
+    expectTokens(first.querySelector('.terminal-question__prompt'), 'prompt', ['text-sm', 'font-semibold']);
+
+    const single = rows(fixture, 0)[0].querySelector('button') as HTMLElement;
+    expectTokens(single.querySelector('[aria-hidden="true"]'), 'number', ['text-sm']);
+    expectTokens(single.querySelector('.terminal-question__option-label'), 'optionLabel', ['text-sm', 'font-semibold']);
+    expectTokens(single.querySelector('.terminal-question__option-description'), 'optionDescription', ['text-sm']);
+
+    const multi = rows(fixture, 1)[0];
+    expectTokens(multi.querySelector('ngx-decaf-checkbox label > span'), 'optionCheckboxText', ['text-sm', 'font-semibold']);
+
+    const answerNumber = answerRow(fixture, 0).querySelector('[aria-hidden="true"]');
+    expectTokens(answerNumber, 'numberAnswer', ['text-sm', 'self-center']);
+
+    expectTokens(element(fixture).querySelector('.terminal-question__hint'), 'hint', ['text-xs']);
+    submit(fixture);
+    fixture.detectChanges();
+    expectTokens(element(fixture).querySelector('[data-terminal-question-error]'), 'error', ['text-xs', 'font-semibold']);
+
+    expectTokens(first.querySelector('.terminal-question__header'), 'header', ['flex-col', 'px-2']);
+    expectTokens(single, 'option', ['px-2', 'py-2']);
+    expectTokens(answerRow(fixture, 0), 'option', ['px-2', 'py-2']);
+    expectTokens(element(fixture).querySelector('.terminal-question__footer'), 'footer', ['gap-x-3', 'gap-y-2', 'px-2']);
+    expectTokens(element(fixture).querySelector('[data-terminal-question-error]'), 'error', ['px-2']);
+    expect(terminalQuestionTheme.root.split(/\s+/)).toContain('gap-4');
+    expect(terminalQuestionTheme.group.split(/\s+/)).toContain('gap-3');
+    expect(terminalQuestionTheme.optionsPanel.split(/\s+/)).toContain('gap-3');
+    expect(terminalQuestionTheme.options.split(/\s+/)).toContain('gap-2');
+    expect(terminalQuestionTheme.optionBody.split(/\s+/)).toContain('gap-1');
   });
 
   it('never truncates or hides overflow: descriptions and labels wrap and break long words', () => {
