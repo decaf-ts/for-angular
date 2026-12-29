@@ -163,7 +163,7 @@ export const graphIoViewerTheme = {
   empty: 'm-0 px-3 py-3 text-xs text-gray-500 dark:text-gray-400',
   emptySearch: 'text-center',
   body:
-    'min-h-0 flex-1 overflow-auto rounded-xl border border-gray-200 bg-white ' +
+    'min-h-0 flex-1 overflow-auto rounded-lg border border-gray-200 bg-white ' +
     'dark:border-gray-700 dark:bg-gray-900',
   json:
     'm-0 p-3 font-mono text-xs leading-5 text-gray-800 break-words whitespace-pre-wrap ' +
@@ -195,7 +195,7 @@ export const graphIoViewerTheme = {
   schemaPreview: 'text-xs text-gray-700 break-words dark:text-gray-300',
   schemaTruncated: 'ml-1 font-semibold text-warning-800 dark:text-warning-300',
   error:
-    'grid min-h-0 gap-2 overflow-auto rounded-xl border border-error-300 bg-error-50 p-3 ' +
+    'grid min-h-0 gap-2 overflow-auto rounded-lg border border-error-300 bg-error-50 p-3 ' +
     'dark:border-error-500/40 dark:bg-error-500/15',
   errorTitle: 'text-xs font-semibold uppercase tracking-[0.1em] text-error-700 dark:text-error-400',
   errorCode: 'font-mono text-xs text-error-700 break-words dark:text-error-400',

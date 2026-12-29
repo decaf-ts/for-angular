@@ -7,10 +7,10 @@
  * @description Class map of the graph canvas control dock.
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
- * component carries no stylesheet. The dock is a floating white pill anchored bottom-left inside
- * the canvas, above the bottom-docked run console and clear of the bottom-right minimap and the
- * top floating toolbar.
- * @property {string} root - Absolute bottom-left floating pill; holds the three icon buttons.
+ * component carries no stylesheet. The dock is a floating white rounded control group with the kit
+ * surface radius (`rounded-lg`) anchored bottom-left inside the canvas, above the bottom-docked run
+ * console and clear of the bottom-right minimap and the top floating toolbar.
+ * @property {string} root - Absolute bottom-left floating rounded group; holds the three icon buttons.
  * @property {string} button - Added to every kit button so controls never shrink or wrap.
  * @property {string} iconSize - Glyph size inside the icon buttons, a `--dcf-control-height` fraction.
  * @interface IGraphCanvasDockTheme
@@ -30,7 +30,7 @@ export interface IGraphCanvasDockTheme {
  */
 export const graphCanvasDockTheme = {
   root:
-    'pointer-events-auto absolute bottom-4 left-4 z-10 inline-flex items-center gap-0.5 rounded-full border ' +
+    'pointer-events-auto absolute bottom-4 left-4 z-10 inline-flex items-center gap-0.5 rounded-lg border ' +
     'border-gray-200 bg-white p-0.5 shadow-theme-xs dark:border-gray-700 dark:bg-gray-900',
   button: 'shrink-0',
   iconSize: 'calc(var(--dcf-control-height)*5/9)',

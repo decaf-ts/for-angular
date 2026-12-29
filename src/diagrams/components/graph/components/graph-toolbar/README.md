@@ -55,8 +55,9 @@ split control and calls its save path directly.
   `buttonTheme`, `iconSize`.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
-- Floating n8n control look: each control cluster and secondary action is a white pill
-  (`rounded-full`, thin border, `shadow-theme-xs`); the status chips share the surface;
+- Floating n8n control look with the kit surface radius: each control cluster and secondary
+  action is a white rounded container (`rounded-lg`, thin border, `shadow-theme-xs`); the status
+  chips share the surface and radius;
   Run is the one filled primary (`ngx-decaf-button color="primary" fill="solid"`) and
   Cancel the filled error action. Sizes derive from `--dcf-control-height`: icon buttons
   use `ngx-decaf-button shape="round"`, glyphs are `calc(var(--dcf-control-height)*5/9)`,
@@ -65,7 +66,7 @@ split control and calls its save path directly.
 ## Gotchas (do not regress)
 
 - BUG-29-12-2026-01: every button carries `theme.button` (`shrink-0 whitespace-nowrap`)
-  and every pill `shrink-0`, so labels never wrap or clip inside a control; a narrow
+  and every cluster and chip `shrink-0`, so labels never wrap or clip inside a control; a narrow
   canvas (about 920 px with the dock open) makes the clusters wrap as units instead.
 - The root element keeps the `.graph-float-controls` class: `app-graph-renderer` observes
   and measures it to park the add-node palette below the toolbar. Dropping the class

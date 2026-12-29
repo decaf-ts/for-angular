@@ -55,7 +55,7 @@
   --ngd-node-background-color: var(--dcf-color-surface);
   --ngd-node-border-color: var(--dcf-color-outline);
   --ngd-node-border-color-hover: var(--dcf-color-primary);
-  --ngd-node-border-radius: var(--dcf-radius-md);
+  --ngd-node-border-radius: var(--dcf-radius-sm);
   --ngd-node-border-size: 0.0625rem;
 
   --ngd-group-border-color: var(--dcf-color-neutral);
@@ -119,7 +119,7 @@
   --ngd-minimap-background: var(--dcf-color-surface);
   --ngd-minimap-border-color: var(--dcf-color-outline);
   --ngd-minimap-shadow-color: rgba(var(--dcf-color-text-primary-rgb), 0.2);
-  --ngd-minimap-border-radius: 1rem;
+  --ngd-minimap-border-radius: var(--dcf-radius-sm);
   --ngd-minimap-padding: 0.5rem;
   --ngd-minimap-margin: 1rem;
 

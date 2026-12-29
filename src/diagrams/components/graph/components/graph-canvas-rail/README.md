@@ -1,7 +1,8 @@
 # `app-graph-canvas-rail`
 
-Floating right-side vertical pill for the graph canvas, n8n style: five round icon
-buttons in order — add node, search, sticky note, inspector panel and AI assistant.
+Floating right-side vertical control bar for the graph canvas, n8n style, with the kit
+surface radius (`rounded-lg`): five round icon buttons in order — add node, search, sticky
+note, inspector panel and AI assistant.
 It is the canvas's entry surface for add node, search and sticky note (the former
 top-centre palette action pill was removed). Built on the kit standard:
 `ngx-decaf-button`, `ngx-decaf-icon` and the kit `ngx-decaf-tooltip` directive, with

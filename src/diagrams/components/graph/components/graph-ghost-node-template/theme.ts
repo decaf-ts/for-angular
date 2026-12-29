@@ -44,7 +44,7 @@ export interface IGraphGhostNodeTheme {
  */
 export const graphGhostNodeTheme = {
   ghost:
-    'relative flex size-14 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-dashed ' +
+    'relative flex size-14 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-dashed ' +
     'border-gray-400 bg-white text-gray-900 transition-[border-color,background-color,transform,opacity] ' +
     'duration-150 hover:scale-[1.03] hover:border-primary-500 hover:bg-primary-50 ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ' +

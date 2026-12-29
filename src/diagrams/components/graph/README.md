@@ -16,8 +16,8 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 | `app-graph-ghost-node-template` | `app-graph-renderer` node template map | Placeholder for loop/switch expansion; requests the node palette with Enter or Space. |
 | `ngx-decaf-graph-edge-template` | `app-graph-renderer` edge template map | Edge line with run-state modifier classes and optional label; editing is out of scope. |
 | `app-graph-logs-widget` | `app-graph-renderer` template | Docked, filterable run console over the `graphRunLog` store. |
-| `app-graph-canvas-rail` | `app-graph-renderer` template | Floating right-side vertical pill (add node, search, sticky note, inspector panel, assistant); the canvas's entry surface for those actions. Emits intents to the renderer. See [its README](./components/graph-canvas-rail/README.md). |
-| `app-graph-canvas-dock` | `app-graph-renderer` template | Floating bottom-left canvas control pill (Fit, Zoom in, Zoom out). See [its README](./components/graph-canvas-dock/README.md). |
+| `app-graph-canvas-rail` | `app-graph-renderer` template | Floating right-side vertical control bar (add node, search, sticky note, inspector panel, assistant); the canvas's entry surface for those actions. Emits intents to the renderer. See [its README](./components/graph-canvas-rail/README.md). |
+| `app-graph-canvas-dock` | `app-graph-renderer` template | Floating bottom-left canvas control group (Fit, Zoom in, Zoom out). See [its README](./components/graph-canvas-dock/README.md). |
 | `app-graph-node-inspection` | `app-graph-renderer` template | Node split view with parameters, settings, docs and output tabs; emits `retryEvent`. |
 | `app-graph-io-viewer` | `app-graph-node-inspection` panes | Read-only JSON, table, schema, raw and binary viewer with cap, search and download. |
 

@@ -30,7 +30,7 @@ export type GraphBoundaryVisualState = 'idle' | 'selected' | GraphBoundaryRunSta
 
 /**
  * @description Boundary role of the badge.
- * @summary `input` is the workflow trigger badge (rounded left side, outgoing `value` port);
+ * @summary `input` is the workflow trigger badge (outgoing `value` port);
  * `output` the workflow result badge.
  * @typeDef GraphBoundaryRole
  * @memberOf module:for-angular/graph/components/boundary-node-template/theme
@@ -60,7 +60,7 @@ export const GRAPH_BOUNDARY_RUN_STATUSES: readonly GraphBoundaryRunStatus[] = [
  * only owner of those properties. Fixed 56px tile geometry follows the ghost node placeholder.
  * @property {string} badge - Badge tile base: flat surface, 1.5px border width, hover lift, pointer and shared focus ring.
  * @property {Readonly<Record<GraphBoundaryVisualState, string>>} state - Border, ring, shadow and animation per visual state.
- * @property {Readonly<Record<GraphBoundaryRole, string>>} role - Corner rounding per boundary role (trigger badge rounds its left side).
+ * @property {Readonly<Record<GraphBoundaryRole, string>>} role - Corner rounding per boundary role (kit surface radius `rounded-lg` for both roles).
  * @property {Readonly<Record<GraphBoundaryRole, string>>} roleIcon - Tabler sprite glyph naming the boundary direction.
  * @property {string} icon - Role glyph colour: boundary accent over the kit primary fallback.
  * @property {string} name - Small property label under the tile, centred and non-interactive.
@@ -127,8 +127,8 @@ export const graphBoundaryNodeTheme = {
     cached: 'border-success-500 shadow-lg shadow-success-500/15 ring-2 ring-success-500/25',
   },
   role: {
-    input: 'rounded-l-full rounded-r-xl',
-    output: 'rounded-xl',
+    input: 'rounded-lg',
+    output: 'rounded-lg',
   },
   roleIcon: {
     input: 'arrow-bar-to-right',

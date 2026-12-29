@@ -7,16 +7,16 @@
  * @description Class map of the graph editor toolbar.
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
- * component carries no stylesheet. Pills, chips and text follow the floating n8n control look:
- * white surface, thin border and soft shadow, with the run affordance as the single filled
- * primary, centered on the canvas box on the same top row as the history and node-expansion
- * clusters. Buttons never shrink and labels never wrap inside a control, so a narrow canvas makes
- * the clusters wrap as units instead of clipping their labels.
+ * component carries no stylesheet. Clusters, chips and text follow the floating n8n control look:
+ * white surface, thin border, soft shadow and the kit surface radius (`rounded-lg`), with the run
+ * affordance as the single filled primary, centered on the canvas box on the same top row as the
+ * history and node-expansion clusters. Buttons never shrink and labels never wrap inside a control,
+ * so a narrow canvas makes the clusters wrap as units instead of clipping their labels.
  * @property {string} root - Absolute floating row spanning the canvas; wraps its clusters as units.
- * @property {string} left - Left cluster wrapper (history, node expansion); wraps its pills.
+ * @property {string} left - Left cluster wrapper (history, node expansion); wraps its clusters.
  * @property {string} center - Centered Start/Cancel slot, absolutely centered on the canvas box's horizontal axis.
  * @property {string} right - Right cluster wrapper (status, edit, retry); right aligned even when wrapped.
- * @property {string} cluster - Floating pill holding one control cluster or a single secondary action.
+ * @property {string} cluster - Floating rounded container holding one control cluster or a single secondary action.
  * @property {string} divider - Separator inside a cluster.
  * @property {string} chip - Neutral status chip (engine label).
  * @property {string} invalidChip - Validation status chip (`Invalid (n)`).
@@ -55,19 +55,19 @@ export const graphToolbarTheme = {
   center: 'pointer-events-auto absolute top-0 left-1/2 inline-flex -translate-x-1/2 items-center',
   right: 'pointer-events-auto ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2',
   cluster:
-    'inline-flex shrink-0 items-center gap-0.5 rounded-full border border-gray-200 bg-white p-0.5 shadow-theme-xs ' +
+    'inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5 shadow-theme-xs ' +
     'dark:border-gray-700 dark:bg-gray-900',
   divider: 'mx-0.5 h-[calc(var(--dcf-control-height)*5/9)] w-px bg-gray-200 dark:bg-gray-700',
   chip:
-    'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap rounded-full border ' +
+    'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap rounded-lg border ' +
     'border-gray-200 bg-white px-3 text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-500 ' +
     'shadow-theme-xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400',
   invalidChip:
-    'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap rounded-full border ' +
+    'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap rounded-lg border ' +
     'border-error-500/40 bg-error-50 px-3 text-[length:calc(var(--dcf-control-height)*7/18)] font-semibold ' +
     'text-error-700 shadow-theme-xs dark:border-error-400/40 dark:bg-error-500/15 dark:text-error-400',
   errorChip:
-    'inline-flex h-(--dcf-control-height) max-w-48 shrink-0 items-center truncate rounded-full border ' +
+    'inline-flex h-(--dcf-control-height) max-w-48 shrink-0 items-center truncate rounded-lg border ' +
     'border-error-500/40 bg-error-50 px-3 text-[length:calc(var(--dcf-control-height)*7/18)] font-medium ' +
     'text-error-700 shadow-theme-xs dark:border-error-400/40 dark:bg-error-500/15 dark:text-error-400',
   button: 'shrink-0 whitespace-nowrap',
