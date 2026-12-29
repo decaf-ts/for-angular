@@ -54,6 +54,9 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
   `button.graph-node__btn--{disable,pin,delete}`, `.graph-node__btn--pinned`, `.graph-node__name`,
   `.graph-node__status` (`[data-status]`), `.graph-node__icon-{svg,img,fallback}`,
   `div.graph-node__port--{in,out}` and `.graph-node__port-label`. Keep those hooks.
+  `catalogue` icons render through the kit `ngx-decaf-icon`, so the class
+  `graph-node__icon-svg` lands on the icon host wrapper and the glyph is its inner
+  `svg.tabler-icon use` (old `svg.graph-node__icon-svg use` selectors move in the spec round).
 - The article binds `[style.--graph-accent]` to the manifest category colour; node-face specs
   read the computed `--graph-accent`.
 - Arrange measures every descendant box of `ng-diagram-node` (`measureNodeBoxes`); the absolute

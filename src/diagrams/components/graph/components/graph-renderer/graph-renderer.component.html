@@ -424,13 +424,14 @@
                       [attr.data-brand]="brand"
                       aria-hidden="true"
                     ></span>
-                  } @else if (paletteIconSpriteHref(entry); as spriteHref) {
-                    <svg
-                      [class]="'graph-node__icon-svg ' + theme.entryIconSvg"
-                      aria-hidden="true"
-                    >
-                      <use [attr.href]="spriteHref"></use>
-                    </svg>
+                  } @else if (paletteIconName(entry); as iconName) {
+                    <ngx-decaf-icon
+                      class="graph-node__icon-svg"
+                      [name]="iconName"
+                      [size]="'calc(var(--dcf-control-height)*5/9)'"
+                      [stroke]="2"
+                      [className]="theme.entryIconSvg"
+                    />
                   } @else if (paletteIconImageSrc(entry); as imageSrc) {
                     <img
                       [class]="'graph-node__icon-img ' + theme.entryIconImg"

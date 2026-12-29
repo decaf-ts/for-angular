@@ -64,28 +64,9 @@ import type {
   IGraphNodeTemplateTheme,
 } from './theme';
 import { graphNodeTemplateTheme } from './theme';
+import { graphIconImageSrcOf, graphIconNameOf } from './graph-icon';
 
-/**
- * `catalogue` icon references resolve to a Tabler sprite `<svg><use>` href
- * (D7/G3-25). The sprite ships every `ti-*` symbol id.
- */
-export function graphIconSpriteHrefOf(icon: GraphIconReference | undefined): string | null {
-  if (!icon || icon.type !== 'catalogue' || !icon.name) return null;
-  return `assets/icons-sprites.svg#tabler-${icon.name.replace(/^ti-/, '')}`;
-}
-
-/**
- * `url` and `data:` icon references resolve to an image source (D7/G3-25).
- * `data:` carries an inline `image/svg+xml` payload.
- */
-export function graphIconImageSrcOf(icon: GraphIconReference | undefined): string | null {
-  if (!icon) return null;
-  if (icon.type === 'url' && icon.url) return icon.url;
-  if (icon.type === 'data' && icon.value) {
-    return `data:${icon.mediaType ?? 'image/svg+xml'};utf8,${encodeURIComponent(icon.value)}`;
-  }
-  return null;
-}
+export { graphIconImageSrcOf, graphIconNameOf, graphIconSpriteHrefOf } from './graph-icon';
 
 /**
  * Brand logo key of the brand icons shipped under `src/diagrams/assets/brands/`.
@@ -939,8 +920,8 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   /** Manifest-authoritative face silhouette (D1/G3-04). */
   readonly nodeShape = computed<string>(() => this.node().data.shape ?? 'rounded');
 
-  /** `catalogue` icons resolve to a Tabler sprite `<svg><use>` href. */
-  readonly iconSpriteHref = computed<string | null>(() => graphIconSpriteHrefOf(this.iconReference()));
+  /** Tabler symbol name of the `catalogue` icon rendered by the kit icon component. */
+  readonly iconName = computed<string | null>(() => graphIconNameOf(this.iconReference()));
 
   /** `url` / `data:` icons resolve to an image source. */
   readonly iconImageSrc = computed<string | null>(() => graphIconImageSrcOf(this.iconReference()));

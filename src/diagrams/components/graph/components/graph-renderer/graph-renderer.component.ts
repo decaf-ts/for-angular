@@ -153,7 +153,7 @@ import {
 import {
   GraphNodeTemplateComponent,
   graphIconImageSrcOf,
-  graphIconSpriteHrefOf,
+  graphIconNameOf,
   graphNodeBrandIconOf,
   graphNodeLetterSilhouetteOf,
   type GraphNodeBrandIcon,
@@ -814,14 +814,13 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   });
 
   /**
-   * Fit padding for the canvas. The inspector is a flex sibling of the canvas,
-   * so it no longer overlays the diagram; only the docked run console reaches
-   * into the canvas and needs bottom clearance.
+   * Fit padding for the canvas. Fixed margins: the inspector is a flex sibling
+   * of the canvas and the docked run console reduces the canvas in flow, so
+   * neither overlays the diagram. Opening, closing or resizing the run console
+   * must not change the fit padding or re-frame the canvas, or the graph would
+   * shift upward while the user runs a workflow.
    */
-  readonly canvasFitPadding = computed<[number, number, number, number]>(() => {
-    const bottom = graphRunLog.open() && !graphRunLog.collapsed() ? 380 : 64;
-    return [24, 24, bottom + 24, 24];
-  });
+  readonly canvasFitPadding = computed<[number, number, number, number]>(() => [24, 24, 88, 24]);
 
   readonly diagramConfig = computed(() => ({
     zoom: { zoomToFit: { onInit: true, padding: this.canvasFitPadding() } },
@@ -918,14 +917,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Tabler sprite symbol href for a palette entry whose manifest uses a
-   * `catalogue` icon reference.
+   * Tabler symbol name for a palette entry whose manifest uses a `catalogue`
+   * icon reference; aliased and unknown names follow `graphIconNameOf`.
    *
    * @param entry - Palette entry whose manifest icon reference is resolved.
-   * @returns The sprite `<use>` href, or `null` when the reference is not a catalogue icon.
+   * @returns The kit icon name, or `null` when the reference is not a resolvable catalogue icon.
    */
-  protected paletteIconSpriteHref(entry: GraphPaletteEntry): string | null {
-    return graphIconSpriteHrefOf(entry.manifest.display?.icon);
+  protected paletteIconName(entry: GraphPaletteEntry): string | null {
+    return graphIconNameOf(entry.manifest.display?.icon);
   }
 
   /**
@@ -1281,13 +1280,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       });
     });
 
+    // Re-frame the canvas when the inspector dock changes, never for the run
+    // console: opening, closing or resizing the console reduces the canvas in
+    // flow but must leave the graph where the user left it.
     effect(() => {
       this.dockOpen();
       this.dockWidth();
       this.activeDockTab();
       this.inspection.openNodeId();
-      graphRunLog.open();
-      graphRunLog.collapsed();
       untracked(() => this.scheduleFitToViewport());
     });
   }

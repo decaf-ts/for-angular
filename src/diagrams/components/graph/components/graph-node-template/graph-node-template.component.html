@@ -30,14 +30,14 @@
           [attr.data-brand]="brand"
           aria-hidden="true"
         ></span>
-      } @else if (iconSpriteHref(); as spriteHref) {
-        <svg
+      } @else if (iconName(); as iconName) {
+        <ngx-decaf-icon
           class="graph-node__icon-svg"
-          [ngClass]="theme.iconSvg"
-          aria-hidden="true"
-        >
-          <use [attr.href]="spriteHref"></use>
-        </svg>
+          [name]="iconName"
+          [size]="40"
+          [stroke]="2"
+          [className]="theme.iconSvg"
+        />
       } @else if (iconImageSrc(); as imageSrc) {
         <img
           class="graph-node__icon-img"

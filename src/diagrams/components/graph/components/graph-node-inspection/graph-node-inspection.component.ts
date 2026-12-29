@@ -41,6 +41,7 @@ import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphNodeExecutionService, type GraphNodeExecutionMode } from '../../execution/GraphNodeExecutionService';
 import { graphNodeStatusPillOf } from '../graph-node-template/graph-node-status';
+import { graphIconNameOf } from '../graph-node-template/graph-icon';
 import type { IGraphNodeInspectionTheme } from './theme';
 import { graphNodeInspectionTheme, graphNodeInspectionTabsTheme } from './theme';
 
@@ -345,7 +346,7 @@ export class GraphNodeInspectionComponent {
     }
   });
 
-  /** Tabler icon name shown in the header tile for the open node. */
+  /** Tabler icon name shown in the header tile for the open node; aliases unknown names and falls back to `puzzle`. */
   protected readonly headerIconName = computed(() => {
     const data = (this.openNode()?.data ?? {}) as {
       iconReference?: { type?: string; name?: string };
@@ -358,7 +359,7 @@ export class GraphNodeInspectionComponent {
         : typeof data.icon === 'string'
           ? data.icon
           : '';
-    return name ? name.replace(/^ti-/, '') : 'puzzle';
+    return graphIconNameOf(name) ?? 'puzzle';
   });
 
   /**

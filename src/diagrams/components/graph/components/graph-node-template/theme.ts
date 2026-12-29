@@ -68,7 +68,7 @@ export type GraphNodePortSide = 'top' | 'bottom' | 'left' | 'right';
  * @property {Readonly<Record<GraphNodeVisualState, string>>} nodeState - Border, ring, shadow, opacity and animation per visual state.
  * @property {string} selectedRing - Soft translucent selection halo kept on pinned and disabled selected nodes.
  * @property {string} icon - Centred icon box filling the tile.
- * @property {string} iconSvg - `catalogue` Tabler sprite glyph (category accent stroke).
+ * @property {string} iconSvg - `catalogue` Tabler icon wrapper (category accent colour on the kit icon).
  * @property {string} iconImg - `url`/`data:` icon image.
  * @property {string} iconBrand - Brand logo background box (asset per `data-brand`).
  * @property {string} iconFallback - Two-letter category silhouette fallback.
@@ -168,9 +168,7 @@ export const graphNodeTemplateTheme = {
   },
   selectedRing: 'ring-[6px] ring-primary-500/15 dark:ring-white/25',
   icon: 'flex h-full w-full items-center justify-center',
-  iconSvg:
-    'size-10 fill-none stroke-current stroke-2 stroke-linecap-round stroke-linejoin-round ' +
-    'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
+  iconSvg: 'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
   iconImg: 'size-10 object-contain',
   iconBrand: 'size-10 shrink-0 bg-contain bg-center bg-no-repeat',
   iconFallback: 'text-3xl font-semibold leading-none text-[color:var(--graph-accent,var(--dcf-color-primary))]',

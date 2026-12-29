@@ -45,7 +45,7 @@
  * @property {string} entryButton - Entry button: icon tile, node name and subtitle.
  * @property {string} entryIcon - Flat icon tile mirroring the canvas node face; the category colour rides `--graph-accent`.
  * @property {string} entryIconBrand - Brand logo background box inside the tile (asset per `data-brand`).
- * @property {string} entryIconSvg - `catalogue` Tabler sprite glyph inside the tile (category accent stroke).
+ * @property {string} entryIconSvg - `catalogue` Tabler icon wrapper inside the tile (category accent colour on the kit icon).
  * @property {string} entryIconImg - `url`/`data:` icon image inside the tile.
  * @property {string} entryIconFallback - Readable letter silhouette shown when the manifest has no icon.
  * @property {string} entryInfo - Two-line text column of an entry row.
@@ -154,9 +154,7 @@ export const graphRendererPaletteTheme = {
     'inline-flex size-[calc(var(--dcf-control-height)*8/9)] shrink-0 items-center justify-center ' +
     'rounded-lg border border-gray-900/10 bg-white dark:border-white/15 dark:bg-gray-800',
   entryIconBrand: 'size-[calc(var(--dcf-control-height)*5/9)] shrink-0 bg-contain bg-center bg-no-repeat',
-  entryIconSvg:
-    'size-[calc(var(--dcf-control-height)*5/9)] fill-none stroke-current stroke-2 ' +
-    'stroke-linecap-round stroke-linejoin-round text-[color:var(--graph-accent,var(--dcf-color-primary))]',
+  entryIconSvg: 'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
   entryIconImg: 'size-[calc(var(--dcf-control-height)*5/9)] object-contain',
   entryIconFallback:
     'text-[length:calc(var(--dcf-control-height)*7/18)] font-semibold leading-none ' +
