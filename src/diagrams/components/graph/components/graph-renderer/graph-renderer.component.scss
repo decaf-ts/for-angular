@@ -27,8 +27,11 @@
    Angular holds DOM removal until the leave `animationend` fires, so no timing
    lives in the component class. The keyframes animate the dock's layout width
    (resolving to the inline effective width), the flex gap compensation margin
-   and opacity with the graph motion tokens; `prefers-reduced-motion` is covered
-   by the global a11y guard and the graph reduced-motion block at the bottom. */
+   and opacity with the graph motion duration token (twice the base, ≈320ms, in
+   line with the kit's 300ms panel motion) and the kit's ease-in-out curve so the
+   width change starts and settles gently; `prefers-reduced-motion` is covered by
+   the global a11y guard and the graph reduced-motion block at the bottom (the
+   token collapses to 0ms there). */
 @keyframes graph-renderer-dock-enter {
   from {
     width: 0;
@@ -46,11 +49,11 @@
 }
 
 .graph-renderer__dock-enter {
-  animation: graph-renderer-dock-enter var(--gx-motion-base) var(--gx-easing-standard);
+  animation: graph-renderer-dock-enter calc(var(--gx-motion-base) * 2) ease-in-out;
 }
 
 .graph-renderer__dock-leave {
-  animation: graph-renderer-dock-leave var(--gx-motion-base) var(--gx-easing-standard);
+  animation: graph-renderer-dock-leave calc(var(--gx-motion-base) * 2) ease-in-out;
 }
 
 /* Override ng-diagram's injected node wrapper styles to be transparent */
