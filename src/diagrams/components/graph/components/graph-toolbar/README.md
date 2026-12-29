@@ -39,8 +39,9 @@ split control and calls its save path directly.
 - Run is disabled when `canRun` is false, a run or debug step is in flight, the graph
   is invalid, the workflow is not runnable, or the selected engine blocks running.
 - Start/Cancel is horizontally centered on the canvas box on the same top row as
-  Expand all / Collapse all; Cancel replaces Start in that centered slot while a run is
-  in flight.
+  Expand all / Collapse all; Start carries the `player-play` Tabler icon before its
+  label and the button keeps its `ariaLabel`/title; Cancel replaces Start in that
+  centered slot while a run is in flight.
 - Undo/redo are disabled while auto-save is enabled; undo, redo and shortcut restores
   emit `restoreSnapshotEvent`, the host restores the document.
 - Arrange sits after Undo/Redo behind a divider; it is disabled while `isRunning` is

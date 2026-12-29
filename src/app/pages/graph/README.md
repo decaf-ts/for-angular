@@ -108,10 +108,11 @@ floating toolbar and the first-save create modal. Built on the kit standard:
 ### Save control contract
 
 - The Save split control moved here from `app-graph-toolbar`: a default kit
-  `ngx-decaf-button` for Save (`Save` / `Saving…` with a `ngx-decaf-spinner size="small"`)
-  beside a default kit round Save options chevron (`shape="round" fill="clear"
-  color="light"`, `aria-haspopup="menu"`, `aria-expanded`), laid out as plain buttons
-  (`theme.actions`, no custom pill wrapper or button theme override).
+  `ngx-decaf-button size="small"` for Save (`Save` / `Saving…` with a
+  `ngx-decaf-spinner size="small"`) beside a default kit round Save options chevron
+  (`shape="round" fill="clear" color="light"`, `aria-haspopup="menu"`,
+  `aria-expanded`), laid out as plain buttons (`theme.actions`, no custom pill wrapper
+  or button theme override).
 - The menu holds **Save now** (`role="menuitem"`) and the **Auto-save** switch
   (`role="menuitemcheckbox"`, `aria-checked`, `ngx-decaf-checkbox [switcher]="true"`
   bound one-way with `(changeEvent)` — never `[(checked)]`); the panel and rows mirror
