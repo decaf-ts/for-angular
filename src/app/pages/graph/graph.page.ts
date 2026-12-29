@@ -1,5 +1,7 @@
 import {
   Component,
+  ElementRef,
+  HostListener,
   inject,
   input,
   signal,
@@ -57,6 +59,10 @@ import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from './graph-bre
 import { GraphWorkflowCreateModalComponent, type GraphWorkflowCreateResult } from './graph-workflow-create.modal';
 import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFormModel';
 import { DcfAlertComponent } from '../../../lib/components/alert/alert.component';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
+import { DcfIconComponent } from '../../../lib/components/icon/icon.component';
+import { DcfSpinnerComponent } from '../../../lib/components/spinner/spinner.component';
 import type { IAppGraphPageTheme } from './theme';
 import { appGraphPageTheme } from './theme';
 
@@ -66,6 +72,10 @@ import { appGraphPageTheme } from './theme';
   imports: [
     IonContent,
     DcfAlertComponent,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfIconComponent,
+    DcfSpinnerComponent,
     GraphRendererComponent,
     GraphToolbarComponent,
     GraphBreadcrumbsComponent,
@@ -243,6 +253,36 @@ export class GraphPage implements OnInit, OnDestroy {
   /** Whether the current workflow name may be renamed in place (§13). */
   readonly renamable = computed(() => this.operation !== 'read');
 
+  /** Whether the Auto-save switch is on (drives the Save options menu). */
+  readonly autoSaveEnabled = this.autoSave.enabled;
+  /** Whether a save is currently in flight (drives the Save label and disabled state). */
+  readonly isSaving = this.saveService.saving;
+  /** Whether the selected engine allows editing/saving a workflow. */
+  readonly canSaveWorkflow = this.capabilities.canUpdateWorkflow;
+  /** Whether the Save options menu (Save now + Auto-save switch) is open. */
+  readonly saveMenuOpen = signal(false);
+
+  /**
+   * Whether Save is blocked (R2-3(8)): a loose/invalid graph must fail validation on
+   * save exactly as it does on Run (D5/G3-17), and the selected engine's capability
+   * manifest must not declare edit/update `NOT_SUPPORTED` (SAA-707). An invalid graph
+   * is never submittable, so Save is disabled and its title surfaces the structured
+   * issue count.
+   */
+  readonly saveDisabled = computed(() => this.isSaving() || this.graphInvalid() || !this.canSaveWorkflow());
+
+  /** Save affordance title, surfacing the capability block or issue count. */
+  readonly saveTitle = computed(() =>
+    !this.canSaveWorkflow()
+      ? 'The selected engine does not support editing/saving workflows'
+      : this.graphInvalid()
+        ? `Fix ${this.graphValidityIssues().length} graph validation issue(s) before saving`
+        : 'Save workflow'
+  );
+
+  /** Wrapper of the Save split control and its menu; outside clicks close the menu. */
+  @ViewChild('saveControl', { read: ElementRef }) private saveControl?: ElementRef<HTMLElement>;
+
   /** First-save create modal visibility (§13 "Saving & validation"). */
   readonly createModalOpen = signal(false);
 
@@ -364,6 +404,41 @@ export class GraphPage implements OnInit, OnDestroy {
     // (`{ document, editor?, metadata? }`, §4.26 R2-2) and restores through
     // the document-first path.
     this.renderer?.restoreFromSnapshot(snapshot);
+  }
+
+  /** Toggles the Save options menu (Save now + Auto-save switch). */
+  toggleSaveMenu(): void {
+    this.saveMenuOpen.update((open) => !open);
+  }
+
+  /**
+   * Saves from the Save button or the Save options menu, closing the menu first.
+   */
+  async onSave(): Promise<void> {
+    if (this.saveDisabled()) return;
+    this.saveMenuOpen.set(false);
+    await this.onSaveWorkflow();
+  }
+
+  /**
+   * Applies the Auto-save switch state emitted by the kit checkbox.
+   *
+   * @param event - Change detail emitted by `ngx-decaf-checkbox`; `value` is `'true'` when on.
+   */
+  onAutoSaveToggle(event: { value?: unknown }): void {
+    this.autoSave.setEnabled(event.value === 'true');
+  }
+
+  /**
+   * Closes the Save options menu when a click lands outside the Save control.
+   *
+   * @param event - The document click event.
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.saveControl?.nativeElement.contains(event.target as Node)) {
+      this.saveMenuOpen.set(false);
+    }
   }
 
   /**
