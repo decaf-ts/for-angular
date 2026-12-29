@@ -171,7 +171,11 @@ ancestor, never with CSS over the component.
 - Widths: `--dcf-sidebar-width-expanded` (240px open, hover and focus-within expansion included).
   This component keeps its own 90px rail (`w-[90px]`).
 - Sizes derive from `--dcf-control-height` (36px): rows 8/9 (footer rows at least 1), collapse
-  button height 1, row icon and arrows 7/18, header icon 4/9; labels are `text-sm`.
+  button height 1, row icon and arrows 7/18, header icon 4/9; labels are `text-sm`. Separator
+  group titles (`separatorButton`, `separatorHeading`) are one step down (`text-xs`, derived from
+  `--dcf-font-size` exactly like `text-sm`) and take `mt-3` above every group except the first
+  entry of its list; `separatorSection` carries no own margin, so the collapsed rail marker keeps
+  its spacing. Row height, weight, colour, chevron and paddings stay unchanged.
 
 ## Testing
 

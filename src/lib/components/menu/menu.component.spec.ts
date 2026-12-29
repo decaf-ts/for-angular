@@ -157,7 +157,7 @@ describe('DcfMenuComponent', () => {
     expect((iconDebugEl.componentInstance as DcfIconComponent).name()).toBe('home');
   });
 
-  it('C12: A separator renders a <button> whose button reads at text-sm, not uppercase. It starts with aria-expanded="true" and its children visible. One click sets aria-expanded="false" and hides its children group', async () => {
+  it('C12: A separator renders a <button> whose button reads at text-xs, not uppercase. It starts with aria-expanded="true" and its children visible. One click sets aria-expanded="false" and hides its children group', async () => {
     const fixture = TestBed.createComponent(DcfMenuComponent);
     fixture.componentRef.setInput('items', [
       {
@@ -173,7 +173,7 @@ describe('DcfMenuComponent', () => {
     expect(button).toBeTruthy();
     const labelEl = button.querySelector('.dcf-menu-separator-label');
     expect(labelEl?.className).not.toContain('uppercase');
-    expect(button.className).toContain('text-sm');
+    expect(button.className).toContain('text-xs');
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const childGroup = fixture.nativeElement.querySelector('.dcf-menu-child-group');
@@ -1312,6 +1312,104 @@ describe('DcfMenuComponent', () => {
       const childLeaf = menuFixture.nativeElement.querySelector('ul ul .dcf-menu-leaf-link');
       expect(childLeaf.classList.contains('menu-item-child-inactive')).toBe(true);
       expect(childLeaf.classList.contains('menu-item-inactive')).toBe(false);
+    });
+
+    it('gives every separator group title except the first entry of its list a top margin, for both group kinds', () => {
+      const marginToken = '[li:not(:first-child)>div>&]:mt-3';
+      expect(menuTheme.separatorButton.split(' ')).toContain(marginToken);
+      expect(menuTheme.separatorHeading.split(' ')).toContain(marginToken);
+      expect(menuTheme.separatorSection.split(' ')).not.toContain('mt-2');
+      expect(menuTheme.separatorSection.split(' ')).not.toContain('first:mt-0');
+
+      const marginSelector = 'li:not(:first-child) > div > *';
+      const withChildren = renderItems([
+        { label: 'First group', separator: true, children: [{ label: 'A', url: '/space-a' }] },
+        { label: 'Second group', separator: true, children: [{ label: 'B', url: '/space-b' }] },
+      ]);
+      const buttons = Array.from(
+        (withChildren.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '.dcf-menu-separator-button'
+        )
+      );
+      expect(buttons).toHaveLength(2);
+      const headings = renderItems([
+        { label: 'First heading', separator: true },
+        { label: 'Second heading', separator: true },
+      ]);
+      const headingEls = Array.from(
+        (headings.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '.dcf-menu-separator-heading'
+        )
+      );
+      expect(headingEls).toHaveLength(2);
+
+      const pairs: Array<[HTMLElement, HTMLElement]> = [
+        [buttons[0], buttons[1]],
+        [headingEls[0], headingEls[1]],
+      ];
+      for (const [first, second] of pairs) {
+        expect(first.classList.contains(marginToken)).toBe(true);
+        expect(second.classList.contains(marginToken)).toBe(true);
+        // The wrapper is always the first child of its li, so the old first:mt-0 always won.
+        expect(first.closest('li')?.matches(':first-child')).toBe(true);
+        expect(second.closest('li')?.matches(':first-child')).toBe(false);
+        expect(first.matches(marginSelector)).toBe(false);
+        expect(second.matches(marginSelector)).toBe(true);
+      }
+    });
+
+    it('steps both separator group titles one type size down from the item labels and keeps their geometry', () => {
+      const menuFixture = renderItems([
+        { label: 'Group', separator: true, children: [{ label: 'Sub', url: '/size-sub' }] },
+        { label: 'Heading', separator: true },
+      ]);
+      const button = menuFixture.nativeElement.querySelector(
+        '.dcf-menu-separator-button'
+      ) as HTMLElement;
+      const heading = menuFixture.nativeElement.querySelector(
+        '.dcf-menu-separator-heading'
+      ) as HTMLElement;
+      for (const el of [button, heading]) {
+        expect(el.classList.contains('text-xs')).toBe(true);
+        expect(el.classList.contains('text-sm')).toBe(false);
+        expect(el.classList.contains('font-medium')).toBe(true);
+        expect(el.classList.contains('text-menu-muted')).toBe(true);
+        expect(el.classList.contains('px-2.5')).toBe(true);
+      }
+      expect(button.classList.contains('h-[calc(var(--dcf-control-height)*8/9)]')).toBe(true);
+      expect(button.classList.contains('gap-2')).toBe(true);
+      expect(heading.classList.contains('leading-[calc(var(--dcf-control-height)*8/9)]')).toBe(
+        true
+      );
+      expect(menuTheme.separatorChevron).toBe(
+        'shrink-0 text-[length:calc(var(--dcf-control-height)*7/18)] transition-transform duration-200 motion-reduce:transition-none'
+      );
+    });
+
+    it('keeps the collapsed rail separator marker and its wrapper unchanged', () => {
+      const menuFixture = renderItems([
+        { label: 'Leaf', url: '/rail-leaf' },
+        { label: 'Section', separator: true, children: [{ label: 'Sub', url: '/rail-sub' }] },
+      ]);
+      menuFixture.componentInstance.collapsed.set(true);
+      menuFixture.detectChanges();
+      const marker = menuFixture.nativeElement.querySelector(
+        '.dcf-menu-separator-collapsed'
+      ) as HTMLElement;
+      expect(marker).toBeTruthy();
+      for (const token of menuTheme.separatorCollapsedMarker.split(' ')) {
+        expect(marker.classList.contains(token)).toBe(true);
+      }
+      expect(marker.classList.contains('mt-3')).toBe(false);
+      const wrapper = marker.closest('.dcf-menu-separator-section') as HTMLElement;
+      expect(wrapper).toBeTruthy();
+      for (const token of menuTheme.separatorSection.split(' ')) {
+        expect(wrapper.classList.contains(token)).toBe(true);
+      }
+      expect(wrapper.classList.contains('mt-3')).toBe(false);
+      expect(wrapper.classList.contains('mt-2')).toBe(false);
+      const button = wrapper.querySelector('.dcf-menu-separator-button') as HTMLElement;
+      expect(button.classList.contains('hidden')).toBe(true);
     });
 
     it('renders the active icon palette on the active leaf icon, plus the non-interactive heading and the collapsed divider separators', async () => {

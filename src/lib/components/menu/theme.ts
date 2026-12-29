@@ -5,7 +5,9 @@
  * panel, the header/collapse row, separators, dropdown buttons, leaf links, the child-group
  * grid animation and the icon/chevron state palettes, following the TailAdmin sidebar
  * reference. Sizes are fractions of `--dcf-control-height` (36px: 32px rows, 14px row icons and
- * arrows, 16px header and rail icons); colours come from the `--dcf-menu-*` tokens.
+ * arrows, 16px header and rail icons); colours come from the `--dcf-menu-*` tokens. Separator
+ * group titles sit one step down the type scale (`text-xs`) and take `mt-3` above every group
+ * except the first entry of its list.
  */
 
 /**
@@ -22,12 +24,15 @@
  * makes the projected content participate directly in the nav layout.
  * @property {string} footer - Sticky footer container pinned below the primary navigation container.
  * @property {string} list - Item list of each nesting level (the depth indent stays in template).
- * @property {string} separatorSection - Wrapper of one separator entry.
+ * @property {string} separatorSection - Wrapper of one separator entry; carries no own spacing
+ * so the collapsed rail marker keeps its layout.
  * @property {string} separatorCollapsedMarker - "..." dots marker rendered for depth-0 groups
  * instead of their name while the menu is collapsed.
- * @property {string} separatorButton - Interactive separator heading (has children).
+ * @property {string} separatorButton - Interactive separator heading (has children); one type
+ * size below the item labels, with a top margin unless its list entry is the first child.
  * @property {string} separatorLabel - Uppercase label of an interactive separator.
- * @property {string} separatorHeading - Non-interactive separator heading (no children).
+ * @property {string} separatorHeading - Non-interactive separator heading (no children); one
+ * type size below the item labels, with a top margin unless its list entry is the first child.
  * @property {string} dropdownSection - Wrapper of one dropdown entry.
  * @property {string} dropdownButton - Expandable dropdown button.
  * @property {string} dropdownLabel - Text label inside the dropdown button.
@@ -105,13 +110,13 @@ export const menuTheme: IMenuTheme = {
   list: 'flex flex-col gap-0.5 relative',
   itemsInset: 'px-2',
   nestedList: 'pl-[11px]',
-  separatorSection: 'dcf-menu-separator-section mt-2 first:mt-0',
+  separatorSection: 'dcf-menu-separator-section',
   separatorCollapsedMarker: 'dcf-menu-separator-collapsed flex w-full items-center justify-center py-2 text-menu-muted',
   separatorButton:
-    'dcf-menu-separator-button flex w-full items-center gap-2 px-2.5 h-[calc(var(--dcf-control-height)*8/9)] rounded-lg text-sm font-medium text-menu-muted hover:bg-menu-hover hover:text-menu-text transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-menu-text',
+    'dcf-menu-separator-button flex w-full items-center gap-2 px-2.5 h-[calc(var(--dcf-control-height)*8/9)] rounded-lg text-xs font-medium text-menu-muted hover:bg-menu-hover hover:text-menu-text transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-menu-text [li:not(:first-child)>div>&]:mt-3',
   separatorLabel: 'dcf-menu-separator-label truncate',
   separatorHeading:
-    'dcf-menu-separator-heading px-2.5 text-sm leading-[calc(var(--dcf-control-height)*8/9)] font-medium text-menu-muted truncate',
+    'dcf-menu-separator-heading px-2.5 text-xs leading-[calc(var(--dcf-control-height)*8/9)] font-medium text-menu-muted truncate [li:not(:first-child)>div>&]:mt-3',
   dropdownSection: 'dcf-menu-dropdown-section',
   dropdownButton:
     'dcf-menu-dropdown-button menu-item transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-menu-text',

@@ -191,7 +191,8 @@ ancestor, never with CSS over the component.
   `--dcf-menu-background` you set still wins.
 - Sizes derive from `--dcf-control-height` (36px): rows 8/9 (footer rows at least 1), header
   button and rail item 1, row icon and arrows 7/18, header and rail icon 4/9, logo 2/3; labels
-  are `text-sm`.
+  are `text-sm`; separator group titles are `text-xs` and take `mt-3` above every group except
+  the first entry of its list (shared menu list renderer).
 
 ## Glass, rail and theme change
 
