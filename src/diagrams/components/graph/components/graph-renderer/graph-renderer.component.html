@@ -10,6 +10,7 @@
       <small>{{ failed.message }}</small>
     </div>
   }
+  <div class="graph-renderer__workspace">
   <div
     #canvasRoot
     class="graph-renderer__canvas"
@@ -127,116 +128,172 @@
       }
     </div>
 
-    <div #paletteRoot class="graph-renderer__palette" [style.top.px]="paletteTop()">
-      <div class="graph-renderer__palette-actions">
-        <button
-          type="button"
-          class="graph-renderer__palette-btn"
-          [class.graph-renderer__palette-btn--open]="paletteOpen()"
-          [attr.aria-expanded]="paletteOpen()"
-          [attr.aria-disabled]="!canEditWorkflow()"
+    <div
+      #paletteRoot
+      [class]="theme.root + ' graph-renderer__palette'"
+      [style.top.px]="paletteTop()"
+    >
+      <div [class]="theme.actions + ' graph-renderer__palette-actions'">
+        <ngx-decaf-button
+          shape="round"
+          color="primary"
+          fill="solid"
           [disabled]="!canEditWorkflow()"
-          [title]="addNodeTitle()"
-          aria-haspopup="dialog"
-          (click)="togglePalette()"
+          [ariaLabel]="paletteAddLabel()"
+          [ariaExpanded]="paletteOpen()"
+          [ariaHasPopup]="'dialog'"
+          [attr.title]="addNodeTitle() || null"
+          [className]="
+            'graph-renderer__palette-btn' +
+            (paletteOpen() ? ' graph-renderer__palette-btn--open ' + theme.actionOpen : '')
+          "
+          (clickEvent)="togglePalette()"
         >
-          + {{ paletteAddLabel() }}
-        </button>
-        <button
-          type="button"
-          class="graph-renderer__note-btn"
-          [attr.aria-disabled]="!canEditWorkflow()"
+          <ngx-decaf-icon
+            name="plus"
+            [size]="theme.actionIconSize"
+          />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          color="light"
+          fill="outline"
           [disabled]="!canEditWorkflow()"
-          [title]="addNoteTitle()"
-          (click)="addStickyNote()"
+          [ariaLabel]="addNoteLabel()"
+          [attr.title]="addNoteTitle()"
+          className="graph-renderer__note-btn"
+          (clickEvent)="addStickyNote()"
         >
-          {{ addNoteLabel() }}
-        </button>
+          <ngx-decaf-icon
+            name="note"
+            [size]="theme.actionIconSize"
+          />
+        </ngx-decaf-button>
       </div>
 
       @if (paletteOpen()) {
         <div
-          class="graph-renderer__palette-popup"
-          [class.graph-renderer__palette-popup--anchored]="!!paletteAnchor()"
-          [class.graph-renderer__palette-popup--command]="paletteMode() === 'commands'"
+          [class]="
+            theme.popup +
+            ' graph-renderer__palette-popup' +
+            (paletteAnchor()
+              ? ' graph-renderer__palette-popup--anchored'
+              : ' ' + theme.popupCentered)
+          "
           [style]="palettePopupStyle()"
           [style.max-height.px]="paletteMaxHeight()"
           role="dialog"
           [attr.aria-label]="paletteHeaderText()"
         >
-          <div class="graph-renderer__palette-popup-header">
-            <span class="graph-renderer__palette-title">{{ paletteHeaderText() }}</span>
-            <div class="graph-renderer__palette-header-actions">
+          <div [class]="theme.popupHeader + ' graph-renderer__palette-popup-header'">
+            <span [class]="theme.popupTitle + ' graph-renderer__palette-title'">{{ paletteHeaderText() }}</span>
+            <div [class]="theme.headerActions + ' graph-renderer__palette-header-actions'">
               @if (paletteStep() === 'action' && paletteTriggerFirst()) {
-                <button
-                  type="button"
-                  class="graph-renderer__palette-back"
-                  aria-label="Back to triggers"
+                <ngx-decaf-button
+                  shape="round"
+                  fill="clear"
+                  color="light"
+                  ariaLabel="Back to triggers"
                   title="Back to triggers"
-                  (click)="backToTriggerStep()"
+                  className="graph-renderer__palette-back"
+                  (clickEvent)="backToTriggerStep()"
                 >
-                  ‹
-                </button>
+                  <ngx-decaf-icon
+                    name="chevron-left"
+                    [size]="theme.iconSize"
+                  />
+                </ngx-decaf-button>
               }
-              <button
-                type="button"
-                class="graph-renderer__palette-shortcuts-btn"
-                [class.graph-renderer__palette-shortcuts-btn--active]="paletteShortcutsVisible()"
-                [attr.aria-pressed]="paletteShortcutsVisible()"
-                aria-label="Keyboard shortcuts"
+              <ngx-decaf-button
+                shape="round"
+                color="light"
+                [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
+                [ariaPressed]="paletteShortcutsVisible()"
+                ariaLabel="Keyboard shortcuts"
                 title="Keyboard shortcuts (?)"
-                (click)="toggleShortcuts()"
+                [className]="
+                  'graph-renderer__palette-shortcuts-btn' +
+                  (paletteShortcutsVisible() ? ' graph-renderer__palette-shortcuts-btn--active' : '')
+                "
+                (clickEvent)="toggleShortcuts()"
               >
-                ⌨
-              </button>
-              <button
-                type="button"
-                class="graph-renderer__palette-close"
-                aria-label="Close node picker"
-                (click)="closePalette()"
+                <ngx-decaf-icon
+                  name="keyboard"
+                  [size]="theme.iconSize"
+                />
+              </ngx-decaf-button>
+              <ngx-decaf-button
+                shape="round"
+                fill="clear"
+                color="light"
+                ariaLabel="Close node picker"
+                className="graph-renderer__palette-close"
+                (clickEvent)="closePalette()"
               >
-                &times;
-              </button>
+                <ngx-decaf-icon
+                  name="x"
+                  [size]="theme.iconSize"
+                />
+              </ngx-decaf-button>
             </div>
           </div>
 
-          <div class="graph-renderer__palette-search">
-            <input
-              #paletteSearch
-              type="search"
-              class="graph-renderer__palette-search-input gx-field-focus"
-              role="searchbox"
-              aria-label="Search nodes"
-              placeholder="Search nodes…"
-              [value]="paletteQuery()"
-              (input)="onPaletteQueryChange($any($event.target).value)"
-              (keydown)="onPaletteSearchKeydown($event)"
+          <div [class]="theme.search + ' graph-renderer__palette-search'">
+            <ngx-decaf-icon
+              name="search"
+              [size]="theme.searchIconSize"
+              [class]="theme.searchIcon"
             />
+            <div [class]="theme.searchField">
+              <label
+                class="sr-only"
+                [attr.for]="paletteSearchId"
+              >Search nodes</label>
+              <ngx-decaf-input
+                #paletteSearch
+                [for]="paletteSearchId"
+                name="paletteSearch"
+                type="search"
+                placeholder="Search nodes…"
+                className="graph-renderer__palette-search-input [&::-webkit-search-cancel-button]:hidden"
+                [value]="paletteQuery()"
+                (inputEvent)="onPaletteQueryChange($event.value)"
+                (keydown)="onPaletteSearchKeydown($event)"
+              />
+            </div>
             @if (paletteQuery().length) {
-              <button
-                type="button"
-                class="graph-renderer__palette-search-clear"
-                aria-label="Clear node search"
-                (click)="clearPaletteQuery()"
+              <ngx-decaf-button
+                shape="round"
+                fill="clear"
+                color="light"
+                ariaLabel="Clear node search"
+                className="graph-renderer__palette-search-clear"
+                (clickEvent)="clearPaletteQuery()"
               >
-                &times;
-              </button>
+                <ngx-decaf-icon
+                  name="x"
+                  [size]="theme.iconSize"
+                />
+              </ngx-decaf-button>
             }
           </div>
 
           @if (paletteShortcutsVisible()) {
-            <ul class="graph-renderer__palette-cheatsheet" aria-label="Keyboard shortcuts">
-              <li><kbd>N</kbd><span>Add a node</span></li>
-              <li><kbd>/</kbd><span>Focus search</span></li>
-              <li><kbd>Cmd/Ctrl</kbd><kbd>K</kbd><span>Command palette</span></li>
-              <li><kbd>?</kbd><span>Toggle this list</span></li>
-              <li><kbd>Esc</kbd><span>Close</span></li>
+            <ul
+              [class]="theme.cheatsheet + ' graph-renderer__palette-cheatsheet'"
+              aria-label="Keyboard shortcuts"
+            >
+              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">N</kbd><span>Add a node</span></li>
+              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">/</kbd><span>Focus search</span></li>
+              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">Cmd/Ctrl</kbd><kbd [class]="theme.kbd">K</kbd><span>Command palette</span></li>
+              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">?</kbd><span>Toggle this list</span></li>
+              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">Esc</kbd><span>Close</span></li>
             </ul>
           }
 
           @if (catalogStatus() === 'loading') {
             <p
-              class="graph-renderer__palette-status"
+              [class]="theme.status + ' ' + theme.statusDefault + ' graph-renderer__palette-status'"
               role="status"
               aria-live="polite"
             >
@@ -244,7 +301,7 @@
             </p>
           } @else if (catalogStatus() === 'degraded') {
             <p
-              class="graph-renderer__palette-status graph-renderer__palette-status--degraded"
+              [class]="theme.status + ' ' + theme.statusDegraded + ' graph-renderer__palette-status graph-renderer__palette-status--degraded'"
               role="status"
               aria-live="polite"
             >
@@ -252,21 +309,23 @@
             </p>
           } @else if (catalogStatus() === 'failed') {
             <p
-              class="graph-renderer__palette-status graph-renderer__palette-status--failed"
+              [class]="theme.status + ' ' + theme.statusFailed + ' graph-renderer__palette-status graph-renderer__palette-status--failed'"
               role="alert"
             >
               {{ catalogStatusMessage() }}
             </p>
-            <button
-              type="button"
-              class="graph-renderer__palette-retry"
-              (click)="reloadCatalogue()"
+            <ngx-decaf-button
+              color="error"
+              fill="outline"
+              size="small"
+              className="graph-renderer__palette-retry m-3 self-start"
+              (clickEvent)="reloadCatalogue()"
             >
               Retry catalogue
-            </button>
+            </ngx-decaf-button>
           } @else if (paletteEmpty()) {
             <p
-              class="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
               role="status"
             >
               No nodes are available in the catalogue.
@@ -275,14 +334,14 @@
 
           @if (paletteStepSearchEmpty()) {
             <p
-              class="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
               role="status"
             >
               No nodes match "{{ paletteQuery() }}".
             </p>
           } @else if (paletteStepEmpty()) {
             <p
-              class="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
               role="status"
             >
               @if (paletteStep() === 'trigger') {
@@ -290,48 +349,50 @@
               } @else {
                 No nodes are available for this step.
               }
-              <button
-                type="button"
-                class="graph-renderer__palette-show-all"
-                (click)="showAllNodes()"
+              <ngx-decaf-button
+                color="primary"
+                fill="clear"
+                size="small"
+                className="graph-renderer__palette-show-all ml-2"
+                (clickEvent)="showAllNodes()"
               >
                 Show all nodes
-              </button>
+              </ngx-decaf-button>
             </p>
           }
 
           @if (!paletteStepSearchEmpty() && !paletteEmpty()) {
             <div
-              class="graph-renderer__palette-list"
+              [class]="theme.list + ' graph-renderer__palette-list'"
               role="group"
               [attr.aria-label]="paletteHeaderText()"
             >
               @if (paletteMode() === 'commands' && filteredPaletteCommands().length) {
                 <div
-                  class="graph-renderer__palette-group"
+                  [class]="theme.group + ' graph-renderer__palette-group'"
                   role="group"
                   aria-label="Commands"
                 >
-                  <p class="graph-renderer__palette-group-title">Commands</p>
+                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">Commands</p>
                   @for (command of filteredPaletteCommands(); track command.id) {
-                    <button
-                      type="button"
-                      class="graph-renderer__palette-command"
-                      (click)="command.run()"
+                    <ngx-decaf-button
+                      [unstyled]="true"
+                      [className]="theme.command + ' graph-renderer__palette-command'"
+                      (clickEvent)="command.run()"
                     >
                       {{ command.label }}
-                    </button>
+                    </ngx-decaf-button>
                   }
                 </div>
               }
 
               @if (!paletteQuery().trim() && paletteFavoriteEntries().length) {
                 <div
-                  class="graph-renderer__palette-group"
+                  [class]="theme.group + ' graph-renderer__palette-group'"
                   role="group"
                   aria-label="Favorites"
                 >
-                  <p class="graph-renderer__palette-group-title">Favorites</p>
+                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">Favorites</p>
                   @for (entry of paletteFavoriteEntries(); track entry.kind) {
                     <ng-container
                       [ngTemplateOutlet]="paletteEntry"
@@ -343,11 +404,11 @@
 
               @if (!paletteQuery().trim() && paletteRecentEntries().length) {
                 <div
-                  class="graph-renderer__palette-group"
+                  [class]="theme.group + ' graph-renderer__palette-group'"
                   role="group"
                   aria-label="Recent"
                 >
-                  <p class="graph-renderer__palette-group-title">Recent</p>
+                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">Recent</p>
                   @for (entry of paletteRecentEntries(); track entry.kind) {
                     <ng-container
                       [ngTemplateOutlet]="paletteEntry"
@@ -359,11 +420,11 @@
 
               @for (group of paletteGroups(); track group.id) {
                 <div
-                  class="graph-renderer__palette-group"
+                  [class]="theme.group + ' graph-renderer__palette-group'"
                   role="group"
                   [attr.aria-label]="group.label"
                 >
-                  <p class="graph-renderer__palette-group-title">{{ group.label }}</p>
+                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">{{ group.label }}</p>
                   @for (entry of group.entries; track entry.kind) {
                     <ng-container
                       [ngTemplateOutlet]="paletteEntry"
@@ -376,36 +437,44 @@
           }
 
           <ng-template #paletteEntry let-entry>
-            <div class="graph-renderer__palette-item-row">
-              <button
-                type="button"
-                class="graph-renderer__palette-item"
-                (click)="selectPaletteEntry(entry)"
+            <div [class]="theme.entryRow + ' graph-renderer__palette-item-row'">
+              <ngx-decaf-button
+                [class]="theme.entryHost"
+                [unstyled]="true"
+                [className]="theme.entryButton + ' graph-renderer__palette-item'"
+                (clickEvent)="selectPaletteEntry(entry)"
                 (keydown)="onPaletteItemKeydown($event)"
               >
                 <span
-                  class="graph-renderer__palette-icon"
+                  [class]="theme.entryIcon + ' graph-renderer__palette-icon'"
                   [style.background]="entry.color || '#64748b'"
                 >
                   {{ entry.icon ? '' : entry.title.charAt(0) }}
                 </span>
-                <span class="graph-renderer__palette-info">
-                  <strong>{{ entry.title }}</strong>
-                  <small>{{ entry.category || entry.kind }}</small>
+                <span [class]="theme.entryInfo + ' graph-renderer__palette-info'">
+                  <strong [class]="theme.entryTitle">{{ entry.title }}</strong>
+                  <small [class]="theme.entrySubtitle">{{ entry.description || entry.category || entry.kind }}</small>
                 </span>
-              </button>
-              <button
-                type="button"
-                class="graph-renderer__palette-favorite"
-                [class.graph-renderer__palette-favorite--on]="isFavorite(entry)"
-                [attr.aria-pressed]="isFavorite(entry)"
-                [attr.aria-label]="
-                  (isFavorite(entry) ? 'Remove ' : 'Add to favorites: ') + entry.title
+              </ngx-decaf-button>
+              <ngx-decaf-button
+                class="shrink-0"
+                [unstyled]="true"
+                [className]="
+                  theme.favoriteButton +
+                  ' ' +
+                  (isFavorite(entry)
+                    ? theme.favoriteOn + ' graph-renderer__palette-favorite graph-renderer__palette-favorite--on'
+                    : theme.favoriteOff + ' graph-renderer__palette-favorite')
                 "
-                (click)="toggleFavorite(entry, $event)"
+                [ariaPressed]="isFavorite(entry)"
+                [ariaLabel]="(isFavorite(entry) ? 'Remove ' : 'Add to favorites: ') + entry.title"
+                (clickEvent)="toggleFavorite(entry, $event)"
               >
-                {{ isFavorite(entry) ? '★' : '☆' }}
-              </button>
+                <ngx-decaf-icon
+                  name="star"
+                  [size]="theme.iconSize"
+                />
+              </ngx-decaf-button>
             </div>
           </ng-template>
         </div>
@@ -415,8 +484,9 @@
     <div #floatingControls class="graph-renderer__floating-controls">
       <ng-content select="[graphFloatingControls]"></ng-content>
     </div>
+  </div>
 
-    <app-graph-logs-widget />
+  <app-graph-logs-widget />
   </div>
 
   <aside

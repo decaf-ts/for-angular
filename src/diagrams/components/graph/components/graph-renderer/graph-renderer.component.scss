@@ -317,53 +317,6 @@
   font-size: var(--gx-font-size-body-sm);
 }
 
-/* G3-26/G3-27: the palette projects the catalogue's own status so a
-   backend-down or out-of-contract response is never a silently empty list. */
-.graph-renderer__palette-status {
-  margin: 0;
-  padding: var(--gx-space-2) var(--gx-space-4);
-  color: var(--gx-text-muted);
-  font-size: var(--gx-font-size-body-sm);
-  line-height: var(--gx-line-height-body-sm);
-  border-bottom: var(--gx-border-surface);
-}
-
-.graph-renderer__palette-status--degraded {
-  color: var(--gx-warn-chip-fg);
-  background: rgba(234, 179, 8, 0.08);
-}
-
-.graph-renderer__palette-status--failed {
-  color: var(--gx-fail-chip-fg);
-  background: rgba(239, 68, 68, 0.1);
-}
-
-.graph-renderer__palette-status--empty {
-  color: var(--gx-text-faint);
-}
-
-.graph-renderer__palette-retry {
-  display: inline-flex;
-  margin: var(--gx-space-2) var(--gx-space-4) var(--gx-space-3);
-  padding: var(--gx-space-1) var(--gx-space-3);
-  border: var(--gx-border-width) solid rgba(239, 68, 68, 0.5);
-  border-radius: var(--gx-radius-sm);
-  background: rgba(239, 68, 68, 0.14);
-  color: var(--gx-fail-chip-fg);
-  font-size: var(--gx-font-size-body-sm);
-  font-weight: var(--gx-font-weight-semibold);
-  cursor: pointer;
-}
-
-.graph-renderer__palette-retry:hover {
-  background: rgba(239, 68, 68, 0.24);
-}
-
-.graph-renderer__palette-retry:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-}
-
 .graph-renderer__validation {
   display: grid;
   gap: var(--gx-space-1);
@@ -602,14 +555,27 @@
   color: var(--gx-accent);
 }
 
+.graph-renderer__workspace {
+  /* Canvas and the bottom-docked run console share one column: opening the
+     console pushes the canvas (and its floating controls) up instead of
+     overlaying them. The inspector dock stays the sibling on the right. */
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
 .graph-renderer__canvas {
   position: relative;
-  /* The canvas is the flex hero; the inspector dock is its sibling, so the
-     diagram keeps the remaining width (≥70% of 1440px). No `z-index` here: it
-     would trap the console (z-index 20) below the floating controls. */
+  /* The canvas fills the workspace column above the run console; the
+     inspector dock is the sibling on the right, so the diagram keeps the
+     remaining width (≥70% of 1440px). */
   flex: 1 1 auto;
   min-width: 0;
-  height: 100%;
+  height: auto;
   min-height: 0;
   overflow: hidden;
   margin: 0;
@@ -668,412 +634,6 @@
 .graph-renderer__loading ion-spinner {
   width: 3rem;
   height: 3rem;
-}
-
-.graph-renderer__palette {
-  position: absolute;
-  /* Sits below the floating toolbar's top strip (undo/redo + auto-save/save/start
-     own top: 1rem between the two side panels) so their hit targets never cover
-     the palette button. */
-  top: 4rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-}
-
-.graph-renderer__palette-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gx-space-1);
-  padding: var(--gx-space-2) var(--gx-space-4);
-  border: var(--gx-border-width) solid var(--gx-accent);
-  border-radius: var(--gx-radius-md);
-  background: var(--gx-accent-soft);
-  color: var(--gx-accent);
-  font-family: var(--gx-font-sans);
-  font-size: var(--gx-font-size-body-sm);
-  font-weight: var(--gx-font-weight-semibold);
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 14px var(--gx-accent-soft);
-  transition:
-    background var(--gx-motion-base) var(--gx-easing-standard),
-    transform var(--gx-motion-fast) var(--gx-easing-standard);
-}
-
-.graph-renderer__palette-btn:hover {
-  background: color-mix(in srgb, var(--gx-accent) 24%, transparent);
-  transform: translateY(-1px);
-}
-
-.graph-renderer__palette-btn--open {
-  background: color-mix(in srgb, var(--gx-accent) 32%, transparent);
-}
-
-.graph-renderer__palette-btn:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-}
-
-.graph-renderer__palette-popup {
-  /* The popup is always a dark surface, so its focus colours need the lifted
-     accent in both palettes instead of the light accent (#5b2ecc, 2.41:1 here). */
-  --gx-focus-ring-color: var(--gx-accent-lifted);
-  --gx-focus-field-glow-color: color-mix(in srgb, var(--gx-accent-lifted) 20%, transparent);
-  position: absolute;
-  top: calc(100% + var(--gx-space-2));
-  left: 50%;
-  transform: translateX(-50%);
-  width: 280px;
-  /* OD11: never wider than the viewport (no horizontal scroll on mobile). */
-  max-width: calc(100vw - 2 * var(--gx-space-4));
-  max-height: 420px;
-  overflow: auto;
-  border-radius: var(--gx-radius-lg);
-  border: var(--gx-border-width) solid rgba(148, 163, 184, 0.3);
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--gx-shadow-overlay);
-}
-
-/* Opened from a loop ghost: the popup follows the pointer that opened it.
-   Offsets are computed relative to the palette root, which is the popup's
-   positioned ancestor (the root's translateX must not be bypassed). */
-.graph-renderer__palette-popup--anchored {
-  position: absolute;
-  top: auto;
-  left: auto;
-  transform: none;
-  z-index: 40;
-}
-
-.graph-renderer__palette-popup-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--gx-space-3) var(--gx-space-4);
-  border-bottom: var(--gx-border-width) solid rgba(148, 163, 184, 0.2);
-  color: #e2e8f0;
-  font-size: var(--gx-font-size-label);
-  font-weight: var(--gx-font-weight-semibold);
-  text-transform: var(--gx-label-text-transform);
-  letter-spacing: var(--gx-label-letter-spacing);
-}
-
-.graph-renderer__palette-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  border: 0;
-  background: transparent;
-  color: #94a3b8;
-  font-size: var(--gx-font-size-body);
-  line-height: var(--gx-line-height-label);
-  cursor: pointer;
-  padding: 0 var(--gx-space-1);
-}
-
-.graph-renderer__palette-close:hover {
-  color: #f8fafc;
-}
-
-.graph-renderer__palette-close:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-}
-
-/* ---- palette search (R6) ---- */
-
-.graph-renderer__palette-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: var(--gx-space-2) var(--gx-space-3);
-  border-bottom: var(--gx-border-width) solid rgba(148, 163, 184, 0.2);
-}
-
-.graph-renderer__palette-search-input {
-  width: 100%;
-  padding: var(--gx-space-1) calc(max(var(--gx-touch-target, 44px), calc(var(--gx-control-height) * 2 / 3)) + var(--gx-space-2)) var(--gx-space-1)
-    var(--gx-space-2);
-  border-radius: var(--gx-radius-sm);
-  border: var(--gx-border-width) solid rgba(148, 163, 184, 0.35);
-  background: rgba(2, 6, 23, 0.6);
-  color: #e2e8f0;
-  font-size: var(--gx-font-size-body-sm);
-}
-
-.graph-renderer__palette-search-input::placeholder {
-  /* OD11 contrast: the popup is always a dark surface, so the muted
-     light-mode token (#5d6470) would fall below 4.5:1 here. */
-  color: #94a3b8;
-}
-
-.graph-renderer__palette-search-clear {
-  position: absolute;
-  right: var(--gx-space-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: max(var(--gx-touch-target, 44px), calc(var(--gx-control-height) * 2 / 3));
-  min-height: max(var(--gx-touch-target, 44px), calc(var(--gx-control-height) * 2 / 3));
-  border: 0;
-  background: transparent;
-  color: #94a3b8;
-  font-size: var(--gx-font-size-body);
-  line-height: var(--gx-line-height-label);
-  cursor: pointer;
-  padding: 0 var(--gx-space-1);
-}
-
-.graph-renderer__palette-search-clear:hover {
-  color: #f8fafc;
-}
-
-.graph-renderer__palette-search-clear:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-}
-
-.graph-renderer__palette-list {
-  list-style: none;
-  margin: 0;
-  padding: var(--gx-space-1);
-}
-
-.graph-renderer__palette-item {
-  display: flex;
-  align-items: center;
-  gap: var(--gx-space-2);
-  width: 100%;
-  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  padding: var(--gx-space-2) var(--gx-space-2);
-  border: 0;
-  border-radius: var(--gx-radius-sm);
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  transition: background var(--gx-motion-fast) var(--gx-easing-standard);
-}
-
-.graph-renderer__palette-item:hover {
-  background: rgba(148, 163, 184, 0.16);
-}
-
-.graph-renderer__palette-item:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: calc(var(--gx-focus-ring-offset) * -1);
-}
-
-.graph-renderer__palette-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--gx-space-6);
-  height: var(--gx-space-6);
-  border-radius: var(--gx-radius-sm);
-  color: white;
-  font-size: var(--gx-font-size-body-sm);
-  font-weight: var(--gx-font-weight-bold);
-  flex-shrink: 0;
-}
-
-.graph-renderer__palette-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gx-space-1);
-  min-width: 0;
-}
-
-.graph-renderer__palette-info strong {
-  color: #f1f5f9;
-  font-size: var(--gx-font-size-body-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.graph-renderer__palette-info small {
-  color: #94a3b8;
-  font-size: var(--gx-font-size-label);
-}
-
-/* ---- trigger-first picker + command palette (P1-09, §4.2 / UI9) ---- */
-
-.graph-renderer__palette-popup--command {
-  width: min(320px, calc(100vw - 2 * var(--gx-space-4)));
-}
-
-.graph-renderer__palette-title {
-  color: #e2e8f0;
-}
-
-.graph-renderer__palette-header-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gx-space-1);
-}
-
-.graph-renderer__palette-back,
-.graph-renderer__palette-shortcuts-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  padding: 0 var(--gx-space-1);
-  border: 0;
-  border-radius: var(--gx-radius-sm);
-  background: transparent;
-  color: #94a3b8;
-  font-size: var(--gx-font-size-body);
-  cursor: pointer;
-}
-
-.graph-renderer__palette-back:hover,
-.graph-renderer__palette-shortcuts-btn:hover,
-.graph-renderer__palette-shortcuts-btn--active {
-  color: #f8fafc;
-  background: rgba(148, 163, 184, 0.18);
-}
-
-.graph-renderer__palette-back:focus-visible,
-.graph-renderer__palette-shortcuts-btn:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
-}
-
-.graph-renderer__palette-cheatsheet {
-  list-style: none;
-  margin: 0;
-  padding: var(--gx-space-2) var(--gx-space-3);
-  display: grid;
-  gap: var(--gx-space-1);
-  border-bottom: var(--gx-border-width) solid rgba(148, 163, 184, 0.2);
-  background: rgba(2, 6, 23, 0.5);
-}
-
-.graph-renderer__palette-cheatsheet li {
-  display: flex;
-  align-items: center;
-  gap: var(--gx-space-2);
-  color: #cbd5e1;
-  font-size: var(--gx-font-size-label);
-}
-
-.graph-renderer__palette-cheatsheet kbd {
-  display: inline-flex;
-  min-width: 1.6em;
-  justify-content: center;
-  padding: 0 var(--gx-space-1);
-  border: var(--gx-border-width) solid rgba(148, 163, 184, 0.4);
-  border-radius: var(--gx-radius-sm);
-  background: rgba(148, 163, 184, 0.14);
-  color: #e2e8f0;
-  font-family: var(--gx-font-sans);
-  font-size: var(--gx-font-size-label);
-}
-
-.graph-renderer__palette-group {
-  padding: var(--gx-space-1) 0;
-}
-
-.graph-renderer__palette-group + .graph-renderer__palette-group {
-  border-top: var(--gx-border-width) solid rgba(148, 163, 184, 0.14);
-}
-
-.graph-renderer__palette-group-title {
-  margin: 0;
-  padding: var(--gx-space-1) var(--gx-space-3);
-  color: #cbd5e1;
-  font-size: var(--gx-font-size-label);
-  font-weight: var(--gx-font-weight-semibold);
-  text-transform: var(--gx-label-text-transform);
-  letter-spacing: var(--gx-label-letter-spacing);
-}
-
-.graph-renderer__palette-item-row {
-  display: flex;
-  align-items: center;
-  gap: var(--gx-space-1);
-  padding: 0 var(--gx-space-1);
-}
-
-.graph-renderer__palette-item-row .graph-renderer__palette-item {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.graph-renderer__palette-favorite {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  border: 0;
-  border-radius: var(--gx-radius-sm);
-  background: transparent;
-  color: #cbd5e1;
-  font-size: var(--gx-font-size-body);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.graph-renderer__palette-favorite:hover {
-  color: #fbbf24;
-  background: rgba(148, 163, 184, 0.16);
-}
-
-.graph-renderer__palette-favorite--on {
-  color: #fbbf24;
-}
-
-.graph-renderer__palette-favorite:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: calc(var(--gx-focus-ring-offset) * -1);
-}
-
-.graph-renderer__palette-command {
-  display: flex;
-  align-items: center;
-  width: calc(100% - var(--gx-space-2));
-  margin: 0 var(--gx-space-1);
-  min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  padding: var(--gx-space-2) var(--gx-space-3);
-  border: 0;
-  border-radius: var(--gx-radius-sm);
-  background: transparent;
-  color: #f1f5f9;
-  font-size: var(--gx-font-size-body-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.graph-renderer__palette-command:hover {
-  background: rgba(148, 163, 184, 0.16);
-}
-
-.graph-renderer__palette-command:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: calc(var(--gx-focus-ring-offset) * -1);
-}
-
-.graph-renderer__palette-show-all {
-  margin-left: var(--gx-space-2);
-  padding: 0 var(--gx-space-2);
-  border: var(--gx-border-width) solid rgba(148, 163, 184, 0.4);
-  border-radius: var(--gx-radius-sm);
-  background: transparent;
-  color: #c4b5fd;
-  font-size: var(--gx-font-size-label);
-  cursor: pointer;
-}
-
-.graph-renderer__palette-show-all:focus-visible {
-  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset);
 }
 
 .graph-renderer__canvas ng-diagram {
@@ -1336,41 +896,6 @@
   outline-offset: var(--gx-focus-ring-offset);
 }
 
-.graph-renderer__palette-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gx-space-2);
-}
-
-.graph-renderer__note-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--gx-space-2) var(--gx-space-3);
-  border: var(--gx-border-width) solid var(--gx-border-surface);
-  border-radius: var(--gx-radius-md);
-  background: var(--gx-surface-input);
-  color: var(--gx-text);
-  font-family: var(--gx-font-sans);
-  font-size: var(--gx-font-size-body-sm);
-  font-weight: var(--gx-font-weight-semibold);
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  transition:
-    background var(--gx-motion-base) var(--gx-easing-standard),
-    transform var(--gx-motion-fast) var(--gx-easing-standard);
-}
-
-.graph-renderer__note-btn:hover:not(:disabled),
-.graph-renderer__note-btn:focus-visible {
-  background: var(--gx-surface-panel);
-}
-
-.graph-renderer__note-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 /* Canvas annotation overlay (P4-13 / UI12): notes sit above the diagram but
    only intercept pointer events on the note body, never the canvas itself. */
 .graph-renderer__annotations {
@@ -1490,16 +1015,7 @@
   .graph-renderer__dock-tab,
   .graph-renderer__field-place,
   .graph-renderer__snapshot-button,
-  .graph-renderer__retry,
-  .graph-renderer__palette-show-all,
-  .graph-renderer__note-btn,
-  .graph-renderer__palette-btn {
+  .graph-renderer__retry {
     min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  }
-
-  /* The palette now sits below the wrapped toolbar; cap the popup so it still
-     fits the short phone viewport instead of being clipped by the canvas. */
-  .graph-renderer__palette-popup {
-    max-height: min(420px, 60vh);
   }
 }

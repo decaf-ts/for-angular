@@ -35,6 +35,7 @@ import type {
 } from '@decaf-ts/as-graph/shared';
 import { graphNodeEndpointId, graphWorkflowDefinitionOf, PortDirection } from '@decaf-ts/as-graph/shared';
 import { IonSpinner } from '@ionic/angular';
+import { DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent } from '@decaf-ts/for-angular';
 import {
   createMiddlewares,
   NgDiagramBackgroundComponent,
@@ -107,6 +108,8 @@ import {
   type GraphPaletteMode,
   type GraphPaletteStep,
 } from './graph-node-picker';
+import type { IGraphRendererPaletteTheme } from './theme';
+import { graphRendererPaletteTheme } from './theme';
 import {
   GraphKeyboardShortcutsService,
   type GraphEditorShortcutCommands,
@@ -143,6 +146,8 @@ const DOCK_MIN_WIDTH = 260;
 const DOCK_MAX_WIDTH = 560;
 /** One explicit canvas zoom step for the toolbar's +/− controls (P4-10/UI7). */
 const GRAPH_CANVAS_ZOOM_STEP = 1.2;
+/** Module-level counter keeping the palette search input id unique per renderer instance. */
+let paletteSearchUid = 0;
 
 /**
  * Entry-trigger kinds whose run payload is supplied through the run request's
@@ -171,6 +176,9 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     NgDiagramBackgroundComponent,
     NgDiagramMinimapComponent,
     IonSpinner,
+    DcfButtonComponent,
+    DcfIconComponent,
+    DcfInputFieldComponent,
     GraphLogsWidgetComponent,
     GraphNodeInspectionComponent,
   ],
@@ -366,12 +374,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * keyboard-first user can start typing the node name immediately. The `@if`
    * around the popup recreates the input on each open, re-firing the setter.
    */
-  private paletteSearchEl?: ElementRef<HTMLInputElement>;
+  private paletteSearchEl?: ElementRef<HTMLElement>;
 
-  @ViewChild('paletteSearch')
-  set paletteSearchInput(ref: ElementRef<HTMLInputElement> | undefined) {
+  @ViewChild('paletteSearch', { read: ElementRef })
+  set paletteSearchInput(ref: ElementRef<HTMLElement> | undefined) {
     this.paletteSearchEl = ref;
-    if (ref) queueMicrotask(() => ref.nativeElement.focus());
+    if (ref) queueMicrotask(() => this.focusPaletteSearch());
   }
   /**
    * Highest document version already reconciled to the canvas. Reconcile runs
@@ -815,6 +823,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     return { valid: form.valid, inputs: values, errors };
   }
 
+  /** Tailwind class map of the add-node palette (`theme.ts`). */
+  protected readonly theme: IGraphRendererPaletteTheme = graphRendererPaletteTheme;
+  /** Unique id linking the visually hidden search label to the palette search input. */
+  protected readonly paletteSearchId = `graph-palette-search-${++paletteSearchUid}`;
   readonly paletteOpen = signal(false);
   /**
    * Palette search query (R6, DECAF-50 gate-4 follow-up): the node add list
@@ -1882,7 +1894,20 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Moves focus into the search field once the popup has rendered. */
   private queuePaletteSearchFocus(): void {
     if (typeof queueMicrotask !== 'function') return;
-    queueMicrotask(() => this.paletteSearchEl?.nativeElement.focus());
+    queueMicrotask(() => this.focusPaletteSearch());
+  }
+
+  /**
+   * Focuses the visible native input inside the palette search host, tolerating
+   * both the kit input host element and a bare input in test templates.
+   */
+  private focusPaletteSearch(): void {
+    const element = this.paletteSearchEl?.nativeElement;
+    if (!element) return;
+    const target = element.matches('input, textarea')
+      ? element
+      : element.querySelector<HTMLElement>('input, textarea');
+    target?.focus();
   }
 
   /** Runs a dock command from the command palette and closes the picker. */

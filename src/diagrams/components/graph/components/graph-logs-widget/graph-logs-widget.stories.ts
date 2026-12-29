@@ -1,12 +1,15 @@
 /**
  * @module for-angular/stories/graph-logs-widget
  * @summary Storybook stories for the run log console widget.
- * @description Covers {@link GraphLogsWidgetComponent} streamed-entry rendering, level badges and the placeholder entry shown for non-serializable backend log payloads.
+ * @description Covers {@link GraphLogsWidgetComponent} streamed-entry rendering, level badges, the
+ * closed open handle, the collapsed drawer, every filter preset and the closing `Dark mode` story
+ * entered in dark with the kit terminal-block look.
  */
 import type { GraphRunLogEntry } from '@decaf-ts/as-graph/shared';
 import type { Decorator, Meta, IStory, StoryObj } from '@storybook/angular-vite';
 import { GraphLogsWidgetComponent } from '@decaf-ts/for-angular/diagrams';
 import { graphRunLog, type GraphLogFilterLevel, type GraphRunLogLifecycleKind } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const RUN_ID = 'run-42';
@@ -117,4 +120,10 @@ export const cancelledLifecycle: Story = {
       { kind: 'cancelled', message: `Run ${RUN_ID} cancelled by user` },
     ]),
   ],
+};
+
+/** Console entered in dark: palette utilities follow `html.dcf-palette-dark`. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [withLogs(STREAMED, LIFECYCLE), enterDarkMode()],
 };
