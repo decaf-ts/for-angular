@@ -1,123 +1,151 @@
-<div class="condition-editor">
-  <div class="condition-editor__toolbar">
-    <span class="condition-editor__modes" role="group" [attr.aria-label]="label('mode_graphical')">
+<div [class]="theme.root">
+  <div [class]="theme.toolbar">
+    <div
+      [class]="theme.tabs"
+      role="tablist"
+      [attr.aria-label]="label('mode_graphical')"
+    >
       <button
+        #graphicalTab
         type="button"
-        class="condition-editor__mode-btn"
-        [class.condition-editor__mode-btn--active]="mode() === 'graphical'"
-        [attr.aria-pressed]="mode() === 'graphical'"
+        role="tab"
+        [id]="editorId + '-tab-graphical'"
+        [attr.aria-selected]="mode() === 'graphical'"
+        [attr.aria-controls]="editorId + '-panel'"
+        [attr.tabindex]="mode() === 'graphical' ? 0 : -1"
+        [class]="mode() === 'graphical' ? theme.tab + ' ' + theme.tabActive : theme.tab + ' ' + theme.tabInactive"
         (click)="setMode('graphical')"
-      >{{ label('mode_graphical') }}</button>
+        (keydown)="onModeKeydown($event)"
+      >
+        {{ label('mode_graphical') }}
+      </button>
       <button
+        #codeTab
         type="button"
-        class="condition-editor__mode-btn"
-        [class.condition-editor__mode-btn--active]="mode() === 'code'"
-        [attr.aria-pressed]="mode() === 'code'"
+        role="tab"
+        [id]="editorId + '-tab-code'"
+        [attr.aria-selected]="mode() === 'code'"
+        [attr.aria-controls]="editorId + '-panel'"
+        [attr.tabindex]="mode() === 'code' ? 0 : -1"
+        [class]="mode() === 'code' ? theme.tab + ' ' + theme.tabActive : theme.tab + ' ' + theme.tabInactive"
         (click)="setMode('code')"
-      >{{ label('mode_code') }}</button>
-    </span>
+        (keydown)="onModeKeydown($event)"
+      >
+        {{ label('mode_code') }}
+      </button>
+    </div>
     @if (portAvailable) {
-      <button
-        type="button"
-        class="condition-editor__port-btn"
-        [class.condition-editor__port-btn--active]="portDelegated"
-        [attr.aria-pressed]="portDelegated"
-        (click)="togglePortDelegated()"
-      >{{ portDelegated ? label('use_configured') : label('use_from_port') }}</button>
+      <ngx-decaf-button
+        size="small"
+        [color]="portDelegated ? 'primary' : 'medium'"
+        [fill]="portDelegated ? 'light' : 'outline'"
+        [ariaPressed]="portDelegated"
+        (clickEvent)="togglePortDelegated()"
+      >
+        {{ portDelegated ? label('use_configured') : label('use_from_port') }}
+      </ngx-decaf-button>
     }
   </div>
 
-  @if (portDelegated) {
-    <p class="condition-editor__port-text">{{ label('port_delegated') }}</p>
-  } @else if (isComposite()) {
-    <div class="condition-editor__composite">
-      <span class="condition-editor__composite-title">{{ label('composite_condition') }}</span>
-      <pre class="condition-editor__composite-body">{{ compositeJson() }}</pre>
-      <small class="condition-editor__composite-hint">{{ label('composite_hint') }}</small>
-      <button type="button" class="condition-editor__convert-btn" (click)="convertCompositeToCode()">
-        {{ label('convert_to_code') }}
-      </button>
-    </div>
-  } @else if (mode() === 'graphical') {
-    <div class="condition-editor__graphical">
-      @if (hasPropertyChoices()) {
-        <ion-select
-          class="condition-editor__select"
-          [value]="leftPath()"
-          (ionChange)="onLeftPathChange($event)"
-          interface="popover"
-          [attr.aria-label]="label('property')"
-          [placeholder]="label('property')"
-        >
-          @for (prop of inputProperties; track prop) {
-            <ion-select-option [value]="prop">{{ prop }}</ion-select-option>
-          }
-        </ion-select>
-      } @else {
-        <ion-input
-          class="condition-editor__input condition-editor__input--path"
-          [value]="leftPath()"
-          (ionInput)="onLeftPathChange($event)"
-          [attr.aria-label]="label('property')"
-          [placeholder]="label('property')"
-        />
-      }
-
-      <ion-select
-        class="condition-editor__select condition-editor__select--op"
-        [value]="op()"
-        (ionChange)="onOpChange($event)"
-        interface="popover"
-        [attr.aria-label]="label('operator')"
-      >
-        @for (o of operators; track o.op) {
-          <ion-select-option [value]="o.op">{{ o.label }}</ion-select-option>
-        }
-      </ion-select>
-
-      @if (!isExists()) {
-        <ion-input
-          class="condition-editor__input"
-          [value]="rightValue()"
-          (ionInput)="onRightValueChange($event)"
-          [attr.aria-label]="label('value')"
-          [placeholder]="label('value')"
-        />
-      }
-    </div>
-    @if (graphicalPreview()) {
-      <code class="condition-editor__summary">{{ graphicalPreview() }}</code>
-    }
-  } @else {
-    <div class="condition-editor__code">
-      <app-code-editor
-        class="condition-editor__formula"
-        mode="formula"
-        [code]="code()"
-        [ariaLabel]="label('code')"
-        (codeChange)="onCodeChange($event)"
-        [placeholder]="placeholderHelp"
-      />
-      <div class="condition-editor__preview" aria-live="polite">
-        <div class="condition-editor__preview-head">
-          <span class="condition-editor__preview-label">{{ label('preview') }}</span>
-          <button type="button" class="condition-editor__preview-btn" (click)="refreshPreview()">
-            {{ label('preview_run') }}
-          </button>
+  <div
+    role="tabpanel"
+    [attr.id]="editorId + '-panel'"
+    [attr.aria-labelledby]="editorId + '-tab-' + mode()"
+    [attr.tabindex]="0"
+    class="outline-none"
+  >
+    @if (portDelegated) {
+      <p [class]="theme.portText">{{ label('port_delegated') }}</p>
+    } @else if (isComposite()) {
+      <div [class]="theme.composite">
+        <span [class]="theme.compositeTitle">{{ label('composite_condition') }}</span>
+        <pre [class]="theme.compositeBody">{{ compositeJson() }}</pre>
+        <small [class]="theme.compositeHint">{{ label('composite_hint') }}</small>
+        <div>
+          <ngx-decaf-button size="small" color="primary" fill="light" (clickEvent)="convertCompositeToCode()">
+            {{ label('convert_to_code') }}
+          </ngx-decaf-button>
         </div>
-        @if (preview(); as result) {
-          <code
-            class="condition-editor__preview-value"
-            [class.condition-editor__preview-value--error]="!result.ok"
-          >{{ result.text }}</code>
-        } @else {
-          <small class="condition-editor__preview-hint">{{ label('preview_prompt') }}</small>
+      </div>
+    } @else if (mode() === 'graphical') {
+      <div [class]="theme.graphical">
+        <div [class]="theme.propertyField">
+          @if (hasPropertyChoices()) {
+            <ngx-decaf-select
+              [disableClear]="true"
+              [label]="label('property')"
+              [placeholder]="label('property')"
+              [options]="propertySelectOptions"
+              [value]="leftPath()"
+              [translatable]="false"
+              (changeEvent)="onLeftPathChange($any($event).value)"
+            />
+          } @else {
+            <ngx-decaf-input
+              [label]="label('property')"
+              [placeholder]="label('property')"
+              [value]="leftPath()"
+              (valueChange)="onLeftPathChange($any($event))"
+            />
+          }
+        </div>
+
+        <div [class]="theme.opField">
+          <ngx-decaf-select
+            [disableClear]="true"
+            [label]="label('operator')"
+            [options]="operatorSelectOptions"
+            [value]="op()"
+            [translatable]="false"
+            (changeEvent)="onOpChange($any($event).value)"
+          />
+        </div>
+
+        @if (!isExists()) {
+          <div [class]="theme.valueField">
+            <ngx-decaf-input
+              [label]="label('value')"
+              [placeholder]="label('value')"
+              [value]="rightValue()"
+              (valueChange)="onRightValueChange($any($event))"
+            />
+          </div>
         }
       </div>
-    </div>
-  }
+      @if (graphicalPreview()) {
+        <code [class]="theme.summary">{{ graphicalPreview() }}</code>
+      }
+    } @else {
+      <div [class]="theme.code">
+        <app-code-editor
+          [class]="theme.formula"
+          mode="formula"
+          [code]="code()"
+          [ariaLabel]="label('code')"
+          [placeholder]="placeholderHelp"
+          (codeChange)="onCodeChange($event)"
+        />
+        <div [class]="theme.preview" aria-live="polite">
+          <div [class]="theme.previewHead">
+            <span [class]="theme.previewLabel">{{ label('preview') }}</span>
+            <ngx-decaf-button size="small" color="primary" fill="outline" (clickEvent)="refreshPreview()">
+              {{ label('preview_run') }}
+            </ngx-decaf-button>
+          </div>
+          @if (preview(); as result) {
+            <code
+              [class]="!result.ok ? theme.previewValue + ' ' + theme.previewValueError : theme.previewValue"
+              >{{ result.text }}</code
+            >
+          } @else {
+            <small [class]="theme.previewHint">{{ label('preview_prompt') }}</small>
+          }
+        </div>
+      </div>
+    }
+  </div>
 
   @if (modeError()) {
-    <p class="condition-editor__error" role="alert">{{ modeError() }}</p>
+    <p [class]="theme.error" role="alert">{{ modeError() }}</p>
   }
 </div>

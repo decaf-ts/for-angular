@@ -8,13 +8,15 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonSelect, IonSelectOption } from '@ionic/angular';
+import { DcfSelectComponent } from '@decaf-ts/for-angular';
+import type { SelectOption } from '@decaf-ts/for-angular';
 import type { GraphCredentialReference, GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import { parameterControlValueOf } from './parameter-control';
 
 /**
  * Schema-driven renderer for `credential` parameters: a select over the credential references authorized in the form context.
@@ -22,29 +24,15 @@ import type {
  */
 /**
  * Credential parameter renderer: selects a stored credential reference for the
- * parameter instead of accepting a raw secret value.
+ * parameter on the kit select instead of accepting a raw secret value.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-credential-parameter',
   standalone: true,
-  imports: [IonSelect, IonSelectOption],
+  imports: [DcfSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <ion-select
-      [value]="credentialId"
-      [multiple]="false"
-      [interface]="'popover'"
-      [class.graph-credential-parameter]="true"
-      (ionChange)="onCredentialChange($event)"
-    >
-      <ion-select-option value="">Unset</ion-select-option>
-      @for (reference of credentialOptions; track reference.credentialId) {
-        <ion-select-option [value]="reference.credentialId">{{ reference.credentialId }}</ion-select-option>
-      }
-    </ion-select>
-  `,
+  templateUrl: './graph-credential-parameter.component.html',
 })
 export class GraphCredentialParameterComponent implements OnChanges, GraphParameterRendererContract {
   @Input({ required: true }) parameter!: GraphParameterDefinition;
@@ -60,6 +48,17 @@ export class GraphCredentialParameterComponent implements OnChanges, GraphParame
   get credentialOptions(): GraphCredentialReference[] {
     const options = this.context?.credentialOptions ?? [];
     return options.filter((reference) => reference.credentialType === this.credentialType);
+  }
+
+  /** Authorized credentials (and the unset option) shaped for `ngx-decaf-select`. */
+  get credentialSelectOptions(): SelectOption[] {
+    return [
+      { value: '', text: 'Unset' },
+      ...this.credentialOptions.map((reference) => ({
+        value: reference.credentialId,
+        text: reference.credentialId,
+      })),
+    ];
   }
 
   get credentialType(): string {
@@ -78,9 +77,14 @@ export class GraphCredentialParameterComponent implements OnChanges, GraphParame
     this.changeDetectorRef.markForCheck();
   }
 
-  onCredentialChange(event: Event): void {
-    const target = event.target as { value?: unknown } | null;
-    const credentialId = target?.value;
+  /**
+   * Applies a credential selection from either a native event or the kit select's
+   * emitted value.
+   *
+   * @param event - Native event or raw credential id; empty clears the reference.
+   */
+  onCredentialChange(event: Event | string | undefined): void {
+    const credentialId = parameterControlValueOf(event);
     const next =
       typeof credentialId === 'string' && credentialId
         ? { credentialId, credentialType: this.credentialType }

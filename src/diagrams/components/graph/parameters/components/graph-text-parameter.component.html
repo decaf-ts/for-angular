@@ -1,0 +1,17 @@
+@if (isMultiline) {
+  <ngx-decaf-text-area
+    [value]="textValue"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [rows]="3"
+    (valueChange)="onTextInput($any($event))"
+  />
+} @else {
+  <ngx-decaf-input
+    [value]="textValue"
+    [placeholder]="placeholder"
+    [type]="'text'"
+    [disabled]="disabled"
+    (valueChange)="onTextInput($any($event))"
+  />
+}

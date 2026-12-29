@@ -15,6 +15,8 @@ import type {
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import type { IGraphParameterTheme } from './theme';
+import { graphParameterTheme } from './theme';
 
 /**
  * Schema-driven renderer for `object` parameters: a property-grid editor over the object schema.
@@ -25,28 +27,17 @@ import type {
  * parameters.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-object-parameter',
   standalone: true,
   imports: [GraphParameterFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @for (property of properties; track property.id) {
-      <div class="graph-object-parameter">
-        <app-graph-parameter-field
-          [parameter]="property"
-          [value]="propertyValue(property)"
-          [disabled]="disabled"
-          [context]="propertyContext(property)"
-          (valueChange)="onPropertyValueChange(property, $event)"
-          (errorChangeEvent)="onPropertyErrors(property, $event)"
-        ></app-graph-parameter-field>
-      </div>
-    }
-  `,
+  templateUrl: './graph-object-parameter.component.html',
 })
 export class GraphObjectParameterComponent implements OnChanges, GraphParameterRendererContract {
+  /** Tailwind class map of the parameter renderers (`theme.ts`). */
+  protected readonly theme: IGraphParameterTheme = graphParameterTheme;
+
   @Input({ required: true }) parameter!: GraphParameterDefinition;
   @Input() value: GraphJsonValue | undefined;
   @Input() disabled = false;

@@ -11,7 +11,13 @@
  * untruncated payload from the server run detail endpoint.
  */
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  DcfButtonComponent,
+  DcfIconComponent,
+  DcfInputFieldComponent,
+  DcfSelectComponent,
+} from '@decaf-ts/for-angular';
+import type { SelectOption } from '@decaf-ts/for-angular';
 import {
   GRAPH_IO_PANEL_LIMIT,
   GRAPH_IO_PANEL_LIMIT_DEFAULT,
@@ -21,6 +27,8 @@ import { GraphRunClient } from '../../runs/GraphRunClient';
 import { isGraphBinaryPayload, isGraphBinaryReference } from '@decaf-ts/as-graph/shared';
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import type { IGraphIoViewerTheme } from './theme';
+import { graphIoViewerTheme } from './theme';
 
 /**
  * View representation selected in the I/O viewer, rendered as toggle buttons
@@ -502,11 +510,15 @@ export function formatGraphIoBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+let graphIoViewerCounter = 0;
+
 /**
  * Reusable read-only viewer for the node I/O inspection split view (DECAF-48
  * §4.6 / Req-9). Renders one arbitrary value with JSON (default), table or raw
  * representations, or the node error when the run failed. Both inspection
- * panes (right = inputs, left = outputs or error) share this component.
+ * panes (right = inputs, left = outputs or error) share this component. Built
+ * on the kit standard: kit buttons, icon, input and select, Tailwind class map
+ * in `theme.ts` and no component stylesheet.
  *
  * SAA-722: rendering is capped ({@link GRAPH_IO_PANEL_LIMIT}) and a download
  * action fetches the entire untruncated payload from the server run detail
@@ -515,11 +527,16 @@ export function formatGraphIoBytes(bytes: number): string {
 @Component({
   selector: 'app-graph-io-viewer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent, DcfSelectComponent],
   templateUrl: './graph-io-viewer.component.html',
-  styleUrl: './graph-io-viewer.component.scss',
 })
 export class GraphIoViewerComponent {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphIoViewerTheme = graphIoViewerTheme;
+
+  /** Per-instance id prefix for the mode tab and panel ids. */
+  protected readonly viewerId = `graph-io-${(graphIoViewerCounter += 1)}`;
+
   /** Pane label, e.g. "Inputs" or "Outputs". */
   readonly title = input<string>('');
   /** Value to render in the selected mode. */
@@ -607,6 +624,11 @@ export class GraphIoViewerComponent {
   readonly pageSize = signal(GRAPH_IO_PAGE_SIZE_DEFAULT);
   /** Page sizes offered by the pagination control. */
   readonly pageSizeOptions = GRAPH_IO_PAGE_SIZES;
+  /** Page sizes shaped for `ngx-decaf-select`. */
+  readonly pageSizeSelectOptions: SelectOption[] = GRAPH_IO_PAGE_SIZES.map((size) => ({
+    value: size,
+    text: String(size),
+  }));
 
   /**
    * Whether the search toolbar applies to the current mode. JSON, raw and
@@ -941,6 +963,37 @@ export class GraphIoViewerComponent {
     this.page.set(Math.min(Math.max(1, Math.floor(page)), this.pageCount()));
   }
 
+  /**
+   * Moves the mode selection with the arrow keys and focuses the target tab
+   * (WAI-ARIA tabs keyboard contract).
+   *
+   * @param index - Index of the focused mode tab in {@link modes}.
+   * @param event - Keyboard event from the mode tab.
+   */
+  onModeKeydown(index: number, event: KeyboardEvent): void {
+    if (
+      event.key !== 'ArrowLeft' &&
+      event.key !== 'ArrowRight' &&
+      event.key !== 'Home' &&
+      event.key !== 'End'
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const last = this.modes.length - 1;
+    const nextIndex =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? last
+          : event.key === 'ArrowRight'
+            ? Math.min(last, index + 1)
+            : Math.max(0, index - 1);
+    this.setMode(this.modes[nextIndex]);
+    const tabList = (event.currentTarget as HTMLElement | null)?.parentElement;
+    tabList?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
+  }
+
   /** Advances one page (no-op at the last page). */
   nextPage(): void {
     this.setPage(this.currentPage() + 1);
@@ -949,6 +1002,28 @@ export class GraphIoViewerComponent {
   /** Retreats one page (no-op at the first page). */
   previousPage(): void {
     this.setPage(this.currentPage() - 1);
+  }
+
+  /**
+   * Applies a search value emitted by the kit search input.
+   *
+   * @param value - Raw value emitted by the input.
+   */
+  handleSearchValue(value: unknown): void {
+    this.setSearch(value === undefined || value === null ? '' : String(value));
+  }
+
+  /**
+   * Applies a page-size value emitted by the kit select and returns to the first page.
+   *
+   * @param value - Selected page size (number or numeric string).
+   */
+  handlePageSizeValue(value: unknown): void {
+    const size = Number(value);
+    if (Number.isFinite(size) && size > 0) {
+      this.pageSize.set(size);
+      this.page.set(1);
+    }
   }
 
   /**

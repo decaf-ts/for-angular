@@ -7,6 +7,7 @@ import { PortDirection, type GraphNodeInstance, type GraphParameterDefinition } 
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphNodeEditModalComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CONDITION_PORTS = [
@@ -189,5 +190,18 @@ export const literalValueMode: Story = {
       inputBindings: {},
     } as GraphNodeInstance,
     parameterDefs: [],
+  },
+};
+
+/** Dark palette: condition node editor under the dark theme. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: {
+    nodeTitle: 'If',
+    nodeId: 'if-1',
+    nodeData: buildNodeData('core.flow.if', 'If', CONDITION_PORTS),
+    nodeInstance: conditionInstance,
+    parameterDefs: [conditionParameter],
   },
 };

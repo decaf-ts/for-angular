@@ -1,22 +1,19 @@
 import { Component, computed, inject, Input, OnInit, signal } from '@angular/core';
 import type { SwitchNodeMetadata as BaseSwitchNodeMetadata, SwitchCase } from '@decaf-ts/as-graph/shared';
+import { IonContent, IonHeader, ModalController } from '@ionic/angular';
 import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonTitle,
-  IonToggle,
-  IonToolbar,
-  ModalController,
-} from '@ionic/angular';
-import { DcfIconComponent as IconComponent } from '@decaf-ts/for-angular';
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfIconComponent,
+  DcfInputFieldComponent,
+} from '@decaf-ts/for-angular';
 import {
   GraphConditionEditorComponent,
   type GraphConditionEditorChange,
 } from '../graph-condition-editor/graph-condition-editor.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import type { IGraphSwitchEditModalTheme } from './theme';
+import { graphSwitchEditModalTheme } from './theme';
 
 /** English fallbacks for the switch-editor locale keys (§13 locale rule). */
 const GRAPH_SWITCH_EDIT_LABELS: Record<string, string> = {
@@ -72,31 +69,42 @@ export interface GraphSwitchEditResult {
 }
 
 type SwitchNodeMetadata = BaseSwitchNodeMetadata & { hasDefault?: boolean };
+/** Reads the value out of either a native event or a kit control emission. */
+function controlValueOf(event: Event | { value?: unknown } | string | undefined): string {
+  if (typeof event === 'string') return event;
+  if (!event) return '';
+  if ('value' in event && event.value !== undefined) return String(event.value);
+  const target = (event as Event).target as { value?: unknown } | null;
+  return target?.value === undefined || target?.value === null ? '' : String(target.value);
+}
+
 /**
  * Modal editor for switch nodes: per-case condition editing through
  * {@link GraphConditionEditorComponent} plus output split and default-case
- * controls, producing a {@link GraphSwitchEditResult} patch.
+ * controls, producing a {@link GraphSwitchEditResult} patch. Built on the kit
+ * standard: kit buttons, icon, switch and input, Tailwind class map in
+ * `theme.ts` and no component stylesheet.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-switch-edit-modal',
   standalone: true,
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonButton,
-    IonButtons,
-    IconComponent,
-    IonInput,
-    IonToggle,
+    IonHeader,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfIconComponent,
+    DcfInputFieldComponent,
     GraphConditionEditorComponent,
   ],
   templateUrl: './graph-switch-edit-modal.component.html',
-  styleUrl: './graph-switch-edit-modal.component.scss',
+  host: { class: 'block h-full' },
 })
 export class GraphSwitchEditModalComponent implements OnInit {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphSwitchEditModalTheme = graphSwitchEditModalTheme;
+
   @Input() nodeTitle = '';
   @Input() nodeId = '';
   @Input() inputProperties: string[] = [];
@@ -212,18 +220,30 @@ export class GraphSwitchEditModalComponent implements OnInit {
     });
   }
 
-  onHasDefaultChange(event: Event) {
-    const target = event.target as HTMLInputElement;
-    const next = target.checked;
+  /**
+   * Applies the default-port switch state from either a native event or the
+   * kit checkbox `changeEvent` detail (`{ value: 'true' | 'false' }`).
+   *
+   * @param event - Native change event or kit checkbox detail.
+   */
+  onHasDefaultChange(event: Event | { value?: unknown }) {
+    const detail = event as { value?: unknown; target?: { checked?: boolean } };
+    const next = detail.value !== undefined ? detail.value === 'true' : !!detail.target?.checked;
     if (next && !this._hasDefault()) {
       this._wasDefaultToggledOn.set(true);
     }
     this._hasDefault.set(next);
   }
 
-  onCaseLabelChange(id: string, event: Event) {
-    const target = event.target as HTMLInputElement;
-    const label = target.value;
+  /**
+   * Applies a case label change from either a native event or the kit input
+   * `valueChange` string, re-deriving the output port name.
+   *
+   * @param id - Case id being renamed.
+   * @param event - Native event or raw label string.
+   */
+  onCaseLabelChange(id: string, event: Event | string | undefined) {
+    const label = controlValueOf(event);
     const outputPort = sanitizePortName(label);
     this._cases.update((cases) => cases.map((c) => (c.id === id ? { ...c, label, outputPort } : c)));
   }

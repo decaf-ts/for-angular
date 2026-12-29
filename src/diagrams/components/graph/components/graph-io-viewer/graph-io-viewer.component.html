@@ -1,31 +1,36 @@
-<section class="graph-io">
-  <header class="graph-io__header">
+<section [class]="theme.root">
+  <header [class]="theme.header">
     @if (title()) {
-      <h3 class="graph-io__title">{{ title() }}</h3>
+      <h3 [class]="theme.title">{{ title() }}</h3>
     }
 
-    <div class="graph-io__header-actions">
+    <div [class]="theme.headerActions">
       @if (canDownload() && hasContents() && !hasError()) {
-        <button
-          type="button"
-          class="graph-io__download"
-          (click)="download()"
+        <ngx-decaf-button
+          size="small"
+          color="primary"
+          fill="light"
           title="Download the full payload"
-          aria-label="Download the full payload"
+          ariaLabel="Download the full payload"
+          (clickEvent)="download()"
         >
           Download
-        </button>
+        </ngx-decaf-button>
       }
 
-      <nav class="graph-io__modes">
-        @for (option of modes; track option) {
+      <nav [class]="theme.modes" role="tablist">
+        @for (option of modes; track option; let i = $index) {
           <button
             type="button"
-            class="graph-io__mode"
-            [class.graph-io__mode--active]="mode() === option"
-            [class.graph-io__mode--binary]="option === 'binary'"
+            role="tab"
             [attr.data-mode]="option"
+            [id]="viewerId + '-tab-' + option"
+            [attr.aria-selected]="mode() === option"
+            [attr.aria-controls]="viewerId + '-panel'"
+            [attr.tabindex]="mode() === option ? 0 : -1"
+            [class]="mode() === option ? theme.mode + ' ' + theme.modeActive : theme.mode + ' ' + theme.modeInactive"
             (click)="setMode($any(option))"
+            (keydown)="onModeKeydown(i, $event)"
           >
             {{ modeLabel(option) }}
           </button>
@@ -34,255 +39,284 @@
     </div>
   </header>
 
-  @if (hasError()) {
-    <div class="graph-io__error">
-      <strong>{{ error()?.name || 'Error' }}</strong>
-      <code>{{ errorMessage() }}</code>
-      @if (error()?.stack) {
-        <pre class="graph-io__stack">{{ error()?.stack }}</pre>
-      }
-    </div>
-  } @else if (mode() === 'binary') {
-    @if (!binaries().length) {
-      <p class="graph-io__empty">No binary data.</p>
-    } @else {
-      <ul class="graph-io__files" aria-label="Files">
-        @for (file of binaries(); track file.id) {
-          <li class="graph-io__file">
-            <div class="graph-io__file-header">
-              <span class="graph-io__file-name" [title]="file.path">{{ file.fileName }}</span>
-              <span class="graph-io__file-meta">{{ file.mimeType }} · {{ file.size }}</span>
-              @if (binaryUrl(file, 'view'); as viewUrl) {
-                <a class="graph-io__file-action" [href]="viewUrl" target="_blank" rel="noopener noreferrer">View</a>
-              }
-              @if (binaryUrl(file, 'download'); as downloadUrl) {
-                <a class="graph-io__file-action" [href]="downloadUrl" [attr.download]="file.fileName">Download</a>
-              }
-            </div>
-            <span class="graph-io__file-path">{{ file.path || '(value)' }}</span>
-            @if (binaryUrl(file, 'view'); as previewUrl) {
-              @switch (file.preview) {
-                @case ('image') {
-                  <img class="graph-io__file-preview" [src]="previewUrl" [alt]="file.fileName" loading="lazy" />
-                }
-                @case ('audio') {
-                  <audio class="graph-io__file-preview" controls preload="none" [src]="previewUrl"></audio>
-                }
-                @case ('video') {
-                  <video class="graph-io__file-preview" controls preload="none" [src]="previewUrl"></video>
-                }
-              }
-            }
-          </li>
+  <div
+    role="tabpanel"
+    [attr.id]="viewerId + '-panel'"
+    [attr.aria-labelledby]="viewerId + '-tab-' + mode()"
+    [class]="theme.panel"
+    tabindex="0"
+  >
+    @if (hasError()) {
+      <div [class]="theme.error">
+        <strong [class]="theme.errorTitle">{{ error()?.name || 'Error' }}</strong>
+        <code [class]="theme.errorCode">{{ errorMessage() }}</code>
+        @if (error()?.stack) {
+          <pre [class]="theme.errorStack">{{ error()?.stack }}</pre>
         }
-      </ul>
-    }
-  } @else if (!hasContents()) {
-    <p class="graph-io__empty">No data.</p>
-  } @else {
-    @if (downloadError()) {
-      <div class="graph-io__download-error" role="alert">
-        <span class="graph-io__download-error-message">{{ downloadError() }}</span>
       </div>
-    }
+    } @else if (mode() === 'binary') {
+      @if (!binaries().length) {
+        <p [class]="theme.empty">No binary data.</p>
+      } @else {
+        <ul [class]="theme.files" aria-label="Files">
+          @for (file of binaries(); track file.id) {
+            <li [class]="theme.file">
+              <div [class]="theme.fileHeader">
+                <span [class]="theme.fileName" [title]="file.path">{{ file.fileName }}</span>
+                <span [class]="theme.fileMeta">{{ file.mimeType }} · {{ file.size }}</span>
+                @if (binaryUrl(file, 'view'); as viewUrl) {
+                  <ngx-decaf-button size="small" color="primary" fill="clear" [href]="viewUrl" target="_blank">
+                    View
+                  </ngx-decaf-button>
+                }
+                @if (binaryUrl(file, 'download'); as downloadUrl) {
+                  <ngx-decaf-button
+                    size="small"
+                    color="primary"
+                    fill="clear"
+                    [href]="downloadUrl"
+                    [download]="file.fileName"
+                  >
+                    Download
+                  </ngx-decaf-button>
+                }
+              </div>
+              <span [class]="theme.filePath">{{ file.path || '(value)' }}</span>
+              @if (binaryUrl(file, 'view'); as previewUrl) {
+                @switch (file.preview) {
+                  @case ('image') {
+                    <img [class]="theme.filePreview" [src]="previewUrl" [alt]="file.fileName" loading="lazy" />
+                  }
+                  @case ('audio') {
+                    <audio [class]="theme.filePreview" controls preload="none" [src]="previewUrl"></audio>
+                  }
+                  @case ('video') {
+                    <video [class]="theme.filePreview" controls preload="none" [src]="previewUrl"></video>
+                  }
+                }
+              }
+            </li>
+          }
+        </ul>
+      }
+    } @else if (!hasContents()) {
+      <p [class]="theme.empty">No data.</p>
+    } @else {
+      @if (downloadError()) {
+        <div [class]="theme.downloadError" role="alert">
+          <span [class]="theme.downloadErrorMessage">{{ downloadError() }}</span>
+        </div>
+      }
 
-    @if (downloadFallback()) {
-      <div class="graph-io__download-fallback" role="status">
-        <span class="graph-io__download-fallback-message">
-          Full payload unavailable. Downloaded the on-screen value, marked
-          <code>{{ truncatedMarker }}</code>.
-        </span>
-      </div>
-    }
+      @if (downloadFallback()) {
+        <div [class]="theme.downloadFallback" role="status">
+          <span [class]="theme.downloadFallbackMessage">
+            Full payload unavailable. Downloaded the on-screen value, marked
+            <code>{{ truncatedMarker }}</code>.
+          </span>
+        </div>
+      }
 
-    @if (isTruncated()) {
-      <div class="graph-io__truncated" role="status">
-        <span class="graph-io__truncated-message">
-          Showing the first {{ limitLabel() }}. Download the full payload for the
-          complete result.
-        </span>
-        <button
-          type="button"
-          class="graph-io__truncated-download"
-          (click)="download()"
-        >
-          Download full payload
-        </button>
-      </div>
-    }
+      @if (isTruncated()) {
+        <div [class]="theme.truncated" role="status">
+          <span [class]="theme.truncatedMessage">
+            Showing the first {{ limitLabel() }}. Download the full payload for the complete result.
+          </span>
+          <ngx-decaf-button size="small" color="warning" fill="solid" (clickEvent)="download()">
+            Download full payload
+          </ngx-decaf-button>
+        </div>
+      }
 
-    @if (binaries().length && mode() !== 'binary') {
-      <button type="button" class="graph-io__files-hint" (click)="setMode('binary')">
-        {{ binaries().length }} {{ binaries().length === 1 ? 'file' : 'files' }} — open the binary tab
-      </button>
-    }
+      @if (binaries().length && mode() !== 'binary') {
+        <ngx-decaf-button size="small" color="primary" fill="clear" (clickEvent)="setMode('binary')">
+          {{ binaries().length }} {{ binaries().length === 1 ? 'file' : 'files' }} — open the binary tab
+        </ngx-decaf-button>
+      }
 
-    @if (showSearch()) {
-      <div class="graph-io__toolbar" data-testid="graph-io-toolbar">
-        <div class="graph-io__search">
-          <input
-            type="search"
-            class="graph-io__search-input gx-field-focus"
-            data-testid="graph-io-search"
-            [attr.aria-label]="searchLabel"
-            [attr.placeholder]="searchLabel"
-            [value]="searchQuery()"
-            (input)="onSearchInput($event)"
-          />
+      @if (showSearch()) {
+        <div [class]="theme.toolbar" data-testid="graph-io-toolbar">
+          <div [class]="theme.search">
+            <label class="sr-only" [attr.for]="viewerId + '-search'">{{ searchLabel }}</label>
+            <div [class]="theme.searchField">
+              <ngx-decaf-input
+                [for]="viewerId + '-search'"
+                [placeholder]="searchLabel"
+                [value]="searchQuery()"
+                data-testid="graph-io-search"
+                (valueChange)="handleSearchValue($any($event))"
+              />
+            </div>
+            @if (hasActiveSearch()) {
+              <ngx-decaf-button
+                shape="round"
+                color="medium"
+                fill="clear"
+                [ariaLabel]="clearSearchLabel"
+                data-testid="graph-io-search-clear"
+                (clickEvent)="clearSearch()"
+              >
+                <ngx-decaf-icon name="x" [size]="theme.iconSize" />
+              </ngx-decaf-button>
+            }
+          </div>
           @if (hasActiveSearch()) {
-            <button
-              type="button"
-              class="graph-io__search-clear"
-              data-testid="graph-io-search-clear"
-              [attr.aria-label]="clearSearchLabel"
-              (click)="clearSearch()"
-            >
-              ×
-            </button>
+            <span [class]="theme.matchCount" data-testid="graph-io-match-count">
+              {{ matchCount() }} {{ matchCount() === 1 ? 'match' : 'matches' }}
+            </span>
           }
         </div>
-        @if (hasActiveSearch()) {
-          <span class="graph-io__match-count" data-testid="graph-io-match-count">
-            {{ matchCount() }} {{ matchCount() === 1 ? 'match' : 'matches' }}
-          </span>
+      }
+
+      <div [class]="theme.body">
+        @switch (mode()) {
+          @case ('table') {
+            @if (searchEmpty()) {
+              <p
+                [class]="theme.empty + ' ' + theme.emptySearch"
+                data-testid="graph-io-search-empty"
+              >
+                {{ searchEmptyLabel }}
+              </p>
+            } @else {
+              <table [class]="theme.table">
+                <thead [class]="theme.tableHead">
+                  <tr>
+                    <th scope="col" [class]="theme.tableHeadCell">{{ tableKeyLabel }}</th>
+                    <th scope="col" [class]="theme.tableHeadCell">{{ tableValueLabel }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of pagedTableRows(); track row.id) {
+                    <tr>
+                      <td [class]="theme.tableCell + ' ' + theme.tableKey">
+                        {{ row.key }}
+                        @if (row.keyTruncated) {
+                          <span [class]="theme.tableTruncated" aria-hidden="true">…</span>
+                        }
+                      </td>
+                      <td
+                        [class]="
+                          isEmptyValue(row)
+                            ? theme.tableCell + ' ' + theme.tableEmpty
+                            : theme.tableCell
+                        "
+                      >
+                        @if (isEmptyValue(row)) {
+                          —
+                        } @else {
+                          {{ row.text }}
+                          @if (row.textTruncated) {
+                            <span
+                              [class]="theme.tableCellTruncated"
+                              title="Cell content truncated"
+                              >… truncated</span
+                            >
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          }
+          @case ('schema') {
+            @if (searchEmpty()) {
+              <p
+                [class]="theme.empty + ' ' + theme.emptySearch"
+                data-testid="graph-io-search-empty"
+              >
+                {{ searchEmptyLabel }}
+              </p>
+            } @else {
+              <table [class]="theme.table">
+                <thead [class]="theme.tableHead">
+                  <tr>
+                    <th scope="col" [class]="theme.tableHeadCell">{{ schemaPathLabel }}</th>
+                    <th scope="col" [class]="theme.tableHeadCell">{{ schemaTypeLabel }}</th>
+                    <th scope="col" [class]="theme.tableHeadCell">{{ schemaValueLabel }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of pagedSchemaRows(); track row.id) {
+                    <tr [attr.data-depth]="row.depth">
+                      <td
+                        [class]="theme.tableCell + ' ' + theme.schemaPath"
+                        [style.padding-left.rem]="0.6 + row.depth * 0.75"
+                      >
+                        {{ row.path }}
+                        @if (row.truncated) {
+                          <span [class]="theme.schemaTruncated" aria-hidden="true">…</span>
+                        }
+                      </td>
+                      <td [class]="theme.tableCell + ' ' + theme.schemaType">{{ row.type }}</td>
+                      <td [class]="theme.tableCell + ' ' + theme.schemaPreview">{{ row.preview }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          }
+          @case ('raw') {
+            <pre [class]="theme.raw">{{ rawText() }}</pre>
+          }
+          @default {
+            <pre [class]="theme.json">{{ jsonText() }}</pre>
+          }
         }
       </div>
-    }
 
-    <div class="graph-io__body">
-      @switch (mode()) {
-        @case ('table') {
-          @if (searchEmpty()) {
-            <p class="graph-io__empty graph-io__empty--search" data-testid="graph-io-search-empty">
-              {{ searchEmptyLabel }}
-            </p>
-          } @else {
-            <table class="graph-io__table">
-              <thead>
-                <tr>
-                  <th scope="col">{{ tableKeyLabel }}</th>
-                  <th scope="col">{{ tableValueLabel }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of pagedTableRows(); track row.id) {
-                  <tr>
-                    <td class="graph-io__table-key">
-                      {{ row.key }}
-                      @if (row.keyTruncated) {
-                        <span
-                          class="graph-io__table-key-truncated"
-                          aria-hidden="true"
-                          >…</span
-                        >
-                      }
-                    </td>
-                    <td [class.graph-io__table-empty]="isEmptyValue(row)">
-                      @if (isEmptyValue(row)) {
-                        —
-                      } @else {
-                        {{ row.text }}
-                        @if (row.textTruncated) {
-                          <span
-                            class="graph-io__table-cell-truncated"
-                            title="Cell content truncated"
-                            >… truncated</span
-                          >
-                        }
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+      @if (showPagination() && mode() !== 'raw') {
+        <footer [class]="theme.pagination" data-testid="graph-io-pagination">
+          <span [class]="theme.paginationSummary" data-testid="graph-io-pagination-summary">
+            {{ paginationSummary() }}
+          </span>
+          @if (pageCount() > 1) {
+            <div [class]="theme.paginationControls">
+              <ngx-decaf-button
+                shape="round"
+                color="medium"
+                fill="clear"
+                data-testid="graph-io-page-prev"
+                [ariaLabel]="previousPageLabel"
+                [disabled]="currentPage() <= 1"
+                (clickEvent)="previousPage()"
+              >
+                <ngx-decaf-icon name="chevron-left" [size]="theme.iconSize" />
+              </ngx-decaf-button>
+              <span [class]="theme.pageStatus" data-testid="graph-io-page-status">
+                Page {{ currentPage() }} / {{ pageCount() }}
+              </span>
+              <ngx-decaf-button
+                shape="round"
+                color="medium"
+                fill="clear"
+                data-testid="graph-io-page-next"
+                [ariaLabel]="nextPageLabel"
+                [disabled]="currentPage() >= pageCount()"
+                (clickEvent)="nextPage()"
+              >
+                <ngx-decaf-icon name="chevron-right" [size]="theme.iconSize" />
+              </ngx-decaf-button>
+            </div>
           }
-        }
-        @case ('schema') {
-          @if (searchEmpty()) {
-            <p class="graph-io__empty graph-io__empty--search" data-testid="graph-io-search-empty">
-              {{ searchEmptyLabel }}
-            </p>
-          } @else {
-            <table class="graph-io__table graph-io__schema">
-              <thead>
-                <tr>
-                  <th scope="col">{{ schemaPathLabel }}</th>
-                  <th scope="col">{{ schemaTypeLabel }}</th>
-                  <th scope="col">{{ schemaValueLabel }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of pagedSchemaRows(); track row.id) {
-                  <tr class="graph-io__schema-row" [attr.data-depth]="row.depth">
-                    <td class="graph-io__schema-path" [style.padding-left.rem]="0.6 + row.depth * 0.75">
-                      {{ row.path }}
-                      @if (row.truncated) {
-                        <span class="graph-io__schema-truncated" aria-hidden="true">…</span>
-                      }
-                    </td>
-                    <td class="graph-io__schema-type">{{ row.type }}</td>
-                    <td class="graph-io__schema-preview">{{ row.preview }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
-        }
-        @case ('raw') {
-          <pre class="graph-io__raw">{{ rawText() }}</pre>
-        }
-        @default {
-          <pre class="graph-io__json">{{ jsonText() }}</pre>
-        }
-      }
-    </div>
-
-    @if (showPagination() && mode() !== 'raw') {
-      <footer class="graph-io__pagination" data-testid="graph-io-pagination">
-        <span class="graph-io__pagination-summary" data-testid="graph-io-pagination-summary">
-          {{ paginationSummary() }}
-        </span>
-        @if (pageCount() > 1) {
-          <div class="graph-io__pagination-controls">
-            <button
-              type="button"
-              class="graph-io__page-btn"
-              data-testid="graph-io-page-prev"
-              [attr.aria-label]="previousPageLabel"
-              [disabled]="currentPage() <= 1"
-              (click)="previousPage()"
-            >
-              ‹
-            </button>
-            <span class="graph-io__page-status" data-testid="graph-io-page-status">
-              Page {{ currentPage() }} / {{ pageCount() }}
-            </span>
-            <button
-              type="button"
-              class="graph-io__page-btn"
-              data-testid="graph-io-page-next"
-              [attr.aria-label]="nextPageLabel"
-              [disabled]="currentPage() >= pageCount()"
-              (click)="nextPage()"
-            >
-              ›
-            </button>
+          <div [class]="theme.pageSize">
+            <span>{{ pageSizeLabel }}</span>
+            <div [class]="theme.pageSizeSelect">
+              <ngx-decaf-select
+                [disableClear]="true"
+                [options]="pageSizeSelectOptions"
+                [value]="pageSize()"
+                [translatable]="false"
+                [placeholder]="pageSizeLabel"
+                data-testid="graph-io-page-size"
+                (changeEvent)="handlePageSizeValue($any($event).value)"
+              />
+            </div>
           </div>
-        }
-        <label class="graph-io__page-size">
-          <span>{{ pageSizeLabel }}</span>
-          <select
-            class="graph-io__page-size-select"
-            data-testid="graph-io-page-size"
-            [attr.aria-label]="pageSizeLabel"
-            (change)="onPageSizeChange($event)"
-          >
-            @for (size of pageSizeOptions; track size) {
-              <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
-            }
-          </select>
-        </label>
-      </footer>
+        </footer>
+      }
     }
-  }
+  </div>
 </section>

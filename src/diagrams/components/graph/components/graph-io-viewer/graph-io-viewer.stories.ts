@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphIoViewerComponent, type GraphIoViewMode, type GraphIoViewerField } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 @Component({
@@ -153,5 +154,16 @@ export const truncatedPayload: Story = {
     value: { rows: Array.from({ length: 4000 }, (_, index) => ({ index, value: `row-${index}` })) },
     runId: 'run-42',
     nodeId: 'code-1',
+  },
+};
+
+/** Dark palette: table view, underline tabs and pagination under the dark theme. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: {
+    title: 'Run outputs',
+    value: { result: 42, total: 21, nested: { ok: true }, empty: null },
+    mode: 'table',
   },
 };

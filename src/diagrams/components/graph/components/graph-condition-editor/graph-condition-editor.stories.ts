@@ -6,6 +6,7 @@
 import type { SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphConditionEditorComponent } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
@@ -100,5 +101,15 @@ export const codeModeInvalid: Story = {
       code: 'return ;',
       language: 'javascript',
     } as SwitchCaseCondition,
+  },
+};
+
+/** Dark palette: underline mode tabs and graphical fields under the dark theme. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: {
+    inputProperties: INPUT_PROPERTIES,
+    condition: { op: 'eq', left: { path: 'status' }, right: { const: 'ok' } } as SwitchCaseCondition,
   },
 };

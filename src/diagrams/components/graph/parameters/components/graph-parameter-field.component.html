@@ -1,0 +1,17 @@
+@if (!isNotice() && !isHidden()) {
+  <div [class]="theme.fieldRoot">
+    <ngx-decaf-label [label]="label" />
+    <div [class]="theme.fieldControl">
+      <ng-container #anchor></ng-container>
+    </div>
+    @if (description) {
+      <p [class]="theme.fieldDescription">{{ description }}</p>
+    }
+    @if (errors.length) {
+      <ngx-decaf-field-error [error]="firstError" />
+    }
+  </div>
+}
+@if (isNotice()) {
+  <div [class]="theme.notice + ' ' + theme.noticeTone[noticeTone]">{{ label }}</div>
+}

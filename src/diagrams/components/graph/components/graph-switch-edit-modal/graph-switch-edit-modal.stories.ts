@@ -6,6 +6,7 @@
 import type { SwitchNodeMetadata } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphSwitchEditModalComponent } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
@@ -113,5 +114,17 @@ export const manyCases: Story = {
         condition: { op: 'eq', left: { path: 'status' }, right: { const: `s${index}` } },
       })),
     },
+  },
+};
+
+/** Dark palette: populated switch cases under the dark theme. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: {
+    nodeTitle: 'Route by status',
+    nodeId: 'switch-2',
+    inputProperties: INPUT_PROPERTIES,
+    initialSwitchMetadata: POPULATED_METADATA,
   },
 };

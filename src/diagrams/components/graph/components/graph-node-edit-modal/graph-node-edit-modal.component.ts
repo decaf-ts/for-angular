@@ -1,17 +1,11 @@
 import { Component, signal, computed, inject, Input, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { IonContent, IonHeader, ModalController } from '@ionic/angular';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonButton,
-  IonButtons,
-  IonInput,
-  IonTextarea,
-  IonCheckbox,
-  IonToggle,
-} from '@ionic/angular';
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfInputFieldComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -47,6 +41,8 @@ import {
 import { graphPreviewSampleValueOf, type GraphPreviewContext } from '../graph-port-field/graph-preview';
 import { graphParameterVisibilityOf } from '../../parameters/GraphParameterVisibilityEvaluator';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import type { IGraphNodeEditModalTheme } from './theme';
+import { graphNodeEditModalTheme } from './theme';
 import type { GraphDemoNodeData, GraphRendererNodeData } from '../../types';
 
 /** Node kinds whose edit surface carries a graphical|code condition editor. */
@@ -100,7 +96,7 @@ export interface GraphNodeEditResult {
 export interface GraphParameterFieldConfig {
   id: string;
   label: string;
-  /** 'boolean' → checkbox; 'textinput' → ion-input; 'textbox'/'valuetextarea' → textarea. */
+  /** 'boolean' → checkbox; 'textinput' → kit input; 'textbox'/'valuetextarea' → kit text area. */
   parameterType: 'boolean' | 'textinput' | 'textbox' | 'valuetextarea';
   value: string | boolean;
 }
@@ -189,30 +185,31 @@ function graphParameterValueOf(
  * Modal editor for a canvas node instance: title/description fields, per-port
  * value editing through {@link GraphPortFieldComponent} and switch-condition
  * editing through {@link GraphConditionEditorComponent}, writing changes back
- * into the node instance's canonical port blocks.
+ * into the node instance's canonical port blocks. Built on the kit standard:
+ * kit buttons, switch, inputs and text areas, Tailwind class map in `theme.ts`
+ * and no component stylesheet.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-node-edit-modal',
   standalone: true,
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonButton,
-    IonButtons,
-    IonInput,
-    IonTextarea,
-    IonCheckbox,
-    IonToggle,
+    IonHeader,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfInputFieldComponent,
+    DcfTextAreaComponent,
     GraphPortFieldComponent,
     GraphConditionEditorComponent,
   ],
   templateUrl: './graph-node-edit-modal.component.html',
-  styleUrl: './graph-node-edit-modal.component.scss',
+  host: { class: 'block h-full' },
 })
 export class GraphNodeEditModalComponent implements OnInit {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphNodeEditModalTheme = graphNodeEditModalTheme;
+
   @Input() nodeTitle = '';
   @Input() nodeId = '';
   @Input() nodeData: (GraphDemoNodeData | GraphRendererNodeData) | null = null;
@@ -338,6 +335,18 @@ export class GraphNodeEditModalComponent implements OnInit {
   onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: string): void {
     const value = graphParameterValueOf(parameter, parameterId, raw);
     this._parameters.update((parameters) => ({ ...parameters, [parameterId]: value }));
+  }
+
+  /**
+   * Applies a parameter row edit emitted by a kit input or text area, normalizing
+   * the emitted value into the raw string `onParameterChange` parses.
+   *
+   * @param parameterId - Manifest parameter id being edited.
+   * @param value - Raw value emitted by the kit control.
+   */
+  onParameterValueChange(parameterId: string, value: unknown): void {
+    const raw = value === undefined || value === null ? '' : String(value);
+    this.onParameterChange(parameterId, this.parameterById(parameterId), raw);
   }
 
   /** Resolves one node-edit-modal locale key through `@ngx-translate` (§13 locale rule). */
@@ -481,7 +490,12 @@ export class GraphNodeEditModalComponent implements OnInit {
     }));
   }
 
-  onTimeoutChange(value: string) {
+  /**
+   * Applies the code timeout edit emitted by the kit number input.
+   *
+   * @param value - Raw number or numeric string; empty/invalid falls back to 1000 ms.
+   */
+  onTimeoutChange(value: string | number | null | undefined) {
     const timeoutMs = Number(value) || 1000;
     this._metadata.update((m) => ({ ...m, timeoutMs }));
   }

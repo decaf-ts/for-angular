@@ -8,13 +8,17 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
+import { DcfInputFieldComponent, DcfSelectComponent } from '@decaf-ts/for-angular';
+import type { SelectOption } from '@decaf-ts/for-angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import type { IGraphParameterTheme } from './theme';
+import { graphParameterTheme } from './theme';
+import { parameterControlValueOf } from './parameter-control';
 
 /**
  * Schema-driven renderer for `resourceLocator` parameters: a mode-specific resource reference input.
@@ -22,37 +26,20 @@ import type {
  */
 /**
  * Resource-locator parameter renderer: edits the mode (url/id/binary/…) plus
- * the mode's value for n8n-style resource locators.
+ * the mode's value for n8n-style resource locators on kit controls.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-resource-locator-parameter',
   standalone: true,
-  imports: [IonInput, IonSelect, IonSelectOption],
+  imports: [DcfSelectComponent, DcfInputFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <ion-select
-      [value]="mode"
-      [multiple]="false"
-      [interface]="'popover'"
-      class="graph-resource-locator-mode"
-      (ionChange)="onModeChange($event)"
-    >
-      @for (mode of locatorModes; track mode) {
-        <ion-select-option [value]="mode">{{ mode }}</ion-select-option>
-      }
-    </ion-select>
-    <ion-input
-      [value]="locatorText"
-      [placeholder]="placeholder"
-      [type]="'text'"
-      class="graph-resource-locator-value"
-      (ionInput)="onValuesChanged($event)"
-    ></ion-input>
-  `,
+  templateUrl: './graph-resource-locator-parameter.component.html',
 })
 export class GraphResourceLocatorParameterComponent implements OnChanges, GraphParameterRendererContract {
+  /** Tailwind class map of the parameter renderers (`theme.ts`). */
+  protected readonly theme: IGraphParameterTheme = graphParameterTheme;
+
   @Input({ required: true }) parameter!: GraphParameterDefinition;
   @Input() value: GraphJsonValue | undefined;
   @Input() disabled = false;
@@ -82,6 +69,11 @@ export class GraphResourceLocatorParameterComponent implements OnChanges, GraphP
     return (this.parameter as { modes?: ('list' | 'dynamic')[] }).modes ?? ['list'];
   }
 
+  /** Locator modes shaped for `ngx-decaf-select`. */
+  get modeSelectOptions(): SelectOption[] {
+    return this.locatorModes.map((mode) => ({ value: mode, text: mode }));
+  }
+
   get placeholder(): string {
     return this.parameter?.placeholder ?? '';
   }
@@ -90,9 +82,14 @@ export class GraphResourceLocatorParameterComponent implements OnChanges, GraphP
     this.changeDetectorRef.markForCheck();
   }
 
-  onModeChange(event: Event): void {
-    const target = event.target as { value?: unknown } | null;
-    const mode = target?.value === 'dynamic' ? 'dynamic' : 'list';
+  /**
+   * Applies a locator mode change from either a native event or the kit select's
+   * emitted value, preserving the current value.
+   *
+   * @param event - Native event or raw mode value.
+   */
+  onModeChange(event: Event | string | undefined): void {
+    const mode = parameterControlValueOf(event) === 'dynamic' ? 'dynamic' : 'list';
     const record: Record<string, GraphJsonValue> = { ...(this.locatorValue ?? {}), mode };
     if (!this.locatorText) {
       delete record['value'];
@@ -101,9 +98,15 @@ export class GraphResourceLocatorParameterComponent implements OnChanges, GraphP
     this.valueChange.emit(record);
   }
 
-  onValuesChanged(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    const text = (target?.value ?? '').trim();
+  /**
+   * Applies a locator value edit from either a native event or the kit input's
+   * `valueChange` string, trimming it and dropping an empty value.
+   *
+   * @param event - Native event or raw emitted text.
+   */
+  onValuesChanged(event: Event | string | undefined): void {
+    const raw = parameterControlValueOf(event);
+    const text = (raw === undefined || raw === null ? '' : String(raw)).trim();
     const record: Record<string, GraphJsonValue> = { ...(this.locatorValue ?? {}), mode: this.mode };
     if (text) {
       record['value'] = text;

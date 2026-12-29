@@ -9,6 +9,7 @@ import type { GraphNodeInstance, GraphNodeManifest, GraphParameterDefinition } f
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphParameterFieldComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const MANIFEST = {
@@ -276,5 +277,25 @@ export const disabled: Story = {
     parameter: def({ id: 'name', label: 'Name', type: 'string' }),
     value: 'Locked value',
     disabled: true,
+  },
+};
+
+/** Dark palette: multi-select parameter field under the dark theme. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: {
+    parameter: def({
+      id: 'tags',
+      label: 'Tags',
+      type: 'options',
+      multiple: true,
+      options: [
+        { label: 'Transform', value: 'transform' },
+        { label: 'Validate', value: 'validate' },
+        { label: 'Enrich', value: 'enrich' },
+      ],
+    }),
+    value: ['transform', 'enrich'],
   },
 };

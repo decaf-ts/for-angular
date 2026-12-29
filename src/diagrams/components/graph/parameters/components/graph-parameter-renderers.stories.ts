@@ -21,6 +21,7 @@ import { GraphOptionsParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphResourceLocatorParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphTextParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const CONTEXT: GraphParameterFormContext = {
@@ -322,5 +323,25 @@ export const genericFallback: Story = {
     renderer: GraphGenericParameterComponent,
     parameter: { id: 'custom', label: 'Custom', type: 'string' },
     value: 'fallback rendering',
+  },
+};
+
+/** Dark palette: options renderer under the dark theme. */
+export const darkMode: Story = {
+  name: 'Dark mode',
+  decorators: [enterDarkMode()],
+  args: {
+    renderer: GraphOptionsParameterComponent,
+    parameter: {
+      id: 'level',
+      label: 'Level',
+      type: 'options',
+      options: [
+        { label: 'Info', value: 'info' },
+        { label: 'Warning', value: 'warn' },
+        { label: 'Error', value: 'error' },
+      ],
+    },
+    value: 'info',
   },
 };
