@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphPortFieldComponent, GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 
 function buildPort(overrides: Partial<GraphPortDefinition> = {}): GraphPortDefinition {
   return {
@@ -212,4 +213,25 @@ export const modelBuilderSavedDefinition: Story = {
       },
     },
   },
+};
+
+/** Closing dark-palette story: the field card, mode chips and port toggle in dark mode. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  args: {
+    field: {
+      ...buildField(
+        buildPort({
+          property: 'value',
+          name: 'value',
+          label: 'Value',
+          graph: { direction: PortDirection.INPUT, userControlled: true },
+        })
+      ),
+      value: 'hello',
+      valueMode: 'literal',
+    },
+  },
+  parameters: { dcfDark: true },
+  decorators: [enterDarkMode()],
 };

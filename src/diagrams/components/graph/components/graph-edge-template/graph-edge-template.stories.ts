@@ -21,6 +21,7 @@ import { GraphNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
 import { graphExecutionState } from '@decaf-ts/for-angular/diagrams';
 import type { GraphRendererNodeData } from '@decaf-ts/for-angular/diagrams';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 
 const NODE_TYPE = 'demo.node';
 const EDGE_ID = 'edge-1';
@@ -75,7 +76,7 @@ function nodeData(id: string, title: string): GraphRendererNodeData {
   imports: [CommonModule, NgDiagramComponent],
   providers: [provideNgDiagram(), { provide: GraphNodeCatalogService, useValue: CATALOG }],
   template: `
-    <div style="height: 300px; width: 100%; background: #0b1220">
+    <div class="h-[300px] w-full bg-light dark:bg-gray-900">
       @if (model(); as graphModel) {
         <ng-diagram [model]="graphModel" [nodeTemplateMap]="nodeTemplateMap" [edgeTemplateMap]="edgeTemplateMap" />
       }
@@ -189,4 +190,12 @@ export const unlabelled: Story = {
 /** Label anchored near the source (`positionOnEdge` override). */
 export const labelNearSource: Story = {
   args: { state: null, label: 'lines', positionOnEdge: 0.15 },
+};
+
+/** Closing dark-palette story: the neutral edge, label chip and arrowhead in dark mode. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  args: { state: null, label: 'result' },
+  parameters: { dcfDark: true },
+  decorators: [enterDarkMode()],
 };
