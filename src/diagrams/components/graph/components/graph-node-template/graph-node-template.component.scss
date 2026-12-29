@@ -11,7 +11,7 @@
 /* ---- neutralize ng-diagram base node template's outer wrapper ---- */
 /* The base template wraps <ng-content> in a .node div with its own border, */
 /* background, and adds port-left/port-right. We neutralize those so only */
-/* our inner <article> is the visible node. */
+/* our inner <article> is the visible node. Visual rules live in theme.ts. */
 :host ::ng-deep .node {
   border: none !important;
   background: transparent !important;
@@ -32,697 +32,112 @@
   display: none !important;
 }
 
-.graph-node {
-  --node-border: color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 55%, var(--gx-node-border));
+/* ---- connection port dots coloured by category (ng-diagram port internals) ---- */
 
-  position: relative;
-  /* Geometry is manifest-authoritative (D1/G3-01): the node fills the
-     size ng-diagram projects from the manifest display metadata. Template CSS
-     never pins a node dimension. */
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  color: var(--gx-node-text);
-  background: var(--gx-node-surface);
-  border: 1.5px solid var(--node-border);
-  border-radius: var(--gx-node-radius);
-  box-shadow:
-    var(--gx-node-shadow),
-    inset 0 1px 0 color-mix(in srgb, var(--dcf-color-contrast-white) 6%, transparent);
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    opacity 0.2s,
-    transform 0.15s;
+:host ::ng-deep .graph-node__port--connection ng-diagram-port .ng-diagram-port__anchor {
+  background: var(--connection-color, var(--gx-node-border)) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--connection-color, var(--gx-node-border)) 70%,
+    var(--dcf-color-contrast-white)
+  ) !important;
 }
 
-.graph-node:hover {
-  transform: scale(1.03);
+/* ---- brand logos (assets under src/diagrams/assets/brands) ---- */
+/* The logo is a background image so the kit palette and dark mode leave the */
+/* brand colours untouched; parity with the n8n node face. */
+
+.graph-node__icon-brand[data-brand='slack'] {
+  background-image: url('../../../../assets/brands/slack.svg');
 }
 
-/* OD11: the node surface is in the tab order so keyboard users can open it.
-   Give it the shared focus ring instead of relying on the hover lift. */
-.graph-node:focus-visible {
-  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset, 2px);
+.graph-node__icon-brand[data-brand='gmail'] {
+  background-image: url('../../../../assets/brands/gmail.svg');
 }
 
-/* ---- selection / connecting ---- */
-
-.graph-node--selected {
-  border-color: var(--graph-accent, var(--gx-node-status-accent));
-  box-shadow:
-    var(--gx-node-shadow),
-    inset 0 1px 0 color-mix(in srgb, var(--dcf-color-contrast-white) 8%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--gx-node-status-accent) 45%, transparent);
+.graph-node__icon-brand[data-brand='google-docs'] {
+  background-image: url('../../../../assets/brands/google-docs.svg');
 }
 
-.graph-node--connecting {
-  border-color: var(--gx-node-status-info);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-info) 30%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--dcf-color-contrast-white) 8%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--gx-node-status-info) 35%, transparent);
+.graph-node__icon-brand[data-brand='google-sheets'] {
+  background-image: url('../../../../assets/brands/google-sheets.svg');
 }
 
-/* ---- execution status (DECAF-48 §4.5 visual styles) ---- */
-
-.graph-node--running {
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
-  animation: graph-node-pulse 1.2s ease-in-out infinite;
+.graph-node__icon-brand[data-brand='google-cloud-storage'] {
+  background-image: url('../../../../assets/brands/google-cloud-storage.svg');
 }
 
-.graph-node--blocked {
-  border-color: var(--gx-node-status-warning);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-warning) 20%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-warning) 25%, transparent);
+.graph-node__icon-brand[data-brand='discord'] {
+  background-image: url('../../../../assets/brands/discord.svg');
 }
 
-.graph-node--succeeded {
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 22%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 30%, transparent);
+.graph-node__icon-brand[data-brand='telegram'] {
+  background-image: url('../../../../assets/brands/telegram.svg');
 }
 
-.graph-node--failed {
-  border-color: var(--gx-node-status-danger);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-danger) 25%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-danger) 30%, transparent);
+.graph-node__icon-brand[data-brand='teams'] {
+  background-image: url('../../../../assets/brands/teams.svg');
 }
 
-.graph-node--skipped {
-  /* R4-5: a skipped node still ran (the engine short-circuited it), so it gets
-     the same green outline as every other executed node. The old
-     opacity/grayscale fade made executed nodes harder to read. */
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 20%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent);
+.graph-node__icon-brand[data-brand='whatsapp'] {
+  background-image: url('../../../../assets/brands/whatsapp.svg');
 }
 
-/* D5/G3-16: a node carrying a structured validation issue is highlighted on
-   the canvas so the invalid graph state is visible per node. */
-.graph-node--invalid {
-  border-color: var(--gx-node-status-warning);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-warning) 22%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-warning) 35%, transparent);
+.graph-node__icon-brand[data-brand='outlook'] {
+  background-image: url('../../../../assets/brands/outlook.svg');
 }
 
-.graph-node--cached {
-  border-color: var(--gx-node-status-success);
-  box-shadow:
-    0 12px 30px color-mix(in srgb, var(--gx-node-status-success) 20%, transparent),
-    0 0 0 2px color-mix(in srgb, var(--gx-node-status-success) 25%, transparent);
+.graph-node__icon-brand[data-brand='sharepoint'] {
+  background-image: url('../../../../assets/brands/sharepoint.svg');
 }
 
-@keyframes graph-node-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
+.graph-node__icon-brand[data-brand='github'] {
+  background-image: url('../../../../assets/brands/github.svg');
 }
 
-/* ---- pinned ---- */
-
-.graph-node--pinned {
-  opacity: 0.5;
-  border-style: dashed;
-  border-color: var(--gx-node-status-accent);
-  /* D4/G3-10: a pinned node stays fully interactive — double-click must
-     ALWAYS open the CRUD form. The old cosmetic pin disabled pointer events
-     on the whole node, which swallowed the double-click after pinning. */
-  filter: grayscale(0.4);
+.graph-node__icon-brand[data-brand='gitlab'] {
+  background-image: url('../../../../assets/brands/gitlab.svg');
 }
 
-/* ---- disabled node (UI2/P1-11) ---- */
-
-.graph-node--disabled {
-  opacity: 0.55;
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--gx-node-border-strong) 70%, transparent);
-  filter: grayscale(0.7);
+.graph-node__icon-brand[data-brand='jira'] {
+  background-image: url('../../../../assets/brands/jira.svg');
 }
 
-/* keep the disable/delete actions reachable so the node can be re-enabled */
-.graph-node--disabled .graph-node__actions {
-  opacity: 1;
-  pointer-events: auto;
+.graph-node__icon-brand[data-brand='azure-storage'] {
+  background-image: url('../../../../assets/brands/azure-storage.svg');
 }
 
-/* ---- status pill (UI2/P1-11) ---- */
-
-.graph-node__status {
-  position: absolute;
-  top: -0.5rem;
-  left: -0.5rem;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: var(--gx-font-size-label);
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  pointer-events: none;
+.graph-node__icon-brand[data-brand='s3'] {
+  background-image: url('../../../../assets/brands/s3.svg');
 }
 
-/* OD11: pair each status label with an icon so meaning is not colour-only.
-   Rendered via CSS so the pill's textContent stays the human label. */
-.graph-node__status::before {
-  font-size: 0.6rem;
-  line-height: 1;
+.graph-node__icon-brand[data-brand='redis'] {
+  background-image: url('../../../../assets/brands/redis.svg');
 }
 
-.graph-node__status--running::before {
-  content: "◔";
+:host-context(.dcf-palette-dark) .graph-node__icon-brand[data-brand='github'] {
+  background-image: url('../../../../assets/brands/github-dark.svg');
 }
 
-.graph-node__status--success::before {
-  content: "✓";
-}
+/* ---- touch: counter-scale the action cluster so every button stays a real ---- */
+/* touch target under the canvas zoom transform, and reveal it only for the ---- */
+/* focused/selected (or pinned/disabled) node instead of every node at once. ---- */
 
-.graph-node__status--error::before {
-  content: "✕";
-}
-
-.graph-node__status--skipped::before {
-  content: "⤼";
-}
-
-.graph-node__status--pinned::before {
-  content: "◈";
-}
-
-.graph-node__status--running,
-.graph-node__status--success {
-  background: var(--gx-node-pill-success-bg);
-  border-color: var(--gx-node-pill-success-border);
-  color: var(--gx-node-pill-success-fg);
-}
-
-.graph-node__status--error {
-  background: var(--gx-node-pill-error-bg);
-  border-color: var(--gx-node-pill-error-border);
-  color: var(--gx-node-pill-error-fg);
-}
-
-.graph-node__status--skipped {
-  background: var(--gx-node-pill-skipped-bg);
-  border-color: var(--gx-node-pill-skipped-border);
-  color: var(--gx-node-pill-skipped-fg);
-}
-
-.graph-node__status--pinned {
-  background: var(--gx-node-pill-pinned-bg);
-  border-color: var(--gx-node-pill-pinned-border);
-  color: var(--gx-node-pill-pinned-fg);
-}
-
-/* ---- icon ---- */
-
-.graph-node__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 18%, var(--gx-node-surface));
-  border: 1.5px solid color-mix(in srgb, var(--graph-accent, var(--gx-node-status-accent)) 45%, transparent);
-  font-size: 1.3rem;
-  line-height: 1;
-  position: relative;
-}
-
-.graph-node__icon-fallback {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--gx-node-text);
-}
-
-.graph-node__icon-svg {
-  width: 1.3rem;
-  height: 1.3rem;
-  fill: none;
-  stroke: var(--gx-node-text);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.graph-node__icon-img {
-  width: 1.3rem;
-  height: 1.3rem;
-  object-fit: contain;
-}
-
-/* ---- name ---- */
-
-.graph-node__name {
-  font-size: var(--gx-font-size-label);
-  font-weight: 600;
-  text-align: center;
-  max-width: calc(100% - 0.75rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--gx-node-text);
-}
-
-/* ---- actions zone (top-right, grouped for RTL reorientation) ---- */
-/* R2-3(1) (round-2, partially supersedes G3-38): the action panel moves up
-   and right so the CENTER of the 'X' button sits on the node's notional
-   un-rounded corner — the corner the node would have if it were not rounded.
-   The last button (delete/X) is half a button outside the node on both axes. */
-
-.graph-node__actions {
-  position: absolute;
-  top: -0.625rem;
-  right: -0.625rem;
-  z-index: 3;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.15rem;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.graph-node:hover .graph-node__actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* OD11: reachability beyond hover — reveal the cluster when the node or a
-   child control has focus. On touch the selected node additionally reveals it
-   (see the touch media block); only one cluster is ever shown, so the
-   counter-scaled 44x44 buttons never collide with a neighbour's cluster. */
-.graph-node:focus-within .graph-node__actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* keep actions visible when pinned */
-.graph-node--pinned .graph-node__actions {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.graph-node__btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 0.8rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.graph-node__btn--delete {
-  border: 1px solid color-mix(in srgb, var(--gx-node-status-danger) 60%, transparent);
-  background: var(--gx-node-action-bg);
-  color: var(--gx-danger-fg);
-  font-size: 0.85rem;
-}
-
-.graph-node__btn--disable {
-  border: 1px solid color-mix(in srgb, var(--gx-node-border-strong) 70%, transparent);
-  background: var(--gx-node-action-bg);
-  color: var(--gx-node-text-muted);
-  font-size: 0.55rem;
-}
-
-.graph-node__btn--disabled {
-  border-color: var(--gx-node-status-danger);
-  background: var(--gx-node-status-danger);
-  color: var(--gx-node-pill-error-fg);
-}
-
-.graph-node__btn--pin {
-  border: 1px solid color-mix(in srgb, var(--gx-node-status-accent) 60%, transparent);
-  background: var(--gx-node-action-bg);
-  color: var(--gx-accent-fg);
-}
-
-.graph-node__btn--pinned {
-  background: var(--gx-node-status-accent);
-  border-color: var(--gx-node-pill-pinned-border);
-  color: var(--gx-node-pill-pinned-fg);
-}
-
-.graph-node__btn:focus-visible {
-  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color);
-  outline-offset: var(--gx-focus-ring-offset, 2px);
-}
-
-/* OD11: on touch/coarse viewports the counter-scaled cluster can be wider than
-   the (fit-zoomed) node, so it is revealed only for the focused/selected node
-   instead of every node at once. That removes the neighbour-overlap that made
-   the buttons partially obscured. */
 @media (max-width: 640px), (pointer: coarse) {
   .graph-node__actions {
     /* Hidden clusters must not intercept taps meant for neighbouring nodes. */
     pointer-events: none;
-    /* OD11 touch targets: the canvas zoom transform scales this cluster down
-       with the graph, so cancel the viewport scale to keep every button a real
-       44x44 screen-pixel target even when fit-to-viewport zooms far out. */
+    /* Canvas zoom scales the cluster with the graph; cancel it to keep the */
+    /* 44px button box a real screen-pixel target even when zoomed far out. */
     transform: scale(var(--graph-canvas-inverse-scale, 1));
     transform-origin: top right;
   }
 
-  /* Touch has no hover: reveal the cluster for the focused or selected node so
-     it stays reachable without overlapping a neighbour's counter-scaled box. */
   .graph-node:focus-within .graph-node__actions,
-  .graph-node--selected .graph-node__actions {
+  .graph-node--selected .graph-node__actions,
+  .graph-node--pinned .graph-node__actions,
+  .graph-node--disabled .graph-node__actions {
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .graph-node__btn {
-    width: var(--gx-touch-target, 44px);
-    height: var(--gx-touch-target, 44px);
-    font-size: 1rem;
-  }
-}
-
-/* ---- ports — evenly distributed along the node's face ---- */
-
-.graph-node__ports {
-  position: absolute;
-  display: flex;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.graph-node__ports--in,
-.graph-node__ports--out {
-  top: 0.4rem;
-  bottom: 0.4rem;
-  flex-direction: column;
-  justify-content: space-evenly;
-}
-
-.graph-node__ports--in {
-  left: -0.5rem;
-}
-
-.graph-node__ports--out {
-  right: -0.5rem;
-}
-
-/* connection ports — bottom side, evenly distributed.
-   Zoned clusters (SAA-836 M1/U1): manifest-declared zones anchor to a node
-   edge and align along it; the legacy strip stays full-width bottom. */
-.graph-node__ports--connection {
-  bottom: -0.5rem;
-  left: 0.4rem;
-  right: 0.4rem;
-  flex-direction: row;
-  justify-content: space-evenly;
-}
-
-.graph-node__zone--legacy {
-  left: 0.4rem;
-  right: 0.4rem;
-  justify-content: space-evenly;
-}
-
-.graph-node__zone--bottom-start {
-  bottom: -0.5rem;
-  left: 0.4rem;
-  right: auto;
-  justify-content: flex-start;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--bottom-center {
-  bottom: -0.5rem;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--bottom-end {
-  bottom: -0.5rem;
-  left: auto;
-  right: 0.4rem;
-  justify-content: flex-end;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--top-start {
-  top: -0.5rem;
-  bottom: auto;
-  left: 0.4rem;
-  right: auto;
-  justify-content: flex-start;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--top-center {
-  top: -0.5rem;
-  bottom: auto;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--top-end {
-  top: -0.5rem;
-  bottom: auto;
-  left: auto;
-  right: 0.4rem;
-  justify-content: flex-end;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--left-center {
-  top: 50%;
-  bottom: auto;
-  left: -0.5rem;
-  right: auto;
-  transform: translateY(-50%);
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.graph-node__zone--right-center {
-  top: 50%;
-  bottom: auto;
-  left: auto;
-  right: -0.5rem;
-  transform: translateY(-50%);
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.graph-node__port {
-  position: relative;
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-  /* D2: every rendered port is visible by default. */
-  opacity: 1;
-}
-
-.graph-node__port--in {
-  justify-content: flex-start;
-}
-
-.graph-node__port--out {
-  justify-content: flex-end;
-}
-
-/* P3-01 ghost output ports: read-only placeholders (no connectable handle)
-   keep a repeatable node from looking terminal before its items are configured. */
-.graph-node__port--ghost {
-  cursor: default;
-}
-
-.graph-node__port--ghost .graph-node__port-label {
-  color: var(--gx-node-text-muted);
-  border-style: dashed;
-  opacity: 0.85;
-}
-
-.graph-node__port-stub {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  border: 1px dashed var(--gx-node-border-strong);
-  background: transparent;
-}
-
-/* connection ports — colored by category */
-.graph-node__port--connection {
-  justify-content: center;
-  flex-direction: column;
-  --connection-color: var(--connection-color, var(--gx-node-border));
-}
-
-::ng-deep .graph-node__port--connection ng-diagram-port .ng-diagram-port__anchor {
-  background: var(--connection-color) !important;
-  border-color: color-mix(in srgb, var(--connection-color) 70%, var(--dcf-color-contrast-white)) !important;
-}
-
-/* ---- port labels — readable on every visible port (D2/G3-09) ---- */
-
-.graph-node__port-label {
-  position: absolute;
-  white-space: nowrap;
-  font-size: 0.55rem;
-  font-weight: 600;
-  line-height: 1.2;
-  padding: 1px 4px;
-  border-radius: 3px;
-  color: var(--gx-node-port-label-fg);
-  background: var(--gx-node-port-label-bg);
-  border: 1px solid var(--gx-node-port-label-border);
-  pointer-events: none;
-  /* D2: the hover-only `opacity: 0` treatment is superseded — a label on a
-     visible port is persistent and readable. */
-  opacity: 1;
-  z-index: 4;
-}
-
-.graph-node__port--in .graph-node__port-label {
-  right: 100%;
-  margin-right: 0.3rem;
-}
-
-.graph-node__port--out .graph-node__port-label {
-  left: 100%;
-  margin-left: 0.3rem;
-}
-
-.graph-node__port--connection .graph-node__port-label {
-  top: 100%;
-  margin-top: 0.2rem;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-/* top-anchored zones: labels read above the node edge */
-.graph-node__zone--top-start .graph-node__port--connection .graph-node__port-label,
-.graph-node__zone--top-center .graph-node__port--connection .graph-node__port-label,
-.graph-node__zone--top-end .graph-node__port--connection .graph-node__port-label {
-  top: auto;
-  margin-top: 0;
-  bottom: 100%;
-  margin-bottom: 0.2rem;
-}
-
-/* vertically-anchored zones: labels read beside the handle */
-.graph-node__zone--left-center .graph-node__port--connection .graph-node__port-label {
-  top: 50%;
-  bottom: auto;
-  left: auto;
-  right: 100%;
-  margin: 0 0.3rem 0 0;
-  transform: translateY(-50%);
-}
-
-.graph-node__zone--right-center .graph-node__port--connection .graph-node__port-label {
-  top: 50%;
-  bottom: auto;
-  left: 100%;
-  right: auto;
-  margin: 0 0 0 0.3rem;
-  transform: translateY(-50%);
-}
-
-/* value-bound (literal/expression) input port — visible with a value badge
-   instead of vanishing (D2/G3-07). */
-.graph-node__port--value-bound .graph-node__port-label {
-  color: var(--gx-warning-fg);
-}
-
-.graph-node__port-value {
-  position: absolute;
-  white-space: nowrap;
-  font-size: 0.5rem;
-  font-weight: 600;
-  line-height: 1.2;
-  padding: 1px 4px;
-  border-radius: 3px;
-  color: var(--gx-node-port-value-fg);
-  background: var(--gx-node-port-value-bg);
-  border: 1px solid var(--gx-node-port-value-border);
-  pointer-events: none;
-  z-index: 4;
-}
-
-.graph-node__port--in .graph-node__port-value {
-  right: 100%;
-  margin-right: 0.3rem;
-  top: 100%;
-}
-
-.graph-node__port--out .graph-node__port-value {
-  left: 100%;
-  margin-left: 0.3rem;
-  top: 100%;
-}
-
-/* required input ports stay visible even when unconnected (D2/G3-06) */
-.graph-node__port--required .graph-node__port-label {
-  color: var(--gx-danger-fg);
-}
-
-/* default port is always visible */
-.graph-node__port--default {
-  opacity: 1;
-  animation: none;
-}
-
-/* connected ports stay visible */
-.graph-node__port--connected {
-  opacity: 1;
-  animation: none;
-}
-
-/* when selected or connecting, all ports visible */
-.graph-node--selected .graph-node__port,
-.graph-node--connecting .graph-node__port {
-  opacity: 1;
-  animation: graph-port-fade-in 150ms ease-out forwards;
-}
-
-@keyframes graph-port-fade-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }

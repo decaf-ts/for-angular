@@ -7,7 +7,7 @@
  * P1-11 conflict boundary stays intact.
  */
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
@@ -93,17 +93,30 @@ class GraphNodeStatusHostComponent implements OnInit, OnDestroy {
   readonly model = signal<ModelAdapter | null>(null);
 
   private readonly documentStore = inject(GraphWorkflowDocumentStore);
+  private readonly injector = inject(Injector);
 
   ngOnInit(): void {
     const data = statusNodeData();
     this.model.set(
-      initializeModel({
-        nodes: [
-          { id: 'status-node', type: data.kind, position: { x: 60, y: 60 }, data, size: { width: 160, height: 104 } },
-        ],
-        edges: [],
-        metadata: { viewport: { x: 0, y: 0, scale: 1 } },
-      })
+      initializeModel(
+        {
+          nodes: [
+            {
+              id: 'status-node',
+              type: data.kind,
+              position: { x: 100, y: 60 },
+              data,
+              size: { width: 160, height: 104 },
+              autoSize: false,
+              resizable: false,
+              draggable: true,
+            },
+          ],
+          edges: [],
+          metadata: { viewport: { x: 0, y: 0, scale: 1 } },
+        },
+        this.injector
+      )
     );
     this.documentStore.initialize({
       id: 'status-workflow',

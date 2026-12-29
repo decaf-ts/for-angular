@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   Component,
   EnvironmentInjector,
@@ -10,6 +11,7 @@ import {
   NgZone,
 } from '@angular/core';
 import { ModalController } from '@ionic/angular';
+import { DcfButtonComponent, DcfIconComponent } from '@decaf-ts/for-angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
   NgDiagramNodeTemplate,
@@ -54,7 +56,14 @@ import {
   type GraphSwitchEditResult,
 } from '../graph-switch-edit-modal/graph-switch-edit-modal.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
-import { graphNodeStatusPillOf } from './graph-node-status';
+import { graphNodeStatusPillOf, type GraphNodeStatusPillState } from './graph-node-status';
+import type {
+  GraphNodeConnectionZoneKey,
+  GraphNodePortSide,
+  GraphNodeVisualState,
+  IGraphNodeTemplateTheme,
+} from './theme';
+import { graphNodeTemplateTheme } from './theme';
 
 /**
  * `catalogue` icon references resolve to a Tabler sprite `<svg><use>` href
@@ -76,6 +85,100 @@ export function graphIconImageSrcOf(icon: GraphIconReference | undefined): strin
     return `data:${icon.mediaType ?? 'image/svg+xml'};utf8,${encodeURIComponent(icon.value)}`;
   }
   return null;
+}
+
+/**
+ * Brand logo key of the brand icons shipped under `src/diagrams/assets/brands/`.
+ * Each key matches a `data-brand` asset rule in the component stylesheet.
+ */
+export type GraphNodeBrandIcon =
+  | 'slack'
+  | 'gmail'
+  | 'google-docs'
+  | 'google-sheets'
+  | 'google-cloud-storage'
+  | 'discord'
+  | 'telegram'
+  | 'teams'
+  | 'whatsapp'
+  | 'outlook'
+  | 'sharepoint'
+  | 'github'
+  | 'gitlab'
+  | 'jira'
+  | 'azure-storage'
+  | 's3'
+  | 'redis';
+
+/**
+ * Brand logo per catalogue node kind. Kinds whose manifest shares a generic brand icon name
+ * (`ti-brand-google`, `ti-brand-office`) or has no brand icon overlay (`core.agent.*` channel
+ * kinds) resolve through their kind; every other brand node also matches through its icon name.
+ */
+const GRAPH_NODE_BRAND_BY_KIND: Record<string, GraphNodeBrandIcon> = {
+  'core.comms.slack': 'slack',
+  'core.agent.trigger.slack': 'slack',
+  'core.agent.response.slack': 'slack',
+  'core.comms.gmail': 'gmail',
+  'core.io.googleDocs': 'google-docs',
+  'core.io.googleSheets': 'google-sheets',
+  'core.storage.googleCloudStorage': 'google-cloud-storage',
+  'core.comms.discord': 'discord',
+  'core.agent.trigger.discord': 'discord',
+  'core.agent.response.discord': 'discord',
+  'core.comms.telegram': 'telegram',
+  'core.agent.trigger.telegram': 'telegram',
+  'core.agent.response.telegram': 'telegram',
+  'core.comms.teams': 'teams',
+  'core.agent.trigger.teams': 'teams',
+  'core.agent.response.teams': 'teams',
+  'core.comms.whatsApp': 'whatsapp',
+  'core.comms.microsoftOutlook': 'outlook',
+  'core.io.microsoftSharePoint': 'sharepoint',
+  'core.devops.github': 'github',
+  'core.devops.gitlab': 'gitlab',
+  'core.io.jira': 'jira',
+  'core.storage.azureStorage': 'azure-storage',
+  'core.storage.s3': 's3',
+  'core.storage.redis': 'redis',
+  'core.trigger.redis': 'redis',
+};
+
+/** Brand logo per generic `ti-brand-*` catalogue icon name (kind-ambiguous brands are kind-mapped). */
+const GRAPH_NODE_BRAND_BY_ICON: Record<string, GraphNodeBrandIcon> = {
+  'ti-brand-slack': 'slack',
+  'ti-brand-discord': 'discord',
+  'ti-brand-telegram': 'telegram',
+  'ti-brand-teams': 'teams',
+  'ti-brand-whatsapp': 'whatsapp',
+  'ti-brand-jira': 'jira',
+  'ti-brand-gitlab': 'gitlab',
+  'ti-brand-github': 'github',
+  'ti-brand-azure': 'azure-storage',
+  'ti-brand-google-cloud': 'google-cloud-storage',
+  'ti-brand-redis': 'redis',
+  'ti-brand-aws': 's3',
+};
+
+/**
+ * Resolves the brand logo rendered instead of the kit icon (owner request): a catalogue node
+ * whose kind or `ti-brand-*` icon name matches a shipped brand asset shows that logo; every other
+ * node keeps the kit icon path (`catalogue` sprite, `url`/`data:` image or letter silhouette).
+ *
+ * @param kind - Catalogue node kind (`node().data.kind`).
+ * @param icon - Manifest icon reference (`node().data.iconReference`).
+ * @param legacyIcon - Legacy icon name string (`node().data.icon`), used when no reference exists.
+ * @returns {GraphNodeBrandIcon | undefined} the brand logo key, or `undefined` for kit icons.
+ */
+export function graphNodeBrandIconOf(
+  kind: string,
+  icon: GraphIconReference | undefined,
+  legacyIcon?: string
+): GraphNodeBrandIcon | undefined {
+  const byKind = GRAPH_NODE_BRAND_BY_KIND[kind];
+  if (byKind) return byKind;
+  const name = icon?.type === 'catalogue' ? icon.name : legacyIcon;
+  return name ? GRAPH_NODE_BRAND_BY_ICON[name] : undefined;
 }
 
 /**
@@ -452,16 +555,24 @@ function computeSwitchMetadataChange(
 /**
  * Canvas node template for the graph editor: renders node chrome, ports, and
  * badges from the node's manifest-derived data, including loop and switch
- * indicator overlays (DECAF-50 §4.4).
+ * indicator overlays (DECAF-50 §4.4). The face follows the n8n node look on the
+ * kit standard: a flat 96px-class tile (thin translucent border, manifest corner
+ * radius) with the brand/kit icon centred, the name below the tile, small status
+ * marks and port dots with chip labels. Visual classes live in `theme.ts`; the
+ * stylesheet keeps only the ng-diagram wrapper neutralisation, the brand-icon
+ * asset references and the touch reveal rules.
  */
 @Component({
   selector: 'app-graph-node-template',
   standalone: true,
-  imports: [NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
+  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
   templateUrl: './graph-node-template.component.html',
   styleUrl: './graph-node-template.component.scss',
 })
 export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDemoNodeData>, AfterViewInit, OnDestroy {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphNodeTemplateTheme = graphNodeTemplateTheme;
+
   node = input.required<Node<GraphDemoNodeData>>();
   private readonly modelService = inject(NgDiagramModelService);
   private readonly diagramService = inject(NgDiagramService);
@@ -615,6 +726,101 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
       label: this.i18n.key(`graph.editor.node.status.${pill.state}`, pill.label),
     };
   });
+
+  /**
+   * Tabler glyph of the small status mark (OD11: status is never colour-only; the
+   * mark pairs its tone with this icon and the visually hidden pill label).
+   */
+  private static readonly STATUS_ICONS: Record<GraphNodeStatusPillState, string> = {
+    idle: 'circle',
+    running: 'loader-2',
+    success: 'check',
+    error: 'x',
+    skipped: 'player-skip-forward',
+    pinned: 'pin',
+  };
+
+  /** Tabler icon name of the rendered status mark. */
+  readonly statusIcon = computed<string>(() => GraphNodeTemplateComponent.STATUS_ICONS[this.statusPill().state]);
+
+  /**
+   * Single exclusive visual state of the node face (border, ring, shadow, opacity and
+   * animation). Resolved with the stylesheet precedence of the former SCSS:
+   * disabled > pinned > cached > invalid > run states > connecting > selected > idle.
+   */
+  readonly visualState = computed<GraphNodeVisualState>(() => {
+    if (this.isDisabled()) return 'disabled';
+    if (this.isPinned()) return 'pinned';
+    const status = this.statusLabel();
+    if (status === 'cached') return status;
+    if (this.isInvalid()) return 'invalid';
+    if (status === 'skipped' || status === 'failed' || status === 'succeeded' || status === 'blocked' || status === 'running')
+      return status;
+    if (this.isConnecting()) return 'connecting';
+    if (this.isSelected()) return 'selected';
+    return 'idle';
+  });
+
+  /** Whether the action cluster stays revealed without hovering (pinned and disabled nodes). */
+  readonly actionsRevealed = computed<boolean>(() => this.isPinned() || this.isDisabled());
+
+  /**
+   * State decoration classes of the node face. Pinned and disabled nodes own no
+   * ring, so a selected pinned/disabled node keeps the translucent selection halo.
+   */
+  readonly nodeStateClasses = computed<string>(() => {
+    const state = this.visualState();
+    const base = this.theme.nodeState[state];
+    if (this.isSelected() && (state === 'pinned' || state === 'disabled')) {
+      return `${base} ${this.theme.selectedRing}`;
+    }
+    return base;
+  });
+
+  /** Brand logo key rendered in place of the kit icon, or `undefined` for kit icons. */
+  readonly brandIcon = computed<GraphNodeBrandIcon | undefined>(() =>
+    graphNodeBrandIconOf(this.node().data.kind, this.iconReference(), this.node().data.icon)
+  );
+
+  /**
+   * Placement classes of one connection-port zone group (`legacy` strip or a
+   * manifest side/align anchor).
+   *
+   * @param group - The connection zone group to place.
+   * @returns The Tailwind placement classes for the group container.
+   */
+  connectionZoneClass(group: GraphConnectionZoneGroup): string {
+    const key: GraphNodeConnectionZoneKey = group.zoned
+      ? (`${group.side}-${group.align}` as GraphNodeConnectionZoneKey)
+      : 'legacy';
+    return this.theme.connectionZone[key];
+  }
+
+  /**
+   * Placement classes of a connection-port label, offset around its handle per
+   * the parent zone edge.
+   *
+   * @param side - The zone edge the connection port sits on.
+   * @returns The Tailwind offset classes for the label.
+   */
+  connectionLabelClass(side: GraphNodePortSide): string {
+    return this.theme.portLabelSide[side];
+  }
+
+  /**
+   * Tone classes of a port label: required input wins over value-bound, which wins
+   * over the ghost placeholder tone; every other label keeps the default tone.
+   *
+   * @param port - The canvas port whose label is rendered.
+   * @param valueBound - Whether the port carries a value binding (`port` vs `value`).
+   * @returns The Tailwind tone classes for the label.
+   */
+  portLabelTone(port: { required?: boolean; graph?: { handle?: string } }, valueBound: boolean): string {
+    if (port.required === true) return this.theme.portLabelTone.required;
+    if (valueBound) return this.theme.portLabelTone.valueBound;
+    if (this.isGhostPort(port)) return this.theme.portLabelTone.ghost;
+    return this.theme.portLabelTone.default;
+  }
 
   /** Localized node-disable toggle label for the canvas action (`Disable`/`Enable`). */
   readonly disableLabel = computed(() =>

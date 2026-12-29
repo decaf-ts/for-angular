@@ -1,7 +1,7 @@
 /**
  * @module for-angular/stories/graph-node-template
  * @summary Storybook stories for the graph member node template.
- * @description Covers {@link GraphNodeTemplateComponent} across selection, run status, ports and node kinds from the served catalogue.
+ * @description Covers {@link GraphNodeTemplateComponent} across selection, run status, ports, node kinds from the served catalogue, the brand logos shipped under `src/diagrams/assets/brands/` and the closing dark-palette story.
  */
 import { CommonModule } from '@angular/common';
 import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
@@ -22,6 +22,7 @@ import { graphExecutionState } from '@decaf-ts/for-angular/diagrams';
 import { graphSelection } from '@decaf-ts/for-angular/diagrams';
 import { graphValidity } from '@decaf-ts/for-angular/diagrams';
 import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { enterDarkMode } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const BASE_PORTS = [
@@ -70,12 +71,20 @@ function nodeDataOf(overrides: Partial<GraphDemoNodeData> = {}): GraphDemoNodeDa
 const CATALOG = {
   get: () => ({
     parameters: [{ id: 'timeoutMs', label: 'Timeout (ms)', parameterType: 'textinput', value: '5000' }],
-    display: { width: 140, height: 96 },
+    display: { width: 96, height: 96 },
   }),
   status: () => 'ready',
   failure: () => null,
   reader: () => ({ all: () => [], get: () => undefined, resolve: () => undefined }),
 };
+
+/** Node kinds rendered by the stories (each brand story maps its own kind to the template). */
+const NODE_TEMPLATE_MAP = new NgDiagramNodeTemplateMap([
+  ['core.utility.code', GraphNodeTemplateComponent],
+  ['core.comms.slack', GraphNodeTemplateComponent],
+  ['core.io.googleSheets', GraphNodeTemplateComponent],
+  ['core.devops.github', GraphNodeTemplateComponent],
+]);
 
 @Component({
   selector: 'story-graph-node-template-host',
@@ -99,7 +108,7 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
   @Input() pinned = false;
   @Input() withDocument = true;
 
-  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([['core.utility.code', GraphNodeTemplateComponent]]);
+  readonly nodeTemplateMap = NODE_TEMPLATE_MAP;
   readonly model = signal<ModelAdapter | null>(null);
 
   private readonly documentStore = new GraphWorkflowDocumentStore();
@@ -109,7 +118,18 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
     this.model.set(
       initializeModel(
         {
-          nodes: [{ id: 'n1', type: data.kind, position: { x: 40, y: 40 }, data, size: { width: 140, height: 96 } }],
+          nodes: [
+            {
+              id: 'n1',
+              type: data.kind,
+              position: { x: 100, y: 60 },
+              data,
+              size: { width: 96, height: 96 },
+              autoSize: false,
+              resizable: false,
+              draggable: true,
+            },
+          ],
           edges: [],
           metadata: { viewport: { x: 0, y: 0, scale: 1 } },
         },
@@ -500,4 +520,45 @@ export const switchNodeUnconfiguredGhostPort: Story = {
       },
     }),
   },
+};
+
+/** Brand logo story: the Slack node renders the shipped Slack logo instead of the kit icon. */
+export const slackBrandIcon: Story = {
+  args: {
+    nodeData: nodeDataOf({
+      title: 'Slack',
+      kind: 'core.comms.slack',
+      iconReference: { type: 'catalogue', name: 'ti-brand-slack' },
+    }),
+  },
+};
+
+/** Brand logo story: a Google-branded node resolves its kind-specific Google Sheets logo. */
+export const googleSheetsBrandIcon: Story = {
+  args: {
+    nodeData: nodeDataOf({
+      title: 'Google Sheets',
+      kind: 'core.io.googleSheets',
+      iconReference: { type: 'catalogue', name: 'ti-brand-google' },
+    }),
+  },
+};
+
+/** Brand logo story: a GitHub node renders the dark-palette logo variant under dark mode. */
+export const githubBrandIcon: Story = {
+  args: {
+    nodeData: nodeDataOf({
+      title: 'GitHub',
+      kind: 'core.devops.github',
+      iconReference: { type: 'catalogue', name: 'ti-brand-github' },
+    }),
+  },
+};
+
+/** Closing dark-palette story: the flat node face, status mark and port chips in dark mode. */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  args: { nodeData: nodeDataOf({ pinnable: true }), selected: true, executionStatus: 'succeeded' },
+  parameters: { dcfDark: true },
+  decorators: [enterDarkMode()],
 };

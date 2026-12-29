@@ -11,7 +11,7 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 
 | Selector | Rendered by | Role |
 | --- | --- | --- |
-| `app-graph-node-template` | `app-graph-renderer` node template map | Member node card: status pill, disable/pin/delete actions; double-click opens inspection. |
+| `app-graph-node-template` | `app-graph-renderer` node template map | Member node tile in the kit standard (flat n8n look): brand/kit icon centred, name below, status mark, disable/pin/delete actions, port dots with chip labels; double-click opens inspection. See [its README](./components/graph-node-template/README.md). |
 | `app-graph-boundary-node-template` | `app-graph-renderer` node template map | Workflow input/output boundary badge with ports, delete and open-editor activation. |
 | `app-graph-ghost-node-template` | `app-graph-renderer` node template map | Placeholder for loop/switch expansion; requests the node palette with Enter or Space. |
 | `ngx-decaf-graph-edge-template` | `app-graph-renderer` edge template map | Edge line with run-state modifier classes and optional label; editing is out of scope. |
