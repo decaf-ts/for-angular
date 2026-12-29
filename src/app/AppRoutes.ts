@@ -153,6 +153,7 @@ export class AppRoutes {
         path: 'graph',
         loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
         menu: { label: 'menu.features.graph', icon: 'ti-hierarchy-3' },
+        showMenu: false,
       },
       {
         path: 'diagrams',
