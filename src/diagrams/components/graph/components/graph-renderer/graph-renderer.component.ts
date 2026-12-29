@@ -333,7 +333,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       };
     });
   });
-  /** Localized add-note affordance labels. */
+  /** Localized canvas annotation labels. */
   protected readonly annotationsLabel = computed(() =>
     this.i18n.key('graph.editor.annotations.region', 'Canvas annotations')
   );
