@@ -133,44 +133,6 @@
       [class]="theme.root + ' graph-renderer__palette'"
       [style.top.px]="paletteTop()"
     >
-      <div [class]="theme.actions + ' graph-renderer__palette-actions'">
-        <ngx-decaf-button
-          shape="round"
-          color="primary"
-          fill="solid"
-          [disabled]="!canEditWorkflow()"
-          [ariaLabel]="paletteAddLabel()"
-          [ariaExpanded]="paletteOpen()"
-          [ariaHasPopup]="'dialog'"
-          [attr.title]="addNodeTitle() || null"
-          [className]="
-            'graph-renderer__palette-btn' +
-            (paletteOpen() ? ' graph-renderer__palette-btn--open ' + theme.actionOpen : '')
-          "
-          (clickEvent)="togglePalette()"
-        >
-          <ngx-decaf-icon
-            name="plus"
-            [size]="theme.actionIconSize"
-          />
-        </ngx-decaf-button>
-        <ngx-decaf-button
-          shape="round"
-          color="light"
-          fill="outline"
-          [disabled]="!canEditWorkflow()"
-          [ariaLabel]="addNoteLabel()"
-          [attr.title]="addNoteTitle()"
-          className="graph-renderer__note-btn"
-          (clickEvent)="addStickyNote()"
-        >
-          <ngx-decaf-icon
-            name="note"
-            [size]="theme.actionIconSize"
-          />
-        </ngx-decaf-button>
-      </div>
-
       @if (paletteOpen()) {
         <div
           [class]="

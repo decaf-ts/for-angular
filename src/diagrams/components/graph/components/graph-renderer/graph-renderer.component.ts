@@ -334,12 +334,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     });
   });
   /** Localized add-note affordance labels. */
-  protected readonly addNoteLabel = computed(() => this.i18n.key('graph.editor.annotations.add', 'Add note'));
-  protected readonly addNoteTitle = computed(() =>
-    this.canEditWorkflow()
-      ? this.i18n.key('graph.editor.annotations.addTitle', 'Add a sticky note to the canvas')
-      : this.i18n.key('graph.editor.node.readonly.body', 'The selected engine does not support editing workflows.')
-  );
   protected readonly annotationsLabel = computed(() =>
     this.i18n.key('graph.editor.annotations.region', 'Canvas annotations')
   );
@@ -401,12 +395,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    */
   @ViewChild('floatingControls') private floatingControlsRoot?: ElementRef<HTMLElement>;
 
-  /** Canvas-relative top offset (px) for the add-node palette actions. */
+  /** Canvas-relative top offset (px) for the add-node palette popup. */
   readonly paletteTop = signal<number | null>(null);
 
   /**
    * Viewport-bounded max height (px) for the open palette popup, measured from
-   * the space left inside the (clipping) canvas below the palette actions. On a
+   * the space left inside the (clipping) canvas below the floating toolbar. On a
    * short phone the popup would otherwise overflow the canvas bottom and be
    * clipped, hiding the last node options.
    */
@@ -473,13 +467,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Whether the selected engine allows editing the workflow document. */
   protected readonly canEditWorkflow = computed(() => this.capabilities.canUpdateWorkflow());
-
-  /** Title explaining why the add-node affordance is blocked, when it is. */
-  protected readonly addNodeTitle = computed(() =>
-    this.canEditWorkflow()
-      ? ''
-      : this.i18n.key('graph.editor.node.readonly.body', 'The selected engine does not support editing workflows.')
-  );
 
   /** The classified capability failure, when the manifest degraded or failed. */
   protected readonly capabilityFailure = computed(() => {
@@ -1056,9 +1043,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         return this.paletteText('add_title', 'Add a node');
     }
   });
-
-  /** "+ Add node" trigger label. */
-  readonly paletteAddLabel = computed<string>(() => this.paletteText('add_node', 'Add node'));
 
   /**
    * The keyboard-first command list (UI9). Commands are scoped to the editor

@@ -12,17 +12,15 @@
 
 /**
  * @description Class map of the graph renderer add-node palette.
- * @summary The palette root anchors the floating action pill and its popup; the popup stacks the
+ * @summary The palette root anchors the popup under the floating toolbar (the top-centre add-node
+ * and add-note pill was removed; the right canvas rail opens the palette); the popup stacks the
  * header, the search row and the scrollable entry list. Every colour utility carries its `dark:`
  * counterpart in the same string.
- * @property {string} root - Palette root anchored over the canvas (centred, default height 4rem, overridden inline by the measured toolbar offset).
- * @property {string} actions - Floating pill holding the add-node and add-note round controls.
- * @property {string} actionOpen - Open-state ring added to the add-node control while the palette is open.
- * @property {string} actionIconSize - Glyph size inside the floating add-node and add-note controls, a `--dcf-control-height` fraction.
+ * @property {string} root - Palette popup anchor over the canvas (centred, default height 4rem, overridden inline by the measured toolbar offset).
  * @property {string} iconSize - Glyph size inside the popup icon actions, a `--dcf-control-height` fraction.
  * @property {string} searchIconSize - Glyph size of the palette search leading icon, a `--dcf-control-height` fraction.
  * @property {string} popup - Palette popup surface: width cap, viewport max height, border, rounding, palette and shadow.
- * @property {string} popupCentered - Placement of the button-anchored popup (centred below the actions); omitted when the popup is pointer-anchored.
+ * @property {string} popupCentered - Placement of the toolbar-anchored popup (centred below its anchor); omitted when the popup is pointer-anchored.
  * @property {string} popupHeader - Popup header row holding the surface title and its icon actions.
  * @property {string} popupTitle - Popup title text.
  * @property {string} headerActions - Right-aligned group of header icon actions.
@@ -60,9 +58,6 @@
  */
 export interface IGraphRendererPaletteTheme {
   readonly root: string;
-  readonly actions: string;
-  readonly actionOpen: string;
-  readonly actionIconSize: string;
   readonly iconSize: string;
   readonly searchIconSize: string;
   readonly popup: string;
@@ -111,11 +106,6 @@ export interface IGraphRendererPaletteTheme {
  */
 export const graphRendererPaletteTheme = {
   root: 'absolute top-16 left-1/2 z-10 -translate-x-1/2',
-  actions:
-    'flex items-center justify-center gap-1 rounded-full border border-gray-200 bg-white/95 p-1 ' +
-    'shadow-theme-sm backdrop-blur dark:border-gray-700 dark:bg-gray-900/95',
-  actionOpen: 'ring-2 ring-primary-500/40 dark:ring-primary-300/40',
-  actionIconSize: 'calc(var(--dcf-control-height)*5/9)',
   iconSize: 'calc(var(--dcf-control-height)*4/9)',
   searchIconSize: 'calc(var(--dcf-control-height)*4/9)',
   popup:
