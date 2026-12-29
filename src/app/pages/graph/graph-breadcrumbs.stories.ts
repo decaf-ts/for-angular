@@ -1,73 +1,74 @@
 /**
- * @module for-angular/stories/graph-breadcrumbs
- * @summary Storybook stories for the graph page breadcrumbs.
- * @description Covers {@link GraphBreadcrumbsComponent} step rendering and navigation across the workflows/editor hierarchy.
+ * @module app/pages/graph/graph-breadcrumbs.stories
+ * @description Stories of `GraphBreadcrumbsComponent`.
+ * @summary `editable` is the Controls-driven trail with a navigable `Workflows` step and the
+ * current workflow, `readOnly` hides the rename affordance, `untitled` covers the empty-name
+ * fallback, `renameEditing` opens the in-place rename editor through the rename trigger, and the
+ * closing `Dark mode` story enters in dark with the in-canvas theme toggle.
  */
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from 'src/app/pages/graph/graph-breadcrumbs.component';
-import 'src/stories/setup';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from './graph-breadcrumbs.component';
 
 const STEPS: GraphBreadcrumbStep[] = [
-  { id: 'workflows', labelKey: 'graph.breadcrumbs.workflows', route: '/workflows' },
+  { id: 'workflows', labelKey: 'graph.breadcrumbs.workflows', route: '/features/workflows' },
 ];
 
-/**
- * Host wrapper for {@link GraphBreadcrumbsComponent}: renders the breadcrumb
- * trail and optionally opens the in-place rename editor.
- */
-@Component({
-  selector: 'story-graph-breadcrumbs-host',
-  standalone: true,
-  imports: [CommonModule, GraphBreadcrumbsComponent],
-  template: `
-    <div>
-      <app-graph-breadcrumbs [steps]="steps" [workflowName]="workflowName" [renamable]="renamable" />
-    </div>
-  `,
-})
-class GraphBreadcrumbsHostComponent implements AfterViewInit {
-  @Input() steps: GraphBreadcrumbStep[] = STEPS;
-  @Input() workflowName = 'Text pipeline';
-  @Input() renamable = true;
-  @Input() startEditing = false;
-
-  @ViewChild(GraphBreadcrumbsComponent) private breadcrumbs?: GraphBreadcrumbsComponent;
-
-  ngAfterViewInit(): void {
-    if (this.startEditing) this.breadcrumbs?.startRename();
-  }
-}
-
-const meta: Meta<GraphBreadcrumbsHostComponent> = {
+const meta: Meta<GraphBreadcrumbsComponent> = {
   title: 'Libraries/Diagrams/Graph Breadcrumbs',
-  component: GraphBreadcrumbsHostComponent,
-  ...getStoryMeta([GraphBreadcrumbsHostComponent], [], {
+  component: GraphBreadcrumbsComponent,
+  ...getStoryMeta([], [], {
     parameters: { dcfFrame: 'default' },
-    argTypes: { steps: { control: false, table: { disable: true } } },
+    args: {
+      steps: STEPS,
+      workflowName: 'Text pipeline',
+      renamable: true,
+      renameEvent: fn(),
+    },
+    argTypes: {
+      steps: { control: 'object' },
+      workflowName: { control: 'text' },
+      renamable: { control: 'boolean' },
+    },
   }),
 };
 export default meta;
-type Story = StoryObj<GraphBreadcrumbsHostComponent>;
+type Story = StoryObj<GraphBreadcrumbsComponent>;
 
 /** Editable trail with a leading workflows step and the current workflow name. */
-export const editable: Story = {
-  args: { workflowName: 'Text pipeline', renamable: true },
-};
+export const editable: Story = {};
 
 /** Read-only trail (read operation): no rename affordance. */
 export const readOnly: Story = {
-  args: { workflowName: 'Text pipeline', renamable: false },
+  args: { renamable: false },
 };
 
 /** Untitled workflow: the trailing step falls back to its placeholder. */
 export const untitled: Story = {
-  args: { workflowName: '', renamable: true },
+  args: { workflowName: '' },
 };
 
 /** In-place rename editor open on the trailing step. */
 export const renameEditing: Story = {
-  args: { workflowName: 'Text pipeline', renamable: true, startEditing: true },
+  name: 'Rename editing',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The app catalogs load asynchronously over HTTP; wait for the translated label.
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Rename' })).toBeTruthy());
+    await userEvent.click(canvas.getByRole('button', { name: 'Rename' }));
+    await waitFor(() => expect(canvas.getByRole('textbox', { name: 'Rename workflow' })).toBeTruthy());
+  },
+};
+
+/** Closing dark-palette story with the in-canvas theme toggle. */
+export const DarkMode: Story = {
+  ...darkStory(
+    `<div class="flex flex-col gap-3">
+      <app-graph-breadcrumbs [steps]="steps" [workflowName]="workflowName" [renamable]="true"></app-graph-breadcrumbs>
+      <app-graph-breadcrumbs [steps]="steps" [workflowName]="workflowName" [renamable]="false"></app-graph-breadcrumbs>
+    </div>`,
+    (args) => ({ steps: args.steps, workflowName: args.workflowName })
+  ),
 };
