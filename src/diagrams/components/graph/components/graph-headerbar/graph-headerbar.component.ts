@@ -85,7 +85,8 @@ export class GraphHeaderbarComponent {
   readonly transferError = signal<string | null>(null);
 
   @ViewChild('importInput') private importInput?: ElementRef<HTMLInputElement>;
-  @ViewChild('actionsTrigger') private actionsTrigger?: ElementRef<HTMLButtonElement>;
+  /** Trigger element the workflow actions context menu anchors to. */
+  private readonly actionsAnchorSignal = signal<HTMLElement | null>(null);
 
   readonly actions: GraphHeaderAction[] = [
     { id: 'import', label: 'Import JSON', icon: 'upload' },
@@ -136,13 +137,17 @@ export class GraphHeaderbarComponent {
     this.activeTab.set(tab);
   }
 
-  toggleActionsMenu(): void {
+  toggleActionsMenu(event?: Event): void {
+    if (!this.actionsOpen()) {
+      const trigger = (event?.currentTarget ?? event?.target) as HTMLElement | null;
+      this.actionsAnchorSignal.set(trigger ?? null);
+    }
     this.actionsOpen.update((open) => !open);
   }
 
   /** Anchor element of the workflow actions context menu (the headerbar trigger). */
   protected actionsAnchor(): HTMLElement | null {
-    return this.actionsTrigger?.nativeElement ?? null;
+    return this.actionsAnchorSignal();
   }
 
   /** Closes the workflow actions context menu. */

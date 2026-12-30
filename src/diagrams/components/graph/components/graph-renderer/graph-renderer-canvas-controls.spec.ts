@@ -23,6 +23,7 @@ vi.stubGlobal(
   }
 );
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
@@ -87,6 +88,7 @@ function render(): Rendered {
   TestBed.configureTestingModule({
     imports: [TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
       { provide: GraphWorkflowDocumentStore, useValue: documentStore },
       { provide: GraphWorkflowValidateClient, useValue: null },
       { provide: GRAPH_DEV_MODE, useValue: false },
@@ -116,7 +118,7 @@ describe('GraphRendererComponent — canvas controls bridge (SAA-2857 P4-10)', (
   beforeEach(() => {
     graphRunLog.reset();
     graphInspection.reset();
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   });
 
   afterEach(() => {

@@ -59,14 +59,13 @@ function nodeInstance(id: string, kind: string, instance: Record<string, unknown
 
 function mount(withModelBuilder: boolean): ComponentFixture<GraphNodeInlineEditorComponent> {
   TestBed.configureTestingModule({
-    imports: withModelBuilder ? [TranslateModule.forRoot()] : [],
-    providers: withModelBuilder
-      ? [
-          provideRouter([]),
-          ...provideTestEngine(),
-          { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
-        ]
-      : [],
+    imports: [TranslateModule.forRoot()],
+    providers: [
+      provideRouter([]),
+      ...(withModelBuilder
+        ? [provideTestEngine(), { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }]
+        : []),
+    ],
   });
   return TestBed.createComponent(GraphNodeInlineEditorComponent);
 }
@@ -274,7 +273,7 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       const saveOf = (fixture: ComponentFixture<GraphNodeInlineEditorComponent>): GraphNodeEditResult => {
         const saved: GraphNodeEditResult[] = [];
         const subscription = fixture.componentInstance.savedEvent.subscribe((result) => saved.push(result));
-        (fixture.nativeElement.querySelector('.graph-node-inline-editor__save') as HTMLButtonElement).click();
+        (fixture.nativeElement.querySelector('header ngx-decaf-button:last-of-type button') as HTMLButtonElement).click();
         subscription.unsubscribe();
         expect(saved).toHaveLength(1);
         return saved[0];

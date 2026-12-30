@@ -93,11 +93,13 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
   readonly engineLabel = this.capabilities.engineLabel;
 
   readonly canUndo = computed(() => {
+    this.history.revision();
     if (this.autoSave.enabled()) return false;
     return this.history.canUndoFor(this.workflowId());
   });
 
   readonly canRedo = computed(() => {
+    this.history.revision();
     if (this.autoSave.enabled()) return false;
     return this.history.canRedoFor(this.workflowId());
   });

@@ -108,8 +108,8 @@ describe('graph-node-picker — grouping', () => {
     expect(groups.map((group) => group.label)).toEqual([
       'Triggers',
       'AI',
-      'App',
-      'Data',
+      'Action in an app',
+      'Data transformation',
       'Flow',
       'Human review',
       'Core',

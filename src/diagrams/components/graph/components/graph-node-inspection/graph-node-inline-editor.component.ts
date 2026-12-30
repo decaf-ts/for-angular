@@ -310,8 +310,11 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     return value === undefined || value === null ? '' : String(value);
   }
 
-  onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: string): void {
-    const value = graphParameterValueOf(parameter, raw);
+  onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: unknown): void {
+    // Kit fields emit `valueChange(undefined)` during ngOnDestroy; ignore it so
+    // tearing down a node's fields never rewrites the newly opened node.
+    if (raw === undefined) return;
+    const value = graphParameterValueOf(parameter, this.parameterText(raw));
     this._parameters.update((parameters) => ({ ...parameters, [parameterId]: value }));
   }
 

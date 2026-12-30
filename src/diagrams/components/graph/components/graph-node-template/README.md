@@ -9,8 +9,7 @@ webcomponent"): it renders a node from its manifest-derived data — flat 96px-c
 translucent border, manifest corner radius, 40px brand or kit icon centred), node name below the
 tile, small status mark, hover flat action row sitting outside above the tile (disable, pin, delete,
 "..." actions menu, dark icons with no background, border or shadow), input/output port dots with
-chip labels on the left/right edges and zoned connection ports. Entry nodes (workflow input or
-trigger) take an n8n-style D silhouette: the left corners round by half the tile height while the
+chip labels on the left/right edges and zoned connection ports. Entry nodes (triggers) take an n8n-style D silhouette: the left corners round by half the tile height while the
 right corners keep the smaller manifest corner radius. Right click on the node and the "..."
 button open the same `ngx-decaf-context-menu` actions (disable/enable, pin/unpin, delete in danger
 style). Built on the kit standard: the
@@ -79,13 +78,15 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
 - `graph-node__icon-brand[data-brand]` rules in the SCSS reference
   `src/diagrams/assets/brands/*.svg` with relative `url()`; GitHub switches to the dark logo
   under `:host-context(.dcf-palette-dark)`.
-- Deferred to the pending spec round (owner rule: no specs now): `src/theme/entry-tokens.spec.ts`
-  still lists the removed SCSS font-size/height literals of this template, and
-  `graph-design.tokens.spec.ts` expects `var(--gx-node-` (kept in the connection port fallback).
+- `graph-design.tokens.spec.ts` expects `var(--gx-node-` (kept in the connection port fallback).
+- Only one node's "..." actions menu is open at a time: `GraphNodeMenuService` holds the open node
+  id, so toggling the same trigger closes its own menu and opening another node's menu closes the
+  previous one.
 
 ## Specs and stories
 
 Specs beside the component: `graph-node-template.component.spec.ts`,
+`graph-node-template.actions.spec.ts`, `graph-node-menu.service.spec.ts`,
 `graph-node-template.disable.spec.ts`, `graph-node-status.spec.ts`,
 `graph-port-visibility.spec.ts`, `graph-node-document-round-trip.spec.ts`. Stories beside the
 component: `graph-node-template.stories.ts` (faces, ports, brands, `DarkMode`),

@@ -149,10 +149,9 @@
       (selectEvent)="onActionSelected($event)"
     >
       <button
-        #actionsTrigger
         type="button"
         class="dcf-btn dcf-btn-ghost"
-        (click)="toggleActionsMenu()"
+        (click)="toggleActionsMenu($event)"
         [attr.aria-label]="actionsMenuLabel()"
         aria-haspopup="menu"
         aria-controls="graph-headerbar-actions-menu"

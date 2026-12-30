@@ -11,6 +11,8 @@
 import { vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ModalController } from '@ionic/angular';
 import { PortDirection, type GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 
@@ -60,7 +62,8 @@ function render(overrides: {
 } {
   const dismiss = vi.fn();
   TestBed.configureTestingModule({
-    providers: [{ provide: ModalController, useValue: { dismiss } }],
+    imports: [TranslateModule.forRoot()],
+    providers: [{ provide: ModalController, useValue: { dismiss } }, provideRouter([])],
   });
   const fixture = TestBed.createComponent(GraphNodeEditModalComponent);
   const kind = overrides.kind ?? 'core.utility.code';

@@ -664,6 +664,8 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Header keyboard button anchoring the palette shortcuts dropdown. */
   @ViewChild('paletteShortcutsButton', { read: ElementRef })
   private paletteShortcutsButton?: ElementRef<HTMLElement>;
+  /** Anchor handed to the shortcuts dropdown; set when the dropdown opens. */
+  private readonly paletteShortcutsAnchorSignal = signal<HTMLElement | null>(null);
 
   /**
    * Inverse of the live canvas zoom. The diagram scales all canvas content,
@@ -2388,6 +2390,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Focuses the palette header keyboard button and opens the shortcuts dropdown. */
   private revealPaletteShortcuts(): void {
     if (!this.paletteOpen()) return;
+    this.paletteShortcutsAnchorSignal.set(this.paletteShortcutsButton?.nativeElement ?? null);
     this.focusPaletteShortcutsButton();
     this.paletteShortcutsVisible.set(true);
   }
@@ -2445,7 +2448,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Anchor element of the shortcuts dropdown: the palette header keyboard button. */
   protected paletteShortcutsAnchor(): HTMLElement | null {
-    return this.paletteShortcutsButton?.nativeElement ?? null;
+    return this.paletteShortcutsAnchorSignal();
   }
 
   /**

@@ -56,14 +56,14 @@
       </div>
     } @else if (mode() === 'binary') {
       @if (!binaries().length) {
-        <p [class]="theme.empty">No binary data.</p>
+        <p [class]="theme.empty" data-testid="graph-io-empty">No binary data.</p>
       } @else {
-        <ul [class]="theme.files" aria-label="Files">
+        <ul [class]="theme.files" aria-label="Files" data-testid="graph-io-files">
           @for (file of binaries(); track file.id) {
-            <li [class]="theme.file">
+            <li [class]="theme.file" data-testid="graph-io-file">
               <div [class]="theme.fileHeader">
-                <span [class]="theme.fileName" [title]="file.path">{{ file.fileName }}</span>
-                <span [class]="theme.fileMeta">{{ file.mimeType }} · {{ file.size }}</span>
+                <span [class]="theme.fileName" [title]="file.path" data-testid="graph-io-file-name">{{ file.fileName }}</span>
+                <span [class]="theme.fileMeta" data-testid="graph-io-file-meta">{{ file.mimeType }} · {{ file.size }}</span>
                 @if (binaryUrl(file, 'view'); as viewUrl) {
                   <ngx-decaf-button size="small" color="primary" fill="clear" [href]="viewUrl" target="_blank">
                     View
@@ -81,17 +81,17 @@
                   </ngx-decaf-button>
                 }
               </div>
-              <span [class]="theme.filePath">{{ file.path || '(value)' }}</span>
+              <span [class]="theme.filePath" data-testid="graph-io-file-path">{{ file.path || '(value)' }}</span>
               @if (binaryUrl(file, 'view'); as previewUrl) {
                 @switch (file.preview) {
                   @case ('image') {
-                    <img [class]="theme.filePreview" [src]="previewUrl" [alt]="file.fileName" loading="lazy" />
+                    <img [class]="theme.filePreview" [src]="previewUrl" [alt]="file.fileName" loading="lazy" data-testid="graph-io-file-preview" />
                   }
                   @case ('audio') {
-                    <audio [class]="theme.filePreview" controls preload="none" [src]="previewUrl"></audio>
+                    <audio [class]="theme.filePreview" controls preload="none" [src]="previewUrl" data-testid="graph-io-file-preview"></audio>
                   }
                   @case ('video') {
-                    <video [class]="theme.filePreview" controls preload="none" [src]="previewUrl"></video>
+                    <video [class]="theme.filePreview" controls preload="none" [src]="previewUrl" data-testid="graph-io-file-preview"></video>
                   }
                 }
               }
@@ -100,16 +100,16 @@
         </ul>
       }
     } @else if (!hasContents()) {
-      <p [class]="theme.empty">No data.</p>
+      <p [class]="theme.empty" data-testid="graph-io-empty">No data.</p>
     } @else {
       @if (downloadError()) {
-        <div [class]="theme.downloadError" role="alert">
+        <div [class]="theme.downloadError" role="alert" data-testid="graph-io-download-error">
           <span [class]="theme.downloadErrorMessage">{{ downloadError() }}</span>
         </div>
       }
 
       @if (downloadFallback()) {
-        <div [class]="theme.downloadFallback" role="status">
+        <div [class]="theme.downloadFallback" role="status" data-testid="graph-io-download-fallback">
           <span [class]="theme.downloadFallbackMessage">
             Full payload unavailable. Downloaded the on-screen value, marked
             <code>{{ truncatedMarker }}</code>.
@@ -118,18 +118,24 @@
       }
 
       @if (isTruncated()) {
-        <div [class]="theme.truncated" role="status">
+        <div [class]="theme.truncated" role="status" data-testid="graph-io-truncated">
           <span [class]="theme.truncatedMessage">
             Showing the first {{ limitLabel() }}. Download the full payload for the complete result.
           </span>
-          <ngx-decaf-button size="small" color="warning" fill="solid" (clickEvent)="download()">
+          <ngx-decaf-button size="small" color="warning" fill="solid" data-testid="graph-io-truncated-download" (clickEvent)="download()">
             Download full payload
           </ngx-decaf-button>
         </div>
       }
 
       @if (binaries().length && mode() !== 'binary') {
-        <ngx-decaf-button size="small" color="primary" fill="clear" (clickEvent)="setMode('binary')">
+        <ngx-decaf-button
+          size="small"
+          color="primary"
+          fill="clear"
+          data-testid="graph-io-files-hint"
+          (clickEvent)="setMode('binary')"
+        >
           {{ binaries().length }} {{ binaries().length === 1 ? 'file' : 'files' }} — open the binary tab
         </ngx-decaf-button>
       }
@@ -192,7 +198,7 @@
                       <td [class]="theme.tableCell + ' ' + theme.tableKey">
                         {{ row.key }}
                         @if (row.keyTruncated) {
-                          <span [class]="theme.tableTruncated" aria-hidden="true">…</span>
+                          <span [class]="theme.tableTruncated" aria-hidden="true" data-testid="graph-io-key-truncated">…</span>
                         }
                       </td>
                       <td
@@ -210,6 +216,7 @@
                             <span
                               [class]="theme.tableCellTruncated"
                               title="Cell content truncated"
+                              data-testid="graph-io-cell-truncated"
                               >… truncated</span
                             >
                           }
@@ -259,10 +266,10 @@
             }
           }
           @case ('raw') {
-            <pre [class]="theme.raw">{{ rawText() }}</pre>
+            <pre [class]="theme.raw" data-testid="graph-io-raw">{{ rawText() }}</pre>
           }
           @default {
-            <pre [class]="theme.json">{{ jsonText() }}</pre>
+            <pre [class]="theme.json" data-testid="graph-io-json">{{ jsonText() }}</pre>
           }
         }
       </div>

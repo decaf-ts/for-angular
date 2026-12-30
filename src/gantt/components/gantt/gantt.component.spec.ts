@@ -818,7 +818,11 @@ describe('DcfGanttComponent', () => {
       close.click();
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      // The offcanvas emits closeEvent once the leave transition settled (320 ms fallback in jsdom).
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      });
       expect(dialog.hasAttribute('inert')).toBe(true);
       expect(document.activeElement).toBe(bar);
     });

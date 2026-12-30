@@ -10,11 +10,10 @@
  *
  * - the renderer exposes ONE `.graph-renderer__dock` sibling of the canvas
  *   (the old floating `.graph-renderer__side--inputs/--outputs` panels are
- *   gone) with the Parameters / Settings / Docs / Output workflow tabs;
+ *   gone) with the Parameters / Settings / Output / Docs workflow tabs;
  * - switching those tabs updates the active tab and the rendered tab panel;
- * - the canvas fit padding follows the docked console height only, never the
- *   removed side-panel overlays ([24,24,88,24] idle, [24,24,404,24] while the
- *   run console is open);
+ * - the canvas fit padding stays constant while the run console opens and
+ *   collapses ([24,24,88,24]);
  * - the run form merges control types/validators from the decorated workflow
  *   model (`count` renders `input[type=number]`, `text` renders a textarea) and
  *   `workflowInputPayload()` submits `count` as a number;
@@ -23,12 +22,13 @@
  *   `boundary.moves` command and persists `ui.boundaryPositions`; a port that
  *   is absent from the document is never mutated;
  * - the editor's focus order runs canvas controls (undo → redo → arrange) →
- *   Save status → Save options → Run/Cancel → dock tabs → active tab panel, and
- *   no removed side-panel control participates in the tab order.
+ *   Run/Cancel → dock tabs → active tab panel, and no removed side-panel control
+ *   participates in the tab order (Save lives in the page breadcrumb row).
  */
 import { vi } from 'vitest';
 import { Component, signal, type Signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
@@ -126,6 +126,7 @@ function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered 
   TestBed.configureTestingModule({
     imports: [TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
       { provide: GraphWorkflowDocumentStore, useValue: store },
       { provide: GraphWorkflowValidateClient, useValue: null },
       { provide: GRAPH_DEV_MODE, useValue: false },
@@ -135,6 +136,8 @@ function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered 
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', TestWorkflow);
   (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = null;
+  fixture.detectChanges();
+  fixture.componentInstance.dockOpen.set(true);
   fixture.detectChanges();
 
   return { fixture, component: fixture.componentInstance, store };
@@ -213,7 +216,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       configurable: true,
       value: 1440,
     });
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   });
 
   afterEach(() => {
@@ -232,50 +235,60 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelectorAll('.graph-renderer__dock')).toHaveLength(1);
+      const inactiveTabs = Array.from(host.querySelectorAll<HTMLButtonElement>('.graph-renderer__dock [role="tab"]')).filter(
+        (tab) => tab.textContent?.trim() !== 'Parameters'
+      );
+      expect(inactiveTabs.length).toBeGreaterThan(0);
+      for (const tab of inactiveTabs) expect(tab.getAttribute('tabindex')).toBe('-1');
+
       expect(host.querySelectorAll('.graph-renderer__side')).toHaveLength(0);
       expect(host.querySelectorAll('.graph-renderer__side-toggle')).toHaveLength(0);
 
       const tabs = Array.from(host.querySelectorAll('.graph-renderer__dock [role="tab"]')) as HTMLButtonElement[];
-      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Parameters', 'Settings', 'Docs', 'Output']);
+      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Parameters', 'Settings', 'Output', 'Docs']);
       expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     });
 
     it('switches the active workflow tab and its rendered panel', () => {
       const { fixture, component } = render();
       const host = fixture.nativeElement as HTMLElement;
-      const panel = host.querySelector('#graph-dock-panel') as HTMLElement;
+      const tab = (title: string): HTMLButtonElement => {
+        const found = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
+          (candidate) => candidate.textContent?.trim() === title
+        );
+        if (!found) throw new Error(`tab '${title}' was not rendered`);
+        return found;
+      };
 
       expect(component.activeDockTab()).toBe('parameters');
-      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-parameters');
-      expect(panel.textContent).toContain('Workflow inputs');
+      expect(host.textContent).toContain('Workflow inputs');
+      expect(tab('Parameters').getAttribute('aria-selected')).toBe('true');
 
-      (host.querySelector('#graph-dock-tab-settings') as HTMLButtonElement).click();
+      tab('Settings').click();
       fixture.detectChanges();
       expect(component.activeDockTab()).toBe('settings');
-      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-settings');
-      expect(panel.textContent).toContain('Workflow settings');
+      expect(host.textContent).toContain('Workflow settings');
+      expect(tab('Settings').getAttribute('aria-selected')).toBe('true');
 
-      (host.querySelector('#graph-dock-tab-docs') as HTMLButtonElement).click();
+      tab('Docs').click();
       fixture.detectChanges();
       expect(component.activeDockTab()).toBe('docs');
-      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-docs');
-      expect(panel.textContent).toContain('Documentation');
+      expect(host.textContent).toContain('Documentation');
 
-      (host.querySelector('#graph-dock-tab-output') as HTMLButtonElement).click();
+      tab('Output').click();
       fixture.detectChanges();
       expect(component.activeDockTab()).toBe('output');
-      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-output');
-      expect(panel.textContent).toContain('Run result');
+      expect(host.textContent).toContain('Run result');
     });
 
-    it('derives diagramConfig padding from the docked console height only', () => {
+    it('keeps the fit padding constant while the run console opens and collapses', () => {
       const { fixture, component } = render();
 
       expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
 
       graphRunLog.setOpen(true);
       fixture.detectChanges();
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 404, 24]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
 
       graphRunLog.setCollapsed(true);
       fixture.detectChanges();
@@ -372,7 +385,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       const dragSpy = vi.spyOn(store, 'dispatchCommand');
       const card = fieldCard(fixture.nativeElement, 'Count');
 
-      (card.querySelector('.graph-renderer__field-place') as HTMLButtonElement).click();
+      (card.querySelector('button.graph-renderer__field-place') as HTMLButtonElement).click();
       fixture.detectChanges();
 
       expect(dragSpy).toHaveBeenCalledWith({
@@ -403,20 +416,10 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
     it('orders canvas controls -> save -> run -> dock tabs -> active panel and omits removed controls', () => {
       const fixture = renderWithToolbar();
       const host = fixture.nativeElement as HTMLElement;
+      fixture.debugElement.query(By.directive(GraphRendererComponent)).componentInstance.dockOpen.set(true);
+      fixture.detectChanges();
 
-      const sequence = [
-        'Undo',
-        'Redo',
-        'Arrange',
-        'Save',
-        'Save options',
-        'Start workflow',
-        'Parameters',
-        'Settings',
-        'Docs',
-        'Output',
-        'Place Count on the canvas',
-      ];
+      const sequence = ['Undo', 'Redo', 'Arrange', 'Start workflow', 'Parameters', 'Place Count on the canvas'];
 
       const focusables = Array.from(
         host.querySelectorAll<HTMLElement>(
@@ -475,14 +478,16 @@ function renderWithToolbar(): ComponentFixture<RendererWithToolbarHost> {
   store.initialize(documentWith(DEFAULT_INPUTS));
 
   TestBed.configureTestingModule({
-    imports: [RendererWithToolbarHost],
+    imports: [RendererWithToolbarHost, TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
       { provide: GraphWorkflowDocumentStore, useValue: store },
       { provide: GraphWorkflowValidateClient, useValue: null },
       { provide: GRAPH_DEV_MODE, useValue: false },
       {
         provide: GraphHistoryService,
         useValue: {
+          revision: signal(0),
           setActiveWorkflow: vi.fn(),
           canUndoFor: () => true,
           canRedoFor: () => true,

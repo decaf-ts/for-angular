@@ -60,8 +60,8 @@ stylesheets (every template is a sibling `.html`).
   on first render).
 - `GraphOptionsParameterComponent.selectOptions` etc. are getters (`parameter` is a plain
   `@Input`, assigned after field initializers); do not convert them to eager fields.
-- Deferred to the pending spec round: `GraphParameterFormControls.spec.ts` queries
-  `ion-select-option` elements and the removed `.graph-parameter-field-notice` hook.
+- `GraphParameterFormControls.spec.ts` asserts the kit `ngx-decaf-select` control and its
+  `SelectOption` lists (no `ion-select-option` elements), and the notice text (no class hook).
 
 ## Spec and story
 

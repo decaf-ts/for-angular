@@ -7,6 +7,8 @@
  * `useAsPort` state.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
 
 import {
@@ -55,7 +57,7 @@ function render(
   field: GraphPortFieldConfig,
   previewContext: GraphPreviewContext | null = null
 ): ComponentFixture<GraphPortFieldComponent> {
-  TestBed.configureTestingModule({});
+  TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(GraphPortFieldComponent);
   fixture.componentInstance.field = field;
   fixture.componentInstance.previewContext = previewContext;
@@ -174,8 +176,8 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     expect(fixture.componentInstance.ballSelected()).toBe(true);
     expect(fixture.componentInstance.ballDisabled()).toBe(true);
-    const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
-    expect(ball.classList.contains('graph-port-field__ball--active')).toBe(true);
+    const ball = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
+    expect(ball.classList.contains('bg-primary-500')).toBe(true);
     expect(ball.disabled).toBe(true);
   });
 
@@ -243,7 +245,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
       expect(fixture.componentInstance.valueModes()).toEqual(['port', 'literal', 'expression', 'template', 'formula']);
       expect(fixture.componentInstance.showFxToggle()).toBe(true);
-      expect(fixture.nativeElement.querySelector('.graph-port-field__fx-btn')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('ngx-decaf-button button.italic')).not.toBeNull();
     });
 
     it('toggles expression <-> previous mode and switches to the code editor', () => {
@@ -339,7 +341,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
       const modes: GraphPortFieldModeChange[] = [];
       fixture.componentInstance.fieldModeChangeEvent.subscribe((change) => modes.push(change));
 
-      const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
+      const ball = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
       expect(ball.disabled).toBe(false);
       ball.click();
       fixture.detectChanges();

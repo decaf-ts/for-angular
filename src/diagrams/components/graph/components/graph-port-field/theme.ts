@@ -98,7 +98,7 @@ export const graphPortFieldTheme = {
   ballActive: 'border-primary-500 bg-primary-500 dark:border-primary-400 dark:bg-primary-400',
   content: 'flex min-w-0 flex-1 flex-col gap-1',
   labelRow: 'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
-  label: 'text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400',
+  label: 'text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400',
   controls: 'inline-flex flex-wrap items-center justify-end gap-1',
   modes: 'inline-flex items-center gap-0.5',
   modeButton: 'min-w-[max(1.5rem,calc(var(--dcf-control-height)*11/18))] justify-center whitespace-nowrap',
@@ -109,14 +109,14 @@ export const graphPortFieldTheme = {
     'flex flex-col gap-1 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1.5 ' +
     'dark:border-gray-700 dark:bg-gray-900/60',
   previewHead: 'flex items-center justify-between gap-2',
-  previewLabel: 'text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400',
-  previewValue: 'block truncate font-mono text-theme-xs',
+  previewLabel: 'text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400',
+  previewValue: 'block truncate font-mono text-xs',
   previewValueOk: 'text-gray-700 dark:text-gray-200',
   previewValueError: 'text-error-600 dark:text-error-400',
-  previewHint: 'text-theme-xs text-gray-500 dark:text-gray-400',
+  previewHint: 'text-xs text-gray-500 dark:text-gray-400',
   portText: 'flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 py-0.5',
   portName: 'text-[length:calc(var(--dcf-control-height)*7/18)] font-semibold text-primary-600 dark:text-primary-400',
-  portHint: 'text-theme-xs text-gray-500 dark:text-gray-400',
+  portHint: 'text-xs text-gray-500 dark:text-gray-400',
   splitButton:
     'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*5/9))] shrink-0 cursor-pointer items-center ' +
     'justify-center rounded-full border border-success-500/40 bg-success-50 text-success-700 hover:bg-success-100 ' +
@@ -125,7 +125,7 @@ export const graphPortFieldTheme = {
     'dark:focus-visible:outline-primary-300',
   chipButtonTheme: {
     size: {
-      small: 'h-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] px-2 text-theme-xs',
+      small: 'h-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] px-2 text-xs',
     },
   },
 } as const satisfies IGraphPortFieldTheme;

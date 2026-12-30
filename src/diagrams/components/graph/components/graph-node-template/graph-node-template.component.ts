@@ -68,6 +68,7 @@ import type {
 } from './theme';
 import { GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO, graphNodeTemplateTheme } from './theme';
 import { graphIconImageSrcOf, graphIconNameOf } from './graph-icon';
+import { GraphNodeMenuService } from './graph-node-menu.service';
 
 export { graphIconImageSrcOf, graphIconNameOf, graphIconSpriteHrefOf } from './graph-icon';
 
@@ -574,6 +575,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   private readonly documentStore = inject(GraphWorkflowDocumentStore, { optional: true });
   private readonly catalog = inject(GraphNodeCatalogService);
   private readonly i18n = inject(GraphTranslateService);
+  private readonly nodeMenu = inject(GraphNodeMenuService);
   private portObserver: MutationObserver | null = null;
   private pendingRaf: number | null = null;
 
@@ -605,6 +607,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   }
 
   ngOnDestroy() {
+    this.closeNodeMenu();
     if (this.portObserver) {
       this.portObserver.disconnect();
       this.portObserver = null;
@@ -836,8 +839,8 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   /** DOM id of the node actions menu panel, referenced by the "..." trigger `aria-controls`. */
   readonly nodeMenuUid = computed<string>(() => `graph-node-menu-${this.node().id}`);
 
-  /** Whether the button-triggered node actions context menu is open. */
-  readonly nodeMenuOpen = signal(false);
+  /** Whether the button-triggered node actions context menu is open (one node menu open at a time). */
+  readonly nodeMenuOpen = computed<boolean>(() => this.nodeMenu.isOpen(this.node().id));
   /** Trigger element the button-triggered node actions context menu anchors to. */
   readonly nodeMenuAnchor = signal<HTMLElement | null>(null);
 
@@ -878,17 +881,17 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
       return;
     }
     this.nodeMenuAnchor.set((event.currentTarget ?? event.target) as HTMLElement);
-    this.nodeMenuOpen.set(true);
+    this.nodeMenu.open(this.node().id);
   }
 
   /** Closes the button-triggered node actions menu. */
   closeNodeMenu(): void {
-    this.nodeMenuOpen.set(false);
+    this.nodeMenu.close(this.node().id);
   }
 
   /** Runs the chosen node actions menu row through the existing action methods. */
   onNodeMenuSelect(item: IContextMenuItem): void {
-    this.nodeMenuOpen.set(false);
+    this.closeNodeMenu();
     switch (item.id) {
       case 'disable':
         this.toggleDisabled();

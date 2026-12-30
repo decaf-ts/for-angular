@@ -62,6 +62,6 @@ export const graphEdgeTemplateTheme = {
     skipped: '[--edge-stroke-opacity:0.25]',
   },
   label:
-    'inline-flex select-none items-center whitespace-nowrap rounded px-1.5 py-0.5 text-theme-xs ' +
+    'inline-flex select-none items-center whitespace-nowrap rounded px-1.5 py-0.5 text-xs ' +
     'font-medium leading-none text-gray-500 bg-white/85 dark:bg-gray-900/85 dark:text-gray-400',
 } as const satisfies IGraphEdgeTemplateTheme;

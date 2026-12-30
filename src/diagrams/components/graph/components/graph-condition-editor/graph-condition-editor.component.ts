@@ -354,9 +354,11 @@ export class GraphConditionEditorComponent implements OnInit {
   /**
    * Applies a property change from either a native event or a kit control value.
    *
-   * @param event - Native event or raw path string emitted by the kit input/select.
+   * @param event - Native event or raw path string emitted by the kit input/select; an undefined
+   * kit teardown emission is ignored.
    */
   onLeftPathChange(event: Event | string | undefined) {
+    if (event === undefined) return;
     this._composite.set(null);
     this._leftPath.set(controlValueOf(event));
     this.emit();
@@ -365,9 +367,11 @@ export class GraphConditionEditorComponent implements OnInit {
   /**
    * Applies an operator change from either a native event or a kit select value.
    *
-   * @param event - Native event or raw operator emitted by the kit select.
+   * @param event - Native event or raw operator emitted by the kit select; an undefined kit
+   * teardown emission is ignored.
    */
   onOpChange(event: Event | string | undefined) {
+    if (event === undefined) return;
     this._composite.set(null);
     this._op.set(controlValueOf(event) as ConditionExpression['op']);
     this.emit();
@@ -376,9 +380,11 @@ export class GraphConditionEditorComponent implements OnInit {
   /**
    * Applies a right-operand change from either a native event or a kit control value.
    *
-   * @param event - Native event or raw value emitted by the kit input.
+   * @param event - Native event or raw value emitted by the kit input; an undefined kit
+   * teardown emission is ignored.
    */
   onRightValueChange(event: Event | string | undefined) {
+    if (event === undefined) return;
     this._composite.set(null);
     this._rightValue.set(controlValueOf(event));
     this.emit();

@@ -747,11 +747,11 @@ describe('control size tokens', () => {
     expect(fixedTextUtilities).toEqual([]);
     expect(progressTheme.innerLabel).toContain('text-xs');
     expect(progressTheme.innerLabel).not.toContain('text-[10px]');
-    // Terminal themes carry no size or font utilities: the kit components own them.
+    // Terminal themes use only the derived text scale, never fixed text utilities.
     for (const theme of ['terminal-approval', 'terminal-question', 'terminal-surface']) {
-      expect(read(`src/terminal/components/${theme}/theme.ts`)).not.toMatch(
-        /(?<![-\w])text-(?:xs|sm|base|lg|xl)(?![-\w])/
-      );
+      const source = read(`src/terminal/components/${theme}/theme.ts`);
+      expect(source).not.toMatch(/text-theme-(?:xs|sm)/);
+      expect(source).not.toMatch(/text-\[\d+(?:\.\d+)?(?:px|rem)\]/);
     }
     expect(read('src/assets/theme/overrides/apexcharts.scss')).toMatch(
       /\.apexcharts-tooltip-title\s*\{[^}]*font-size: var\(--text-xs\) !important;/

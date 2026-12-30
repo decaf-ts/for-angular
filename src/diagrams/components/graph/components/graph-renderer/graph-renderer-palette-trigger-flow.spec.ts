@@ -4,10 +4,11 @@
  * @description Proves the component-level picker behaviour on top of the pure
  * `graph-node-picker` helpers:
  *
- * - an empty workflow opens the picker on the trigger step and only lists
- *   triggers; selecting a trigger keeps it open on the action step, and
- *   selecting an action creates exactly one trigger → action edge;
- * - a non-empty workflow opens the grouped "add a node" list (all entries);
+ * - an empty workflow opens the picker on the first-run `trigger` surface and
+ *   only lists triggers; selecting a trigger keeps it open on the `next`
+ *   surface with the pending trigger remembered, and selecting an action after
+ *   drilling into its category creates exactly one trigger → action edge;
+ * - a non-empty workflow opens the grouped "next" category list (no triggers);
  * - the command palette surface lists/filters the editor commands and only
  *   offers "Retry node catalogue" while the catalogue is failed/degraded;
  * - `addNode` returns the created node and only closes the picker when
@@ -145,8 +146,8 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
     TestBed.resetTestingModule();
   });
 
-  describe('step selection', () => {
-    it('opens an empty workflow on the trigger step listing only triggers', () => {
+  describe('initial view selection', () => {
+    it('opens an empty workflow on the first-run trigger surface listing only triggers', () => {
       const fixture = render(storeStub());
       activeFixture = fixture;
       const component = fixture.componentInstance;
@@ -155,37 +156,38 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
 
       expect(component.paletteOpen()).toBe(true);
       expect(component.paletteMode()).toBe('nodes');
-      expect(component.paletteStep()).toBe('trigger');
-      expect(component.paletteTriggerFirst()).toBe(true);
+      expect(component.paletteSurface()).toBe('trigger');
+      expect(component.paletteView().firstRun).toBe(true);
       expect(component.paletteHeaderText()).toBe('What triggers this workflow?');
 
-      const stepEntries = component.paletteStepEntries();
-      expect(stepEntries.length).toBe(2);
-      expect(stepEntries.every((entry) => isTriggerPaletteEntry(entry))).toBe(true);
-      expect(stepEntries.map((entry) => entry.kind)).toEqual(['core.trigger.manual', 'core.trigger.webhook']);
+      const triggerEntries = component.paletteTriggerEntries();
+      expect(triggerEntries.length).toBe(2);
+      expect(triggerEntries.every((entry) => isTriggerPaletteEntry(entry))).toBe(true);
+      expect(triggerEntries.map((entry) => entry.kind)).toEqual(['core.trigger.manual', 'core.trigger.webhook']);
     });
 
-    it('opens a non-empty workflow on the full grouped list', () => {
+    it('opens a non-empty workflow on the grouped next category list without triggers', () => {
       const fixture = render(storeStub([{ id: 'existing-node', kind: 'core.flow.log' }]));
       activeFixture = fixture;
       const component = fixture.componentInstance;
 
       component.openPalette('nodes');
 
-      expect(component.paletteStep()).toBe('all');
-      expect(component.paletteTriggerFirst()).toBe(false);
-      expect(component.paletteHeaderText()).toBe('Add a node');
-      expect(component.paletteStepEntries().map((entry) => entry.kind)).toEqual([
-        'core.ai.agent',
-        'core.flow.log',
-        'core.trigger.manual',
-        'core.trigger.webhook',
-      ]);
+      expect(component.paletteSurface()).toBe('next');
+      expect(component.paletteView().firstRun).toBe(false);
+      expect(component.paletteHeaderText()).toBe('What happens next?');
+      expect(component.paletteCategories().map((category) => category.id)).toEqual(['ai', 'flow']);
+      expect(
+        component
+          .paletteCategories()
+          .flatMap((category) => category.entries)
+          .map((entry) => entry.kind)
+      ).toEqual(['core.ai.agent', 'core.flow.log']);
     });
   });
 
   describe('two-step trigger → action creation', () => {
-    it('keeps the picker open on the action step after a trigger is selected', () => {
+    it('keeps the picker open on the next surface after a trigger is selected', () => {
       const store = storeStub();
       store.addNodeFromManifest.mockReturnValueOnce({ id: 'trigger-node' });
       const fixture = render(store);
@@ -198,15 +200,18 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       expect(store.addNodeFromManifest).toHaveBeenCalledTimes(1);
       expect(store.addNodeFromManifest).toHaveBeenCalledWith(
         entryOf(component, 'core.trigger.manual').manifest,
-        expect.any(Object),
+        { x: 420, y: 200 },
         'Manual trigger'
       );
       expect(component.paletteOpen()).toBe(true);
-      expect(component.paletteStep()).toBe('action');
+      expect(component.paletteSurface()).toBe('next');
+      expect(component.paletteView().firstRun).toBe(true);
       expect(component.paletteHeaderText()).toBe('What happens next?');
 
-      const actionEntries = component.paletteStepEntries();
-      expect(actionEntries.map((entry) => entry.kind)).toEqual(['core.ai.agent', 'core.flow.log']);
+      component.openPaletteCategory('flow');
+      expect(component.paletteSurface()).toBe('category');
+      const actionEntries = component.paletteCategoryEntries();
+      expect(actionEntries.map((entry) => entry.kind)).toEqual(['core.flow.log']);
       expect(actionEntries.every((entry) => !isTriggerPaletteEntry(entry))).toBe(true);
       // Step 1 must not create an edge on its own.
       expect(store.addEdge).not.toHaveBeenCalled();
@@ -221,6 +226,7 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       component.openPalette('nodes');
 
       component.selectPaletteEntry(entryOf(component, 'core.trigger.manual'));
+      component.openPaletteCategory('flow');
       component.selectPaletteEntry(entryOf(component, 'core.flow.log'));
 
       expect(store.addNodeFromManifest).toHaveBeenCalledTimes(2);
@@ -267,7 +273,7 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
   });
 
   describe('command palette surface', () => {
-    it('lists the editor commands and node groups with no retry while ready', () => {
+    it('lists the editor commands with no retry while ready', () => {
       const fixture = render(storeStub());
       activeFixture = fixture;
       const component = fixture.componentInstance;
@@ -343,7 +349,9 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
         .find((command) => command.id === 'add-node')
         ?.run();
       expect(component.paletteMode()).toBe('nodes');
-      expect(component.paletteStep()).toBe('all');
+      expect(component.paletteSurface()).toBe('next');
+      expect(component.paletteView().firstRun).toBe(false);
+      expect(component.paletteCanGoBack()).toBe(true);
 
       component.openPalette('commands');
       component
@@ -379,7 +387,7 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       expect(component.paletteMode()).toBe('commands');
     });
 
-    it('N opens the trigger step for an empty workflow', () => {
+    it('N opens the trigger surface for an empty workflow', () => {
       const fixture = render(storeStub());
       activeFixture = fixture;
       TestBed.inject(GraphKeyboardShortcutsService);
@@ -388,8 +396,8 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       pressKey('n');
 
       expect(component.paletteOpen()).toBe(true);
-      expect(component.paletteStep()).toBe('trigger');
-      expect(component.paletteTriggerFirst()).toBe(true);
+      expect(component.paletteSurface()).toBe('trigger');
+      expect(component.paletteView().firstRun).toBe(true);
     });
 
     it('? reveals the cheat sheet', () => {
@@ -418,7 +426,7 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       pressKey('n');
 
       expect(component.paletteOpen()).toBe(true);
-      expect(component.paletteStep()).toBe('trigger');
+      expect(component.paletteSurface()).toBe('trigger');
       input.remove();
     });
   });

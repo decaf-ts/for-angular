@@ -681,6 +681,47 @@ describe('DcfContextMenuComponent', () => {
     }
   });
 
+  it('places the fixed marker on its trigger inside a translated and zoomed ancestor', async () => {
+    const fixture = await createHost();
+    const host = fixture.componentInstance;
+    const anchor = document.createElement('div');
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    const rect = (left: number, top: number, width = 0, height = 0): DOMRect =>
+      ({
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.style.position === 'fixed' && this.style.left !== '' && this.style.top !== '') {
+        return rect(100 + parseFloat(this.style.left) * 0.5, 50 + parseFloat(this.style.top) * 0.5);
+      }
+      if (this === anchor) return rect(300, 200, 100, 40);
+      return original.call(this);
+    });
+    try {
+      host.anchor.set(anchor);
+      host.open.set(true);
+      await settle(fixture);
+      const marks = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('span')).filter(
+        (element) => element.style.top !== '' && element.style.left !== ''
+      );
+      expect(marks).toHaveLength(1);
+      expect(parseFloat(marks[0].style.left)).toBe(400);
+      expect(parseFloat(marks[0].style.top)).toBe(300);
+      expect(parseFloat(marks[0].style.width)).toBe(200);
+      expect(parseFloat(marks[0].style.height)).toBe(80);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('opens its first box beside an anchor, without the focus, and closes on the keys and outside', async () => {
     const fixture = await createHost();
     const host = fixture.componentInstance;

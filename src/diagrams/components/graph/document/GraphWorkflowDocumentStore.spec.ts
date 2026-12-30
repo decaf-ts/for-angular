@@ -10,11 +10,15 @@
 import { vi } from 'vitest';
 import type { MockedFunction } from 'vitest';
 import { GraphLayoutMode, type GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
-import type { GraphLayoutOptions } from '@decaf-ts/as-graph/shared';
-import { GraphWorkflowDocumentStore } from './GraphWorkflowDocumentStore';
+import type { GraphLayoutOptions, GraphWorkflowLayoutResult } from '@decaf-ts/as-graph/shared';
+import { GraphWorkflowDocumentStore, type GraphNodeLayoutBox } from './GraphWorkflowDocumentStore';
 
 const layoutMock = vi.fn() as MockedFunction<
-  (typeof import('./GraphWorkflowLayoutLoader'))['computeGraphWorkflowLayout']
+  (
+    document: GraphWorkflowDocument,
+    options?: GraphLayoutOptions,
+    boxes?: Record<string, GraphNodeLayoutBox>
+  ) => Promise<GraphWorkflowLayoutResult>
 >;
 
 class TestGraphWorkflowDocumentStore extends GraphWorkflowDocumentStore {
