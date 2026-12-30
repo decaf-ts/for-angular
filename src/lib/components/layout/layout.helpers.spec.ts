@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { resolveFlexWidth, resolveGridWidth } from './layout.helpers';
 
 /**
@@ -58,5 +60,52 @@ describe('layout width resolvers (upstream contract)', () => {
       resolveFlexWidth(1, 7, 0, 6),
       resolveFlexWidth(2, 8, 1, 6),
     ]).toEqual(['1-2', '2-3', '1-2', '1-2', '2-6', '1-1', '2-2']);
+  });
+});
+
+/**
+ * Every fraction the resolvers emit up to 6 columns needs a class in `width.scss`, otherwise the
+ * `[class*="dcf-width"]` default keeps the column at 100% (BUG-23-12-2026-02). `n-n` is left out:
+ * that 100% default is already its width.
+ */
+describe('layout width classes (width.scss)', () => {
+  const scss = readFileSync(join(process.cwd(), 'src/assets/theme/utils/width.scss'), 'utf-8');
+  const media = scss.split(/^(?=@media )/m);
+  const blocks = [
+    ['@s', 'xs'],
+    ['@m', 'sm'],
+    ['@l', 'lg'],
+    ['@xl', 'xl'],
+  ].map(([suffix, token]) => ({
+    suffix,
+    css: media.filter((chunk) => chunk.startsWith(`@media (min-width: $dcf-width-${token})`)).join(''),
+  }));
+  const fractions = new Set<string>();
+  for (let columns = 1; columns <= 6; columns++) {
+    for (let col = 1; col < columns; col++) {
+      fractions.add(resolveGridWidth(col, columns));
+      fractions.add(resolveFlexWidth(col, columns, 0, 6));
+    }
+  }
+
+  const escape = (selector: string): string => selector.replace(/[.\\]/g, '\\$&');
+  const percent = (css: string, selector: string): number => {
+    const rule = new RegExp(`^ *${escape(selector)} \\{\\s*width: (?:calc\\()?(\\d+)%(?: / (\\d+)\\))?;`, 'm').exec(
+      css
+    );
+    return rule ? Number(rule[1]) / Number(rule[2] ?? 1) : NaN;
+  };
+
+  it.each([...fractions])('sizes %s in every breakpoint block', (fraction) => {
+    const [col, columns] = fraction.split('-').map(Number);
+    const expected = (col / columns) * 100;
+
+    expect(percent(scss, `.dcf-width-${fraction}`)).toBeCloseTo(expected);
+    for (const { suffix, css } of blocks) {
+      const selector = `.dcf-width-${fraction}\\${suffix}`;
+      expect(percent(css, selector), selector).toBeCloseTo(expected);
+      // member of the block's `flex: initial` list
+      expect(css).toMatch(new RegExp(`^ *${escape(selector)}(,| \\{\\n\\s*flex: initial;)`, 'm'));
+    }
   });
 });

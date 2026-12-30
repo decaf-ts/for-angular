@@ -121,7 +121,6 @@ export class FormElementsWrappedForm extends Model {
     placeholder: 'formElementsPage.textarea_placeholder',
     helperText: 'formElementsPage.textarea_hint',
     type: HTML5InputTypes.TEXTAREA,
-    rows: 4,
   })
   textarea?: string;
 

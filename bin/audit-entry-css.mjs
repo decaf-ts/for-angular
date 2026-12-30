@@ -104,7 +104,7 @@ const walk = (dir, out = []) => {
 /**
  * Collects the class tokens of one entry and classifies each of them.
  *
- * @param {string} entry - entry directory name under `src/` (e.g. `harness-ui`)
+ * @param {string} entry - entry directory name under `src/` (e.g. `kanban`)
  * @param {string} sheetPath - compiled Tailwind sheet
  * @returns {{ entry: string, files: { themes: number, templates: number, scripts: number, scss: number, specs: number }, records: Array<{ token: string, sources: string[], verdict: string }> }}
  * @throws {Error} when the entry directory or the compiled sheet is missing

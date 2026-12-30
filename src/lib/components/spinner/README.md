@@ -26,7 +26,7 @@ Note: the imperative `NgxSpinner` (`getNgxSpinner()`) loading overlay instantiat
   [size]="'large'"                     <!-- 'small' | 'default' | 'large' preset or a pixel number -->
   [stroke]="2"                         <!-- crescent stroke / dots radius; ignored by pulse -->
   [label]="'Fetching records...'"      <!-- sr-only text; default: component.spinner.loading catalog -->
-  [className]="'h-8 w-8'"              <!-- resizes the wrapper box (24px default) -->
+  [className]="'h-8 w-8'"              <!-- resizes the wrapper box (size.default preset, 24px, when unset) -->
   [enableDarkMode]="true"
 />
 ```
@@ -36,8 +36,10 @@ Note: the imperative `NgxSpinner` (`getNgxSpinner()`) loading overlay instantiat
 - **Paint path**: `color` puts the palette's `text-*` classes on the wrapper; the svg
   inherits through `currentColor`, so strokes and fills follow in every variant.
 - **Sizing is the wrapper box**: the svg fills it. `size` preset applies theme
-  width/height classes; a numeric `size` bypasses the map with explicit pixel styles;
-  `className="h-8 w-8"` also works.
+  width/height classes and an unset `size` applies the `size.default` preset (`h-6 w-6`);
+  the `base` slot carries no fixed box, so a named size never competes with the default
+  24px pair; a numeric `size` bypasses the map with explicit pixel styles and no size
+  class; `className="h-8 w-8"` also works.
 - **Stroke geometry**: the crescent radius shrinks as `stroke` grows so the stroke never
   clips the 24-unit viewBox; the crescent renders a gray track circle behind the accent
   arc.
@@ -74,7 +76,7 @@ Run:
 npm test -- --include="**/spinner.component.spec.ts"
 ```
 
-Story: `src/stories/spinner.stories.ts`.
+Story: `src/lib/components/spinner/spinner.stories.ts`.
 
 ## Theme override (`theme` input)
 

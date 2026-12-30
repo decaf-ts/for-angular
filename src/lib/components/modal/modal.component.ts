@@ -301,6 +301,17 @@ export class DcfModalComponent extends DcfParentComponentDirective implements On
   readonly lightBox = input<boolean>(false);
 
   /**
+   * @description Enables blank mode for the modal.
+   * @summary When set to true, the modal renders only its content over the backdrop: the panel has
+   * no background, border, shadow, rounding, height cap or padding, the body has no background, and
+   * the floating header (with the close button) stays inside the viewport. `fullscreen` still
+   * decides the size. Intended for lightbox-style content, e.g. a picture over the dark backdrop.
+   * @type {boolean}
+   * @default false
+   */
+  readonly blank = input<boolean>(false);
+
+  /**
    * @description Controls the transparency of the modal header.
    * @summary When set to true, the header row floats above the panel edge with chip-styled
    * title and action buttons (the lightbox/transparent-header pattern). The floating close
@@ -329,7 +340,7 @@ export class DcfModalComponent extends DcfParentComponentDirective implements On
    * @memberOf DcfModalComponent
    */
   protected readonly lightboxHeaderBackground = computed<string>(() =>
-    this.lightBox() ? `var(--ion-color-${this.headerBackground()})` : 'transparent'
+    this.lightBox() && !this.blank() ? `var(--ion-color-${this.headerBackground()})` : 'transparent'
   );
 
   /**
@@ -554,7 +565,7 @@ export class DcfModalComponent extends DcfParentComponentDirective implements On
     if (['primary', 'secondary', 'tertiary', 'danger', 'medium', 'dark'].includes(this.headerBackground()))
       this.iconColor = 'light';
     // over the transparent header or the lightbox bar the backdrop is dark: icons need a light contrast color
-    if (this.headerTransparent() || this.lightBox()) this.iconColor = 'light';
+    if (this.headerTransparent() || this.lightBox() || this.blank()) this.iconColor = 'light';
   }
 
   /**

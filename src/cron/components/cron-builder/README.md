@@ -53,7 +53,8 @@ to `changeEvent` from its render hook.
 - **Presets** overwrite the relevant raw fields: every-minutes (`*/N * * * *`), stepped hour
   (`0 */N * * *`, half hours allowed), daily-at (`0 H * * *`), weekday selection
   (`0 9 * * 1,3`) and monthly (`0 0 1 * *`). The `all` marker normalizes a selection back to `*`.
-- **Raw fields** normalize a blank value back to `*`; `every N` is stored as `*/N`.
+- **Raw fields** normalize a blank value back to `*`; `every N` is stored as `*/N`. The preset step
+  inputs cap typed length (`maxlength` 4 for the hour step, 2 for the others).
 - **Accumulate workflow** (`multiple`): adding another expression appends it to the semicolon
   list, resets the grid to the default cron and collapses a duplicate expression.
 - **Blank value**: an explicit `''` value starts the builder empty and disables copy; the first
@@ -86,4 +87,4 @@ accumulated-chip updates. Run:
 npm run test:fast -- --include='**/cron-builder.component.spec.ts' --include='**/cron-builder.lazy.spec.ts'
 ```
 
-Stories: `src/stories/cron/cron-builder.stories.ts`.
+Stories: `src/cron/components/cron-builder/cron-builder.stories.ts`.

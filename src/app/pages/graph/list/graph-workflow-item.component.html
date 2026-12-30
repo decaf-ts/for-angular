@@ -1,67 +1,82 @@
 @if (row(); as item) {
-  <div
-    class="graph-workflow-item"
+  <ngx-decaf-card
     role="listitem"
+    class="graph-workflow-item mb-2 block"
+    size="blank"
+    [borders]="true"
+    [divider]="false"
+    boxShadow="none"
   >
-    <button
-      type="button"
-      class="graph-workflow-item__open"
-      (click)="openWorkflowPage($event)"
-    >
-      <span class="graph-workflow-item__icon">
-        <ngx-decaf-icon
-          color="tertiary"
-          name="ti-sitemap"
-        />
-      </span>
-      <span class="graph-workflow-item__content">
-        <span class="graph-workflow-item__name">
-          {{ item['name'] || (locale() + '.untitled' | translate) }}
+    <div [class]="viewTheme.row">
+      <button
+        type="button"
+        class="graph-workflow-item__open"
+        [class]="viewTheme.open"
+        (click)="openWorkflowPage($event)"
+      >
+        <span [class]="viewTheme.iconWrap">
+          <ngx-decaf-icon
+            name="sitemap"
+            [size]="viewTheme.iconSize"
+          />
         </span>
-        <span class="graph-workflow-item__meta">
-          {{ locale() + '.updatedAt.label' | translate }}: {{ item['updatedAt'] }}
+        <span [class]="viewTheme.content">
+          <span
+            class="graph-workflow-item__name"
+            [class]="viewTheme.name"
+          >
+            {{ item['name'] || (locale() + '.untitled' | translate) }}
+          </span>
+          <span [class]="viewTheme.meta">
+            {{ locale() + '.updatedAt.label' | translate }}: {{ item['updatedAt'] }}
+          </span>
         </span>
-      </span>
-    </button>
-    <div class="graph-workflow-item__actions">
-      <ion-button
-        (click)="pastExecutions($event)"
-        [attr.aria-label]="locale() + '.runs' | translate"
-        fill="clear"
-        shape="round"
-        color="primary"
+      </button>
+      <div
+        class="graph-workflow-item__actions"
+        [class]="viewTheme.actions"
       >
-        <ngx-decaf-icon
-          name="ti-history"
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
           color="primary"
-        />
-      </ion-button>
-      <ion-button
-        (click)="runScenario($event)"
-        [disabled]="!canRunScenario()"
-        [attr.aria-label]="runLabelKey() | translate"
-        [title]="runLabelKey() | translate"
-        fill="clear"
-        shape="round"
-        color="primary"
-      >
-        <ngx-decaf-icon
-          name="ti-player-play"
+          [ariaLabel]="locale() + '.runs'"
+          [attr.title]="(locale() + '.runs') | translate"
+          (clickEvent)="pastExecutions($event)"
+        >
+          <ngx-decaf-icon
+            name="history"
+            [size]="viewTheme.actionIconSize"
+          />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
           color="primary"
-        />
-      </ion-button>
-      <ion-button
-        (click)="openWorkflow($event)"
-        [attr.aria-label]="locale() + '.open' | translate"
-        fill="clear"
-        shape="round"
-        color="primary"
-      >
-        <ngx-decaf-icon
-          name="ti-edit"
+          [disabled]="!canRunScenario()"
+          [ariaLabel]="runLabelKey()"
+          [attr.title]="runLabelKey() | translate"
+          (clickEvent)="runScenario($event)"
+        >
+          <ngx-decaf-icon
+            name="player-play"
+            [size]="viewTheme.actionIconSize"
+          />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
           color="primary"
-        />
-      </ion-button>
+          [ariaLabel]="locale() + '.open'"
+          [attr.title]="(locale() + '.open') | translate"
+          (clickEvent)="openWorkflow($event)"
+        >
+          <ngx-decaf-icon
+            name="edit"
+            [size]="viewTheme.actionIconSize"
+          />
+        </ngx-decaf-button>
+      </div>
     </div>
-  </div>
+  </ngx-decaf-card>
 }

@@ -114,6 +114,12 @@ export class NgxMediaService {
   private themeRevision = 0;
   private destroyed = false;
   private storageHydration?: Promise<WindowColorScheme | null>;
+
+  /** @description Running palette crossfade, if any. */
+  private paletteTransition?: ViewTransition;
+
+  /** @description Scheme asked for and not yet applied by the running crossfade. */
+  private pendingScheme?: WindowColorScheme;
   private preferenceWrite: Promise<void> = Promise.resolve();
 
   constructor() {
@@ -233,7 +239,7 @@ export class NgxMediaService {
     const revision = ++this.themeRevision;
     const stored = await (this.storageHydration ??= this.getStoredColorScheme());
     if (this.destroyed || revision !== this.themeRevision) return;
-    this.applyColorScheme(stored ?? this.resolveFallbackColorScheme(defaultScheme), false);
+    void this.applyColorScheme(stored ?? this.resolveFallbackColorScheme(defaultScheme), false);
   }
 
   /**
@@ -278,8 +284,8 @@ export class NgxMediaService {
       NgxStorage.remove(NgxMediaService.STORAGE_THEME_KEY)
     ));
     const systemScheme = this.getSystemColorScheme();
-    this.applyColorScheme(systemScheme, false);
-    await removal;
+    const applied = this.applyColorScheme(systemScheme, true);
+    await Promise.all([removal, applied]);
   }
 
   /**
@@ -303,8 +309,8 @@ export class NgxMediaService {
     const persistence = (this.preferenceWrite = this.preferenceWrite.then(async () => {
       await NgxStorage.set(NgxMediaService.STORAGE_THEME_KEY, scheme);
     }));
-    this.applyColorScheme(scheme, true);
-    await persistence;
+    const applied = this.applyColorScheme(scheme, true);
+    await Promise.all([persistence, applied]);
   }
 
   /**
@@ -313,7 +319,7 @@ export class NgxMediaService {
    * @return {WindowColorScheme} The newly applied color scheme.
    */
   toggleDarkMode(): WindowColorScheme {
-    const current = this.colorSchemeSubject.value;
+    const current = this.pendingScheme ?? this.colorSchemeSubject.value;
     const next: WindowColorScheme =
       current === WindowColorSchemes.dark ? WindowColorSchemes.light : WindowColorSchemes.dark;
     void this.setColorScheme(next);
@@ -322,11 +328,64 @@ export class NgxMediaService {
 
   /**
    * @description Internal helper to apply scheme to documentElement and notify subscribers.
+   * @summary A change the user asked for crossfades the whole page with a view transition, when the
+   * browser has one and motion is not reduced. The class and the signals then change together inside
+   * the transition, one frame later, so whoever redraws on the signal already reads the new palette.
+   * Otherwise both change at once.
+   *
+   * @param {WindowColorScheme} scheme - Scheme to apply.
+   * @param {boolean} byUser - Whether the user asked for it (start-up and system changes do not fade).
+   * @return {Promise<void>} Resolves once the class and the signals carry the scheme.
    */
-  private applyColorScheme(scheme: WindowColorScheme, _persisted: boolean): void {
+  private applyColorScheme(scheme: WindowColorScheme, byUser: boolean): Promise<void> {
+    // A newer change supersedes a running crossfade, whose callback then finds nothing pending.
+    this.paletteTransition?.skipTransition();
+    this.paletteTransition = undefined;
+    this.pendingScheme = undefined;
+
+    const doc = this.isBrowser() ? this._document : undefined;
+    const root = doc?.documentElement;
+    root?.removeAttribute('data-dcf-palette-transition');
+    const fade =
+      byUser &&
+      typeof doc?.startViewTransition === 'function' &&
+      !this._window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
+      root?.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS) !== (scheme === WindowColorSchemes.dark);
+    if (!fade || !doc || !root) {
+      this.commitColorScheme(scheme);
+      return Promise.resolve();
+    }
+
+    this.pendingScheme = scheme;
+    // The attribute keeps the duration rule off every other view transition of the application.
+    root.setAttribute('data-dcf-palette-transition', '');
+    const transition = doc.startViewTransition(() => {
+      const pending = this.pendingScheme;
+      if (!pending || this.destroyed) return;
+      this.pendingScheme = undefined;
+      this.angularZone.run(() => this.commitColorScheme(pending));
+    });
+    this.paletteTransition = transition;
+    const done = (): void => {
+      if (this.paletteTransition !== transition) return;
+      this.paletteTransition = undefined;
+      root.removeAttribute('data-dcf-palette-transition');
+    };
+    // A skipped or aborted transition rejects these; the callback runs all the same.
+    transition.ready.catch(() => undefined);
+    transition.finished.then(done, done);
+    return transition.updateCallbackDone.catch(() => undefined);
+  }
+
+  /**
+   * @description Puts the palette class on the document and then notifies the subscribers.
+   *
+   * @param {WindowColorScheme} scheme - Scheme to apply.
+   * @return {void}
+   */
+  private commitColorScheme(scheme: WindowColorScheme): void {
     if (this.isBrowser()) {
-      const isDark = scheme === WindowColorSchemes.dark;
-      this.applyDarkModeClass(isDark);
+      this.applyDarkModeClass(scheme === WindowColorSchemes.dark);
     }
     if (this.colorSchemeSubject.value !== scheme) {
       this.colorSchemeSubject.next(scheme);
@@ -372,7 +431,7 @@ export class NgxMediaService {
               if (stored || this.destroyed || revision !== this.themeRevision) return;
               const newScheme = event.matches ? WindowColorSchemes.dark : WindowColorSchemes.light;
               this.angularZone.run(() => {
-                this.applyColorScheme(newScheme, false);
+                void this.applyColorScheme(newScheme, false);
               });
             });
           });

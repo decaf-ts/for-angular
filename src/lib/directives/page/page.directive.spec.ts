@@ -2,11 +2,14 @@ import { Component, model, computed, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, RouterOutlet, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine, spyTestToast, useEnglishTranslations } from '../../../tests/TestEngine';
 import { DcfPageComponent } from '../../components/page/page.component';
+import { toAngularRoutes } from '../../engine/routes';
+import { uipage, uiroutes } from '../../engine/uidecorators';
 import { NgxMenuService } from '../../services/menu/menu.service';
 import { NgxTranslateService } from '../../services/translate/translate.service';
 import { CrudOperationRoles } from '../../shared/constants';
@@ -214,6 +217,27 @@ describe('DcfPageDirective', () => {
     vi.spyOn(router, 'url', 'get').mockReturnValue('/test-page/delete/42');
     component.navigateBack();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/test-page');
+  });
+
+  it('hides the operation that @uipage blocks once the route binds it', async () => {
+    @uiroutes()
+    class BlockedPageRoutes {
+      @uipage({ path: 'blocked', blockOperations: [OperationKeys.DELETE] })
+      blocked!: unknown;
+    }
+    const routes = toAngularRoutes(BlockedPageRoutes, { pageComponent: async () => TestPageComponent });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TestPageComponent, TranslateModule.forRoot()],
+      providers: [provideTestEngine({ withDbAdapter: true }), provideRouter(routes, withComponentInputBinding())],
+    });
+    vi.restoreAllMocks();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/blocked', TestPageComponent);
+
+    const allowed = CrudOperationRoles.filter((operation) => operation !== OperationKeys.DELETE);
+    expect(page.list()['globals']?.['operations']).toEqual(allowed);
+    expect(page.crud()['globals']?.['operations']).toEqual(allowed);
   });
 
   it('keeps every page operation when blockOperations is empty or undefined', () => {

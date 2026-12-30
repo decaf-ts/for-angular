@@ -4,7 +4,7 @@ Guide for LLM agents using these components. Read this before writing consumer c
 touching the component internals.
 
 This folder ships three pieces: `DcfMenuComponent` (`ngx-decaf-menu`, the sidebar menu),
-`DcfMenuListComponent` (`ngx-decaf-menu-list`, the recursive tree renderer), and
+`DcfMenuListComponent` (the internal recursive tree renderer, not exported), and
 `builMenu` (route table → `IDcfMenuItem[]` builder). The Ionic-native variant lives
 in `../imenu` and extends `DcfMenuComponent`.
 
@@ -20,7 +20,7 @@ back to the route path; a menu route with children defaults to a separator unles
 wildcard/redirect/parameterized/CRUD-segment routes excluded; duplicate URLs deduped
 first-declared-wins). Explicit `items` bypass the router entirely. Supports
 separators, dropdowns, leaf links, active-route highlighting, collapsed icon rail, pinning,
-`menuHeader` and `menuFooter` content projection, sticky footer items (`footer: true`), and
+`menuHeader`, `menuTop`, `menuMain` and `menuFooter` content projection, sticky footer items (`footer: true`), and
 ARIA keyboard disclosure navigation. Registered via `@Dynamic()`.
 
 ## Consumer API
@@ -39,6 +39,10 @@ ARIA keyboard disclosure navigation. Registered via `@Dynamic()`.
   (navigateEvent)="onNavigate($event)" <!-- IMenuItem, leaf clicks only -->
 >
   <div menuHeader class="p-4 font-bold">App Brand</div>
+  <!-- Optional: renders above the item list inside the nav -->
+  <div menuTop class="px-3">Top content</div>
+  <!-- Optional: replaces the item list when present -->
+  <div menuMain class="px-3">Custom content</div>
   <!-- Optional: replaces fallback footer: true items when present -->
   <div menuFooter class="px-4 py-2 text-xs">Custom Footer</div>
 </ngx-decaf-menu>
@@ -94,7 +98,8 @@ The header toggle reaches the menu via `NgxMenuService.register`
   group-hover reveal variants. Depth-0 groups render the `...` dots marker and put their
   translated label in `title` (never `aria-label`: the marker is a role-less decorative div);
   their children stay as clickable icon rows. Depth-0
-  leaves and nested dropdowns keep their icons.
+  leaves and nested dropdowns keep their own icons; any item without an icon (leaf or dropdown)
+  shows `MENU_FALLBACK_ICON` (`ti-file`) in the collapsed rail, and no icon while the menu is open.
 - **Navigation auto-collapse**: at desktop width, an expanded unpinned rail collapses on
   `NavigationEnd` (covers history back/forward too); pinned or below-breakpoint menus are
   untouched; gated off with `collapsible: false`.
@@ -115,6 +120,15 @@ The header toggle reaches the menu via `NgxMenuService.register`
   - Through `DcfShellComponent`, `provideDecafMenu({ footer: MyFooterComponent })` projects the
     component via `ngComponentOutlet` into `menuFooter` (taking precedence over `footer: true`
     items). When `footer` is omitted, the shell renders fallback `footer: true` items.
+- **`menuTop`**: content rendered at the top of the scrolling `<nav>`, before the item list and
+  before `menuMain` when both are given. Its `data-menu-top` wrapper carries `menuTheme.top`
+  (`contents`) so the content sits directly in the nav layout. Nothing given, or an `@if` that is
+  off, leaves an empty wrapper that never counts as projected main content, so the item list
+  stays. Keyboard navigation ignores it: its controls keep their own keys.
+- **`menuMain`**: content that replaces the item list inside the scrolling `<nav>`; header and
+  footer stay. Nothing given, or an `@if` that is off, keeps the list (checked on the rendered
+  DOM, after each render). Menu keys ignore it; the rail (90px, widening on hover by CSS without
+  changing `collapsed()`) does not restyle it.
 - **Keyboard nav** (ARIA disclosure): applies only when focus is on a menu item (projected
   `menuFooter` controls keep their own arrow/Home/End keys). ArrowDown/Up move between visible
   items across main and footer and stop at the ends; Home/End jump across both; ArrowRight
@@ -124,6 +138,8 @@ The header toggle reaches the menu via `NgxMenuService.register`
   `detail.collapsed`.
 - **Media handling**: `matchMedia('(min-width: <breakpoint>px)')`; below it
   `collapsed`/`fixed` reset to false and the collapse button disappears.
+- **Borders**: the panel edge, header and footer lines use `border-gray-200 dark:border-gray-800`,
+  matching the shell header bottom border in both palettes.
 - **Framework-agnostic**: zero `ion-*` elements or `@ionic/angular` imports (asserted).
 
 ## Gotchas (do not regress)
@@ -144,6 +160,23 @@ The header toggle reaches the menu via `NgxMenuService.register`
   Angular drops parent-declared signal inputs from the compiled subclass def — see the
   imenu README before touching those fields.
 
+## Tokens
+
+The look is token-driven (`DESIGN.md`, side menu paragraph); override a value on `:root` or any
+ancestor, never with CSS over the component.
+
+- Colours: `--dcf-menu-background`, `--dcf-menu-text`, `--dcf-menu-hover`, `--dcf-menu-active`
+  (defaults: page background and text, hover text at 5%, active text at 9%; resting rows 72% of the
+  text). Hover and active rows share the same wash as the imenu.
+- Widths: `--dcf-sidebar-width-expanded` (240px open, hover and focus-within expansion included).
+  This component keeps its own 90px rail (`w-[90px]`).
+- Sizes derive from `--dcf-control-height` (36px): rows 8/9 (footer rows at least 1), collapse
+  button height 1, row icon and arrows 7/18, header icon 4/9; labels are `text-sm`. Separator
+  group titles (`separatorButton`, `separatorHeading`) are one step down (`text-xs`, derived from
+  `--dcf-font-size` exactly like `text-sm`) and take `mt-3` above every group except the first
+  entry of its list; `separatorSection` carries no own margin, so the collapsed rail marker keeps
+  its spacing. Row height, weight, colour, chevron and paddings stay unchanged.
+
 ## Testing
 
 Specs: `menu.component.spec.ts` (C7–C46: rendering, a11y wiring, active-route rules, handler
@@ -156,10 +189,10 @@ override, shell config component), `menu.builder.spec.ts` (C1–C9:
 route tree transformation rules). Run:
 
 ```bash
-npm test -- --include="**/menu.component.spec.ts" --include="**/menu-footer.spec.ts" --include="**/menu.builder.spec.ts"
+npm run test:fast -- --include="**/menu.component.spec.ts" --include="**/menu-footer.spec.ts" --include="**/menu.builder.spec.ts"
 ```
 
-Stories: `src/stories/menu.stories.ts`.
+Stories: `src/lib/components/menu/menu.stories.ts`.
 
 ## Theme override (`theme` input)
 
@@ -167,8 +200,15 @@ Stories: `src/stories/menu.stories.ts`.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-menu-list [theme]="{ panel: 'custom-class' }">…</ngx-decaf-menu-list>
+<ngx-decaf-menu [theme]="{ panel: 'custom-class' }">…</ngx-decaf-menu>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
 `undefined` restores the defaults.
+
+Slot notes: icon slots (`itemIcon`, `railIcon`, `topIcon`, `chevron`, `separatorChevron`) carry the
+font size and the glyph is `1em`, so a size override is a text-size utility. The rail uses
+`railIcon` and the header collapse button `topIcon`, so `itemIcon` does not reach them. `itemsInset`
+is the horizontal inset of the main and footer lists, `nestedList` the inset of nested lists (no
+guide line), and `railItem` makes a row square and centred in the collapsed rail. `header` keeps the
+open inline padding (`px-3`); an override replaces it (in the imenu rail it is set back to 0).

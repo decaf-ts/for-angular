@@ -34,7 +34,7 @@
       (keydown.end)="
         $event.preventDefault(); setActive(visibleOptions().length - 1)
       "
-      (keydown.escape)="handleEscape()"
+      (keydown.escape)="handleEscape($event)"
       (keydown.tab)="handleTab()"
       (blur)="handleBlur($event)"
       (focus)="handleFocus($event)"
@@ -102,7 +102,7 @@
               (keydown.arrowdown)="handleTriggerArrow($event, 1)"
               (keydown.arrowup)="handleTriggerArrow($event, -1)"
               (keydown.enter)="handleTriggerEnter($event)"
-              (keydown.escape)="handleEscape()"
+              (keydown.escape)="handleEscape($event)"
               (keydown.tab)="handleTab()"
             />
           </div>
@@ -138,7 +138,7 @@
               (keydown.space)="
                 $event.preventDefault(); handleSelect(option.value, $event)
               "
-              (keydown.escape)="handleEscape()"
+              (keydown.escape)="handleEscape($event)"
               (keydown.tab)="handleTab()"
             >
               <span>

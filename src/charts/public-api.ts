@@ -2,8 +2,8 @@
  * Public API for the `@decaf-ts/for-angular/charts` secondary entry point.
  *
  * Chart and curve-editing surfaces backed by ECharts and the Cortex compute
- * engine. Install `echarts` and `@cortex-js/compute-engine` in the consumer
- * before importing this entry point.
+ * engine. `echarts`, `apexcharts` and `@cortex-js/compute-engine` are optional
+ * peers loaded on demand: install each one only if you use its components.
  */
 export * from './components/echarts/curve-editor/curve-editor.component';
 export * from './components/echarts/curve-editor/curve-interpolation';
@@ -21,29 +21,43 @@ export { DcfApexLineChartComponent } from './components/apex/line/apex-line-char
 export { DcfApexPieChartComponent } from './components/apex/pie/apex-pie-chart.component';
 export { DcfApexRadarChartComponent } from './components/apex/radar/apex-radar-chart.component';
 export { DcfApexRadialChartComponent } from './components/apex/radial/apex-radial-chart.component';
+export { DcfApexScatterChartComponent } from './components/apex/scatter/apex-scatter-chart.component';
+export { DcfApexFunnelChartComponent } from './components/apex/funnel/apex-funnel-chart.component';
+export { DcfApexHeatmapChartComponent } from './components/apex/heatmap/apex-heatmap-chart.component';
+export { DcfApexTreemapChartComponent } from './components/apex/treemap/apex-treemap-chart.component';
 export {
   buildApexBarOptions,
+  buildApexFunnelOptions,
+  buildApexHeatmapOptions,
   buildApexLineOptions,
   buildApexOptions,
   buildApexPieOptions,
   buildApexRadarOptions,
   buildApexRadialOptions,
+  buildApexScatterOptions,
+  buildApexTreemapOptions,
 } from './components/apex/apex-options';
 export type { IApexPalette } from './components/apex/apex-options';
 export {
   APEX_CONFIG_DEFAULTS,
+  ApexFunnelChartConfigModel,
+  ApexHeatmapChartConfigModel,
   ApexPieChartConfigModel,
   ApexRadarChartConfigModel,
   ApexRadialChartConfigModel,
+  ApexTreemapChartConfigModel,
   buildApexConfigModel,
   normalizeApexConfig,
 } from './components/apex/apex-config';
 export type {
   ApexChartConfig,
   ApexChartType,
+  ApexFunnelChartConfig,
+  ApexHeatmapChartConfig,
   ApexPieChartConfig,
   ApexRadarChartConfig,
   ApexRadialChartConfig,
+  ApexTreemapChartConfig,
 } from './components/apex/apex-config';
 
 export { ECHART_PRESET_NAMES, buildEChartPresetOption, isEChartPreset } from './components/echarts/echarts-presets';

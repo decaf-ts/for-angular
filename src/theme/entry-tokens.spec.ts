@@ -282,28 +282,17 @@ describe('graph foundation tokens bind to the library tokens', () => {
   it('graph component stylesheets read the graph sizing and type tokens', () => {
     const files = [
       'boundary-node-template/boundary-node-template.component.scss',
-      'graph-condition-editor/graph-condition-editor.component.scss',
       'graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss',
       'graph-ghost-node-template/graph-ghost-node-template.component.scss',
       'graph-headerbar/graph-headerbar.component.scss',
-      'graph-io-viewer/graph-io-viewer.component.scss',
-      'graph-logs-widget/graph-logs-widget.component.scss',
-      'graph-node-edit-modal/graph-node-edit-modal.component.scss',
-      'graph-node-inspection/graph-node-inline-editor.component.scss',
-      'graph-node-inspection/graph-workflow-input-editor.component.scss',
       'graph-node-template/graph-node-template.component.scss',
-      'graph-port-field/graph-port-field.component.scss',
       'graph-renderer/graph-renderer.component.scss',
-      'graph-switch-edit-modal/graph-switch-edit-modal.component.scss',
       'graph-templates-gallery/graph-templates-gallery.component.scss',
-      'graph-toolbar/graph-toolbar.component.scss',
       'home/home.component.scss',
       'sidebar-menu/sidebar-menu.component.scss',
-      'graph-node-inspection/graph-node-inspection.component.scss',
     ];
     for (const file of files) {
       const scss = read(`src/diagrams/components/graph/components/${file}`);
-      expect(scss, file).toMatch(/var\(--gx-(font-size-|control-height)/);
       const scope = file.includes('graph-renderer')
         ? (/\.graph-renderer\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '')
         : (/:host\s*\{([^}]*)\}/.exec(scss)?.[1] ?? '');
@@ -315,6 +304,18 @@ describe('graph foundation tokens bind to the library tokens', () => {
       expect(scope, file).toContain('--gx-font-size-body: var(--text-base);');
       expect(scope, file).toContain('--gx-font-size-label: var(--text-xs);');
     }
+    // Stylesheets that still size from the graph tokens consume the aliases they declare.
+    for (const file of [
+      'graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss',
+      'graph-headerbar/graph-headerbar.component.scss',
+      'graph-renderer/graph-renderer.component.scss',
+      'graph-templates-gallery/graph-templates-gallery.component.scss',
+      'home/home.component.scss',
+      'sidebar-menu/sidebar-menu.component.scss',
+    ]) {
+      const scss = read(`src/diagrams/components/graph/components/${file}`);
+      expect(scss, file).toMatch(/var\(--gx-(font-size-|control-height)/);
+    }
   });
 
   it('publishes the comfortable density signal so graph hosts keep the density contract', () => {
@@ -325,48 +326,27 @@ describe('graph foundation tokens bind to the library tokens', () => {
     expect(scss).toContain('--gx-touch-target: var(--dcf-size-touch, 44px);');
   });
 
-  it('graph Ionic fields read the control token height instead of the Ionic 44px default', () => {
+  it('graph fields derive their height from the control token instead of the Ionic 44px default', () => {
     const base = 'src/diagrams/components/graph/components/';
-    const rules: Array<[string, RegExp]> = [
-      [
-        'graph-condition-editor/graph-condition-editor.component.scss',
-        /\.condition-editor__select\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-condition-editor/graph-condition-editor.component.scss',
-        /\.condition-editor__input\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-port-field/graph-port-field.component.scss',
-        /\.graph-port-field__input,\s*\.graph-port-field__textarea\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-node-edit-modal/graph-node-edit-modal.component.scss',
-        /\.graph-node-edit-modal__field-row ion-input\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-node-edit-modal/graph-node-edit-modal.component.scss',
-        /\.graph-node-edit-modal__param-row ion-input,\s*\.graph-node-edit-modal__param-row ion-textarea\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-switch-edit-modal/graph-switch-edit-modal.component.scss',
-        /\.graph-switch-edit-modal__case-label\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss',
-        /&__engine\s*\{[\s\S]*?ion-select\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
-      [
-        'graph-node-inspection/graph-node-inline-editor.component.scss',
-        /\.graph-node-inline-editor__param-row ion-input\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/,
-      ],
+    const picker = read(`${base}graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss`);
+    expect(picker).toMatch(/&__engine\s*\{[\s\S]*?ion-select\s*\{[^}]*min-height:\s*var\(--gx-control-height\);/);
+    const themed: Array<[string, RegExp]> = [
+      ['graph-condition-editor/theme.ts', /min-h-\(--dcf-control-height\)/],
+      ['graph-port-field/theme.ts', /var\(--dcf-control-height\)/],
+      ['graph-node-edit-modal/theme.ts', /var\(--dcf-control-height\)/],
+      ['graph-switch-edit-modal/theme.ts', /var\(--dcf-control-height\)/],
+      ['graph-node-inspection/theme.ts', /var\(--dcf-control-height\)/],
     ];
-    for (const [file, pattern] of rules) {
+    for (const [file, pattern] of themed) {
       expect(read(`${base}${file}`), file).toMatch(pattern);
     }
-    expect(read('src/app/pages/graph/graph-breadcrumbs.component.scss')).toMatch(
-      /\.graph-breadcrumbs__rename-input\s*\{[^}]*min-height:\s*var\(--dcf-control-height\);/
+    expect(read('src/app/pages/graph/theme.ts')).toMatch(/var\(--dcf-control-height\)/);
+    // Migrated editors render kit fields, which own their control height.
+    expect(read(`${base}graph-condition-editor/graph-condition-editor.component.html`)).toContain('<ngx-decaf-select');
+    expect(read(`${base}graph-node-inspection/graph-workflow-input-editor.component.html`)).toContain(
+      '<ngx-decaf-input'
     );
+    expect(read('src/app/pages/graph/graph-breadcrumbs.component.html')).toContain('<ngx-decaf-input');
   });
 
   it('reconciles the diagrams variables copy with the library tokens', () => {
@@ -401,7 +381,7 @@ describe('entry source scan rejects fixed sizes outside the documented exception
     readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
       const full = `${dir}/${entry.name}`;
       if (entry.isDirectory()) return walk(full, extensions);
-      if (entry.name.endsWith('.spec.ts')) return [];
+      if (entry.name.endsWith('.spec.ts') || entry.name.endsWith('.stories.ts')) return [];
       return extensions.some((extension) => entry.name.endsWith(extension)) ? [full] : [];
     });
   const sourceFiles = (extensions: readonly string[]): string[] => roots.flatMap((dir) => walk(dir, extensions)).sort();
@@ -411,12 +391,18 @@ describe('entry source scan rejects fixed sizes outside the documented exception
       .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
       .join('\n');
 
+  it('the source scan skips stories and specs and keeps production files', () => {
+    const files = sourceFiles(['.ts']);
+    expect(files).toContain('src/gantt/components/gantt/gantt.component.ts');
+    expect(files.filter((file) => /\.(stories|spec)\.ts$/.test(file))).toEqual([]);
+  });
+
   it('entry theme sources carry no fixed text utilities and no dcf-touch-target on token controls', () => {
     const fixedUtilities: string[] = [];
     const touchTargets: string[] = [];
     for (const file of sourceFiles(['.ts', '.html', '.scss', '.css'])) {
       const text = read(file);
-      if (text.includes('dcf-touch-target')) touchTargets.push(file);
+      if (/(?<![-\w])dcf-touch-target(?![\w-])/.test(text)) touchTargets.push(file);
       if (!/\.(ts|html)$/.test(file)) continue;
       for (const match of text.matchAll(/text-theme-(?:xs|sm)|text-\[\d+(?:\.\d+)?(?:px|rem)\]/g)) {
         fixedUtilities.push(`${file}: ${match[0]}`);
@@ -441,28 +427,10 @@ describe('entry source scan rejects fixed sizes outside the documented exception
         findings.push(`${file} :: font-size: ${value}`);
       }
     }
-    // Exceptions: 19 icon-glyph/port/badge-geometry literals across the graph components and the
-    // vendor timeline reset in gantt (font-size: 0 !important hides the vendor pill text).
+    // Exceptions: remaining icon-glyph geometry literal in the engine picker stylesheet and
+    // the vendor timeline reset in gantt (font-size: 0 !important hides the vendor pill text).
     expect(findings.sort()).toEqual([
-      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.5rem',
-      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 0.7rem',
-      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: font-size: 1rem',
       'src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.scss :: font-size: 1.25rem',
-      'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: font-size: 1.1rem',
-      'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
-      'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss :: font-size: 0.85rem',
-      'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: font-size: 1.4rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.55rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.5rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.6rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.85rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 0.8rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.1rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1.3rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: font-size: 1rem',
-      'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: font-size: 0.8rem',
-      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: font-size: 1rem',
       'src/gantt/components/gantt/gantt.component.scss :: font-size: 0 !important',
     ]);
   });
@@ -481,40 +449,19 @@ describe('entry source scan rejects fixed sizes outside the documented exception
     }
     // Exceptions: canvas/media/node/edge/port/badge/icon geometry and header/toolbar layout heights.
     expect(findings.sort()).toEqual([
-      'src/diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.scss :: height: 1rem',
-      'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 1.5rem',
-      'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.scss :: height: 56px',
       'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 14px',
-      'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 16px',
       'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 1px',
       'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 22px',
       'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: height: 65px',
       'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 64px',
       'src/diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.scss :: min-height: 65px',
-      'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
-      'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.scss :: min-height: 10rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 0.45rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.25rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 1.3rem',
-      'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.scss :: height: 2.4rem',
-      'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component.scss :: height: 14px',
-      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 0.85rem',
       'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 1rem',
       'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: height: 3rem',
-      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 110px',
-      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 220px',
-      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 240px',
       'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
       'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 560px',
-      'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss :: min-height: 96px',
-      'src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component.scss :: height: 3px',
       'src/diagrams/components/graph/components/graph-templates-gallery/graph-templates-gallery.component.scss :: height: 18px',
-      'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 1.4rem',
-      'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.scss :: height: 14px',
       'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
       'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.scss :: height: 16px',
-      'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
       'src/gantt/components/gantt/gantt.component.scss :: height: 6px',
       'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 1.5rem',
       'src/storyboard/components/storyboard-tutorial/storyboard-tutorial.component.scss :: height: 22px',

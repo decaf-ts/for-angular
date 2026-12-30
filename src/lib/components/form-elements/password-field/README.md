@@ -41,11 +41,14 @@ renders it directly without the crud-field wrapper.
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the native `<input>`; no native `required` attribute is emitted.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
-  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
-  are exempt and keep their own muted color.
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls use the
+  shared `DISABLED_FIELD_CLASSES` palette (`gray-600` on `gray-100` light, `gray-400` on
+  `gray-800` dark, no opacity, 4.5:1) and the toggle icon paints disabled with
+  `disabled:cursor-not-allowed disabled:text-gray-600! dark:disabled:text-gray-400!`.
 - **Icon roles**: the show/hide eye is an 18px icon inside the actions overlay; there is
   no clear X.
 
@@ -100,7 +103,7 @@ Run:
 npm test -- --include="**/password-field.component.spec.ts"
 ```
 
-Stories: `src/stories/password-field.stories.ts`.
+Stories: `src/lib/components/form-elements/password-field/password-field.stories.ts`.
 
 ## Theme override (`theme` input)
 
@@ -108,7 +111,7 @@ Stories: `src/stories/password-field.stories.ts`.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-password-field [theme]="{ base: 'custom-class' }">…</ngx-decaf-password-field>
+<ngx-decaf-password-field [theme]="{ inputWrap: 'custom-class' }">…</ngx-decaf-password-field>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

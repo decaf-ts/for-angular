@@ -128,11 +128,6 @@ export class AppRoutes {
       },
 
       {
-        path: 'chat',
-        loadComponent: () => import('./pages/chat/chat.page').then((m) => m.ChatPage),
-        menu: { label: 'menu.chat', icon: 'ti-message-circle' },
-      },
-      {
         path: 'calendar',
         model: () => import('./models/CalendarPageModel').then((m) => m.CalendarPageModel),
         isCrud: false,
@@ -158,6 +153,7 @@ export class AppRoutes {
         path: 'graph',
         loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
         menu: { label: 'menu.features.graph', icon: 'ti-hierarchy-3' },
+        showMenu: false,
       },
       {
         path: 'diagrams',
@@ -242,6 +238,14 @@ export class AppRoutes {
   })
   features!: IDcfUiRouteConfig;
 
+  // Top-level alias of `features/graph`: same page, no menu entry, menu hidden like the feature child.
+  @uipage({
+    path: 'graph',
+    loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+    showMenu: false,
+  })
+  graph!: IDcfUiRouteConfig;
+
   @uipage<DcfPageComponent>({
     path: 'builders',
     menu: { label: 'menu.builders.label', icon: 'layers-union' },
@@ -250,126 +254,22 @@ export class AppRoutes {
         path: 'dashboard',
         model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
         isCrud: false,
-        operation: OperationKeys.CREATE,
         page: { card: 'blank', fullscreen: true },
-        menu: { label: 'menu.builder', icon: 'ti-tool' },
+        menu: { label: 'menu.builder', icon: 'ti-layout-grid' },
       },
       {
         path: 'model',
         model: () => import('./models/ModelBuilderPageModel').then((m) => m.ModelBuilderPageModel),
         isCrud: false,
-        operation: OperationKeys.READ,
         page: {
           size: 'blank',
           props: { preview: true },
         },
-        menu: { label: 'menu.model_builder', icon: 'ti-tool' },
+        menu: { label: 'menu.model_builder', icon: 'ti-box-model' },
       },
     ],
   })
   builders!: IDcfUiRouteConfig;
-
-  @uipage<DcfPageComponent>({
-    path: 'harness',
-    menu: { label: 'menu.harness.label', icon: 'ti-robot' },
-    children: [
-      {
-        path: 'workflow-canvas',
-        loadComponent: () =>
-          import('./pages/harness/workflow-canvas/workflow-canvas.page').then((m) => m.WorkflowCanvasPage),
-        menu: { label: 'menu.harness.workflowCanvas', icon: 'ti-route' },
-      },
-      {
-        path: 'agent-hierarchy',
-        loadComponent: () =>
-          import('./pages/harness/agent-hierarchy/agent-hierarchy.page').then((m) => m.AgentHierarchyPage),
-        menu: { label: 'menu.harness.agentHierarchy', icon: 'ti-hierarchy-3' },
-      },
-      {
-        path: 'workspaces',
-        loadComponent: () => import('./pages/harness/workspaces/workspaces.page').then((m) => m.WorkspacesPage),
-        menu: { label: 'menu.harness.workspaces', icon: 'ti-folders' },
-      },
-      {
-        path: 'board',
-        loadComponent: () => import('./pages/harness/board/board.page').then((m) => m.BoardPage),
-        menu: { label: 'menu.harness.board', icon: 'ti-layout-board' },
-      },
-      {
-        path: 'projects',
-        loadComponent: () => import('./pages/harness/projects/projects.page').then((m) => m.ProjectsPage),
-        menu: { label: 'menu.harness.projects', icon: 'ti-briefcase' },
-      },
-      {
-        path: 'providers',
-        loadComponent: () => import('./pages/harness/providers/providers.page').then((m) => m.ProvidersPage),
-        menu: { label: 'menu.harness.providers', icon: 'ti-plug' },
-      },
-      {
-        path: 'agentic-run',
-        loadComponent: () => import('./pages/harness/agentic-run/agentic-run.page').then((m) => m.AgenticRunPage),
-        menu: { label: 'menu.harness.agenticRun', icon: 'ti-robot-face' },
-      },
-      {
-        path: 'prompt-eval',
-        loadComponent: () => import('./pages/harness/prompt-eval/prompt-eval.page').then((m) => m.PromptEvalPage),
-        menu: { label: 'menu.harness.promptEval', icon: 'ti-flask' },
-      },
-      {
-        path: 'integrations',
-        loadComponent: () => import('./pages/harness/integrations/integrations.page').then((m) => m.IntegrationsPage),
-        menu: { label: 'menu.harness.integrations', icon: 'ti-puzzle' },
-      },
-      {
-        path: 'dsw-workspace',
-        loadComponent: () => import('./pages/harness/dsw-workspace/dsw-workspace.page').then((m) => m.DswWorkspacePage),
-        menu: { label: 'menu.harness.dswWorkspace', icon: 'ti-layout-sidebar-left-expand' },
-      },
-      {
-        path: 'command-palette',
-        loadComponent: () =>
-          import('./pages/harness/command-palette/command-palette.page').then((m) => m.CommandPalettePage),
-        menu: { label: 'menu.harness.commandPalette', icon: 'ti-command' },
-      },
-      {
-        path: 'memory-skills',
-        loadComponent: () => import('./pages/harness/memory-skills/memory-skills.page').then((m) => m.MemorySkillsPage),
-        menu: { label: 'menu.harness.memorySkills', icon: 'ti-brain' },
-      },
-      {
-        path: 'workspace-session',
-        loadComponent: () =>
-          import('./pages/harness/workspace-session/workspace-session.page').then((m) => m.WorkspaceSessionPage),
-        menu: { label: 'menu.harness.workspaceSession', icon: 'ti-terminal-2' },
-      },
-      {
-        path: 'recovery',
-        loadComponent: () => import('./pages/harness/recovery/recovery.page').then((m) => m.RecoveryPage),
-        menu: { label: 'menu.harness.recovery', icon: 'ti-lifebuoy' },
-      },
-      {
-        path: 'runners',
-        loadComponent: () => import('./pages/harness/runners/runners.page').then((m) => m.RunnersPage),
-        menu: { label: 'menu.harness.runners', icon: 'ti-run' },
-      },
-      {
-        path: 'evals',
-        loadComponent: () => import('./pages/harness/evals/evals.page').then((m) => m.EvalsPage),
-        menu: { label: 'menu.harness.evals', icon: 'ti-clipboard-check' },
-      },
-      {
-        path: 'eval-run',
-        loadComponent: () => import('./pages/harness/eval-run/eval-run.page').then((m) => m.EvalRunPage),
-        menu: { label: 'menu.harness.evalRun', icon: 'ti-player-play' },
-      },
-      {
-        path: 'eval-results',
-        loadComponent: () => import('./pages/harness/eval-results/eval-results.page').then((m) => m.EvalResultsPage),
-        menu: { label: 'menu.harness.evalResults', icon: 'ti-report-analytics' },
-      },
-    ],
-  })
-  harness!: IDcfUiRouteConfig;
 
   @uipage<DcfPageComponent>({
     path: 'demos',

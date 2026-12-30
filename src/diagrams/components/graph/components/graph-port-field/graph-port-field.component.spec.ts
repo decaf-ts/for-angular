@@ -7,6 +7,8 @@
  * `useAsPort` state.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
 
 import {
@@ -53,12 +55,14 @@ function userControlledPort(overrides: Partial<GraphPortFieldConfig['port']> = {
 /** Mounts the port field with the given config and optional preview context. */
 function render(
   field: GraphPortFieldConfig,
-  previewContext: GraphPreviewContext | null = null
+  previewContext: GraphPreviewContext | null = null,
+  flat = false
 ): ComponentFixture<GraphPortFieldComponent> {
-  TestBed.configureTestingModule({});
+  TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(GraphPortFieldComponent);
   fixture.componentInstance.field = field;
   fixture.componentInstance.previewContext = previewContext;
+  fixture.componentInstance.flat = flat;
   fixture.detectChanges();
   return fixture;
 }
@@ -174,8 +178,8 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     expect(fixture.componentInstance.ballSelected()).toBe(true);
     expect(fixture.componentInstance.ballDisabled()).toBe(true);
-    const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
-    expect(ball.classList.contains('graph-port-field__ball--active')).toBe(true);
+    const ball = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
+    expect(ball.classList.contains('bg-primary-500')).toBe(true);
     expect(ball.disabled).toBe(true);
   });
 
@@ -202,6 +206,43 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     expect(fixture.componentInstance._value()).toBe('return 42;');
   });
 
+  it('ignores undefined value emissions so teardown never clears a bound field', () => {
+    const fixture = render(config({ value: 'keep me' }));
+    const changes: Array<{ property: string; value: unknown; useAsPort: boolean }> = [];
+    fixture.componentInstance.fieldChange.subscribe((change) => changes.push(change));
+
+    fixture.componentInstance.onValueChange(undefined);
+    fixture.destroy();
+
+    expect(changes).toEqual([]);
+    expect(fixture.componentInstance._value()).toBe('keep me');
+  });
+
+  it('seeds a model-builder port with the saved definition and emits updated definitions', () => {
+    const saved = { model: 'Order', instructions: 'Keep it short' };
+    const modelBuilderPort = {
+      property: 'structuredOutput',
+      name: 'structuredOutput',
+      direction: PortDirection.INPUT,
+      label: 'Structured output',
+      required: false,
+      hidden: false,
+      element: { tag: 'ngx-decaf-model-builder' },
+    } as GraphPortFieldConfig['port'];
+    const fixture = render(config({ port: modelBuilderPort, value: saved }));
+
+    expect(fixture.componentInstance.useModelBuilder()).toBe(true);
+    expect(fixture.componentInstance.definitionValue()).toEqual(saved);
+    const fallback = fixture.nativeElement.querySelector('ion-textarea') as HTMLElement & { value?: string };
+    expect(fallback.value).toContain('"model": "Order"');
+
+    const changes: Array<{ property: string; value: unknown; useAsPort: boolean }> = [];
+    fixture.componentInstance.fieldChange.subscribe((change) => changes.push(change));
+    const next = { model: 'Order', instructions: 'Be brief' };
+    fixture.componentInstance.onDefinitionChange(next);
+    expect(changes).toEqual([{ property: 'structuredOutput', value: next, useAsPort: false }]);
+  });
+
   describe('value-input modes for user-controlled inputs (§13)', () => {
     function userControlledConfig(overrides: Partial<GraphPortFieldConfig> = {}): GraphPortFieldConfig {
       return config({
@@ -218,7 +259,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
       expect(fixture.componentInstance.valueModes()).toEqual(['port', 'literal', 'expression', 'template', 'formula']);
       expect(fixture.componentInstance.showFxToggle()).toBe(true);
-      expect(fixture.nativeElement.querySelector('.graph-port-field__fx-btn')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('ngx-decaf-button button.italic')).not.toBeNull();
     });
 
     it('toggles expression <-> previous mode and switches to the code editor', () => {
@@ -310,11 +351,11 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     });
 
     it('routes a ball click through the port value mode', () => {
-      const fixture = render(userControlledConfig({ value: '' }));
+      const fixture = render(config({ port: userControlledPort(), value: '', valueMode: 'literal' }));
       const modes: GraphPortFieldModeChange[] = [];
       fixture.componentInstance.fieldModeChangeEvent.subscribe((change) => modes.push(change));
 
-      const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
+      const ball = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
       expect(ball.disabled).toBe(false);
       ball.click();
       fixture.detectChanges();
@@ -322,5 +363,31 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
       expect(fixture.componentInstance.valueMode()).toBe('port');
       expect(modes.at(-1)).toEqual({ property: 'value', mode: 'port', language: undefined });
     });
+  });
+});
+
+describe('GraphPortFieldComponent — flat variant', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('renders a borderless row and reveals the mode chips on hover/focus while keeping them reachable', () => {
+    const fixture = render(config({ port: userControlledPort(), value: '', valueMode: 'literal' }), null, true);
+
+    const root = fixture.nativeElement.querySelector('div') as HTMLElement;
+    expect(root.className.split(/\s+/)).toContain('group/field');
+    expect(root.className).not.toContain('rounded-lg');
+    const controls = fixture.nativeElement.querySelector('span[class*="group-hover/field"]') as HTMLElement;
+    expect(controls).not.toBeNull();
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-button button')) as HTMLButtonElement[];
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(buttons.every((button) => !button.disabled)).toBe(true);
+  });
+
+  it('keeps the field card look by default', () => {
+    const fixture = render(config({ port: userControlledPort(), value: '', valueMode: 'literal' }));
+    const root = fixture.nativeElement.querySelector('div') as HTMLElement;
+    expect(root.className).toContain('rounded-lg');
+    expect(fixture.nativeElement.querySelector('span[class*="group-hover/field"]')).toBeNull();
   });
 });

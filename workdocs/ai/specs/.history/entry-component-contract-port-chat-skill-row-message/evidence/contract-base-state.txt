@@ -1,1 +1,0 @@
-check-chat-skill-row-message-contract: rows 94,105 assigned to this spec

@@ -1,6 +1,7 @@
-import { Component, computed, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, inject, Input, OnInit, Output, signal, viewChild } from '@angular/core';
 import type { CodeCondition, ConditionExpression, ExprValue, SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
+import { DcfButtonComponent, DcfInputFieldComponent, DcfSelectComponent } from '@decaf-ts/for-angular';
+import type { SelectOption } from '@decaf-ts/for-angular';
 import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-host.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import {
@@ -9,6 +10,8 @@ import {
   type GraphPreviewContext,
   type GraphPreviewResult,
 } from '../graph-port-field/graph-preview';
+import type { IGraphConditionEditorTheme } from './theme';
+import { graphConditionEditorTheme } from './theme';
 /**
  * Editing surface of the switch-case condition editor: `graphical` for the
  * property/operator/value form and `code` for the raw condition expression.
@@ -69,6 +72,8 @@ const GRAPH_CONDITION_EDIT_LABELS: Record<string, string> = {
   preview_run: 'Preview',
   preview_prompt: 'Run a preview against sample input data.',
 };
+
+let conditionEditorCounter = 0;
 
 function isCompositeCondition(condition: ConditionExpression): boolean {
   return condition.op === 'and' || condition.op === 'or' || condition.op === 'not';
@@ -160,20 +165,36 @@ function parseConditionCode(code: string): { left: string; op: ConditionExpressi
     right: typeof right === 'string' ? right : String(right),
   };
 }
+
+/** Reads the value out of either a native event or a raw value emitted by a kit control. */
+function controlValueOf(event: Event | string | undefined): string {
+  if (typeof event === 'string') return event;
+  if (!event) return '';
+  const target = (event as Event).target as { value?: unknown } | null;
+  return target?.value === undefined || target?.value === null ? '' : String(target.value);
+}
+
 /**
  * Editor for one switch-case condition: graphical property/operator/value
  * editing or raw code editing of the condition expression, with structural
- * validation of the produced {@link SwitchCaseCondition}.
+ * validation of the produced {@link SwitchCaseCondition}. Built on the kit
+ * standard: kit inputs, select and buttons, Tailwind class map in `theme.ts`
+ * and no component stylesheet.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-condition-editor',
   standalone: true,
-  imports: [IonSelect, IonSelectOption, IonInput, GraphCodeEditorHostComponent],
+  imports: [DcfButtonComponent, DcfInputFieldComponent, DcfSelectComponent, GraphCodeEditorHostComponent],
   templateUrl: './graph-condition-editor.component.html',
-  styleUrl: './graph-condition-editor.component.scss',
 })
 export class GraphConditionEditorComponent implements OnInit {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphConditionEditorTheme = graphConditionEditorTheme;
+
+  /** Per-instance id prefix for the mode tab and panel ids. */
+  protected readonly editorId = `graph-condition-${(conditionEditorCounter += 1)}`;
+
   @Input() inputProperties: string[] = [];
   @Input() condition: SwitchCaseCondition | null = null;
   /** Preview context used to evaluate the code preview. */
@@ -215,6 +236,9 @@ export class GraphConditionEditorComponent implements OnInit {
   /** Mode-switch validation error, when present. */
   readonly modeError = this._modeError.asReadonly();
 
+  private readonly graphicalTab = viewChild<ElementRef<HTMLButtonElement>>('graphicalTab');
+  private readonly codeTab = viewChild<ElementRef<HTMLButtonElement>>('codeTab');
+
   private readonly i18n = inject(GraphTranslateService);
 
   /** Resolves one condition-editor locale key through `@ngx-translate` (§13 locale rule). */
@@ -226,12 +250,21 @@ export class GraphConditionEditorComponent implements OnInit {
     op: operator.op,
     label: this.i18n.key(`graph.editor.condition.op.${operator.op}`, operator.label),
   }));
+  /** Operator options shaped for `ngx-decaf-select`. */
+  readonly operatorSelectOptions: SelectOption[] = this.operators.map((operator) => ({
+    value: operator.op,
+    text: operator.label,
+  }));
   readonly placeholderHelp = this.label('placeholder_help');
   readonly isExists = computed(() => this._op() === 'exists');
   /** Whether the current condition is a parsed composite expression. */
   readonly isComposite = computed(() => this._composite() !== null);
   /** Whether input properties are available as property choices. */
   readonly hasPropertyChoices = computed(() => this.inputProperties.length > 0);
+  /** Property choices shaped for `ngx-decaf-select`. */
+  get propertySelectOptions(): SelectOption[] {
+    return this.inputProperties.map((property) => ({ value: property, text: property }));
+  }
   /** Pretty-printed JSON of the composite condition. */
   readonly compositeJson = computed(() => (this._composite() ? JSON.stringify(this._composite(), null, 2) : ''));
   /** JavaScript preview of the graphical condition. */
@@ -266,6 +299,30 @@ export class GraphConditionEditorComponent implements OnInit {
     }
   }
 
+  /**
+   * Moves focus and selection between the two mode tabs with the arrow keys
+   * (WAI-ARIA tabs keyboard contract).
+   *
+   * @param event - Keyboard event from either mode tab.
+   */
+  onModeKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') {
+      return;
+    }
+    event.preventDefault();
+    const next: ConditionMode =
+      event.key === 'Home'
+        ? 'graphical'
+        : event.key === 'End'
+          ? 'code'
+          : this._mode() === 'graphical'
+            ? 'code'
+            : 'graphical';
+    this.setMode(next);
+    const target = next === 'graphical' ? this.graphicalTab()?.nativeElement : this.codeTab()?.nativeElement;
+    target?.focus();
+  }
+
   setMode(mode: ConditionMode) {
     if (mode === this._mode()) return;
     this._modeError.set('');
@@ -294,24 +351,42 @@ export class GraphConditionEditorComponent implements OnInit {
     this.portDelegatedChange.emit(!this.portDelegated);
   }
 
-  onLeftPathChange(event: Event) {
-    const target = event.target as HTMLInputElement | HTMLSelectElement;
+  /**
+   * Applies a property change from either a native event or a kit control value.
+   *
+   * @param event - Native event or raw path string emitted by the kit input/select; an undefined
+   * kit teardown emission is ignored.
+   */
+  onLeftPathChange(event: Event | string | undefined) {
+    if (event === undefined) return;
     this._composite.set(null);
-    this._leftPath.set(target.value);
+    this._leftPath.set(controlValueOf(event));
     this.emit();
   }
 
-  onOpChange(event: Event) {
-    const target = event.target as HTMLSelectElement;
+  /**
+   * Applies an operator change from either a native event or a kit select value.
+   *
+   * @param event - Native event or raw operator emitted by the kit select; an undefined kit
+   * teardown emission is ignored.
+   */
+  onOpChange(event: Event | string | undefined) {
+    if (event === undefined) return;
     this._composite.set(null);
-    this._op.set(target.value as ConditionExpression['op']);
+    this._op.set(controlValueOf(event) as ConditionExpression['op']);
     this.emit();
   }
 
-  onRightValueChange(event: Event) {
-    const target = event.target as HTMLInputElement;
+  /**
+   * Applies a right-operand change from either a native event or a kit control value.
+   *
+   * @param event - Native event or raw value emitted by the kit input; an undefined kit
+   * teardown emission is ignored.
+   */
+  onRightValueChange(event: Event | string | undefined) {
+    if (event === undefined) return;
     this._composite.set(null);
-    this._rightValue.set(target.value);
+    this._rightValue.set(controlValueOf(event));
     this.emit();
   }
 

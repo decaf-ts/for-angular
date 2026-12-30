@@ -16,6 +16,7 @@
  *   `Version history`, and clicking it emits `versionHistoryRequestedEvent` once.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { GraphHeaderbarComponent } from './graph-headerbar.component';
 import { GraphEngineCapabilityStore } from '../../capabilities/GraphEngineCapabilityStore';
@@ -81,7 +82,7 @@ function versionHistoryButton(fixture: ComponentFixture<GraphHeaderbarComponent>
 
 describe('GraphHeaderbarComponent — publish/draft control removed (SAA-2878 P4-14)', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
   });
 
   afterEach(() => {
@@ -105,7 +106,7 @@ describe('GraphHeaderbarComponent — publish/draft control removed (SAA-2878 P4
 
 describe('GraphHeaderbarComponent — version-history capability gate (SAA-2878 P4-14)', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
   });
 
   afterEach(() => {

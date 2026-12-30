@@ -196,7 +196,7 @@ describe('GraphBoundaryNodeTemplateComponent', () => {
   });
 
   describe('openEditor', () => {
-    it('prevents default, stops propagation, then opens the inspection panel', () => {
+    it('prevents default, stops propagation, then opens the node view dialog', () => {
       const { fixture } = renderBoundary('n1');
       const event = {
         preventDefault: vi.fn(),
@@ -207,7 +207,8 @@ describe('GraphBoundaryNodeTemplateComponent', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(event.stopPropagation).toHaveBeenCalled();
-      expect(graphInspection.openNodeId()).toBe('n1');
+      expect(graphInspection.dialogNodeId()).toBe('n1');
+      expect(graphInspection.openNodeId()).toBeNull();
     });
   });
 });

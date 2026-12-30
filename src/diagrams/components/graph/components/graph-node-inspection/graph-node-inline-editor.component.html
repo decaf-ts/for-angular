@@ -1,75 +1,105 @@
-<form class="graph-node-inline-editor" (submit)="$event.preventDefault()">
-  <header class="graph-node-inline-editor__header">
-    <strong>{{ nodeData?.title }}</strong>
-    <div class="graph-node-inline-editor__actions">
-      <button
-        type="button"
-        class="graph-node-inline-editor__cancel"
-        (click)="cancel()"
-      >
-        {{ label('cancel') }}
-      </button>
-      <button
-        type="button"
-        class="graph-node-inline-editor__save"
-        (click)="save()"
-      >
-        {{ label('save') }}
-      </button>
+<form class="grid min-w-0 gap-3" (submit)="$event.preventDefault()">
+  @if (flat) {
+    <div class="flex items-center justify-end gap-1.5">
+      <ngx-decaf-button
+        size="small"
+        color="light"
+        fill="clear"
+        (clickEvent)="cancel()"
+      >{{ label('cancel') }}</ngx-decaf-button>
+      <ngx-decaf-button
+        size="small"
+        color="primary"
+        fill="solid"
+        (clickEvent)="save()"
+      >{{ label('save') }}</ngx-decaf-button>
     </div>
-  </header>
-
-  @if (isConditionNode()) {
-    <section class="graph-node-inline-editor__section">
-      <h3>{{ label('condition') }}</h3>
-      <app-graph-condition-editor
-        [condition]="condition()"
-        (conditionChange)="onConditionChange($event)"
-      />
-    </section>
+  } @else {
+    <header class="flex items-center justify-between gap-2">
+      <strong class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ nodeData?.title }}</strong>
+      <div class="flex shrink-0 gap-1.5">
+        <ngx-decaf-button
+          size="small"
+          color="light"
+          fill="outline"
+          (clickEvent)="cancel()"
+        >{{ label('cancel') }}</ngx-decaf-button>
+        <ngx-decaf-button
+          size="small"
+          color="primary"
+          fill="solid"
+          (clickEvent)="save()"
+        >{{ label('save') }}</ngx-decaf-button>
+      </div>
+    </header>
   }
 
-  @if (inputFieldConfigs().length) {
-    <section class="graph-node-inline-editor__section">
-      <h3>{{ label('inputs') }}</h3>
-      @for (config of inputFieldConfigs(); track config.port.property) {
-        <app-graph-port-field
-          [field]="config"
-          (fieldChange)="onFieldChange($event)"
-          (fieldModeChangeEvent)="onFieldModeChange($event)"
+  @if (isConditionNode()) {
+    <section class="grid min-w-0 gap-2">
+      <h3 class="m-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ label('condition') }}</h3>
+      @for (nodeKey of [nodeId]; track nodeKey) {
+        <app-graph-condition-editor
+          [condition]="condition()"
+          (conditionChange)="onConditionChange($event)"
         />
       }
     </section>
   }
 
+  @if (inputFieldConfigs().length) {
+    <section class="grid min-w-0 gap-2">
+      <h3 class="m-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ label('inputs') }}</h3>
+      @for (nodeKey of [nodeId]; track nodeKey) {
+        @for (config of inputFieldConfigs(); track config.port.property) {
+          <app-graph-port-field
+            [field]="config"
+            [flat]="flat"
+            (fieldChange)="onFieldChange($event)"
+            (fieldModeChangeEvent)="onFieldModeChange($event)"
+          />
+        }
+      }
+    </section>
+  }
+
   @if (parameterFields().length) {
-    <section class="graph-node-inline-editor__section">
-      <h3>{{ label('parameters') }}</h3>
+    <section class="grid min-w-0 gap-2">
+      <h3 class="m-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ label('parameters') }}</h3>
       @for (field of parameterFields(); track field.id) {
-        <div class="graph-node-inline-editor__param-row">
-          <label [for]="'graph-node-inline-param-' + field.id">{{ field.label }}</label>
-          @if (field.parameterType === 'boolean') {
-            <ion-checkbox
-              [id]="'graph-node-inline-param-' + field.id"
-              [checked]="field.value === true"
-              (ionChange)="onParameterChange(field.id, parameterById(field.id), $any($event.detail.checked) ? 'true' : 'false')"
-            ></ion-checkbox>
-          } @else if (field.parameterType === 'textinput') {
-            <ion-input
-              [id]="'graph-node-inline-param-' + field.id"
-              [value]="field.value"
-              (ionInput)="onParameterChange(field.id, parameterById(field.id), $any($event.target).value)"
-            ></ion-input>
-          } @else {
-            <ion-textarea
-              [id]="'graph-node-inline-param-' + field.id"
-              [value]="field.value"
-              (ionInput)="onParameterChange(field.id, parameterById(field.id), $any($event.target).value)"
-              [rows]="2"
-              [autoGrow]="true"
-            ></ion-textarea>
-          }
-        </div>
+        @if (field.parameterType === 'boolean') {
+          <ngx-decaf-checkbox
+            [switcher]="true"
+            [for]="'graph-node-inline-param-' + field.id"
+            [name]="field.id"
+            [label]="field.label"
+            [checked]="field.value === true"
+            (changeEvent)="onParameterChange(field.id, parameterById(field.id), parameterText($event.value))"
+          />
+        } @else {
+          <div class="grid min-w-0 gap-1">
+            <label
+              class="text-xs font-medium text-gray-700 dark:text-gray-300"
+              [attr.for]="'graph-node-inline-param-' + field.id"
+            >{{ field.label }}</label>
+            @if (field.parameterType === 'textinput') {
+              <ngx-decaf-input
+                [for]="'graph-node-inline-param-' + field.id"
+                [name]="field.id"
+                [type]="'text'"
+                [value]="field.value"
+                (valueChange)="onParameterChange(field.id, parameterById(field.id), $event)"
+              />
+            } @else {
+              <ngx-decaf-text-area
+                [for]="'graph-node-inline-param-' + field.id"
+                [name]="field.id"
+                [rows]="2"
+                [value]="field.value"
+                (valueChange)="onParameterChange(field.id, parameterById(field.id), $event)"
+              />
+            }
+          </div>
+        }
       }
     </section>
   }

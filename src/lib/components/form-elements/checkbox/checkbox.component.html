@@ -57,6 +57,7 @@
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
             [formControlName]="name()"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -66,7 +67,12 @@
             <div [class]="switchKnobClasses"></div>
           </div>
           @if (label()) {
-            <span [class]="labelOrderClasses">
+            <span
+              [class]="
+                labelOrderClasses +
+                (disabled() ? ' ' + resolvedTheme().optionTextDisabled : '')
+              "
+            >
               <span>{{ label() | translate }}</span>
               @if (required()) {
                 <span [class]="resolvedTheme().requiredMark">*</span>
@@ -98,6 +104,7 @@
             (input)="handleInput($event)"
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -107,7 +114,12 @@
             <div [class]="switchKnobClasses"></div>
           </div>
           @if (label()) {
-            <span [class]="labelOrderClasses">
+            <span
+              [class]="
+                labelOrderClasses +
+                (disabled() ? ' ' + resolvedTheme().optionTextDisabled : '')
+              "
+            >
               <span>{{ label() | translate }}</span>
               @if (required()) {
                 <span [class]="resolvedTheme().requiredMark">*</span>
@@ -176,7 +188,16 @@
               </svg>
             }
           </div>
-          <span [class]="resolvedTheme().optionText + ' ' + labelOrderClasses">
+          <span
+            [class]="
+              resolvedTheme().optionText +
+              ' ' +
+              labelOrderClasses +
+              (disabled() || opt.disabled
+                ? ' ' + resolvedTheme().optionTextDisabled
+                : '')
+            "
+          >
             {{ translatable() ? (opt.text | translate) : opt.text }}
           </span>
         </label>
@@ -213,6 +234,7 @@
             (focus)="handleFocus($event)"
             [disabled]="disabled()"
             [formControlName]="name()"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -248,7 +270,14 @@
           }
         </div>
         @if (label()) {
-          <span [class]="resolvedTheme().optionText + ' ' + labelOrderClasses">
+          <span
+            [class]="
+              resolvedTheme().optionText +
+              ' ' +
+              labelOrderClasses +
+              (disabled() ? ' ' + resolvedTheme().optionTextDisabled : '')
+            "
+          >
             <span>{{ label() | translate }}</span>
             @if (required()) {
               <span [class]="resolvedTheme().requiredMark">*</span>
@@ -288,6 +317,7 @@
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
             [disabled]="disabled()"
+            [attr.aria-required]="required() ? 'true' : null"
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="describedBy()"
           />
@@ -323,7 +353,14 @@
           }
         </div>
         @if (label()) {
-          <span [class]="resolvedTheme().optionText + ' ' + labelOrderClasses">
+          <span
+            [class]="
+              resolvedTheme().optionText +
+              ' ' +
+              labelOrderClasses +
+              (disabled() ? ' ' + resolvedTheme().optionTextDisabled : '')
+            "
+          >
             <span>{{ label() | translate }}</span>
             @if (required()) {
               <span [class]="resolvedTheme().requiredMark">*</span>

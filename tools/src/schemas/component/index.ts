@@ -3,6 +3,7 @@ import type { Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
 import {
   apply,
   applyTemplates,
+  chain,
   filter,
   mergeWith,
   move,
@@ -12,6 +13,7 @@ import {
 } from '@angular-devkit/schematics';
 import { validateHtmlSelector } from '@schematics/angular/utility/validation';
 
+import { hasStoryHelpers, missingStoryHelpers, writeStory } from '../storybook/index';
 import { buildSelector } from '../util/selector';
 import { resolveTarget } from '../util/target';
 import type { IComponentSchema } from './interfaces';
@@ -22,7 +24,7 @@ import type { IComponentSchema } from './interfaces';
  * @returns {Rule} The rule the Devkit runs.
  */
 export function component(options: IComponentSchema): Rule {
-  return async (host: Tree, _context: SchematicContext) => {
+  return async (host: Tree, context: SchematicContext) => {
     const target = await resolveTarget(host, {
       type: 'component',
       name: options.name,
@@ -51,6 +53,13 @@ export function component(options: IComponentSchema): Rule {
       move(target.dir),
     ]);
 
-    return mergeWith(templateSource);
+    if (options.story === false) return mergeWith(templateSource);
+    if (!hasStoryHelpers(host)) {
+      context.logger.info(
+        `No story written: missing Storybook helpers: ${missingStoryHelpers(host).join(', ')}.`
+      );
+      return mergeWith(templateSource);
+    }
+    return chain([mergeWith(templateSource), writeStory(`${targetDir}/theme.ts`, target)]);
   };
 }

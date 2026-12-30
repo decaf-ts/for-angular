@@ -95,7 +95,9 @@ function incomingDataPortsOf(document: GraphWorkflowDocument): Map<string, Set<s
  * Seeds one node instance's property values/bindings from its manifest: missing
  * manifest parameter defaults and `default<PortId>` metadata fallbacks go into
  * `parameters`, and edge-bound data inputs are recorded on `inputBindings`.
- * Existing values and bindings are preserved (idempotent).
+ * Existing values and bindings are preserved (idempotent); an existing binding
+ * also suppresses default seeding for the same id, so an explicitly cleared
+ * port stays cleared.
  */
 export function hydrateGraphNodeInstanceValues(
   node: GraphNodeInstance,
@@ -104,13 +106,16 @@ export function hydrateGraphNodeInstanceValues(
 ): GraphNodeInstance {
   const hydrated = graphWorkflowNodeCloneOf(node);
   const parameters = { ...(hydrated.parameters ?? {}) };
+  const inputBindings: Record<string, GraphInputBinding> = {
+    ...(hydrated.inputBindings ?? {}),
+  };
   for (const parameter of manifest?.parameters ?? []) {
-    if (parameters[parameter.id] !== undefined) continue;
+    if (parameters[parameter.id] !== undefined || inputBindings[parameter.id] !== undefined) continue;
     const value = cloneGraphJsonValue(parameter.defaultValue);
     if (value !== undefined) parameters[parameter.id] = value;
   }
   for (const port of manifest?.inputs ?? []) {
-    if (parameters[port.id] !== undefined) continue;
+    if (parameters[port.id] !== undefined || inputBindings[port.id] !== undefined) continue;
     const value = metadataDefaultPortValueOf(hydrated, port.id);
     if (value !== undefined) parameters[port.id] = value;
   }
@@ -119,9 +124,6 @@ export function hydrateGraphNodeInstanceValues(
     parameters[key] = value;
   }
   hydrated.parameters = parameters;
-  const inputBindings: Record<string, GraphInputBinding> = {
-    ...(hydrated.inputBindings ?? {}),
-  };
   for (const portId of incomingDataPorts) {
     if (inputBindings[portId] !== undefined) continue;
     inputBindings[portId] = { mode: 'edge' };

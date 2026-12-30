@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   Component,
   EnvironmentInjector,
@@ -8,8 +9,11 @@ import {
   AfterViewInit,
   OnDestroy,
   NgZone,
+  signal,
 } from '@angular/core';
 import { ModalController } from '@ionic/angular';
+import { DcfButtonComponent, DcfContextMenuComponent, DcfIconComponent } from '@decaf-ts/for-angular';
+import type { IContextMenuItem } from '@decaf-ts/for-angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
   NgDiagramNodeTemplate,
@@ -20,7 +24,7 @@ import {
   type Edge,
 } from 'ng-diagram';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import { GRAPH_DEFAULT_NODE_CORNER_RADIUS, graphNodeSizeOf } from '@decaf-ts/as-graph/shared';
+import { GRAPH_DEFAULT_NODE_CORNER_RADIUS, GRAPH_DEFAULT_NODE_SIZE, graphNodeSizeOf } from '@decaf-ts/as-graph/shared';
 import type {
   GraphIconReference,
   GraphInputBinding,
@@ -54,28 +58,112 @@ import {
   type GraphSwitchEditResult,
 } from '../graph-switch-edit-modal/graph-switch-edit-modal.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
-import { graphNodeStatusPillOf } from './graph-node-status';
+import { isTriggerPaletteEntry } from '../graph-renderer/graph-node-picker';
+import { graphNodeStatusPillOf, type GraphNodeStatusPillState } from './graph-node-status';
+import type {
+  GraphNodeConnectionZoneKey,
+  GraphNodePortSide,
+  GraphNodeVisualState,
+  IGraphNodeTemplateTheme,
+} from './theme';
+import { GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO, graphNodeTemplateTheme } from './theme';
+import { graphIconImageSrcOf, graphIconNameOf } from './graph-icon';
+import { GraphNodeMenuService } from './graph-node-menu.service';
+
+export { graphIconImageSrcOf, graphIconNameOf, graphIconSpriteHrefOf } from './graph-icon';
 
 /**
- * `catalogue` icon references resolve to a Tabler sprite `<svg><use>` href
- * (D7/G3-25). The sprite ships every `ti-*` symbol id.
+ * Brand logo key of the brand icons shipped under `src/diagrams/assets/brands/`.
+ * Each key matches a `data-brand` asset rule in the component stylesheet.
  */
-export function graphIconSpriteHrefOf(icon: GraphIconReference | undefined): string | null {
-  if (!icon || icon.type !== 'catalogue' || !icon.name) return null;
-  return `assets/icons-sprites.svg#tabler-${icon.name.replace(/^ti-/, '')}`;
-}
+export type GraphNodeBrandIcon =
+  | 'slack'
+  | 'gmail'
+  | 'google-docs'
+  | 'google-sheets'
+  | 'google-cloud-storage'
+  | 'discord'
+  | 'telegram'
+  | 'teams'
+  | 'whatsapp'
+  | 'outlook'
+  | 'sharepoint'
+  | 'github'
+  | 'gitlab'
+  | 'jira'
+  | 'azure-storage'
+  | 's3'
+  | 'redis';
 
 /**
- * `url` and `data:` icon references resolve to an image source (D7/G3-25).
- * `data:` carries an inline `image/svg+xml` payload.
+ * Brand logo per catalogue node kind. Kinds whose manifest shares a generic brand icon name
+ * (`ti-brand-google`, `ti-brand-office`) or has no brand icon overlay (`core.agent.*` channel
+ * kinds) resolve through their kind; every other brand node also matches through its icon name.
  */
-export function graphIconImageSrcOf(icon: GraphIconReference | undefined): string | null {
-  if (!icon) return null;
-  if (icon.type === 'url' && icon.url) return icon.url;
-  if (icon.type === 'data' && icon.value) {
-    return `data:${icon.mediaType ?? 'image/svg+xml'};utf8,${encodeURIComponent(icon.value)}`;
-  }
-  return null;
+const GRAPH_NODE_BRAND_BY_KIND: Record<string, GraphNodeBrandIcon> = {
+  'core.comms.slack': 'slack',
+  'core.agent.trigger.slack': 'slack',
+  'core.agent.response.slack': 'slack',
+  'core.comms.gmail': 'gmail',
+  'core.io.googleDocs': 'google-docs',
+  'core.io.googleSheets': 'google-sheets',
+  'core.storage.googleCloudStorage': 'google-cloud-storage',
+  'core.comms.discord': 'discord',
+  'core.agent.trigger.discord': 'discord',
+  'core.agent.response.discord': 'discord',
+  'core.comms.telegram': 'telegram',
+  'core.agent.trigger.telegram': 'telegram',
+  'core.agent.response.telegram': 'telegram',
+  'core.comms.teams': 'teams',
+  'core.agent.trigger.teams': 'teams',
+  'core.agent.response.teams': 'teams',
+  'core.comms.whatsApp': 'whatsapp',
+  'core.comms.microsoftOutlook': 'outlook',
+  'core.io.microsoftSharePoint': 'sharepoint',
+  'core.devops.github': 'github',
+  'core.devops.gitlab': 'gitlab',
+  'core.io.jira': 'jira',
+  'core.storage.azureStorage': 'azure-storage',
+  'core.storage.s3': 's3',
+  'core.storage.redis': 'redis',
+  'core.trigger.redis': 'redis',
+};
+
+/** Brand logo per generic `ti-brand-*` catalogue icon name (kind-ambiguous brands are kind-mapped). */
+const GRAPH_NODE_BRAND_BY_ICON: Record<string, GraphNodeBrandIcon> = {
+  'ti-brand-slack': 'slack',
+  'ti-brand-discord': 'discord',
+  'ti-brand-telegram': 'telegram',
+  'ti-brand-teams': 'teams',
+  'ti-brand-whatsapp': 'whatsapp',
+  'ti-brand-jira': 'jira',
+  'ti-brand-gitlab': 'gitlab',
+  'ti-brand-github': 'github',
+  'ti-brand-azure': 'azure-storage',
+  'ti-brand-google-cloud': 'google-cloud-storage',
+  'ti-brand-redis': 'redis',
+  'ti-brand-aws': 's3',
+};
+
+/**
+ * Resolves the brand logo rendered instead of the kit icon (owner request): a catalogue node
+ * whose kind or `ti-brand-*` icon name matches a shipped brand asset shows that logo; every other
+ * node keeps the kit icon path (`catalogue` sprite, `url`/`data:` image or letter silhouette).
+ *
+ * @param kind - Catalogue node kind (`node().data.kind`).
+ * @param icon - Manifest icon reference (`node().data.iconReference`).
+ * @param legacyIcon - Legacy icon name string (`node().data.icon`), used when no reference exists.
+ * @returns {GraphNodeBrandIcon | undefined} the brand logo key, or `undefined` for kit icons.
+ */
+export function graphNodeBrandIconOf(
+  kind: string,
+  icon: GraphIconReference | undefined,
+  legacyIcon?: string
+): GraphNodeBrandIcon | undefined {
+  const byKind = GRAPH_NODE_BRAND_BY_KIND[kind];
+  if (byKind) return byKind;
+  const name = icon?.type === 'catalogue' ? icon.name : legacyIcon;
+  return name ? GRAPH_NODE_BRAND_BY_ICON[name] : undefined;
 }
 
 /**
@@ -452,16 +540,31 @@ function computeSwitchMetadataChange(
 /**
  * Canvas node template for the graph editor: renders node chrome, ports, and
  * badges from the node's manifest-derived data, including loop and switch
- * indicator overlays (DECAF-50 §4.4).
+ * indicator overlays (DECAF-50 §4.4). The face follows the n8n node look on the
+ * kit standard: a flat 96px-class tile (thin translucent border, manifest corner
+ * radius) with the brand/kit icon centred, the name below the tile, small status
+ * marks and port dots with chip labels. Visual classes live in `theme.ts`; the
+ * stylesheet keeps only the ng-diagram wrapper neutralisation, the brand-icon
+ * asset references and the touch reveal rules.
  */
 @Component({
   selector: 'app-graph-node-template',
   standalone: true,
-  imports: [NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
+  imports: [
+    CommonModule,
+    DcfButtonComponent,
+    DcfContextMenuComponent,
+    DcfIconComponent,
+    NgDiagramBaseNodeTemplateComponent,
+    NgDiagramPortComponent,
+  ],
   templateUrl: './graph-node-template.component.html',
   styleUrl: './graph-node-template.component.scss',
 })
 export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDemoNodeData>, AfterViewInit, OnDestroy {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphNodeTemplateTheme = graphNodeTemplateTheme;
+
   node = input.required<Node<GraphDemoNodeData>>();
   private readonly modelService = inject(NgDiagramModelService);
   private readonly diagramService = inject(NgDiagramService);
@@ -472,6 +575,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   private readonly documentStore = inject(GraphWorkflowDocumentStore, { optional: true });
   private readonly catalog = inject(GraphNodeCatalogService);
   private readonly i18n = inject(GraphTranslateService);
+  private readonly nodeMenu = inject(GraphNodeMenuService);
   private portObserver: MutationObserver | null = null;
   private pendingRaf: number | null = null;
 
@@ -503,6 +607,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   }
 
   ngOnDestroy() {
+    this.closeNodeMenu();
     if (this.portObserver) {
       this.portObserver.disconnect();
       this.portObserver = null;
@@ -616,6 +721,101 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     };
   });
 
+  /**
+   * Tabler glyph of the small status mark (OD11: status is never colour-only; the
+   * mark pairs its tone with this icon and the visually hidden pill label).
+   */
+  private static readonly STATUS_ICONS: Record<GraphNodeStatusPillState, string> = {
+    idle: 'circle',
+    running: 'loader-2',
+    success: 'check',
+    error: 'x',
+    skipped: 'player-skip-forward',
+    pinned: 'pin',
+  };
+
+  /** Tabler icon name of the rendered status mark. */
+  readonly statusIcon = computed<string>(() => GraphNodeTemplateComponent.STATUS_ICONS[this.statusPill().state]);
+
+  /**
+   * Single exclusive visual state of the node face (border, ring, shadow, opacity and
+   * animation). Resolved with the stylesheet precedence of the former SCSS:
+   * disabled > pinned > cached > invalid > run states > connecting > selected > idle.
+   */
+  readonly visualState = computed<GraphNodeVisualState>(() => {
+    if (this.isDisabled()) return 'disabled';
+    if (this.isPinned()) return 'pinned';
+    const status = this.statusLabel();
+    if (status === 'cached') return status;
+    if (this.isInvalid()) return 'invalid';
+    if (status === 'skipped' || status === 'failed' || status === 'succeeded' || status === 'blocked' || status === 'running')
+      return status;
+    if (this.isConnecting()) return 'connecting';
+    if (this.isSelected()) return 'selected';
+    return 'idle';
+  });
+
+  /** Whether the action cluster stays revealed without hovering (pinned and disabled nodes). */
+  readonly actionsRevealed = computed<boolean>(() => this.isPinned() || this.isDisabled());
+
+  /**
+   * State decoration classes of the node face. Pinned and disabled nodes own no
+   * ring, so a selected pinned/disabled node keeps the translucent selection halo.
+   */
+  readonly nodeStateClasses = computed<string>(() => {
+    const state = this.visualState();
+    const base = this.theme.nodeState[state];
+    if (this.isSelected() && (state === 'pinned' || state === 'disabled')) {
+      return `${base} ${this.theme.selectedRing}`;
+    }
+    return base;
+  });
+
+  /** Brand logo key rendered in place of the kit icon, or `undefined` for kit icons. */
+  readonly brandIcon = computed<GraphNodeBrandIcon | undefined>(() =>
+    graphNodeBrandIconOf(this.node().data.kind, this.iconReference(), this.node().data.icon)
+  );
+
+  /**
+   * Placement classes of one connection-port zone group (`legacy` strip or a
+   * manifest side/align anchor).
+   *
+   * @param group - The connection zone group to place.
+   * @returns The Tailwind placement classes for the group container.
+   */
+  connectionZoneClass(group: GraphConnectionZoneGroup): string {
+    const key: GraphNodeConnectionZoneKey = group.zoned
+      ? (`${group.side}-${group.align}` as GraphNodeConnectionZoneKey)
+      : 'legacy';
+    return this.theme.connectionZone[key];
+  }
+
+  /**
+   * Placement classes of a connection-port label, offset around its handle per
+   * the parent zone edge.
+   *
+   * @param side - The zone edge the connection port sits on.
+   * @returns The Tailwind offset classes for the label.
+   */
+  connectionLabelClass(side: GraphNodePortSide): string {
+    return this.theme.portLabelSide[side];
+  }
+
+  /**
+   * Tone classes of a port label: required input wins over value-bound, which wins
+   * over the ghost placeholder tone; every other label keeps the default tone.
+   *
+   * @param port - The canvas port whose label is rendered.
+   * @param valueBound - Whether the port carries a value binding (`port` vs `value`).
+   * @returns The Tailwind tone classes for the label.
+   */
+  portLabelTone(port: { required?: boolean; graph?: { handle?: string } }, valueBound: boolean): string {
+    if (port.required === true) return this.theme.portLabelTone.required;
+    if (valueBound) return this.theme.portLabelTone.valueBound;
+    if (this.isGhostPort(port)) return this.theme.portLabelTone.ghost;
+    return this.theme.portLabelTone.default;
+  }
+
   /** Localized node-disable toggle label for the canvas action (`Disable`/`Enable`). */
   readonly disableLabel = computed(() =>
     this.isDisabled()
@@ -632,6 +832,78 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
 
   /** Localized accessible name for the delete action (icon-only control, OD11). */
   readonly deleteLabel = computed(() => this.i18n.key('graph.editor.node.delete', 'Delete node'));
+
+  /** Localized accessible name and menu label of the node actions context menu. */
+  readonly nodeMenuLabel = computed(() => this.i18n.key('graph.editor.node.menu', 'Node actions'));
+
+  /** DOM id of the node actions menu panel, referenced by the "..." trigger `aria-controls`. */
+  readonly nodeMenuUid = computed<string>(() => `graph-node-menu-${this.node().id}`);
+
+  /** Whether the button-triggered node actions context menu is open (one node menu open at a time). */
+  readonly nodeMenuOpen = computed<boolean>(() => this.nodeMenu.isOpen(this.node().id));
+  /** Trigger element the button-triggered node actions context menu anchors to. */
+  readonly nodeMenuAnchor = signal<HTMLElement | null>(null);
+
+  /**
+   * Rows of the node actions context menu (right click on the node and the "..."
+   * button): the same actions the flat action row already offers — disable/enable,
+   * pin/unpin when the node is pinnable, and delete (danger).
+   */
+  readonly nodeMenuItems = computed<readonly IContextMenuItem[]>(() => {
+    const items: IContextMenuItem[] = [
+      {
+        id: 'disable',
+        label: this.disableLabel(),
+        literal: true,
+        icon: this.isDisabled() ? 'player-play' : 'player-pause',
+      },
+    ];
+    if (this.isPinnable()) {
+      items.push({ id: 'pin', label: this.pinLabel(), literal: true, icon: 'pin' });
+    }
+    items.push({
+      id: 'delete',
+      label: this.deleteLabel(),
+      literal: true,
+      icon: 'trash',
+      danger: true,
+      separatorBefore: true,
+    });
+    return items;
+  });
+
+  /** Opens or closes the button-triggered node actions menu at its trigger. */
+  toggleNodeMenu(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.nodeMenuOpen()) {
+      this.closeNodeMenu();
+      return;
+    }
+    this.nodeMenuAnchor.set((event.currentTarget ?? event.target) as HTMLElement);
+    this.nodeMenu.open(this.node().id);
+  }
+
+  /** Closes the button-triggered node actions menu. */
+  closeNodeMenu(): void {
+    this.nodeMenu.close(this.node().id);
+  }
+
+  /** Runs the chosen node actions menu row through the existing action methods. */
+  onNodeMenuSelect(item: IContextMenuItem): void {
+    this.closeNodeMenu();
+    switch (item.id) {
+      case 'disable':
+        this.toggleDisabled();
+        break;
+      case 'pin':
+        this.pinNode();
+        break;
+      case 'delete':
+        void this.deleteNode();
+        break;
+    }
+  }
 
   /**
    * Accessible name for the focusable node surface (OD11 keyboard reachability).
@@ -656,12 +928,12 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
 
   /**
    * Whether this node has already executed. It never removes the CRUD form:
-   * double-clicking always opens CRUD, and a ran node routes to the D3
-   * three-pane split view whose CENTER pane is that same CRUD form
-   * (DECAF-50 §4.22 D3/G3-10).
+   * double-clicking always opens the node details dialog (`app-graph-node-view`
+   * projected inside `ngx-decaf-dialog`) whose CENTER pane is that same CRUD
+   * form (DECAF-50 §4.22 D3/G3-10).
    *
    * R2-3(10): `skipped` is the faded run state and counts as executed for the
-   * split-view route — a faded node must still open its inputs/outputs.
+   * dialog route — a faded node must still open its inputs/outputs.
    */
   readonly hasRan = computed(() => {
     if (graphInspection.has(this.node().id)) return true;
@@ -730,11 +1002,31 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   /** Manifest-authoritative corner radius (D1/G3-04). */
   readonly cornerRadiusPx = computed<number>(() => this.node().data.cornerRadius ?? GRAPH_DEFAULT_NODE_CORNER_RADIUS);
 
+  /**
+   * Whether the node is an entry node (trigger): the entry-node silhouette (R2) rounds its left
+   * corners large like n8n's trigger card. Uses the picker's trigger predicate so the canvas and
+   * the creation palette agree on which nodes are triggers.
+   */
+  readonly isEntryNode = computed<boolean>(() => isTriggerPaletteEntry(this.node().data));
+
+  /**
+   * CSS `border-radius` of the node face. Regular nodes keep the manifest corner radius; entry
+   * nodes take an n8n-style D silhouette: the left corners round by half the tile height (a full
+   * semicircle) and the right corners keep the smaller manifest radius.
+   */
+  readonly nodeBorderRadius = computed<string>(() => {
+    const radius = this.cornerRadiusPx();
+    if (!this.isEntryNode()) return `${radius}px`;
+    const height = this.node().size?.height ?? GRAPH_DEFAULT_NODE_SIZE;
+    const left = Math.max(radius, Math.round(height * GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO));
+    return `${left}px ${radius}px ${radius}px ${left}px`;
+  });
+
   /** Manifest-authoritative face silhouette (D1/G3-04). */
   readonly nodeShape = computed<string>(() => this.node().data.shape ?? 'rounded');
 
-  /** `catalogue` icons resolve to a Tabler sprite `<svg><use>` href. */
-  readonly iconSpriteHref = computed<string | null>(() => graphIconSpriteHrefOf(this.iconReference()));
+  /** Tabler symbol name of the `catalogue` icon rendered by the kit icon component. */
+  readonly iconName = computed<string | null>(() => graphIconNameOf(this.iconReference()));
 
   /** `url` / `data:` icons resolve to an image source. */
   readonly iconImageSrc = computed<string | null>(() => graphIconImageSrcOf(this.iconReference()));
@@ -818,9 +1110,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     return colors[category] ?? '#64748b';
   }
 
-  async deleteNode(event: Event) {
-    event.preventDefault();
-    event.stopPropagation();
+  async deleteNode(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nodeId = this.node().id;
     if (nodeId.startsWith(GRAPH_CANVAS_GHOST_PREFIX) || nodeId.startsWith(GRAPH_CANVAS_BOUNDARY_NODE_PREFIX)) {
       // Legacy-viewport placeholders are canvas-only; remove them directly.
@@ -842,26 +1134,21 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     event.preventDefault();
     event.stopPropagation();
 
-    // D3 (DECAF-50 §4.22): double-click ALWAYS opens the CRUD form. A node
-    // that has run opens the three-pane split view whose CENTER pane is the
-    // CRUD form (run inputs LEFT / CRUD CENTER / run outputs RIGHT) — the
-    // `hasRan` state is kept but never removes CRUD (G3-10, supersedes
-    // DECAF-48 §4.6 / DECAF-32 §21.11).
-    if (this.hasRan()) {
-      graphInspection.open(this.node().id);
+    // D3 (DECAF-50 §4.22): double-click ALWAYS opens the CRUD form in the node
+    // details dialog (`app-graph-node-view` in `ngx-decaf-dialog`), whose CENTER
+    // pane is that CRUD form (run inputs LEFT / CRUD CENTER / run outputs RIGHT)
+    // — the `hasRan` state never removes CRUD (G3-10, supersedes DECAF-48 §4.6 /
+    // DECAF-32 §21.11). The dialog intent does not open the inspector dock.
+    //
+    // The switch node keeps its dedicated cases editor (condition/case CRUD
+    // lives there, not in the generic inline form), so only it still opens the
+    // modal before it has run.
+    if (this.node().data.kind === 'core.flow.switch' && !this.hasRan()) {
+      await this.openCrudModal();
       return;
     }
 
-    // R4-8: an un-ran node opens the SAME unified split view, whose CRUD center
-    // (`app-graph-node-inline-editor`) edits the document in place. The switch
-    // node keeps its dedicated cases editor (condition/case CRUD lives there,
-    // not in the generic inline form), so only it still opens the modal.
-    if (this.node().data.kind !== 'core.flow.switch') {
-      graphInspection.open(this.node().id);
-      return;
-    }
-
-    await this.openCrudModal();
+    graphInspection.openDialog(this.node().id);
   }
 
   /**
@@ -1093,9 +1380,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    * parameter values, unpinning releases them. Never a local CSS-only toggle,
    * and never wired to the engine's cache pinning (`GraphPinning`).
    */
-  pinNode(event: Event) {
-    event.preventDefault();
-    event.stopPropagation();
+  pinNode(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nodeId = this.node().id;
     if (!this.documentStore) return;
     try {
@@ -1115,9 +1402,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    * both see the same state. A consumed-widget canvas without a document store
    * degrades to a no-op.
    */
-  toggleDisabled(event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
+  toggleDisabled(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nodeId = this.node().id;
     if (!this.documentStore) return;
     try {

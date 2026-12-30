@@ -64,7 +64,6 @@ const CORE_SPECIFIERS = [
 
 const FEATURE_SPECIFIERS: Record<string, string[]> = {
   '.': [],
-  './agent': ['@decaf-ts/as-graph/shared', '@ai-sdk/angular'],
   './barcode': ['@bwip-js/browser'],
   './builders': ['gridstack'],
   './calendar': [],
@@ -82,54 +81,34 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
   ],
   './cron': ['cronstrue', 'cronstrue/i18n'],
   './diagrams': ['@decaf-ts/as-graph/shared', 'ng-diagram'],
-  './files': [],
   './gantt': ['@worktile/gantt', 'date-fns/locale'],
-  './gen-ui': [
-    'twitter-text/dist/configs.js',
-    'twitter-text/dist/extractUrlsWithIndices.js',
-    'twitter-text/dist/parseTweet.js',
-  ],
-  './harness-ui': [],
   './kanban': ['@angular/cdk/drag-drop'],
   './math': ['mathlive'],
-  './primitives': [],
   './scrum': [],
-  './slots': [],
   './storyboard': [],
   './terminal': ['@xterm/addon-fit', '@xterm/xterm'],
 };
 
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
-  './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams', '@decaf-ts/for-angular/gen-ui'],
-  './files': ['@decaf-ts/for-angular/agent'],
-  './gen-ui': ['@decaf-ts/for-angular/charts'],
-  './harness-ui': ['@decaf-ts/for-angular/agent', '@decaf-ts/for-angular/kanban', '@decaf-ts/for-angular/terminal'],
   './scrum': ['@decaf-ts/for-angular/kanban'],
   './terminal': [],
 };
 
 const NON_SCRUM_FEATURE_DIRECTORIES = [
-  'agent',
   'gantt',
   'builders',
   'calendar',
   'diagrams',
   'charts',
   'code-editor',
-  'files',
-  'gen-ui',
-  'harness-ui',
   'math',
   'barcode',
   'cron',
-  'primitives',
-  'slots',
   'storyboard',
   'terminal',
 ];
 
 const OPTIONAL_PEER_PACKAGES = [
-  '@ai-sdk/angular',
   '@angular/cdk',
   '@bwip-js/browser',
   '@codemirror/autocomplete',
@@ -155,9 +134,7 @@ const ALL_FEATURE_SPECIFIERS = new Set(Object.values(FEATURE_SPECIFIERS).flat())
 
 // External specifiers allowed for ONE entry only, beyond the core wall — kept
 // out of FEATURE_SPECIFIERS so they never feed the FEATURE_PACKAGES root wall.
-const ENTRY_EXTRA_ALLOWED: Record<string, string[]> = {
-  './harness-ui': ['@decaf-ts/ui-decorators/plugin'],
-};
+const ENTRY_EXTRA_ALLOWED: Record<string, string[]> = {};
 const FEATURE_PACKAGES = new Set(
   [...ALL_FEATURE_SPECIFIERS].map((specifier) =>
     specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]
@@ -356,7 +333,7 @@ PACKAGE_SUITE(PACKED_ISOLATION_TITLE, () => {
     expect(peers['@faker-js/faker']).toBeUndefined();
   });
 
-  it.each(['./agent', './cron', './storyboard', './barcode', './charts', './code-editor', './diagrams', './math'])(
+  it.each(['./cron', './storyboard', './barcode', './charts', './code-editor', './diagrams', './math'])(
     '%s ships its README, declarations, and FESM',
     (exportKey) => {
       const exportsMap = packedPackageJson['exports'] as Record<string, unknown>;
@@ -371,7 +348,7 @@ PACKAGE_SUITE(PACKED_ISOLATION_TITLE, () => {
   it('keeps the extracted feature implementations out of the root FESM', () => {
     const rootSource = fs.readFileSync(path.join(extractRoot, 'fesm2022', fesmFileOf('.')), 'utf8');
     expect(rootSource).not.toMatch(
-      /DcfAgentChatComponent|DcfCronSelectorFieldComponent|DcfCronBuilderComponent|DcfStoryboardTutorialComponent/
+      /DcfCronSelectorFieldComponent|DcfCronBuilderComponent|DcfStoryboardTutorialComponent/
     );
     expect(rootSource).not.toMatch(/cronstrue/);
     expect(rootSource).not.toMatch(/@decaf-ts\/as-zod|from ['"]zod['"]/);

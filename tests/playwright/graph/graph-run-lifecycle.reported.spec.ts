@@ -332,7 +332,7 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
       await expectReport(split).toHaveClass(/graph-node--succeeded/);
       // Retry the double-click (bounded) — a shared dev server under load can
       // drop a single open gesture.
-      const inspection = page.locator('.graph-node-inspection');
+      const inspection = page.locator('[data-testid="graph-node-view"]');
       for (let attempt = 0; attempt < 6; attempt += 1) {
         await split.scrollIntoViewIfNeeded().catch(() => {});
         await split.dblclick({ force: true }).catch(() => {});
@@ -345,16 +345,14 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
         }
       }
       await expectReport(inspection).toBeVisible();
-      await expectReport(inspection.locator('.graph-node-inspection__identity')).toContainText('Split');
-      await inspection.locator('#node-inspection-tab-output').click();
-      await expectReport(inspection.locator('#node-inspection-tab-output')).toHaveAttribute('aria-selected', 'true');
-      const outputPane = inspection.locator('.graph-node-inspection__output');
+      await expectReport(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('Split');
+      const outputPane = inspection.locator('[data-column="output"]');
+      const inputPane = inspection.locator('[data-column="input"]');
       await expectReport(outputPane).toBeVisible();
-      const inputs = outputPane.locator('app-graph-io-viewer').nth(0);
-      const outputs = outputPane.locator('app-graph-io-viewer').nth(1);
-      await expectReport(inputs.locator('.graph-io__title')).toHaveText('Run inputs');
+      await expectReport(inputPane).toBeVisible();
+      const inputs = inputPane.locator('app-graph-io-viewer').nth(0);
+      const outputs = outputPane.locator('app-graph-io-viewer').nth(0);
       await expectReport(inputs.locator('.graph-io__json')).toContainText('Hello');
-      await expectReport(outputs.locator('.graph-io__title')).toHaveText('Run outputs');
       await expectReport(outputs.locator('.graph-io__json')).toContainText('5');
     }
   );

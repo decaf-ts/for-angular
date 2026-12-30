@@ -1,0 +1,7 @@
+<ngx-decaf-input
+  [value]="numberValue"
+  [placeholder]="placeholder"
+  [type]="integer ? 'number' : 'text'"
+  [disabled]="disabled"
+  (valueChange)="onNumberInput($any($event))"
+/>

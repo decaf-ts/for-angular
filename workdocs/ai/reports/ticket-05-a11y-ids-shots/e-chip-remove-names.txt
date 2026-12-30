@@ -1,8 +1,0 @@
-{
-  "selectedCount": 2,
-  "chipRemoveNames": [
-    "Remove option Red",
-    "Remove option Green"
-  ],
-  "chipTexts": []
-}

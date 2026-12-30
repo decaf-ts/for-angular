@@ -7,22 +7,24 @@
  * `LoginHandler` and navigates to `/login`.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import type { IButtonTheme } from '../../../lib/components/button/theme';
 import { DcfIconComponent } from '../../../lib/components/icon/icon.component';
 import { NgxMenuService } from '../../../lib/services/menu/menu.service';
 import { setOnWindow } from '../../../lib/shared/helpers';
 import type { IAppMenuFooterTheme } from './theme';
-import { appMenuFooterTheme } from './theme';
+import { appMenuFooterButtonTheme, appMenuFooterTheme } from './theme';
 
 /**
  * @description Sticky menu footer hosting the logout button.
  * @summary Standalone, OnPush app component projected into the menu footer slot. In the
- * collapsed icon rail it renders the icon only with a translated `aria-label`; expanded it
- * renders icon plus translated label. The click clears `window.loggedUser` (the session state
- * `LoginHandler` writes on login) and navigates to the login route.
+ * collapsed icon rail it renders the icon only with a translated `aria-label`, centred in a
+ * `--dcf-control-height` square that fits the rail; expanded it renders icon plus translated
+ * label with the menu footer item metrics. The click clears `window.loggedUser` (the session
+ * state `LoginHandler` writes on login) and navigates to the login route.
  * @class AppMenuFooterComponent
  */
 @Component({
@@ -42,6 +44,16 @@ export class AppMenuFooterComponent {
 
   /** @description Styling class hooks for the footer template. */
   protected readonly theme: IAppMenuFooterTheme = appMenuFooterTheme;
+
+  /**
+   * @description Kit button theme for the current menu state.
+   * @summary Expanded matches a menu footer item row; collapsed turns the button into the
+   * centred `--dcf-control-height` rail square so the content fits the collapsed rail.
+   * @type {Signal<Partial<IButtonTheme>>}
+   */
+  protected readonly buttonTheme = computed<Partial<IButtonTheme>>(() =>
+    this.menuService.collapsed() ? appMenuFooterButtonTheme.collapsed : appMenuFooterButtonTheme.expanded
+  );
 
   /** @description Translation key of the logout label and accessible name. */
   protected readonly logoutKey = 'menu.logout';

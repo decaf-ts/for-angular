@@ -50,7 +50,7 @@ Spec: `error.component.spec.ts` — text rendering, className application, and t
 npm test -- --include="**/error.component.spec.ts"
 ```
 
-Stories: `src/stories/error-message.stories.ts`.
+Stories: `src/lib/components/form-elements/error-message/error-message.stories.ts`.
 
 ## Theme override (`theme` input)
 

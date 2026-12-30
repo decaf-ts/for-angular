@@ -1,33 +1,28 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-button (click)="cancel()">{{ label('cancel') }}</ion-button>
-    </ion-buttons>
-    <ion-title>{{ nodeTitle }}</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="save()" strong>{{ label('save') }}</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
+<ion-header class="ion-no-border">
+  <header [class]="theme.header">
+    <ngx-decaf-button fill="clear" color="medium" (clickEvent)="cancel()">{{ label('cancel') }}</ngx-decaf-button>
+    <h2 [class]="theme.title">{{ nodeTitle }}</h2>
+    <ngx-decaf-button color="primary" fill="solid" strong (clickEvent)="save()">{{ label('save') }}</ngx-decaf-button>
+  </header>
 </ion-header>
 
-<ion-content class="graph-switch-edit-modal__content">
-  <div class="graph-switch-edit-modal__body">
-    <section class="graph-switch-edit-modal__section">
-      <div class="graph-switch-edit-modal__section-header">
-        <h3>{{ label('conditions') }}</h3>
-        <ion-button size="small" fill="clear" (click)="addCase()">
-          <ngx-decaf-icon slot="start" name="ti-plus" />
+<ion-content [class]="theme.content">
+  <div [class]="theme.body">
+    <section [class]="theme.section">
+      <div [class]="theme.sectionHeader">
+        <h3 [class]="theme.heading">{{ label('conditions') }}</h3>
+        <ngx-decaf-button size="small" color="primary" fill="light" (clickEvent)="addCase()">
+          <ngx-decaf-icon name="plus" [size]="theme.iconSize" />
           {{ label('add') }}
-        </ion-button>
+        </ngx-decaf-button>
       </div>
 
       @for (caseItem of cases(); track caseItem.id; let i = $index) {
         @if (dragOverIndex() === i && draggedId() !== caseItem.id) {
-          <div class="graph-switch-edit-modal__drop-placeholder"></div>
+          <div [class]="theme.dropPlaceholder" aria-hidden="true"></div>
         }
         <div
-          class="graph-switch-edit-modal__case"
-          [class.graph-switch-edit-modal__case--dragging]="draggedId() === caseItem.id"
+          [class]="draggedId() === caseItem.id ? theme.case + ' ' + theme.caseDragging : theme.case"
           draggable="true"
           (dragstart)="onDragStart(caseItem.id, $event)"
           (dragend)="onDragEnd()"
@@ -35,32 +30,42 @@
           (dragleave)="onDragLeave()"
           (drop)="onDrop(i, $event)"
         >
-          <div class="graph-switch-edit-modal__case-controls">
-            <span
-              class="graph-switch-edit-modal__drag-handle"
-              role="button"
-              tabindex="0"
-              [attr.aria-label]="label('drag_to_reorder')"
-              [attr.title]="label('drag_to_reorder')"
+          <div [class]="theme.caseControls">
+            <ngx-decaf-button
+              shape="round"
+              size="small"
+              color="medium"
+              fill="clear"
+              [ariaLabel]="label('drag_to_reorder')"
+              [title]="label('drag_to_reorder')"
               (keydown)="onCaseKeydown(i, $event)"
-            >&#x2630;</span>
-            <button
-              type="button"
-              class="graph-switch-edit-modal__remove"
-              [attr.aria-label]="label('remove_condition')"
-              [attr.title]="label('remove_condition')"
-              (click)="removeCase(caseItem.id)"
-            >&times;</button>
+            >
+              <ngx-decaf-icon name="grip-vertical" [size]="theme.iconSize" />
+            </ngx-decaf-button>
+            <ngx-decaf-button
+              shape="round"
+              size="small"
+              color="error"
+              fill="clear"
+              [ariaLabel]="label('remove_condition')"
+              [title]="label('remove_condition')"
+              (clickEvent)="removeCase(caseItem.id)"
+            >
+              <ngx-decaf-icon name="trash" [size]="theme.iconSize" />
+            </ngx-decaf-button>
           </div>
-          <div class="graph-switch-edit-modal__case-main">
-            <div class="graph-switch-edit-modal__case-label-row">
-              <ion-input
-                class="graph-switch-edit-modal__case-label"
-                [value]="caseItem.label"
-                (ionInput)="onCaseLabelChange(caseItem.id, $event)"
-                [placeholder]="label('label_placeholder')"
-              />
-              <span class="graph-switch-edit-modal__port-badge">{{ caseItem.outputPort }}</span>
+          <div [class]="theme.caseMain">
+            <div [class]="theme.caseLabelRow">
+              <label class="sr-only" [attr.for]="'graph-case-label-' + caseItem.id">{{ label('label_placeholder') }}</label>
+              <div [class]="theme.caseLabel">
+                <ngx-decaf-input
+                  [for]="'graph-case-label-' + caseItem.id"
+                  [value]="caseItem.label"
+                  [placeholder]="label('label_placeholder')"
+                  (valueChange)="onCaseLabelChange(caseItem.id, $any($event))"
+                />
+              </div>
+              <span [class]="theme.portBadge" data-testid="graph-switch-case-port">{{ caseItem.outputPort }}</span>
             </div>
             <app-graph-condition-editor
               [inputProperties]="inputProperties"
@@ -72,28 +77,30 @@
       }
       @if (draggedId() !== null) {
         <div
-          class="graph-switch-edit-modal__drop-placeholder"
+          [class]="theme.dropPlaceholder"
+          aria-hidden="true"
           (dragover)="onDragOver(cases().length, $event)"
           (drop)="onDrop(cases().length, $event)"
         ></div>
       }
 
       @if (!cases().length) {
-        <p class="graph-switch-edit-modal__empty">{{ label('empty') }}</p>
+        <p [class]="theme.empty">{{ label('empty') }}</p>
       }
     </section>
 
-    <section class="graph-switch-edit-modal__default-section">
-      <ion-toggle
-        class="graph-switch-edit-modal__default-toggle"
+    <section [class]="theme.defaultSection">
+      <ngx-decaf-checkbox
+        [switcher]="true"
+        [label]="label('default_port')"
         [checked]="hasDefault()"
-        (ionChange)="onHasDefaultChange($event)"
-      >{{ label('default_port') }}</ion-toggle>
+        (changeEvent)="onHasDefaultChange($event)"
+      />
       @if (hasDefault()) {
-        <span class="graph-switch-edit-modal__port-badge graph-switch-edit-modal__port-badge--default">{{ defaultPort() }}</span>
-        <span class="graph-switch-edit-modal__default-label">{{ label('default_fallback') }}</span>
+        <span [class]="theme.portBadge + ' ' + theme.portBadgeDefault">{{ defaultPort() }}</span>
+        <span [class]="theme.defaultLabel">{{ label('default_fallback') }}</span>
       } @else {
-        <span class="graph-switch-edit-modal__default-label">{{ label('no_default') }}</span>
+        <span [class]="theme.defaultLabel">{{ label('no_default') }}</span>
       }
     </section>
   </div>

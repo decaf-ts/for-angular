@@ -6,6 +6,7 @@
           [src]="image.src"
           [alt]="image.alt ?? ''"
           [className]="resolvedTheme().image"
+          [loading]="loading()"
         />
         <figcaption [class]="resolvedTheme().figcaption">{{ image.caption }}</figcaption>
       </figure>
@@ -15,6 +16,7 @@
           [src]="image.src"
           [alt]="image.alt ?? ''"
           [class]="resolvedTheme().image"
+          [attr.loading]="loading()"
         />
       </div>
     }

@@ -1,62 +1,64 @@
-<div class="graph-port-field" [class.graph-port-field--port-mode]="useAsPort()" [class.graph-port-field--output]="isOutput()">
-  <button
-    type="button"
-    class="graph-port-field__ball"
-    [class.graph-port-field__ball--active]="ballSelected()"
-    [class.graph-port-field__ball--disabled]="ballDisabled()"
+<div [class]="rootClass()">
+  <ngx-decaf-button
+    [unstyled]="true"
+    [className]="ballClass()"
     [disabled]="ballDisabled()"
-    [attr.aria-disabled]="ballDisabled()"
-    [attr.aria-label]="
-      ballDisabled()
-        ? modeLabel('port_disabled')
-        : useAsPort()
-          ? modeLabel('port_use_value')
-          : modeLabel('port_expose')
-    "
-    [title]="
-      ballDisabled()
-        ? modeLabel('port_disabled')
-        : useAsPort()
-          ? modeLabel('port_use_value')
-          : modeLabel('port_expose')
-    "
-    (click)="toggleBall()"
-  ></button>
+    [ariaLabel]="ballLabel()"
+    [title]="ballLabel()"
+    (clickEvent)="toggleBall()"
+  ></ngx-decaf-button>
 
-  <div class="graph-port-field__content">
+  <div [class]="theme.content">
     @if (!useAsPort()) {
-      <div class="graph-port-field__label-row">
-        <span class="graph-port-field__label">{{ fieldLabel() }}</span>
-        <span class="graph-port-field__controls">
+      <div [class]="theme.labelRow">
+        <span [class]="flat ? theme.labelFlat : theme.label">{{ fieldLabel() }}</span>
+        <span [class]="controlsClass()">
           @if (canConvertToPort()) {
-            <button
-              type="button"
-              class="graph-port-field__convert-btn"
-              [attr.title]="modeLabel('convert_to_port_hint')"
-              (click)="convertToPort()"
-            >{{ modeLabel('convert_to_port') }}</button>
+            <ngx-decaf-button
+              size="small"
+              fill="light"
+              color="primary"
+              [theme]="theme.chipButtonTheme"
+              [className]="theme.convertButton"
+              [title]="modeLabel('convert_to_port_hint')"
+              (clickEvent)="convertToPort()"
+            >
+              {{ modeLabel('convert_to_port') }}
+            </ngx-decaf-button>
           }
           @if (showFxToggle()) {
-            <button
-              type="button"
-              class="graph-port-field__mode-btn graph-port-field__fx-btn"
-              [class.graph-port-field__mode-btn--active]="fxActive()"
-              [attr.aria-pressed]="fxActive()"
-              [attr.title]="modeLabel('fx_hint')"
-              (click)="toggleFx()"
-            >{{ modeLabel('fx') }}</button>
+            <ngx-decaf-button
+              size="small"
+              [fill]="fxActive() ? 'light' : 'clear'"
+              [color]="fxActive() ? 'primary' : 'light'"
+              [theme]="theme.chipButtonTheme"
+              [className]="theme.fxButton"
+              [ariaPressed]="fxActive()"
+              [title]="modeLabel('fx_hint')"
+              (clickEvent)="toggleFx()"
+            >
+              {{ modeLabel('fx') }}
+            </ngx-decaf-button>
           }
           @if (valueModeButtons().length > 1) {
-            <span class="graph-port-field__modes" role="group" [attr.aria-label]="modeLabel('value_mode')">
+            <span
+              [class]="theme.modes"
+              role="group"
+              [attr.aria-label]="modeLabel('value_mode_label')"
+            >
               @for (mode of valueModeButtons(); track mode) {
-                <button
-                  type="button"
-                  class="graph-port-field__mode-btn"
-                  [class.graph-port-field__mode-btn--active]="valueMode() === mode"
-                  [attr.aria-pressed]="valueMode() === mode"
-                  [attr.title]="modeLabel('value_mode.' + mode)"
-                  (click)="setValueMode(mode)"
-                >{{ modeLabel('value_mode.' + mode + '_short') }}</button>
+                <ngx-decaf-button
+                  size="small"
+                  [fill]="valueMode() === mode ? 'light' : 'clear'"
+                  [color]="valueMode() === mode ? 'primary' : 'light'"
+                  [theme]="theme.chipButtonTheme"
+                  [className]="theme.modeButton"
+                  [ariaPressed]="valueMode() === mode"
+                  [title]="modeLabel('value_mode.' + mode)"
+                  (clickEvent)="setValueMode(mode)"
+                >
+                  {{ modeLabel('value_mode.' + mode + '_short') }}
+                </ngx-decaf-button>
               }
             </span>
           }
@@ -64,7 +66,7 @@
       </div>
       @if (showModelBuilder()) {
         <ngx-decaf-model-builder
-          class="graph-port-field__model-builder"
+          [class]="theme.modelBuilder"
           [structuredOutputMode]="true"
           [definition]="definitionValue()"
           (structuredOutputChangeEvent)="onDefinitionChange($event)"
@@ -78,58 +80,72 @@
           (codeChange)="onCodeChange($event)"
         />
       } @else if (isTextarea()) {
-        <ion-textarea
-          class="graph-port-field__textarea"
+        <ngx-decaf-text-area
           [value]="_value()"
-          (ionInput)="onValueChange($event)"
+          (valueChange)="onValueChange($event)"
           [placeholder]="fieldLabel()"
           [rows]="2"
           [autoGrow]="true"
-        ></ion-textarea>
+          [disableClear]="true"
+        ></ngx-decaf-text-area>
       } @else {
-        <ion-input
-          class="graph-port-field__input"
+        <ngx-decaf-input
           [value]="_value()"
-          (ionInput)="onValueChange($event)"
+          (valueChange)="onValueChange($event)"
           [placeholder]="fieldLabel()"
           type="text"
-        ></ion-input>
+          [disableClear]="true"
+        ></ngx-decaf-input>
       }
       @if (canPreview()) {
-        <div class="graph-port-field__preview" aria-live="polite">
-          <div class="graph-port-field__preview-head">
-            <span class="graph-port-field__preview-label">{{ modeLabel('preview') }}</span>
+        <div
+          [class]="theme.preview"
+          aria-live="polite"
+        >
+          <div [class]="theme.previewHead">
+            <span [class]="theme.previewLabel">{{ modeLabel('preview') }}</span>
             @if (!isTemplateMode()) {
-              <button
-                type="button"
-                class="graph-port-field__preview-btn"
-                (click)="refreshPreview()"
-              >{{ modeLabel('preview_run') }}</button>
+              <ngx-decaf-button
+                size="small"
+                fill="clear"
+                color="light"
+                [theme]="theme.chipButtonTheme"
+                (clickEvent)="refreshPreview()"
+              >
+                {{ modeLabel('preview_run') }}
+              </ngx-decaf-button>
             }
           </div>
           @if (preview(); as result) {
-            <code
-              class="graph-port-field__preview-value"
-              [class.graph-port-field__preview-value--error]="!result.ok"
-            >{{ result.text }}</code>
+            <code [class]="previewValueClass()">{{ result.text }}</code>
           } @else {
-            <small class="graph-port-field__preview-hint">{{ modeLabel('preview_prompt') }}</small>
+            <small [class]="theme.previewHint">
+              {{ modeLabel('preview_prompt') }}
+            </small>
           }
         </div>
       }
     } @else {
-      <span class="graph-port-field__port-text">
-        <strong>{{ portLabel() }}</strong>
-        <small>{{ isInput() ? modeLabel('wired_from_upstream') : modeLabel('exposed_for_downstream') }}</small>
+      <span [class]="theme.portText">
+        <strong [class]="theme.portName">{{ portLabel() }}</strong>
+        <small [class]="theme.portHint">
+          {{
+            isInput()
+              ? modeLabel('wired_from_upstream')
+              : modeLabel('exposed_for_downstream')
+          }}
+        </small>
       </span>
       @if (isOutput()) {
-        <button
-          type="button"
-          class="graph-port-field__split-btn"
-          [attr.aria-label]="modeLabel('add_output_split')"
-          [attr.title]="modeLabel('add_output_split')"
-          (click)="addOutputSplit()"
-        >+</button>
+        <ngx-decaf-button
+          [unstyled]="true"
+          [className]="theme.splitButton"
+          [ariaLabel]="modeLabel('add_output_split')"
+          [title]="modeLabel('add_output_split')"
+          (clickEvent)="addOutputSplit()"
+        >
+          +
+        </ngx-decaf-button>
       }
     }
   </div>

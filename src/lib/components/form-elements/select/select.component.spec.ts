@@ -607,6 +607,21 @@ describe('DcfSelectComponent', () => {
       expect(trigger().matches(':focus')).toBe(true);
     });
 
+    it('default-prevented Escape when it closes an open panel so a hosting dialog stays open', () => {
+      open();
+      const closing = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      rows()[0].dispatchEvent(closing);
+      fixture.detectChanges();
+      expect(component.isOpen()).toBe(false);
+      expect(closing.defaultPrevented).toBe(true);
+
+      const alreadyClosed = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      trigger().dispatchEvent(alreadyClosed);
+      fixture.detectChanges();
+      expect(component.isOpen()).toBe(false);
+      expect(alreadyClosed.defaultPrevented).toBe(false);
+    });
+
     it('closes on Tab without trapping focus and when focus leaves the control', () => {
       open();
       key(trigger(), 'Tab');

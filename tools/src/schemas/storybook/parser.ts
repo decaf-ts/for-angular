@@ -3,7 +3,7 @@ import type { Tree } from '@angular-devkit/schematics';
 import * as path from 'path';
 import * as ts from 'typescript';
 
-import type { IParsedThemeResult, IResolvedSlot, IUnresolvedSlot } from './interfaces';
+import type { IComponentDeclaration, IParsedThemeResult, IResolvedSlot, IUnresolvedSlot } from './interfaces';
 
 function resolveTypeNode(
   tree: Tree,
@@ -200,14 +200,14 @@ function extractKeyType(typeNode: ts.TypeNode): ts.TypeNode {
   return typeNode;
 }
 
-function readInputNames(tree: Tree, componentPath: string): Set<string> | null {
+function readInputs(tree: Tree, componentPath: string): Map<string, ts.Expression | undefined> | null {
   const buffer = tree.read(componentPath);
   if (!buffer) {
     return null;
   }
   const source = ts.createSourceFile(componentPath, buffer.toString('utf-8'), ts.ScriptTarget.Latest, true);
-  const names = new Set<string>();
-  const isSignalInput = (expr: ts.Expression): boolean => {
+  const inputs = new Map<string, ts.Expression | undefined>();
+  const isSignalInput = (expr: ts.Expression): expr is ts.CallExpression => {
     const callee = ts.isCallExpression(expr) ? expr.expression : null;
     if (!callee) {
       return false;
@@ -217,12 +217,68 @@ function readInputNames(tree: Tree, componentPath: string): Set<string> | null {
   };
   const visit = (node: ts.Node): void => {
     if (ts.isPropertyDeclaration(node) && node.initializer && isSignalInput(node.initializer)) {
-      names.add(node.name.getText(source));
+      inputs.set(node.name.getText(source), node.initializer.arguments[0]);
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return names.size > 0 ? names : null;
+  return inputs.size > 0 ? inputs : null;
+}
+
+function readComponentDeclaration(
+  tree: Tree,
+  componentPath: string,
+  componentName: string
+): IComponentDeclaration | null {
+  const buffer = tree.read(componentPath);
+  if (!buffer) {
+    return null;
+  }
+  const source = ts.createSourceFile(componentPath, buffer.toString('utf-8'), ts.ScriptTarget.Latest, true);
+  const components: IComponentDeclaration[] = [];
+  for (const stmt of source.statements) {
+    if (!ts.isClassDeclaration(stmt) || !stmt.name) {
+      continue;
+    }
+    const exported = stmt.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+    if (!exported) {
+      continue;
+    }
+    let selector: string | undefined;
+    for (const decorator of ts.getDecorators(stmt) ?? []) {
+      const expression = decorator.expression;
+      if (!ts.isCallExpression(expression) || expression.expression.getText(source) !== 'Component') {
+        continue;
+      }
+      const [argument] = expression.arguments;
+      if (!argument || !ts.isObjectLiteralExpression(argument)) {
+        continue;
+      }
+      for (const property of argument.properties) {
+        if (
+          ts.isPropertyAssignment(property) &&
+          property.name.getText(source) === 'selector' &&
+          ts.isStringLiteralLike(property.initializer)
+        ) {
+          selector = property.initializer.text;
+        }
+      }
+    }
+    if (selector) {
+      components.push({ selector, className: stmt.name.text });
+    }
+  }
+  if (components.length === 0) {
+    return null;
+  }
+  const classified = strings.classify(componentName);
+  const matched = components.find(
+    (component) =>
+      component.className === classified ||
+      component.className === `${classified}Component` ||
+      component.className.endsWith(`${classified}Component`)
+  );
+  return matched ?? components[0] ?? null;
 }
 
 export function parseThemeFile(tree: Tree, themePath: string, componentName: string): IParsedThemeResult {
@@ -251,7 +307,8 @@ export function parseThemeFile(tree: Tree, themePath: string, componentName: str
     path.posix.dirname(themePath),
     `${strings.dasherize(componentName)}.component.ts`
   );
-  const inputNames = readInputNames(tree, componentPath);
+  const inputs = readInputs(tree, componentPath);
+  const declaration = readComponentDeclaration(tree, componentPath, componentName);
 
   if (themeInterface) {
     for (const member of themeInterface.members) {
@@ -267,10 +324,13 @@ export function parseThemeFile(tree: Tree, themePath: string, componentName: str
         if (resolved.resolved) {
           if (slotName === 'interaction') {
             hasInteraction = resolved.options.includes('disabled');
-          } else if (inputNames && !inputNames.has(slotName)) {
+          } else if (inputs && !inputs.has(slotName)) {
             unresolvedSlots.push({ name: slotName, reason: 'no-input' });
           } else {
-            resolvedSlots.push({ name: slotName, options: resolved.options });
+            const initial = inputs?.get(slotName);
+            const slot: IResolvedSlot = { name: slotName, options: resolved.options };
+            if (initial && ts.isStringLiteralLike(initial)) slot.initial = initial.text;
+            resolvedSlots.push(slot);
           }
         } else {
           unresolvedSlots.push({ name: slotName, typeName: resolved.typeName });
@@ -279,30 +339,33 @@ export function parseThemeFile(tree: Tree, themePath: string, componentName: str
     }
   }
 
-  const normalizedPath = path.posix.normalize(themePath);
-  const parts = normalizedPath.split('/');
-  const compIndex = parts.indexOf('components');
-  let category = '';
-  if (compIndex !== -1 && parts.length > compIndex + 2) {
-    const intermediate = parts.slice(compIndex + 1, parts.length - 2);
-    if (intermediate.length > 0) {
-      category = intermediate.map((p) => strings.classify(p)).join('/');
-    }
-  }
-
   const classifiedName = strings.classify(componentName);
-  const title = category ? `${category}/${classifiedName}` : classifiedName;
-
-  const compDir = path.posix.dirname(normalizedPath).replace(/^\//, '');
-  const relativeComponentPath = `../${compDir.replace(/^src\//, '')}/${strings.dasherize(componentName)}.component`;
-
   return {
     componentName,
-    componentClassName: `Dcf${classifiedName}Component`,
-    title,
-    relativeComponentPath,
+    componentClassName: declaration?.className ?? `Dcf${classifiedName}Component`,
+    ...(declaration && { componentSelector: declaration.selector }),
+    title: storyTitle(themePath, componentName),
     resolvedSlots,
     unresolvedSlots,
     hasInteraction,
   };
+} /** `form-elements` as `Form Elements`. */
+const words = (value: string): string => strings.dasherize(value).split('-').map(strings.capitalize).join(' ');
+
+/**
+ * @description Storybook title of a component, from where it lives.
+ * @summary `src/lib/components/form-elements/pin` gives `For Angular/Form Elements/Pin` and `src/gantt/components/gantt`
+ * gives `Libraries/Gantt/Gantt`. Any other place has no group.
+ * @param {string} themePath - Path of the `theme.ts` of the component.
+ * @param {string} componentName - Name of the component.
+ * @return {string} The title.
+ */
+function storyTitle(themePath: string, componentName: string): string {
+  const folders = path.posix.normalize(themePath).replace(/^\//, '').split('/').slice(0, -2);
+  const [root, entry] = folders;
+  const components = folders.indexOf('components');
+  const category = components === -1 ? [] : folders.slice(components + 1);
+  const isEntry = root === 'src' && entry && entry !== 'app' && entry !== 'components';
+  const group = !isEntry ? [] : entry === 'lib' ? ['For Angular'] : ['Libraries', words(entry)];
+  return [...group, ...category.map(words), words(componentName)].join('/');
 }

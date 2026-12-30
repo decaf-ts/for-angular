@@ -5,6 +5,7 @@
  * read-only branch, the field group and input wrappers, the native file input base and its
  * disabled state classes, the hint text, and the preview row shown once a file is chosen.
  */
+import { DISABLED_FIELD_CLASSES } from '../../../shared/constants';
 
 /**
  * @description Class map describing the visual contract of the file input component.
@@ -68,7 +69,7 @@ export const fileInputTheme = {
   input:
     'focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:focus:border-primary-300 h-(--dcf-control-height) w-full overflow-hidden rounded-lg border border-gray-300 text-sm text-gray-500 shadow-theme-xs transition-colors file:mr-5 file:border-collapse file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:h-full file:py-0 file:pl-3.5 file:pr-3 file:text-sm file:text-gray-700 placeholder:text-gray-500 hover:file:bg-gray-100 focus:file:ring-primary-300 dark:border-gray-700 dark:[color-scheme:dark] dark:text-gray-400 dark:file:border-gray-600 dark:file:bg-white/[0.06] dark:file:text-gray-200 dark:hover:file:bg-white/[0.12] dark:placeholder:text-white/50 ',
   inputDefault: 'bg-transparent dark:bg-gray-900 ',
-  inputDisabled: 'bg-gray-100 dark:bg-gray-800 opacity-50 cursor-not-allowed ',
+  inputDisabled: DISABLED_FIELD_CLASSES + ' ',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
   previewRow:
     'flex min-h-(--dcf-control-height) items-center gap-3 rounded-lg border border-gray-200 bg-white px-2 py-0.5 dark:border-gray-700 dark:bg-white/[0.03]',

@@ -1,5 +1,7 @@
 import {
   Component,
+  ElementRef,
+  HostListener,
   inject,
   input,
   signal,
@@ -56,12 +58,24 @@ import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from './graph-breadcrumbs.component';
 import { GraphWorkflowCreateModalComponent, type GraphWorkflowCreateResult } from './graph-workflow-create.modal';
 import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFormModel';
+import { DcfAlertComponent } from '../../../lib/components/alert/alert.component';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
+import { DcfIconComponent } from '../../../lib/components/icon/icon.component';
+import { DcfSpinnerComponent } from '../../../lib/components/spinner/spinner.component';
+import type { IAppGraphPageTheme } from './theme';
+import { appGraphPageTheme } from './theme';
 
 @Component({
   selector: 'app-graph',
   standalone: true,
   imports: [
     IonContent,
+    DcfAlertComponent,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfIconComponent,
+    DcfSpinnerComponent,
     GraphRendererComponent,
     GraphToolbarComponent,
     GraphBreadcrumbsComponent,
@@ -88,13 +102,15 @@ import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFo
     { provide: GRAPH_DEV_MODE, useFactory: () => isDevMode() },
   ],
   templateUrl: './graph.page.html',
-  styleUrl: './graph.page.scss',
+  host: { class: 'block h-full' },
 })
 /**
  * Graph editor demo page (DECAF-50 canonical frontend): hosts the catalogue
  * service and composite source, the document store, run clients, and the
  * diagram renderer; wires mutations to history/autosave and drives the run
- * lifecycle UI.
+ * lifecycle UI. Built on the kit standard: `ngx-decaf-alert` for the backend
+ * warning, the Tailwind class map in `theme.ts` for the page shell layout and
+ * no component stylesheet.
  */
 export class GraphPage implements OnInit, OnDestroy {
   /** Bounded backoff (ms) between run-result fetch attempts (G3-33). */
@@ -102,6 +118,9 @@ export class GraphPage implements OnInit, OnDestroy {
 
   /** Canonical demo workflow id (bare `graph` route, e2e fixture). */
   private static readonly DEMO_WORKFLOW_ID = 'text-pipeline-workflow';
+
+  /** Tailwind class map of the page shell (`theme.ts`). */
+  protected readonly theme: IAppGraphPageTheme = appGraphPageTheme;
 
   readonly workflowRoot = TextPipelineWorkflow;
 
@@ -120,7 +139,9 @@ export class GraphPage implements OnInit, OnDestroy {
    */
   @Input()
   set workflowId(value: string | null | undefined) {
-    this.workflowIdValue = value === undefined || value === null || value === '' ? GraphPage.DEMO_WORKFLOW_ID : value;
+    const next = value === undefined || value === null || value === '' ? GraphPage.DEMO_WORKFLOW_ID : value;
+    if (next !== this.workflowIdValue) graphInspection.closeDialog();
+    this.workflowIdValue = next;
   }
   /** Returns the effective workflow id: route param, created id, or the demo default. */
   get workflowId(): string {
@@ -234,6 +255,36 @@ export class GraphPage implements OnInit, OnDestroy {
   /** Whether the current workflow name may be renamed in place (§13). */
   readonly renamable = computed(() => this.operation !== 'read');
 
+  /** Whether the Auto-save switch is on (drives the Save options menu). */
+  readonly autoSaveEnabled = this.autoSave.enabled;
+  /** Whether a save is currently in flight (drives the Save label and disabled state). */
+  readonly isSaving = this.saveService.saving;
+  /** Whether the selected engine allows editing/saving a workflow. */
+  readonly canSaveWorkflow = this.capabilities.canUpdateWorkflow;
+  /** Whether the Save options menu (Save now + Auto-save switch) is open. */
+  readonly saveMenuOpen = signal(false);
+
+  /**
+   * Whether Save is blocked (R2-3(8)): a loose/invalid graph must fail validation on
+   * save exactly as it does on Run (D5/G3-17), and the selected engine's capability
+   * manifest must not declare edit/update `NOT_SUPPORTED` (SAA-707). An invalid graph
+   * is never submittable, so Save is disabled and its title surfaces the structured
+   * issue count.
+   */
+  readonly saveDisabled = computed(() => this.isSaving() || this.graphInvalid() || !this.canSaveWorkflow());
+
+  /** Save affordance title, surfacing the capability block or issue count. */
+  readonly saveTitle = computed(() =>
+    !this.canSaveWorkflow()
+      ? 'The selected engine does not support editing/saving workflows'
+      : this.graphInvalid()
+        ? `Fix ${this.graphValidityIssues().length} graph validation issue(s) before saving`
+        : 'Save workflow'
+  );
+
+  /** Wrapper of the Save split control and its menu; outside clicks close the menu. */
+  @ViewChild('saveControl', { read: ElementRef }) private saveControl?: ElementRef<HTMLElement>;
+
   /** First-save create modal visibility (§13 "Saving & validation"). */
   readonly createModalOpen = signal(false);
 
@@ -294,9 +345,13 @@ export class GraphPage implements OnInit, OnDestroy {
         this.workflowRunnable.set(summary?.runnable !== false);
         if (document) {
           this.workflowName.set(document.name ?? this.workflowId);
-          this.renderer?.restoreFromDocument({ document });
+          if (this.replayRun) this.renderer?.restoreFromDocument({ document }, false);
+          else this.renderer?.restoreFromDocument({ document });
           if (this.replayRun) await this.replayRecordedRun(this.replayRun, document);
-          else if (this.autorun) await this.runWorkflow();
+          else if (this.autorun) {
+            await this.renderer?.whenLoadArrangeSettled?.();
+            await this.runWorkflow();
+          }
           return;
         }
       }
@@ -312,9 +367,13 @@ export class GraphPage implements OnInit, OnDestroy {
       const document = loaded ? (loaded.document ?? (loaded as unknown as GraphWorkflowDocument)) : null;
       if (!document) return;
       this.workflowName.set(document.name ?? '');
-      this.renderer?.restoreFromDocument({ document });
+      if (this.replayRun) this.renderer?.restoreFromDocument({ document }, false);
+      else this.renderer?.restoreFromDocument({ document });
       if (this.replayRun) await this.replayRecordedRun(this.replayRun, document);
-      else if (this.autorun) await this.runWorkflow();
+      else if (this.autorun) {
+        await this.renderer?.whenLoadArrangeSettled?.();
+        await this.runWorkflow();
+      }
     } catch {
       // Backend without a saved workflow: keep the canvas-derived document.
     }
@@ -323,6 +382,9 @@ export class GraphPage implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.eventsSubscription?.unsubscribe();
     this.teardownCanonicalRuns();
+    // The inspection store is a module singleton: a dialog left open here would
+    // reopen on the next workflow's renderer with the previous workflow's node id.
+    graphInspection.closeDialog();
   }
 
   onNodeDragEnded(): void {
@@ -355,6 +417,41 @@ export class GraphPage implements OnInit, OnDestroy {
     // (`{ document, editor?, metadata? }`, §4.26 R2-2) and restores through
     // the document-first path.
     this.renderer?.restoreFromSnapshot(snapshot);
+  }
+
+  /** Toggles the Save options menu (Save now + Auto-save switch). */
+  toggleSaveMenu(): void {
+    this.saveMenuOpen.update((open) => !open);
+  }
+
+  /**
+   * Saves from the Save button or the Save options menu, closing the menu first.
+   */
+  async onSave(): Promise<void> {
+    if (this.saveDisabled()) return;
+    this.saveMenuOpen.set(false);
+    await this.onSaveWorkflow();
+  }
+
+  /**
+   * Applies the Auto-save switch state emitted by the kit checkbox.
+   *
+   * @param event - Change detail emitted by `ngx-decaf-checkbox`; `value` is `'true'` when on.
+   */
+  onAutoSaveToggle(event: { value?: unknown }): void {
+    this.autoSave.setEnabled(event.value === 'true');
+  }
+
+  /**
+   * Closes the Save options menu when a click lands outside the Save control.
+   *
+   * @param event - The document click event.
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.saveControl?.nativeElement.contains(event.target as Node)) {
+      this.saveMenuOpen.set(false);
+    }
   }
 
   /**
@@ -754,7 +851,9 @@ export class GraphPage implements OnInit, OnDestroy {
         this.documentStore.document() ?? ({} as GraphWorkflowDocument)
       );
       if (executed !== loaded) {
-        this.renderer?.restoreFromDocument({ document: result.document });
+        // Replay restore keeps the executed version's saved positions; the
+        // load-time auto-arrange must not replace them.
+        this.renderer?.restoreFromDocument({ document: result.document }, false);
         graphRunLog.recordLifecycle('restored', `Restored the version executed by run '${runId}'.`, { runId });
       }
     }

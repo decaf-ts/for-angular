@@ -72,6 +72,18 @@ describe('DcfCronBuilderComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('limits the step fields through the native maxlength (4 for hour, 2 for the others)', () => {
+    const limits = component.fields().flatMap((field) => {
+      const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+        `input[aria-label="component.cron_builder.step_value.${field}"]`
+      );
+      return input ? [[field, input.maxLength]] : [];
+    });
+
+    expect(limits.length).toBeGreaterThan(1);
+    for (const [field, limit] of limits) expect(limit).toBe(field === 'hour' ? 4 : 2);
+  });
+
   it('exposes writable handler and event registries for model-driven render hooks', () => {
     expect(component.handlers()).toEqual({});
     expect(component.events()).toEqual({});
@@ -167,6 +179,14 @@ describe('DcfCronBuilderComponent', () => {
     expect(stepperButtons).toHaveLength(stepInputs.length * 2);
     expect(stepInputs.every((input) => input.getAttribute('aria-label')?.trim())).toBe(true);
     expect(stepperButtons.every((button) => button.getAttribute('aria-label')?.trim())).toBe(true);
+  });
+
+  it('should name the native clear button of the daily-at preset', () => {
+    const host = (fixture.nativeElement as HTMLElement).querySelector('ngx-decaf-button[title]') as HTMLElement;
+    const name = host.getAttribute('title');
+
+    expect(name).toBeTruthy();
+    expect(host.querySelector('button')?.getAttribute('aria-label')).toBe(name);
   });
 
   it('should not render unnamed focusable controls inside aria-hidden content', () => {

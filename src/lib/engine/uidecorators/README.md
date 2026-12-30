@@ -22,6 +22,26 @@ without it). Each `@uipage(config)` marks one route property. The property's `de
 a component page when it is an Angular component; `Object` or an unknown type uses explicit
 `loadComponent` or the default lazy `DcfPageComponent`.
 
+## Keys accepted by `@uipage`
+
+- Consumed by the transformation: `path`, `model`, `page`, `views`, `list`, `crud`, `operation`,
+  `modelId`, `handlers`, `showMenu`, `showHeader`, `title`, `menu`, `data`, `children`, `isCrud`.
+- Angular `Route` keys, copied to the route: `redirectTo`, `pathMatch`, `matcher`, `outlet`,
+  `canActivate`, `canActivateChild`, `canDeactivate`, `canMatch`, `canLoad`, `resolve`,
+  `providers`, `runGuardsAndResolvers`, `title`, `loadComponent`, `component`, `loadChildren`.
+  A `matcher` is copied only when the route declares no `path` (Angular rejects both together).
+  A `canLoad` declared in `@uipage` stays on its own route only: children do not receive it,
+  unless the route also has `@uiguard`, whose `inheritKeys` mode then applies to it like any
+  other key.
+- Access keys, copied to the route: `blockOperations`, `requires`, `roles`, `namespaces`. Children
+  receive them; on a route that also has `@uiguard`, its `inheritKeys` mode decides.
+- Any other key is accepted by the type and dropped. Put application keys in `@uiguard`.
+
+`@uiguard` is the recommended form for access rules: it is the decorator meant for them and keeps
+access in one place. `@uipage` accepts the access keys only as a tolerance. When both decorators
+give the same key, `@uiguard` wins, `[]` included. `page.blockOperations` is a page input only
+(not on the route, not inherited by children) and yields to a route-level `blockOperations`.
+
 ## `@uiguard(config?, inheritKeys?, handler?)` — application keys and callbacks
 
 `@uiguard` stores application access keys, such as `roles`, `namespaces`, `requires`,
@@ -51,7 +71,7 @@ The inheritance mode itself is never written to the Angular route.
 In `true` mode, inherited keys exclude route structure and Angular guard slots:
 `path`, `children`, `loadComponent`, `component`, `loadChildren`, `outlet`, `resolve`, `menu`,
 `data`, `redirectTo`, `pathMatch`, `providers`, `canActivate`, `canActivateChild`, `canMatch`,
-and `canDeactivate`.
+`canDeactivate`, and `matcher`.
 
 Props containing `canActivate`, `canActivateChild`, `canMatch`, `canDeactivate`, or `inheritKeys`
 throw `InternalError` during route construction. Use a slot decorator or the second `inheritKeys`
@@ -110,7 +130,8 @@ its prototype slot method (`typeof guard.prototype[slot] === 'function'`) and wr
 
 ### `blockOperations`
 
-1. An explicit route value wins, including `[]` (which allows every operation).
+1. An explicit route value wins, including `[]` (which allows every operation). `@uiguard` wins
+   over `@uipage`.
 2. Otherwise, a model route gets the CRUD operations its model blocks (`@BlockOperations`, checked
    with `isOperationBlocked`); the key is written only if at least one operation is blocked.
    An unregistered model name logs a warning and is skipped.

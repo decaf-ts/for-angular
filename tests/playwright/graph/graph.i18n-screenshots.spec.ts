@@ -236,10 +236,9 @@ async function openNodeEditModal(page: Page): Promise<void> {
   // the retired `app-graph-node-edit-modal`. Capture that edit surface.
   await openEditor(page);
   await openNodeEditor(page, 'ResultLogNode');
-  const inspection = page.locator('.graph-node-inspection');
+  const inspection = page.locator('[data-testid="graph-node-view"]');
   await expect(inspection).toBeVisible({ timeout: 15_000 });
-  await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
-  await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible({
+  await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible({
     timeout: 15_000,
   });
 }
@@ -266,7 +265,7 @@ async function openRunLog(page: Page): Promise<void> {
 
 async function openNodeInspection(page: Page): Promise<void> {
   await startMockedRun(page, completedRunBody());
-  const inspection = page.locator('.graph-node-inspection');
+  const inspection = page.locator('[data-testid="graph-node-view"]');
   // A shared dev server under the full Playwright lane can drop a single
   // double-click, so opening the split view is retried (bounded).
   for (let attempt = 0; attempt < 6; attempt += 1) {
@@ -282,13 +281,14 @@ async function openNodeInspection(page: Page): Promise<void> {
       await page.waitForTimeout(400);
     }
   }
-  await inspection.locator('#node-inspection-tab-output').click();
-  await expect(inspection.locator('#node-inspection-tab-output')).toHaveAttribute('aria-selected', 'true');
-  const outputPane = inspection.locator('.graph-node-inspection__output');
+  const outputPane = inspection.locator('[data-column="output"]');
   await expect(outputPane).toBeVisible();
-  // Wait for the run result fold to populate the split view before the
-  // screenshot, so the captured state shows the run inputs/outputs, never an
-  // empty inspection pane.
+  // Wait for the run result fold to populate the node dialog before the
+  // screenshot, so the captured state shows the run inputs/outputs, never empty
+  // side panes.
+  await expect(inspection.locator('[data-column="input"] app-graph-io-viewer').first()).toBeVisible({
+    timeout: 20_000,
+  });
   await expect(outputPane.locator('app-graph-io-viewer').first()).toBeVisible({
     timeout: 20_000,
   });

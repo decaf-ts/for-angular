@@ -1,136 +1,218 @@
 <section
-  class="graph-logs-dock"
-  [class.graph-logs-dock--open]="raised()"
+  [class]="theme.root"
+  [ngClass]="resizeActive() ? theme.borderActive : ''"
+  [style.height.px]="raised() ? panelHeight() : null"
+  data-testid="graph-logs-widget"
 >
-  <header class="graph-logs__header">
-    <button
-      type="button"
-      class="graph-logs__toggle"
-      [attr.aria-expanded]="raised()"
-      aria-controls="graph-logs-body"
-      [attr.aria-label]="raised() ? 'Collapse run log' : 'Open run log'"
+  @if (raised()) {
+    <div
+      role="separator"
+      tabindex="0"
+      aria-orientation="horizontal"
+      aria-label="Resize run console"
+      [attr.aria-valuenow]="panelHeight()"
+      [attr.aria-valuemin]="minHeight"
+      [attr.aria-valuemax]="maxHeight"
+      [class]="theme.resizeHandle"
+      data-testid="graph-logs-resize-handle"
+      (pointerenter)="handleResizeHover(true)"
+      (pointerleave)="handleResizeHover(false)"
+      (focus)="handleResizeFocus(true)"
+      (blur)="handleResizeFocus(false)"
+      (pointerdown)="handleResizePointerDown($event)"
+      (pointermove)="handleResizePointerMove($event)"
+      (pointerup)="handleResizePointerUp($event)"
+      (pointercancel)="handleResizePointerUp($event)"
+      (keydown)="handleResizeKeydown($event)"
+    ></div>
+  }
+
+  <header [class]="theme.header">
+    <ngx-decaf-button
+      shape="round"
+      color="light"
+      fill="clear"
+      [ariaExpanded]="raised()"
+      [ariaControls]="'graph-logs-body'"
+      [ariaLabel]="raised() ? 'Collapse run log' : 'Open run log'"
       [attr.title]="raised() ? 'Collapse run log' : 'Open run log'"
-      (click)="toggleOpen()"
+      (clickEvent)="toggleOpen()"
+      data-testid="graph-logs-toggle"
     >
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-        @if (raised()) {
-          <path d="M2 6 L8 6 L5 3 Z" fill="currentColor" />
-        } @else {
-          <path d="M2 3 L8 3 L5 6 Z" fill="currentColor" />
-        }
-      </svg>
-    </button>
+      <ngx-decaf-icon
+        [name]="raised() ? 'chevron-up' : 'chevron-down'"
+        [size]="theme.iconSize"
+      />
+    </ngx-decaf-button>
 
-    <span class="graph-logs__title">Run console</span>
+    <span [class]="theme.title">Run console</span>
 
-    <span class="graph-logs__count">
+    <span
+      [class]="theme.count"
+      data-testid="graph-logs-count"
+    >
       {{ store.counts().warnings }}&nbsp;W&nbsp;&middot;&nbsp;{{ store.counts().errors }}&nbsp;E
     </span>
 
-    @if (store.open()) {
-      <nav class="graph-logs__filters">
-        @for (option of levelOptions; track option) {
-          <button
-            type="button"
-            class="graph-logs__filter"
-            [class.graph-logs__filter--active]="store.filter() === option"
-            (click)="setFilter(option)"
-          >
-            {{ filterLabels[option] }}
-          </button>
-        }
-      </nav>
+    <div [class]="theme.actions">
+      @if (store.open()) {
+        <nav [class]="theme.filters">
+          @for (option of levelOptions; track option) {
+            <ngx-decaf-button
+              size="small"
+              [color]="store.filter() === option ? 'primary' : 'light'"
+              [fill]="store.filter() === option ? 'light' : 'clear'"
+              [ariaPressed]="store.filter() === option"
+              (clickEvent)="setFilter(option)"
+              [attr.data-testid]="'graph-logs-filter-' + option"
+            >
+              {{ filterLabels[option] }}
+            </ngx-decaf-button>
+          }
+        </nav>
 
-      <button
-        type="button"
-        class="graph-logs__icon-btn"
-        title="Clear log"
-        (click)="clearLogs()"
-      >
-        Clear
-      </button>
+        <ngx-decaf-button
+          size="small"
+          color="light"
+          fill="clear"
+          title="Clear log"
+          (clickEvent)="clearLogs()"
+          data-testid="graph-logs-clear"
+        >
+          Clear
+        </ngx-decaf-button>
 
-      <button
-        type="button"
-        class="graph-logs__icon-btn"
-        title="Dismiss console"
-        aria-label="Dismiss run console"
-        (click)="closeLogs()"
-      >
-        &times;
-      </button>
-    } @else {
-      <button
-        type="button"
-        class="graph-logs__handle"
-        title="Open run log"
-        aria-label="Open run log"
-        (click)="openLogs()"
-      >
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-          <path d="M2 3 L8 3 L5 6 Z" fill="currentColor" />
-        </svg>
-        <span class="graph-logs__handle-label">Run log</span>
-      </button>
-    }
+        <ngx-decaf-button
+          shape="round"
+          color="light"
+          fill="clear"
+          title="Dismiss console"
+          ariaLabel="Dismiss run console"
+          (clickEvent)="closeLogs()"
+          data-testid="graph-logs-dismiss"
+        >
+          <ngx-decaf-icon
+            name="x"
+            [size]="theme.iconSize"
+          />
+        </ngx-decaf-button>
+      } @else {
+        <ngx-decaf-button
+          size="small"
+          color="light"
+          fill="light"
+          title="Open run log"
+          ariaLabel="Open run log"
+          (clickEvent)="openLogs()"
+          data-testid="graph-logs-handle"
+        >
+          <ngx-decaf-icon
+            name="chevron-down"
+            [size]="theme.iconSize"
+          />
+          <span>Run log</span>
+        </ngx-decaf-button>
+      }
+    </div>
   </header>
 
   <div
     id="graph-logs-body"
-    class="graph-logs-dock__drawer"
-    [class.graph-logs]="store.open()"
+    [class]="theme.drawer"
+    [ngClass]="raised() ? theme.drawerOpen : theme.drawerClosed"
     [attr.aria-hidden]="raised() ? null : 'true'"
     [attr.inert]="raised() ? null : ''"
+    data-testid="graph-logs-drawer"
   >
-    <div class="graph-logs__body">
-      @if (store.lifecycle().length) {
-        <ol class="graph-logs__lifecycle">
-          @for (line of store.lifecycle(); track trackLifecycle($index, line)) {
-            <li
-              class="graph-logs__lifecycle-entry"
-              [class]="lifecycleClass(line)"
-            >
-              <span class="graph-logs__level graph-logs__level-badge">
-                {{ lifecycleLabel(line) }}
-              </span>
-              <span class="graph-logs__time">{{ entryTime(line) }}</span>
-              <span class="graph-logs__message">{{ line.message }}</span>
-            </li>
-          }
-        </ol>
-      }
-
-      @if (store.visibleEntries().length) {
-        <ol
-          #logList
-          class="graph-logs__list"
-        >
-          @for (entry of store.visibleEntries(); track trackEntry($index, entry)) {
-            <li
-              class="graph-logs__entry"
-              [class]="entryLevelClass(entry)"
-            >
-              <span class="graph-logs__level graph-logs__level-badge">
-                {{ entryLevelLabel(entry) }}
-              </span>
-              <span class="graph-logs__time">{{ entryTime(entry) }}</span>
-              @if (entry.nodeId) {
-                <span class="graph-logs__node" title="nodeId: {{ entry.nodeId }}">
-                  {{ entry.nodeId }}
+    <div [class]="theme.bodyScroll">
+      <div [class]="theme.body">
+        @if (store.lifecycle().length) {
+          <ol [class]="theme.lifecycleList">
+            @for (line of store.lifecycle(); track trackLifecycle($index, line)) {
+              <li
+                [class]="theme.row"
+                data-testid="graph-logs-lifecycle-entry"
+              >
+                <span [class]="theme.badgeCell">
+                  <span
+                    [class]="lifecycleBadgeClass(line)"
+                    data-testid="graph-logs-badge"
+                  >
+                    {{ lifecycleLabel(line) }}
+                  </span>
                 </span>
-              }
-              <span class="graph-logs__message">{{ entry.message }}</span>
-              @if (entry.payload !== null && entry.payload !== undefined) {
-                <code class="graph-logs__payload">{{ formatValue(entry.payload) }}</code>
-              }
-            </li>
-          }
-        </ol>
-      } @else if (store.entries().length) {
-        <p class="graph-logs__empty">No messages match the selected filter.</p>
-      } @else if (store.isEmpty()) {
-        <p class="graph-logs__empty">No run messages yet.</p>
-      }
+                <span [class]="theme.timeCell">
+                  <span [class]="theme.time">{{ entryTime(line) }}</span>
+                </span>
+                <span
+                  [class]="theme.messageCell"
+                  [ngClass]="lifecycleMessageClass(line)"
+                  data-testid="graph-logs-message"
+                >
+                  {{ line.message }}
+                </span>
+              </li>
+            }
+          </ol>
+        }
+
+        @if (store.visibleEntries().length) {
+          <ol [class]="theme.list">
+            @for (entry of store.visibleEntries(); track trackEntry($index, entry)) {
+              <li
+                [class]="theme.row"
+                data-testid="graph-logs-entry"
+              >
+                <span [class]="theme.badgeCell">
+                  <span
+                    [class]="entryBadgeClass(entry)"
+                    data-testid="graph-logs-badge"
+                  >
+                    {{ entryLevelLabel(entry) }}
+                  </span>
+                </span>
+                <span [class]="theme.timeCell">
+                  <span [class]="theme.time">{{ entryTime(entry) }}</span>
+                </span>
+                @if (entry.nodeId) {
+                  <span
+                    [class]="theme.nodeCell"
+                    [title]="'nodeId: ' + entry.nodeId"
+                  >
+                    <span [class]="theme.node">{{ entry.nodeId }}</span>
+                  </span>
+                }
+                <span
+                  [class]="theme.messageCell"
+                  [ngClass]="entryMessageClass(entry)"
+                  data-testid="graph-logs-message"
+                >
+                  {{ entry.message }}
+                </span>
+                @if (entry.payload !== null && entry.payload !== undefined) {
+                  <span [class]="theme.payloadCell">
+                    <code [class]="theme.payload">{{ formatValue(entry.payload) }}</code>
+                  </span>
+                }
+              </li>
+            }
+          </ol>
+        } @else if (store.entries().length) {
+          <p
+            [class]="theme.empty"
+            data-testid="graph-logs-empty"
+          >
+            No messages match the selected filter.
+          </p>
+        } @else if (store.isEmpty()) {
+          <p
+            [class]="theme.empty"
+            data-testid="graph-logs-empty"
+          >
+            No run messages yet.
+          </p>
+        }
+      </div>
     </div>
   </div>
 </section>

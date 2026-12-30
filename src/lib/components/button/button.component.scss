@@ -8,6 +8,13 @@
   width: 100%;
 }
 
+// The template wraps the button in a div: it must stretch too, or the button keeps its content width.
+:host([expand="block"]) > div,
+:host([expand="full"]) > div {
+  flex: 1;
+  min-width: 0;
+}
+
 button.dcf-button,
 a.dcf-button {
   text-transform: capitalize;

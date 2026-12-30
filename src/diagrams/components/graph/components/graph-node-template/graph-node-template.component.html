@@ -1,6 +1,16 @@
 <ng-diagram-base-node-template [node]="node()" [removeDefaultPorts]="true">
+  <ngx-decaf-context-menu
+    [items]="nodeMenuItems()"
+    [label]="nodeMenuLabel()"
+    [uid]="nodeMenuUid()"
+    [open]="nodeMenuOpen()"
+    [anchor]="nodeMenuAnchor()"
+    (closeEvent)="closeNodeMenu()"
+    (selectEvent)="onNodeMenuSelect($event)"
+  >
   <article
-    class="graph-node"
+    class="graph-node group"
+    [ngClass]="[theme.node, nodeStateClasses()]"
     [class.graph-node--selected]="isSelected()"
     [class.graph-node--connecting]="isConnecting()"
     [class.graph-node--pinned]="isPinned()"
@@ -12,8 +22,8 @@
     [class.graph-node--failed]="statusLabel() === 'failed'"
     [class.graph-node--skipped]="statusLabel() === 'skipped'"
     [class.graph-node--cached]="statusLabel() === 'cached'"
-    [style.--graph-accent]="node().data.color || '#5b21b6'"
-    [style.border-radius.px]="cornerRadiusPx()"
+    [style.--graph-accent]="node().data.color || 'var(--dcf-color-primary)'"
+    [style.border-radius]="nodeBorderRadius()"
     [attr.data-node-shape]="nodeShape()"
     tabindex="0"
     role="group"
@@ -21,85 +31,177 @@
     (dblclick)="openEditor($event)"
     (keydown)="onNodeKeydown($event)"
   >
-    <div class="graph-node__icon">
-      @if (iconSpriteHref(); as spriteHref) {
-        <svg class="graph-node__icon-svg" aria-hidden="true">
-          <use [attr.href]="spriteHref"></use>
-        </svg>
+    <div [class]="theme.icon">
+      @if (brandIcon(); as brand) {
+        <span
+          class="graph-node__icon-brand"
+          [ngClass]="theme.iconBrand"
+          [attr.data-brand]="brand"
+          aria-hidden="true"
+        ></span>
+      } @else if (iconName(); as iconName) {
+        <ngx-decaf-icon
+          class="graph-node__icon-svg"
+          [name]="iconName"
+          [size]="40"
+          [stroke]="2"
+          [className]="theme.iconSvg"
+        />
       } @else if (iconImageSrc(); as imageSrc) {
-        <img class="graph-node__icon-img" [src]="imageSrc" alt="" />
+        <img
+          class="graph-node__icon-img"
+          [ngClass]="theme.iconImg"
+          [src]="imageSrc"
+          alt=""
+        />
       } @else {
-        <span class="graph-node__icon-fallback">{{ iconFallback() }}</span>
+        <span
+          class="graph-node__icon-fallback"
+          [ngClass]="theme.iconFallback"
+        >{{ iconFallback() }}</span>
       }
     </div>
 
-    <span class="graph-node__name">{{ node().data.title }}</span>
+    <span
+      class="graph-node__name"
+      [ngClass]="theme.name"
+    >{{ node().data.title }}</span>
 
     @if (statusPill().state !== 'idle') {
       <span
         class="graph-node__status graph-node__status--{{ statusPill().state }}"
+        [ngClass]="[theme.status, theme.statusTone[statusPill().state]]"
         role="status"
         [attr.data-status]="statusPill().state"
-      >{{ statusPill().label }}</span>
+      >
+        <ngx-decaf-icon
+          [name]="statusIcon()"
+          [size]="10"
+          [className]="statusPill().state === 'running' ? 'animate-spin' : ''"
+        />
+        <span class="sr-only">{{ statusPill().label }}</span>
+      </span>
     }
 
-    <div class="graph-node__actions">
-      <button
-        type="button"
-        class="graph-node__btn graph-node__btn--disable"
-        [class.graph-node__btn--disabled]="isDisabled()"
-        [attr.aria-pressed]="isDisabled()"
-        [attr.aria-label]="disableLabel()"
+    <div
+      class="graph-node__actions"
+      [ngClass]="[theme.actions, actionsRevealed() ? theme.actionsVisible : theme.actionsHidden]"
+    >
+      <ngx-decaf-button
+        shape="round"
+        fill="clear"
+        color="light"
+        [unstyled]="true"
+        [className]="theme.actionButton + ' graph-node__btn graph-node__btn--disable' + (isDisabled() ? ' ' + theme.actionTone.disabled : ' ' + theme.actionTone.idle)"
+        [ariaLabel]="disableLabel()"
+        [ariaPressed]="isDisabled()"
         [attr.title]="disableLabel()"
-        (click)="toggleDisabled($event)"
+        (clickEvent)="toggleDisabled($event)"
         (mousedown)="$event.stopPropagation()"
-      >{{ isDisabled() ? '▶' : '⏸' }}</button>
+      >
+        <ngx-decaf-icon
+          [name]="isDisabled() ? 'player-play' : 'player-pause'"
+          [size]="theme.actionIconSize"
+        />
+      </ngx-decaf-button>
 
       @if (isPinnable()) {
-        <button
-          type="button"
-          class="graph-node__btn graph-node__btn--pin"
-          [class.graph-node__btn--pinned]="isPinned()"
-          [attr.aria-pressed]="isPinned()"
-          [attr.aria-label]="pinLabel()"
+        <ngx-decaf-button
+          shape="round"
+          fill="clear"
+          color="light"
+          [unstyled]="true"
+          [className]="theme.actionButton + ' graph-node__btn graph-node__btn--pin' + (isPinned() ? ' graph-node__btn--pinned ' + theme.actionTone.pinned : ' ' + theme.actionTone.pin)"
+          [ariaLabel]="pinLabel()"
+          [ariaPressed]="isPinned()"
           [attr.title]="pinLabel()"
-          (click)="pinNode($event)"
+          (clickEvent)="pinNode($event)"
           (mousedown)="$event.stopPropagation()"
-        >&#128204;</button>
+        >
+          <ngx-decaf-icon
+            name="pin"
+            [size]="theme.actionIconSize"
+          />
+        </ngx-decaf-button>
       }
 
-      <button
-        type="button"
-        class="graph-node__btn graph-node__btn--delete"
-        [attr.aria-label]="deleteLabel()"
+      <ngx-decaf-button
+        shape="round"
+        fill="clear"
+        color="light"
+        [unstyled]="true"
+        [className]="theme.actionButton + ' graph-node__btn graph-node__btn--delete ' + theme.actionTone.delete"
+        [ariaLabel]="deleteLabel()"
         [attr.title]="deleteLabel()"
-        (click)="deleteNode($event)"
+        (clickEvent)="deleteNode($event)"
         (mousedown)="$event.stopPropagation()"
-      >&times;</button>
+      >
+        <ngx-decaf-icon
+          name="trash"
+          [size]="theme.actionIconSize"
+        />
+      </ngx-decaf-button>
+
+      <ngx-decaf-button
+        shape="round"
+        fill="clear"
+        color="light"
+        [unstyled]="true"
+        [className]="theme.actionButton + ' graph-node__btn graph-node__btn--menu ' + theme.actionTone.idle"
+        [ariaLabel]="nodeMenuLabel()"
+        [attr.title]="nodeMenuLabel()"
+        [ariaHasPopup]="'menu'"
+        [ariaExpanded]="nodeMenuOpen()"
+        [ariaControls]="nodeMenuUid()"
+        (clickEvent)="toggleNodeMenu($event)"
+      >
+        <ngx-decaf-icon
+          name="dots"
+          [size]="theme.actionIconSize"
+        />
+      </ngx-decaf-button>
     </div>
 
-    <div class="graph-node__ports graph-node__ports--in">
+    <div
+      class="graph-node__ports graph-node__ports--in"
+      [ngClass]="[theme.ports, theme.portsIn]"
+    >
       @for (port of inputPorts(); track port.path || port.property) {
         <div
           class="graph-node__port graph-node__port--in"
+          [ngClass]="[theme.port, theme.portIn]"
           [class.graph-node__port--connected]="connectedPortIds().has(canvasPortId(port))"
           [class.graph-node__port--default]="isDefaultPort(port)"
           [class.graph-node__port--required]="port.required === true"
           [class.graph-node__port--value-bound]="portBindingMode(port) === 'value'"
         >
-          <span class="graph-node__port-label">{{ port.label || port.property }}</span>
+          <span
+            class="graph-node__port-label"
+            [ngClass]="[
+              theme.portLabel,
+              theme.portLabelIn,
+              portLabelTone(port, portBindingMode(port) === 'value')
+            ]"
+          >{{ port.label || port.property }}</span>
           @if (portValueBadge(port); as valueBadge) {
-            <span class="graph-node__port-value">{{ valueBadge }}</span>
+            <span
+              class="graph-node__port-value"
+              [ngClass]="[theme.portValue, theme.portValueIn]"
+            >{{ valueBadge }}</span>
           }
           <ng-diagram-port [id]="canvasPortId(port)" type="target" side="left" />
         </div>
       }
     </div>
 
-    <div class="graph-node__ports graph-node__ports--out">
+    <div
+      class="graph-node__ports graph-node__ports--out"
+      [ngClass]="[theme.ports, theme.portsOut]"
+    >
       @for (port of outputPorts(); track port.path || port.property) {
         <div
           class="graph-node__port graph-node__port--out"
+          [ngClass]="[theme.port, theme.portOut, isGhostPort(port) ? theme.portGhost : '']"
           [class.graph-node__port--connected]="connectedPortIds().has(canvasPortId(port))"
           [class.graph-node__port--default]="isDefaultPort(port)"
           [class.graph-node__port--required]="port.required === true"
@@ -107,11 +209,18 @@
           [attr.data-ghost-port]="isGhostPort(port) ? 'true' : null"
         >
           @if (isGhostPort(port)) {
-            <span class="graph-node__port-stub" aria-hidden="true"></span>
+            <span
+              class="graph-node__port-stub"
+              [ngClass]="theme.portStub"
+              aria-hidden="true"
+            ></span>
           } @else {
             <ng-diagram-port [id]="canvasPortId(port)" type="source" side="right" />
           }
-          <span class="graph-node__port-label">{{ port.label || port.property }}</span>
+          <span
+            class="graph-node__port-label"
+            [ngClass]="[theme.portLabel, theme.portLabelOut, portLabelTone(port, false)]"
+          >{{ port.label || port.property }}</span>
         </div>
       }
     </div>
@@ -119,20 +228,26 @@
     @if (connectionZoneGroups().length) {
       @for (group of connectionZoneGroups(); track group.key) {
         <div
-          class="graph-node__ports graph-node__ports--connection graph-node__zone--{{ group.zoned ? group.side + '-' + group.align : 'legacy' }}"
+          class="graph-node__ports graph-node__ports--connection"
+          [ngClass]="[theme.ports, connectionZoneClass(group)]"
         >
           @for (port of group.ports; track port.path || port.property) {
             <div
               class="graph-node__port graph-node__port--connection"
+              [ngClass]="[theme.port, theme.portConnection]"
               [class.graph-node__port--connected]="connectedPortIds().has(canvasPortId(port))"
               [style.--connection-color]="connectionColor(port.graph?.category)"
             >
               <ng-diagram-port [id]="canvasPortId(port)" type="target" [side]="connectionPortSide(port)" />
-              <span class="graph-node__port-label">{{ port.graph?.category || port.label || port.property }}</span>
+              <span
+                class="graph-node__port-label"
+                [ngClass]="[theme.portLabel, connectionLabelClass(group.side), portLabelTone(port, false)]"
+              >{{ port.graph?.category || port.label || port.property }}</span>
             </div>
           }
         </div>
       }
     }
   </article>
+  </ngx-decaf-context-menu>
 </ng-diagram-base-node-template>

@@ -27,8 +27,11 @@ export class GraphHistoryService {
   private readonly limit = inject(GRAPH_HISTORY_LIMIT);
   private readonly histories = new Map<string, WorkflowHistory>();
   private readonly activeWorkflowId = signal<string | null>(null);
+  /** Bumped on every history mutation so computed readers re-evaluate after push/undo/redo/clear. */
+  private readonly stateRevision = signal(0);
 
   readonly canUndo = computed(() => {
+    this.stateRevision();
     const id = this.activeWorkflowId();
     if (!id) return false;
     const h = this.histories.get(id);
@@ -36,11 +39,15 @@ export class GraphHistoryService {
   });
 
   readonly canRedo = computed(() => {
+    this.stateRevision();
     const id = this.activeWorkflowId();
     if (!id) return false;
     const h = this.histories.get(id);
     return !!h && h.cursor < h.entries.length - 1;
   });
+
+  /** Reactive mutation counter; read it in computed readers that query per-workflow history. */
+  readonly revision = this.stateRevision.asReadonly();
 
   setActiveWorkflow(workflowId: string): void {
     this.activeWorkflowId.set(workflowId);
@@ -70,6 +77,7 @@ export class GraphHistoryService {
     }
 
     h.cursor = h.entries.length - 1;
+    this.stateRevision.update((revision) => revision + 1);
     this.activeWorkflowId.set(workflowId);
   }
 
@@ -77,6 +85,7 @@ export class GraphHistoryService {
     const h = this.histories.get(workflowId);
     if (!h || h.cursor <= 0) return undefined;
     h.cursor--;
+    this.stateRevision.update((revision) => revision + 1);
     return h.entries[h.cursor];
   }
 
@@ -84,6 +93,7 @@ export class GraphHistoryService {
     const h = this.histories.get(workflowId);
     if (!h || h.cursor >= h.entries.length - 1) return undefined;
     h.cursor++;
+    this.stateRevision.update((revision) => revision + 1);
     return h.entries[h.cursor];
   }
 
@@ -105,10 +115,12 @@ export class GraphHistoryService {
 
   clear(workflowId: string): void {
     this.histories.delete(workflowId);
+    this.stateRevision.update((revision) => revision + 1);
   }
 
   clearAll(): void {
     this.histories.clear();
+    this.stateRevision.update((revision) => revision + 1);
   }
 
   setLimit(_limit: number): void {

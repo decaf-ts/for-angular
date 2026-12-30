@@ -46,6 +46,13 @@ export class DcfImageComponent {
    * @memberOf DcfImageComponent
    */
   caption = input('');
+  /**
+   * @description Native `loading` attribute of the rendered `<img>`.
+   * @summary `'lazy'` by default; pass `'eager'` for above-the-fold images.
+   * @type {InputSignal<'eager' | 'lazy'>}
+   * @memberOf DcfImageComponent
+   */
+  loading = input<'eager' | 'lazy'>('lazy');
 }
 
 @Component({
@@ -83,6 +90,14 @@ export class DcfImageGridComponent {
   images = input.required<{ src: string; alt?: string; caption?: string }[]>();
   columns = input<1 | 2 | 3>(2);
   className = input('');
+  /**
+   * @description Native `loading` attribute of every rendered `<img>`.
+   * @summary `'lazy'` by default; forwarded to each captioned `ngx-decaf-image` and
+   * bound on each captionless `<img>`.
+   * @type {InputSignal<'eager' | 'lazy'>}
+   * @memberOf DcfImageGridComponent
+   */
+  loading = input<'eager' | 'lazy'>('lazy');
 
   gridClass = computed(() => {
     const cols: Record<1 | 2 | 3, string> = {

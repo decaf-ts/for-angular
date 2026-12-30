@@ -490,4 +490,92 @@ describe('NgxMediaService', () => {
       expect(target.innerHTML).toBe('');
     });
   });
+
+  describe('light/dark crossfade (view transition)', () => {
+    const root = document.documentElement;
+    let updates: Array<() => void>;
+    let skipped: number;
+
+    const stubTransitions = (): void => {
+      updates = [];
+      skipped = 0;
+      Object.defineProperty(document, 'startViewTransition', {
+        configurable: true,
+        value: (update: () => void) => {
+          let done!: () => void;
+          const updateCallbackDone = new Promise<void>((resolve) => (done = resolve));
+          updates.push(() => {
+            update();
+            done();
+          });
+          return {
+            ready: Promise.reject(new Error('skipped')),
+            updateCallbackDone,
+            finished: updateCallbackDone,
+            skipTransition: () => skipped++,
+          };
+        },
+      });
+    };
+    const reducedMotion = (reduce: boolean): void => {
+      matchesDark = reduce;
+    };
+
+    afterEach(() => {
+      delete (document as unknown as Record<string, unknown>)['startViewTransition'];
+      root.removeAttribute('data-dcf-palette-transition');
+    });
+
+    it('changes class and signal together, inside the transition', async () => {
+      stubTransitions();
+      reducedMotion(false);
+      const service = TestBed.inject(NgxMediaService);
+      const set = service.setColorScheme(WindowColorSchemes.dark);
+      expect(root.classList.contains(darkClass)).toBe(false);
+      expect(service.isDarkModeSignal()).toBe(false);
+      expect(root.hasAttribute('data-dcf-palette-transition')).toBe(true);
+      updates[0]();
+      expect(root.classList.contains(darkClass)).toBe(true);
+      expect(service.isDarkModeSignal()).toBe(true);
+      await set;
+      await vi.waitFor(() => expect(root.hasAttribute('data-dcf-palette-transition')).toBe(false));
+    });
+
+    it('changes at once without the API and with reduced motion', () => {
+      const service = TestBed.inject(NgxMediaService);
+      reducedMotion(false);
+      void service.setColorScheme(WindowColorSchemes.dark);
+      expect(root.classList.contains(darkClass)).toBe(true);
+      stubTransitions();
+      reducedMotion(true);
+      void service.setColorScheme(WindowColorSchemes.light);
+      expect(root.classList.contains(darkClass)).toBe(false);
+      expect(updates).toHaveLength(0);
+    });
+
+    it('does not fade on first load or when the system preference changes', async () => {
+      stubTransitions();
+      NgxMediaService.allowDarkMode();
+      matchesDark = false;
+      const service = TestBed.inject(NgxMediaService);
+      await service.initTheme(WindowColorSchemes.dark);
+      expect(root.classList.contains(darkClass)).toBe(true);
+      matchMediaListener?.({ matches: false } as MediaQueryListEvent);
+      await vi.waitFor(() => expect(root.classList.contains(darkClass)).toBe(false));
+      expect(updates).toHaveLength(0);
+    });
+
+    it('survives quick toggles: the running transition is skipped and the last choice wins', () => {
+      stubTransitions();
+      reducedMotion(false);
+      const service = TestBed.inject(NgxMediaService);
+      expect(service.toggleDarkMode()).toBe(WindowColorSchemes.dark);
+      expect(service.toggleDarkMode()).toBe(WindowColorSchemes.light);
+      expect(skipped).toBe(1);
+      updates.forEach((update) => update());
+      expect(service.getColorScheme()).toBe(WindowColorSchemes.light);
+      expect(root.classList.contains(darkClass)).toBe(false);
+      expect(root.hasAttribute('data-dcf-palette-transition')).toBe(false);
+    });
+  });
 });

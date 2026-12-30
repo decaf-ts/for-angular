@@ -8,6 +8,8 @@
  */
 import { vi, type Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ModalController } from '@ionic/angular';
 import type { GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 
@@ -34,7 +36,8 @@ interface Rendered {
 function render(disabled?: boolean, parameterDefs: GraphParameterDefinition[] = []): Rendered {
   const dismiss = vi.fn();
   TestBed.configureTestingModule({
-    providers: [{ provide: ModalController, useValue: { dismiss } }],
+    imports: [TranslateModule.forRoot()],
+    providers: [{ provide: ModalController, useValue: { dismiss } }, provideRouter([])],
   });
   const fixture = TestBed.createComponent(GraphNodeEditModalComponent);
   fixture.componentRef.setInput('nodeId', 'node-1');

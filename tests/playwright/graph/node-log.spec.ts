@@ -47,22 +47,21 @@ test.describe('LogFlowNode — ResultLogNode (core.flow.log)', () => {
 
   test('double-click opens the unified split-view editor (R4-8)', async ({ page }) => {
     await openNodeEditor(page, LOG);
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Log Results');
+    await expect(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('Log Results');
     // The old pre-run Ionic edit modal is gone (R4-8).
     await expect(page.locator('ion-modal')).toBeHidden();
-    await inspection.locator('.graph-node-inspection__close').click();
+    await inspection.locator('[data-testid="graph-node-view-close"]').click();
     await expect(inspection).toBeHidden();
   });
 
   test('un-ran split view has a CRUD center and omits the run panes (R4-8)', async ({ page }) => {
     await openNodeEditor(page, LOG);
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
-    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
     await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
-    await inspection.locator('.graph-node-inspection__close').click();
+    await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 });

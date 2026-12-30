@@ -21,12 +21,13 @@ const tabItems: ITabItem[] = [
 @Component({
   standalone: true,
   imports: [DcfTabComponent],
-  template: `<ngx-decaf-tab [items]="items"
+  template: `<ngx-decaf-tab [items]="items" [(activeIndex)]="activeIndex"
     ><ng-template dcfTabPanel let-item let-index="index">{{ index }}: {{ item.title }}</ng-template></ngx-decaf-tab
   >`,
 })
 class TabPanelHost {
   readonly items: ITabItem[] = [{ title: 'One' }, { title: 'Two' }];
+  activeIndex = 0;
 }
 
 @Component({
@@ -94,6 +95,134 @@ describe('DcfTabComponent', () => {
     expect(panels[0].textContent).toContain('0: One');
     expect(panels[1].textContent).toContain('1: Two');
     host.destroy();
+  });
+
+  describe('no selection', () => {
+    const elements = <T extends Element>(root: HTMLElement, selector: string): T[] =>
+      Array.from(root.querySelectorAll(selector)) as T[];
+
+    it('keeps one tab stop on the first enabled tab and announces no selection', () => {
+      for (const index of [-1, 9]) {
+        fixture.componentRef.setInput('activeIndex', index);
+        fixture.detectChanges();
+        const tabs = elements<HTMLElement>(fixture.nativeElement, '[role="tab"]');
+        const panels = elements<HTMLElement>(fixture.nativeElement, '[role="tabpanel"]');
+        expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+        expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false']);
+        const ids = new Set(elements<HTMLElement>(fixture.nativeElement, '[id]').map((element) => element.id));
+        tabs.forEach((tab) => expect(ids.has(tab.getAttribute('aria-controls') ?? '')).toBe(true));
+        panels.forEach((panel) => {
+          const labelledBy = panel.getAttribute('aria-labelledby');
+          if (labelledBy !== null) expect(ids.has(labelledBy)).toBe(true);
+        });
+        panels.forEach((panel) => expect(panel.hidden).toBe(true));
+        expect(panels.filter((panel) => !panel.hidden || panel.tabIndex >= 0)).toEqual([]);
+      }
+    });
+
+    it('skips a disabled first tab for the tab stop', () => {
+      fixture.componentRef.setInput('items', [
+        { title: 'First', disabled: true },
+        { title: 'Second' },
+        { title: 'Third' },
+      ]);
+      fixture.componentRef.setInput('activeIndex', -1);
+      fixture.detectChanges();
+      const tabs = elements<HTMLElement>(fixture.nativeElement, '[role="tab"]');
+      expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+      expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false']);
+    });
+
+    it('renders no tab stop or selection for an empty list', () => {
+      fixture.componentRef.setInput('items', []);
+      fixture.detectChanges();
+      expect(elements<HTMLElement>(fixture.nativeElement, '[role="tab"]')).toHaveLength(0);
+      const panels = elements<HTMLElement>(fixture.nativeElement, '[role="tabpanel"]');
+      panels.forEach((panel) => expect(panel.hidden).toBe(true));
+    });
+
+    it('navigates with arrows and activates from the fallback tab stop', async () => {
+      fixture.componentRef.setInput('activeIndex', -1);
+      fixture.detectChanges();
+      const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
+      const press = async (index: number, key: string) => {
+        tabs[index].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+        fixture.detectChanges();
+      };
+      tabs[0].focus();
+      await press(0, 'ArrowRight');
+      expect(document.activeElement).toBe(tabs[2]);
+      expect(tabs[2].getAttribute('tabindex')).toBe('0');
+      expect(tabs[0].getAttribute('tabindex')).toBe('-1');
+      await press(2, 'Home');
+      expect(document.activeElement).toBe(tabs[0]);
+      await press(0, 'End');
+      expect(document.activeElement).toBe(tabs[2]);
+      const changes: Array<{ index: number; item: ITabItem }> = [];
+      component.tabChangeEvent.subscribe((event) => changes.push(event));
+      await press(2, 'Enter');
+      expect(component.activeIndex()).toBe(2);
+      expect(changes).toEqual([{ index: 2, item: tabItems[2] }]);
+      const rendered = Array.from(tabs);
+      expect(rendered.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true']);
+      expect(rendered.map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '-1', '0']);
+    });
+
+    it('selects the fallback tab when it is clicked', () => {
+      fixture.componentRef.setInput('activeIndex', -1);
+      fixture.detectChanges();
+      const changes: Array<{ index: number; item: ITabItem }> = [];
+      component.tabChangeEvent.subscribe((event) => changes.push(event));
+      const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
+      tabs[0].click();
+      fixture.detectChanges();
+      expect(component.activeIndex()).toBe(0);
+      expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+      expect(tabs[0].getAttribute('tabindex')).toBe('0');
+      expect(changes).toEqual([{ index: 0, item: tabItems[0] }]);
+    });
+
+    it('hides every template panel and keeps its associations', () => {
+      const host = TestBed.createComponent(TabPanelHost);
+      host.componentInstance.activeIndex = -1;
+      host.detectChanges();
+      const tabs = elements<HTMLElement>(host.nativeElement, '[role="tab"]');
+      const panels = elements<HTMLElement>(host.nativeElement, '[role="tabpanel"]');
+      expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'false']);
+      expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1']);
+      expect(panels).toHaveLength(2);
+      panels.forEach((panel) => expect(panel.hidden).toBe(true));
+      const ids = new Set(elements<HTMLElement>(host.nativeElement, '[id]').map((element) => element.id));
+      tabs.forEach((tab) => expect(ids.has(tab.getAttribute('aria-controls') ?? '')).toBe(true));
+      panels.forEach((panel) => expect(ids.has(panel.getAttribute('aria-labelledby') ?? '')).toBe(true));
+      host.destroy();
+    });
+  });
+
+  it('applies ariaLabel to the tab list only when given', async () => {
+    const tabList = fixture.nativeElement.querySelector('[role="tablist"]') as HTMLElement;
+    expect(tabList.getAttribute('aria-label')).toBeNull();
+    fixture.componentRef.setInput('ariaLabel', 'Content sections');
+    fixture.detectChanges();
+    expect(tabList.getAttribute('aria-label')).toBe('Content sections');
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'test.tab.list': 'Tab sections' }, true);
+    await firstValueFrom(translate.use('en'));
+    fixture.componentRef.setInput('ariaLabel', 'test.tab.list');
+    fixture.detectChanges();
+    expect(tabList.getAttribute('aria-label')).toBe('Tab sections');
+    fixture.componentRef.setInput('ariaLabel', undefined);
+    fixture.detectChanges();
+    expect(tabList.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('keeps the selected tab as the single tab stop for a valid selection', () => {
+    fixture.componentRef.setInput('activeIndex', 2);
+    fixture.detectChanges();
+    const tabs = Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '-1', '0']);
+    expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true']);
   });
 
   it('keeps projected content visible after switching tabs', () => {
@@ -387,4 +516,4 @@ describe('DcfTabComponent', () => {
   it('DcfTabComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

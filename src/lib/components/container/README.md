@@ -68,7 +68,7 @@ plus C1–C3/C7 engine registration and public-API contract cases. Run:
 npm test -- --include="**/container.component.spec.ts"
 ```
 
-Stories: `src/stories/container.stories.ts`.
+Stories: `src/lib/components/container/container.stories.ts`.
 
 ## Theme override (`theme` input)
 
@@ -76,7 +76,7 @@ Stories: `src/stories/container.stories.ts`.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-container [theme]="{ size: 'custom-class' }">…</ngx-decaf-container>
+<ngx-decaf-container [theme]="{ size: { large: 'custom-class' } }">…</ngx-decaf-container>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

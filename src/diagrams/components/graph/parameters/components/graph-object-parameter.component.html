@@ -1,0 +1,12 @@
+<div [class]="theme.object">
+  @for (property of properties; track property.id) {
+    <app-graph-parameter-field
+      [parameter]="property"
+      [value]="propertyValue(property)"
+      [disabled]="disabled"
+      [context]="propertyContext(property)"
+      (valueChange)="onPropertyValueChange(property, $event)"
+      (errorChangeEvent)="onPropertyErrors(property, $event)"
+    ></app-graph-parameter-field>
+  }
+</div>

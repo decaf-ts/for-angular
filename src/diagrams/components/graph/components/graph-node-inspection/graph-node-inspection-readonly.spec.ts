@@ -12,6 +12,8 @@
  *   and the same handlers write the canonical document.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { NgDiagramModelService } from 'ng-diagram';
 
 import { GraphNodeInspectionComponent } from './graph-node-inspection.component';
@@ -62,7 +64,8 @@ interface Rendered {
 /** Mounts the inspector dock with the selected engine's capability rows. */
 function render(capabilities: GraphEngineFeature[]): Rendered {
   TestBed.configureTestingModule({
-    providers: [{ provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
+    imports: [TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
   });
 
   TestBed.inject(GraphEngineCapabilityStore).setManifest({
@@ -130,7 +133,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
 
       expect(host.querySelector('.graph-node-inspection__footer-actions')).toBeNull();
       expect(host.querySelector('[data-node-disable-toggle]')).toBeNull();
-      expect(host.querySelector('.graph-node-inspection__delete')).toBeNull();
+      expect(host.querySelector('button.graph-node-inspection__delete')).toBeNull();
     });
 
     it('no-ops toggleDisabled and leaves the node unchanged', () => {
@@ -172,7 +175,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
 
       expect(host.querySelector('.graph-node-inspection__footer-actions')).not.toBeNull();
       expect(host.querySelector('[data-node-disable-toggle]')).not.toBeNull();
-      expect(host.querySelector('.graph-node-inspection__delete')).not.toBeNull();
+      expect(host.querySelector('button.graph-node-inspection__delete')).not.toBeNull();
     });
 
     it('toggleDisabled writes the canonical disabled flag', () => {

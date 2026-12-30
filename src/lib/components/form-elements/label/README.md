@@ -44,7 +44,7 @@ Run:
 npm test -- --include="**/label.component.spec.ts"
 ```
 
-Stories: `src/stories/label.stories.ts`.
+Stories: `src/lib/components/form-elements/label/label.stories.ts`.
 
 ## Theme override (`theme` input)
 

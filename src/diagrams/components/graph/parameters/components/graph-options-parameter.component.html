@@ -1,0 +1,32 @@
+@if (isStaticOrResolved()) {
+  @if (isMultiple) {
+    <span class="sr-only" [id]="selectId + '-label'">{{ parameter.label }}</span>
+    <ngx-decaf-multi-select
+      [for]="selectId"
+      [options]="selectOptions"
+      [selected]="selectedIndexes"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [translatable]="false"
+      (selectionChangeEvent)="onMultiSelectIndicesChange($event)"
+    />
+  } @else {
+    <ngx-decaf-select
+      [disableClear]="true"
+      [options]="selectOptions"
+      [value]="selectedIndex"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [translatable]="false"
+      (changeEvent)="onSelectIndexChange($any($event).value)"
+    />
+  }
+} @else {
+  <ngx-decaf-input
+    [value]="''"
+    [placeholder]="placeholder"
+    [type]="'text'"
+    [disabled]="disabled"
+    (valueChange)="onSelectChange($any($event))"
+  />
+}

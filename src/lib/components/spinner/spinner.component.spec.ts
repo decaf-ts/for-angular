@@ -224,22 +224,31 @@ describe('DcfSpinnerComponent', () => {
       expect(arc?.getAttribute('stroke')).toBe('currentColor');
     });
 
-    it('applies the named size presets to the wrapper', () => {
+    it('applies the named size presets to the wrapper without the old base box', () => {
+      expect(spinnerTheme.base).not.toMatch(/(^|\s)[hw]-6(\s|$)/);
       fixture.componentRef.setInput('size', 'small');
       fixture.detectChanges();
-      for (const token of spinnerTheme.size.small.split(' ')) {
-        expect((fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).classList.contains(token)).toBe(
-          true
-        );
-      }
+      const small = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+      for (const token of ['h-4', 'w-4']) expect(small.classList.contains(token)).toBe(true);
+      expect(small.classList.contains('h-6')).toBe(false);
+      expect(small.classList.contains('w-6')).toBe(false);
 
       fixture.componentRef.setInput('size', 'large');
       fixture.detectChanges();
-      for (const token of spinnerTheme.size.large.split(' ')) {
-        expect((fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).classList.contains(token)).toBe(
-          true
-        );
-      }
+      const large = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+      for (const token of ['h-8', 'w-8']) expect(large.classList.contains(token)).toBe(true);
+      expect(large.classList.contains('h-6')).toBe(false);
+      expect(large.classList.contains('w-6')).toBe(false);
+
+      fixture.componentRef.setInput('size', 'default');
+      fixture.detectChanges();
+      const named = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+      for (const token of spinnerTheme.size.default.split(' ')) expect(named.classList.contains(token)).toBe(true);
+
+      fixture.componentRef.setInput('size', undefined);
+      fixture.detectChanges();
+      const absent = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+      for (const token of spinnerTheme.size.default.split(' ')) expect(absent.classList.contains(token)).toBe(true);
     });
 
     it('applies explicit pixel dimensions when size is a number', () => {
@@ -248,6 +257,7 @@ describe('DcfSpinnerComponent', () => {
       const wrapper = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
       expect(wrapper.style.width).toBe('40px');
       expect(wrapper.style.height).toBe('40px');
+      expect(Array.from(wrapper.classList).filter((token) => /^[hw]-/.test(token))).toEqual([]);
     });
 
     it('applies the stroke to the crescent stroke width and the dots radius', () => {

@@ -1,0 +1,84 @@
+/* ---- brand logos (assets under src/diagrams/assets/brands) ---- */
+/* The logo is a background image so the kit palette and dark mode leave the */
+/* brand colours untouched; parity with the n8n node face. Shared by the canvas */
+/* node template and the add-node palette tiles; URLs resolve relative to this */
+/* partial (src/diagrams/components/graph/components). */
+
+/* Single url() literal: ng-packagr's Sass URL rebaser only keeps the last
+   edited url() in a loaded partial, so emitting every logo through one
+   function keeps all paths rebased from this partial's directory. */
+@function graph-brand-url($file) {
+  @return url('../../../assets/brands/#{$file}.svg');
+}
+
+.graph-node__icon-brand[data-brand='slack'] {
+  background-image: graph-brand-url('slack');
+}
+
+.graph-node__icon-brand[data-brand='gmail'] {
+  background-image: graph-brand-url('gmail');
+}
+
+.graph-node__icon-brand[data-brand='google-docs'] {
+  background-image: graph-brand-url('google-docs');
+}
+
+.graph-node__icon-brand[data-brand='google-sheets'] {
+  background-image: graph-brand-url('google-sheets');
+}
+
+.graph-node__icon-brand[data-brand='google-cloud-storage'] {
+  background-image: graph-brand-url('google-cloud-storage');
+}
+
+.graph-node__icon-brand[data-brand='discord'] {
+  background-image: graph-brand-url('discord');
+}
+
+.graph-node__icon-brand[data-brand='telegram'] {
+  background-image: graph-brand-url('telegram');
+}
+
+.graph-node__icon-brand[data-brand='teams'] {
+  background-image: graph-brand-url('teams');
+}
+
+.graph-node__icon-brand[data-brand='whatsapp'] {
+  background-image: graph-brand-url('whatsapp');
+}
+
+.graph-node__icon-brand[data-brand='outlook'] {
+  background-image: graph-brand-url('outlook');
+}
+
+.graph-node__icon-brand[data-brand='sharepoint'] {
+  background-image: graph-brand-url('sharepoint');
+}
+
+.graph-node__icon-brand[data-brand='github'] {
+  background-image: graph-brand-url('github');
+}
+
+.graph-node__icon-brand[data-brand='gitlab'] {
+  background-image: graph-brand-url('gitlab');
+}
+
+.graph-node__icon-brand[data-brand='jira'] {
+  background-image: graph-brand-url('jira');
+}
+
+.graph-node__icon-brand[data-brand='azure-storage'] {
+  background-image: graph-brand-url('azure-storage');
+}
+
+.graph-node__icon-brand[data-brand='s3'] {
+  background-image: graph-brand-url('s3');
+}
+
+.graph-node__icon-brand[data-brand='redis'] {
+  background-image: graph-brand-url('redis');
+}
+
+:host-context(.dcf-palette-dark) .graph-node__icon-brand[data-brand='github'] {
+  background-image: graph-brand-url('github-dark');
+}

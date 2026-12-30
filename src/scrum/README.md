@@ -13,8 +13,9 @@ delegate task movement, selection, filtering and card rendering to
 
 Import component classes and types from `@decaf-ts/for-angular/scrum`. Both board
 components project `<ng-template ngx-decaf-kanban-card>` with task, column,
-index, selected and read-only context. The backlog keeps the sprint assignment
-control below projected content.
+index, selected and read-only context; bind the item list to the template
+(`[ngx-decaf-kanban-card]="items"`) to type `let-task` under strict templates.
+The backlog keeps the sprint assignment control below projected content.
 
 ## Controlled state
 
@@ -51,4 +52,4 @@ and task titles remain host-provided display text.
 - Keep assignment disabled when there are no sprints or the board cannot accept changes.
 
 Component contracts and executable examples live in the three component READMEs
-and their adjacent specs. The story set is `src/stories/scrum/scrum.stories.ts`.
+and their adjacent specs. The story set is `src/scrum/components/scrum-backlog/scrum.stories.ts`.

@@ -1,0 +1,124 @@
+<!-- Each slot is projected once, in a template: the framed and the headless layouts reuse it, and the
+     component reads its nodes to know whether the caller projected anything. -->
+<ng-template #bodySlot><ng-content /></ng-template>
+<ng-template #footerSlot><ng-content select="[dcfDialogFooter]" /></ng-template>
+@if (open()) {
+  <div
+    #overlay
+    popover="manual"
+    role="presentation"
+    [ngClass]="[resolvedTheme().overlay, fullscreen() ? '' : resolvedTheme().overlayInset, backdropBlur() ? resolvedTheme().overlayBlur : '']"
+    (pointerdown)="handleOverlayPointerdown($event)"
+    (click)="handleOverlayClick($event)"
+  >
+    <section
+      #dialog
+      [ngClass]="[
+        resolvedTheme().dialog,
+        sizeClass(),
+        fullscreen() ? '' : resolvedTheme().windowed,
+        headless() ? resolvedTheme().headless : resolvedTheme().framed,
+        className(),
+      ]"
+      [style.width.px]="activeSize()?.width"
+      [style.height.px]="activeSize()?.height"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      data-testid="dialog-dialog"
+      [attr.aria-label]="title()"
+      [attr.aria-describedby]="description() && !headless() ? descriptionId() : null"
+      [attr.data-shortcut-modal]="shortcutModal() || null"
+      [attr.data-resizing]="resizing() ? '' : null"
+    >
+      @if (headless()) {
+        <ng-container [ngTemplateOutlet]="bodySlot" />
+      } @else {
+        <header [ngClass]="resolvedTheme().header" data-testid="dialog-header">
+          <div [ngClass]="resolvedTheme().heading">
+            <div [ngClass]="resolvedTheme().titleRow">
+              <ng-content select="[dcfDialogTitleIcon]" />
+              <h2 [ngClass]="[resolvedTheme().title, titleClassName()]">{{ title() }}</h2>
+            </div>
+            @if (description()) {
+              <p [id]="descriptionId()" [ngClass]="resolvedTheme().description" data-testid="dialog-description">
+                {{ description() }}
+              </p>
+            }
+          </div>
+          <div [ngClass]="resolvedTheme().controls" data-testid="dialog-controls">
+            <ng-content select="[dcfDialogActions]" />
+            @if (fullscreenToggle()) {
+              <span [title]="fullscreenLabel() || (fullscreenKey() | translate)">
+                <ngx-decaf-button
+                  type="button"
+                  color="default"
+                  fill="clear"
+                  size="small"
+                  [className]="resolvedTheme().iconButton"
+                  [ariaLabel]="fullscreenLabel() || (fullscreenKey() | translate)"
+                  [ariaPressed]="fullscreen()"
+                  data-testid="dialog-fullscreen"
+                  (clickEvent)="handleToggleFullscreen()"
+                >
+                  <ngx-decaf-icon
+                    [name]="fullscreen() ? 'arrows-minimize' : 'arrows-maximize'"
+                    size="small"
+                    aria-hidden="true"
+                  />
+                </ngx-decaf-button>
+              </span>
+            }
+            <span [title]="closeLabel() || ('component.dialog.close' | translate)">
+              <ngx-decaf-button
+                type="button"
+                color="default"
+                fill="clear"
+                size="small"
+                [className]="resolvedTheme().iconButton"
+                [ariaLabel]="closeLabel() || ('component.dialog.close' | translate)"
+                data-testid="dialog-close"
+                [disabled]="closeDisabled()"
+                (clickEvent)="handleClose()"
+              >
+                <ngx-decaf-icon name="x" size="small" aria-hidden="true" />
+              </ngx-decaf-button>
+            </span>
+          </div>
+        </header>
+        @if (hasBody()) {
+          <div [ngClass]="[resolvedTheme().body, contentClassName()]" data-dialog-scroll data-testid="dialog-body">
+            <ng-container [ngTemplateOutlet]="bodySlot" />
+          </div>
+        }
+        @if (hasFooter()) {
+          <footer [ngClass]="resolvedTheme().footer" data-testid="dialog-footer">
+            <ng-container [ngTemplateOutlet]="footerSlot" />
+          </footer>
+        }
+        @if (canResize()) {
+          <div
+            [ngClass]="resolvedTheme().resizeHandle"
+            role="separator"
+            tabindex="0"
+            [title]="'component.dialog.resize' | translate"
+            [attr.aria-label]="'component.dialog.resize' | translate"
+            [attr.aria-valuenow]="announcedSize().width"
+            [attr.aria-valuemin]="minWidth()"
+            [attr.aria-valuemax]="bounds().max.width"
+            [attr.aria-valuetext]="announcedSize().width + ' × ' + announcedSize().height"
+            data-testid="dialog-resize-handle"
+            (focus)="measure()"
+            (keydown)="handleResizeKeydown($event)"
+            (pointerdown)="handleResizeStart($event)"
+            (pointermove)="handleResizeMove($event)"
+            (pointerup)="handleResizeEnd($event)"
+            (pointercancel)="handleResizeEnd($event)"
+          >
+            <ngx-decaf-icon name="arrows-diagonal" size="small" aria-hidden="true" />
+          </div>
+        }
+      }
+    </section>
+  </div>
+}

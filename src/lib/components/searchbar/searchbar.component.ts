@@ -41,11 +41,13 @@ import {
   ElementRef,
   OnInit,
   computed,
+  effect,
   inject,
   input,
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -476,8 +478,9 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
 
   /**
    * @description Angular destroy reference for this component instance.
-   * @summary Tears down the deferred focus subscription when the component is destroyed, so a
-   * pending 125 ms focus timer never touches a detached input element.
+   * @summary Tears down the deferred focus subscription and cancels a pending debounce timer when
+   * the component is destroyed, so a focus timer never touches a detached input element and no
+   * debounced search event fires after teardown.
    * @type {DestroyRef}
    * @memberOf DcfSearchbarComponent
    */
@@ -494,13 +497,32 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
   /**
    * @description Creates an instance of DcfSearchbarComponent.
    * @summary Initializes the SearchbarComponent with all necessary dependencies and configurations,
-   * and subscribes to the `toggleSearchbarVisibility` window event so every instance reacts to the
-   * global visibility toggle.
+   * subscribes to the `toggleSearchbarVisibility` window event so every instance reacts to the
+   * global visibility toggle, mirrors a bound inherited `value` string into the visible input
+   * without emitting, and focuses the input on Ctrl/Cmd+K when `showShortcutBadge` is enabled.
+   * On destroy it cancels a pending debounce timer so no debounced search event fires after
+   * teardown.
    *
    * @memberOf DcfSearchbarComponent
    */
   constructor() {
     super();
+    // Mirrors a programmatically bound inherited `value` into the visible input
+    // without emitting: hosts clear or restore the text across view switches.
+    // Only changes of `value` re-run this effect (the displayed text is read
+    // untracked), so user typing is never treated as a programmatic reset while
+    // the debounced emission of the previous keystroke is pending.
+    effect(() => {
+      const value = this.value();
+      if (typeof value !== 'string') return;
+      if (value === untracked(() => this.inputValue())) return;
+      untracked(() => {
+        if (this.debounceTimer) clearTimeout(this.debounceTimer);
+        this.debounceTimer = undefined;
+        this.inputValue.set(value);
+        this.currentValue = value.length ? value : undefined;
+      });
+    });
     fromEvent<CustomEvent>((getWindow() ?? globalThis) as unknown as EventTarget, 'toggleSearchbarVisibility')
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.handleToggleVisibility());
@@ -512,6 +534,10 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
         event.preventDefault();
         this.setFocus();
       });
+    this.destroyRef.onDestroy(() => {
+      if (this.debounceTimer) clearTimeout(this.debounceTimer);
+      this.debounceTimer = undefined;
+    });
   }
 
   /**

@@ -26,6 +26,22 @@ describe('DcfTimePickerComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required on the native input of both branches without a native required attribute', () => {
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('formGroup', new FormGroup({ 'meeting-time': new FormControl('') }));
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(input().hasAttribute('aria-required')).toBe(false);
+  });
+
   it('renders ngx-decaf-label when label is provided', () => {
     fixture.componentRef.setInput('label', 'Meeting Time');
     fixture.detectChanges();

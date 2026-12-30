@@ -1,6 +1,0 @@
-{
-  "role": "listbox",
-  "ariaMultiselectable": "true",
-  "id": "multiSelect-77283811-listbox",
-  "optionCount": 8
-}

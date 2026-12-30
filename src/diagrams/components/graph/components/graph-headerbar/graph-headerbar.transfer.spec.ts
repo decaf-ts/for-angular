@@ -13,6 +13,8 @@
  */
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ValidationError } from '@decaf-ts/db-decorators';
 import { graphWorkflowDocumentSerializer, type GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 
@@ -59,7 +61,7 @@ function openActions(fixture: ComponentFixture<unknown>): void {
 
 describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, SAA-2889)', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   });
 
   afterEach(() => {

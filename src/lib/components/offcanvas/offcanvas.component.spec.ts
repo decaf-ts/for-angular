@@ -6,7 +6,7 @@
  * outside-click closing (click confirmation, toggle-control safety, drag exemption, `push`
  * exemption), overlay semantics (`aria-modal`, mask, scroll lock, Tab/focusin containment),
  * conditional focus restore, `push` in-flow rendering, content projection and renderer content,
- * and listener/scroll-lock teardown.
+ * the `maxHeight`/`offsetTop` size limits, and listener/scroll-lock teardown.
  */
 
 import type { ComponentFixture } from '@angular/core/testing';
@@ -251,6 +251,16 @@ describe('DcfOffcanvasComponent', () => {
     expect(panel()?.classList.contains('shadow-xl')).toBe(false);
   });
 
+  it('hides the closed panel from paint and leaves the open panel visible', async () => {
+    // A closed panel translated off-screen could travel into view with a host page
+    // transition; `invisible` is on the closed state only.
+    expect(panel()?.classList.contains('invisible')).toBe(true);
+    await set('isOpen', true);
+    expect(panel()?.classList.contains('invisible')).toBe(false);
+    await set('isOpen', false);
+    expect(panel()?.classList.contains('invisible')).toBe(true);
+  });
+
   it('renders the title, close action and the empty message without content', async () => {
     await set('title', 'Filters');
     expectSlotRendered(offcanvasTheme.title);
@@ -281,6 +291,9 @@ describe('DcfOffcanvasComponent', () => {
 
     host.open.set(false);
     hostFixture.detectChanges();
+    expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+    const hostPanel = hostFixture.nativeElement.querySelector('.dcf-offcanvas-panel') as HTMLElement;
+    hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
     expect(host.events).toEqual(['will-open', 'open', 'will-close', 'close']);
 
     const offcanvas = hostFixture.debugElement.query(By.directive(DcfOffcanvasComponent))
@@ -290,6 +303,142 @@ describe('DcfOffcanvasComponent', () => {
     offcanvas.toggle();
     expect(offcanvas.isOpen()).toBe(false);
     hostFixture.destroy();
+  });
+
+  describe('closeEvent timing', () => {
+    it('does not emit before the panel leave transition ends', async () => {
+      const hostFixture = TestBed.createComponent(OffcanvasHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.componentInstance;
+      const hostPanel = hostFixture.nativeElement.querySelector('.dcf-offcanvas-panel') as HTMLElement;
+
+      host.open.set(true);
+      hostFixture.detectChanges();
+      host.open.set(false);
+      hostFixture.detectChanges();
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+
+      // a descendant transition bubbles to the root but is not the panel leave
+      hostPanel.querySelector('#projected-body')!.dispatchEvent(
+        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true })
+      );
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'opacity', bubbles: true }));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close', 'close']);
+      hostFixture.destroy();
+    });
+
+    it('accepts a translate transitionend as the end of the leave', async () => {
+      // Tailwind v4 animates `translate-x-*` with the CSS `translate` property.
+      const hostFixture = TestBed.createComponent(OffcanvasHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.componentInstance;
+      const hostPanel = hostFixture.nativeElement.querySelector('.dcf-offcanvas-panel') as HTMLElement;
+
+      host.open.set(true);
+      hostFixture.detectChanges();
+      host.open.set(false);
+      hostFixture.detectChanges();
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+
+      // the visibility transition of the closed state is not the leave
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'visibility', bubbles: true }));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'translate', bubbles: true }));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close', 'close']);
+      hostFixture.destroy();
+    });
+
+    it('emits closeEvent exactly once per close', async () => {
+      const hostFixture = TestBed.createComponent(OffcanvasHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.componentInstance;
+      const hostPanel = hostFixture.nativeElement.querySelector('.dcf-offcanvas-panel') as HTMLElement;
+
+      host.open.set(true);
+      hostFixture.detectChanges();
+      host.open.set(false);
+      hostFixture.detectChanges();
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
+      expect(host.events.filter((e) => e === 'close')).toHaveLength(1);
+      hostFixture.destroy();
+    });
+
+    it('falls back to the timer when no transitionend fires', async () => {
+      const hostFixture = TestBed.createComponent(OffcanvasHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.componentInstance;
+
+      host.open.set(true);
+      hostFixture.detectChanges();
+      host.open.set(false);
+      hostFixture.detectChanges();
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+      await vi.waitFor(() => expect(host.events).toEqual(['will-open', 'open', 'will-close', 'close']), {
+        timeout: 1500,
+      });
+      hostFixture.destroy();
+    });
+
+    it('cancels the pending closeEvent when the panel re-opens before the transition ends', async () => {
+      const hostFixture = TestBed.createComponent(OffcanvasHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.componentInstance;
+      const hostPanel = hostFixture.nativeElement.querySelector('.dcf-offcanvas-panel') as HTMLElement;
+
+      host.open.set(true);
+      hostFixture.detectChanges();
+      host.open.set(false);
+      hostFixture.detectChanges();
+      host.open.set(true);
+      hostFixture.detectChanges();
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close', 'will-open', 'open']);
+      hostFixture.destroy();
+    });
+
+    it('emits closeEvent after the root width transition in push mode', async () => {
+      const hostFixture = TestBed.createComponent(OffcanvasHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.componentInstance;
+      host.mode.set('push');
+      hostFixture.detectChanges();
+      const rootEl = hostFixture.nativeElement.querySelector('.dcf-offcanvas') as HTMLElement;
+      const hostPanel = hostFixture.nativeElement.querySelector('.dcf-offcanvas-panel') as HTMLElement;
+
+      host.open.set(true);
+      hostFixture.detectChanges();
+      host.open.set(false);
+      hostFixture.detectChanges();
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+      // panel transform is not the leave transition in push: the root width is
+      hostPanel.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close']);
+      rootEl.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'width', bubbles: true }));
+      expect(host.events).toEqual(['will-open', 'open', 'will-close', 'close']);
+      hostFixture.destroy();
+    });
+
+    it('cancels the pending closeEvent on destroy without emitting', async () => {
+      const doomed = TestBed.createComponent(DcfOffcanvasComponent);
+      doomed.detectChanges();
+      const closed = vi.fn();
+      doomed.componentInstance.closeEvent.subscribe(closed);
+      doomed.componentRef.setInput('isOpen', true);
+      doomed.detectChanges();
+      await doomed.whenStable();
+      doomed.componentRef.setInput('isOpen', false);
+      doomed.detectChanges();
+      await doomed.whenStable();
+      doomed.destroy();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(closed).not.toHaveBeenCalled();
+    });
   });
 
   it('closes on Escape unless escClose is false', async () => {
@@ -725,6 +874,82 @@ describe('DcfOffcanvasComponent', () => {
       await new Promise((resolve) => setTimeout(resolve, 400)); // past the fallback timer
       // the pending exit was cancelled: real browsers close the popover by removing the node
       expect(popoverCalls).toEqual(['show:manual']);
+    });
+  });
+
+  describe('size limits (maxHeight and offsetTop)', () => {
+    it('defaults to undefined and writes no inline margin or max-height', () => {
+      expect(component.maxHeight()).toBeUndefined();
+      expect(component.offsetTop()).toBeUndefined();
+      expect(panel()?.style.marginTop).toBe('');
+      expect(panel()?.style.maxHeight).toBe('');
+      expect(panel()?.getAttribute('style')).not.toContain('margin-top');
+      expect(panel()?.getAttribute('style')).not.toContain('max-height');
+    });
+
+    it('applies maxHeight alone', async () => {
+      await set('maxHeight', '70vh');
+      expect(panel()?.style.maxHeight).toBe('70vh');
+      expect(panel()?.style.marginTop).toBe('');
+    });
+
+    it('applies offsetTop alone and caps the height so the bottom never overflows', async () => {
+      await set('offsetTop', '3rem');
+      expect(panel()?.style.marginTop).toBe('3rem');
+      expect(panel()?.style.maxHeight).toBe('calc(100% - 3rem)');
+    });
+
+    it('applies both: the offset shifts the panel and the tighter height wins', async () => {
+      await set('maxHeight', '70vh');
+      await set('offsetTop', '3rem');
+      expect(panel()?.style.marginTop).toBe('3rem');
+      expect(panel()?.style.maxHeight).toBe('min(70vh, calc(100% - 3rem))');
+    });
+
+    it('treats empty strings as unset', async () => {
+      await set('maxHeight', '');
+      await set('offsetTop', '');
+      expect(panel()?.style.marginTop).toBe('');
+      expect(panel()?.style.maxHeight).toBe('');
+    });
+
+    it('ignores both with fullscreen on', async () => {
+      await set('maxHeight', '70vh');
+      await set('offsetTop', '3rem');
+      await set('fullscreen', true);
+      expect(panel()?.style.maxHeight).toBe('');
+      expect(panel()?.style.marginTop).toBe('');
+    });
+
+    it('toggles fullscreen while open: applies and removes the constraints', async () => {
+      await set('isOpen', true);
+      await set('maxHeight', '70vh');
+      await set('offsetTop', '3rem');
+      expect(panel()?.style.maxHeight).toBe('min(70vh, calc(100% - 3rem))');
+      expect(panel()?.style.marginTop).toBe('3rem');
+
+      await set('fullscreen', true);
+      expect(component.isOpen()).toBe(true);
+      expect(panel()?.style.maxHeight).toBe('');
+      expect(panel()?.style.marginTop).toBe('');
+
+      await set('fullscreen', false);
+      expect(component.isOpen()).toBe(true);
+      expect(panel()?.style.maxHeight).toBe('min(70vh, calc(100% - 3rem))');
+      expect(panel()?.style.marginTop).toBe('3rem');
+    });
+
+    it('applies in slide, none and push modes and on both sides', async () => {
+      await set('maxHeight', '70vh');
+      await set('offsetTop', '3rem');
+      for (const mode of ['slide', 'none', 'push'] as OffcanvasMode[]) {
+        await set('mode', mode);
+        for (const side of ['left', 'right'] as OffcanvasSide[]) {
+          await set('side', side);
+          expect(panel()?.style.marginTop).toBe('3rem');
+          expect(panel()?.style.maxHeight).toBe('min(70vh, calc(100% - 3rem))');
+        }
+      }
     });
   });
 

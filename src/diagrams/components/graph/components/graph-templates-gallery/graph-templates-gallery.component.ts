@@ -9,6 +9,7 @@
  */
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, computed, inject, input, output } from '@angular/core';
+import { DcfIconComponent } from '@decaf-ts/for-angular';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GRAPH_WORKFLOW_TEMPLATES, type GraphWorkflowTemplate } from '../../templates/GraphWorkflowTemplates';
 
@@ -20,7 +21,7 @@ import { GRAPH_WORKFLOW_TEMPLATES, type GraphWorkflowTemplate } from '../../temp
   selector: 'ngx-decaf-graph-templates-gallery',
   templateUrl: './graph-templates-gallery.component.html',
   styleUrls: ['./graph-templates-gallery.component.scss'],
-  imports: [CommonModule],
+  imports: [CommonModule, DcfIconComponent],
   standalone: true,
 })
 export class GraphTemplatesGalleryComponent {

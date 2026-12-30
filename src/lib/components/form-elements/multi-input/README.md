@@ -48,6 +48,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 
 ## Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the first row input only (`$index === 0`); no native `required` attribute is emitted.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
@@ -66,7 +67,10 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
   margins or a `space-y-*` on the outer list, which only reach the group element.
 - **Surface** — the row follows the text-input reference: `dark:bg-gray-900` enabled,
   `dark:bg-gray-800` disabled, `bg-transparent` in light, one state entry appended to
-  `theme.row` (`rowStates`); the disabled entry always wins over error/success.
+  `theme.row` (`rowStates`); the disabled entry always wins over error/success. The
+  disabled entry is the shared `DISABLED_FIELD_CLASSES` (no opacity: `gray-600` text on
+  `gray-100` light, `gray-400` on `gray-800` dark, 4.5:1) and `rowInput` carries
+  `disabled:placeholder:text-gray-600! dark:disabled:placeholder:text-gray-400!`.
 - **Focus** — the row SURFACE owns the one focus indicator (text-field pattern,
   TICKET-10-12-2026-01): `focus-within:outline-hidden`, strong border
   `focus-within:border-primary-500` / `dark:focus-within:border-primary-300`,
@@ -115,10 +119,10 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 `multi-input.component.spec.ts` — run:
 
 ```bash
-npm run test:all -- --include='lib/components/form-elements/multi-input/**/*.spec.ts'
+npm run test:fast -- --include='**/multi-input.component.spec.ts'
 ```
 
-Stories: `src/stories/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,
+Stories: `src/lib/components/form-elements/multi-input/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,
 Types, Max, States and Dark mode galleries.
 
 ## Theme override (`theme` input)

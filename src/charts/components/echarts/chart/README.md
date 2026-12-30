@@ -7,6 +7,15 @@ this folder's template, stylesheet, `theme.ts` and spec; every wrapper **inherit
 base class, and only declares its selector and family. Import components and public helpers from
 `@decaf-ts/for-angular/charts`.
 
+## ECharts loads on demand
+
+`echarts` is an optional peer that only users of these components (and of the curve editor) install.
+It is never imported statically (guarded by `src/charts/lazy-echarts.spec.ts`), so keep new imports
+of it `import type`. The first render waits for the module and then draws the inputs current at that
+moment; a component destroyed meanwhile creates no instance. A failed load shows the load-error
+state, emits `chartErrorEvent` with an `Error` whose `cause` is the loader failure, and is retried by
+the next render.
+
 ## Usage
 
 ```ts
@@ -144,10 +153,9 @@ caption and empty text. The class strings are owned here; the wrappers do not re
 
 ## Preset option layer (`../echarts-presets.ts`, `../echarts-sanitize.ts`, `../echarts-theme.ts`, `../echarts-runtime.ts`)
 
-The sibling modules at the `echarts/` area root also own the preset-based option layer the GenUI
-chart node consumes; the `@decaf-ts/for-angular/gen-ui` entry imports it from
-`@decaf-ts/for-angular/charts` instead of keeping its own ECharts bootstrap, presets, sanitizer,
-theme chains and runtime typing.
+The sibling modules at the `echarts/` area root also own the preset-based option layer, exported by
+`@decaf-ts/for-angular/charts` so that a consumer keeps no ECharts bootstrap, presets, sanitizer,
+theme chains and runtime typing of its own.
 
 | Export | Contract |
 | --- | --- |

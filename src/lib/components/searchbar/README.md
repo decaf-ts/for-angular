@@ -32,6 +32,7 @@ event emission. Extends `DcfBaseDirective`. First-party Tailwind shell — the u
   [spellcheck]="false"
   [searchIcon]="'search-outline'"      <!-- trailing -outline/-sharp/-filled stripped -->
   [isVisible]="false"                  <!-- model; flipped by the global toggle event -->
+  [value]="'text'"                     <!-- inherited model; when bound, mirrors the text programmatically without emitting -->
   (searchEvent)="onSearch($event)"     <!-- string | undefined -->
 />
 ```
@@ -52,7 +53,14 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 
 - **Debounced emissions**: typing re-arms a `debounce` window (default 500 ms); an emission
   fires only when the debounced value differs from `currentValue`. Empty input emits
-  `undefined`. Clear emits `undefined` immediately and cancels any pending debounce.
+  `undefined`. Clear emits `undefined` immediately and cancels any pending debounce; destroy
+  also cancels any pending debounce so no event fires after teardown.
+- **Controlled `value` (inherited model)**: when the inherited `value` model holds a string
+  that differs from the displayed text, the input mirrors it and cancels any pending debounce,
+  emitting nothing. This lets a host clear or restore the text programmatically (view switches,
+  resets); leaving `value` unbound keeps the uncontrolled behavior. The mirror reacts only to
+  changes of `value` itself (the displayed text is read untracked), so user typing is never
+  reverted while its debounced emission is still pending.
 - **Dual-channel events**: `searchEvent` output always fires; with `emitEventToWindow`
   (default true) each accepted emission also dispatches one `searchbarEvent` window event
   with `detail.value`.
@@ -66,6 +74,8 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
   language change.
 - **Visibility toggle**: every instance reacts to the global `toggleSearchbarVisibility`
   window event, flipping `isVisible`; becoming visible focuses the input after 125 ms.
+- **Focus indicator**: the shell shows it through `focus-within:` (primary border plus a 3px ring, the
+  same as the other text fields); the input draws none, so only one indicator shows.
 - **⌘K/Ctrl+K**: with `showShortcutBadge`, focuses and selects the input text (no emission).
 - **Cancel**: clears (emitting `undefined`), blurs, and — in `focus` mode — disappears with
   the focus loss. `showClearButton`/`showCancelButton` accept `'always' | 'focus' | 'never'`.
@@ -94,17 +104,17 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 
 Spec: `searchbar.component.spec.ts` (C1–C15, bound placeholder translation, theme contracts) —
 shell/input attribute wiring (and absence of `ion-searchbar`), placeholder fallback vs bound
-key translation / literal / `translatable=false` / language change, cancel/clear modes,
+key translation / literal / `[translatable]="false"` / language change, cancel/clear modes,
 debounce timing and dedupe, clear semantics, window event channeling, debounce input,
 enter-key prevention, `search()`, `search_by` placeholder resolution (and its no-model /
 no-attribute / unregistered fallbacks), visibility toggle focus, ⌘K badge, engine/public-API
 registration. Run:
 
 ```bash
-npm test -- --include="**/searchbar.component.spec.ts"
+npm run test:fast -- --include="**/searchbar.component.spec.ts"
 ```
 
-Story: `src/stories/searchbar.stories.ts`.
+Story: `src/lib/components/searchbar/searchbar.stories.ts`.
 
 ## Theme override (`theme` input)
 

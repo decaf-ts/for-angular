@@ -10,7 +10,7 @@ and case transform classes; projected content (or the `content` input) is its bo
 | `color` | `primary \| success \| error \| warning \| info \| light \| dark` | `primary` | Text color from the badge palette keys. |
 | `size` | `none \| small \| medium \| large` | `none` | `none` emits no size class (inherits surrounding size). |
 | `transform` | `none \| lowercase \| uppercase` | `none` | Case transformation. |
-| `content` | `string \| undefined` | `undefined` | Text shown when no content is projected. |
+| `content` | `string \| undefined` | `undefined` | When non-empty, shown instead of projected content. |
 | `className` | `string` | `''` | Extra classes appended to the root. |
 | `uid` | `string` | `''` | Applied as `id` when set. |
 | `theme` | `Partial<ITextTheme>` | `undefined` | Per-slot class override, merged one level deep. |

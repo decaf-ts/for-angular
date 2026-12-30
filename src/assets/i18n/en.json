@@ -20,27 +20,6 @@
     "builders": {
       "label": "Builders"
     },
-    "harness": {
-      "label": "Harness",
-      "workflowCanvas": "Workflow Canvas",
-      "agentHierarchy": "Agent Hierarchy",
-      "workspaces": "Workspaces",
-      "board": "Board",
-      "projects": "Projects",
-      "providers": "Providers",
-      "agenticRun": "Agentic Run",
-      "promptEval": "Prompt Eval",
-      "integrations": "Integrations",
-      "dswWorkspace": "DSW Workspace",
-      "commandPalette": "Command Palette",
-      "memorySkills": "Memory Skills",
-      "workspaceSession": "Workspace Session",
-      "recovery": "Recovery",
-      "runners": "Runners",
-      "evals": "Evals",
-      "evalRun": "Eval Run",
-      "evalResults": "Eval Results"
-    },
     "features": {
       "label": "Features",
       "models": "Models",
@@ -102,7 +81,6 @@
     "barcode": "Barcode",
     "kanban": "Kanban",
     "gantt": "Gantt",
-    "chat": "Chat",
     "calendar": "Calendar",
     "codeEditor": "Code Editor",
     "graph": "Graph",
@@ -710,29 +688,6 @@
     },
     "overrides": {
       "formHint": "CRUD view props are active."
-    },
-    "chat": {
-      "eyebrow": "Scripted agent surface",
-      "title": "Agent chat demo",
-      "subtitle": "Every response on this page is generated locally from deterministic fixtures. No backend, network, or model call is made.",
-      "scenario": {
-        "label": "Demo scenario",
-        "conversation": "Full roundtrip",
-        "structured": "Structured object"
-      },
-      "header": "Agent chat (fake mode)",
-      "host": {
-        "aria": "Fake agent chat"
-      },
-      "panels": {
-        "aria": "Roundtrip components",
-        "tools": "Tool results",
-        "workflow": "Workflow status",
-        "progress": "Progress",
-        "agent": "Agent step",
-        "nested": "Nested agent",
-        "approval": "Approval"
-      }
     }
   },
   "employee": {
@@ -862,7 +817,7 @@
       },
       "namespace": {
         "label": "Namespace",
-        "scope": {
+        "options": {
           "private": "Private",
           "department": "Department",
           "project": "Project",
@@ -875,7 +830,138 @@
       }
     },
     "editor": {
+      "palette": {
+        "triggers_title": "Triggers",
+        "trigger_title": "What triggers this workflow?",
+        "trigger_subtitle": "A trigger is a step that starts your workflow",
+        "next_title": "What happens next?",
+        "other_ways_title": "Other ways…",
+        "other_ways_description": "Start with a node that is not a trigger",
+        "add_another_trigger": "Add another trigger",
+        "add_another_trigger_description": "Triggers start your workflow. Workflows can have multiple triggers.",
+        "commands_title": "Command palette",
+        "commands_label": "Commands",
+        "category_ai": "AI",
+        "category_ai_description": "Build autonomous agents, summarize or search documents, etc.",
+        "category_app": "Action in an app",
+        "category_app_description": "Do something in an app or service like Google Sheets, Telegram or Notion",
+        "category_data": "Data transformation",
+        "category_data_description": "Manipulate, filter or convert data",
+        "category_flow": "Flow",
+        "category_flow_description": "Branch, merge or loop the flow, etc.",
+        "category_human": "Human review",
+        "category_human_description": "Get approval from a person before continuing",
+        "category_core": "Core",
+        "category_core_description": "Run code, log messages, map data or pause the flow",
+        "command_add_node": "Add a node",
+        "command_add_node_description": "Open the node list to add a step",
+        "command_search": "Search nodes",
+        "command_search_description": "Find a node in the catalogue",
+        "command_parameters": "Show workflow parameters",
+        "command_parameters_description": "Edit the workflow inputs",
+        "command_settings": "Show workflow settings",
+        "command_settings_description": "Open validation and workflow settings",
+        "command_docs": "Show workflow documentation",
+        "command_docs_description": "Read the workflow documentation",
+        "command_output": "Show run output",
+        "command_output_description": "Inspect the latest run output",
+        "command_shortcuts": "Keyboard shortcuts",
+        "command_shortcuts_description": "Show the keyboard shortcuts",
+        "command_retry": "Retry node catalogue",
+        "command_retry_description": "Load the node catalogue again",
+        "catalog_loading": "Loading the node catalogue…",
+        "catalog_degraded_malformed": "The node catalogue backend returned an unexpected response; showing the built-in nodes only.",
+        "catalog_degraded_unavailable": "The node catalogue backend is unavailable; showing the built-in nodes only.",
+        "catalog_failed": "The node catalogue could not be loaded.",
+        "catalog_ready": "Node catalogue ready.",
+        "catalog_pending": "The node catalogue has not loaded yet.",
+        "retry_catalogue": "Retry catalogue",
+        "no_nodes_catalogue": "No nodes are available in the catalogue.",
+        "no_nodes_match": "No nodes match \"{query}\".",
+        "no_commands_match": "No commands match \"{query}\".",
+        "no_triggers": "No trigger nodes are available in the catalogue.",
+        "no_nodes_step": "No nodes are available for this step.",
+        "show_all": "Show all nodes",
+        "shortcut_add_node": "Add a node",
+        "shortcut_focus_search": "Focus search",
+        "shortcut_command_palette": "Command palette",
+        "shortcut_toggle_list": "Toggle this list",
+        "shortcut_close": "Close",
+        "shortcuts": "Keyboard shortcuts",
+        "shortcuts_hint": "Keyboard shortcuts (?)",
+        "search_label": "Search nodes",
+        "search_placeholder": "Search nodes…",
+        "clear_search": "Clear node search",
+        "back": "Back",
+        "close": "Close node picker",
+        "favorite_add": "Add to favorites: {name}",
+        "favorite_remove": "Remove from favorites: {name}"
+      },
+      "rail": {
+        "aria": "Canvas tools",
+        "add-node": "Add node",
+        "search": "Search commands",
+        "note": "Add sticky note",
+        "panel": "Toggle inspector",
+        "assistant": "AI assistant",
+        "assistant-unavailable": "AI assistant is not available yet"
+      },
+      "canvas_menu": {
+        "label": "Canvas actions",
+        "add_node": "Add node",
+        "add_note": "Add sticky note",
+        "search": "Search commands",
+        "fit": "Fit view",
+        "arrange": "Auto-arrange graph",
+        "expand": "Expand all nodes",
+        "collapse": "Collapse all nodes"
+      },
+      "headerbar": {
+        "actions_menu": "Workflow actions",
+        "action": {
+          "import": "Import JSON",
+          "export": "Export JSON",
+          "templates": "Start from template",
+          "duplicate": "Duplicate workflow",
+          "settings": "Workflow settings"
+        }
+      },
+      "annotations": {
+        "menu": "Sticky note actions",
+        "region": "Canvas annotations",
+        "title": "Sticky note",
+        "remove": "Delete sticky note",
+        "text": "Sticky note text",
+        "placeholder": "Add a note…",
+        "color": "Change sticky note colour",
+        "custom_color": "Custom colour",
+        "colors": {
+          "yellow": "Yellow",
+          "gold": "Gold",
+          "red": "Red",
+          "green": "Green",
+          "blue": "Blue",
+          "purple": "Purple",
+          "neutral": "Neutral"
+        },
+        "resize": {
+          "n": "Resize sticky note from the top edge",
+          "s": "Resize sticky note from the bottom edge",
+          "e": "Resize sticky note from the right edge",
+          "w": "Resize sticky note from the left edge",
+          "ne": "Resize sticky note from the top right corner",
+          "nw": "Resize sticky note from the top left corner",
+          "se": "Resize sticky note from the bottom right corner",
+          "sw": "Resize sticky note from the bottom left corner"
+        }
+      },
       "node": {
+        "menu": "Node actions",
+        "disable": "Disable node",
+        "enable": "Enable node",
+        "pin": "Pin node",
+        "unpin": "Unpin node",
+        "delete": "Delete node",
         "cancel": "Cancel",
         "save": "Save",
         "code": "Code",
@@ -889,7 +975,74 @@
         "outputs_hint": "Toggle \"Use as port\" to expose this output for downstream connection. Use \"Split output\" to connect a single output to multiple inputs.",
         "timeout": "Timeout (ms)",
         "catalogue_degraded": "Catalogue degraded",
-        "catalogue_degraded_fallback": "The node catalogue backend is unavailable; some dynamic parameter options may be missing."
+        "catalogue_degraded_fallback": "The node catalogue backend is unavailable; some dynamic parameter options may be missing.",
+        "settings": "Settings",
+        "docs": "Docs",
+        "pinned": "Pinned",
+        "test-step": "Test step",
+        "run-from-node": "Run from node",
+        "retry-from-failed": "Retry from failed node",
+        "status": {
+          "idle": "Idle",
+          "running": "Running",
+          "success": "Success",
+          "error": "Error",
+          "skipped": "Skipped",
+          "pinned": "Pinned"
+        },
+        "readonly": {
+          "title": "Editing disabled",
+          "body": "The selected engine does not support editing workflows."
+        },
+        "empty": {
+          "pending": "Fetching the run result…",
+          "failed": "The run result could not be fetched.",
+          "idle": "No run data recorded for this node."
+        },
+        "view": {
+          "input_title": "Run inputs",
+          "output_title": "Run outputs",
+          "retry": "Retry result fetch",
+          "fetch_failed": "Could not fetch the run result",
+          "running": "Running…",
+          "settings": {
+            "node_id": "Node id",
+            "kind": "Kind",
+            "source_class": "Source class",
+            "state": "State",
+            "validation": "Validation",
+            "validation_issue": "Validation issue",
+            "no_issues": "No validation issues are recorded for this node."
+          },
+          "docs": {
+            "no_description": "No description is published for this node kind."
+          },
+          "nested": {
+            "title": "Loop body nodes",
+            "hint": "Executed inside this loop · select a node to review its run inputs and outputs",
+            "no_outputs": "No run outputs",
+            "break_no_output": "Break declares no output port; it ends the enclosing loop.",
+            "nested_no_output": "The nested node recorded no output value.",
+            "no_per_node": "No per-node run data",
+            "no_per_node_hint": "This node runs inside the loop body; the engine records its results on the enclosing loop node.",
+            "derived": "Derived from the loop's broken output: the break carried value into the collected results."
+          },
+          "resize": {
+            "left": "Resize input and node settings columns",
+            "right": "Resize node settings and output columns",
+            "move": "Move node settings column",
+            "reset": "Double-click to reset"
+          },
+          "dialog_title": "Node details",
+          "input_label": "Input",
+          "output_label": "Output",
+          "no_input_data": "No input data",
+          "no_output_data": "No output data",
+          "execute_step": "Execute step",
+          "close": "Close node details",
+          "docs_link": "Docs",
+          "tabs": "Node settings"
+        }
       },
       "port": {
         "port_disabled": "Value provided directly — clear it to connect from upstream",
@@ -906,7 +1059,17 @@
           "expression_short": "{ }",
           "template_short": "T",
           "formula_short": "ƒ"
-        }
+        },
+        "convert_to_port": "Convert to port",
+        "convert_to_port_hint": "Use a value supplied by an upstream connection instead",
+        "fx": "fx",
+        "fx_hint": "Switch between a literal value and an expression",
+        "value_mode_label": "Value input mode",
+        "preview": "Preview",
+        "preview_run": "Preview",
+        "preview_prompt": "Run a preview against sample input data.",
+        "preview_error": "Preview error",
+        "add_output_split": "Add output split"
       },
       "switch": {
         "cancel": "Cancel",
@@ -936,7 +1099,19 @@
           "lt": "less than (<)",
           "lte": "less or equal (<=)",
           "exists": "exists (not null/undefined)"
-        }
+        },
+        "mode_graphical": "Graphical",
+        "mode_code": "Code",
+        "composite_condition": "Composite condition",
+        "composite_hint": "This condition uses and/or/not. Switch to code mode to edit it.",
+        "convert_to_code": "Convert to code",
+        "parse_failed": "This code cannot be represented graphically; keep editing it as code.",
+        "use_from_port": "Use from upstream port",
+        "use_configured": "Use configured condition",
+        "port_delegated": "Condition supplied by an upstream connection.",
+        "preview": "Preview",
+        "preview_run": "Preview",
+        "preview_prompt": "Run a preview against sample input data."
       }
     },
     "workflows": {
@@ -1012,21 +1187,6 @@
     "viewScale": "View scale",
     "chart": "Gantt chart",
     "chartTasks": "Gantt chart tasks"
-  },
-  "demoChat": {
-    "subtitle": "Every response on this page is generated locally from deterministic fixtures. No backend, network, or model call is made.",
-    "scenarioLabel": "Demo scenario",
-    "scenarioConversation": "Full roundtrip",
-    "scenarioStructured": "Structured object",
-    "hostAria": "Fake agent chat",
-    "panelsAria": "Roundtrip components",
-    "header": "Agent chat (fake mode)",
-    "panelsTools": "Tool results",
-    "panelsWorkflow": "Workflow status",
-    "panelsProgress": "Progress",
-    "panelsAgent": "Agent step",
-    "panelsNested": "Nested agent",
-    "panelsApproval": "Approval"
   },
   "storyboardPage": {
     "title": "Storyboard tutorial",
@@ -2053,112 +2213,6 @@
           "duplicate": "This filter already exists."
         }
       }
-    }
-  },
-  "harnessDemo": {
-    "providerSaved": "Provider saved.",
-    "providerRemoved": "Provider removed.",
-    "promptEval": {
-      "promoted": "Variant {variant} marked for promotion.",
-      "saved": "Comparison saved as an eval suite."
-    },
-    "dsw": {
-      "title": "Ops workspace",
-      "openSettings": "Open settings",
-      "openEmptySettings": "Open empty settings",
-      "settingsTitle": "Workspace settings",
-      "settingsEmpty": "No settings available",
-      "closeSettings": "Close settings",
-      "permissions": "Permissions",
-      "placeholder": "Message the workspace…",
-      "pluginOpened": "Plugin {label} selected.",
-      "newSession": "New session started.",
-      "settings": {
-        "workspace": "Workspace",
-        "autoSave": "Auto-save"
-      },
-      "status": {
-        "idle": "Idle",
-        "running": "Running",
-        "done": "Done",
-        "error": "Error"
-      }
-    },
-    "commandPalette": {
-      "hint": "Press Ctrl/Cmd+K or use the button to open the palette, then type to filter and use the arrow keys to navigate.",
-      "open": "Open command palette",
-      "selected": "Selected command: {label}",
-      "dismissed": "Command palette dismissed.",
-      "selectedCommand": "Last selected command"
-    },
-    "memorySkills": {
-      "toggleAvailable": "Toggle unavailable",
-      "toggleBusy": "Toggle busy",
-      "toggleError": "Toggle error",
-      "reset": "Reset demo",
-      "applied": "Applied {op} on {name}.",
-      "historyOpened": "Viewing history for {name}.",
-      "settingsSaved": "Memory skill settings saved.",
-      "refreshed": "Discovery refreshed.",
-      "undone": "Undid {op} on {name}.",
-      "resetDone": "Demo reset."
-    },
-    "recovery": {
-      "toggleError": "Simulate error",
-      "toggleBusy": "Simulate busy",
-      "reset": "Reset demo",
-      "resumed": "Session {title} resumed.",
-      "resumeFailed": "Could not resume {title}.",
-      "resumedAll": "Resumed {count} session(s).",
-      "partialFailure": "One session could not be resumed.",
-      "dismissed": "Session {title} dismissed.",
-      "dismissedAll": "Undecided sessions dismissed.",
-      "acknowledged": "Earlier run {runId} acknowledged.",
-      "errorOn": "Error state enabled.",
-      "errorOff": "Error state cleared.",
-      "busyOn": "Busy state enabled.",
-      "busyOff": "Busy state disabled.",
-      "resetDone": "Demo reset."
-    },
-    "runners": {
-      "simulateLoading": "Simulate loading",
-      "simulateError": "Simulate error",
-      "catalogOnly": "Catalog only",
-      "empty": "Empty state",
-      "simulatePending": "Simulate pending",
-      "reset": "Reset demo",
-      "refreshing": "Refreshing runner snapshot.",
-      "refreshed": "Runner snapshot refreshed.",
-      "registering": "Registering runner {id}.",
-      "registered": "Runner {id} registered.",
-      "assigning": "Assigning runner {id}.",
-      "assigned": "Runner {id} assigned.",
-      "unassigning": "Unassigning runner {id}.",
-      "unassigned": "Runner {id} unassigned.",
-      "loadingOn": "Loading state enabled.",
-      "errorOn": "Error state enabled.",
-      "catalogOn": "Catalog-only state enabled.",
-      "emptyOn": "Empty state enabled.",
-      "pendingOn": "Pending state enabled.",
-      "resetDone": "Demo reset."
-    },
-    "evals": {
-      "selected": "Selected suite {title}.",
-      "newRun": "Started eval run {id}.",
-      "duplicated": "Duplicated suite as {title}.",
-      "openedRun": "Opened eval run {id}.",
-      "filtering": "Filtering by"
-    },
-    "evalRun": {
-      "stopped": "Run {id} stopped.",
-      "rerunStarted": "Rerunning failed cases in {id}.",
-      "rerunFinished": "Rerun {id} passed all cases.",
-      "openResults": "Opening results for run {id}."
-    },
-    "evalResults": {
-      "exported": "Report exported for run {id}.",
-      "promoted": "Run {id} promoted as the new baseline.",
-      "caseOpened": "Opened failing case {caseId}."
     }
   },
   "primitives": {

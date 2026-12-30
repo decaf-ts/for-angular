@@ -15,17 +15,13 @@ const rendererHtmlFile = join(
   root,
   'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.html'
 );
-const workflowEditorScssFile = join(
-  root,
-  'src/diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component.scss'
-);
 const workflowEditorHtmlFile = join(
   root,
   'src/diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component.html'
 );
-const ioViewerScssFile = join(
+const ioViewerThemeFile = join(
   root,
-  'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.scss'
+  'src/diagrams/components/graph/components/graph-io-viewer/theme.ts'
 );
 const ioViewerHtmlFile = join(
   root,
@@ -178,9 +174,9 @@ describe('graph design foundation tokens — SCSS', () => {
   });
 
   it('exposes a single accent and its derived variants', () => {
-    expect(declaration(rootBlock, '--gx-accent')).toBe('#5b2ecc');
-    expect(declaration(rootBlock, '--gx-accent-strong')).toBe('#4c25b8');
-    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe('#ffffff');
+    expect(declaration(rootBlock, '--gx-accent')).toBe('var(--dcf-color-primary, #5b2ecc)');
+    expect(declaration(rootBlock, '--gx-accent-strong')).toBe('var(--dcf-color-primary-shade, #4c25b8)');
+    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe('var(--dcf-color-primary-contrast, #ffffff)');
     expect(declaration(rootBlock, '--gx-accent-soft')).toContain('var(--gx-accent)');
   });
 
@@ -271,15 +267,17 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
     expect(declaration(rootBlock, '--gx-line-height-body')).toBe(String(typography.lineHeightBody));
     expect(declaration(rootBlock, '--gx-line-height-label')).toBe(String(typography.lineHeightLabel));
     expect(declaration(rootBlock, '--gx-label-letter-spacing')).toBe(typography.labelLetterSpacing);
-    expect(declaration(rootBlock, '--gx-accent')).toBe(accent.primary);
-    expect(declaration(rootBlock, '--gx-accent-strong')).toBe(accent.strong);
-    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe(accent.contrast);
+    expect(declaration(rootBlock, '--gx-accent')).toBe(`var(--dcf-color-primary, ${accent.primary})`);
+    expect(declaration(rootBlock, '--gx-accent-strong')).toBe(`var(--dcf-color-primary-shade, ${accent.strong})`);
+    expect(declaration(rootBlock, '--gx-accent-contrast')).toBe(
+      `var(--dcf-color-primary-contrast, ${accent.contrast})`
+    );
     expect(declaration(rootBlock, '--gx-border-width')).toBe(px(borders.width));
     expect(declaration(rootBlock, '--gx-border-width-strong')).toBe(px(borders.widthStrong));
-    expect(declaration(rootBlock, '--gx-radius-sm')).toBe(px(borders.radiusSmall));
-    expect(declaration(rootBlock, '--gx-radius-md')).toBe(px(borders.radiusMedium));
-    expect(declaration(rootBlock, '--gx-radius-lg')).toBe(px(borders.radiusLarge));
-    expect(declaration(rootBlock, '--gx-radius-xl')).toBe(px(borders.radiusExtraLarge));
+    expect(toPx(declaration(rootBlock, '--gx-radius-sm')!, resolvedDesktop)).toBe(borders.radiusSmall);
+    expect(toPx(declaration(rootBlock, '--gx-radius-md')!, resolvedDesktop)).toBe(borders.radiusMedium);
+    expect(toPx(declaration(rootBlock, '--gx-radius-lg')!, resolvedDesktop)).toBe(borders.radiusLarge);
+    expect(toPx(declaration(rootBlock, '--gx-radius-xl')!, resolvedDesktop)).toBe(borders.radiusExtraLarge);
     expect(declaration(rootBlock, '--gx-radius-pill')).toBe(px(borders.radiusPill));
     expect(toPx(declaration(rootBlock, '--gx-control-height')!, resolvedDesktop)).toBe(density.compactControlHeight);
     expect(toPx(declaration(rootBlock, '--gx-control-height-lg')!, resolvedDesktop)).toBe(
@@ -341,7 +339,9 @@ describe('graph design foundation tokens — a11y primitives', () => {
 
   it('ties the focus-ring colour to the single accent', () => {
     expect(declaration(rootBlock, '--gx-focus-ring-color')).toBe('var(--gx-accent)');
-    expect(declaration(rootBlock, '--gx-accent')).toBe(GRAPH_DESIGN_TOKEN_VALUES.accent.primary);
+    expect(declaration(rootBlock, '--gx-accent')).toBe(
+      `var(--dcf-color-primary, ${GRAPH_DESIGN_TOKEN_VALUES.accent.primary})`
+    );
   });
 });
 
@@ -356,6 +356,43 @@ describe('graph theme loads the foundation globally', () => {
     expect(css).toContain('.gx-focus-ring:focus-visible');
     expect(css).toContain('.gx-touch-target');
   });
+
+  it('remaps the ng-diagram component tokens and keeps dark mode class-based', () => {
+    const scss = readFileSync(themeFile, 'utf8');
+    const tokensScss = readFileSync(tokensFile, 'utf8');
+    expect(scss).toContain('@use "./ng-diagram"');
+    expect(scss).toContain('--gx-node-surface: var(--dcf-color-surface');
+    expect(scss).toContain('--gx-node-border: var(--dcf-color-outline');
+    expect(scss).toContain('--gx-node-text: var(--dcf-color-text-primary');
+    expect(scss).toContain('html.dcf-palette-dark');
+    expect(scss).not.toMatch(/@media\s*\(prefers-color-scheme/);
+    expect(tokensScss).not.toMatch(/@media\s*\(prefers-color-scheme/);
+    const ngDiagram = readFileSync(join(root, 'src/diagrams/assets/theme/ng-diagram.scss'), 'utf8');
+    expect(ngDiagram).toContain('--ngd-diagram-background-color: var(--gx-canvas-bg, var(--dcf-background-color))');
+    expect(ngDiagram).toContain('--ngd-node-bg-primary-default: var(--dcf-color-surface)');
+    expect(ngDiagram).toContain('--ngd-node-port-fill-default: var(--dcf-color-surface)');
+  });
+});
+
+describe('graph canvas node templates — flat, kit-token surfaces', () => {
+  const templates = [
+    'graph-node-template/graph-node-template.component.scss',
+    'boundary-node-template/boundary-node-template.component.scss',
+    'graph-ghost-node-template/graph-ghost-node-template.component.scss',
+  ];
+
+  for (const template of templates) {
+    it(`${template} has no colour literal and no gradient`, () => {
+      const scss = readFileSync(
+        join(root, 'src/diagrams/components/graph/components', template),
+        'utf8'
+      );
+      expect(scss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(scss).not.toMatch(/rgba?\(/);
+      expect(scss).not.toMatch(/(?:linear|radial)-gradient\(/);
+      expect(scss).toMatch(/var\(--gx-node-/);
+    });
+  }
 });
 
 describe('graph shell consumes the foundation tokens', () => {
@@ -397,10 +434,10 @@ describe('graph shell consumes the foundation tokens', () => {
   it('canvas and side panel take border, radius and focus primitives from tokens', () => {
     const side = ruleBlock(scss, '.graph-renderer__side');
     expect(side).toContain('border: var(--gx-border-surface)');
-    expect(side).toContain('border-radius: var(--gx-radius-xl)');
+    expect(side).toContain('border-radius: var(--gx-radius-sm)');
     const canvas = ruleBlock(scss, '.graph-renderer__canvas');
     expect(canvas).toContain('border: var(--gx-border-surface)');
-    expect(canvas).toContain('border-radius: var(--gx-radius-xl)');
+    expect(canvas).toContain('border-radius: var(--radius-sm, 0.25rem)');
     expect(scss).toContain('var(--gx-focus-ring-width)');
     expect(scss).toContain('var(--gx-focus-ring-color)');
   });
@@ -448,7 +485,7 @@ describe('graph text fields draw one focus indicator', () => {
   const rendererHtml = readFileSync(rendererHtmlFile, 'utf8');
   const workflowEditorHtml = readFileSync(workflowEditorHtmlFile, 'utf8');
   const ioViewerHtml = readFileSync(ioViewerHtmlFile, 'utf8');
-  const ioViewerScss = readFileSync(ioViewerScssFile, 'utf8');
+  const ioViewerTheme = readFileSync(ioViewerThemeFile, 'utf8');
   const headerbarHtml = readFileSync(headerbarHtmlFile, 'utf8');
 
   it('ships the field-focus primitive with one border + glow indicator and a transparent forced-colors outline', () => {
@@ -481,8 +518,6 @@ describe('graph text fields draw one focus indicator', () => {
   it('keeps solid field borders and visible focus outlines out of the same component text-field rule', () => {
     const sheets: Array<[string, string]> = [
       ['graph-renderer.component.scss', compile(rendererScssFile)],
-      ['graph-workflow-input-editor.component.scss', compile(workflowEditorScssFile)],
-      ['graph-io-viewer.component.scss', compile(ioViewerScssFile)],
       ['graph-headerbar.component.scss', compile(headerbarScssFile)],
     ];
     const fieldHooks = [
@@ -505,27 +540,25 @@ describe('graph text fields draw one focus indicator', () => {
   });
 
   it('replaces the io viewer undeclared --gx-focus-ring reference', () => {
-    expect(ioViewerScss).not.toMatch(/--gx-focus-ring(?![\w-])/);
+    expect(ioViewerTheme).not.toMatch(/--gx-focus-ring(?![\w-])/);
   });
 
-  it('keeps the renderer checkbox on the outline ring and excludes it from the field rule', () => {
+  it('renders dock fields through kit controls instead of raw checkbox focus rules', () => {
     const rendererCss = compile(rendererScssFile);
-    const checkboxRule = '.graph-renderer__field input[type=checkbox]:focus-visible';
-    expect(matches(rendererCss, checkboxRule)).toBe(true);
-    const block = ruleBlock(rendererCss, checkboxRule);
-    expect(block).toContain('outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color)');
-    expect(block).toContain('outline-offset: var(--gx-focus-ring-offset)');
-    expect(rendererCss).not.toMatch(/\.graph-renderer__field input:focus-visible/);
+    expect(rendererHtml).toContain('<ngx-decaf-checkbox');
+    expect(rendererCss).not.toMatch(/\.graph-renderer__field input/);
     expect(rendererCss).not.toMatch(/\.graph-renderer__field textarea:focus-visible/);
-    expect(rendererCss).toContain('.graph-renderer__field input:not([type=checkbox])');
   });
 
-  it('lifts the focus accent on the always-dark palette popup', () => {
-    const rendererCss = compile(rendererScssFile);
-    const popup = ruleBlock(rendererCss, '.graph-renderer__palette-popup');
-    expect(popup).toContain('--gx-focus-ring-color: var(--gx-accent-lifted)');
+  it('keeps the lifted accent token for always-dark surfaces and renders shortcuts in a kit dropdown', () => {
     expect(declaration(rootBlock, '--gx-accent-lifted')).toBe('#a78bfa');
     expect(contrastRatio('#a78bfa', '#0f172a')).toBeGreaterThanOrEqual(3);
+    expect(rendererHtml).toContain('<ngx-decaf-dropdown');
+    const rendererTheme = readFileSync(
+      join(root, 'src/diagrams/components/graph/components/graph-renderer/theme.ts'),
+      'utf8'
+    );
+    expect(rendererTheme).toContain('shortcutsMenu:');
   });
 
   it('marks the renderer text fields with the shared field-focus class, never the checkbox or the annotation text', () => {
@@ -543,25 +576,22 @@ describe('graph text fields draw one focus indicator', () => {
         expect(tag).toContain('gx-field-focus');
       }
     }
-    expect(rendererHtml).toContain('class="graph-renderer__snapshot-text gx-field-focus"');
-    expect(rendererHtml).toContain('class="graph-renderer__palette-search-input gx-field-focus"');
+    // The palette search and dock snapshot now render through kit controls.
+    expect(rendererHtml).toContain('<ngx-decaf-searchbar');
   });
 
-  it('marks every workflow input editor text-like control and leaves the checkbox outline-only', () => {
-    for (const tag of [...htmlTags(workflowEditorHtml, 'input'), ...htmlTags(workflowEditorHtml, 'textarea')]) {
-      if (/type="checkbox"/.test(tag)) {
-        expect(tag).not.toContain('gx-field-focus');
-      } else {
-        expect(tag).toContain('gx-field-focus');
-      }
-    }
-    expect(workflowEditorHtml).toContain('class="graph-workflow-input-editor__control gx-field-focus"');
+  it('routes every workflow input editor control through the kit form components', () => {
+    expect(htmlTags(workflowEditorHtml, 'input')).toEqual([]);
+    expect(htmlTags(workflowEditorHtml, 'textarea')).toEqual([]);
+    expect(workflowEditorHtml).toContain('<ngx-decaf-input');
+    expect(workflowEditorHtml).toContain('<ngx-decaf-text-area');
+    expect(workflowEditorHtml).toContain('<ngx-decaf-checkbox');
   });
 
-  it('marks the io viewer search input with the shared field-focus class', () => {
-    const search = htmlTags(ioViewerHtml, 'input').filter((tag) => tag.includes('graph-io__search-input'));
-    expect(search).toHaveLength(1);
-    expect(search[0]).toContain('gx-field-focus');
+  it('routes the io viewer search field through the kit input', () => {
+    expect(htmlTags(ioViewerHtml, 'input')).toEqual([]);
+    expect(ioViewerHtml).toContain('<ngx-decaf-input');
+    expect(ioViewerHtml).toContain('data-testid="graph-io-search"');
   });
 
   it('marks the headerbar text inputs with the field-focus class and keeps dcf-focusable on its buttons', () => {

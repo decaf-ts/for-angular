@@ -4,8 +4,15 @@
   [ngClass]="{
     'dcf-collapsed': menuService.collapsed(),
     'dcf-fixed': menuService.fixed(),
+    'dcf-shell-inset': shellModel().inset,
   }"
 >
+  <ng-template #menuMainContent>
+    <ng-content select="[menuMain]" />
+  </ng-template>
+  <ng-template #menuTopContent>
+    <ng-content select="[menuTop]" />
+  </ng-template>
   @if (menuService.visible()) {
     <ng-template #menuHeaderLogo>
       <ngx-decaf-logo
@@ -28,6 +35,9 @@
         [contentId]="contentId"
         [glassEffect]="shellModel().menu.glassEffect"
         [fixedOnly]="shellModel().menu.fixedOnly"
+        [collapseButtonPosition]="shellModel().menu.collapseButtonPosition"
+        [hoverable]="shellModel().menu.hoverable"
+        [borders]="shellModel().menu.borders"
         [filterHandler]="shellModel().menu.filterHandler ?? menuConfig?.handlers?.filter"
         [buildHandler]="menuConfig?.handlers?.build"
         [refreshHandler]="menuConfig?.handlers?.refresh"
@@ -37,6 +47,14 @@
         <ng-container
           ngProjectAs="[menuHeader]"
           [ngTemplateOutlet]="menuHeaderLogo"
+        />
+        <ng-container
+          ngProjectAs="[menuTop]"
+          [ngTemplateOutlet]="menuTopContent"
+        />
+        <ng-container
+          ngProjectAs="[menuMain]"
+          [ngTemplateOutlet]="menuMainContent"
         />
         <ng-container
           menuFooter
@@ -49,6 +67,9 @@
         [contentId]="contentId"
         [glassEffect]="shellModel().menu.glassEffect"
         [fixedOnly]="shellModel().menu.fixedOnly"
+        [collapseButtonPosition]="shellModel().menu.collapseButtonPosition"
+        [hoverable]="shellModel().menu.hoverable"
+        [borders]="shellModel().menu.borders"
         [filterHandler]="shellModel().menu.filterHandler ?? menuConfig?.handlers?.filter"
         [buildHandler]="menuConfig?.handlers?.build"
         [refreshHandler]="menuConfig?.handlers?.refresh"
@@ -58,6 +79,14 @@
         <ng-container
           ngProjectAs="[menuHeader]"
           [ngTemplateOutlet]="menuHeaderLogo"
+        />
+        <ng-container
+          ngProjectAs="[menuTop]"
+          [ngTemplateOutlet]="menuTopContent"
+        />
+        <ng-container
+          ngProjectAs="[menuMain]"
+          [ngTemplateOutlet]="menuMainContent"
         />
       </ngx-decaf-imenu>
     }
@@ -71,6 +100,8 @@
       <ngx-decaf-header
         [class]="resolvedTheme().header"
         [class.dcf-shell-header-mobile-only]="shellModel().header.mobileOnly"
+        [showMenuButton]="headerShowMenuButton()"
+        [showBackButton]="headerShowBackButton()"
         [showSearch]="shellModel().header.showSearch"
         [showThemeButton]="shellModel().header.showThemeButton"
         [showLangButton]="shellModel().header.showLangButton"
@@ -78,7 +109,9 @@
       />
     }
     <div [class]="resolvedTheme().content">
-      <ion-router-outlet />
+      <ng-content select="[main]">
+        <ion-router-outlet />
+      </ng-content>
     </div>
   </div>
 </ion-split-pane>

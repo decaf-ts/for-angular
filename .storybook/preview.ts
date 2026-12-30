@@ -17,6 +17,7 @@ import { I18nLoaderFactory, I18nParser, provideDecafI18nLoader } from '../src/li
 // Side-effect import: loading the barrel decorates every @Dynamic component, registering
 // them on the NgxRenderingEngine registry so ngx-decaf-layout/renderer resolve inside stories.
 import '../src/lib/components/index';
+import { COMPONENT_SHELL } from '../src/stories/utils/contants';
 
 // The app serves ionicons SVGs from /svg (angular.json assets); Storybook does not, so the icons
 // that app components name directly (graph breadcrumbs) are registered here.
@@ -50,7 +51,16 @@ const preview: Preview = {
       const root = document.documentElement;
       root.classList.toggle('dcf-palette-dark', theme === 'dark');
       root.style.colorScheme = theme;
-      return Story();
+      const story = Story() as IStory;
+      // The dark mode story turns the whole document dark. On the docs page that would reach every
+      // other story, so the document goes back and only that story stays inside a dark element.
+      if (context.viewMode === 'docs' && theme === 'light' && root.classList.contains('dcf-palette-dark')) {
+        root.classList.remove('dcf-palette-dark');
+        root.style.colorScheme = theme;
+        localStorage.setItem('dcf-color-scheme', theme);
+        return { ...story, template: `<div class="dcf-palette-dark">${story.template ?? ''}</div>` };
+      }
+      return story;
     },
     // Same change detection as the app (zone.js); zoneless is disabled in angular.json.
     applicationConfig({
@@ -97,6 +107,7 @@ const preview: Preview = {
     // height: the ion-app is the positioned ancestor of every absolutely-positioned
     // ion-modal host; without an explicit height the canvas collapses to auto and
     // presented modals render 0px tall (the app gets full viewport from body rules).
+    // The shell also scrolls: Ionic locks the body scroll, so taller content would be cut.
     // Metas built through getStoryMeta own their shell — their template already carries an
     // ion-app (component or page shell), so the global wrapper skips them instead of nesting
     // ion-app inside ion-app. Stories without one get the bare frame Ionic needs.
@@ -106,12 +117,17 @@ const preview: Preview = {
       if (typeof template === 'string' && template.includes('<ion-app')) {
         return result;
       }
-      const wrapped = `<ion-app class="ion-padding" style="position: relative; height: 100vh">${template}</ion-app>`;
+      const wrapped = COMPONENT_SHELL.replace('${story}', () => template ?? '');
       return typeof result === 'string' ? { template: wrapped } : { ...result, template: wrapped };
     },
   ],
   parameters: {
-    layout: 'padded',
+    // The shell brings the padding; a padded body would push its last 16px out of the locked body.
+    layout: 'fullscreen',
+    // Show the story source as written. The computed snippet is asked from the dev server on every
+    // story load with a fixed 300 ms limit, which it misses while it compiles TypeScript
+    // (SB_CORE-COMMON_0015, core/story-docs.extractStoryDocs).
+    docs: { source: { type: 'code' } },
     controls: {
       matchers: {
         color: /(background|color)$/i,

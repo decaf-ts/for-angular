@@ -5,12 +5,10 @@
  * (`popover="manual"`) so ancestor `overflow`, `z-index` and transforms cannot clip the panel.
  */
 import { afterRenderEffect, DestroyRef, Directive, ElementRef, inject, input, untracked } from '@angular/core';
+import type { OverlayAlign, OverlayPlacement } from './overlay-panel.helpers';
+import { openOverlayPanel } from './overlay-panel.helpers';
 
-/** @description Horizontal alignment against the anchor; `auto` keeps what the panel CSS declares. */
-export type OverlayAlign = 'start' | 'end' | 'auto';
-
-/** @description Preferred side of the anchor; `auto` keeps what the panel CSS declares. */
-export type OverlayPlacement = 'bottom' | 'top' | 'auto';
+export type { OverlayAlign, OverlayPlacement };
 
 /**
  * @description Shows the host in the top layer, fixed-positioned against an anchor element.
@@ -58,112 +56,16 @@ export class DcfOverlayPanelDirective {
   }
 
   private open(anchor: HTMLElement): void {
-    const panel = this.panel;
-    if (typeof panel.showPopover !== 'function') return;
-
-    const previousStyle = panel.getAttribute('style');
-    // Read the CSS-declared placement before the popover rules take over. `max-content` keeps a narrow
-    // containing block from squeezing the panel to its own width, which would hide the shared edge.
-    const width = panel.style.width;
-    panel.style.width = 'max-content';
-    const css = panel.getBoundingClientRect();
-    panel.style.width = width;
-    const trigger = anchor.getBoundingClientRect();
-    const cssAbove = css.height > 0 && css.bottom <= trigger.top + 1;
-    const side: 'top' | 'bottom' =
-      this.overlayPlacement() === 'auto'
-        ? cssAbove
-          ? 'top'
-          : 'bottom'
-        : (this.overlayPlacement() as 'top' | 'bottom');
-    const align: 'start' | 'end' =
-      this.overlayAlign() === 'auto'
-        ? Math.abs(css.right - trigger.right) < Math.abs(css.left - trigger.left)
-          ? 'end'
-          : 'start'
-        : (this.overlayAlign() as 'start' | 'end');
-    const cssGap = cssAbove ? trigger.top - css.bottom : css.top - trigger.bottom;
-    const gap = this.overlayPlacement() === 'auto' && cssGap > 0 ? cssGap : this.overlayGap();
-
-    panel.setAttribute('popover', 'manual');
-    // Overrides the UA `[popover]` rules; background, border and padding are left to the panel classes.
-    Object.assign(panel.style, {
-      position: 'fixed',
-      right: 'auto',
-      bottom: 'auto',
-      margin: '0',
-      color: 'inherit',
+    this.cleanup = openOverlayPanel(this.panel, anchor, {
+      align: this.overlayAlign(),
+      placement: this.overlayPlacement(),
+      matchWidth: this.overlayMatchWidth(),
+      gap: this.overlayGap(),
     });
-    panel.showPopover();
-
-    const reposition = (): void => this.reposition(anchor, side, align, gap);
-    const handleScroll = (event: Event): void => {
-      // The panel's own scroll does not move the anchor.
-      if (!(event.target instanceof Node && panel.contains(event.target))) reposition();
-    };
-    // Scroll events do not leave shadow roots (`ion-content`), so listen on every composed ancestor too.
-    const targets: EventTarget[] = [window, ...this.composedAncestors(anchor)];
-    const options = { capture: true, passive: true };
-    targets.forEach((target) => target.addEventListener('scroll', handleScroll, options));
-    window.addEventListener('resize', reposition);
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(reposition) : null;
-    observer?.observe(panel);
-    reposition();
-
-    this.cleanup = () => {
-      targets.forEach((target) => target.removeEventListener('scroll', handleScroll, options));
-      window.removeEventListener('resize', reposition);
-      observer?.disconnect();
-      try {
-        panel.hidePopover();
-      } catch {
-        // Already hidden because the element left the document.
-      }
-      panel.removeAttribute('popover');
-      if (previousStyle === null) panel.removeAttribute('style');
-      else panel.setAttribute('style', previousStyle);
-    };
   }
 
   private close(): void {
     this.cleanup?.();
     this.cleanup = null;
-  }
-
-  private composedAncestors(element: Element): Element[] {
-    const ancestors: Element[] = [];
-    let node: Element | null = element;
-    while (node) {
-      const root: Node = node.getRootNode();
-      node = node.assignedSlot ?? node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-      if (node) ancestors.push(node);
-    }
-    return ancestors;
-  }
-
-  private reposition(anchor: HTMLElement, side: 'top' | 'bottom', align: 'start' | 'end', gap: number): void {
-    const panel = this.panel;
-    const trigger = anchor.getBoundingClientRect();
-    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-    const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-
-    // Measure from the viewport origin so shrink-to-fit is not squeezed by the previous offset.
-    panel.style.left = '0px';
-    panel.style.top = '0px';
-    if (this.overlayMatchWidth()) panel.style.minWidth = `${trigger.width}px`;
-    const width = panel.offsetWidth;
-    const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-
-    const space = { bottom: viewportHeight - trigger.bottom - gap, top: trigger.top - gap };
-    const other = side === 'bottom' ? 'top' : 'bottom';
-    const placed = height > space[side] && space[other] > space[side] ? other : side;
-    const available = Math.max(space[placed], 0);
-    const constrained = height > available;
-    panel.style.maxHeight = constrained ? `${available}px` : '';
-    panel.style.overflowY = constrained ? 'auto' : '';
-
-    const left = align === 'end' ? trigger.right - width : trigger.left;
-    panel.style.left = `${Math.max(0, Math.min(left, viewportWidth - width))}px`;
-    panel.style.top = `${placed === 'bottom' ? trigger.bottom + gap : trigger.top - gap - Math.min(height, available)}px`;
   }
 }

@@ -8,7 +8,7 @@ point keeps `@decaf-ts/as-graph` and `ng-diagram` out of the root bundle.
 ## Install
 
 ```bash
-npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.6.0 ng-diagram@^1.4.0
+npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.13.0 ng-diagram@^1.4.0
 ```
 
 `@decaf-ts/as-graph` and `ng-diagram` are **optional peer dependencies** of
@@ -23,9 +23,9 @@ npm install @decaf-ts/for-angular @decaf-ts/as-graph@^0.6.0 ng-diagram@^1.4.0
 | Package | Tested range |
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
-| `@decaf-ts/as-graph` | `^0.6.0` (optional peer) |
+| `@decaf-ts/as-graph` | `^0.13.0` (optional peer) |
 | `ng-diagram` | `^1.4.0` (optional peer) |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 `@decaf-ts/as-graph` is MIT-licensed; `ng-diagram` is Apache-2.0. See the
 package `NOTICE`.
@@ -62,16 +62,15 @@ network call to the default on its own.
 
 ### Feature isolation
 
-`/diagrams` does **not** import `/code-editor` at runtime, and the model-builder
-is now part of the root entry point. Those surfaces are host-provided through
-the `GRAPH_CODE_EDITOR_COMPONENT` and `GRAPH_MODEL_BUILDER_COMPONENT` injection
-tokens. A diagram consumer therefore installs no CodeMirror package and no
-model-builder-specific peer; this retired the Phase 1 feature-to-feature debt.
+`/diagrams` does **not** import `/code-editor` or `/builders` at runtime.
+Those surfaces are host-provided through the `GRAPH_CODE_EDITOR_COMPONENT` and
+`GRAPH_MODEL_BUILDER_COMPONENT` injection tokens. A diagram consumer therefore
+installs no CodeMirror package and no model-builder entry; this retired the
+Phase 1 feature-to-feature debt.
 `@decaf-ts/as-zod` can still appear transitively through `@decaf-ts/as-graph`,
 never through this package.
 
-The feature→feature edges in the package are `/scrum → /kanban` and
-`/agent → /diagrams`.
+The feature→feature edge in the package is `/scrum → /kanban`.
 
 ## Controlled-view contract
 
@@ -80,6 +79,20 @@ The graph editor is a document editor, not a hidden orchestrator.
 - The host supplies `graphRoot` (the workflow document/snapshot) and receives
   change notifications through the document store; the renderer reconciles the
   canvas to the document and never runs a workflow on its own.
+- Opening or loading a workflow document (first seed or a loaded saved document)
+  automatically runs the toolbar's Arrange path once per loaded document: after
+  the canvas has measured every projected node and at least one port it computes
+  the layout, applies the computed manual edge routes and fits the viewport.
+  Saved positions are replaced by the arranged layout; the automatic run leaves
+  the store clean (not dirty), records no history/undo step and never re-runs
+  after later user edits (a newer load, a document version change or teardown
+  cancels a pending run). It is skipped when a run is in flight or its results
+  are active (`isRunning` / `executionActive`), checked when scheduling and
+  again right before arranging; an `?autorun` load awaits the arrange before
+  starting the run so the workflow still opens arranged. History restores
+  (undo/redo) and replay restores keep their restored positions unchanged. The
+  manual edge routes from the arranged layout survive the load-time reconciles
+  and are dropped on the next user edit, returning edges to automatic routing.
 - Execution is explicit: `GraphExecutionService` / `GraphRunClient` call the
   configured backend (`GRAPH_BACKEND_URL`), and run state lands in the
   singleton stores (`graphExecutionState`, `graphRunLog`, `graphInspection`).
@@ -142,9 +155,13 @@ export class WorkflowEditorComponent {
 | `availableNodes` | Node manifests from the catalogue. |
 | `runResultState` | Run lifecycle driving the split view. |
 | `validationIssues` | Structured issues from the last run. |
+| `runFailed` | Render the failed-run banner in the canvas. |
+| `runError` | Error message shown inside the failed-run banner. |
 
 Outputs: `nodeDragEndedEvent`, `edgeDrawnEvent`, `elementsRemovedEvent` and `retryRunResultEvent`.
-All are notifications; the host decides whether to persist.
+All are notifications; the host decides whether to persist. Content marked
+`graphFloatingControls` (for example `app-graph-toolbar`) is projected into the canvas'
+floating-controls slot.
 
 ### Public API surface
 

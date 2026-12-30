@@ -120,7 +120,7 @@ caching are covered in `NgxRenderingEngine.spec.ts`. Also
 npm test -- --include="**/list.component.spec.ts"
 ```
 
-Stories: `src/stories/list.stories.ts`.
+Stories: `src/lib/components/list/list.stories.ts`.
 
 ## Theme override (`theme` input)
 

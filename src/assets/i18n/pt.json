@@ -20,27 +20,6 @@
     "builders": {
       "label": "Construtores"
     },
-    "harness": {
-      "label": "Harness",
-      "workflowCanvas": "Canvas de fluxo",
-      "agentHierarchy": "Hierarquia de agentes",
-      "workspaces": "Espaços de trabalho",
-      "board": "Quadro",
-      "projects": "Projetos",
-      "providers": "Provedores",
-      "agenticRun": "Execução agêntica",
-      "promptEval": "Avaliação de prompts",
-      "integrations": "Integrações",
-      "dswWorkspace": "Área de trabalho DSW",
-      "commandPalette": "Paleta de comandos",
-      "memorySkills": "Habilidades de memória",
-      "workspaceSession": "Sessão do espaço de trabalho",
-      "recovery": "Recuperação",
-      "runners": "Executores",
-      "evals": "Avaliações",
-      "evalRun": "Execução de avaliação",
-      "evalResults": "Resultados de avaliação"
-    },
     "features": {
       "label": "Recursos",
       "kanban": "Kanban",
@@ -102,7 +81,6 @@
     "barcode": "Barcode",
     "kanban": "Kanban",
     "gantt": "Gantt",
-    "chat": "Chat",
     "calendar": "Calendário",
     "codeEditor": "Editor de código",
     "graph": "Grafo",
@@ -715,30 +693,7 @@
     "overrides": {
       "formHint": "As propriedades da visualização CRUD estão ativas."
     },
-    "title": "Formulário de demonstração",
-    "chat": {
-      "eyebrow": "Superfície de agente simulada",
-      "title": "Demonstração de chat de agente",
-      "subtitle": "Todas as respostas desta página são geradas localmente a partir de dados determinísticos. Não é feita qualquer chamada a backend, rede ou modelo.",
-      "scenario": {
-        "label": "Cenário da demonstração",
-        "conversation": "Ida e volta completa",
-        "structured": "Objeto estruturado"
-      },
-      "header": "Chat de agente (modo simulado)",
-      "host": {
-        "aria": "Chat de agente simulado"
-      },
-      "panels": {
-        "aria": "Componentes da ronda",
-        "tools": "Resultados das ferramentas",
-        "workflow": "Estado do fluxo de trabalho",
-        "progress": "Progresso",
-        "agent": "Passo do agente",
-        "nested": "Agente aninhado",
-        "approval": "Aprovação"
-      }
-    }
+    "title": "Formulário de demonstração"
   },
   "employee": {
     "id": {
@@ -862,7 +817,7 @@
       },
       "namespace": {
         "label": "Namespace",
-        "scope": {
+        "options": {
           "private": "Privado",
           "department": "Departamento",
           "project": "Projeto",
@@ -875,7 +830,138 @@
       }
     },
     "editor": {
+      "palette": {
+        "triggers_title": "Gatilhos",
+        "trigger_title": "O que inicia este fluxo de trabalho?",
+        "trigger_subtitle": "Um gatilho é um passo que inicia o teu fluxo de trabalho",
+        "next_title": "O que acontece a seguir?",
+        "other_ways_title": "Outras formas…",
+        "other_ways_description": "Começar com um nó que não é um gatilho",
+        "add_another_trigger": "Adicionar outro gatilho",
+        "add_another_trigger_description": "Os gatilhos iniciam o fluxo de trabalho. Um fluxo pode ter vários gatilhos.",
+        "commands_title": "Paleta de comandos",
+        "commands_label": "Comandos",
+        "category_ai": "IA",
+        "category_ai_description": "Cria agentes autónomos, resume ou pesquisa documentos, etc.",
+        "category_app": "Ação numa aplicação",
+        "category_app_description": "Faz algo numa aplicação ou serviço como Google Sheets, Telegram ou Notion",
+        "category_data": "Transformação de dados",
+        "category_data_description": "Manipula, filtra ou converte dados",
+        "category_flow": "Fluxo",
+        "category_flow_description": "Ramifica, junta ou repete o fluxo, etc.",
+        "category_human": "Revisão humana",
+        "category_human_description": "Obtém aprovação de uma pessoa antes de continuar",
+        "category_core": "Núcleo",
+        "category_core_description": "Executa código, registra mensagens, mapeia dados ou pausa o fluxo",
+        "command_add_node": "Adicionar um nó",
+        "command_add_node_description": "Abrir a lista de nós para adicionar um passo",
+        "command_search": "Pesquisar nós",
+        "command_search_description": "Encontrar um nó no catálogo",
+        "command_parameters": "Mostrar parâmetros do fluxo de trabalho",
+        "command_parameters_description": "Editar as entradas do fluxo de trabalho",
+        "command_settings": "Mostrar definições do fluxo de trabalho",
+        "command_settings_description": "Abrir validação e definições do fluxo de trabalho",
+        "command_docs": "Mostrar documentação do fluxo de trabalho",
+        "command_docs_description": "Ler a documentação do fluxo de trabalho",
+        "command_output": "Mostrar resultado da execução",
+        "command_output_description": "Ver o resultado da última execução",
+        "command_shortcuts": "Atalhos de teclado",
+        "command_shortcuts_description": "Mostrar os atalhos de teclado",
+        "command_retry": "Tentar carregar novamente o catálogo de nós",
+        "command_retry_description": "Tentar carregar o catálogo de nós novamente",
+        "catalog_loading": "A carregar o catálogo de nós…",
+        "catalog_degraded_malformed": "O backend do catálogo de nós devolveu uma resposta inesperada; a mostrar apenas os nós integrados.",
+        "catalog_degraded_unavailable": "O backend do catálogo de nós está indisponível; a mostrar apenas os nós integrados.",
+        "catalog_failed": "Não foi possível carregar o catálogo de nós.",
+        "catalog_ready": "Catálogo de nós pronto.",
+        "catalog_pending": "O catálogo de nós ainda não foi carregado.",
+        "retry_catalogue": "Tentar novamente",
+        "no_nodes_catalogue": "Não há nós disponíveis no catálogo.",
+        "no_nodes_match": "Nenhum nó corresponde a \"{query}\".",
+        "no_commands_match": "Nenhum comando corresponde a \"{query}\".",
+        "no_triggers": "Não há nós de gatilho disponíveis no catálogo.",
+        "no_nodes_step": "Não há nós disponíveis para este passo.",
+        "show_all": "Mostrar todos os nós",
+        "shortcut_add_node": "Adicionar um nó",
+        "shortcut_focus_search": "Focar a pesquisa",
+        "shortcut_command_palette": "Paleta de comandos",
+        "shortcut_toggle_list": "Mostrar/ocultar esta lista",
+        "shortcut_close": "Fechar",
+        "shortcuts": "Atalhos de teclado",
+        "shortcuts_hint": "Atalhos de teclado (?)",
+        "search_label": "Pesquisar nós",
+        "search_placeholder": "Pesquisar nós…",
+        "clear_search": "Limpar pesquisa de nós",
+        "back": "Voltar",
+        "close": "Fechar seletor de nós",
+        "favorite_add": "Adicionar aos favoritos: {name}",
+        "favorite_remove": "Remover dos favoritos: {name}"
+      },
+      "rail": {
+        "aria": "Ferramentas do canvas",
+        "add-node": "Adicionar nó",
+        "search": "Pesquisar comandos",
+        "note": "Adicionar nota",
+        "panel": "Alternar inspetor",
+        "assistant": "Assistente de IA",
+        "assistant-unavailable": "O assistente de IA ainda não está disponível"
+      },
+      "canvas_menu": {
+        "label": "Ações do canvas",
+        "add_node": "Adicionar nó",
+        "add_note": "Adicionar nota adesiva",
+        "search": "Pesquisar comandos",
+        "fit": "Ajustar à vista",
+        "arrange": "Organizar grafo automaticamente",
+        "expand": "Expandir todos os nós",
+        "collapse": "Recolher todos os nós"
+      },
+      "headerbar": {
+        "actions_menu": "Ações do fluxo de trabalho",
+        "action": {
+          "import": "Importar JSON",
+          "export": "Exportar JSON",
+          "templates": "Começar a partir de um modelo",
+          "duplicate": "Duplicar fluxo de trabalho",
+          "settings": "Definições do fluxo de trabalho"
+        }
+      },
+      "annotations": {
+        "menu": "Ações da nota adesiva",
+        "region": "Anotações do canvas",
+        "title": "Nota adesiva",
+        "remove": "Excluir nota adesiva",
+        "text": "Texto da nota adesiva",
+        "placeholder": "Adicionar uma nota…",
+        "color": "Alterar a cor da nota adesiva",
+        "custom_color": "Cor personalizada",
+        "colors": {
+          "yellow": "Amarelo",
+          "gold": "Dourado",
+          "red": "Vermelho",
+          "green": "Verde",
+          "blue": "Azul",
+          "purple": "Púrpura",
+          "neutral": "Neutro"
+        },
+        "resize": {
+          "n": "Redimensionar a nota adesiva pela margem superior",
+          "s": "Redimensionar a nota adesiva pela margem inferior",
+          "e": "Redimensionar a nota adesiva pela margem direita",
+          "w": "Redimensionar a nota adesiva pela margem esquerda",
+          "ne": "Redimensionar a nota adesiva pelo canto superior direito",
+          "nw": "Redimensionar a nota adesiva pelo canto superior esquerdo",
+          "se": "Redimensionar a nota adesiva pelo canto inferior direito",
+          "sw": "Redimensionar a nota adesiva pelo canto inferior esquerdo"
+        }
+      },
       "node": {
+        "menu": "Ações do nó",
+        "disable": "Desativar nó",
+        "enable": "Ativar nó",
+        "pin": "Fixar nó",
+        "unpin": "Desafixar nó",
+        "delete": "Excluir nó",
         "cancel": "Cancelar",
         "save": "Guardar",
         "code": "Código",
@@ -889,7 +975,74 @@
         "outputs_hint": "Ativa \"Usar como porta\" para expor esta saída a ligações seguintes. Usa \"Dividir saída\" para ligar uma saída a várias entradas.",
         "timeout": "Tempo limite (ms)",
         "catalogue_degraded": "Catálogo degradado",
-        "catalogue_degraded_fallback": "O backend do catálogo de nós está indisponível; algumas opções de parâmetros dinâmicos podem faltar."
+        "catalogue_degraded_fallback": "O backend do catálogo de nós está indisponível; algumas opções de parâmetros dinâmicos podem faltar.",
+        "settings": "Configurações",
+        "docs": "Documentação",
+        "pinned": "Fixado",
+        "test-step": "Testar passo",
+        "run-from-node": "Executar a partir do nó",
+        "retry-from-failed": "Repetir a partir do nó falhado",
+        "status": {
+          "idle": "Parado",
+          "running": "Em execução",
+          "success": "Sucesso",
+          "error": "Erro",
+          "skipped": "Ignorado",
+          "pinned": "Fixado"
+        },
+        "readonly": {
+          "title": "Edição desativada",
+          "body": "O motor selecionado não suporta a edição de workflows."
+        },
+        "empty": {
+          "pending": "A obter o resultado da execução…",
+          "failed": "Não foi possível obter o resultado da execução.",
+          "idle": "Não existem dados de execução registados para este nó."
+        },
+        "view": {
+          "input_title": "Entradas da execução",
+          "output_title": "Saídas da execução",
+          "retry": "Tentar novamente",
+          "fetch_failed": "Não foi possível obter o resultado da execução",
+          "running": "Em execução…",
+          "settings": {
+            "node_id": "Id do nó",
+            "kind": "Tipo",
+            "source_class": "Classe de origem",
+            "state": "Estado",
+            "validation": "Validação",
+            "validation_issue": "Problema de validação",
+            "no_issues": "Não existem problemas de validação registados para este nó."
+          },
+          "docs": {
+            "no_description": "Não existe descrição publicada para este tipo de nó."
+          },
+          "nested": {
+            "title": "Nós do corpo do ciclo",
+            "hint": "Executados dentro deste ciclo · seleciona um nó para ver as suas entradas e saídas",
+            "no_outputs": "Sem saídas de execução",
+            "break_no_output": "O break não declara porta de saída; termina o ciclo que o contém.",
+            "nested_no_output": "O nó aninhado não registou nenhum valor de saída.",
+            "no_per_node": "Sem dados de execução por nó",
+            "no_per_node_hint": "Este nó corre dentro do corpo do ciclo; o motor registra os seus resultados no nó do ciclo que o contém.",
+            "derived": "Derivado da saída broken do ciclo: o break levou value para os resultados recolhidos."
+          },
+          "resize": {
+            "left": "Redimensionar colunas de entrada e definições do nó",
+            "right": "Redimensionar colunas de definições do nó e saída",
+            "move": "Mover coluna de definições do nó",
+            "reset": "Duplo clique para repor"
+          },
+          "dialog_title": "Detalhes do nó",
+          "input_label": "Entrada",
+          "output_label": "Saída",
+          "no_input_data": "Sem dados de entrada",
+          "no_output_data": "Sem dados de saída",
+          "execute_step": "Executar passo",
+          "close": "Fechar detalhes do nó",
+          "docs_link": "Documentação",
+          "tabs": "Definições do nó"
+        }
       },
       "port": {
         "port_disabled": "Valor fornecido diretamente — limpa-o para ligar a montante",
@@ -906,7 +1059,17 @@
           "expression_short": "{ }",
           "template_short": "M",
           "formula_short": "ƒ"
-        }
+        },
+        "convert_to_port": "Converter em porta",
+        "convert_to_port_hint": "Usar um valor fornecido por uma ligação a montante",
+        "fx": "fx",
+        "fx_hint": "Alternar entre um valor literal e uma expressão",
+        "value_mode_label": "Modo de entrada do valor",
+        "preview": "Pré-visualização",
+        "preview_run": "Pré-visualizar",
+        "preview_prompt": "Executa uma pré-visualização com dados de entrada de exemplo.",
+        "preview_error": "Erro de pré-visualização",
+        "add_output_split": "Adicionar divisão de saída"
       },
       "switch": {
         "cancel": "Cancelar",
@@ -936,7 +1099,19 @@
           "lt": "menor que (<)",
           "lte": "menor ou igual (<=)",
           "exists": "existe (não nulo/indefinido)"
-        }
+        },
+        "mode_graphical": "Gráfico",
+        "mode_code": "Código",
+        "composite_condition": "Condição composta",
+        "composite_hint": "Esta condição usa and/or/not. Muda para o modo de código para a editar.",
+        "convert_to_code": "Converter em código",
+        "parse_failed": "Este código não pode ser representado graficamente; continua a editá-lo como código.",
+        "use_from_port": "Usar da porta a montante",
+        "use_configured": "Usar condição configurada",
+        "port_delegated": "Condição fornecida por uma ligação a montante.",
+        "preview": "Pré-visualização",
+        "preview_run": "Pré-visualizar",
+        "preview_prompt": "Executa uma pré-visualização com dados de entrada de exemplo."
       }
     },
     "workflows": {
@@ -1012,21 +1187,6 @@
     "viewScale": "Escala de visualização",
     "chart": "Gráfico de Gantt",
     "chartTasks": "Tarefas do gráfico de Gantt"
-  },
-  "demoChat": {
-    "subtitle": "Toda resposta desta página é gerada localmente a partir de fixtures determinísticas. Nenhum backend, rede ou modelo é chamado.",
-    "scenarioLabel": "Cenário de demonstração",
-    "scenarioConversation": "Roundtrip completo",
-    "scenarioStructured": "Objeto estruturado",
-    "hostAria": "Chat de agente (modo fake)",
-    "panelsAria": "Componentes do roundtrip",
-    "header": "Chat de agente (modo fake)",
-    "panelsTools": "Resultados de ferramentas",
-    "panelsWorkflow": "Status do workflow",
-    "panelsProgress": "Progresso",
-    "panelsAgent": "Passo do agente",
-    "panelsNested": "Agente aninhado",
-    "panelsApproval": "Aprovação"
   },
   "storyboardPage": {
     "title": "Tutorial storyboard",
@@ -2053,112 +2213,6 @@
           "duplicate": "Este filtro já existe."
         }
       }
-    }
-  },
-  "harnessDemo": {
-    "providerSaved": "Provedor guardado.",
-    "providerRemoved": "Provedor removido.",
-    "promptEval": {
-      "promoted": "Variante {variant} marcada para promoção.",
-      "saved": "Comparação guardada como suíte de avaliação."
-    },
-    "dsw": {
-      "title": "Área de trabalho Ops",
-      "openSettings": "Abrir definições",
-      "openEmptySettings": "Abrir definições vazias",
-      "settingsTitle": "Definições da área de trabalho",
-      "settingsEmpty": "Nenhuma definição disponível",
-      "closeSettings": "Fechar definições",
-      "permissions": "Permissões",
-      "placeholder": "Escreva para a área de trabalho…",
-      "pluginOpened": "Plugin {label} selecionado.",
-      "newSession": "Nova sessão iniciada.",
-      "settings": {
-        "workspace": "Área de trabalho",
-        "autoSave": "Guardar automaticamente"
-      },
-      "status": {
-        "idle": "Inativo",
-        "running": "A executar",
-        "done": "Concluído",
-        "error": "Erro"
-      }
-    },
-    "commandPalette": {
-      "hint": "Prima Ctrl/Cmd+K ou use o botão para abrir a paleta; escreva para filtrar e use as setas para navegar.",
-      "open": "Abrir paleta de comandos",
-      "selected": "Comando selecionado: {label}",
-      "dismissed": "Paleta de comandos fechada.",
-      "selectedCommand": "Último comando selecionado"
-    },
-    "memorySkills": {
-      "toggleAvailable": "Alternar indisponível",
-      "toggleBusy": "Alternar ocupado",
-      "toggleError": "Alternar erro",
-      "reset": "Reiniciar demonstração",
-      "applied": "{op} aplicado em {name}.",
-      "historyOpened": "A ver histórico de {name}.",
-      "settingsSaved": "Definições de habilidades de memória guardadas.",
-      "refreshed": "Descoberta atualizada.",
-      "undone": "{op} desfeito em {name}.",
-      "resetDone": "Demonstração reiniciada."
-    },
-    "recovery": {
-      "toggleError": "Simular erro",
-      "toggleBusy": "Simular ocupado",
-      "reset": "Reiniciar demonstração",
-      "resumed": "Sessão {title} retomada.",
-      "resumeFailed": "Não foi possível retomar {title}.",
-      "resumedAll": "{count} sessão(ões) retomada(s).",
-      "partialFailure": "Uma sessão não pôde ser retomada.",
-      "dismissed": "Sessão {title} descartada.",
-      "dismissedAll": "Sessões indecisas descartadas.",
-      "acknowledged": "Execução anterior {runId} confirmada.",
-      "errorOn": "Estado de erro ativado.",
-      "errorOff": "Estado de erro limpo.",
-      "busyOn": "Estado ocupado ativado.",
-      "busyOff": "Estado ocupado desativado.",
-      "resetDone": "Demonstração reiniciada."
-    },
-    "runners": {
-      "simulateLoading": "Simular carregamento",
-      "simulateError": "Simular erro",
-      "catalogOnly": "Apenas catálogo",
-      "empty": "Estado vazio",
-      "simulatePending": "Simular pendente",
-      "reset": "Reiniciar demonstração",
-      "refreshing": "A atualizar instantâneo dos executores.",
-      "refreshed": "Instantâneo dos executores atualizado.",
-      "registering": "A registar executor {id}.",
-      "registered": "Executor {id} registado.",
-      "assigning": "A atribuir executor {id}.",
-      "assigned": "Executor {id} atribuído.",
-      "unassigning": "A remover atribuição do executor {id}.",
-      "unassigned": "Atribuição do executor {id} removida.",
-      "loadingOn": "Estado de carregamento ativado.",
-      "errorOn": "Estado de erro ativado.",
-      "catalogOn": "Estado apenas catálogo ativado.",
-      "emptyOn": "Estado vazio ativado.",
-      "pendingOn": "Estado pendente ativado.",
-      "resetDone": "Demonstração reiniciada."
-    },
-    "evals": {
-      "selected": "Suíte {title} selecionada.",
-      "newRun": "Execução de avaliação {id} iniciada.",
-      "duplicated": "Suíte duplicada como {title}.",
-      "openedRun": "Execução de avaliação {id} aberta.",
-      "filtering": "A filtrar por"
-    },
-    "evalRun": {
-      "stopped": "Execução {id} parada.",
-      "rerunStarted": "A repetir casos falhados em {id}.",
-      "rerunFinished": "Repetição {id} passou todos os casos.",
-      "openResults": "A abrir resultados da execução {id}."
-    },
-    "evalResults": {
-      "exported": "Relatório exportado para a execução {id}.",
-      "promoted": "Execução {id} promovida a nova linha de base.",
-      "caseOpened": "Caso falhado {caseId} aberto."
     }
   },
   "primitives": {

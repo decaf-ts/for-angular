@@ -22,6 +22,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideTestEngine } from '../../../../tests/TestEngine';
+import libEn from '../../../i18n/data/en.json';
+import libPt from '../../../i18n/data/pt.json';
 import { NgxMenuService } from '../../../services/menu/menu.service';
 import { DcfMenuComponent } from '../../menu/menu.component';
 import { DcfHeaderComponent } from './header.component';
@@ -245,6 +247,26 @@ describe('DcfHeaderComponent', () => {
     clickChildButton('ngx-decaf-button.dcf-header-back-button');
     expect(link).toHaveBeenCalledTimes(1);
     expect(backSpy).not.toHaveBeenCalled();
+  });
+
+  it('C26: the back button aria-label renders the translated component.crud_form.back value in en and pt', async () => {
+    const translate = TestBed.inject(TranslateService);
+    type Translations = Parameters<TranslateService['setTranslation']>[1];
+    translate.setTranslation('en', libEn as unknown as Translations);
+    translate.setTranslation('pt', libPt as unknown as Translations);
+    const catalogBack = (catalog: Record<string, unknown>): string => {
+      const component = catalog['component'] as Record<string, unknown>;
+      const crudForm = component['crud_form'] as Record<string, unknown>;
+      return crudForm['back'] as string;
+    };
+    await createHeader({ showBackButton: true });
+    const aria = (): string | null | undefined =>
+      headerEl().querySelector('ngx-decaf-button.dcf-header-back-button button')?.getAttribute('aria-label');
+    expect(aria()).toBe(catalogBack(libEn as Record<string, unknown>));
+    translate.use('pt');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(aria()).toBe(catalogBack(libPt as Record<string, unknown>));
   });
 
   it('C13: clicking the back button with backButtonLink as a string navigates the Router to that string and does not call Location.back()', async () => {

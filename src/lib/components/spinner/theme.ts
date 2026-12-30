@@ -44,7 +44,8 @@ export const spinnerLoadingKey = 'component.spinner.loading';
  * to be covered. The svg inherits its paint from the wrapper's `text-*` color through
  * `currentColor`, so the color map needs no per-variant entries.
  * @property {string} base - Classes always applied to the `role="status"` wrapper, regardless of
- * color or variant. Carries the default 24px box, so a caller overrides the spinner size by
+ * color or variant. Carries layout only (no fixed box); the box comes from the `size` slot
+ * (`size.default` when no size is passed), so a caller scales the spinner with `size` or by
  * appending `h-*`/`w-*` utilities through the `className` input.
  * @property {string} svg - Classes applied to the rendered svg; the svg fills the wrapper box so
  * `className`-driven sizing reaches it.
@@ -78,7 +79,7 @@ export interface ISpinnerTheme {
  * @memberOf module:lib/components/spinner/theme
  */
 export const spinnerTheme = {
-  base: 'inline-flex items-center justify-center h-6 w-6',
+  base: 'inline-flex items-center justify-center',
   svg: 'h-full w-full',
   color: {
     transparent: 'text-transparent',

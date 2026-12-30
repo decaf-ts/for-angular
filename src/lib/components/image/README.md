@@ -13,11 +13,12 @@ This folder exports **five standalone components**: the two parameterized ones i
 - `DcfImageGridComponent` (`ngx-decaf-image-grid`) — responsive grid (1/2/3 logical
   columns) over an `images` array.
 - Subfolder variants (`responsive-image/`, `two-column-image-grid/`,
-  `three-column-image-grid/`) — fixed-layout demo components with **no inputs**; they render
-  hard-coded `/assets/images/grid-image/image-0N.svg` assets.
+  `three-column-image-grid/`) — fixed-layout demo components whose only input is the
+  `theme` override; they render hard-coded `/assets/images/grid-image/image-0N.svg` assets.
 
 None of them extend `DcfBaseDirective`; they are plain standalone components (no
-`@Dynamic()` registration, no outputs, no theming service).
+`@Dynamic()` registration, no outputs, no `NgxMediaService` dark-mode reaction; each
+accepts only the usual `theme` override input).
 
 ## Consumer API
 
@@ -28,12 +29,14 @@ None of them extend `DcfBaseDirective`; they are plain standalone components (no
   [width]="320"                             <!-- optional; without it the img is w-full -->
   [className]="'extra-class'"               <!-- appended on the img -->
   [caption]="'Figure 1'"                    <!-- default ''; non-empty wraps in <figure> -->
+  [loading]="'eager'"                       <!-- 'eager' | 'lazy', default 'lazy' -->
 />
 
 <ngx-decaf-image-grid
   [images]="[{ src: 'a.jpg', alt: 'A' }, { src: 'b.jpg' }]"  <!-- required -->
   [columns]="2"                             <!-- 1 | 2 | 3, default 2 -->
   [className]="'extra-class'"               <!-- appended on the grid wrapper -->
+  [loading]="'eager'"                       <!-- 'eager' | 'lazy', default 'lazy' -->
 />
 <!-- grid entry shape: { src: string; alt?: string; caption?: string } -->
 ```
@@ -43,8 +46,8 @@ Grid columns map to responsive classes: `1` → `grid-cols-1`; `2` →
 `grid gap-5` base).
 
 Subfolder variants: `<ngx-decaf-responsive-image />`,
-`<ngx-decaf-two-column-image-grid />`, `<ngx-decaf-three-column-image-grid />` — no
-bindings at all.
+`<ngx-decaf-two-column-image-grid />`, `<ngx-decaf-three-column-image-grid />` — no value
+bindings; only the optional `[theme]` override applies.
 
 ### Behavior contracts
 
@@ -61,6 +64,9 @@ bindings at all.
   `imageGridTheme.image` through `className`. Every img carries `imageGridTheme.image`
   (`w-full` + border + `rounded-xl`, with `dark:` variants). Missing `alt` renders as empty
   string. `alt` is never replaced by the caption.
+- **Loading**: every `<img>` rendered by `ngx-decaf-image` and `ngx-decaf-image-grid` carries
+  a `loading` attribute from the component's `loading` input (`'lazy'` by default; pass
+  `'eager'` for above-the-fold images, which makes the browser fetch them immediately).
 - **Theme slots** (`imageTheme`, `imageGridTheme`, plus per-variant themes) are plain class
   strings applied via `[class]`; `className` inputs are appended next to them.
 
@@ -94,7 +100,7 @@ Run:
 npm test -- --include="**/image.component.spec.ts"
 ```
 
-Stories: `src/stories/image.stories.ts` (`Components/Image`) — `Caption` and `Grid captions`
+Stories: `src/lib/components/image/image.stories.ts` (`Components/Image`) — `Caption` and `Grid captions`
 cover the caption contract; the story arg for the caption text is `captionText` so it does not
 shadow the `caption` input.
 

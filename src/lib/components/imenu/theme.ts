@@ -24,3 +24,21 @@ export const IMENU_HOVER_OPEN_DELAY = 200;
  * @memberOf module:lib/components/imenu/theme
  */
 export const IMENU_HOVER_CLOSE_DELAY = 1000;
+
+/**
+ * @description Placement of the sidebar collapse button in the desktop menu header.
+ * @summary `inline` puts the icon-only control on the logo row (over the logo in the collapsed
+ * rail); `below` stacks the labelled control under the logo (the former layout).
+ * @typedef {'inline' | 'below'} CollapseButtonPosition
+ * @memberOf module:lib/components/imenu/theme
+ */
+export type CollapseButtonPosition = 'inline' | 'below';
+
+/**
+ * @description Which horizontal separator lines the menu renders.
+ * @summary `top` is the line under the logo, `bottom` the line above the footer, `all` both and
+ * `none` neither. The vertical edge between menu and page is not controlled here.
+ * @typedef {'none' | 'top' | 'bottom' | 'all'} MenuBorders
+ * @memberOf module:lib/components/imenu/theme
+ */
+export type MenuBorders = 'none' | 'top' | 'bottom' | 'all';

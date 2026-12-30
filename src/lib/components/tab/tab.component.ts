@@ -98,6 +98,13 @@ export class DcfTabComponent implements IDecafComponent {
   readonly handler = input<UIFunctionLike>();
 
   /**
+   * @description Optional accessible name for the tab list.
+   * @summary Resolved as a translation key like tab titles; raw text is kept. When omitted, the
+   * tab list renders without an `aria-label` attribute.
+   */
+  readonly ariaLabel = input<string | undefined>(undefined);
+
+  /**
    * @description Emits when an enabled tab becomes selected.
    * @summary Carries the activated index and its original item exactly once per selection change.
    */
@@ -122,9 +129,17 @@ export class DcfTabComponent implements IDecafComponent {
   protected readonly selectedIndex = computed(() => {
     const items = this.items();
     const active = this.activeIndex();
+    if (!Number.isInteger(active) || active < 0 || active >= items.length) return -1;
     return items[active]?.disabled !== true ? active : items.findIndex((item) => item.disabled !== true);
   });
   private readonly focusedIndex = signal(-1);
+  private readonly rovingIndex = computed(() => {
+    const items = this.items();
+    const focused = this.focusedIndex();
+    if (focused >= 0 && focused < items.length && items[focused].disabled !== true) return focused;
+    const selected = this.selectedIndex();
+    return selected >= 0 ? selected : items.findIndex((item) => item.disabled !== true);
+  });
 
   /**
    * @description Synchronizes the roving tab stop and dark-palette class.
@@ -167,12 +182,13 @@ export class DcfTabComponent implements IDecafComponent {
 
   /**
    * @description Returns the roving tab stop.
-   * @summary Defaults to the selected tab until focus moves elsewhere.
+   * @summary Defaults to the focused tab, else the selected tab, else the first enabled tab when
+   * nothing is selected, so the tab list keeps one tab stop.
    * @param {number} index - Position of the tab in `items`.
    * @return {number} `0` for the roving tab stop, otherwise `-1`.
    */
   tabIndex(index: number): number {
-    return index === (this.focusedIndex() < 0 ? this.selectedIndex() : this.focusedIndex()) ? 0 : -1;
+    return index === this.rovingIndex() ? 0 : -1;
   }
 
   /**

@@ -8,32 +8,36 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonNote } from '@ionic/angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import type { GraphParameterNoticeTone, IGraphParameterTheme } from './theme';
+import { graphParameterTheme } from './theme';
 
 /**
  * Schema-driven renderer for notice parameters: read-only display text with no value input.
  * Implements {@link GraphParameterRendererContract}.
  */
 /**
- * Notice parameter renderer: renders read-only informational text instead of an
- * input control.
+ * Notice parameter renderer: renders a read-only tinted notice banner instead of
+ * an input control. Built on the kit standard: Tailwind class map in `theme.ts`
+ * and no component stylesheet.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-notice-parameter',
   standalone: true,
-  imports: [IonNote],
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ` <ion-note [color]="noticeColor" class="graph-notice-parameter">{{ noticeContent }}</ion-note> `,
+  templateUrl: './graph-notice-parameter.component.html',
 })
 export class GraphNoticeParameterComponent implements OnChanges, GraphParameterRendererContract {
+  /** Tailwind class map of the parameter renderers (`theme.ts`). */
+  protected readonly theme: IGraphParameterTheme = graphParameterTheme;
+
   @Input({ required: true }) parameter!: GraphParameterDefinition;
   @Input() value: GraphJsonValue | undefined;
   @Input() disabled = false;
@@ -62,6 +66,20 @@ export class GraphNoticeParameterComponent implements OnChanges, GraphParameterR
         return 'success';
       default:
         return 'medium';
+    }
+  }
+
+  /** Notice tone keying the tinted banner palette of {@link graphParameterTheme.noticeTone}. */
+  get noticeTone(): GraphParameterNoticeTone {
+    switch (this.noticeVariant) {
+      case 'warning':
+        return 'warning';
+      case 'error':
+        return 'error';
+      case 'success':
+        return 'success';
+      default:
+        return 'info';
     }
   }
 

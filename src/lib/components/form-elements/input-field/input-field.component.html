@@ -55,7 +55,6 @@
       [id]="inputId()"
       [name]="name()"
       [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-      [value]="value() ?? ''"
       [min]="min() || null"
       [max]="max() || null"
       [step]="step() ?? null"
@@ -75,6 +74,7 @@
       (change)="handleChange($event)"
       (blur)="handleBlur($event)"
       (focus)="handleFocus($event)"
+      [attr.aria-required]="required() ? 'true' : null"
       [attr.aria-invalid]="error() ? true : null"
       [attr.aria-describedby]="describedBy()"
     />

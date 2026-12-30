@@ -46,6 +46,7 @@ import {
   createEnvironmentInjector,
   EnvironmentInjector,
   Injector,
+  isSignal,
   reflectComponentType,
   runInInjectionContext,
   TemplateRef,
@@ -1541,7 +1542,10 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
   }
 
   /**
-   * @description Reads a property's current value through a signal when needed.
+   * @description Reads a property's current value, unwrapping any Angular signal.
+   * @summary Writable signals (`model()`, `signal()`) and read-only input signals (`input()`)
+   * are called for their value; plain values pass through unchanged. An unset required input
+   * signal throws NG0950 and is reported as undefined so hydration can still set it.
    * @param {KeyValue} instance - Target instance.
    * @param {string} key - Property name.
    * @return {unknown} The current (unwrapped) value.
@@ -1549,7 +1553,13 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    */
   private static readCurrent(instance: KeyValue, key: string): unknown {
     const target = instance?.[key];
-    return target && typeof target === 'function' && 'set' in target ? target() : target;
+    if (!isSignal(target)) return target;
+    try {
+      return target();
+    } catch (error) {
+      if ((error as { code?: number })?.code === -950) return undefined;
+      throw error;
+    }
   }
 
   /**

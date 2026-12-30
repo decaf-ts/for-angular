@@ -183,7 +183,7 @@ destroyed; the next host instance resumes the same step.
   `storyboard-tutorial.serialization.spec.ts` and `storyboard-tutorial.dom.spec.ts`
   (beside the sources; run with
   `npm run test:fast -- --include='**/storyboard/components/storyboard-tutorial/*.spec.ts'`).
-- Story: `src/stories/storyboard/storyboard-tutorial.stories.ts` — one story covering every placement
+- Story: `src/storyboard/components/storyboard-tutorial/storyboard-tutorial.stories.ts` — one story covering every placement
   value, completion trigger (including `RequireAction`), start/persist/strategy/label variant,
   plus the lifecycle, walkthrough and abort flows, and the closing `Dark mode` entry (enters in
   dark through `enterDarkMode()` and carries the in-canvas theme toggle).

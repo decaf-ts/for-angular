@@ -70,7 +70,7 @@ re-selection no-op, and the default English/Portuguese list. Run:
 npm test -- --include="**/lang-toggle-button.component.spec.ts"
 ```
 
-Story: `src/stories/lang-toggle.stories.ts`.
+Story: `src/lib/components/utils/lang-toggle/lang-toggle.stories.ts`.
 
 ## Theme override (`theme` input)
 

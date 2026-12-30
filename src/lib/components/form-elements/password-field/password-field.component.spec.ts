@@ -32,6 +32,18 @@ describe('DcfPasswordFieldComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('announces required with aria-required and never adds the native required attribute', () => {
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-required')).toBe('true');
+    expect(input().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(input().hasAttribute('aria-required')).toBe(false);
+  });
+
   it('registers under the ngx-decaf-password-field tag for dynamic rendering', () => {
     expect(NgxRenderingEngine.components('ngx-decaf-password-field').constructor).toBe(DcfPasswordFieldComponent);
   });

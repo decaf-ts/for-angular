@@ -1,6 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import { DcfContextMenuComponent, DcfIconComponent } from '@decaf-ts/for-angular';
+import type { IContextMenuItem } from '@decaf-ts/for-angular';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -24,7 +36,7 @@ interface GraphHeaderAction {
   selector: 'ngx-decaf-graph-headerbar',
   templateUrl: './graph-headerbar.component.html',
   styleUrls: ['./graph-headerbar.component.scss'],
-  imports: [CommonModule, GraphTemplatesGalleryComponent],
+  imports: [CommonModule, DcfContextMenuComponent, DcfIconComponent, GraphTemplatesGalleryComponent],
   standalone: true,
 })
 export class GraphHeaderbarComponent {
@@ -73,6 +85,8 @@ export class GraphHeaderbarComponent {
   readonly transferError = signal<string | null>(null);
 
   @ViewChild('importInput') private importInput?: ElementRef<HTMLInputElement>;
+  /** Trigger element the workflow actions context menu anchors to. */
+  private readonly actionsAnchorSignal = signal<HTMLElement | null>(null);
 
   readonly actions: GraphHeaderAction[] = [
     { id: 'import', label: 'Import JSON', icon: 'upload' },
@@ -81,6 +95,22 @@ export class GraphHeaderbarComponent {
     { id: 'duplicate', label: 'Duplicate workflow', icon: 'copy' },
     { id: 'settings', label: 'Workflow settings', icon: 'settings' },
   ];
+
+  /** Localized accessible name and menu label of the workflow actions context menu. */
+  protected readonly actionsMenuLabel = computed(() =>
+    this.i18n.key('graph.editor.headerbar.actions_menu', 'Workflow actions')
+  );
+
+  /** Rows of the workflow actions context menu (the headerbar "..." button). */
+  protected readonly actionMenuItems = computed<readonly IContextMenuItem[]>(() =>
+    this.actions.map((action) => ({
+      id: action.id,
+      label: this.actionLabel(action),
+      literal: true,
+      icon: this.actionMenuIcon(action),
+      disabled: action.id === 'export' && !this.canExport(),
+    }))
+  );
 
   startEditingName(): void {
     this.draftWorkflowName.set(this.workflowName());
@@ -107,8 +137,32 @@ export class GraphHeaderbarComponent {
     this.activeTab.set(tab);
   }
 
-  toggleActionsMenu(): void {
+  toggleActionsMenu(event?: Event): void {
+    if (!this.actionsOpen()) {
+      const trigger = (event?.currentTarget ?? event?.target) as HTMLElement | null;
+      this.actionsAnchorSignal.set(trigger ?? null);
+    }
     this.actionsOpen.update((open) => !open);
+  }
+
+  /** Anchor element of the workflow actions context menu (the headerbar trigger). */
+  protected actionsAnchor(): HTMLElement | null {
+    return this.actionsAnchorSignal();
+  }
+
+  /** Closes the workflow actions context menu. */
+  closeActionsMenu(): void {
+    this.actionsOpen.set(false);
+  }
+
+  /** Runs the chosen workflow actions context menu row. */
+  onActionSelected(item: IContextMenuItem): void {
+    this.runAction(item.id);
+  }
+
+  /** Tabler icon name of a workflow action row. */
+  private actionMenuIcon(action: GraphHeaderAction): string {
+    return action.icon === 'templates' ? 'layout-grid' : action.icon;
   }
 
   runAction(actionId: string): void {

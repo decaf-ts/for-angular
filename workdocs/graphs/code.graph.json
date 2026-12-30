@@ -1404,13 +1404,13 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/button.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/button.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/button/button.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/button/button.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/card.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/card.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/card/card.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/card/card.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1429,8 +1429,8 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/container.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/container.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/container/container.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/container/container.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1444,13 +1444,13 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-field.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-field.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-field/crud-field.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-field/crud-field.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-form.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-form.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-form/crud-form.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-form/crud-form.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1459,23 +1459,23 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/empty-state.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/empty-state.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/empty-state/empty-state.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/empty-state/empty-state.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/fieldset.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/fieldset.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/file-upload.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/file-upload.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/file-upload/file-upload.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/file-upload/file-upload.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/filter.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/filter.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/filter/filter.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/filter/filter.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1554,43 +1554,43 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/header.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/header.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/structure/header/header.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/structure/header/header.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/icon.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/icon.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/icon/icon.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/icon/icon.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/layout.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/layout.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/layout/layout.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/layout/layout.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list-item.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list-item.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list-item/list-item.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list-item/list-item.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/login.page.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/login.page.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/app/pages/login/login.page.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/app/pages/login/login.page.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/modal.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/modal.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/modal/modal.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/modal/modal.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/model-builder.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/model-builder.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/builders/model/model-builder.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/builders/model/model-builder.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1604,18 +1604,18 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/page.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/page.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/page/page.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/page/page.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/pagination.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/pagination.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/pagination/pagination.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/pagination/pagination.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/searchbar.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/searchbar.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/searchbar/searchbar.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/searchbar/searchbar.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1644,8 +1644,8 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/svg.directive.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/svg.directive.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/directives/svg/svg.directive.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/directives/svg/svg.directive.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1654,8 +1654,8 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/table.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/table.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/table/table.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/table/table.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -1664,13 +1664,13 @@
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/translate.pipe.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/translate.pipe.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/translate/translate.pipe.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/translate/translate.pipe.stories.ts",
       "kinds": ["code"]
     },
     {
-      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/truncate.pipe.stories.ts",
-      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/truncate.pipe.stories.ts",
+      "id": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/truncate/truncate.pipe.stories.ts",
+      "path": "/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/truncate/truncate.pipe.stories.ts",
       "kinds": ["code"]
     },
     {
@@ -2015,7 +2015,7 @@
     },
     {
       "id": "0a10e6a63c5dbc1e058151584183df208dece1d26db2a5ef2f8d022c3cbdfc5c",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list-item.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list-item/list-item.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -2113,7 +2113,7 @@
     },
     {
       "id": "0fa46e71f7a7c4bd5d6be9115b89fec903cfd06b77b661d9186dc66470e9f538",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/searchbar.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/searchbar/searchbar.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -2134,7 +2134,7 @@
     },
     {
       "id": "105afb2045fb71cfad271bacaeb930807ba6e92e510c8a45ea2b1c39a4d597c4",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/file-upload.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/file-upload/file-upload.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -2204,7 +2204,7 @@
     },
     {
       "id": "17ccd5811ca7520eb9b8efdf39b608f3575898bd7fe0e7d933170643229faeb5",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/button.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/button/button.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -2715,7 +2715,7 @@
     },
     {
       "id": "37d7b64a89973c6dc16903a6e5771cd3202bc246e47321bab384d0497f17cd8c",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/empty-state.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/empty-state/empty-state.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -2757,7 +2757,7 @@
     },
     {
       "id": "3ac47ae9e1a5edfd15c917d784d48390d8a002e775276348a3bedbc066f60c25",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/icon.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/icon/icon.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -2792,7 +2792,7 @@
     },
     {
       "id": "3c5886cefde0ed03ea0f0bd4b2e4586708dc478f73f24b442dd03d990a3549d4",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/page.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/page/page.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/page.component.ts",
       "kind": "dependency",
       "specifier": "./page.component"
@@ -2918,14 +2918,14 @@
     },
     {
       "id": "4894a77aa3dabd95bd07ac881008aacfcfa7aed9407637b12faa0bd9e562fcf7",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/table.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/table/table.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/table-demo.model.ts",
       "kind": "dependency",
       "specifier": "./table-demo.model"
     },
     {
       "id": "48abc63c1c54f43096e26b4ddb7ec73d61590d07ca16ff429a444fd569de417a",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/model-builder.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/builders/model/model-builder.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -2974,7 +2974,7 @@
     },
     {
       "id": "4bb13f3a28623010141983788a5b91ec75b7baff954260ef87027c9a17736a4d",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -2995,7 +2995,7 @@
     },
     {
       "id": "4cc2707465635d4e33ee6fc0fae772862391526882879e5225da4248af982d01",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/header.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/structure/header/header.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -3030,7 +3030,7 @@
     },
     {
       "id": "4ebcb463d4ae8d9ce859d78c4726e1ac5be2cd9c900315daf930144a61be9579",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/layout.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/layout/layout.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -3051,7 +3051,7 @@
     },
     {
       "id": "4ee85faaec341dbcafd80337e7d7929f25c515ab24d92ba541144d77a346eb93",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/container.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/container/container.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -3205,7 +3205,7 @@
     },
     {
       "id": "561c94f59a3442a0f937ba8015842c5167f8c56c29768201bc5c864beee7e284",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-form.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-form/crud-form.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3240,7 +3240,7 @@
     },
     {
       "id": "56af6760007074d08b6795b95f9ed0976251f2297fdec0139f70676184df5ed9",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/file-upload.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/file-upload/file-upload.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -3296,7 +3296,7 @@
     },
     {
       "id": "5a397432e235e6a0ecd7c36ba7e9177cd9393e318e31629c8df82045286b1d60",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-field.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-field/crud-field.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3408,7 +3408,7 @@
     },
     {
       "id": "5fff4dc80c14df2b1f802df0495a7379901bc44c29ef9cb1aed04e109876dbd2",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/filter.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/filter/filter.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3457,7 +3457,7 @@
     },
     {
       "id": "6205d833f51d1333feeee7e2c717cb4127254ab4ff0b539ef30fe16cb534b82f",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/empty-state.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/empty-state/empty-state.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3492,7 +3492,7 @@
     },
     {
       "id": "64226899c155d2c527d32a3de523bc2d9d06b6edff60ca61df13743db7c19d02",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/pagination.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/pagination/pagination.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3520,7 +3520,7 @@
     },
     {
       "id": "6539ecff05a7481eb63151b396adef2306794bf72f515e3ddfe3f8e364cfc798",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/icon.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/icon/icon.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3681,7 +3681,7 @@
     },
     {
       "id": "6d0452011ac71c9e69434fdd0210bf4288ff424a1838104c737b379d7208a464",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/modal.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/modal/modal.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -3898,7 +3898,7 @@
     },
     {
       "id": "77ff2081a835a9811ae5e2829b1eed9f9afe496ace4adf7ee88ec0e86b11f564",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/page.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/page/page.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -3912,7 +3912,7 @@
     },
     {
       "id": "7939a1aa4d45fb940a0369d8be0d3847280e29421b04a16a59c478c150acbdd2",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/svg.directive.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/directives/svg/svg.directive.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -3968,7 +3968,7 @@
     },
     {
       "id": "7b8a6aa95773681a17db779dd8227ec6539d13e69eec735dec2b5f3e92a8e09b",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/pagination.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/pagination/pagination.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4101,7 +4101,7 @@
     },
     {
       "id": "8620aebbed26491e116136c4b199b40ee2827e29d6ea5ede0ae4c362f5d2f28b",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/login.page.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/app/pages/login/login.page.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4136,7 +4136,7 @@
     },
     {
       "id": "87c1f2aeade43a6831a17f1c133d1f6b162fb765d15719aede60d3e0d93ef57d",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/header.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/structure/header/header.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -4220,7 +4220,7 @@
     },
     {
       "id": "8c7492c990ea699bc70812f0d110581824b163fd512438af587220706a5f6d7a",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/truncate.pipe.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/truncate/truncate.pipe.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -4325,7 +4325,7 @@
     },
     {
       "id": "8f6238dd65371a50eba83c11d8e414bd8e0f027a1b34909aab6762942162ffee",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/svg.directive.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/directives/svg/svg.directive.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4360,7 +4360,7 @@
     },
     {
       "id": "90e4c9b96e9cee2758c1ca6265160459131c349f210d51cc99d480d081fbb636",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4479,7 +4479,7 @@
     },
     {
       "id": "987942414674e6fb5b9186db8c5163cce581e322d95faae1b2c3caf7dff46709",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/filter.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/filter/filter.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4661,7 +4661,7 @@
     },
     {
       "id": "a4b1ee932ce05030d383fa42c05ddb9d429d5f0811383e4d41457a3a85f297f3",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/fieldset.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4759,7 +4759,7 @@
     },
     {
       "id": "a9d6f9e2168acb27c42b5ee149a2a839b2421caae562ad41e85187b79ebc33ff",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/table.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/table/table.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -4976,7 +4976,7 @@
     },
     {
       "id": "b565fc70d7fbc156d9b158d5aeb463fe985c71d0240368ae62fb6ddc67976afd",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/truncate.pipe.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/truncate/truncate.pipe.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -5032,7 +5032,7 @@
     },
     {
       "id": "bb139ce12ed8b1ea639c9bcc7d411d11306864cd7e0653a6c23d336ea33ab795",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/login.page.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/app/pages/login/login.page.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -5123,14 +5123,14 @@
     },
     {
       "id": "c1eaab980322c8b47304a835a9ccabd4640ea82263c4615ffee8efb4801ba2a1",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/model-builder.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/builders/model/model-builder.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
     },
     {
       "id": "c1fd07706cf6713ef04f84d151f78cce87180376ba914ad6b6e6aa1c4d61ba47",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/searchbar.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/searchbar/searchbar.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -5172,7 +5172,7 @@
     },
     {
       "id": "c46f05c9ebdb6622b47624a71361862f4cf442c33acbdf028e195ece0787ed1d",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/modal.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/modal/modal.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -5333,7 +5333,7 @@
     },
     {
       "id": "cdc5dab2c3418c19837e3db9883463910fdfc265242af54bf965bd6aca2fc6d9",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/layout.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/layout/layout.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -5431,7 +5431,7 @@
     },
     {
       "id": "d33c7d0a9972109fa0931ae71b06cc92c498330a7aabb5ea25420b764ee34cc3",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/table.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/table/table.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -5529,7 +5529,7 @@
     },
     {
       "id": "da7fdc6e11844b61486df30820b2b92df836e108bac13363d4b8d4bff1929d51",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/card.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/card/card.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -5564,7 +5564,7 @@
     },
     {
       "id": "dd05a815968d5038cf956d6c4952e57320c9483c5f78aa140566404e5c88e3db",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/button.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/button/button.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/button.component.ts",
       "kind": "dependency",
       "specifier": "./button.component"
@@ -5683,7 +5683,7 @@
     },
     {
       "id": "e5c563fa3d9572e5f03f4b311993f6676782e5c9ebe67370f8f35386f47bf20b",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/translate.pipe.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/translate/translate.pipe.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -5753,14 +5753,14 @@
     },
     {
       "id": "eb068543a94ccab600bce8c37891bd7233dd47ff11c615a3683e1d0340229e55",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/translate.pipe.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/pipes/translate/translate.pipe.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
     },
     {
       "id": "ebd5d736862686029870a607a59c58c2bcbe4cff3838cd5e6accf643ed80f3c0",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/container.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/container/container.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -5865,7 +5865,7 @@
     },
     {
       "id": "f2ecf551f87cdd1b007e241a3ca4c04ef4ff2684f10f0daff828f77eb8250a49",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/fieldset.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/fieldset/fieldset.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"
@@ -5942,7 +5942,7 @@
     },
     {
       "id": "f7d406ea1ca2ae897cd26623c8f916a5fb72a5810ba5fe34da78a75aa648a4de",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-form.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-form/crud-form.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -6026,7 +6026,7 @@
     },
     {
       "id": "f9bdae06c9b81beb51adbcbef4e6e70f49fbdf1a0babd9f2991daa18c561532f",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/list-item.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/list/list-item/list-item.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -6131,7 +6131,7 @@
     },
     {
       "id": "fe5b5c138ea4250f67509ad08a067462991da60a54a675b5d59a05ecf76e1410",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/crud-field.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/crud-field/crud-field.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/setup.ts",
       "kind": "dependency",
       "specifier": "./setup"
@@ -6166,7 +6166,7 @@
     },
     {
       "id": "ff1196dac8bde736c5410bac4193e7e23a9e61fe40ffadef74800b80e5d7b04a",
-      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/card.stories.ts",
+      "source": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/lib/components/card/card.stories.ts",
       "target": "file:/home/tvenceslau/local-workspace/decaf-ts/for-angular/src/stories/utils.ts",
       "kind": "dependency",
       "specifier": "./utils"

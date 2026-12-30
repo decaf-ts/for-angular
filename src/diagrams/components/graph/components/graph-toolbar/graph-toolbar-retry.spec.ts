@@ -10,6 +10,8 @@
  */
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
@@ -109,7 +111,8 @@ function render(options: RenderOptions = {}): Rendered {
   const execution = executionStub(options.debugRunning ?? false);
 
   TestBed.configureTestingModule({
-    providers: [{ provide: GraphNodeExecutionService, useValue: execution.service }],
+    imports: [TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: GraphNodeExecutionService, useValue: execution.service }],
   });
 
   const store = TestBed.inject(GraphWorkflowDocumentStore);
@@ -133,7 +136,7 @@ function render(options: RenderOptions = {}): Rendered {
 /** Looks up the retry control. */
 function retryButton(fixture: ComponentFixture<GraphToolbarComponent>): HTMLButtonElement | null {
   return (fixture.nativeElement as HTMLElement).querySelector(
-    '[data-toolbar-retry-failed]'
+    '[data-toolbar-retry-failed] button'
   ) as HTMLButtonElement | null;
 }
 

@@ -9,7 +9,7 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { ModelBuilderPageModel } from '../app/models/ModelBuilderPageModel';
 import { DcfPageComponent } from '../lib/components/page/page.component';
-import { DcfModelBuilderComponent } from '../lib/components/builders/model/model-builder.component';
+import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 import { provideDecafDbAdapter, SessionRamAdapter } from '../lib/engine';
 import { getStoryMeta } from './utils/story-meta';
 

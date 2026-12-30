@@ -124,15 +124,19 @@ export interface IOffcanvasCloseSettings {
  * @property {string} mask - Full-viewport page mask rendered when `overlay` is on.
  * @property {Readonly<Record<OffcanvasState, string>>} maskState - Mask opacity and pointer
  * interaction keyed by open state.
- * @property {string} panel - Side panel surface (column layout, height, surface, transition).
- * The shadow is NOT here: a closed off-screen panel would still paint it and leak a faint
- * vertical shadow on the viewport edge, so it lives in `panelState`.
+ * @property {string} panel - Side panel surface (column layout, height, surface, transition
+ * timing). The shadow is NOT here: a closed off-screen panel would still paint it and leak a
+ * faint vertical shadow on the viewport edge, so it lives in `panelState`.
  * @property {Readonly<Record<OffcanvasState, string>>} panelState - Panel elevation keyed by
  * open state: the shadow exists only while open, and a closed panel paints none.
  * @property {Readonly<Record<OffcanvasSide, string>>} panelPosition - Border side of the panel
  * keyed by the anchored side.
  * @property {Readonly<Record<OffcanvasSide, Readonly<Record<OffcanvasState, string>>>>}
- * panelTransform - Slide transform of the panel keyed by side and open state.
+ * panelTransform - Slide transform and visibility of the panel keyed by side and open state.
+ * The closed state keeps the translate and adds `invisible` with a `visibility` transition, so
+ * the panel stops painting only after the slide-out ends and cannot travel into view with a
+ * host page transition; the open state transitions only the translate, so the panel is visible
+ * immediately on open.
  * @property {string} panelPush - Extra panel classes for `push` mode.
  * @property {string} header - Header row holding the title, the projected `offcanvasHeader`
  * slot and the close action.
@@ -202,7 +206,7 @@ export const offcanvasTheme = {
     closed: 'pointer-events-none opacity-0',
   },
   panel:
-    'dcf-offcanvas-panel pointer-events-auto relative z-10 flex h-full flex-col bg-white text-gray-900 transition-transform duration-300 ease-in-out dark:bg-gray-900 dark:text-gray-100 motion-reduce:transition-none',
+    'dcf-offcanvas-panel pointer-events-auto relative z-10 flex h-full flex-col bg-white text-gray-900 duration-300 ease-in-out dark:bg-gray-900 dark:text-gray-100 motion-reduce:transition-none',
   panelState: {
     open: 'shadow-xl',
     closed: 'shadow-none',
@@ -213,12 +217,12 @@ export const offcanvasTheme = {
   },
   panelTransform: {
     left: {
-      open: 'translate-x-0',
-      closed: '-translate-x-full',
+      open: 'translate-x-0 transition-[translate,transform]',
+      closed: '-translate-x-full invisible transition-[translate,transform,visibility]',
     },
     right: {
-      open: 'translate-x-0',
-      closed: 'translate-x-full',
+      open: 'translate-x-0 transition-[translate,transform]',
+      closed: 'translate-x-full invisible transition-[translate,transform,visibility]',
     },
   },
   panelPush: 'min-h-full shadow-none',

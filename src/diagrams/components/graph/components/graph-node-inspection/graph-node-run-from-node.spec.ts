@@ -15,6 +15,8 @@
  */
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
@@ -159,7 +161,9 @@ function render(options: RenderOptions = {}): Rendered {
   const modelNode = options.boundary ? boundaryNode(nodeId) : memberNode(nodeId);
 
   TestBed.configureTestingModule({
+    imports: [TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
       { provide: NgDiagramModelService, useValue: { nodes: () => [modelNode] } },
       { provide: GraphNodeExecutionService, useValue: execution.service },
     ],

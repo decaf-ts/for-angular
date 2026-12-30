@@ -34,7 +34,10 @@ import {
 
 /**
  * Shallow patch describing a node change. `id`/`kind` cannot change (they are node
- * identity); `size` merges into the node's `ui.size` block. `pinned` writes (a
+ * identity); `size` merges into the node's `ui.size` block. `parameters` merges
+ * per key; a `null` value deletes the stored key (the clearing sentinel an editor
+ * writes for a port whose parameter copy must not survive). `inputBindings` and
+ * `outputBindings` merge per key. `pinned` writes (a
  * {@link GraphNodePinState}) or clears (`null`) the document-carried UI
  * data-pinning state (D4, DECAF-50 §4.22). `disabled` is the document-carried
  * node-disable flag the engine honours at execution time (DECAF-50 §4.9, UI2):
@@ -317,10 +320,15 @@ export function applyGraphDocumentCommand(
       }
       const node = document.nodes[index];
       const { size: patchSize, pinned: patchPinned, ...patchRest } = patch;
+      const parameters: Record<string, GraphJsonValue> = { ...node.parameters };
+      for (const [key, value] of Object.entries(patch.parameters ?? {})) {
+        if (value === null) delete parameters[key];
+        else parameters[key] = value;
+      }
       const merged: GraphNodeInstance = {
         ...node,
         ...patchRest,
-        parameters: { ...node.parameters, ...(patch.parameters ?? {}) },
+        parameters,
         inputBindings:
           node.inputBindings || patch.inputBindings
             ? {

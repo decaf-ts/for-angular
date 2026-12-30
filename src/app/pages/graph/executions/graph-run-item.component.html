@@ -1,50 +1,64 @@
 @if (row(); as item) {
-  <div
-    class="graph-run-item"
+  <ngx-decaf-card
     role="listitem"
+    class="graph-run-item mb-2 block"
+    size="blank"
+    [borders]="true"
+    [divider]="false"
+    boxShadow="none"
   >
-    <div class="graph-run-item__icon">
-      <ngx-decaf-icon
-        color="tertiary"
-        name="ti-player-play"
-      />
-    </div>
-    <div class="graph-run-item__content">
-      <p class="graph-run-item__status">
-        {{ item['status'] }}
-      </p>
-      <span class="graph-run-item__meta">
-        {{ locale() + '.createdAt.label' | translate }}: {{ item['createdAt'] }}
-      </span>
-    </div>
-    <div class="graph-run-item__actions">
-      <ion-button
-        (click)="replay($event)"
-        [attr.aria-label]="locale() + '.replay' | translate"
-        fill="clear"
-        shape="round"
-        color="primary"
-      >
+    <div [class]="viewTheme.row">
+      <span [class]="viewTheme.iconWrap">
         <ngx-decaf-icon
-          name="ti-reload"
-          color="primary"
+          name="player-play"
+          [size]="viewTheme.iconSize"
         />
-      </ion-button>
-      @if (deletable()) {
-        <ion-button
-          class="graph-run-item__delete"
-          (click)="remove($event)"
-          [attr.aria-label]="locale() + '.delete' | translate"
-          fill="clear"
+      </span>
+      <div [class]="viewTheme.content">
+        <ngx-decaf-badge
+          class="graph-run-item__status"
+          size="small"
+          [color]="statusColor(item['status'])"
+          [content]="item['status']"
+        />
+        <span [class]="viewTheme.meta">
+          {{ locale() + '.createdAt.label' | translate }}: {{ item['createdAt'] }}
+        </span>
+      </div>
+      <div
+        class="graph-run-item__actions"
+        [class]="viewTheme.actions"
+      >
+        <ngx-decaf-button
           shape="round"
-          color="danger"
+          fill="clear"
+          color="primary"
+          [ariaLabel]="locale() + '.replay'"
+          [attr.title]="(locale() + '.replay') | translate"
+          (clickEvent)="replay($event)"
         >
           <ngx-decaf-icon
-            name="ti-trash"
-            color="danger"
+            name="reload"
+            [size]="viewTheme.actionIconSize"
           />
-        </ion-button>
-      }
+        </ngx-decaf-button>
+        @if (deletable()) {
+          <ngx-decaf-button
+            class="graph-run-item__delete"
+            shape="round"
+            fill="clear"
+            color="danger"
+            [ariaLabel]="locale() + '.delete'"
+            [attr.title]="(locale() + '.delete') | translate"
+            (clickEvent)="remove($event)"
+          >
+            <ngx-decaf-icon
+              name="trash"
+              [size]="viewTheme.actionIconSize"
+            />
+          </ngx-decaf-button>
+        }
+      </div>
     </div>
-  </div>
+  </ngx-decaf-card>
 }

@@ -182,7 +182,7 @@ No execution demonstrated for these; where feasible they carry render/config con
 
 ### R2-14 — Client-asserted identity in AgentChatService transport payload
 
-- **Affected paths:** `src/agent/services/AgentChatService.ts:325-329, ~153`.
+- **Affected paths:** removed on 2026-12-26 — the `agent` entry (including `AgentChatService`) was deleted; no live code carries this finding.
 - **Description:** `userId` from `window.loggedUser` (or config) is client-controlled; backend must enforce authorization against the session — flagged for backend-facing review tracks.
 - **No POC — justification:** server contract out of module scope.
 

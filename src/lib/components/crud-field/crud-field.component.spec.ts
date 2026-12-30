@@ -240,6 +240,47 @@ describe('DcfCrudFieldComponent', () => {
     expect(component.value()).toBe('NewValue');
   });
 
+  it('number field keeps the typed text inside crud-field and forwards raw strings without rewriting the input (BUG-25-12-2026-01)', async () => {
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!;
+    const quantity = new FormControl('7');
+    const formGroup = new FormGroup({ quantity });
+    fixture.componentRef.setInput('name', 'quantity');
+    fixture.componentRef.setInput('type', 'number');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;
+    expect(input.value, 'first value from the control').toBe('7');
+    const raw: unknown[] = [];
+    component.inputEvent.subscribe((e) => raw.push(e.value));
+    const writes: unknown[] = [];
+    Object.defineProperty(input, 'value', {
+      configurable: true,
+      get(): string {
+        return nativeValue.get!.call(this) as string;
+      },
+      set(next: unknown): void {
+        writes.push(next);
+        nativeValue.set!.call(this, next);
+      },
+    });
+    const type = (value: string): void => {
+      nativeValue.set!.call(input, value);
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    type('1');
+    type('1.5');
+
+    expect(input.value, 'typed text survives').toBe('1.5');
+    expect(component.value(), 'crud-field forwards the raw string').toBe('1.5');
+    expect(quantity.value, 'control keeps what the user typed').toBe('1.5');
+    expect(raw).toEqual(['1', '1.5']);
+    expect(writes, 'no library write during typing').toEqual([]);
+  });
+
   it('delegates textarea rendering to DcfTextAreaComponent when type is textarea', async () => {
     const formGroup = new FormGroup({
       description: new FormControl('Initial text'),
@@ -1345,7 +1386,8 @@ describe('DcfCrudFieldComponent', () => {
       await vi.waitFor(() => {
         fixture.detectChanges();
         const forwarded = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance.options() as
-          InputOption[] | undefined;
+          | InputOption[]
+          | undefined;
         const rows = (forwarded ?? []).filter((option) => option.text !== '');
         expect(rows.length).toBe(2);
         expect(rows[0].disabled).toBe(true);

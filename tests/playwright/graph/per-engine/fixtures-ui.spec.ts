@@ -572,16 +572,20 @@ async function waitForRunEnabled(page: Page, timeoutMs = 30_000): Promise<boolea
 
 /** Polls for the split view's RUN INPUTS + RUN OUTPUTS panes on the open node. */
 async function inspectionExposesRunPanes(page: Page): Promise<boolean> {
-  // The I/O panes hydrate asynchronously after the inspection panel mounts —
+  // The I/O columns hydrate asynchronously after the node dialog mounts —
   // for the slow fixtures, well after the terminal node turns green. Poll for
-  // the titles rather than reading once, or the row is flaky.
+  // the input and output column viewers rather than reading once.
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
-    const titles: Locator = page.locator('.graph-io__title');
-    const texts = await titles.allInnerTexts().catch(() => [] as string[]);
-    const hasInputs = texts.some((text) => /input/i.test(text));
-    const hasOutputs = texts.some((text) => /output/i.test(text));
-    if (hasInputs && hasOutputs) return true;
+    const inputs = await page
+      .locator('[data-testid="graph-node-view"] [data-column="input"] app-graph-io-viewer')
+      .count()
+      .catch(() => 0);
+    const outputs = await page
+      .locator('[data-testid="graph-node-view"] [data-column="output"] app-graph-io-viewer')
+      .count()
+      .catch(() => 0);
+    if (inputs > 0 && outputs > 0) return true;
     await page.waitForTimeout(250);
   }
   return false;
@@ -613,7 +617,7 @@ async function openFirstNodeIo(page: Page): Promise<boolean> {
     await target.evaluate((el) => {
       el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
     });
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await inspection
       .first()
       .waitFor({ state: 'visible', timeout: 5_000 })

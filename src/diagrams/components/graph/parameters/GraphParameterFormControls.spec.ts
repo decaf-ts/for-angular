@@ -21,6 +21,8 @@
  */
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import type {
   GraphCredentialReference,
   GraphJsonValue,
@@ -135,7 +137,7 @@ function changeEvent(value: unknown): Event {
 }
 
 beforeEach(() => {
-  TestBed.configureTestingModule({});
+  TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
 });
 
 describe('GraphParameterFormBuilder (schema-driven form state)', () => {
@@ -221,9 +223,7 @@ describe('GraphParameterFieldComponent (conditional renderer anchor)', () => {
     fixture.componentRef.setInput('parameter', { ...parameter, type: 'notice', label: 'Read only notice' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.graph-parameter-field-notice')?.textContent).toContain(
-      'Read only notice'
-    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Read only notice');
 
     fixture.componentRef.setInput('parameter', parameter);
     fixture.detectChanges();
@@ -395,10 +395,12 @@ describe('GraphResourceLocatorParameterComponent (resource locator)', () => {
     expect(component.mode).toBe('dynamic');
     expect(component.locatorText).toBe('res-9');
 
-    const modeOptions = fixture.debugElement
-      .queryAll((element) => element.name === 'ion-select-option')
-      .map((option) => option.properties['value']);
-    expect(modeOptions).toEqual(['list', 'dynamic']);
+    expect(component.modeSelectOptions).toEqual([
+      { value: 'list', text: 'list' },
+      { value: 'dynamic', text: 'dynamic' },
+    ]);
+    const select = fixture.debugElement.query((element) => element.name === 'ngx-decaf-select');
+    expect(select).not.toBeNull();
   });
 
   it('defaults to list mode for values without a recognized mode', () => {
@@ -479,14 +481,14 @@ describe('GraphCredentialParameterComponent (credential picker)', () => {
       { credentialId: 'ci-gitlab', credentialType: 'http-basic' },
     ]);
 
-    const rendered = fixture.debugElement
-      .queryAll((element) => element.name === 'ion-select-option')
-      .map((option) => (option.nativeElement as HTMLElement).textContent?.trim());
+    const rendered = component.credentialSelectOptions.map((option) => String(option.text));
     expect(rendered).toContain('Unset');
     expect(rendered).toContain('ci-jenkins');
     expect(rendered).toContain('ci-gitlab');
     expect(rendered).not.toContain('vault-token');
     expect(rendered).not.toContain('http-basic');
+    const select = fixture.debugElement.query((element) => element.name === 'ngx-decaf-select');
+    expect(select).not.toBeNull();
   });
 
   it('binds the selected credentialId from the current reference value', () => {
@@ -539,10 +541,7 @@ describe('GraphCredentialParameterComponent (credential picker)', () => {
     expect(accessed).toEqual(new Set(['credentialId']));
 
     // Rendered output mentions the credential id only.
-    const renderedText = fixture.debugElement
-      .queryAll((element) => element.name === 'ion-select-option')
-      .map((option) => (option.nativeElement as HTMLElement).textContent?.trim())
-      .join('\n');
+    const renderedText = component.credentialSelectOptions.map((option) => String(option.text)).join('\n');
     expect(renderedText).toContain('ci-jenkins');
     expect(renderedText).not.toContain('super-secret');
   });

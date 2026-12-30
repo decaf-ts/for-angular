@@ -10,15 +10,30 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { isSignal, signal, type WritableSignal } from '@angular/core';
 import { NgxMediaService } from '@decaf-ts/for-angular';
 import type { Terminal as XtermTerminal } from '@xterm/xterm';
+import axe from 'axe-core';
 import { vi } from 'vitest';
 import { TerminalEmulatorComponent } from '@decaf-ts/for-angular/terminal';
 import type { TerminalEmulatorDataEvent, TerminalEmulatorResizeEvent } from '@decaf-ts/for-angular/terminal';
-import { expectNoAxeViolations } from '../../../harness-ui/testing/harness-ui-testing';
 import { observeTerminalCursor } from './terminal-cursor';
 import { observeImeCommits } from './terminal-ime';
 import { TerminalTheme } from './terminal-theme';
 import { TERMINAL_FONT_STACK, terminalEmulatorTheme } from './theme';
 import { FitAddon, Terminal } from './testing/xterm.stub';
+
+/** Asserts that the mounted host has no WCAG A/AA axe violation; jsdom cannot compute colours, so contrast is off. */
+async function expectNoAxeViolations(host: HTMLElement): Promise<void> {
+  const attached = !document.body.contains(host);
+  if (attached) document.body.appendChild(host);
+  try {
+    const results = await axe.run(host, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.target) }))).toEqual([]);
+  } finally {
+    if (attached) host.remove();
+  }
+}
 
 // `@xterm/xterm` and `@xterm/addon-fit` are optional peer packages: the specs swap both for the
 // local stub with the same contract instead of rendering a real emulator.

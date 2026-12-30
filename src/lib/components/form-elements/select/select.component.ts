@@ -484,10 +484,16 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
 
   /**
    * @description Closes the panel on Escape and returns focus to the trigger (shared with the multi-select).
+   * @summary When an open panel is closed, the originating keydown is default-prevented so a hosting
+   * overlay (for example `ngx-decaf-dialog`) does not also close on the same Escape.
+   * @param {Event} [event] - The originating keyboard event, when the call comes from a key binding.
    * @return {void}
    */
-  handleEscape(): void {
-    if (this.isOpen()) this.toggleDropdown();
+  handleEscape(event?: Event): void {
+    if (this.isOpen()) {
+      event?.preventDefault();
+      this.toggleDropdown();
+    }
     this.comboboxEl()?.nativeElement.focus();
   }
 

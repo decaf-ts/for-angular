@@ -12,6 +12,7 @@ import type {
   GraphEdgeInstance,
   GraphJsonValue,
   GraphLayoutOptions,
+  GraphLayoutPoint,
   GraphNodeInstance,
   GraphNodeManifest,
   GraphWorkflowDocument,
@@ -39,6 +40,22 @@ import type { GraphCanvasAnnotation, GraphCanvasAnnotationPatch } from './GraphC
 export interface GraphPosition {
   x: number;
   y: number;
+}
+/**
+ * Measured canvas box of a node, in flow units: the full drawn size (port labels
+ * included) and the offset of the node body inside it. Layout input only, never
+ * persisted in the document.
+ */
+export interface GraphNodeLayoutBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /**
+   * Measured port-handle centers, in flow units relative to the canvas node
+   * body origin, keyed by canvas port id. Layout input only, never persisted.
+   */
+  ports?: Record<string, GraphPosition>;
 }
 /** Current version or 0 when no document was set yet. */
 function incrementVersion(version: number): number {
@@ -198,6 +215,7 @@ export class GraphWorkflowDocumentStore {
   private readonly documentSignal = signal<GraphWorkflowDocument | null>(null);
   private readonly versionSignal = signal(0);
   private readonly dirtySignal = signal(false);
+  private arrangedEdges: Record<string, GraphLayoutPoint[]> = {};
 
   /**
    * Seeds the store with the first document of a session. Invalid documents throw
@@ -336,36 +354,81 @@ export class GraphWorkflowDocumentStore {
   /**
    * Auto-arranges the workflow through the canonical drag-end commit path
    * (DECAF-50 §4.12): snapshots the current document, dynamically imports
-   * the shared `computeGraphWorkflowLayout` (the layout/elk code never reaches
-   * an eager bundle) and dispatches the returned positions as the SAME
-   * `node.moves` command a drag-end produces, so drag and auto-layout share
-   * one commit path, one history step and one autosave notification.
-   * @param options - Layout mode/spacing options; defaults to BALANCED.
-   * @returns {Promise<boolean>} true when at least one node moved.
+   * the shared layout (the layout/elk code never reaches an eager bundle) and
+   * dispatches the returned positions as the SAME `node.moves`/`boundary.moves`
+   * commands a drag-end produces, so drag and auto-layout share one commit path,
+   * one history step and one autosave notification. The computed edge routes
+   * are kept in canvas-only store state for {@link arrangedEdgeRoutes}. When
+   * the document version changes while the layout is being computed, or when
+   * `shouldAbort` reports an abort once the layout resolves, the stale moves
+   * are dropped and nothing is dispatched.
+   * @param options - Layout mode/spacing options; defaults to READABILITY.
+   * @param boxes - Measured canvas box per node id, boundary badges and port handles included.
+   * @param markDirty - When `false` the previous dirty flag is restored after the
+   *   layout commits, so an automatic arrange on document load leaves the store
+   *   clean (the document is still accepted and its version advances).
+   * @param shouldAbort - Optional predicate evaluated after the layout computes;
+   *   when it returns `true` the stale moves and routes are dropped, nothing is
+   *   dispatched and `false` is returned (the load-time arrange aborts when a
+   *   run starts or the load is superseded while the layout is in flight).
+   * @returns {Promise<boolean>} true when at least one node moved on the
+   *   current document version.
    */
-  async arrange(options?: GraphLayoutOptions): Promise<boolean> {
+  async arrange(
+    options?: GraphLayoutOptions,
+    boxes?: Record<string, GraphNodeLayoutBox>,
+    markDirty = true,
+    shouldAbort?: () => boolean
+  ): Promise<boolean> {
     const current = this.documentSignal();
-    if (!current) return false;
-    const snapshot = this.snapshot();
-    const result = await this.computeLayout(snapshot, options);
-    const moves: GraphDiagramNodeMove[] = [];
-    for (const node of snapshot.nodes) {
-      const position = result.nodes[node.id];
-      if (!position) continue;
-      moves.push({ nodeId: node.id, position: { x: position.x, y: position.y } });
+    if (!current) {
+      this.arrangedEdges = {};
+      return false;
     }
+    const version = this.versionSignal();
+    const snapshot = this.snapshot();
+    const result = await this.computeLayout(snapshot, options, boxes);
+    if (this.versionSignal() !== version || shouldAbort?.()) {
+      // The document changed (or the caller aborted) while the layout was
+      // computed: the moves would overwrite newer edits or land after a run
+      // started, so abort instead of dispatching stale positions.
+      this.arrangedEdges = {};
+      return false;
+    }
+    this.arrangedEdges = result.edges ?? {};
+    const moves: GraphDiagramNodeMove[] = Object.entries(result.nodes).map(([nodeId, { x, y }]) => ({
+      nodeId,
+      position: { x, y },
+    }));
     const commands = graphNodeMovesCommandsOf(current, moves);
     if (!commands.length) return false;
+    const wasDirty = this.dirtySignal();
     for (const command of commands) {
       this.dispatchCommand(command);
     }
+    if (!markDirty) this.dirtySignal.set(wasDirty);
     return true;
   }
 
+  /**
+   * Edge routes computed by the last {@link arrange} call, keyed by document
+   * edge id. Canvas-only state (never persisted in the document): the renderer
+   * feeds them to ng-diagram's manual edge routing for the arranged layout and
+   * drops them on the next user edit.
+   * @returns {Record<string, GraphLayoutPoint[]>} Ordered route points per edge id; empty before the first arrange.
+   */
+  arrangedEdgeRoutes(): Readonly<Record<string, GraphLayoutPoint[]>> {
+    return this.arrangedEdges;
+  }
+
   /** Loads the shared layout engine lazily; overridable for deterministic tests. */
-  protected async computeLayout(document: GraphWorkflowDocument, options?: GraphLayoutOptions) {
-    const { computeGraphWorkflowLayout } = await import('./GraphWorkflowLayoutLoader');
-    return computeGraphWorkflowLayout(document, options);
+  protected async computeLayout(
+    document: GraphWorkflowDocument,
+    options?: GraphLayoutOptions,
+    boxes?: Record<string, GraphNodeLayoutBox>
+  ) {
+    const { computeGraphCanvasLayout } = await import('./GraphWorkflowLayoutLoader');
+    return computeGraphCanvasLayout(document, options, boxes);
   }
 
   /**

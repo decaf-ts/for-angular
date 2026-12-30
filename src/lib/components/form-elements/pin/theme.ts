@@ -5,6 +5,7 @@
  * specific types (input type, reason position, confirm stage, complete event payload and modal
  * helper props). Every class string carries its `dark:` counterpart where the palette changes.
  */
+import { DISABLED_FIELD_CLASSES } from '../../../shared/constants';
 
 /**
  * @description HTML input type accepted by each pin box.
@@ -144,8 +145,7 @@ export const pinTheme = {
     'border-gray-300 bg-white text-gray-900 focus:border-primary-500 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:focus:border-primary-300',
   boxFilled:
     'border-primary-500 bg-white text-gray-900 focus:border-primary-500 focus:ring-primary-500/20 dark:border-primary-400 dark:bg-white/[0.03] dark:text-white dark:focus:border-primary-300',
-  boxDisabled:
-    'border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed opacity-40 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400',
+  boxDisabled: DISABLED_FIELD_CLASSES,
   boxError:
     'border-error-500 bg-white text-error-600 focus:border-error-500 focus:ring-error-500/20 dark:border-error-500 dark:bg-white/[0.03] dark:text-error-400 dark:focus:border-error-400',
   fill: {

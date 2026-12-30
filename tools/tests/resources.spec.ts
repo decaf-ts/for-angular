@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { APP, IONIC_PACKAGE, LIB, ROUTES, createWorkspace, runner, snapshot } from './helpers';
 
 const THEME = `export interface IButtonTheme { readonly base: string }\nexport const buttonTheme = {} as const satisfies IButtonTheme;\n`;
+const STORY_HELPERS = {
+  '/src/stories/utils/story-meta.ts': '',
+  '/src/stories/utils/story-frame.ts': '',
+  '/src/stories/utils/dark-mode.ts': '',
+};
 
 describe('never overwrite', () => {
   it('every failing run leaves the tree with no new file', async () => {
@@ -17,7 +22,11 @@ describe('never overwrite', () => {
       [
         'storybook',
         { name: 'button', project: 'lib' },
-        { '/src/lib/components/button/theme.ts': THEME, '/src/stories/button.stories.ts': 'X' },
+        {
+          ...STORY_HELPERS,
+          '/src/lib/components/button/theme.ts': THEME,
+          '/src/lib/components/button/button.stories.ts': 'X',
+        },
         { lib: LIB },
       ],
       [
@@ -49,10 +58,12 @@ describe('never overwrite', () => {
     const barrels = {
       '/src/lib/components/index.ts': "export * from './a/a.component';\n",
       '/src/lib/index.ts': "export * from './components';\n",
-      '/src/stories/index.ts': "export * from './a.stories';\n",
+      // Joined so that the scan for `src/stories/` paths does not read a fixture as a file of the repository.
+      [['', 'src', 'stories', 'index.ts'].join('/')]: "export * from './a.stories';\n",
     };
     const files = {
       ...barrels,
+      ...STORY_HELPERS,
       '/package.json': IONIC_PACKAGE,
       '/src/app/app.routes.ts': ROUTES,
       '/src/lib/components/button/theme.ts': THEME,

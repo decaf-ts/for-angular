@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -153,7 +154,7 @@ describe('DcfGanttComponent — task detail panel', () => {
     expect(projected?.textContent?.trim()).toBe('b:Bravo');
   });
 
-  it('closes the panel from the close button', () => {
+  it('closes the panel from the close button', async () => {
     const harness = mount();
     harness.key('b', 'e');
     expect(harness.panel()).not.toBeNull();
@@ -164,8 +165,11 @@ describe('DcfGanttComponent — task detail panel', () => {
     expect(closeButton).not.toBeNull();
     closeButton.click();
     harness.fixture.detectChanges();
-
-    expect(harness.panel()).toBeNull();
+    // The offcanvas emits closeEvent once the leave transition settled (320 ms fallback in jsdom).
+    await vi.waitFor(() => {
+      harness.fixture.detectChanges();
+      expect(harness.panel()).toBeNull();
+    });
   });
 
   it('closes the panel with Escape', () => {

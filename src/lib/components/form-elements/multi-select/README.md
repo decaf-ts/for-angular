@@ -35,13 +35,16 @@ for dynamic rendering via `@Dynamic()`.
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the `role="combobox"` trigger; the search input carries none, and no native `required` attribute is emitted.
 - **Generic empty label**: inherited from the select; read `resolvedOptions()` (never `options()`) so a blank-label empty-value
   option renders `component.select.no_selection` in chips and rows.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
-  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
-  are exempt and keep their own muted color.
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls use the
+  shared `DISABLED_FIELD_CLASSES` palette (`gray-600` on `gray-100` light, `gray-400` on
+  `gray-800` dark, no opacity, 4.5:1) and the placeholder gets `placeholderDisabled`
+  (`DISABLED_TEXT_CLASSES`) while disabled.
 - **Icon roles**: trailing chevron 18px, chip remove X 14px; the chip remove element
   carries `focus-visible:outline-2` (it is a `role="button"` div, not a native button).
 
@@ -168,7 +171,7 @@ global rule spec, `src/lib/components/form-elements/host-width.spec.ts`. Run:
 npm test -- --include="**/multi-select.component.spec.ts"
 ```
 
-Stories: `src/stories/multi-select.stories.ts`.
+Stories: `src/lib/components/form-elements/multi-select/multi-select.stories.ts`.
 
 ## Theme override (`theme` input)
 
@@ -176,7 +179,7 @@ Stories: `src/stories/multi-select.stories.ts`.
 default theme constant by the `resolvedTheme` computed, so only the given slots change.
 
 ```html
-<ngx-decaf-multi-select [theme]="{ base: 'custom-class' }">…</ngx-decaf-multi-select>
+<ngx-decaf-multi-select [theme]="{ trigger: 'custom-class' }">…</ngx-decaf-multi-select>
 ```
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to

@@ -1,7 +1,7 @@
 import { Component, Input, signal, computed, Output, EventEmitter, OnInit, inject } from '@angular/core';
 import type { GraphPortDefinition, GraphValueTemplateLanguage } from '@decaf-ts/as-graph/shared';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import { IonInput, IonTextarea } from '@ionic/angular';
+import { DcfButtonComponent, DcfInputFieldComponent, DcfTextAreaComponent } from '@decaf-ts/for-angular';
 import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-host.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { modelBuilderStructuredDefinitionOf } from '../../../../structured-output';
@@ -13,6 +13,8 @@ import {
   type GraphPreviewContext,
   type GraphPreviewResult,
 } from './graph-preview';
+import type { IGraphPortFieldTheme } from './theme';
+import { graphPortFieldTheme } from './theme';
 
 type CodeEditorMode = 'formula' | 'code';
 
@@ -23,7 +25,7 @@ const GRAPH_PORT_FIELD_LABELS: Record<string, string> = {
   port_expose: 'Click to expose as port',
   wired_from_upstream: 'wired from upstream',
   exposed_for_downstream: 'exposed for downstream',
-  value_mode: 'Value input mode',
+  value_mode_label: 'Value input mode',
   'value_mode.literal': 'Value',
   'value_mode.expression': 'Code',
   'value_mode.template': 'Template',
@@ -87,17 +89,27 @@ export interface GraphPortFieldModeChange {
  * Editor for one node port: text/textarea/code editing, value-mode switching
  * (literal, template, expression, formula) and the structured-output
  * model-builder host, translating between the canonical port definition and the
- * node instance's stored value.
+ * node instance's stored value. Built on the kit standard: kit buttons and
+ * form fields, with the Tailwind class map in `theme.ts` and no component
+ * stylesheet.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-port-field',
   standalone: true,
-  imports: [IonInput, IonTextarea, GraphCodeEditorHostComponent, GraphModelBuilderHostComponent],
+  imports: [
+    DcfButtonComponent,
+    DcfInputFieldComponent,
+    DcfTextAreaComponent,
+    GraphCodeEditorHostComponent,
+    GraphModelBuilderHostComponent,
+  ],
   templateUrl: './graph-port-field.component.html',
-  styleUrl: './graph-port-field.component.scss',
 })
 export class GraphPortFieldComponent implements OnInit {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphPortFieldTheme = graphPortFieldTheme;
+
   @Input() field: GraphPortFieldConfig = {
     port: { property: '', name: '', direction: PortDirection.INPUT, label: '', required: false, hidden: false },
     label: '',
@@ -108,6 +120,13 @@ export class GraphPortFieldComponent implements OnInit {
 
   /** Sample data used by the expression/template preview. */
   @Input() previewContext: GraphPreviewContext | null = null;
+
+  /**
+   * Flat variant used by the node details dialog: borderless field rows (label above the control)
+   * whose mode chips appear on hover or focus while staying keyboard reachable. The inspector dock
+   * keeps the default field-card look.
+   */
+  @Input() flat = false;
 
   readonly _useAsPort = signal(false);
   readonly _value = signal('');
@@ -216,6 +235,55 @@ export class GraphPortFieldComponent implements OnInit {
 
   @Output() fieldChange = new EventEmitter<GraphPortFieldChange>();
   @Output() fieldModeChangeEvent = new EventEmitter<GraphPortFieldModeChange>();
+
+  /**
+   * Root field classes: base card plus the port-mode and output-port accents, or the borderless
+   * flat row when the flat variant is active.
+   * @returns {string} The root class string.
+   */
+  protected rootClass(): string {
+    return this.flat
+      ? [
+          this.theme.rootFlat,
+          this.useAsPort() ? this.theme.rootPortFlat : '',
+          this.isOutput() ? this.theme.rootOutput : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : [this.theme.root, this.useAsPort() ? this.theme.rootPort : '', this.isOutput() ? this.theme.rootOutput : '']
+          .filter(Boolean)
+          .join(' ');
+  }
+
+  /**
+   * Label-row chip cluster classes: the flat variant hides the chips until hover or focus, while
+   * keeping them focusable and keyboard reachable.
+   * @returns {string} The controls class string.
+   */
+  protected controlsClass(): string {
+    return this.flat ? `${this.theme.controls} ${this.theme.controlsFlat}` : this.theme.controls;
+  }
+
+  /** Port-toggle classes: base dot plus its selected/resting state. */
+  protected readonly ballClass = computed(() =>
+    [this.theme.ball, this.ballSelected() ? this.theme.ballActive : this.theme.ballIdle].filter(Boolean).join(' ')
+  );
+
+  /** Accessible name and tooltip of the port toggle, translated per toggle state. */
+  protected readonly ballLabel = computed(() =>
+    this.ballDisabled()
+      ? this.modeLabel('port_disabled')
+      : this.useAsPort()
+        ? this.modeLabel('port_use_value')
+        : this.modeLabel('port_expose')
+  );
+
+  /** Preview value classes: monospace base plus the ok/error tone of the current result. */
+  protected readonly previewValueClass = computed(() => {
+    const result = this.preview();
+    const tone = result && !result.ok ? this.theme.previewValueError : this.theme.previewValueOk;
+    return `${this.theme.previewValue} ${tone}`;
+  });
 
   private readonly i18n = inject(GraphTranslateService);
 
@@ -332,9 +400,18 @@ export class GraphPortFieldComponent implements OnInit {
     this.emitChange();
   }
 
-  onValueChange(event: Event) {
-    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
-    this._value.set(target.value);
+  /**
+   * Stores an edited text/textarea value and emits the change. Accepts the
+   * kit form fields' `(valueChange)` payload (or a native input event).
+   * @param value - Edited value from the kit field, or a native input event. `undefined` emissions are ignored.
+   */
+  onValueChange(value: unknown): void {
+    // Kit form fields clear their `value` model in ngOnDestroy, which emits
+    // `valueChange(undefined)` while the row is being torn down (node switch,
+    // mode switch). Ignore that teardown emission so it never resets the form.
+    if (value === undefined) return;
+    const raw = value instanceof Event ? (value.target as HTMLInputElement | HTMLTextAreaElement).value : value;
+    this._value.set(raw === null ? '' : String(raw));
     if (this._valueMode() === 'template') {
       this.refreshPreview();
     } else {

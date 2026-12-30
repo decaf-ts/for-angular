@@ -3,9 +3,9 @@
  * @summary Inline CRUD editor for the D3 split view's CENTER pane.
  * @description Document-native node editor rendered inside the split view
  * (DECAF-50 §4.22 D3/G3-10/G3-11): double-click ALWAYS opens the node's CRUD
- * form, and after a run that form is the CENTER pane of the three-pane split
- * view (run inputs LEFT / CRUD CENTER / run outputs RIGHT). This component
- * reuses the same document-native write path as the edit modal
+ * form in the node details dialog, and that form is the CENTER pane of the
+ * three-pane split view (run inputs LEFT / CRUD CENTER / run outputs RIGHT).
+ * This component reuses the same document-native write path as the edit modal
  * ({@link GraphWorkflowDocumentStore.updateNode}) but renders inline, so the
  * canvas never has to leave the split view to edit a node.
  *
@@ -16,7 +16,12 @@
  * `ConditionExpression` into `parameters.condition`.
  */
 import { Component, Input, computed, signal, output, OnChanges, inject } from '@angular/core';
-import { IonCheckbox, IonInput, IonTextarea } from '@ionic/angular';
+import {
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfInputFieldComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -38,7 +43,6 @@ import {
   graphPortDefaultValueMode,
   graphPortLiteralValueOf,
   graphPortValueBodyOf,
-  isGraphPlainParameterValue,
   graphPortValueModeOf,
   graphPortValueModesOf,
   graphPortValuePatchOf,
@@ -130,9 +134,15 @@ function graphParameterValueOf(param: GraphParameterDefinition | undefined, raw:
 @Component({
   selector: 'app-graph-node-inline-editor',
   standalone: true,
-  imports: [IonCheckbox, IonInput, IonTextarea, GraphPortFieldComponent, GraphConditionEditorComponent],
+  imports: [
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfInputFieldComponent,
+    DcfTextAreaComponent,
+    GraphPortFieldComponent,
+    GraphConditionEditorComponent,
+  ],
   templateUrl: './graph-node-inline-editor.component.html',
-  styleUrl: './graph-node-inline-editor.component.scss',
 })
 export class GraphNodeInlineEditorComponent implements OnChanges {
   /** Canvas node id the form edits. */
@@ -143,6 +153,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   @Input() nodeInstance: GraphNodeInstance | null = null;
   /** Manifest-level node parameter definitions (non-port parameter rows). */
   @Input() parameterDefs: GraphParameterDefinition[] = [];
+  /**
+   * Flat variant used by the node details dialog: no repeated node title, a compact Save/Cancel
+   * row and borderless port fields whose actions show on hover or focus. The inspector dock keeps
+   * the default look.
+   */
+  @Input() flat = false;
 
   /** Canonical node patch emitted when the user saves the inline form. */
   readonly savedEvent = output<GraphNodeEditResult>();
@@ -158,14 +174,16 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   private readonly _parameters = signal<Record<string, unknown>>({});
   private readonly _condition = signal<SwitchCaseCondition | null>(null);
   private readonly _conditionValid = signal(true);
+  private readonly _isConditionNode = signal(false);
+  private readonly _parameterDefs = signal<GraphParameterDefinition[]>([]);
 
   /** Resolves one inline-editor locale key through `@ngx-translate` (§13 locale rule). */
   label(key: string): string {
     return this.i18n.key(`graph.editor.node.${key}`, GRAPH_INLINE_EDIT_LABELS[key] ?? key);
   }
 
-  /** Whether this node kind's inline edit surface carries a condition editor. */
-  readonly isConditionNode = computed(() => GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? ''));
+  /** Whether the open node's kind carries a condition editor; set again on every change of node. */
+  readonly isConditionNode = this._isConditionNode.asReadonly();
 
   readonly condition = this._condition.asReadonly();
   readonly conditionValid = this._conditionValid.asReadonly();
@@ -194,12 +212,23 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
 
   readonly visibleParameterDefs = computed<GraphParameterDefinition[]>(() => {
     const values = this._parameters();
-    return this.parameterDefs.filter((param) => graphParameterVisibilityOf(param.visibility, values as never));
+    return this._parameterDefs().filter((param) => graphParameterVisibilityOf(param.visibility, values as never));
+  });
+
+  /**
+   * Manifest parameter rows without a rendered port field: a manifest parameter whose id also matches
+   * an input port is shown only once, through the richer port field (code editor, port conversion and
+   * value/expression modes). Governs both rendering and `save()`: the hidden parameter copy of a shared
+   * id never overwrites the port edit, which commits to `inputBindings[id]` and `parameters[id]` itself.
+   */
+  readonly configurableParameterDefs = computed<GraphParameterDefinition[]>(() => {
+    const portIds = new Set(this.inputFieldConfigs().map((config) => config.port.path || config.port.property));
+    return this.visibleParameterDefs().filter((param) => !portIds.has(param.id));
   });
 
   readonly parameterFields = computed<GraphParameterFieldConfig[]>(() => {
     const parameters = this._parameters();
-    return this.visibleParameterDefs()
+    return this.configurableParameterDefs()
       .filter((param) => param.type !== 'hidden')
       .map((param) => ({
         id: param.id,
@@ -213,7 +242,11 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   /**
    * Re-seeds the inline form whenever the edited node changes. The split view
    * keeps this component mounted while the user opens another node, so binding
-   * changes must rebuild the form state (ports / bindings / parameters).
+   * changes must rebuild the form state (node kind / ports / bindings /
+   * parameters); a `computed()` over a plain `@Input()` would not run again. The
+   * port fields and the condition editor are tracked by node id in the template,
+   * so each node gets its own editor instances and never shows the previous
+   * node's seeded state.
    */
   ngOnChanges(): void {
     this.seed();
@@ -221,11 +254,14 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
 
   /** Rebuilds the inline form state from the current node inputs. */
   private seed(): void {
+    this._isConditionNode.set(GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? ''));
+    this._parameterDefs.set(this.parameterDefs);
     this._ports.set([...(this.nodeData?.ports ?? [])]);
     this._values.set({});
     this._portModes.set({});
     this._portValueModes.set({});
     this._parameters.set({ ...(this.nodeInstance?.parameters ?? {}) });
+    this._conditionValid.set(true);
     const conditionValue = (this.nodeInstance?.parameters ?? {})['condition'];
     this._condition.set(
       conditionValue && typeof conditionValue === 'object' ? (conditionValue as unknown as SwitchCaseCondition) : null
@@ -246,9 +282,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
       }
     }
     // R1: the code node comes pre-filled with the manifest's `defaultCode`
-    // when the instance carries no `code` parameter (the same fallback the
-    // executor evaluates when the `code` input port is not wired).
-    if (this.nodeData?.kind === 'core.utility.code' && !this._values()['code']) {
+    // when the instance carries no `code` value source at all — neither a
+    // binding nor a parameter copy (so explicitly cleared code stays empty).
+    const codeSource =
+      (this.nodeInstance?.inputBindings ?? {})['code'] !== undefined ||
+      (this.nodeInstance?.parameters ?? {})['code'] !== undefined;
+    if (this.nodeData?.kind === 'core.utility.code' && !codeSource && !this._values()['code']) {
       const defaultValue = (this.nodeInstance?.metadata as Record<string, unknown> | undefined)?.['defaultCode'];
       if (typeof defaultValue === 'string' && defaultValue.trim()) {
         this._values.update((values) => ({ ...values, code: defaultValue }));
@@ -281,14 +320,38 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     this._conditionValid.set(change.valid);
   }
 
-  onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: string): void {
-    const value = graphParameterValueOf(parameter, raw);
+  /**
+   * Coerces a kit control value into the raw string the parameter handler expects.
+   * @param value - Value emitted by the kit input, textarea or checkbox.
+   * @return {string} The string form, or an empty string for nullish values.
+   */
+  parameterText(value: unknown): string {
+    return value === undefined || value === null ? '' : String(value);
+  }
+
+  /**
+   * Stores an edited manifest parameter, coerced to the parameter's declared type.
+   * @param parameterId - Id of the edited parameter.
+   * @param parameter - Manifest definition of the parameter, when known.
+   * @param raw - Value emitted by the kit control; `undefined` emissions are ignored.
+   */
+  onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: unknown): void {
+    // Kit fields emit `valueChange(undefined)` during ngOnDestroy; ignore it so
+    // tearing down a node's fields never rewrites the newly opened node.
+    if (raw === undefined) return;
+    const value = graphParameterValueOf(parameter, this.parameterText(raw));
     this._parameters.update((parameters) => ({ ...parameters, [parameterId]: value }));
   }
 
+  /**
+   * Emits the canonical node patch. A literal port whose field is empty writes
+   * an explicit empty literal binding and marks `parameters[portId]` with the
+   * `null` delete sentinel, so `node.update` keeps the cleared value cleared.
+   */
   save(): void {
     const inputBindings: Record<string, GraphInputBinding> = {};
     const parameters: Record<string, GraphJsonValue> = { ...this._parameters() } as never;
+    const parameterIds = new Set(this._parameterDefs().map((parameter) => parameter.id));
     for (const config of this.inputFieldConfigs()) {
       const portId = config.port.path || config.port.property;
       if (!portId) continue;
@@ -300,7 +363,19 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
         continue;
       }
       if (mode === 'literal') {
-        if (body === '') continue;
+        const previous = parameters[portId];
+        if (body === '') {
+          // An explicit empty literal binding keeps a cleared port "bound"
+          // (the executor reads '' instead of a port default and required-input
+          // validation still sees a binding); the `null` sentinel asks
+          // `node.update` to delete the stale `parameters[portId]` copy. A port
+          // with no stored source is left unset, as before.
+          if (previous !== undefined || this.nodeInstance?.inputBindings?.[portId] !== undefined) {
+            inputBindings[portId] = { mode: 'literal', value: '' };
+            parameters[portId] = null;
+          }
+          continue;
+        }
         // Model-builder widget ports (SAA-836 U1/S1): the structured-output
         // definition persists as a JSON object on BOTH surfaces — the literal
         // binding (executor parity) and `parameters` (the mastra lane reads
@@ -313,12 +388,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
             continue;
           }
         }
-        // A plain configured value (a code-authored or demo workflow's
-        // `parameters[portId]`) is kept in step with the edit, in its own JSON
-        // type, so the document never carries a stale copy.
-        const previous = parameters[portId];
-        if (isGraphPlainParameterValue(previous)) {
-          const value = graphPortLiteralValueOf(body, previous);
+        // The port edit commits to both surfaces the executor reads (the literal
+        // binding and `parameters[portId]`), overwriting a stale copy — a plain
+        // configured value keeps its JSON type, a persisted template is replaced.
+        if (previous !== undefined || parameterIds.has(portId)) {
+          const hint = isGraphValueTemplateValue(previous) || previous === null ? undefined : previous;
+          const value = graphPortLiteralValueOf(body, hint);
           inputBindings[portId] = { mode: 'literal', value };
           parameters[portId] = value;
           continue;
@@ -330,7 +405,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
       if (patch.binding) inputBindings[portId] = patch.binding;
       if (patch.template) parameters[portId] = patch.template as unknown as GraphJsonValue;
     }
-    for (const parameter of this.visibleParameterDefs()) {
+    for (const parameter of this.configurableParameterDefs()) {
       if (parameter.type === 'hidden') continue;
       if (isGraphValueTemplateValue(parameters[parameter.id])) continue;
       const edited = this._parameters()[parameter.id];

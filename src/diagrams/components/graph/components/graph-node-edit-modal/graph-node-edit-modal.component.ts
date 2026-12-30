@@ -1,17 +1,11 @@
 import { Component, signal, computed, inject, Input, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { IonContent, IonHeader, ModalController } from '@ionic/angular';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonButton,
-  IonButtons,
-  IonInput,
-  IonTextarea,
-  IonCheckbox,
-  IonToggle,
-} from '@ionic/angular';
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfInputFieldComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -47,6 +41,8 @@ import {
 import { graphPreviewSampleValueOf, type GraphPreviewContext } from '../graph-port-field/graph-preview';
 import { graphParameterVisibilityOf } from '../../parameters/GraphParameterVisibilityEvaluator';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import type { IGraphNodeEditModalTheme } from './theme';
+import { graphNodeEditModalTheme } from './theme';
 import type { GraphDemoNodeData, GraphRendererNodeData } from '../../types';
 
 /** Node kinds whose edit surface carries a graphical|code condition editor. */
@@ -85,6 +81,8 @@ const GRAPH_NODE_EDIT_LABELS: Record<string, string> = {
  * parameters and instance metadata are the node instance's own state; the
  * modal returns the exact patch the caller dispatches to
  * `GraphWorkflowDocumentStore.updateNode` — no config store leg remains.
+ * A `null` value in `parameters` is the `node.update` delete sentinel for a
+ * cleared port parameter copy.
  */
 export interface GraphNodeEditResult {
   nodeId: string;
@@ -100,7 +98,7 @@ export interface GraphNodeEditResult {
 export interface GraphParameterFieldConfig {
   id: string;
   label: string;
-  /** 'boolean' → checkbox; 'textinput' → ion-input; 'textbox'/'valuetextarea' → textarea. */
+  /** 'boolean' → checkbox; 'textinput' → kit input; 'textbox'/'valuetextarea' → kit text area. */
   parameterType: 'boolean' | 'textinput' | 'textbox' | 'valuetextarea';
   value: string | boolean;
 }
@@ -189,30 +187,31 @@ function graphParameterValueOf(
  * Modal editor for a canvas node instance: title/description fields, per-port
  * value editing through {@link GraphPortFieldComponent} and switch-condition
  * editing through {@link GraphConditionEditorComponent}, writing changes back
- * into the node instance's canonical port blocks.
+ * into the node instance's canonical port blocks. Built on the kit standard:
+ * kit buttons, switch, inputs and text areas, Tailwind class map in `theme.ts`
+ * and no component stylesheet.
  * @category Graph
  */
 @Component({
   selector: 'app-graph-node-edit-modal',
   standalone: true,
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonButton,
-    IonButtons,
-    IonInput,
-    IonTextarea,
-    IonCheckbox,
-    IonToggle,
+    IonHeader,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfInputFieldComponent,
+    DcfTextAreaComponent,
     GraphPortFieldComponent,
     GraphConditionEditorComponent,
   ],
   templateUrl: './graph-node-edit-modal.component.html',
-  styleUrl: './graph-node-edit-modal.component.scss',
+  host: { class: 'block h-full' },
 })
 export class GraphNodeEditModalComponent implements OnInit {
+  /** Tailwind class map of the component (`theme.ts`). */
+  protected readonly theme: IGraphNodeEditModalTheme = graphNodeEditModalTheme;
+
   @Input() nodeTitle = '';
   @Input() nodeId = '';
   @Input() nodeData: (GraphDemoNodeData | GraphRendererNodeData) | null = null;
@@ -340,6 +339,18 @@ export class GraphNodeEditModalComponent implements OnInit {
     this._parameters.update((parameters) => ({ ...parameters, [parameterId]: value }));
   }
 
+  /**
+   * Applies a parameter row edit emitted by a kit input or text area, normalizing
+   * the emitted value into the raw string `onParameterChange` parses.
+   *
+   * @param parameterId - Manifest parameter id being edited.
+   * @param value - Raw value emitted by the kit control.
+   */
+  onParameterValueChange(parameterId: string, value: unknown): void {
+    const raw = value === undefined || value === null ? '' : String(value);
+    this.onParameterChange(parameterId, this.parameterById(parameterId), raw);
+  }
+
   /** Resolves one node-edit-modal locale key through `@ngx-translate` (§13 locale rule). */
   label(key: string): string {
     return this.i18n.key(`graph.editor.node.${key}`, GRAPH_NODE_EDIT_LABELS[key] ?? key);
@@ -431,8 +442,9 @@ export class GraphNodeEditModalComponent implements OnInit {
     }
     if (this.isCodeNode()) {
       const nodeParameters = (this.nodeInstance?.parameters ?? {}) as Record<string, unknown>;
+      const codeBinding = (this.nodeInstance?.inputBindings ?? {})['code'];
       const codeValue = nodeParameters['code'];
-      if (typeof codeValue === 'string' && codeValue.trim()) {
+      if (!codeBinding && typeof codeValue === 'string' && codeValue.trim()) {
         this._values.update((values) => ({ ...values, code: codeValue }));
       }
       const nodeMetadata = (this.nodeInstance?.metadata ?? {}) as Record<string, unknown>;
@@ -440,11 +452,17 @@ export class GraphNodeEditModalComponent implements OnInit {
         this._metadata.update((metadata) => ({ ...metadata, timeoutMs: nodeMetadata['timeoutMs'] }));
       }
       // R1: the code node comes pre-filled with the code to perform its task.
-      // The node instance's `parameters.code` wins; otherwise the manifest's
-      // `metadata.defaultCode` pre-fills the editor (the same fallback the
-      // executor evaluates when the `code` input port is not wired).
+      // The binding wins over the instance's `parameters.code`; otherwise the
+      // manifest's `metadata.defaultCode` pre-fills the editor, but not when
+      // the instance already carries a binding (an emptied field stays empty).
       const defaultValue = nodeMetadata['defaultCode'];
-      if (!this._values()['code'] && typeof defaultValue === 'string' && defaultValue.trim()) {
+      if (
+        !codeBinding &&
+        codeValue === undefined &&
+        !this._values()['code'] &&
+        typeof defaultValue === 'string' &&
+        defaultValue.trim()
+      ) {
         this._values.update((values) => ({ ...values, code: defaultValue }));
       }
     }
@@ -481,7 +499,12 @@ export class GraphNodeEditModalComponent implements OnInit {
     }));
   }
 
-  onTimeoutChange(value: string) {
+  /**
+   * Applies the code timeout edit emitted by the kit number input.
+   *
+   * @param value - Raw number or numeric string; empty/invalid falls back to 1000 ms.
+   */
+  onTimeoutChange(value: string | number | null | undefined) {
     const timeoutMs = Number(value) || 1000;
     this._metadata.update((m) => ({ ...m, timeoutMs }));
   }
@@ -532,6 +555,12 @@ export class GraphNodeEditModalComponent implements OnInit {
     return errors.length === 0;
   }
 
+  /**
+   * Validates and dismisses with the canonical node patch. A literal port whose
+   * field is empty writes an explicit empty literal binding and marks
+   * `parameters[portId]` with the `null` delete sentinel, so `node.update` keeps
+   * the cleared value cleared.
+   */
   save() {
     if (this.isCodeNode() && !this.validateCode()) {
       return;
@@ -552,7 +581,16 @@ export class GraphNodeEditModalComponent implements OnInit {
         continue;
       }
       if (mode === 'literal') {
-        if (body === '') continue;
+        if (body === '') {
+          // Cleared port: explicit empty literal binding plus the `null` delete
+          // sentinel for the stale `parameters[portId]` copy. A port with no
+          // stored source is left unset, as before.
+          if (parameters[portId] !== undefined || this.nodeInstance?.inputBindings?.[portId] !== undefined) {
+            inputBindings[portId] = { mode: 'literal', value: '' };
+            parameters[portId] = null;
+          }
+          continue;
+        }
         // Model-builder widget ports (SAA-836 U1/S1): the structured-output
         // definition persists as a JSON object on BOTH surfaces — the literal
         // binding (executor parity) and `parameters` (the mastra lane reads

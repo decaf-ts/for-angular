@@ -46,6 +46,7 @@
         #container
         role="radiogroup"
         [attr.aria-labelledby]="inputId() + '-label'"
+        [attr.aria-required]="required() ? 'true' : null"
         [class]="
           resolvedTheme().optionsGroup.base +
           ' ' +
@@ -189,6 +190,7 @@
         #container
         role="radiogroup"
         [attr.aria-labelledby]="inputId() + '-label'"
+        [attr.aria-required]="required() ? 'true' : null"
         [class]="
           resolvedTheme().optionsGroup.base +
           ' ' +
@@ -364,6 +366,7 @@
                 (focus)="handleFocus($event)"
                 [class]="modeInputClasses"
                 [disabled]="disabled()"
+                [attr.aria-required]="required() ? 'true' : null"
                 [attr.aria-invalid]="error() ? true : null"
                 [attr.aria-describedby]="describedBy()"
               />
@@ -396,6 +399,7 @@
               (focus)="handleFocus($event)"
               [class]="modeInputClasses"
               [disabled]="disabled()"
+              [attr.aria-required]="required() ? 'true' : null"
               [attr.aria-invalid]="error() ? true : null"
               [attr.aria-describedby]="describedBy()"
             />
@@ -481,6 +485,7 @@
                 (focus)="handleFocus($event)"
                 [class]="modeInputClasses"
                 [disabled]="disabled()"
+                [attr.aria-required]="required() ? 'true' : null"
                 [attr.aria-invalid]="error() ? true : null"
                 [attr.aria-describedby]="describedBy()"
               />
@@ -513,6 +518,7 @@
               (focus)="handleFocus($event)"
               [class]="modeInputClasses"
               [disabled]="disabled()"
+              [attr.aria-required]="required() ? 'true' : null"
               [attr.aria-invalid]="error() ? true : null"
               [attr.aria-describedby]="describedBy()"
             />

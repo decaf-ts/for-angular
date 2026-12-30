@@ -8,7 +8,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonButton } from '@ionic/angular';
+import { DcfButtonComponent } from '@decaf-ts/for-angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import { GraphParameterFieldComponent } from './graph-parameter-field.component';
 import type {
@@ -16,50 +16,29 @@ import type {
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import type { IGraphParameterTheme } from './theme';
+import { graphParameterTheme } from './theme';
 
 /**
  * Schema-driven renderer for `collection` parameters: add/remove/reorder item rows over the member schema.
  * Implements {@link GraphParameterRendererContract}.
  */
 /**
- * Collection parameter renderer: add/remove/reorder rows of nested parameter
- * renderers for array- or map-typed parameters.
+ * Collection parameter renderer: add/remove rows of nested parameter renderers
+ * for array- or map-typed parameters, on kit buttons.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-collection-parameter',
   standalone: true,
-  imports: [IonButton, GraphParameterFieldComponent],
+  imports: [DcfButtonComponent, GraphParameterFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="graph-collection-parameter">
-      @for (item of items; track trackItem; let index = $index) {
-        <div class="graph-collection-parameter-item">
-          @for (subParam of parametersOfItem; track subParam.id) {
-            <div class="graph-collection-parameter-field">
-              <app-graph-parameter-field
-                [parameter]="subParam"
-                [value]="itemValue(index, subParam)"
-                [disabled]="disabled"
-                [context]="itemContext(index)"
-                (valueChange)="onItemValueChange(index, subParam, $event)"
-                (errorChangeEvent)="onItemErrors(index, subParam, $event)"
-              ></app-graph-parameter-field>
-            </div>
-          }
-          @if (canRemoveItem) {
-            <ion-button size="small" fill="clear" (click)="onRemoveItemClick(index)">Remove</ion-button>
-          }
-        </div>
-      }
-      @if (canAddItem) {
-        <ion-button size="small" fill="clear" (click)="onAddItemClick()">Add</ion-button>
-      }
-    </div>
-  `,
+  templateUrl: './graph-collection-parameter.component.html',
 })
 export class GraphCollectionParameterComponent implements OnChanges, GraphParameterRendererContract {
+  /** Tailwind class map of the parameter renderers (`theme.ts`). */
+  protected readonly theme: IGraphParameterTheme = graphParameterTheme;
+
   @Input({ required: true }) parameter!: GraphParameterDefinition;
   @Input() value: GraphJsonValue | undefined;
   @Input() disabled = false;
