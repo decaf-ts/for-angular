@@ -47,6 +47,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -505,13 +506,19 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
     super();
     // Mirrors a programmatically bound inherited `value` into the visible input
     // without emitting: hosts clear or restore the text across view switches.
+    // Only changes of `value` re-run this effect (the displayed text is read
+    // untracked), so user typing is never treated as a programmatic reset while
+    // the debounced emission of the previous keystroke is pending.
     effect(() => {
       const value = this.value();
-      if (typeof value !== 'string' || value === this.inputValue()) return;
-      if (this.debounceTimer) clearTimeout(this.debounceTimer);
-      this.debounceTimer = undefined;
-      this.inputValue.set(value);
-      this.currentValue = value.length ? value : undefined;
+      if (typeof value !== 'string') return;
+      if (value === untracked(() => this.inputValue())) return;
+      untracked(() => {
+        if (this.debounceTimer) clearTimeout(this.debounceTimer);
+        this.debounceTimer = undefined;
+        this.inputValue.set(value);
+        this.currentValue = value.length ? value : undefined;
+      });
     });
     fromEvent<CustomEvent>((getWindow() ?? globalThis) as unknown as EventTarget, 'toggleSearchbarVisibility')
       .pipe(takeUntilDestroyed())
