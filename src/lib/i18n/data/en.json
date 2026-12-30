@@ -207,6 +207,11 @@
     "processing": "Processing {0}..."
   },
   "component": {
+    "context_menu": {
+      "label": "Options",
+      "search": "Search options",
+      "empty": "No results found"
+    },
     "add_properties": {
       "prop_name": "Prop name",
       "prop_value": "Prop value",
