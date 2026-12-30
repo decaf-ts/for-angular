@@ -262,27 +262,69 @@
           <ngx-decaf-icon name="chevron-left" />
         </ngx-decaf-button>
       }
-      <ngx-decaf-button
-        #paletteShortcutsButton
+      <div
         offcanvasHeader
-        class="order-last ml-auto"
-        size="small"
-        color="dark"
-        [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
-        [ariaExpanded]="paletteShortcutsVisible()"
-        [ariaHasPopup]="'menu'"
-        [ariaControls]="paletteShortcutsMenuId"
-        [ariaLabel]="paletteText('shortcuts', 'Keyboard shortcuts')"
-        [attr.title]="paletteText('shortcuts_hint', 'Keyboard shortcuts (?)')"
-        [className]="
-          'graph-renderer__palette-shortcuts-btn' +
-          (paletteShortcutsVisible() ? ' graph-renderer__palette-shortcuts-btn--active' : '')
-        "
-        (mousedown)="$event.stopPropagation()"
-        (clickEvent)="toggleShortcuts()"
+        class="relative order-last ml-auto"
       >
-        <ngx-decaf-icon name="keyboard" />
-      </ngx-decaf-button>
+        <ngx-decaf-button
+          #paletteShortcutsButton
+          size="small"
+          color="dark"
+          [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
+          [ariaExpanded]="paletteShortcutsVisible()"
+          [ariaHasPopup]="'menu'"
+          [ariaControls]="paletteShortcutsMenuId"
+          [ariaLabel]="paletteText('shortcuts', 'Keyboard shortcuts')"
+          [attr.title]="paletteText('shortcuts_hint', 'Keyboard shortcuts (?)')"
+          [className]="
+            'graph-renderer__palette-shortcuts-btn' +
+            (paletteShortcutsVisible() ? ' graph-renderer__palette-shortcuts-btn--active' : '')
+          "
+          (mousedown)="$event.stopPropagation()"
+          (clickEvent)="toggleShortcuts()"
+        >
+          <ngx-decaf-icon name="keyboard" />
+        </ngx-decaf-button>
+        <ngx-decaf-dropdown
+          [id]="paletteShortcutsMenuId"
+          [isOpen]="paletteShortcutsVisible()"
+          [anchor]="paletteShortcutsAnchor()"
+          [ariaLabel]="paletteText('shortcuts', 'Keyboard shortcuts')"
+          [baseClassName]="theme.shortcutsMenu"
+          (closeEvent)="closePaletteShortcuts()"
+        >
+          <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
+            <span [class]="theme.shortcutLabel">{{
+              paletteText('shortcut_add_node', 'Add a node')
+            }}</span>
+            <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">N</kbd></span>
+          </ngx-decaf-dropdown-item>
+          <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
+            <span [class]="theme.shortcutLabel">{{
+              paletteText('shortcut_focus_search', 'Focus search')
+            }}</span>
+            <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">/</kbd></span>
+          </ngx-decaf-dropdown-item>
+          <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
+            <span [class]="theme.shortcutLabel">{{
+              paletteText('shortcut_command_palette', 'Command palette')
+            }}</span>
+            <span [class]="theme.shortcutKeys">
+              <kbd [class]="theme.kbd">Cmd/Ctrl</kbd><kbd [class]="theme.kbd">K</kbd>
+            </span>
+          </ngx-decaf-dropdown-item>
+          <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
+            <span [class]="theme.shortcutLabel">{{
+              paletteText('shortcut_toggle_list', 'Toggle this list')
+            }}</span>
+            <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">?</kbd></span>
+          </ngx-decaf-dropdown-item>
+          <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
+            <span [class]="theme.shortcutLabel">{{ paletteText('shortcut_close', 'Close') }}</span>
+            <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">Esc</kbd></span>
+          </ngx-decaf-dropdown-item>
+        </ngx-decaf-dropdown>
+      </div>
 
       @if (paletteOpen()) {
         <div [class]="theme.body + ' graph-renderer__palette-body'">
@@ -651,46 +693,6 @@
         </div>
       }
     </ngx-decaf-offcanvas>
-
-    <ngx-decaf-dropdown
-      [id]="paletteShortcutsMenuId"
-      [isOpen]="paletteShortcutsVisible()"
-      [anchor]="paletteShortcutsAnchor()"
-      [ariaLabel]="paletteText('shortcuts', 'Keyboard shortcuts')"
-      [baseClassName]="theme.shortcutsMenu"
-      (closeEvent)="closePaletteShortcuts()"
-    >
-      <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
-        <span [class]="theme.shortcutLabel">{{
-          paletteText('shortcut_add_node', 'Add a node')
-        }}</span>
-        <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">N</kbd></span>
-      </ngx-decaf-dropdown-item>
-      <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
-        <span [class]="theme.shortcutLabel">{{
-          paletteText('shortcut_focus_search', 'Focus search')
-        }}</span>
-        <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">/</kbd></span>
-      </ngx-decaf-dropdown-item>
-      <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
-        <span [class]="theme.shortcutLabel">{{
-          paletteText('shortcut_command_palette', 'Command palette')
-        }}</span>
-        <span [class]="theme.shortcutKeys">
-          <kbd [class]="theme.kbd">Cmd/Ctrl</kbd><kbd [class]="theme.kbd">K</kbd>
-        </span>
-      </ngx-decaf-dropdown-item>
-      <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
-        <span [class]="theme.shortcutLabel">{{
-          paletteText('shortcut_toggle_list', 'Toggle this list')
-        }}</span>
-        <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">?</kbd></span>
-      </ngx-decaf-dropdown-item>
-      <ngx-decaf-dropdown-item [baseClassName]="theme.shortcutItem">
-        <span [class]="theme.shortcutLabel">{{ paletteText('shortcut_close', 'Close') }}</span>
-        <span [class]="theme.shortcutKeys"><kbd [class]="theme.kbd">Esc</kbd></span>
-      </ngx-decaf-dropdown-item>
-    </ngx-decaf-dropdown>
 
     <div class="graph-renderer__floating-controls">
       <ng-content select="[graphFloatingControls]"></ng-content>
