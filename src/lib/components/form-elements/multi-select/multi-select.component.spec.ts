@@ -106,6 +106,16 @@ describe('DcfMultiSelectComponent', () => {
     expect(component.isOpen()).toBe(false);
   });
 
+  it('default-prevented Escape when it closes an open panel so a hosting dialog stays open', () => {
+    component.isOpen.set(true);
+    fixture.detectChanges();
+    const closing = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    (fixture.nativeElement.querySelector('[tabindex="0"]') as HTMLElement).dispatchEvent(closing);
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(false);
+    expect(closing.defaultPrevented).toBe(true);
+  });
+
   it('selects option on Enter key on option row', () => {
     component.isOpen.set(true);
     fixture.detectChanges();
