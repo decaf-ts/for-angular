@@ -107,6 +107,29 @@ describe('GraphInspectionStore', () => {
     expect(graphInspection.openNodeId()).toBe('n2');
   });
 
+  it('open bumps openRevision on every call, including re-opening the same node', () => {
+    const initial = graphInspection.openRevision();
+    graphInspection.open('n1');
+    expect(graphInspection.openRevision()).toBe(initial + 1);
+    graphInspection.open('n1');
+    expect(graphInspection.openRevision()).toBe(initial + 2);
+    graphInspection.open('n2');
+    expect(graphInspection.openRevision()).toBe(initial + 3);
+  });
+
+  it('toggle bumps openRevision when it opens and leaves it untouched when it closes', () => {
+    const initial = graphInspection.openRevision();
+    graphInspection.toggle('n1');
+    expect(graphInspection.openNodeId()).toBe('n1');
+    expect(graphInspection.openRevision()).toBe(initial + 1);
+    graphInspection.toggle('n1');
+    expect(graphInspection.openNodeId()).toBeNull();
+    expect(graphInspection.openRevision()).toBe(initial + 1);
+    graphInspection.toggle('n2');
+    expect(graphInspection.openNodeId()).toBe('n2');
+    expect(graphInspection.openRevision()).toBe(initial + 2);
+  });
+
   it('reset clears stored payloads and the open node id', () => {
     graphInspection.set(payload('n1'));
     graphInspection.open('n1');

@@ -24,6 +24,7 @@ import { isTriggerPaletteEntry } from '../graph-renderer/graph-node-picker';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
+import { graphInspection } from '../../execution/GraphInspectionStore';
 
 /** A node face payload the template can render. */
 function nodeFace(
@@ -242,5 +243,27 @@ describe('GraphNodeTemplateComponent — action row, entry silhouette and menu c
     expect(second.componentInstance.nodeMenuOpen()).toBe(true);
     expect(firstTrigger.getAttribute('aria-expanded')).toBe('false');
     expect(secondTrigger.getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+describe('GraphNodeTemplateComponent — double-click opens node inspection', () => {
+  afterEach(() => {
+    graphExecutionState.reset();
+    graphInspection.reset();
+    TestBed.resetTestingModule();
+  });
+
+  it('routes the template dblclick through openEditor into graphInspection.open', () => {
+    graphInspection.reset();
+    configure([{ id: 'node-a' }]);
+    const fixture = mount(nodeFace('node-a', 'core.utility.code', 'Utility'));
+    const tile = hostOf(fixture).querySelector('article.graph-node') as HTMLElement | null;
+    expect(tile).not.toBeNull();
+    const revision = graphInspection.openRevision();
+
+    tile?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+
+    expect(graphInspection.openNodeId()).toBe('node-a');
+    expect(graphInspection.openRevision()).toBe(revision + 1);
   });
 });

@@ -299,7 +299,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
     });
 
-    it('opens the collapsed inspector dock when a node is double-clicked and keeps the manual toggle working', () => {
+    it('opens the collapsed inspector dock when a node is opened for inspection and keeps the manual toggle working', () => {
       const { fixture, component } = render(DEFAULT_INPUTS, false);
       const host = fixture.nativeElement as HTMLElement;
 
