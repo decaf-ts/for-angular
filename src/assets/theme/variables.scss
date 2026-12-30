@@ -320,6 +320,16 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-color-text-primary: var(--dcf-text-color);
   --dcf-color-text-primary-rgb: var(--dcf-text-color-rgb);
   --dcf-color-text-disabled: var(--dcf-color-medium-tint);
+  /* Menu and row surfaces: muted text, the row under the pointer and danger text. Light values;
+     the dark palette below redeclares all three. Names follow the graph tokens
+     (--gx-text-muted, --gx-node-surface-hover, --gx-danger-fg, --dcf-color-danger-text). */
+  --dcf-color-text-muted: var(--dcf-color-medium);
+  --dcf-color-surface-hover: color-mix(
+    in srgb,
+    var(--dcf-color-text-primary) 6%,
+    var(--dcf-color-surface)
+  );
+  --dcf-color-danger-text: #a61e2c;
   --dcf-radius-sm: 0.5rem;
   --dcf-radius-md: 0.75rem;
   --dcf-focus-ring: 0 0 0 3px rgba(var(--dcf-color-primary-rgb), 0.25);
@@ -374,6 +384,21 @@ body.dark {
     white var(--dcf-tooltip-shade)
   );
   --dcf-border-color: var(--dcf-color-gray-7);
+
+  /* Menu and row surfaces (see :root): muted text and danger text take the lifted steps that
+     keep 4.5:1 on the dark surface and on the pointer row; the pointer row mixes the text colour
+     into the surface like the light value. */
+  --dcf-color-text-muted: var(--dcf-color-medium-tint);
+  --dcf-color-surface-hover: color-mix(
+    in srgb,
+    var(--dcf-color-text-primary) 6%,
+    var(--dcf-color-surface)
+  );
+  --dcf-color-danger-text: color-mix(
+    in srgb,
+    var(--dcf-color-danger) 55%,
+    var(--dcf-color-contrast-white)
+  );
 
   --dcf-card-background: var(--dcf-color-gray-8);
   --dcf-item-background: var(--dcf-color-gray-8);
