@@ -371,28 +371,90 @@ export const graphRendererDockTabsTheme = {
 } as const;
 
 /**
+ * @description Resize direction of a sticky-note handle.
+ * @summary Compass sides of the note box: edges (`n`, `e`, `s`, `w`) and corners (`ne`, `nw`, `se`, `sw`).
+ * @typedef GraphAnnotationResizeDirection
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export type GraphAnnotationResizeDirection = 'n' | 'e' | 's' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+/**
+ * @description Ordered resize handles rendered on every editable sticky note.
+ * @const GRAPH_ANNOTATION_RESIZE_DIRECTIONS
+ * @type {readonly GraphAnnotationResizeDirection[]}
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export const GRAPH_ANNOTATION_RESIZE_DIRECTIONS: readonly GraphAnnotationResizeDirection[] = [
+  'n',
+  'e',
+  's',
+  'w',
+  'ne',
+  'nw',
+  'se',
+  'sw',
+];
+
+/**
+ * @description Canvas-unit size change caused by one keyboard resize press on a sticky-note handle.
+ * @const GRAPH_ANNOTATION_RESIZE_STEP
+ * @type {number}
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export const GRAPH_ANNOTATION_RESIZE_STEP = 16;
+
+/**
  * @description Class map of the graph canvas sticky-note annotations.
- * @summary A paper note resting on the canvas: the stored fill is the only colour and drives the
- * surface, hairline edge and ink through `--graph-annotation-fill` (derived in the component
- * stylesheet for light and dark palettes, with the light palette choosing black or white ink by
- * fill luminance). The note has no title eyebrow; a slim drag row carries a muted grip glyph and
- * the icon delete action, and the transparent body textarea keeps the focus ring and placeholder
- * legible (placeholder at full ink opacity). Sizes derive from `--dcf-control-height`.
- * @property {string} note - Note root box: column layout, radius, hairline border and restrained neutral shadow.
- * @property {string} header - Slim drag row holding the grip glyph and the delete action.
+ * @summary A paper note resting on the canvas, wrapped in a positioned shell. The stored fill is the
+ * only colour and drives the surface, hairline edge and ink through `--graph-annotation-fill`
+ * (derived in the component stylesheet for light and dark palettes, with the light palette choosing
+ * black or white ink by fill luminance). The shell's floating toolbar (delete and palette buttons
+ * above the note, colour swatch popover and visually hidden native colour input) and its eight
+ * resize handles stay outside the clipping note box and render only for editable documents. The
+ * note has no title eyebrow; a slim drag row carries only a muted grip glyph, and the transparent
+ * body textarea keeps the focus ring and placeholder legible (placeholder at full ink opacity).
+ * Sizes derive from `--dcf-control-height`.
+ * @property {string} shell - Positioned note wrapper holding the toolbar, note and resize handles (canvas pixels via inline styles).
+ * @property {string} note - Note box filling the shell: column layout, radius, hairline border and restrained neutral shadow.
+ * @property {string} toolbar - Floating action row sitting above the note's top edge.
+ * @property {string} toolbarButton - Icon action button shared by the toolbar delete and palette buttons (complete list passed through `ngx-decaf-button` `unstyled`): floored 24px target, hover wash, visible focus ring.
+ * @property {string} header - Slim drag row holding only the grip glyph.
  * @property {string} grip - Grip glyph alignment and muted emphasis.
- * @property {string} iconSize - Glyph size shared by the grip and delete icons, a `--dcf-control-height` fraction.
- * @property {string} deleteButton - Icon delete button classes (complete list passed through `ngx-decaf-button` `unstyled`): floored 24px round target, hover wash, visible focus ring.
+ * @property {string} iconSize - Glyph size shared by the grip and toolbar icons, a `--dcf-control-height` fraction.
+ * @property {string} swatchPanel - Swatch popover panel above the palette button: rounded row of colour swatches.
+ * @property {string} swatchItem - Swatch row button (complete list passed through `ngx-decaf-dropdown-item` `baseClassName`): round floored 24px target, focus ring.
+ * @property {string} swatchItemSelected - Selected swatch ring appended beside {@link swatchItem}.
+ * @property {string} swatchDot - Swatch circle inside the row button; its background is the preset fill.
+ * @property {string} swatchCheck - Check glyph painted on the selected swatch.
+ * @property {string} swatchIconSize - Glyph size of the selected check and the custom-swatch plus, a `--dcf-control-height` fraction.
+ * @property {string} swatchCustom - Custom-colour swatch circle: conic rainbow gradient behind the plus glyph.
+ * @property {string} swatchPlus - Plus glyph painted on the custom swatch.
+ * @property {string} colorInput - Visually hidden native colour input triggered by the custom swatch.
+ * @property {string} resizeHandle - Base classes of a note resize handle: absolute pointer strip over the note edge with a visible focus ring.
+ * @property {Readonly<Record<GraphAnnotationResizeDirection, string>>} resizeHandles - Per-direction placement and resize cursor of the eight note resize handles.
  * @property {string} text - Transparent body textarea: comfortable padding, relaxed line height, legible placeholder and inset focus ring.
  * @interface IGraphRendererAnnotationTheme
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
 export interface IGraphRendererAnnotationTheme {
+  readonly shell: string;
   readonly note: string;
+  readonly toolbar: string;
+  readonly toolbarButton: string;
   readonly header: string;
   readonly grip: string;
   readonly iconSize: string;
-  readonly deleteButton: string;
+  readonly swatchPanel: string;
+  readonly swatchItem: string;
+  readonly swatchItemSelected: string;
+  readonly swatchDot: string;
+  readonly swatchCheck: string;
+  readonly swatchIconSize: string;
+  readonly swatchCustom: string;
+  readonly swatchPlus: string;
+  readonly colorInput: string;
+  readonly resizeHandle: string;
+  readonly resizeHandles: Readonly<Record<GraphAnnotationResizeDirection, string>>;
   readonly text: string;
 }
 
@@ -405,18 +467,55 @@ export interface IGraphRendererAnnotationTheme {
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
 export const graphRendererAnnotationTheme = {
-  note:
-    'flex min-h-24 min-w-30 flex-col overflow-hidden rounded-xl border shadow-theme-sm dark:shadow-none',
+  shell: 'absolute pointer-events-auto',
+  note: 'flex h-full w-full flex-col overflow-hidden rounded-xl border shadow-theme-sm dark:shadow-none',
+  toolbar:
+    'absolute bottom-full left-0 mb-1 flex items-center gap-0.5 rounded-lg border border-gray-200 bg-white ' +
+    'p-0.5 shadow-theme-sm dark:border-gray-700 dark:bg-gray-800',
+  toolbarButton:
+    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
+    'justify-center rounded-md border-0 bg-transparent p-0 leading-none text-gray-500 transition-colors ' +
+    'hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 ' +
+    'focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white ' +
+    'dark:focus-visible:outline-primary-300',
   header:
-    'flex shrink-0 cursor-grab touch-none items-center justify-between px-3 py-1 select-none ' +
+    'flex shrink-0 cursor-grab touch-none items-center px-3 py-1 select-none ' +
     'active:cursor-grabbing',
   grip: 'shrink-0 opacity-60',
   iconSize: 'calc(var(--dcf-control-height)*4/9)',
-  deleteButton:
-    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
-    'justify-center rounded-full border-0 bg-transparent p-0 leading-none transition-colors ' +
-    'hover:bg-[color:var(--graph-annotation-hover)] focus-visible:outline-2 ' +
+  swatchPanel:
+    'absolute z-40 left-0 bottom-full mb-1 flex items-center gap-1 rounded-full border border-gray-200 ' +
+    'bg-white p-1.5 shadow-lg dark:border-gray-700 dark:bg-gray-800',
+  swatchItem:
+    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*5/9))] cursor-pointer items-center ' +
+    'justify-center rounded-full border-0 bg-transparent p-0 transition-shadow focus-visible:outline-2 ' +
     'focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-primary-300',
+  swatchItemSelected:
+    'ring-2 ring-primary-500 ring-offset-2 ring-offset-white dark:ring-primary-300 dark:ring-offset-gray-800',
+  swatchDot: 'flex size-full items-center justify-center rounded-full border border-gray-300 dark:border-gray-600',
+  swatchCheck: 'text-gray-900',
+  swatchIconSize: 'calc(var(--dcf-control-height)*7/18)',
+  swatchCustom:
+    'flex size-full items-center justify-center rounded-full border border-gray-300 ' +
+    'bg-[conic-gradient(from_0deg,var(--dcf-color-danger),var(--dcf-color-warning),' +
+    'var(--dcf-color-success),var(--dcf-color-secondary),var(--dcf-color-primary),var(--dcf-color-danger))] ' +
+    'dark:border-gray-600',
+  swatchPlus: 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]',
+  colorInput: 'sr-only',
+  resizeHandle:
+    'absolute z-10 touch-none border-0 bg-transparent p-0 focus-visible:bg-primary-500/30 ' +
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ' +
+    'dark:focus-visible:bg-primary-300/30 dark:focus-visible:outline-primary-300',
+  resizeHandles: {
+    n: 'top-0 left-2 right-2 h-1.5 cursor-ns-resize',
+    s: 'bottom-0 left-2 right-2 h-1.5 cursor-ns-resize',
+    e: 'right-0 top-2 bottom-2 w-1.5 cursor-ew-resize',
+    w: 'left-0 top-2 bottom-2 w-1.5 cursor-ew-resize',
+    ne: 'top-0 right-0 size-2.5 cursor-nesw-resize',
+    nw: 'top-0 left-0 size-2.5 cursor-nwse-resize',
+    se: 'bottom-0 right-0 size-2.5 cursor-nwse-resize',
+    sw: 'bottom-0 left-0 size-2.5 cursor-nesw-resize',
+  },
   text:
     'min-h-0 flex-1 resize-none border-0 bg-transparent px-3 pt-1 pb-3 ' +
     'text-[length:var(--gx-font-size-body-sm)] leading-[var(--gx-line-height-body-sm)] text-inherit ' +

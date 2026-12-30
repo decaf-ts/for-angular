@@ -40,6 +40,8 @@ import {
   DcfButtonComponent,
   DcfCardComponent,
   DcfCheckboxComponent,
+  DcfDropdownComponent,
+  DcfDropdownItemComponent,
   DcfEmptyStateComponent,
   DcfIconComponent,
   DcfInputFieldComponent,
@@ -80,7 +82,12 @@ import { graphDocumentHandleOfNodeCanvasPortId } from '../../document/GraphCanva
 import { GraphWorkflowDocumentStore, type GraphNodeLayoutBox } from '../../document/GraphWorkflowDocumentStore';
 import {
   type GraphCanvasAnnotation,
+  type GraphCanvasAnnotationColorPreset,
+  type GraphCanvasAnnotationPosition,
+  type GraphCanvasAnnotationSize,
+  GRAPH_CANVAS_ANNOTATION_COLOR_PRESETS,
   GRAPH_CANVAS_ANNOTATION_DEFAULT_COLOR,
+  GRAPH_CANVAS_ANNOTATION_MIN_SIZE,
   graphCanvasAnnotationOf,
   graphWorkflowAnnotationsOf,
 } from '../../document/GraphCanvasAnnotations';
@@ -133,8 +140,15 @@ import {
   type GraphPaletteText,
   type GraphPaletteView,
 } from './graph-node-picker';
-import type { IGraphRendererPaletteTheme, IGraphRendererDockTheme, IGraphRendererAnnotationTheme } from './theme';
+import type {
+  IGraphRendererPaletteTheme,
+  IGraphRendererDockTheme,
+  IGraphRendererAnnotationTheme,
+  GraphAnnotationResizeDirection,
+} from './theme';
 import {
+  GRAPH_ANNOTATION_RESIZE_DIRECTIONS,
+  GRAPH_ANNOTATION_RESIZE_STEP,
   graphRendererPaletteTheme,
   graphRendererPaletteOffcanvasTheme,
   graphRendererDockTheme,
@@ -188,6 +202,8 @@ const DOCK_MAX_WIDTH = 560;
 const GRAPH_CANVAS_ZOOM_STEP = 1.2;
 /** Module-level counter keeping the palette search input id unique per renderer instance. */
 let paletteSearchUid = 0;
+/** Module-level counter keeping each renderer's annotation colour picker ids unique. */
+let annotationColorUid = 0;
 /**
  * WCAG relative-luminance crossover where black and white ink reach the same contrast
  * (≈4.58:1 each); fills at or below it take light ink, lighter fills take dark ink.
@@ -195,29 +211,132 @@ let paletteSearchUid = 0;
 const GRAPH_ANNOTATION_INK_LUMINANCE_THRESHOLD = 0.179;
 
 /**
- * WCAG relative luminance of a stored sticky-note fill, or `null` when the value is not a
- * supported CSS hex or `rgb()`/`rgba()` colour.
+ * Numeric token of a CSS colour component, with an optional percent sign; `percentScale` converts
+ * a percentage into the unit of the component (255 for channels, 1 for alpha).
  */
-function graphAnnotationFillLuminance(color: string): number | null {
-  const value = color.trim();
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/iu.exec(value);
-  let channels: number[] | null = null;
+function graphCssColorUnitOf(raw: string, percentScale: number): number | null {
+  const match = /^(-?(?:\d+\.?\d*|\.\d+))(%?)$/u.exec(raw.trim());
+  if (!match) return null;
+  const parsed = Number.parseFloat(match[1]) * (match[2] ? percentScale : 1);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * Parses one CSS colour (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()` with comma or
+ * slash alpha) into sRGB channels (0-255) and alpha (0-1), or `null` when the value is not one.
+ */
+function parseGraphCssColorChannels(color: string): [number, number, number, number] | null {
+  const value = color.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/u.exec(value);
   if (hex) {
     const digits = hex[1];
-    channels =
-      digits.length === 3
-        ? digits.split('').map((digit) => Number.parseInt(`${digit}${digit}`, 16))
-        : [0, 2, 4].map((offset) => Number.parseInt(digits.slice(offset, offset + 2), 16));
-  } else if (value.startsWith('rgb')) {
-    channels = (value.match(/[\d.]+/gu) ?? []).slice(0, 3).map(Number);
+    const expanded =
+      digits.length <= 4
+        ? digits
+            .split('')
+            .map((digit) => `${digit}${digit}`)
+            .join('')
+        : digits;
+    const channel = (offset: number): number => Number.parseInt(expanded.slice(offset, offset + 2), 16);
+    return [channel(0), channel(2), channel(4), expanded.length === 8 ? channel(6) / 255 : 1];
   }
-  if (!channels || channels.length < 3 || channels.some((channel) => !Number.isFinite(channel))) return null;
-  const [r = 0, g = 0, b = 0] = channels.map((channel) => {
+  const functional = /^rgba?\((.*)\)$/u.exec(value);
+  if (!functional) return null;
+  const [rgbPart = '', slashAlpha] = functional[1].split('/');
+  const parts = rgbPart.includes(',')
+    ? rgbPart.split(',').map((part) => part.trim())
+    : rgbPart.trim().split(/\s+/u).filter(Boolean);
+  const [red, green, blue] = parts.slice(0, 3).map((part) => graphCssColorUnitOf(part, 255 / 100));
+  const alphaPart = slashAlpha ?? (parts.length > 3 ? parts[3] : undefined);
+  const alpha = alphaPart === undefined ? 1 : graphCssColorUnitOf(alphaPart, 1 / 100);
+  if (red === null || red === undefined || green === null || green === undefined || blue === null || blue === undefined) {
+    return null;
+  }
+  if (alpha === null) return null;
+  return [red, green, blue, Math.min(1, Math.max(0, alpha))];
+}
+
+/**
+ * WCAG relative luminance of a stored sticky-note fill, or `null` when the value is not a
+ * supported CSS colour (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` or `rgba()`). A
+ * translucent fill is composited over the canvas `background` (`--dcf-background-color`, default
+ * `#ffffff`) before the luminance is computed so the ink choice matches what renders.
+ */
+function graphAnnotationFillLuminance(color: string, background = '#ffffff'): number | null {
+  const parsed = parseGraphCssColorChannels(color);
+  if (!parsed) return null;
+  let [red, green, blue, alpha] = parsed;
+  if (alpha < 1) {
+    const [backdropRed = 255, backdropGreen = 255, backdropBlue = 255] =
+      parseGraphCssColorChannels(background) ?? [];
+    red = red * alpha + backdropRed * (1 - alpha);
+    green = green * alpha + backdropGreen * (1 - alpha);
+    blue = blue * alpha + backdropBlue * (1 - alpha);
+  }
+  const [r = 0, g = 0, b = 0] = [red, green, blue].map((channel) => {
     const normalized = Math.min(255, Math.max(0, channel)) / 255;
     return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+
+/**
+ * Geometry of a sticky note resized by one handle: `dx`/`dy` are the pointer (or keyboard) delta
+ * in canvas units. The size never drops below `GRAPH_CANVAS_ANNOTATION_MIN_SIZE`, and the
+ * north/west handles move the opposite edge together with the size so the anchored edge stays put.
+ *
+ * @param annotation - Note being resized.
+ * @param direction - Handle being dragged (edge or corner).
+ * @param dx - Horizontal delta in canvas units.
+ * @param dy - Vertical delta in canvas units.
+ * @returns The previewed canvas-space position and size.
+ */
+function graphCanvasAnnotationResizedOf(
+  annotation: GraphCanvasAnnotation,
+  direction: GraphAnnotationResizeDirection,
+  dx: number,
+  dy: number
+): { position: GraphCanvasAnnotationPosition; size: GraphCanvasAnnotationSize } {
+  const size = annotation.size;
+  let width = size.width;
+  let height = size.height;
+  let x = annotation.position.x;
+  let y = annotation.position.y;
+  if (direction.includes('e')) width = Math.max(GRAPH_CANVAS_ANNOTATION_MIN_SIZE.width, size.width + dx);
+  if (direction.includes('w')) {
+    width = Math.max(GRAPH_CANVAS_ANNOTATION_MIN_SIZE.width, size.width - dx);
+    x = annotation.position.x + (size.width - width);
+  }
+  if (direction.includes('s')) height = Math.max(GRAPH_CANVAS_ANNOTATION_MIN_SIZE.height, size.height + dy);
+  if (direction.includes('n')) {
+    height = Math.max(GRAPH_CANVAS_ANNOTATION_MIN_SIZE.height, size.height - dy);
+    y = annotation.position.y + (size.height - height);
+  }
+  return { position: { x, y }, size: { width: Math.round(width), height: Math.round(height) } };
+}
+
+/** English fallbacks for the sticky-note colour preset locale keys. */
+const GRAPH_ANNOTATION_COLOR_FALLBACKS: Readonly<Record<string, string>> = {
+  'graph.editor.annotations.colors.yellow': 'Yellow',
+  'graph.editor.annotations.colors.gold': 'Gold',
+  'graph.editor.annotations.colors.red': 'Red',
+  'graph.editor.annotations.colors.green': 'Green',
+  'graph.editor.annotations.colors.blue': 'Blue',
+  'graph.editor.annotations.colors.purple': 'Purple',
+  'graph.editor.annotations.colors.neutral': 'Neutral',
+};
+
+/** English fallbacks for the sticky-note resize handle locale keys. */
+const GRAPH_ANNOTATION_RESIZE_FALLBACKS: Readonly<Record<GraphAnnotationResizeDirection, string>> = {
+  n: 'Resize sticky note from the top edge',
+  s: 'Resize sticky note from the bottom edge',
+  e: 'Resize sticky note from the right edge',
+  w: 'Resize sticky note from the left edge',
+  ne: 'Resize sticky note from the top right corner',
+  nw: 'Resize sticky note from the top left corner',
+  se: 'Resize sticky note from the bottom right corner',
+  sw: 'Resize sticky note from the bottom left corner',
+};
 
 /**
  * Entry-trigger kinds whose run payload is supplied through the run request's
@@ -251,6 +370,8 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfButtonComponent,
     DcfCardComponent,
     DcfCheckboxComponent,
+    DcfDropdownComponent,
+    DcfDropdownItemComponent,
     DcfEmptyStateComponent,
     DcfIconComponent,
     DcfInputFieldComponent,
@@ -355,10 +476,22 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly nodesExpanded = this.canvasControls.nodesExpanded;
   /** Default sticky-note fill, exposed to the annotation template. */
   readonly defaultAnnotationColor = GRAPH_CANVAS_ANNOTATION_DEFAULT_COLOR;
+  /** Preset fills offered by the sticky-note colour picker, exposed to the annotation template. */
+  protected readonly annotationColorPresets = GRAPH_CANVAS_ANNOTATION_COLOR_PRESETS;
+  /** Resize handles rendered on every editable sticky note, exposed to the annotation template. */
+  protected readonly annotationResizeDirections = GRAPH_ANNOTATION_RESIZE_DIRECTIONS;
+  /** Unique id prefix linking each note's palette button to its colour picker panel. */
+  protected readonly annotationColorPickerUid = ++annotationColorUid;
+  /** Note whose colour swatch picker is open, or `null` when every picker is closed. */
+  protected readonly annotationColorPickerId = signal<string | null>(null);
   /** Bumped by `ng-diagram` viewport changes so the annotation overlay re-projects. */
   private readonly viewportRevision = signal(0);
-  /** In-flight annotation drag preview (canvas-space position), cleared on drop. */
-  private readonly annotationPreview = signal<{ id: string; position: { x: number; y: number } } | null>(null);
+  /** In-flight annotation drag/resize preview (canvas-space geometry), cleared on drop. */
+  private readonly annotationPreview = signal<{
+    id: string;
+    position?: GraphCanvasAnnotationPosition;
+    size?: GraphCanvasAnnotationSize;
+  } | null>(null);
   /** Persisted canvas annotations (P4-13 / UI12) read from the document UI block. */
   readonly annotations = computed(() =>
     graphWorkflowAnnotationsOf(this.documentStore?.signals.document() ?? undefined)
@@ -369,16 +502,19 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const preview = this.annotationPreview();
     const scale = this.canvasViewportScale();
     const rect = this.annotationCanvasRect();
+    const background = this.annotationBackgroundColor();
     return this.annotations().map((annotation) => {
-      const position = preview?.id === annotation.id ? preview.position : annotation.position;
+      const previewed = preview?.id === annotation.id ? preview : null;
+      const position = previewed?.position ?? annotation.position;
+      const size = previewed?.size ?? annotation.size;
       const client = this.flowToClientPoint(position);
-      const fillLuminance = graphAnnotationFillLuminance(annotation.color || this.defaultAnnotationColor);
+      const fillLuminance = graphAnnotationFillLuminance(annotation.color || this.defaultAnnotationColor, background);
       return {
         annotation,
         left: client && rect ? client.x - rect.left : position.x * scale,
         top: client && rect ? client.y - rect.top : position.y * scale,
-        width: annotation.size.width * scale,
-        height: annotation.size.height * scale,
+        width: size.width * scale,
+        height: size.height * scale,
         /** Dark fill in the light palette needs light ink to stay legible (>=4.5:1). */
         lightInk: fillLuminance !== null && fillLuminance <= GRAPH_ANNOTATION_INK_LUMINANCE_THRESHOLD,
       };
@@ -397,6 +533,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   protected readonly noteTextLabel = computed(() => this.i18n.key('graph.editor.annotations.text', 'Sticky note text'));
   protected readonly notePlaceholder = computed(() =>
     this.i18n.key('graph.editor.annotations.placeholder', 'Add a note…')
+  );
+  protected readonly annotationColorLabel = computed(() =>
+    this.i18n.key('graph.editor.annotations.color', 'Change sticky note colour')
+  );
+  protected readonly annotationCustomColorLabel = computed(() =>
+    this.i18n.key('graph.editor.annotations.custom_color', 'Custom colour')
   );
   readonly inputsPanelCollapsed = signal(false);
   readonly outputsPanelCollapsed = signal(false);
@@ -2734,6 +2876,73 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Persists a sticky note's fill colour (`annotation.color`) through one
+   * `annotation.update` command and closes its swatch picker.
+   */
+  updateAnnotationColor(annotationId: string, color: string): void {
+    if (!this.canEditWorkflow()) return;
+    this.annotationColorPickerId.set(null);
+    this.documentStore?.updateAnnotation(annotationId, { color });
+  }
+
+  /** Opens a note's colour swatch picker, closing any other open picker. */
+  toggleAnnotationColorPicker(annotationId: string): void {
+    if (!this.canEditWorkflow()) return;
+    this.annotationColorPickerId.update((openId) => (openId === annotationId ? null : annotationId));
+  }
+
+  /** Closes the colour swatch picker when the kit dropdown dismisses it. */
+  closeAnnotationColorPicker(): void {
+    this.annotationColorPickerId.set(null);
+  }
+
+  /** Opens the native colour input behind the custom-swatch menu item. */
+  openCustomColorPicker(input: HTMLInputElement): void {
+    input.click();
+  }
+
+  /** Persists the native colour input value once the user confirms it in the OS picker. */
+  onAnnotationCustomColorChange(annotationId: string, event: Event): void {
+    const value = (event.target as HTMLInputElement | null)?.value ?? '';
+    if (!value) return;
+    this.updateAnnotationColor(annotationId, value.toLowerCase());
+  }
+
+  /** DOM id of a note's colour picker panel, referenced by the palette button `aria-controls`. */
+  protected colorPickerId(annotationId: string): string {
+    return `graph-annotation-color-${this.annotationColorPickerUid}-${annotationId}`;
+  }
+
+  /** Effective fill of a note: its stored colour or the default preset. */
+  protected annotationColorOf(annotation: GraphCanvasAnnotation): string {
+    return annotation.color || this.defaultAnnotationColor;
+  }
+
+  /** Whether `color` is the note's current fill (case-insensitive comparison). */
+  protected isAnnotationColorSelected(annotation: GraphCanvasAnnotation, color: string): boolean {
+    return this.annotationColorOf(annotation).toLowerCase() === color.toLowerCase();
+  }
+
+  /** Value bound to the native colour input: the current opaque `#rrggbb` fill, else the default preset. */
+  protected annotationCustomColorInputValue(annotation: GraphCanvasAnnotation): string {
+    const color = this.annotationColorOf(annotation);
+    return /^#[0-9a-f]{6}$/iu.test(color) ? color : this.defaultAnnotationColor;
+  }
+
+  /** Localized name of a preset fill. */
+  protected annotationColorLabelOf(preset: GraphCanvasAnnotationColorPreset): string {
+    return this.i18n.key(preset.labelKey, GRAPH_ANNOTATION_COLOR_FALLBACKS[preset.labelKey] ?? preset.color);
+  }
+
+  /** Localized accessible name of a note resize handle. */
+  protected resizeNoteLabel(direction: GraphAnnotationResizeDirection): string {
+    return this.i18n.key(
+      `graph.editor.annotations.resize.${direction}`,
+      GRAPH_ANNOTATION_RESIZE_FALLBACKS[direction]
+    );
+  }
+
+  /**
    * Drags a sticky note across the canvas. The note previews locally during the
    * gesture and commits one `annotation.move` on pointer-up, mirroring the
    * node drag-end commit path.
@@ -2762,13 +2971,98 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       document.removeEventListener('pointercancel', finish);
       const preview = this.annotationPreview();
       this.annotationPreview.set(null);
-      if (preview) {
+      if (preview?.position) {
         this.documentStore?.moveAnnotation(annotation.id, preview.position);
       }
     };
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', finish);
     document.addEventListener('pointercancel', finish);
+  }
+
+  /**
+   * Resizes a sticky note by dragging one of its eight handles. Deltas are
+   * converted from client pixels to canvas units by the viewport scale, the
+   * note previews locally while dragging, and one `annotation.update` command
+   * commits the final size (plus the position for the north/west handles) on
+   * pointer-up so the whole resize undoes as a single step.
+   */
+  onAnnotationResizePointerDown(
+    event: PointerEvent,
+    annotation: GraphCanvasAnnotation,
+    direction: GraphAnnotationResizeDirection
+  ): void {
+    if (!this.canEditWorkflow() || event.button !== 0) return;
+    if (typeof document === 'undefined') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const startClientX = event.clientX;
+    const startClientY = event.clientY;
+    const origin = { ...annotation.position };
+    const originSize = { ...annotation.size };
+    const scale = this.canvasViewportScale() || 1;
+    const move = (moveEvent: PointerEvent) => {
+      const geometry = graphCanvasAnnotationResizedOf(
+        { ...annotation, position: origin, size: originSize },
+        direction,
+        (moveEvent.clientX - startClientX) / scale,
+        (moveEvent.clientY - startClientY) / scale
+      );
+      this.annotationPreview.set({ id: annotation.id, ...geometry });
+    };
+    const finish = () => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', finish);
+      document.removeEventListener('pointercancel', finish);
+      const preview = this.annotationPreview();
+      this.annotationPreview.set(null);
+      if (!preview || preview.id !== annotation.id || !preview.size || !preview.position) return;
+      const unchanged =
+        preview.size.width === originSize.width &&
+        preview.size.height === originSize.height &&
+        preview.position.x === origin.x &&
+        preview.position.y === origin.y;
+      if (!unchanged) {
+        this.documentStore?.updateAnnotation(annotation.id, {
+          position: preview.position,
+          size: preview.size,
+        });
+      }
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+  }
+
+  /**
+   * Resizes a sticky note from the keyboard: arrow keys move the focused
+   * handle's edge (or corner) by `GRAPH_ANNOTATION_RESIZE_STEP` canvas units,
+   * committing one `annotation.update` command per press.
+   */
+  onAnnotationResizeKeydown(
+    event: KeyboardEvent,
+    annotation: GraphCanvasAnnotation,
+    direction: GraphAnnotationResizeDirection
+  ): void {
+    if (!this.canEditWorkflow()) return;
+    const horizontal = direction.includes('e') || direction.includes('w');
+    const vertical = direction.includes('n') || direction.includes('s');
+    const step = GRAPH_ANNOTATION_RESIZE_STEP;
+    const dx = horizontal && event.key === 'ArrowRight' ? step : horizontal && event.key === 'ArrowLeft' ? -step : 0;
+    const dy = vertical && event.key === 'ArrowDown' ? step : vertical && event.key === 'ArrowUp' ? -step : 0;
+    if (!dx && !dy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const geometry = graphCanvasAnnotationResizedOf(annotation, direction, dx, dy);
+    if (
+      geometry.size.width === annotation.size.width &&
+      geometry.size.height === annotation.size.height &&
+      geometry.position.x === annotation.position.x &&
+      geometry.position.y === annotation.position.y
+    ) {
+      return;
+    }
+    this.documentStore?.updateAnnotation(annotation.id, geometry);
   }
 
   /** Re-projects the annotation overlay whenever the viewport pans or zooms. */
@@ -2782,6 +3076,13 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const centre = rect ? this.clientToFlowPosition(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
     const base = centre ?? { x: 80, y: 80 };
     return { x: base.x + offset * 16, y: base.y + offset * 16 };
+  }
+
+  /** Canvas background colour (`--dcf-background-color`), the backdrop translucent fills composite over. */
+  private annotationBackgroundColor(): string {
+    if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return '#ffffff';
+    const value = getComputedStyle(document.documentElement).getPropertyValue('--dcf-background-color').trim();
+    return value || '#ffffff';
   }
 
   /** Current canvas scale, or `1` before the diagram is initialised. */

@@ -90,48 +90,144 @@
       [attr.aria-label]="annotationsLabel()"
     >
       @for (view of annotationViews(); track view.annotation.id) {
-        <article
-          [class]="'graph-annotation ' + annotationTheme.note + (view.lightInk ? ' graph-annotation--light-ink' : '')"
-          data-graph-annotation
+        <div
+          [class]="annotationTheme.shell"
           [style.left.px]="view.left"
           [style.top.px]="view.top"
           [style.width.px]="view.width"
           [style.height.px]="view.height"
-          [style.--graph-annotation-fill]="view.annotation.color || defaultAnnotationColor"
         >
-          <header
-            [class]="'graph-annotation__header ' + annotationTheme.header"
-            [title]="annotationHeaderLabel()"
-            (pointerdown)="onAnnotationPointerDown($event, view.annotation)"
+          @if (canEditWorkflow()) {
+            <div [class]="annotationTheme.toolbar">
+              <ngx-decaf-button
+                [unstyled]="true"
+                [className]="'graph-annotation__delete ' + annotationTheme.toolbarButton"
+                [ariaLabel]="removeNoteLabel()"
+                [title]="removeNoteLabel()"
+                (pointerdown)="$event.stopPropagation()"
+                (clickEvent)="removeAnnotation(view.annotation.id, $event)"
+              >
+                <ngx-decaf-icon
+                  name="trash"
+                  [size]="annotationTheme.iconSize"
+                />
+              </ngx-decaf-button>
+              <ngx-decaf-button
+                [unstyled]="true"
+                [className]="'graph-annotation__color ' + annotationTheme.toolbarButton"
+                [ariaLabel]="annotationColorLabel()"
+                [title]="annotationColorLabel()"
+                [ariaHasPopup]="'menu'"
+                [ariaExpanded]="annotationColorPickerId() === view.annotation.id"
+                [ariaControls]="colorPickerId(view.annotation.id)"
+                (pointerdown)="$event.stopPropagation()"
+                (clickEvent)="toggleAnnotationColorPicker(view.annotation.id)"
+              >
+                <ngx-decaf-icon
+                  name="palette"
+                  [size]="annotationTheme.iconSize"
+                />
+              </ngx-decaf-button>
+              <ngx-decaf-dropdown
+                [id]="colorPickerId(view.annotation.id)"
+                [isOpen]="annotationColorPickerId() === view.annotation.id"
+                [ariaLabel]="annotationColorLabel()"
+                [baseClassName]="annotationTheme.swatchPanel"
+                (closeEvent)="closeAnnotationColorPicker()"
+              >
+                @for (preset of annotationColorPresets; track preset.color) {
+                  <ngx-decaf-dropdown-item
+                    [checked]="isAnnotationColorSelected(view.annotation, preset.color)"
+                    [ariaLabel]="annotationColorLabelOf(preset)"
+                    [baseClassName]="annotationTheme.swatchItem"
+                    [className]="
+                      isAnnotationColorSelected(view.annotation, preset.color)
+                        ? annotationTheme.swatchItemSelected
+                        : ''
+                    "
+                    (clickEvent)="updateAnnotationColor(view.annotation.id, preset.color)"
+                  >
+                    <span
+                      [class]="annotationTheme.swatchDot"
+                      [style.background]="preset.color"
+                    >
+                      @if (isAnnotationColorSelected(view.annotation, preset.color)) {
+                        <ngx-decaf-icon
+                          name="check"
+                          [size]="annotationTheme.swatchIconSize"
+                          [class]="annotationTheme.swatchCheck"
+                          aria-hidden="true"
+                        />
+                      }
+                    </span>
+                  </ngx-decaf-dropdown-item>
+                }
+                <ngx-decaf-dropdown-item
+                  [ariaLabel]="annotationCustomColorLabel()"
+                  [baseClassName]="annotationTheme.swatchItem"
+                  (clickEvent)="openCustomColorPicker(customColorInput)"
+                >
+                  <span
+                    [class]="annotationTheme.swatchCustom"
+                    aria-hidden="true"
+                  >
+                    <ngx-decaf-icon
+                      name="plus"
+                      [size]="annotationTheme.swatchIconSize"
+                      [class]="annotationTheme.swatchPlus"
+                    />
+                  </span>
+                </ngx-decaf-dropdown-item>
+              </ngx-decaf-dropdown>
+              <input
+                #customColorInput
+                type="color"
+                [class]="'gx-field-focus ' + annotationTheme.colorInput"
+                tabindex="-1"
+                [attr.aria-label]="annotationCustomColorLabel()"
+                [value]="annotationCustomColorInputValue(view.annotation)"
+                (change)="onAnnotationCustomColorChange(view.annotation.id, $event)"
+              />
+            </div>
+          }
+          <article
+            [class]="'graph-annotation ' + annotationTheme.note + (view.lightInk ? ' graph-annotation--light-ink' : '')"
+            data-graph-annotation
+            [style.--graph-annotation-fill]="view.annotation.color || defaultAnnotationColor"
           >
-            <ngx-decaf-icon
-              name="grip-vertical"
-              [size]="annotationTheme.iconSize"
-              [class]="annotationTheme.grip"
-            />
-            <ngx-decaf-button
-              [unstyled]="true"
-              [className]="'graph-annotation__delete ' + annotationTheme.deleteButton"
-              [ariaLabel]="removeNoteLabel()"
-              [title]="removeNoteLabel()"
-              (pointerdown)="$event.stopPropagation()"
-              (clickEvent)="removeAnnotation(view.annotation.id, $event)"
+            <header
+              [class]="'graph-annotation__header ' + annotationTheme.header"
+              [title]="annotationHeaderLabel()"
+              (pointerdown)="onAnnotationPointerDown($event, view.annotation)"
             >
               <ngx-decaf-icon
-                name="x"
+                name="grip-vertical"
                 [size]="annotationTheme.iconSize"
+                [class]="annotationTheme.grip"
               />
-            </ngx-decaf-button>
-          </header>
-          <textarea
-            [class]="'graph-annotation__text ' + annotationTheme.text"
-            [value]="view.annotation.text"
-            [attr.aria-label]="noteTextLabel()"
-            [placeholder]="notePlaceholder()"
-            (pointerdown)="$event.stopPropagation()"
-            (change)="updateAnnotationText(view.annotation.id, $event)"
-          ></textarea>
-        </article>
+            </header>
+            <textarea
+              [class]="'graph-annotation__text ' + annotationTheme.text"
+              [value]="view.annotation.text"
+              [attr.aria-label]="noteTextLabel()"
+              [placeholder]="notePlaceholder()"
+              (pointerdown)="$event.stopPropagation()"
+              (change)="updateAnnotationText(view.annotation.id, $event)"
+            ></textarea>
+          </article>
+          @if (canEditWorkflow()) {
+            @for (direction of annotationResizeDirections; track direction) {
+              <button
+                type="button"
+                [class]="annotationTheme.resizeHandle + ' ' + annotationTheme.resizeHandles[direction]"
+                [attr.aria-label]="resizeNoteLabel(direction)"
+                [title]="resizeNoteLabel(direction)"
+                (pointerdown)="onAnnotationResizePointerDown($event, view.annotation, direction)"
+                (keydown)="onAnnotationResizeKeydown($event, view.annotation, direction)"
+              ></button>
+            }
+          }
+        </div>
       }
     </div>
 

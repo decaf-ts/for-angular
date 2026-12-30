@@ -426,7 +426,8 @@
 }
 
 /* Canvas annotation overlay (P4-13 / UI12): notes sit above the diagram but
-   only intercept pointer events on the note body, never the canvas itself. */
+   only intercept pointer events on their shell (note, toolbar and resize
+   handles), never the canvas itself. */
 .graph-renderer__annotations {
   position: absolute;
   inset: 0;
@@ -439,7 +440,9 @@
    contrast colour chosen per fill luminance (`--light-ink` for dark fills) so
    text and placeholder stay >=4.5:1, and the hairline edge is mixed from the
    fill. The dark palette turns the fill into a deep tinted surface with light
-   ink so custom stored colours stay legible. */
+   ink so custom stored colours stay legible. Positioning and the
+   overflow-clipped box live on the note inside the annotation shell, so the
+   floating toolbar and resize handles sit outside the clip. */
 .graph-annotation {
   --graph-annotation-surface: var(--graph-annotation-fill, #fde68a);
   --graph-annotation-ink: var(--dcf-color-contrast-black, #000000);
@@ -449,7 +452,6 @@
     var(--dcf-color-contrast-black, #000000)
   );
   --graph-annotation-hover: color-mix(in srgb, var(--graph-annotation-ink) 12%, transparent);
-  position: absolute;
   border-color: var(--graph-annotation-edge);
   background: var(--graph-annotation-surface);
   color: var(--graph-annotation-ink);
