@@ -81,6 +81,8 @@ const GRAPH_NODE_EDIT_LABELS: Record<string, string> = {
  * parameters and instance metadata are the node instance's own state; the
  * modal returns the exact patch the caller dispatches to
  * `GraphWorkflowDocumentStore.updateNode` — no config store leg remains.
+ * A `null` value in `parameters` is the `node.update` delete sentinel for a
+ * cleared port parameter copy.
  */
 export interface GraphNodeEditResult {
   nodeId: string;
@@ -440,8 +442,9 @@ export class GraphNodeEditModalComponent implements OnInit {
     }
     if (this.isCodeNode()) {
       const nodeParameters = (this.nodeInstance?.parameters ?? {}) as Record<string, unknown>;
+      const codeBinding = (this.nodeInstance?.inputBindings ?? {})['code'];
       const codeValue = nodeParameters['code'];
-      if (typeof codeValue === 'string' && codeValue.trim()) {
+      if (!codeBinding && typeof codeValue === 'string' && codeValue.trim()) {
         this._values.update((values) => ({ ...values, code: codeValue }));
       }
       const nodeMetadata = (this.nodeInstance?.metadata ?? {}) as Record<string, unknown>;
@@ -449,11 +452,17 @@ export class GraphNodeEditModalComponent implements OnInit {
         this._metadata.update((metadata) => ({ ...metadata, timeoutMs: nodeMetadata['timeoutMs'] }));
       }
       // R1: the code node comes pre-filled with the code to perform its task.
-      // The node instance's `parameters.code` wins; otherwise the manifest's
-      // `metadata.defaultCode` pre-fills the editor (the same fallback the
-      // executor evaluates when the `code` input port is not wired).
+      // The binding wins over the instance's `parameters.code`; otherwise the
+      // manifest's `metadata.defaultCode` pre-fills the editor, but not when
+      // the instance already carries a binding (an emptied field stays empty).
       const defaultValue = nodeMetadata['defaultCode'];
-      if (!this._values()['code'] && typeof defaultValue === 'string' && defaultValue.trim()) {
+      if (
+        !codeBinding &&
+        codeValue === undefined &&
+        !this._values()['code'] &&
+        typeof defaultValue === 'string' &&
+        defaultValue.trim()
+      ) {
         this._values.update((values) => ({ ...values, code: defaultValue }));
       }
     }
@@ -546,6 +555,12 @@ export class GraphNodeEditModalComponent implements OnInit {
     return errors.length === 0;
   }
 
+  /**
+   * Validates and dismisses with the canonical node patch. A literal port whose
+   * field is empty writes an explicit empty literal binding and marks
+   * `parameters[portId]` with the `null` delete sentinel, so `node.update` keeps
+   * the cleared value cleared.
+   */
   save() {
     if (this.isCodeNode() && !this.validateCode()) {
       return;
@@ -566,7 +581,16 @@ export class GraphNodeEditModalComponent implements OnInit {
         continue;
       }
       if (mode === 'literal') {
-        if (body === '') continue;
+        if (body === '') {
+          // Cleared port: explicit empty literal binding plus the `null` delete
+          // sentinel for the stale `parameters[portId]` copy. A port with no
+          // stored source is left unset, as before.
+          if (parameters[portId] !== undefined || this.nodeInstance?.inputBindings?.[portId] !== undefined) {
+            inputBindings[portId] = { mode: 'literal', value: '' };
+            parameters[portId] = null;
+          }
+          continue;
+        }
         // Model-builder widget ports (SAA-836 U1/S1): the structured-output
         // definition persists as a JSON object on BOTH surfaces — the literal
         // binding (executor parity) and `parameters` (the mastra lane reads

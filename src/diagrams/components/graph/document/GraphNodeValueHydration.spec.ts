@@ -146,6 +146,33 @@ describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
     expect(hydrated.inputBindings).toEqual({ data: { mode: 'literal', value: 'kept' } });
   });
 
+  it('keeps an explicit binding over metadata and manifest parameter defaults', () => {
+    const node = nodeOf({
+      metadata: { defaultCode: 'return 1;' },
+      inputBindings: { code: { mode: 'literal', value: '' } },
+    });
+    const withManifestDefault = hydrateGraphNodeInstanceValues(
+      node,
+      codeManifestOf({
+        parameters: [
+          {
+            type: 'code',
+            id: 'code',
+            label: 'Code',
+            required: true,
+            language: 'javascript',
+            defaultValue: 'manifest',
+          },
+        ],
+      })
+    );
+    const withMetadataDefault = hydrateGraphNodeInstanceValues(node, codeManifestOf({ parameters: [] }));
+
+    expect(withManifestDefault.parameters['code']).toBeUndefined();
+    expect(withMetadataDefault.parameters['code']).toBeUndefined();
+    expect(withMetadataDefault.inputBindings).toEqual({ code: { mode: 'literal', value: '' } });
+  });
+
   it('is idempotent across repeated hydration passes', () => {
     const once = hydrateGraphNodeInstanceValues(
       nodeOf({ metadata: { defaultCode: 'return 1;' } }),

@@ -14,9 +14,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ModalController } from '@ionic/angular';
-import { PortDirection, type GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
+import {
+  PortDirection,
+  type GraphParameterDefinition,
+  type GraphInputBinding,
+  type GraphJsonValue,
+  type GraphWorkflowDocument,
+} from '@decaf-ts/as-graph/shared';
 
 import { GraphNodeEditModalComponent, type GraphNodeEditResult } from './graph-node-edit-modal.component';
+import { applyGraphDocumentCommand } from '../../document/GraphDocumentCommands';
 import type { GraphDemoNodeData } from '../../types';
 
 /**
@@ -56,6 +63,8 @@ function render(overrides: {
   ports?: GraphDemoNodeData['ports'];
   parameterDefs?: GraphParameterDefinition[];
   parameters?: Record<string, unknown>;
+  inputBindings?: Record<string, GraphInputBinding>;
+  metadata?: Record<string, GraphJsonValue>;
 }): {
   fixture: ComponentFixture<GraphNodeEditModalComponent>;
   dismiss: Mock;
@@ -69,7 +78,13 @@ function render(overrides: {
   const kind = overrides.kind ?? 'core.utility.code';
   fixture.componentRef.setInput('nodeId', 'node-1');
   fixture.componentRef.setInput('nodeData', nodeData(kind, overrides.ports ?? []));
-  fixture.componentRef.setInput('nodeInstance', { id: 'node-1', kind, parameters: overrides.parameters ?? {} });
+  fixture.componentRef.setInput('nodeInstance', {
+    id: 'node-1',
+    kind,
+    parameters: overrides.parameters ?? {},
+    ...(overrides.inputBindings ? { inputBindings: overrides.inputBindings } : {}),
+    ...(overrides.metadata ? { metadata: overrides.metadata } : {}),
+  });
   fixture.componentRef.setInput('parameterDefs', overrides.parameterDefs ?? []);
   fixture.detectChanges();
   return { fixture, dismiss };
@@ -139,6 +154,70 @@ describe('GraphNodeEditModalComponent — value modes & condition wiring (DECAF-
 
     expect(fixture.componentInstance._portValueModes()['code']).toBe('template');
     expect(fixture.componentInstance._values()['code']).toBe('Hi {{ $input.x }}');
+  });
+
+  it('keeps a cleared code binding empty instead of prefilling the parameter copy or metadata defaultCode', () => {
+    const { fixture } = render({
+      ports: [codePort()],
+      parameters: { code: 'stale copy' },
+      inputBindings: { code: { mode: 'literal', value: '' } },
+      metadata: { defaultCode: 'return 1;' },
+    });
+
+    expect(fixture.componentInstance.fieldConfigs()[0].value).toBe('');
+    expect(fixture.componentInstance._values()['code']).toBeUndefined();
+  });
+
+  it('clears a literal port to an explicit empty binding and deletes its parameter copy through node.update', () => {
+    const textPort = {
+      property: 'value',
+      name: 'value',
+      label: 'Value',
+      direction: PortDirection.INPUT,
+      type: 'text',
+      required: false,
+      hidden: false,
+    } as GraphDemoNodeData['ports'][number];
+    const original = {
+      id: 'node-1',
+      kind: 'core.flow.log',
+      parameters: { value: 'old value', other: 'kept' },
+      inputBindings: { value: { mode: 'literal', value: 'old value' } },
+    };
+    const { fixture, dismiss } = render({
+      kind: 'core.flow.log',
+      ports: [textPort],
+      parameters: { value: 'old value', other: 'kept' },
+      inputBindings: { value: { mode: 'literal', value: 'old value' } },
+    });
+
+    fixture.componentInstance.onFieldModeChange({ property: 'value', mode: 'literal' });
+    fixture.componentInstance.onFieldChange({ property: 'value', value: '', useAsPort: false });
+    fixture.componentInstance.save();
+
+    const result = savedResult(dismiss);
+    expect(result.inputBindings['value']).toEqual({ mode: 'literal', value: '' });
+    expect(result.parameters['value']).toBeNull();
+    expect(result.parameters['other']).toBe('kept');
+
+    const next = applyGraphDocumentCommand(
+      {
+        id: 'wf-clear',
+        name: 'Clear',
+        inputs: [],
+        outputs: [],
+        nodes: [original],
+        edges: [],
+      } as unknown as GraphWorkflowDocument,
+      {
+        type: 'node.update',
+        nodeId: 'node-1',
+        patch: { inputBindings: result.inputBindings, parameters: result.parameters },
+      }
+    );
+    const stored = next!.nodes[0];
+    expect(stored.inputBindings?.['value']).toEqual({ mode: 'literal', value: '' });
+    expect(stored.parameters).toEqual({ other: 'kept' });
   });
 
   it('persists a CodeCondition into parameters.condition for a condition node', () => {

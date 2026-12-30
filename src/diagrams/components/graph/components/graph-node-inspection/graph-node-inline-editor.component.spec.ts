@@ -14,6 +14,7 @@ import {
   PortDirection,
   type GraphNodeInstance,
   type GraphParameterDefinition,
+  type GraphWorkflowDocument,
   type SwitchCaseCondition,
 } from '@decaf-ts/as-graph/shared';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
@@ -22,6 +23,8 @@ import { GraphNodeInlineEditorComponent } from './graph-node-inline-editor.compo
 import { GraphPortFieldComponent } from '../graph-port-field/graph-port-field.component';
 import { GraphConditionEditorComponent } from '../graph-condition-editor/graph-condition-editor.component';
 import type { GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
+import { graphNodeInlineSavePatchOf } from '../graph-node-shared/graph-node-inspection-state';
+import { applyGraphDocumentCommand } from '../../document/GraphDocumentCommands';
 import { GRAPH_MODEL_BUILDER_COMPONENT } from '../feature-host/graph-feature-components';
 import { provideTestEngine } from '../../../../../tests/TestEngine';
 import type { GraphDemoNodeData } from '../../types';
@@ -303,6 +306,24 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
         .componentInstance as GraphPortFieldComponent;
     }
 
+    /** Applies one saved inline patch through the document reducer and returns the stored node. */
+    function storedNodeOf(instance: GraphNodeInstance, result: GraphNodeEditResult): GraphNodeInstance {
+      const document = {
+        id: 'wf-clear-field',
+        name: 'Clear field',
+        inputs: [],
+        outputs: [],
+        nodes: [instance],
+        edges: [],
+      } as unknown as GraphWorkflowDocument;
+      const next = applyGraphDocumentCommand(document, {
+        type: 'node.update',
+        nodeId: instance.id,
+        patch: graphNodeInlineSavePatchOf(result),
+      });
+      return next!.nodes[0];
+    }
+
     it('renders a manifest parameter id that matches a port only once, as the port field', () => {
       const fixture = mount(false);
       openWithParameters(fixture, nodeInstance('code-a', kind));
@@ -477,6 +498,71 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
         const result = savedOf(fixture);
         expect(result.inputBindings['code']).toEqual({ mode: 'literal', value: 'bound value' });
         expect(result.parameters['code']).toBe('bound value');
+        fixture.destroy();
+      }
+    );
+
+    it.each(HOSTS)(
+      'clears a literal port to an explicit empty binding and deletes its parameter copy through node.update in the $host host',
+      async ({ flat }) => {
+        const fixture = mount(false);
+        const original = nodeInstance('code-a', kind, {
+          inputBindings: { code: { mode: 'literal', value: 'old code' } },
+          parameters: { code: 'old code', language: 'javascript' },
+          metadata: { defaultCode: 'return 1;' },
+        });
+        openWithParameters(fixture, original, flat);
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const field = codeFieldOf(fixture);
+        expect(field._value()).toBe('old code');
+        field.setValueMode('literal');
+        field.onValueChange('');
+        fixture.detectChanges();
+
+        const stored = storedNodeOf(original, savedOf(fixture));
+        expect(stored.inputBindings?.['code']).toEqual({ mode: 'literal', value: '' });
+        expect(stored.parameters).toEqual({ language: 'javascript' });
+
+        TestBed.resetTestingModule();
+        const reopened = mount(false);
+        openWithParameters(reopened, stored, flat);
+        await reopened.whenStable();
+        expect(codeFieldOf(reopened)._value()).toBe('');
+        expect(codeFieldOf(reopened).valueMode()).toBe('literal');
+        reopened.destroy();
+        fixture.destroy();
+      }
+    );
+
+    it.each(HOSTS)(
+      'clears a parameter-only port copy through node.update and reopens empty in the $host host',
+      async ({ flat }) => {
+        const fixture = mount(false);
+        const original = nodeInstance('code-a', kind, {
+          parameters: { code: 'only copy', language: 'javascript' },
+        });
+        openWithParameters(fixture, original, flat);
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const field = codeFieldOf(fixture);
+        expect(field._value()).toBe('only copy');
+        field.setValueMode('literal');
+        field.onValueChange('');
+        fixture.detectChanges();
+
+        const stored = storedNodeOf(original, savedOf(fixture));
+        expect(stored.inputBindings?.['code']).toEqual({ mode: 'literal', value: '' });
+        expect(stored.parameters).toEqual({ language: 'javascript' });
+
+        TestBed.resetTestingModule();
+        const reopened = mount(false);
+        openWithParameters(reopened, stored, flat);
+        await reopened.whenStable();
+        expect(codeFieldOf(reopened)._value()).toBe('');
+        reopened.destroy();
         fixture.destroy();
       }
     );

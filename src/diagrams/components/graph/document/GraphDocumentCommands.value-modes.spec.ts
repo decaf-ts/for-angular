@@ -127,4 +127,14 @@ describe('GraphDocumentCommands — node value-source reconciliation (SAA-2599 P
       language: 'javascript',
     });
   });
+
+  it('deletes a parameter key patched as null and keeps its siblings', () => {
+    const node = updatedNode(codeNode({ code: 'old code', language: 'javascript' }), {
+      inputBindings: { code: { mode: 'literal', value: '' } },
+      parameters: { code: null },
+    });
+
+    expect(node.inputBindings?.['code']).toEqual({ mode: 'literal', value: '' });
+    expect(node.parameters).toEqual({ language: 'javascript' });
+  });
 });

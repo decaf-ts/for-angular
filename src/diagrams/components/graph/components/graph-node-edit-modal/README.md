@@ -21,7 +21,13 @@ parameters, disabled, metadata? }`, or `cancel` with `null`.
 
 - `save()` validates code nodes (`validateCode`) and non-empty invalid conditions before
   dismissing; port value modes (`port` / `literal` / `expression` / `template` / `formula`)
-  keep the existing value-input-mode contract.
+  keep the existing value-input-mode contract. Emptying a literal port with a stored binding or
+  parameter copy emits `{ mode: 'literal', value: '' }` and the `null` delete sentinel in
+  `parameters[portId]` (consumed by `node.update`), so the cleared value survives the save;
+  an unset port stays unset.
+- Seeding prefers the input binding over a plain `parameters[code]` copy; the code node's
+  `metadata.defaultCode` prefill applies only when the instance carries neither a binding nor a
+  parameter copy, so a cleared code field stays empty on reopen.
 - Model-builder ports (`@uielement("ngx-decaf-model-builder")`) persist their
   structured-output definition on both `inputBindings` and `parameters`.
 - Parameter rows apply manifest `visibility` through

@@ -55,11 +55,17 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
   The hidden parameter copy of a shared id is never committed: a port edit writes both
   `inputBindings[id]` and `parameters[id]` (literal keeps the configured JSON type, expression
   writes the binding plus its `GraphValueTemplate`, template writes the template and drops any
-  stale binding), and a stale copy is overwritten or cleared. Initialisation shows the value the
-  executor reads: a literal/expression binding wins over a persisted template or plain parameter
-  copy, which are the fallbacks when no binding exists. Opening and saving without edits keeps the
-  stored value and aligns both surfaces of a shared id. Do not restore the parameter pass over
-  port-matched ids: it overwrites the visible port edit with a hidden stale copy.
+  stale binding), and a stale copy is overwritten. Emptying a literal port writes an explicit
+  empty literal binding `{ mode: 'literal', value: '' }` and marks `parameters[id]` with the
+  `null` delete sentinel that `node.update` removes, so the cleared value stays empty on reopen
+  and the executor never reads the old value; required-input validation still sees a binding and
+  the port default is not applied. A port with no stored source is left unset. Initialisation
+  shows the value the executor reads: a literal/expression binding wins over a persisted template
+  or plain parameter copy, which are the fallbacks when no binding exists. The code node's
+  `metadata.defaultCode` prefill applies only when the instance carries neither a binding nor a
+  parameter copy for `code`. Opening and saving without edits keeps the stored value and aligns
+  both surfaces of a shared id. Do not restore the parameter pass over port-matched ids: it
+  overwrites the visible port edit with a hidden stale copy.
   Module: `graph-node-inline-editor.component.ts` (`configurableParameterDefs`, `save`, `seed`).
 - Settings lists the node facts and the run's structured validation issues. Docs shows the node
   description (node data, then catalogue manifest) plus kind and source class.

@@ -282,9 +282,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
       }
     }
     // R1: the code node comes pre-filled with the manifest's `defaultCode`
-    // when the instance carries no `code` parameter (the same fallback the
-    // executor evaluates when the `code` input port is not wired).
-    if (this.nodeData?.kind === 'core.utility.code' && !this._values()['code']) {
+    // when the instance carries no `code` value source at all — neither a
+    // binding nor a parameter copy (so explicitly cleared code stays empty).
+    const codeSource =
+      (this.nodeInstance?.inputBindings ?? {})['code'] !== undefined ||
+      (this.nodeInstance?.parameters ?? {})['code'] !== undefined;
+    if (this.nodeData?.kind === 'core.utility.code' && !codeSource && !this._values()['code']) {
       const defaultValue = (this.nodeInstance?.metadata as Record<string, unknown> | undefined)?.['defaultCode'];
       if (typeof defaultValue === 'string' && defaultValue.trim()) {
         this._values.update((values) => ({ ...values, code: defaultValue }));
@@ -340,6 +343,11 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     this._parameters.update((parameters) => ({ ...parameters, [parameterId]: value }));
   }
 
+  /**
+   * Emits the canonical node patch. A literal port whose field is empty writes
+   * an explicit empty literal binding and marks `parameters[portId]` with the
+   * `null` delete sentinel, so `node.update` keeps the cleared value cleared.
+   */
   save(): void {
     const inputBindings: Record<string, GraphInputBinding> = {};
     const parameters: Record<string, GraphJsonValue> = { ...this._parameters() } as never;
@@ -357,7 +365,15 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
       if (mode === 'literal') {
         const previous = parameters[portId];
         if (body === '') {
-          if (previous !== undefined || parameterIds.has(portId)) delete parameters[portId];
+          // An explicit empty literal binding keeps a cleared port "bound"
+          // (the executor reads '' instead of a port default and required-input
+          // validation still sees a binding); the `null` sentinel asks
+          // `node.update` to delete the stale `parameters[portId]` copy. A port
+          // with no stored source is left unset, as before.
+          if (previous !== undefined || this.nodeInstance?.inputBindings?.[portId] !== undefined) {
+            inputBindings[portId] = { mode: 'literal', value: '' };
+            parameters[portId] = null;
+          }
           continue;
         }
         // Model-builder widget ports (SAA-836 U1/S1): the structured-output
