@@ -245,11 +245,16 @@ class GraphInspectionStore {
 
   /**
    * Toggles the panel for a node: opens it when closed or showing another
-   * node, closes it when already showing this node.
+   * node, closes it when already showing this node. Opening goes through
+   * {@link open}, so it also bumps {@link openRevision}; closing does not.
    * @param nodeId Node whose panel should be flipped.
    */
   toggle(nodeId: string): void {
-    this.openNodeId.update((current) => (current === nodeId ? null : nodeId));
+    if (this.openNodeId() === nodeId) {
+      this.close();
+    } else {
+      this.open(nodeId);
+    }
   }
 
   /** Clears all payloads and closes the panel for the next run. */
