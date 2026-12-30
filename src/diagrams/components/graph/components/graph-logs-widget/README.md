@@ -39,8 +39,9 @@ Public members kept for hosts: `theme`, `store`, `raised`, `filterLabels`, `leve
   capture, moving up grows) or the keyboard (ArrowUp grows, ArrowDown shrinks by 16px,
   Home/End jump to bounds) resizes the console between `GRAPH_LOGS_MIN_HEIGHT` (96px) and
   `GRAPH_LOGS_MAX_HEIGHT` (640px); default `GRAPH_LOGS_DEFAULT_HEIGHT` (96px). While the
-  handle is hovered, focused or dragged the console top border turns `border-t-primary-500`
-  (kit primary).
+  handle is hovered, focused or dragged the console top border turns
+  `border-t-primary-500 dark:border-t-primary-400` (kit primary; the darker
+  primary step keeps the edge visible on the dark console surface).
 - **Filters**: `verbose | info | warn | error` presets call `graphRunLog.setFilter`; the
   active preset is `aria-pressed="true"` and uses the primary light button treatment.
   Filtering hides entries, never drops them.

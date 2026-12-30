@@ -52,10 +52,14 @@ split control and calls its save path directly.
 ## Styling
 
 - Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `center`,
-  `right`, `cluster`, `editCluster`, `divider`, `chip`, `invalidChip`, `errorChip`,
-  `button`, `buttonTheme`, `iconSize`. `editCluster` gives the lone Edit button the
-  kit surface without cluster padding, so its height equals the neighbouring status
-  chips.
+  `right`, `cluster`, `divider`, `chip`, `invalidChip`, `errorChip`,
+  `button`, `buttonTheme`, `clusterButtonTheme`, `iconSize`. The engine label chip
+  and the Edit button share one `cluster`; the chip is flat inside it (no own
+  border, surface or radius, non-clickable) and the Edit button follows the same
+  cluster look. Buttons inside a cluster use `clusterButtonTheme` for concentric
+  corners (`rounded-md`, round shape kept square) so their hover/active
+  backgrounds match the `rounded-lg` container; the centered Start/Cancel uses
+  `buttonTheme`.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
 - Floating n8n control look with the kit surface radius: each control cluster and secondary

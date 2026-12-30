@@ -10,7 +10,7 @@
   <div [class]="theme.left">
     <div [class]="theme.cluster">
       <ngx-decaf-button
-        [theme]="theme.buttonTheme"
+        [theme]="theme.clusterButtonTheme"
         shape="round"
         fill="clear"
         color="light"
@@ -26,7 +26,7 @@
         />
       </ngx-decaf-button>
       <ngx-decaf-button
-        [theme]="theme.buttonTheme"
+        [theme]="theme.clusterButtonTheme"
         shape="round"
         fill="clear"
         color="light"
@@ -46,7 +46,7 @@
         aria-hidden="true"
       ></span>
       <ngx-decaf-button
-        [theme]="theme.buttonTheme"
+        [theme]="theme.clusterButtonTheme"
         fill="clear"
         color="light"
         [className]="theme.button"
@@ -60,7 +60,7 @@
 
     <div [class]="theme.cluster">
       <ngx-decaf-button
-        [theme]="theme.buttonTheme"
+        [theme]="theme.clusterButtonTheme"
         fill="clear"
         color="light"
         [className]="theme.button"
@@ -71,7 +71,7 @@
         Expand all
       </ngx-decaf-button>
       <ngx-decaf-button
-        [theme]="theme.buttonTheme"
+        [theme]="theme.clusterButtonTheme"
         fill="clear"
         color="light"
         [className]="theme.button"
@@ -117,14 +117,31 @@
   </div>
 
   <div [class]="theme.right">
-    @if (engineLabel()) {
-      <span
-        [class]="theme.chip"
-        role="status"
-        [title]="engineLabel()"
-      >
-        {{ engineLabel() }}
-      </span>
+    @if (engineLabel() || (hasRun() && !isRunning())) {
+      <div [class]="theme.cluster">
+        @if (engineLabel()) {
+          <span
+            [class]="theme.chip"
+            role="status"
+            [title]="engineLabel()"
+          >
+            {{ engineLabel() }}
+          </span>
+        }
+
+        @if (hasRun() && !isRunning()) {
+          <ngx-decaf-button
+            [theme]="theme.clusterButtonTheme"
+            fill="clear"
+            color="light"
+            [className]="theme.button"
+            title="Back to edit mode"
+            (clickEvent)="onEdit()"
+          >
+            Edit
+          </ngx-decaf-button>
+        }
+      </div>
     }
 
     @if (invalid()) {
@@ -137,25 +154,10 @@
       </span>
     }
 
-    @if (hasRun() && !isRunning()) {
-      <div [class]="theme.editCluster">
-        <ngx-decaf-button
-          [theme]="theme.buttonTheme"
-          fill="clear"
-          color="light"
-          [className]="theme.button"
-          title="Back to edit mode"
-          (clickEvent)="onEdit()"
-        >
-          Edit
-        </ngx-decaf-button>
-      </div>
-    }
-
     @if (canRetryFailedNode()) {
       <div [class]="theme.cluster">
         <ngx-decaf-button
-          [theme]="theme.buttonTheme"
+          [theme]="theme.clusterButtonTheme"
           fill="clear"
           color="error"
           [className]="theme.button"

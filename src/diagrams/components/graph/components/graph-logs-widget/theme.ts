@@ -31,7 +31,7 @@ export type GraphLogsLifecycleTone = 'default' | 'info' | 'warn' | 'error';
  * @summary `row` cells separate columns with 1px borders; the drawer animates between `0fr` and
  * `1fr` grid rows. Every colour utility carries its `dark:` counterpart in the same string.
  * @property {string} root - Console surface in the canvas column: bordered rounding, palette, monospaced type and shadow.
- * @property {string} borderActive - Top-border highlight painted while the resize handle is hovered, focused or dragged.
+ * @property {string} borderActive - Top-border highlight painted while the resize handle is hovered, focused or dragged; the primary-400 dark step keeps the edge visible on the dark console surface.
  * @property {string} resizeHandle - Top-edge resize hit area (focusable separator).
  * @property {string} header - Top bar holding the collapse toggle, title, counters and actions; its height is the control height.
  * @property {string} title - Console title, uppercase muted small caps style.
@@ -110,7 +110,7 @@ export const graphLogsWidgetTheme = {
   root:
     'relative flex shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white ' +
     'font-mono! text-sm leading-5 text-gray-900 shadow-theme-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
-  borderActive: 'border-t-primary-500',
+  borderActive: 'border-t-primary-500 dark:border-t-primary-400',
   resizeHandle:
     'absolute inset-x-0 top-0 z-10 h-2 cursor-row-resize touch-none select-none bg-transparent focus-visible:outline-hidden',
   header:
