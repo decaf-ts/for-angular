@@ -103,7 +103,7 @@
                 [unstyled]="true"
                 [className]="'graph-annotation__delete ' + annotationTheme.toolbarButton"
                 [ariaLabel]="removeNoteLabel()"
-                [title]="removeNoteLabel()"
+                [attr.title]="removeNoteLabel()"
                 (pointerdown)="$event.stopPropagation()"
                 (clickEvent)="removeAnnotation(view.annotation.id, $event)"
               >
@@ -116,7 +116,7 @@
                 [unstyled]="true"
                 [className]="'graph-annotation__color ' + annotationTheme.toolbarButton"
                 [ariaLabel]="annotationColorLabel()"
-                [title]="annotationColorLabel()"
+                [attr.title]="annotationColorLabel()"
                 [ariaHasPopup]="'menu'"
                 [ariaExpanded]="annotationColorPickerId() === view.annotation.id"
                 [ariaControls]="colorPickerId(view.annotation.id)"

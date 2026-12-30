@@ -496,10 +496,7 @@ export const graphRendererAnnotationTheme = {
   swatchCheck: 'text-gray-900',
   swatchIconSize: 'calc(var(--dcf-control-height)*7/18)',
   swatchCustom:
-    'flex size-full items-center justify-center rounded-full border border-gray-300 ' +
-    'bg-[conic-gradient(from_0deg,var(--dcf-color-danger),var(--dcf-color-warning),' +
-    'var(--dcf-color-success),var(--dcf-color-secondary),var(--dcf-color-primary),var(--dcf-color-danger))] ' +
-    'dark:border-gray-600',
+    'flex size-full items-center justify-center rounded-full border border-gray-300 bg-[conic-gradient(from_0deg,var(--dcf-color-danger),var(--dcf-color-warning),var(--dcf-color-success),var(--dcf-color-secondary),var(--dcf-color-primary),var(--dcf-color-danger))] dark:border-gray-600',
   swatchPlus: 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]',
   colorInput: 'sr-only',
   resizeHandle:
