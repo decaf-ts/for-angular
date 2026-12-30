@@ -1001,6 +1001,12 @@
       "label": "Painel",
       "empty": "Ainda sem conteúdo"
     },
+    "dialog": {
+      "close": "Fechar",
+      "expand": "Expandir",
+      "collapse": "Reduzir",
+      "resize": "Redimensionar"
+    },
     "pagination": {
       "resume": "A mostrar página <span class=\"font-bold\">{0} de {1}</span>",
       "next": "Seguinte",

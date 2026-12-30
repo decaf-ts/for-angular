@@ -1001,6 +1001,12 @@
       "label": "Panel",
       "empty": "No content yet"
     },
+    "dialog": {
+      "close": "Close",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "resize": "Resize"
+    },
     "pagination": {
       "resume": "Showing page <span class=\"font-bold\">{0} of {1}</span>",
       "next": "Next",

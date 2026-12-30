@@ -16,6 +16,7 @@ export * from './crud-field/crud-field.component';
 export * from './crud-field/theme';
 export * from './crud-form/crud-form.component';
 export * from './crud-wizard/crud-wizard.component';
+export * from './dialog/dialog.component';
 export * from './dropdown/dropdown.component';
 export * from './dropdown/item/dropdown-item.component';
 export * from './editable-table/editable-table.component';
