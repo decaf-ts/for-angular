@@ -52,9 +52,15 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
 - `app-graph-node-inline-editor` renders each manifest property once: a manifest parameter whose id
   matches a rendered input port appears only as the port field (code editor, port conversion,
   value/expression modes); the `Parameters` section lists only parameters without a port field.
-  On save the visible parameter rows still commit after the port rows, so the parameter copy keeps
-  winning `inputBindings` for a shared id when the two copies differ, as before. Do not remove that
-  save pass or shared parameter values diverge from the previous behaviour.
+  The hidden parameter copy of a shared id is never committed: a port edit writes both
+  `inputBindings[id]` and `parameters[id]` (literal keeps the configured JSON type, expression
+  writes the binding plus its `GraphValueTemplate`, template writes the template and drops any
+  stale binding), and a stale copy is overwritten or cleared. Initialisation shows the value the
+  executor reads: a literal/expression binding wins over a persisted template or plain parameter
+  copy, which are the fallbacks when no binding exists. Opening and saving without edits keeps the
+  stored value and aligns both surfaces of a shared id. Do not restore the parameter pass over
+  port-matched ids: it overwrites the visible port edit with a hidden stale copy.
+  Module: `graph-node-inline-editor.component.ts` (`configurableParameterDefs`, `save`, `seed`).
 - Settings lists the node facts and the run's structured validation issues. Docs shows the node
   description (node data, then catalogue manifest) plus kind and source class.
 - Output renders the run inputs and outputs through `app-graph-io-viewer` when a payload exists

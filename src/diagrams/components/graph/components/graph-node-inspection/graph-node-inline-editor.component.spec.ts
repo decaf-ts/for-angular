@@ -251,9 +251,11 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       name: 'code',
       label: 'Code',
       direction: PortDirection.INPUT,
-      type: 'text',
+      type: 'code',
       required: true,
       hidden: false,
+      element: { tag: 'code-editor' },
+      graph: { direction: PortDirection.INPUT, userControlled: true },
     };
     const TIMEOUT_PORT = {
       property: 'timeoutMs',
@@ -270,8 +272,17 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       { type: 'options', id: 'language', label: 'Language', required: true, defaultValue: 'javascript' },
     ] as GraphParameterDefinition[];
     const data = nodeData(kind, 'Split', [CODE_PORT, TIMEOUT_PORT]);
+    const HOSTS = [
+      { host: 'dialog', flat: true },
+      { host: 'sidebar', flat: false },
+    ];
 
-    function openWithParameters(fixture: ComponentFixture<GraphNodeInlineEditorComponent>, instance: GraphNodeInstance): void {
+    function openWithParameters(
+      fixture: ComponentFixture<GraphNodeInlineEditorComponent>,
+      instance: GraphNodeInstance,
+      flat = false
+    ): void {
+      fixture.componentRef.setInput('flat', flat);
       fixture.componentRef.setInput('parameterDefs', PARAMETER_DEFS);
       fixture.componentRef.setInput('nodeId', instance.id);
       fixture.componentRef.setInput('nodeData', data);
@@ -285,6 +296,11 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       fixture.componentInstance.save();
       expect(saved).toHaveLength(1);
       return saved[0];
+    }
+
+    function codeFieldOf(fixture: ComponentFixture<GraphNodeInlineEditorComponent>): GraphPortFieldComponent {
+      return fixture.debugElement.queryAll(By.directive(GraphPortFieldComponent))[0]
+        .componentInstance as GraphPortFieldComponent;
     }
 
     it('renders a manifest parameter id that matches a port only once, as the port field', () => {
@@ -302,21 +318,168 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       fixture.destroy();
     });
 
-    it('keeps the parameter copy winning the input binding when the two copies differ on save', () => {
-      const fixture = mount(false);
-      openWithParameters(
-        fixture,
-        nodeInstance('code-a', kind, {
-          inputBindings: { code: { mode: 'literal', value: 'port copy' } },
-          parameters: { code: 'parameter copy' },
-        })
-      );
+    it.each(HOSTS)(
+      'saves the edited literal port value to both surfaces in the $host host',
+      async ({ flat }) => {
+        const fixture = mount(false);
+        openWithParameters(
+          fixture,
+          nodeInstance('code-a', kind, {
+            inputBindings: { code: { mode: 'literal', value: 'port copy' } },
+            parameters: { code: 'parameter copy', language: 'javascript' },
+          }),
+          flat
+        );
+        await fixture.whenStable();
+        fixture.detectChanges();
 
-      const result = savedOf(fixture);
-      expect(result.inputBindings['code']).toEqual({ mode: 'literal', value: 'parameter copy' });
-      expect(result.parameters['code']).toBe('port copy');
-      fixture.destroy();
-    });
+        const field = codeFieldOf(fixture);
+        expect(field._value()).toBe('port copy');
+        field.setValueMode('literal');
+        field.onValueChange('edited code');
+        fixture.detectChanges();
+
+        const result = savedOf(fixture);
+        expect(result.inputBindings['code']).toEqual({ mode: 'literal', value: 'edited code' });
+        expect(result.parameters['code']).toBe('edited code');
+        expect(result.parameters['language']).toBe('javascript');
+        fixture.destroy();
+      }
+    );
+
+    it.each(HOSTS)(
+      'saves the edited expression port value to both surfaces in the $host host',
+      async ({ flat }) => {
+        const fixture = mount(false);
+        openWithParameters(
+          fixture,
+          nodeInstance('code-a', kind, {
+            inputBindings: { code: { mode: 'literal', value: 'port copy' } },
+            parameters: { code: 'parameter copy', language: 'javascript' },
+          }),
+          flat
+        );
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const field = codeFieldOf(fixture);
+        field.setValueMode('expression');
+        field.onCodeChange('return $input.x * 2;');
+        fixture.detectChanges();
+
+        const result = savedOf(fixture);
+        expect(result.inputBindings['code']).toEqual({ mode: 'expression', expression: 'return $input.x * 2;' });
+        expect(result.parameters['code']).toEqual({
+          mode: 'expression',
+          expression: 'return $input.x * 2;',
+          language: 'javascript',
+        });
+        expect(result.parameters['language']).toBe('javascript');
+        fixture.destroy();
+      }
+    );
+
+    it.each(HOSTS)(
+      'saves the edited template port value to both surfaces in the $host host',
+      async ({ flat }) => {
+        const fixture = mount(false);
+        openWithParameters(
+          fixture,
+          nodeInstance('code-a', kind, {
+            inputBindings: { code: { mode: 'literal', value: 'port copy' } },
+            parameters: { code: 'parameter copy', language: 'javascript' },
+          }),
+          flat
+        );
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const field = codeFieldOf(fixture);
+        field.setValueMode('template');
+        field.onCodeChange('Hi {{ $input.name }}');
+        fixture.detectChanges();
+
+        const result = savedOf(fixture);
+        expect(result.inputBindings['code']).toBeUndefined();
+        expect(result.parameters['code']).toEqual({
+          mode: 'template',
+          expression: 'Hi {{ $input.name }}',
+          language: 'text',
+        });
+        expect(result.parameters['language']).toBe('javascript');
+        fixture.destroy();
+      }
+    );
+
+    it.each(HOSTS)(
+      'initialises from the only stored copy and keeps it on save in the $host host',
+      async ({ flat }) => {
+        const parameterOnly = mount(false);
+        openWithParameters(parameterOnly, nodeInstance('code-a', kind, { parameters: { code: 'only parameter' } }), flat);
+        await parameterOnly.whenStable();
+        expect(codeFieldOf(parameterOnly)._value()).toBe('only parameter');
+        const fromParameter = savedOf(parameterOnly);
+        expect(fromParameter.inputBindings['code']).toEqual({ mode: 'literal', value: 'only parameter' });
+        expect(fromParameter.parameters['code']).toBe('only parameter');
+        parameterOnly.destroy();
+        TestBed.resetTestingModule();
+
+        const bindingOnly = mount(false);
+        openWithParameters(
+          bindingOnly,
+          nodeInstance('code-b', kind, { inputBindings: { code: { mode: 'literal', value: 'only binding' } } }),
+          flat
+        );
+        await bindingOnly.whenStable();
+        expect(codeFieldOf(bindingOnly)._value()).toBe('only binding');
+        const fromBinding = savedOf(bindingOnly);
+        expect(fromBinding.inputBindings['code']).toEqual({ mode: 'literal', value: 'only binding' });
+        expect(fromBinding.parameters['code']).toBe('only binding');
+        bindingOnly.destroy();
+        TestBed.resetTestingModule();
+
+        const templateOnly = mount(false);
+        const template = { mode: 'template', expression: 'Hi {{ $input.x }}', language: 'text' };
+        openWithParameters(
+          templateOnly,
+          nodeInstance('code-c', kind, { parameters: { code: template } }),
+          flat
+        );
+        await templateOnly.whenStable();
+        expect(codeFieldOf(templateOnly)._value()).toBe('Hi {{ $input.x }}');
+        expect(codeFieldOf(templateOnly).valueMode()).toBe('template');
+        const fromTemplate = savedOf(templateOnly);
+        expect(fromTemplate.inputBindings['code']).toBeUndefined();
+        expect(fromTemplate.parameters['code']).toEqual(template);
+        templateOnly.destroy();
+      }
+    );
+
+    it.each(HOSTS)(
+      'shows and saves the binding value when a template copy differs in the $host host',
+      async ({ flat }) => {
+        const fixture = mount(false);
+        const staleTemplate = { mode: 'template', expression: 'stale {{ $input.x }}', language: 'text' };
+        openWithParameters(
+          fixture,
+          nodeInstance('code-a', kind, {
+            inputBindings: { code: { mode: 'literal', value: 'bound value' } },
+            parameters: { code: staleTemplate },
+          }),
+          flat
+        );
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const field = codeFieldOf(fixture);
+        expect(field._value()).toBe('bound value');
+        expect(field.valueMode()).toBe('literal');
+        const result = savedOf(fixture);
+        expect(result.inputBindings['code']).toEqual({ mode: 'literal', value: 'bound value' });
+        expect(result.parameters['code']).toBe('bound value');
+        fixture.destroy();
+      }
+    );
   });
 
   describe('condition editor', () => {

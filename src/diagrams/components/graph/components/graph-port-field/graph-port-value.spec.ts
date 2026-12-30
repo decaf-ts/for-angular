@@ -144,6 +144,19 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
       expect(graphPortValueModeOf(port(), undefined, template)).toBe('template');
     });
 
+    it('prefers the binding over a persisted template when both exist (what the executor reads)', () => {
+      const template = { mode: 'template', expression: 'stale {{ $input.x }}', language: 'text' };
+      const literal = { mode: 'literal', value: 'bound value' } as const;
+      const expression = { mode: 'expression', expression: 'return $input.x;' } as const;
+
+      expect(graphPortValueModeOf(port(), literal, template)).toBe('literal');
+      expect(graphPortValueBodyOf(literal, template)).toBe('bound value');
+      expect(graphPortValueModeOf(port(), expression, template)).toBe('expression');
+      expect(graphPortValueBodyOf(expression, template)).toBe('return $input.x;');
+      expect(graphPortValueModeOf(port(), { mode: 'edge' }, template)).toBe('port');
+      expect(graphPortValueBodyOf({ mode: 'edge' }, template)).toBe('');
+    });
+
     it('resolves a formula template back to formula mode', () => {
       const template = {
         mode: 'expression',

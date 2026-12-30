@@ -43,7 +43,6 @@ import {
   graphPortDefaultValueMode,
   graphPortLiteralValueOf,
   graphPortValueBodyOf,
-  isGraphPlainParameterValue,
   graphPortValueModeOf,
   graphPortValueModesOf,
   graphPortValuePatchOf,
@@ -219,8 +218,8 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   /**
    * Manifest parameter rows without a rendered port field: a manifest parameter whose id also matches
    * an input port is shown only once, through the richer port field (code editor, port conversion and
-   * value/expression modes). Used for rendering only; `save()` still commits every visible parameter row
-   * so the parameter copy keeps winning the input binding exactly as before.
+   * value/expression modes). Governs both rendering and `save()`: the hidden parameter copy of a shared
+   * id never overwrites the port edit, which commits to `inputBindings[id]` and `parameters[id]` itself.
    */
   readonly configurableParameterDefs = computed<GraphParameterDefinition[]>(() => {
     const portIds = new Set(this.inputFieldConfigs().map((config) => config.port.path || config.port.property));
@@ -344,6 +343,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   save(): void {
     const inputBindings: Record<string, GraphInputBinding> = {};
     const parameters: Record<string, GraphJsonValue> = { ...this._parameters() } as never;
+    const parameterIds = new Set(this._parameterDefs().map((parameter) => parameter.id));
     for (const config of this.inputFieldConfigs()) {
       const portId = config.port.path || config.port.property;
       if (!portId) continue;
@@ -355,7 +355,11 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
         continue;
       }
       if (mode === 'literal') {
-        if (body === '') continue;
+        const previous = parameters[portId];
+        if (body === '') {
+          if (previous !== undefined || parameterIds.has(portId)) delete parameters[portId];
+          continue;
+        }
         // Model-builder widget ports (SAA-836 U1/S1): the structured-output
         // definition persists as a JSON object on BOTH surfaces — the literal
         // binding (executor parity) and `parameters` (the mastra lane reads
@@ -368,12 +372,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
             continue;
           }
         }
-        // A plain configured value (a code-authored or demo workflow's
-        // `parameters[portId]`) is kept in step with the edit, in its own JSON
-        // type, so the document never carries a stale copy.
-        const previous = parameters[portId];
-        if (isGraphPlainParameterValue(previous)) {
-          const value = graphPortLiteralValueOf(body, previous);
+        // The port edit commits to both surfaces the executor reads (the literal
+        // binding and `parameters[portId]`), overwriting a stale copy — a plain
+        // configured value keeps its JSON type, a persisted template is replaced.
+        if (previous !== undefined || parameterIds.has(portId)) {
+          const hint = isGraphValueTemplateValue(previous) || previous === null ? undefined : previous;
+          const value = graphPortLiteralValueOf(body, hint);
           inputBindings[portId] = { mode: 'literal', value };
           parameters[portId] = value;
           continue;
@@ -385,7 +389,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
       if (patch.binding) inputBindings[portId] = patch.binding;
       if (patch.template) parameters[portId] = patch.template as unknown as GraphJsonValue;
     }
-    for (const parameter of this.visibleParameterDefs()) {
+    for (const parameter of this.configurableParameterDefs()) {
       if (parameter.type === 'hidden') continue;
       if (isGraphValueTemplateValue(parameters[parameter.id])) continue;
       const edited = this._parameters()[parameter.id];
