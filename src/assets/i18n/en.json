@@ -836,6 +836,34 @@
         "assistant": "AI assistant",
         "assistant-unavailable": "AI assistant is not available yet"
       },
+      "annotations": {
+        "region": "Canvas annotations",
+        "title": "Sticky note",
+        "remove": "Delete sticky note",
+        "text": "Sticky note text",
+        "placeholder": "Add a note…",
+        "color": "Change sticky note colour",
+        "custom_color": "Custom colour",
+        "colors": {
+          "yellow": "Yellow",
+          "gold": "Gold",
+          "red": "Red",
+          "green": "Green",
+          "blue": "Blue",
+          "purple": "Purple",
+          "neutral": "Neutral"
+        },
+        "resize": {
+          "n": "Resize sticky note from the top edge",
+          "s": "Resize sticky note from the bottom edge",
+          "e": "Resize sticky note from the right edge",
+          "w": "Resize sticky note from the left edge",
+          "ne": "Resize sticky note from the top right corner",
+          "nw": "Resize sticky note from the top left corner",
+          "se": "Resize sticky note from the bottom right corner",
+          "sw": "Resize sticky note from the bottom left corner"
+        }
+      },
       "node": {
         "cancel": "Cancel",
         "save": "Save",

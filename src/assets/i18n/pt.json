@@ -836,6 +836,34 @@
         "assistant": "Assistente de IA",
         "assistant-unavailable": "O assistente de IA ainda não está disponível"
       },
+      "annotations": {
+        "region": "Anotações do canvas",
+        "title": "Nota adesiva",
+        "remove": "Excluir nota adesiva",
+        "text": "Texto da nota adesiva",
+        "placeholder": "Adicionar uma nota…",
+        "color": "Alterar a cor da nota adesiva",
+        "custom_color": "Cor personalizada",
+        "colors": {
+          "yellow": "Amarelo",
+          "gold": "Dourado",
+          "red": "Vermelho",
+          "green": "Verde",
+          "blue": "Azul",
+          "purple": "Púrpura",
+          "neutral": "Neutro"
+        },
+        "resize": {
+          "n": "Redimensionar a nota adesiva pela margem superior",
+          "s": "Redimensionar a nota adesiva pela margem inferior",
+          "e": "Redimensionar a nota adesiva pela margem direita",
+          "w": "Redimensionar a nota adesiva pela margem esquerda",
+          "ne": "Redimensionar a nota adesiva pelo canto superior direito",
+          "nw": "Redimensionar a nota adesiva pelo canto superior esquerdo",
+          "se": "Redimensionar a nota adesiva pelo canto inferior direito",
+          "sw": "Redimensionar a nota adesiva pelo canto inferior esquerdo"
+        }
+      },
       "node": {
         "cancel": "Cancelar",
         "save": "Guardar",
