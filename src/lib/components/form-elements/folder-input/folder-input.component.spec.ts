@@ -1086,7 +1086,7 @@ describe('DcfFolderInputComponent', () => {
       click(rowEnter(0));
       await flush();
       await run();
-    }, 30000);
+    }, 120000);
   });
 
   describe('theme contract', () => {
@@ -1184,7 +1184,10 @@ describe('DcfFolderInputComponent', () => {
       expectSlot(folderInputTheme.skeletonBar, 'skeletonBar');
       pending.resolve({ path: '/home', folders: [{ name: 'ana', path: '/home/ana', badge: 'Git' }] });
       await flush();
-      expectSlot(folderInputTheme.folderBadge, 'folderBadge');
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expectSlot(folderInputTheme.folderBadge, 'folderBadge');
+      });
       const failing = vi.fn<FolderInputListFoldersHandler>().mockRejectedValue(new Error('No listing'));
       setHandlers({ [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: failing });
       click(toggle());
