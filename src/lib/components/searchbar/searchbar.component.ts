@@ -495,8 +495,9 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
   /**
    * @description Creates an instance of DcfSearchbarComponent.
    * @summary Initializes the SearchbarComponent with all necessary dependencies and configurations,
-   * and subscribes to the `toggleSearchbarVisibility` window event so every instance reacts to the
-   * global visibility toggle.
+   * subscribes to the `toggleSearchbarVisibility` window event so every instance reacts to the
+   * global visibility toggle, mirrors a bound inherited `value` string into the visible input
+   * without emitting, and focuses the input on Ctrl/Cmd+K when `showShortcutBadge` is enabled.
    *
    * @memberOf DcfSearchbarComponent
    */
