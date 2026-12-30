@@ -247,8 +247,27 @@
       [theme]="paletteOffcanvasTheme"
       [closeButtonProps]="paletteCloseButtonProps()"
     >
+      @if (paletteCanGoBack()) {
+        <ngx-decaf-button
+          offcanvasHeader
+          class="order-first"
+          shape="round"
+          fill="clear"
+          color="light"
+          [ariaLabel]="paletteText('back', 'Back')"
+          [attr.title]="paletteText('back', 'Back')"
+          className="graph-renderer__palette-back"
+          (clickEvent)="backPaletteView()"
+        >
+          <ngx-decaf-icon
+            name="chevron-left"
+            [size]="theme.iconSize"
+          />
+        </ngx-decaf-button>
+      }
       <ngx-decaf-button
         offcanvasHeader
+        class="order-last ml-auto"
         shape="round"
         color="light"
         [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
@@ -277,22 +296,6 @@
           }
 
           <div [class]="theme.search + ' graph-renderer__palette-search'">
-            @if (paletteCanGoBack()) {
-              <ngx-decaf-button
-                shape="round"
-                fill="clear"
-                color="light"
-                [ariaLabel]="paletteText('back', 'Back')"
-                [attr.title]="paletteText('back', 'Back')"
-                className="graph-renderer__palette-back"
-                (clickEvent)="backPaletteView()"
-              >
-                <ngx-decaf-icon
-                  name="chevron-left"
-                  [size]="theme.iconSize"
-                />
-              </ngx-decaf-button>
-            }
             <ngx-decaf-searchbar
               #paletteSearch
               class="graph-renderer__palette-searchbar block min-w-0 flex-1"
@@ -447,6 +450,7 @@
                     </ngx-decaf-card-meta>
                     @for (command of filteredPaletteCommands(); track command.id) {
                       <ngx-decaf-button
+                        expand="full"
                         [unstyled]="true"
                         [className]="theme.command + ' graph-renderer__palette-command graph-renderer__palette-item'"
                         (clickEvent)="command.run()"
@@ -466,6 +470,7 @@
                 }
                 @if (!paletteSearchActive()) {
                   <ngx-decaf-button
+                    expand="full"
                     [unstyled]="true"
                     [className]="
                       theme.entryButton + ' graph-renderer__palette-item graph-renderer__palette-other-ways'
@@ -501,6 +506,7 @@
               } @else if (paletteSurface() === 'next' || paletteSurface() === 'other-ways') {
                 @for (category of paletteCategories(); track category.id) {
                   <ngx-decaf-button
+                    expand="full"
                     [unstyled]="true"
                     [className]="
                       theme.entryButton + ' graph-renderer__palette-item graph-renderer__palette-category'
@@ -538,6 +544,7 @@
                 @if (paletteSurface() === 'next' && !paletteSearchActive()) {
                   <hr [class]="theme.separator + ' graph-renderer__palette-separator'" />
                   <ngx-decaf-button
+                    expand="full"
                     [unstyled]="true"
                     [className]="
                       theme.entryButton + ' graph-renderer__palette-item graph-renderer__palette-add-trigger'

@@ -141,7 +141,7 @@ export const graphRendererPaletteTheme = {
     'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
   entryInfo: 'flex min-w-0 flex-1 flex-col',
   entryTitle: 'block truncate text-sm font-medium text-gray-900 dark:text-white',
-  entrySubtitle: 'block line-clamp-2 text-xs text-gray-500 dark:text-gray-400',
+  entrySubtitle: 'line-clamp-2 text-xs text-gray-500 dark:text-gray-400',
   chevron: 'inline-flex shrink-0 items-center text-gray-400 dark:text-gray-500',
   favoriteButton:
     'inline-flex h-(--dcf-control-height) w-(--dcf-control-height) shrink-0 cursor-pointer ' +
@@ -162,6 +162,8 @@ export const graphRendererPaletteTheme = {
  */
 export const graphRendererPaletteOffcanvasTheme = {
   body: 'dcf-offcanvas-body flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain p-0',
+  // `contents` lifts the projected header buttons beside the title, so `order-*` can place them.
+  headerContent: 'flex min-w-0 flex-1 items-center gap-2 [&>div]:contents',
 } as const;
 
 /**
