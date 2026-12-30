@@ -8,9 +8,9 @@
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
  * component carries no stylesheet. The rail is a floating vertical control bar with the kit surface
- * radius (`rounded-lg`) anchored to the top-right of the canvas, below the floating toolbar; its top
- * offset is supplied by the host through the `--graph-rail-top` custom property so it clears the
- * measured toolbar height.
+ * radius (`rounded-lg`) anchored to the top-right of the canvas; its top offset reads the
+ * `--graph-rail-top` custom property (default `5rem`), which the host no longer sets now that the
+ * add-node palette is a right-side offcanvas.
  * @property {string} root - Absolute top-right floating rounded bar; holds the five icon buttons.
  * @property {string} button - Added to every kit button so controls never shrink or wrap.
  * @property {string} iconSize - Glyph size inside the icon buttons, a `--dcf-control-height` fraction.

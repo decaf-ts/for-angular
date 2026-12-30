@@ -45,9 +45,10 @@ button is rendered disabled and emits nothing.
 
 - Class strings live in `theme.ts` (`graphCanvasRailTheme`): `root`, `button`,
   `iconSize`.
-- Absolute `right-4` inside the canvas, with its top read from the host's
-  `--graph-rail-top` custom property (default `5rem`) so it sits below the
-  measured floating toolbar and clear of the top-right controls.
+- Absolute `right-4` inside the canvas, with its top read from the
+  `--graph-rail-top` custom property (default `5rem`); the host no longer sets
+  the property, so the rail keeps the `5rem` default clear of the top-right
+  controls.
 - Light and dark through `dark:` utilities (driven by `html.dcf-palette-dark`); no
   component SCSS.
 
@@ -55,8 +56,10 @@ button is rendered disabled and emits nothing.
 
 - The rail must stay inside `.graph-renderer__canvas` so its positioning follows the
   canvas rather than the viewport.
-- `app-graph-renderer` ignores pointerdowns inside the rail so the add-node button
-  can both open and close the palette.
+- The add-node palette is a kit offcanvas with outside-click close (`bgClose`), and
+  the rail sits outside it. The add-node button still toggles the palette because
+  its click handler flips the state before the document click confirms the outside
+  close.
 - Icons must exist in `src/assets/icons-sprites.svg` (`plus`, `search`, `note`,
   `layout-sidebar-right`, `sparkles`).
 - The rail is the entry surface for add node, search and sticky note; there is no
