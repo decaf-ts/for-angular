@@ -154,6 +154,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   @Input() nodeInstance: GraphNodeInstance | null = null;
   /** Manifest-level node parameter definitions (non-port parameter rows). */
   @Input() parameterDefs: GraphParameterDefinition[] = [];
+  /**
+   * Flat variant used by the node details dialog: no repeated node title, a compact Save/Cancel
+   * row and borderless port fields whose actions show on hover or focus. The inspector dock keeps
+   * the default look.
+   */
+  @Input() flat = false;
 
   /** Canonical node patch emitted when the user saves the inline form. */
   readonly savedEvent = output<GraphNodeEditResult>();

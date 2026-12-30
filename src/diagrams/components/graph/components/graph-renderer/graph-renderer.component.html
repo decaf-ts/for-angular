@@ -1225,13 +1225,14 @@
   <ngx-decaf-dialog
     [open]="inspection.dialogNodeId() !== null"
     [title]="nodeViewTitle()"
+    [headless]="true"
     size="full"
-    [fullscreenToggle]="true"
     shortcutModal="graph-node-view"
     (closeEvent)="closeNodeViewDialog()"
   >
     @if (inspection.dialogNodeId()) {
       <app-graph-node-view
+        class="min-h-0 flex-1"
         [runState]="runResultState()"
         [validationIssues]="validationIssues()"
         [workflowInputForm]="workflowInputForm()"

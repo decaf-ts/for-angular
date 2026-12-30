@@ -266,7 +266,7 @@ describe('GraphNodeViewComponent', () => {
       const { host, fixture } = mount({ payload: payload('code-1') });
       const header = byTestId(host, 'graph-node-view-header')!;
       expect(header.textContent).toContain('Log');
-      expect(header.textContent).toContain('core.flow.log');
+      expect(header.textContent).not.toContain('Node details');
       const badge = header.querySelector('[role="status"]')!;
       expect(badge.getAttribute('data-status')).toBe('success');
       expect(badge.textContent?.trim()).toBe('Success');
@@ -311,15 +311,22 @@ describe('GraphNodeViewComponent', () => {
   });
 
   describe('run states', () => {
-    it('renders explicit empty states in both side columns while the node has not run', () => {
+    it('renders small centered empty states with an action in both side columns while the node has not run', () => {
       const { host } = mount();
       expect(host.querySelectorAll('app-graph-io-viewer').length).toBe(0);
+      expect(host.querySelector('ngx-decaf-empty-state')).toBeNull();
       for (const column of ['input', 'output'] as const) {
-        const empty = columnOf(host, column)!.querySelector('ngx-decaf-empty-state');
-        expect(empty, column).not.toBeNull();
-        expect(empty?.textContent).toContain('No run data yet');
-        expectClasses(columnOf(host, column)!.querySelector(`.${theme.stateWrap.split(' ')[0]}`), theme.stateWrap);
+        const section = columnOf(host, column)!;
+        expectSlotRendered(section, theme.stateWrap);
+        expectSlotRendered(section, theme.stateTitle);
+        expectSlotRendered(section, theme.stateHint);
+        expect(section.querySelector('ngx-decaf-icon'), column).not.toBeNull();
+        expect(section.querySelector('button'), column).not.toBeNull();
       }
+      expect(columnOf(host, 'input')!.textContent).toContain('No input data');
+      expect(columnOf(host, 'output')!.textContent).toContain('No output data');
+      expect(columnOf(host, 'input')!.textContent).toContain('Run from node');
+      expect(columnOf(host, 'output')!.textContent).toContain('Execute step');
     });
 
     it('renders the failed alert and emits retryEvent from both columns', () => {
@@ -371,12 +378,11 @@ describe('GraphNodeViewComponent', () => {
   });
 
   describe('center tabs', () => {
-    it('shows Parameters by default and switches between Parameters, Settings and Docs', () => {
+    it('shows Parameters by default and switches between Parameters, Settings and the header Docs link', () => {
       const { host, fixture } = mount();
       expect(Array.from(host.querySelectorAll('[role="tab"]')).map((tab) => tab.textContent?.trim())).toEqual([
         'Parameters',
         'Settings',
-        'Docs',
       ]);
       expect(tabNamed(host, 'Parameters').getAttribute('aria-selected')).toBe('true');
       expect(host.querySelector('[data-pane="parameters"]')).not.toBeNull();
@@ -392,7 +398,9 @@ describe('GraphNodeViewComponent', () => {
       expect(settings.textContent).toContain('LogNode');
       expect(settings.textContent).toContain('No validation issues are recorded for this node.');
 
-      tabNamed(host, 'Docs').click();
+      const docsLink = host.querySelector('[data-node-view-docs]') as HTMLButtonElement;
+      expect(docsLink).not.toBeNull();
+      docsLink.click();
       fixture.detectChanges();
       const docs = host.querySelector('[data-pane="docs"]')!;
       expect(docs.textContent).toContain('Writes a log message');
@@ -421,17 +429,14 @@ describe('GraphNodeViewComponent', () => {
       expect(settings.textContent).not.toContain('No validation issues are recorded for this node.');
     });
 
-    it('shows the no-description fallback in the Docs pane', () => {
-      const { host, fixture } = mount({
+    it('shows the docs link only when the node has a description', () => {
+      const { host } = mount({
         nodes: [regularNode('plain', 'unknown.kind')],
         nodeId: 'plain',
         document: documentOf([{ id: 'plain', kind: 'unknown.kind', parameters: {} } as never]),
       });
-      tabNamed(host, 'Docs').click();
-      fixture.detectChanges();
-      expect(host.querySelector('[data-pane="docs"]')!.textContent).toContain(
-        'No description is published for this node kind.'
-      );
+      expect(host.querySelector('[data-node-view-docs]')).toBeNull();
+      expect(host.querySelector('[data-pane="docs"]')).toBeNull();
     });
 
     it('shows the read-only notice instead of the editor when the engine blocks editing', () => {
@@ -626,7 +631,7 @@ describe('GraphNodeViewComponent', () => {
     });
   });
 
-  describe('footer actions', () => {
+  describe('header actions', () => {
     it('renders pin, debug and disable/delete actions for a member node with a payload', () => {
       const { host, store } = mount({ payload: payload('code-1') });
       expect(host.querySelector('[data-node-pin-toggle]')).not.toBeNull();
@@ -640,9 +645,7 @@ describe('GraphNodeViewComponent', () => {
       expect(update).toHaveBeenCalledWith('code-1', { disabled: true });
 
       const remove = vi.spyOn(store, 'removeNode');
-      const deleteButton = Array.from(host.querySelectorAll('[data-node-view-actions] button')).find((button) =>
-        button.textContent?.includes('Delete node')
-      ) as HTMLButtonElement;
+      const deleteButton = host.querySelector('[data-node-delete] button') as HTMLButtonElement;
       deleteButton.click();
       expect(remove).toHaveBeenCalledWith('code-1');
       expect(graphInspection.dialogNodeId()).toBeNull();
@@ -693,18 +696,28 @@ describe('GraphNodeViewComponent', () => {
         theme.identity,
         theme.title,
         theme.subtitle,
+        theme.headerActions,
         theme.columns,
         theme.column,
-        theme.columnBorderRight,
+        theme.sideColumn,
+        theme.centerColumn,
+        theme.centerBorder,
+        theme.centerOffset,
+        theme.sideLabel,
         theme.columnScroll,
         theme.centerScroll,
-        theme.tabsHost,
+        theme.tabBar,
+        theme.tabList,
+        theme.tab,
+        theme.tabActive,
+        theme.tabInactive,
+        theme.tabActions,
+        theme.centerBody,
         theme.resizeHandle,
         theme.dragHandle,
+        theme.dragGrip,
         theme.pane,
-        theme.footer,
-        theme.footerControls,
-        theme.footerActions,
+        theme.description,
         theme.nested,
         theme.nestedList,
         theme.nestedNode,
@@ -715,8 +728,11 @@ describe('GraphNodeViewComponent', () => {
       for (const slot of slots) expectSlotRendered(host, slot);
       expectClasses(byTestId(host, 'graph-node-view-resize-left'), `${theme.resizeHandle} ${theme.resizeHandleLeft}`);
       expectClasses(byTestId(host, 'graph-node-view-resize-right'), `${theme.resizeHandle} ${theme.resizeHandleRight}`);
-      expectClasses(host.querySelector('[data-column="settings"]'), `${theme.column} ${theme.columnBorderRight}`);
-      expectClasses(byTestId(host, 'graph-node-view-footer'), theme.footer);
+      expectClasses(
+        host.querySelector('[data-column="settings"]'),
+        `${theme.column} ${theme.centerColumn} ${theme.centerBorder} ${theme.centerOffset}`
+      );
+      expectClasses(host.querySelector('[data-column="input"]'), `${theme.column} ${theme.sideColumn}`);
 
       // Settings pane slots.
       tabNamed(host, 'Settings').click();
@@ -729,9 +745,9 @@ describe('GraphNodeViewComponent', () => {
       expectSlotRendered(host, theme.factValue);
 
       // Docs pane slots.
-      tabNamed(host, 'Docs').click();
+      (host.querySelector('[data-node-view-docs]') as HTMLButtonElement).click();
       fixture.detectChanges();
-      expectSlotRendered(host, theme.description);
+      expect(host.querySelector('[data-pane="docs"]')).not.toBeNull();
 
       // Nested expanded pane slots.
       const nestedToggle = host.querySelector<HTMLButtonElement>('[data-nested-body="true"] article button')!;

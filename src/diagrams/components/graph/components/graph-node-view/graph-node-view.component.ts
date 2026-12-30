@@ -30,15 +30,7 @@ import {
 import type { FormGroup } from '@angular/forms';
 import { NgDiagramModelService, type Node } from 'ng-diagram';
 import { GraphVisualState, type GraphNodeInstance } from '@decaf-ts/as-graph/shared';
-import {
-  DcfAlertComponent,
-  DcfBadgeComponent,
-  DcfButtonComponent,
-  DcfCardComponent,
-  DcfEmptyStateComponent,
-  DcfIconComponent,
-  DcfTabComponent,
-} from '@decaf-ts/for-angular';
+import { DcfAlertComponent, DcfBadgeComponent, DcfButtonComponent, DcfIconComponent } from '@decaf-ts/for-angular';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
 import { GraphNodePinningService } from '../graph-node-inspection/graph-node-pinning.service';
@@ -79,7 +71,6 @@ import {
   GRAPH_NODE_VIEW_RESIZE_STEP,
   GRAPH_NODE_VIEW_STACK_BREAKPOINT,
   GRAPH_NODE_VIEW_STORAGE_PREFIX,
-  graphNodeViewTabsTheme,
   graphNodeViewTheme,
   type GraphNodeViewPaneType,
   type GraphNodeViewResizeSide,
@@ -110,9 +101,10 @@ interface IGraphNodeViewMoveDrag {
 
 /**
  * Three-column node view for the graph editor: run inputs left, node settings
- * center (Parameters, Settings and Docs tabs) and run outputs right, with
- * resizable and movable center column, a small identity header and the pin,
- * debug and disable/delete footer actions.
+ * center (Parameters and Settings tabs, Docs from the header link) and run
+ * outputs right, with a resizable and movable center column, one single header
+ * carrying the node identity and the pin, debug, disable/delete actions, and no
+ * footer.
  * @category Graph
  */
 @Component({
@@ -122,10 +114,7 @@ interface IGraphNodeViewMoveDrag {
     DcfAlertComponent,
     DcfBadgeComponent,
     DcfButtonComponent,
-    DcfCardComponent,
-    DcfEmptyStateComponent,
     DcfIconComponent,
-    DcfTabComponent,
     GraphIoViewerComponent,
     GraphNodeInlineEditorComponent,
     GraphWorkflowInputEditorComponent,
@@ -146,9 +135,6 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Tailwind class map of the view (`theme.ts`). */
   protected readonly theme: IGraphNodeViewTheme = graphNodeViewTheme;
-  /** Theme override of the kit tab component used by the center column. */
-  protected readonly tabsTheme = graphNodeViewTabsTheme;
-
   /** The shared inspection store driving which node is shown. */
   protected get store(): typeof graphInspection {
     return graphInspection;
@@ -331,14 +317,11 @@ export class GraphNodeViewComponent implements AfterViewInit {
   private readonly activeTabSignal = signal<GraphNodeViewTab>('parameters');
   /** Currently active center tab. */
   protected readonly activeTab = this.activeTabSignal.asReadonly();
-  /** Center tab items in display order (Parameters, Settings, Docs). */
+  /** Center tab items in display order (Parameters, Settings); Docs opens from the header link. */
   protected readonly tabs = computed<{ title: string; value: GraphNodeViewTab }[]>(() => [
     { title: this.i18n.key('graph.editor.node.parameters', 'Parameters'), value: 'parameters' },
     { title: this.i18n.key('graph.editor.node.settings', 'Settings'), value: 'settings' },
-    { title: this.i18n.key('graph.editor.node.docs', 'Docs'), value: 'docs' },
   ]);
-  /** Index of the active tab in {@link tabs}. */
-  protected readonly activeTabIndex = computed(() => this.tabs().findIndex((tab) => tab.value === this.activeTab()));
 
   /** Nested body node the reviewer expanded, or `null`. */
   protected readonly expandedNestedNodeId = signal<string | null>(null);
@@ -351,6 +334,14 @@ export class GraphNodeViewComponent implements AfterViewInit {
     retry: this.i18n.key('graph.editor.node.view.retry', 'Retry result fetch'),
     fetchFailed: this.i18n.key('graph.editor.node.view.fetch_failed', 'Could not fetch the run result'),
     running: this.i18n.key('graph.editor.node.view.running', 'Running…'),
+    inputLabel: this.i18n.key('graph.editor.node.view.input_label', 'Input'),
+    outputLabel: this.i18n.key('graph.editor.node.view.output_label', 'Output'),
+    inputEmptyTitle: this.i18n.key('graph.editor.node.view.no_input_data', 'No input data'),
+    outputEmptyTitle: this.i18n.key('graph.editor.node.view.no_output_data', 'No output data'),
+    executeStep: this.i18n.key('graph.editor.node.view.execute_step', 'Execute step'),
+    close: this.i18n.key('graph.editor.node.view.close', 'Close node details'),
+    docs: this.i18n.key('graph.editor.node.view.docs_link', 'Docs'),
+    tabs: this.i18n.key('graph.editor.node.view.tabs', 'Node settings'),
     nodeId: this.i18n.key('graph.editor.node.view.settings.node_id', 'Node id'),
     kind: this.i18n.key('graph.editor.node.view.settings.kind', 'Kind'),
     sourceClass: this.i18n.key('graph.editor.node.view.settings.source_class', 'Source class'),
@@ -503,14 +494,29 @@ export class GraphNodeViewComponent implements AfterViewInit {
   }
 
   /**
-   * Selects the center tab from the kit tab component's change event.
-   * @param item - Activated tab item; its `value` is the tab identifier.
+   * Tailwind classes of one center tab button (`tab` plus its active or idle state).
+   * @param tab - Tab identifier.
+   * @returns {string} The tab class string.
    */
-  protected onTabChange(item: { value?: string }): void {
-    const value = item.value;
-    if (value === 'parameters' || value === 'settings' || value === 'docs') {
-      this.setActiveTab(value);
-    }
+  protected tabClass(tab: GraphNodeViewTab): string {
+    return this.activeTab() === tab
+      ? `${this.theme.tab} ${this.theme.tabActive}`
+      : `${this.theme.tab} ${this.theme.tabInactive}`;
+  }
+
+  /**
+   * Shows the Docs pane from the header docs link, or returns to Parameters when Docs is already open.
+   */
+  protected toggleDocs(): void {
+    this.activeTabSignal.update((tab) => (tab === 'docs' ? 'parameters' : 'docs'));
+  }
+
+  /**
+   * Closes the node-view dialog by clearing the dialog intent; the hosting dialog follows its
+   * `[open]` binding and restores focus.
+   */
+  protected closeDialog(): void {
+    this.store.closeDialog();
   }
 
   /**
@@ -657,8 +663,10 @@ export class GraphNodeViewComponent implements AfterViewInit {
   /** Last debug action failure message, when the latest call failed. */
   protected readonly debugError = this.nodeExecution.lastError;
 
-  /** Localized Test step label. */
-  protected readonly testStepLabel = computed(() => this.i18n.key('graph.editor.node.test-step', 'Test step'));
+  /** Localized Execute step label shown on the tab bar action. */
+  protected readonly executeStepLabel = computed(() =>
+    this.i18n.key('graph.editor.node.view.execute_step', 'Execute step')
+  );
   /** Localized Run from node label. */
   protected readonly runFromNodeLabel = computed(() =>
     this.i18n.key('graph.editor.node.run-from-node', 'Run from node')

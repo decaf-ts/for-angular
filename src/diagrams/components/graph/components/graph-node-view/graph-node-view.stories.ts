@@ -1,11 +1,12 @@
 /**
  * @module for-angular/graph/components/graph-node-view/graph-node-view.stories
  * @description Storybook stories for {@link GraphNodeViewComponent}.
- * @summary Covers the three-column node view: a node never run (empty states in both side
- * columns), a node with run data, a pending fetch, a failed fetch with the retry action, a
- * failed payload rendered by the output viewer, a trigger node without an input column, the wide
- * code node, a boundary node with the workflow-input form, a loop node with its body nodes, the
- * Settings validation pane, and the closing `Dark mode` story. Every input is bound from args
+ * @summary Covers the three-column node view: a node never run (small centered empty states
+ * with an action in both side columns), a node with run data, a pending fetch, a failed fetch
+ * with the retry action, a failed payload rendered by the output viewer, a trigger node without
+ * an input column, the wide code node, a boundary node with the workflow-input form, a loop
+ * node with its body nodes, the Settings validation pane, the header Docs link pane, and the
+ * closing `Dark mode` story. Every input is bound from args
  * (`runState`, `validationIssues`, `workflowInputForm`, `workflowInputFields`) and `retryEvent`
  * is wired with `fn()`. The open node and its payload are seeded into the shared `graphInspection`
  * store by each story's render, as the host does.
@@ -194,8 +195,9 @@ type Story = StoryObj<GraphNodeViewComponent>;
 
 /**
  * @description Node with run data.
- * @summary The three columns show inputs and outputs; the status badge is `success`, and the
- * footer offers Pin, Test step, Run from node, Disable and Delete.
+ * @summary The three columns show inputs and outputs; the status badge is `success`, the single
+ * header carries Docs plus the pin, run-from-node, disable and delete icon actions, and the tab
+ * bar offers Execute step.
  */
 export const Default: Story = {
   args: { runState: 'ready' },
@@ -203,8 +205,8 @@ export const Default: Story = {
 
 /**
  * @description Node that has not run.
- * @summary The side columns render explicit empty states ("No run data yet" plus the idle
- * reason); the center column still shows the node settings.
+ * @summary The side columns render small centered empty states (icon, short line, an existing
+ * action and the idle reason); the center column still shows the node settings.
  */
 export const NeverRun: Story = {
   name: 'Never run',
@@ -235,7 +237,7 @@ export const FailedFetch: Story = {
 
 /**
  * @description Failed run payload.
- * @summary The output column keeps the I/O viewer on the error path and the footer offers
+ * @summary The output column keeps the I/O viewer on the error path and the header offers
  * Retry from failed.
  */
 export const ErrorPayload: Story = {
@@ -331,6 +333,20 @@ export const ValidationIssues: Story = {
       (tab) => tab.textContent?.trim() === 'Settings'
     );
     if (settings) await fireEvent.click(settings);
+  },
+};
+
+/**
+ * @description Header Docs link opens the Docs pane.
+ * @summary Clicking the header docs link replaces the center panes with the node description,
+ * kind and source class; clicking a tab returns to the node settings.
+ */
+export const DocsPane: Story = {
+  name: 'Docs pane',
+  args: { runState: 'ready' },
+  play: async ({ canvasElement }) => {
+    const docs = canvasElement.querySelector<HTMLButtonElement>('[data-node-view-docs]');
+    if (docs) await fireEvent.click(docs);
   },
 };
 

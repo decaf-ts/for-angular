@@ -25,7 +25,7 @@ const GRAPH_PORT_FIELD_LABELS: Record<string, string> = {
   port_expose: 'Click to expose as port',
   wired_from_upstream: 'wired from upstream',
   exposed_for_downstream: 'exposed for downstream',
-  value_mode: 'Value input mode',
+  value_mode_label: 'Value input mode',
   'value_mode.literal': 'Value',
   'value_mode.expression': 'Code',
   'value_mode.template': 'Template',
@@ -120,6 +120,13 @@ export class GraphPortFieldComponent implements OnInit {
 
   /** Sample data used by the expression/template preview. */
   @Input() previewContext: GraphPreviewContext | null = null;
+
+  /**
+   * Flat variant used by the node details dialog: borderless field rows (label above the control)
+   * whose mode chips appear on hover or focus while staying keyboard reachable. The inspector dock
+   * keeps the default field-card look.
+   */
+  @Input() flat = false;
 
   readonly _useAsPort = signal(false);
   readonly _value = signal('');
@@ -229,12 +236,33 @@ export class GraphPortFieldComponent implements OnInit {
   @Output() fieldChange = new EventEmitter<GraphPortFieldChange>();
   @Output() fieldModeChangeEvent = new EventEmitter<GraphPortFieldModeChange>();
 
-  /** Root card classes: base card plus the port-mode and output-port accents. */
-  protected readonly rootClass = computed(() =>
-    [this.theme.root, this.useAsPort() ? this.theme.rootPort : '', this.isOutput() ? this.theme.rootOutput : '']
-      .filter(Boolean)
-      .join(' ')
-  );
+  /**
+   * Root field classes: base card plus the port-mode and output-port accents, or the borderless
+   * flat row when the flat variant is active.
+   * @returns {string} The root class string.
+   */
+  protected rootClass(): string {
+    return this.flat
+      ? [
+          this.theme.rootFlat,
+          this.useAsPort() ? this.theme.rootPortFlat : '',
+          this.isOutput() ? this.theme.rootOutput : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : [this.theme.root, this.useAsPort() ? this.theme.rootPort : '', this.isOutput() ? this.theme.rootOutput : '']
+          .filter(Boolean)
+          .join(' ');
+  }
+
+  /**
+   * Label-row chip cluster classes: the flat variant hides the chips until hover or focus, while
+   * keeping them focusable and keyboard reachable.
+   * @returns {string} The controls class string.
+   */
+  protected controlsClass(): string {
+    return this.flat ? `${this.theme.controls} ${this.theme.controlsFlat}` : this.theme.controls;
+  }
 
   /** Port-toggle classes: base dot plus its selected/resting state. */
   protected readonly ballClass = computed(() =>

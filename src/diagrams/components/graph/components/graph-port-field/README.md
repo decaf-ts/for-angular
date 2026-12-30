@@ -24,6 +24,9 @@ screen authors.
 - `field` (`GraphPortFieldConfig`): `port`, `label`, `type`, `value`, `useAsPort`, optional
   `valueMode`, `language` and `valueModes`. Defaults to an empty input text port.
 - `previewContext` (`GraphPreviewContext | null`): sample data for expression/template previews.
+- `flat` (`boolean`, default `false`): borderless field-row variant used by the node details
+  dialog — no card, label above the control, mode chips revealed on hover/focus while staying
+  keyboard reachable. The inspector dock keeps the default field-card look.
 - Outputs: `fieldChange` (`{ property, value, useAsPort }`), `fieldModeChangeEvent`
   (`{ property, mode, language? }`).
 - Public methods: `modeLabel(key)`, `setValueMode(mode)`, `toggleFx()`, `convertToPort()`,
@@ -47,8 +50,9 @@ screen authors.
 
 ## Styling
 
-- All class strings live in `theme.ts` (`graphPortFieldTheme`): `root`, `rootPort`,
-  `rootOutput`, `ball`, `ballIdle`, `ballActive`, `content`, `labelRow`, `label`, `controls`,
+- All class strings live in `theme.ts` (`graphPortFieldTheme`): `root`, `rootPort`, `rootFlat`,
+  `rootPortFlat`, `rootOutput`, `ball`, `ballIdle`, `ballActive`, `content`, `labelRow`, `label`,
+  `controls`, `controlsFlat`,
   `modes`, `modeButton`, `fxButton`, `convertButton`, `modelBuilder`, `preview`,
   `previewHead`, `previewLabel`, `previewValue`, `previewValueOk`, `previewValueError`,
   `previewHint`, `portText`, `portName`, `portHint`, `splitButton` and `chipButtonTheme`.

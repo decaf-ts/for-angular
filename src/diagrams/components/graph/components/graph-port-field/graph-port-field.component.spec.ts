@@ -55,12 +55,14 @@ function userControlledPort(overrides: Partial<GraphPortFieldConfig['port']> = {
 /** Mounts the port field with the given config and optional preview context. */
 function render(
   field: GraphPortFieldConfig,
-  previewContext: GraphPreviewContext | null = null
+  previewContext: GraphPreviewContext | null = null,
+  flat = false
 ): ComponentFixture<GraphPortFieldComponent> {
   TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(GraphPortFieldComponent);
   fixture.componentInstance.field = field;
   fixture.componentInstance.previewContext = previewContext;
+  fixture.componentInstance.flat = flat;
   fixture.detectChanges();
   return fixture;
 }
@@ -349,7 +351,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     });
 
     it('routes a ball click through the port value mode', () => {
-      const fixture = render(userControlledConfig({ value: '' }));
+      const fixture = render(config({ port: userControlledPort(), value: '', valueMode: 'literal' }));
       const modes: GraphPortFieldModeChange[] = [];
       fixture.componentInstance.fieldModeChangeEvent.subscribe((change) => modes.push(change));
 
@@ -361,5 +363,31 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
       expect(fixture.componentInstance.valueMode()).toBe('port');
       expect(modes.at(-1)).toEqual({ property: 'value', mode: 'port', language: undefined });
     });
+  });
+});
+
+describe('GraphPortFieldComponent — flat variant', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('renders a borderless row and reveals the mode chips on hover/focus while keeping them reachable', () => {
+    const fixture = render(config({ port: userControlledPort(), value: '', valueMode: 'literal' }), null, true);
+
+    const root = fixture.nativeElement.querySelector('div') as HTMLElement;
+    expect(root.className.split(/\s+/)).toContain('group/field');
+    expect(root.className).not.toContain('rounded-lg');
+    const controls = fixture.nativeElement.querySelector('span[class*="group-hover/field"]') as HTMLElement;
+    expect(controls).not.toBeNull();
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-button button')) as HTMLButtonElement[];
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(buttons.every((button) => !button.disabled)).toBe(true);
+  });
+
+  it('keeps the field card look by default', () => {
+    const fixture = render(config({ port: userControlledPort(), value: '', valueMode: 'literal' }));
+    const root = fixture.nativeElement.querySelector('div') as HTMLElement;
+    expect(root.className).toContain('rounded-lg');
+    expect(fixture.nativeElement.querySelector('span[class*="group-hover/field"]')).toBeNull();
   });
 });

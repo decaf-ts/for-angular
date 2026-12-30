@@ -11,8 +11,8 @@
   <div [class]="theme.content">
     @if (!useAsPort()) {
       <div [class]="theme.labelRow">
-        <span [class]="theme.label">{{ fieldLabel() }}</span>
-        <span [class]="theme.controls">
+        <span [class]="flat ? theme.labelFlat : theme.label">{{ fieldLabel() }}</span>
+        <span [class]="controlsClass()">
           @if (canConvertToPort()) {
             <ngx-decaf-button
               size="small"
@@ -44,7 +44,7 @@
             <span
               [class]="theme.modes"
               role="group"
-              [attr.aria-label]="modeLabel('value_mode')"
+              [attr.aria-label]="modeLabel('value_mode_label')"
             >
               @for (mode of valueModeButtons(); track mode) {
                 <ngx-decaf-button

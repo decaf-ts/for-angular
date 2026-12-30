@@ -1,15 +1,26 @@
 # `app-graph-node-view`
 
-Three-column node details view for the graph editor (n8n's node details view): the run inputs on
-the left, the node settings in the center (`Parameters`, `Settings` and `Docs` tabs) and the run
-outputs on the right, with the loop body nodes under the output viewer. It fills its host and is
-projected inside `ngx-decaf-dialog` by `app-graph-renderer`, which opens it when
-`graphInspection.dialogNodeId()` is set (double-click / Enter on a member node or boundary badge);
-the switch node keeps its cases modal before it has run. The component never imports the dialog
-and leaves the inspector dock (`app-graph-node-inspection`) working from its own
-`graphInspection.openNodeId()` intent. Built on the kit standard (`ngx-decaf-tab`, `ngx-decaf-badge`, `ngx-decaf-alert`,
-`ngx-decaf-empty-state`, `ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-card`) and reuses
-`app-graph-io-viewer`, `app-graph-node-inline-editor` and `app-graph-workflow-input-editor`.
+Three-column node details view for the graph editor (n8n's node details view layout): the run
+inputs on the left, the node settings in the raised center column (`Parameters` and `Settings`
+tabs, with the Docs link in the header) and the run outputs on the right, with the loop body
+nodes under the output viewer. It fills its host and is projected inside a headless
+`ngx-decaf-dialog` by `app-graph-renderer`, which opens it when `graphInspection.dialogNodeId()`
+is set (double-click / Enter on a member node or boundary badge); the switch node keeps its cases
+modal before it has run. The component never imports the dialog and leaves the inspector dock
+(`app-graph-node-inspection`) working from its own `graphInspection.openNodeId()` intent. Built
+on the kit standard (`ngx-decaf-badge`, `ngx-decaf-alert`, `ngx-decaf-button`,
+`ngx-decaf-icon`) and reuses `app-graph-io-viewer`, `app-graph-node-inline-editor` (flat variant)
+and `app-graph-workflow-input-editor`.
+
+## Single header
+
+One header, drawn by the view itself (the hosting dialog is `headless`, so it renders no second
+title or frame): node icon and node name on the left with the status badge; on the right the
+Docs link (only when the node has a description) and the node actions as icon buttons with
+tooltips — Pin/Unpin, Run from node, Retry from failed (failed node only), Disable/Enable,
+Delete (member nodes if the engine allows editing) and Close (`data-testid="graph-node-view-close"`,
+which calls `graphInspection.closeDialog()`). There is no footer bar. The inline editor's
+Save/Cancel row is compact and carries no repeated node title.
 
 ## Consumer API
 
@@ -28,10 +39,9 @@ Inputs mirror the inspector dock: `runState` (`'idle' | 'pending' | 'ready' | 'f
 (`FormGroup | null`) and `workflowInputFields` (`WorkflowInputFieldDefinition[]`). Output:
 `retryEvent` (re-fetch the failed run result). The open node and payload come from the dialog
 intent of the shared `graphInspection` store (`dialogNodeId`/`dialogPayload`/`inspections`).
-`app-graph-renderer` projects it inside a `size="full"` `ngx-decaf-dialog` with the fullscreen
-toggle and a generic dialog header title (`graph.editor.node.view.dialog_title`) so the node title
-is not duplicated between the dialog header and the view header; closing the dialog (X, Escape,
-mask) calls `graphInspection.closeDialog()`.
+`app-graph-renderer` projects it inside a `size="full"` `[headless]="true"` `ngx-decaf-dialog`
+with a generic accessible name (`graph.editor.node.view.dialog_title`); closing the dialog (X,
+Escape, mask) calls `graphInspection.closeDialog()`.
 
 Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapabilityService`,
 `GraphNodeExecutionService`, `GraphNodePinningService`, plus optional `GraphWorkflowDocumentStore`
@@ -39,35 +49,40 @@ and `GraphNodeCatalogService`.
 
 ## Column behaviour
 
-- Always three columns (input | settings | output), also for a node that has not run: the side
-  columns render explicit empty states. Trigger nodes (`isTriggerPaletteEntry`) have no input
-  column (`inputless` pane type).
+- Always three columns (input | settings | output), also for a node that has not run: the flat,
+  recessive side panes carry a small uppercase `INPUT` / `OUTPUT` label and small centered empty
+  states (icon, one short line, an existing action — Run from node / Execute step — and the short
+  hint). Trigger nodes (`isTriggerPaletteEntry`) have no input column (`inputless` pane type).
+- The center column is visually raised (own surface, shadow and hairlines). Its tab bar holds
+  the `Parameters` and `Settings` tabs plus the `Execute step` action on the right; Docs opens
+  from the header docs link.
 - Center defaults: 420px regular, 640px for wide editors (`core.utility.code`), 480px when there
   is no input column; the side columns share the rest equally.
 - Minimums: center 368px, sides 120px (280px when the column has content: the input column when a
   payload landed, the output column when a payload or loop body nodes exist).
-- Resize by dragging either edge of the center column; move the center column by its top drag
-  handle; double-click on any handle resets. All handles are focusable `role="separator"`
-  controls: ArrowLeft/ArrowRight resize or move by 16px, Home/End jump to the bounds.
+- Resize by dragging either edge of the center column; move the center column by its protruding
+  top drag tab (the `|||` grip); double-click on any handle resets. All handles are focusable
+  `role="separator"` controls: ArrowLeft/ArrowRight resize or move by 16px, Home/End jump to the
+  bounds.
 - Widths persist in `localStorage` per pane type (`dcf.graph-node-view.panelWidth_<PANE>`); they
   never persist before the host is measured (`ResizeObserver`). Below 900px the columns stack and
   the handles hide.
-- Columns touch, divided by one hairline border; each column scrolls on its own. The small
-  header carries the node icon, title, kind and `ngx-decaf-badge` status.
 
 ## Content and actions
 
-- Input column: `app-graph-io-viewer` for `inputs`; `ngx-decaf-empty-state` when no run data;
-  `ngx-decaf-alert` plus `Retry result fetch` when the fetch failed (`retryEvent`).
-- Center: `ngx-decaf-tab` with Parameters (inline editor for member nodes, workflow-input editor
-  for boundary nodes, read-only notice when the engine blocks editing), Settings (facts plus
-  validation issues) and Docs (description, kind and source class). There is no Output tab.
+- Input column: `app-graph-io-viewer` for `inputs` (no inner title; the pane label names it);
+  the small empty state when no run data; `ngx-decaf-alert` plus `Retry result fetch` when the
+  fetch failed (`retryEvent`).
+- Center: Parameters carries the flat inline editor for member nodes (label above the control,
+  borderless port rows whose mode chips show on hover or focus and stay keyboard reachable), the
+  workflow-input editor for boundary nodes and the read-only notice when the engine blocks
+  editing; Settings carries the facts plus validation issues; Docs carries the description, kind
+  and source class.
 - Output column: `app-graph-io-viewer` for `outputs` (error path keeps the viewer), the same
   empty/failed states and the loop body nodes below (`core.flow.break` derives its payload from
   the enclosing loop result).
-- Footer: Pin/Unpin, Test step, Run from node, Retry from failed, Disable/Enable and Delete node,
-  with the pin/debug error alerts. Inline saves, disable and delete write the canonical document
-  through `GraphWorkflowDocumentStore.updateNode/removeNode`; Delete closes the store.
+- Inline saves, disable and delete write the canonical document through
+  `GraphWorkflowDocumentStore.updateNode/removeNode`; Delete closes the store/dialog.
 
 ## Shared state
 
@@ -78,8 +93,8 @@ nodes, meta, inline-save patch and debug inputs) lives in
 
 ## Styling
 
-- Class strings, layout constants and the tab override live in `theme.ts` (`graphNodeViewTheme`,
-  `graphNodeViewTabsTheme`); every colour utility carries its `dark:` counterpart and sizes derive
+- Class strings, layout constants and the raised/recessive column treatments live in `theme.ts`
+  (`graphNodeViewTheme`); every colour utility carries its `dark:` counterpart and sizes derive
   from `--dcf-control-height`. The component stylesheet only makes the host fill its container.
 - Every user-facing string is a `graph.editor.node.*` locale key in
   `src/assets/i18n/en.json` and `pt.json`.
@@ -92,16 +107,21 @@ nodes, meta, inline-save patch and debug inputs) lives in
 - The move handle only renders when there is an input column.
 - An in-flight resize/move drag is cleared when the open node changes (an effect on
   `dialogNodeId`), so a missed pointer release never carries over to the next node.
+- The dialog is `headless` on purpose: the view owns the single header, so the dialog must not
+  render its own title row above it.
+- Flat port-field styling is gated by the `flat` input: `app-graph-node-inspection` keeps the
+  default field-card look.
 
 ## Spec and stories
 
 - [`graph-node-view.component.spec.ts`](./graph-node-view.component.spec.ts) proves the three
-  columns and their widths, the trigger layout, the empty/failed/payload run states, the tabs and
-  validation issues, keyboard resize/move, double-click reset, width persistence, the stacked
-  layout, loop body nodes, the footer actions, the read-only notice and the `theme.ts` contract.
+  columns and their widths, the trigger layout, the single header actions, the empty/failed/
+  payload run states, the Parameters/Settings tabs and header Docs link, validation issues,
+  keyboard resize/move, double-click reset, width persistence, the stacked layout, loop body
+  nodes, the read-only notice and the `theme.ts` contract.
 - [`../graph-node-shared/graph-node-inspection-state.spec.ts`](../graph-node-shared/graph-node-inspection-state.spec.ts)
   proves the shared run-view projections.
 - [`graph-node-view.stories.ts`](./graph-node-view.stories.ts) covers a node never run, run data,
   pending and failed fetches, an error payload, trigger, code, boundary and loop nodes, validation
-  issues and dark mode.
+  issues, the Docs pane and dark mode.
 - Run with `npm run test:fast -- --include='diagrams/components/graph/components/graph-node-view/**/*.spec.ts' --include='diagrams/components/graph/components/graph-node-shared/**/*.spec.ts'`.

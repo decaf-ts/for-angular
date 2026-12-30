@@ -972,7 +972,15 @@
             "move": "Move node settings column",
             "reset": "Double-click to reset"
           },
-          "dialog_title": "Node details"
+          "dialog_title": "Node details",
+          "input_label": "Input",
+          "output_label": "Output",
+          "no_input_data": "No input data",
+          "no_output_data": "No output data",
+          "execute_step": "Execute step",
+          "close": "Close node details",
+          "docs_link": "Docs",
+          "tabs": "Node settings"
         }
       },
       "port": {
@@ -990,7 +998,17 @@
           "expression_short": "{ }",
           "template_short": "T",
           "formula_short": "ƒ"
-        }
+        },
+        "convert_to_port": "Convert to port",
+        "convert_to_port_hint": "Use a value supplied by an upstream connection instead",
+        "fx": "fx",
+        "fx_hint": "Switch between a literal value and an expression",
+        "value_mode_label": "Value input mode",
+        "preview": "Preview",
+        "preview_run": "Preview",
+        "preview_prompt": "Run a preview against sample input data.",
+        "preview_error": "Preview error",
+        "add_output_split": "Add output split"
       },
       "switch": {
         "cancel": "Cancel",
@@ -1020,7 +1038,19 @@
           "lt": "less than (<)",
           "lte": "less or equal (<=)",
           "exists": "exists (not null/undefined)"
-        }
+        },
+        "mode_graphical": "Graphical",
+        "mode_code": "Code",
+        "composite_condition": "Composite condition",
+        "composite_hint": "This condition uses and/or/not. Switch to code mode to edit it.",
+        "convert_to_code": "Convert to code",
+        "parse_failed": "This code cannot be represented graphically; keep editing it as code.",
+        "use_from_port": "Use from upstream port",
+        "use_configured": "Use configured condition",
+        "port_delegated": "Condition supplied by an upstream connection.",
+        "preview": "Preview",
+        "preview_run": "Preview",
+        "preview_prompt": "Run a preview against sample input data."
       }
     },
     "workflows": {

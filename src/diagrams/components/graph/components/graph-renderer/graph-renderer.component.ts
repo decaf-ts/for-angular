@@ -641,9 +641,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** The unified right-hand inspector dock (§4.1/§4.3, UI8). */
   readonly inspection = graphInspection;
   /**
-   * Localized header title of the node-view dialog. Generic on purpose: the
-   * projected `app-graph-node-view` carries the node title, kind and status, so
-   * repeating the node title here would duplicate it.
+   * Localized accessible name of the node-view dialog. The dialog renders
+   * headless, so the projected `app-graph-node-view` owns the single visible
+   * header; this title only names the dialog for assistive technology.
    */
   protected readonly nodeViewTitle = computed(() =>
     this.i18n.key('graph.editor.node.view.dialog_title', 'Node details')

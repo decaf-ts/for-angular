@@ -972,7 +972,15 @@
             "move": "Mover coluna de definições do nó",
             "reset": "Duplo clique para repor"
           },
-          "dialog_title": "Detalhes do nó"
+          "dialog_title": "Detalhes do nó",
+          "input_label": "Entrada",
+          "output_label": "Saída",
+          "no_input_data": "Sem dados de entrada",
+          "no_output_data": "Sem dados de saída",
+          "execute_step": "Executar passo",
+          "close": "Fechar detalhes do nó",
+          "docs_link": "Documentação",
+          "tabs": "Definições do nó"
         }
       },
       "port": {
@@ -990,7 +998,17 @@
           "expression_short": "{ }",
           "template_short": "M",
           "formula_short": "ƒ"
-        }
+        },
+        "convert_to_port": "Converter em porta",
+        "convert_to_port_hint": "Usar um valor fornecido por uma ligação a montante",
+        "fx": "fx",
+        "fx_hint": "Alternar entre um valor literal e uma expressão",
+        "value_mode_label": "Modo de entrada do valor",
+        "preview": "Pré-visualização",
+        "preview_run": "Pré-visualizar",
+        "preview_prompt": "Executa uma pré-visualização com dados de entrada de exemplo.",
+        "preview_error": "Erro de pré-visualização",
+        "add_output_split": "Adicionar divisão de saída"
       },
       "switch": {
         "cancel": "Cancelar",
@@ -1020,7 +1038,19 @@
           "lt": "menor que (<)",
           "lte": "menor ou igual (<=)",
           "exists": "existe (não nulo/indefinido)"
-        }
+        },
+        "mode_graphical": "Gráfico",
+        "mode_code": "Código",
+        "composite_condition": "Condição composta",
+        "composite_hint": "Esta condição usa and/or/not. Muda para o modo de código para a editar.",
+        "convert_to_code": "Converter em código",
+        "parse_failed": "Este código não pode ser representado graficamente; continua a editá-lo como código.",
+        "use_from_port": "Usar da porta a montante",
+        "use_configured": "Usar condição configurada",
+        "port_delegated": "Condição fornecida por uma ligação a montante.",
+        "preview": "Pré-visualização",
+        "preview_run": "Pré-visualizar",
+        "preview_prompt": "Executa uma pré-visualização com dados de entrada de exemplo."
       }
     },
     "workflows": {

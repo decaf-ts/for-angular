@@ -227,6 +227,16 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       expect(portFieldOf(fixture)._value()).toBe('alpha');
       fixture.destroy();
     });
+    it('flat variant drops the repeated node title and passes the flat look to the port fields', async () => {
+      const fixture = mount(false);
+      fixture.componentInstance.flat = true;
+      await openNode(fixture, 'log-a', nodeData(kind, 'Repeated Title', [TEXT_PORT]), literalOf('alpha'));
+
+      expect(fixture.nativeElement.querySelector('header')).toBeNull();
+      expect(fixture.nativeElement.textContent).not.toContain('Repeated Title');
+      expect(portFieldOf(fixture).flat).toBe(true);
+      fixture.destroy();
+    });
   });
 
   describe('condition editor', () => {

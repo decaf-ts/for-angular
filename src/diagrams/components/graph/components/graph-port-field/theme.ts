@@ -15,6 +15,9 @@
  * `.dcf-touch-target-hit`.
  * @property {string} root - Field card base: flat surface, 1px border, rounding and padding.
  * @property {string} rootPort - Port-mode accent: brand border and tinted surface.
+ * @property {string} rootFlat - Borderless field row used by the flat node-details variant.
+ * @property {string} rootPortFlat - Port-mode text accent of the flat variant.
+ * @property {string} labelFlat - Flat-variant field label (sentence case above the control).
  * @property {string} rootOutput - Output-port accent: success-coloured left edge.
  * @property {string} ball - Port toggle base (kit button unstyled): round 14px dot, hit-area expansion, focus ring and disabled state.
  * @property {string} ballIdle - Resting port toggle: outlined grey dot, brand border on hover.
@@ -23,6 +26,7 @@
  * @property {string} labelRow - Label plus control chips row.
  * @property {string} label - Field label (uppercase caption).
  * @property {string} controls - Right-aligned chip cluster.
+ * @property {string} controlsFlat - Reveal-on-hover/focus modifier of the flat variant chips.
  * @property {string} modes - Value-mode chip group.
  * @property {string} modeButton - Value-mode chip extras (minimum width, centred glyph).
  * @property {string} fxButton - Expression (`fx`) toggle chip typography.
@@ -47,6 +51,9 @@
 export interface IGraphPortFieldTheme {
   readonly root: string;
   readonly rootPort: string;
+  readonly rootFlat: string;
+  readonly rootPortFlat: string;
+  readonly labelFlat: string;
   readonly rootOutput: string;
   readonly ball: string;
   readonly ballIdle: string;
@@ -55,6 +62,7 @@ export interface IGraphPortFieldTheme {
   readonly labelRow: string;
   readonly label: string;
   readonly controls: string;
+  readonly controlsFlat: string;
   readonly modes: string;
   readonly modeButton: string;
   readonly fxButton: string;
@@ -87,6 +95,9 @@ export const graphPortFieldTheme = {
     'mb-1.5 flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-2 transition-colors ' +
     'dark:border-gray-700 dark:bg-gray-800',
   rootPort: 'border-primary-500/40 bg-primary-50/60 dark:border-primary-400/40 dark:bg-primary-500/10',
+  rootFlat: 'group/field mb-1 flex items-start gap-2',
+  rootPortFlat: 'text-primary-700 dark:text-primary-300',
+  labelFlat: 'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-700 dark:text-gray-200',
   rootOutput: 'border-l-2 border-l-success-500',
   ball:
     'dcf-touch-target-hit mt-[calc(var(--dcf-control-height)*1/6)] inline-flex size-3.5 shrink-0 cursor-pointer ' +
@@ -100,6 +111,7 @@ export const graphPortFieldTheme = {
   labelRow: 'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
   label: 'text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400',
   controls: 'inline-flex flex-wrap items-center justify-end gap-1',
+  controlsFlat: 'opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100',
   modes: 'inline-flex items-center gap-0.5',
   modeButton: 'min-w-[max(1.5rem,calc(var(--dcf-control-height)*11/18))] justify-center whitespace-nowrap',
   fxButton: 'italic',

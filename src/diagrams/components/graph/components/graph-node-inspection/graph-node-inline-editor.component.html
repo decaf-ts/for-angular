@@ -1,11 +1,10 @@
 <form class="grid min-w-0 gap-3" (submit)="$event.preventDefault()">
-  <header class="flex items-center justify-between gap-2">
-    <strong class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ nodeData?.title }}</strong>
-    <div class="flex shrink-0 gap-1.5">
+  @if (flat) {
+    <div class="flex items-center justify-end gap-1.5">
       <ngx-decaf-button
         size="small"
         color="light"
-        fill="outline"
+        fill="clear"
         (clickEvent)="cancel()"
       >{{ label('cancel') }}</ngx-decaf-button>
       <ngx-decaf-button
@@ -15,7 +14,25 @@
         (clickEvent)="save()"
       >{{ label('save') }}</ngx-decaf-button>
     </div>
-  </header>
+  } @else {
+    <header class="flex items-center justify-between gap-2">
+      <strong class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ nodeData?.title }}</strong>
+      <div class="flex shrink-0 gap-1.5">
+        <ngx-decaf-button
+          size="small"
+          color="light"
+          fill="outline"
+          (clickEvent)="cancel()"
+        >{{ label('cancel') }}</ngx-decaf-button>
+        <ngx-decaf-button
+          size="small"
+          color="primary"
+          fill="solid"
+          (clickEvent)="save()"
+        >{{ label('save') }}</ngx-decaf-button>
+      </div>
+    </header>
+  }
 
   @if (isConditionNode()) {
     <section class="grid min-w-0 gap-2">
@@ -36,6 +53,7 @@
         @for (config of inputFieldConfigs(); track config.port.property) {
           <app-graph-port-field
             [field]="config"
+            [flat]="flat"
             (fieldChange)="onFieldChange($event)"
             (fieldModeChangeEvent)="onFieldModeChange($event)"
           />

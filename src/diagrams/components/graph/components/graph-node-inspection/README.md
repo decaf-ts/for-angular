@@ -46,6 +46,9 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
 - Parameters renders the inline editor for member nodes and the workflow-input editor for
   boundary nodes (input boundaries editable, output boundaries read-only). When the engine
   cannot update workflows (`canUpdateWorkflow` false) a read-only notice replaces the editor.
+- `app-graph-node-inline-editor` accepts `flat` (default `false`): the node details dialog passes
+  `true` for a compact Save/Cancel row without the repeated node title and passes the flat
+  variant on to `app-graph-port-field`; this dock keeps the default look.
 - Settings lists the node facts and the run's structured validation issues. Docs shows the node
   description (node data, then catalogue manifest) plus kind and source class.
 - Output renders the run inputs and outputs through `app-graph-io-viewer` when a payload exists
