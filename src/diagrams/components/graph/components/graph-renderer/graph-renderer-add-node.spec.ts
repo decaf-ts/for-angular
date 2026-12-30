@@ -38,6 +38,7 @@ class DummyRoot {}
 
 interface StoreStub {
   document: Mock;
+  version: Mock;
   addNodeFromManifest: Mock;
   addNode: Mock;
   addEdge: Mock;
@@ -84,6 +85,7 @@ function render(store: StoreStub, template = ''): ComponentFixture<GraphRenderer
 function storeStub(nodes: { id: string; position?: { x: number; y: number } }[] = []): StoreStub {
   return {
     document: vi.fn(() => ({ nodes, edges: [], inputs: [], outputs: [] })),
+    version: vi.fn(() => 0),
     addNodeFromManifest: vi.fn(() => ({ id: 'new-node' })),
     addNode: vi.fn(() => ({ id: 'ghost-new-node' })),
     addEdge: vi.fn(),

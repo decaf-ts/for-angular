@@ -63,6 +63,7 @@ const MANIFESTS = [
 
 interface StoreStub {
   document: Mock;
+  version: Mock;
   addNodeFromManifest: Mock;
   addEdge: Mock;
   addNode: Mock;
@@ -73,6 +74,7 @@ interface StoreStub {
 function storeStub(nodes: { id: string; kind?: string }[] = []): StoreStub {
   return {
     document: vi.fn(() => ({ id: 'wf', name: 'wf', nodes, edges: [], inputs: [], outputs: [] })),
+    version: vi.fn(() => 0),
     addNodeFromManifest: vi.fn(() => ({ id: 'created-node' })),
     addEdge: vi.fn(),
     addNode: vi.fn(),
