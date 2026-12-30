@@ -4,28 +4,27 @@
  * sticky-note annotations.
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
- * component stylesheet carries no palette or dock visual rules. The palette follows the n8n node
- * creator: floating round controls on top, a panel with the search fixed at the top and rows with
- * an icon tile, the node name and its description. The dock follows the n8n right panel: header
+ * component stylesheet carries no palette or dock visual rules. The palette is hosted in the kit
+ * `ngx-decaf-offcanvas` and follows the n8n node creator: a right side panel with the title in the
+ * offcanvas header, the search fixed at the top and rows with an icon tile, the node name and its
+ * description; category and utility rows carry a trailing chevron. The dock follows the n8n right panel: header
  * with the workflow icon and name, underline tabs, and a roomy form with small labels and dashed
  * drop/empty areas.
  */
 
 /**
  * @description Class map of the graph renderer add-node palette.
- * @summary The palette root anchors the popup under the floating toolbar (the top-centre add-node
- * and add-note pill was removed; the right canvas rail opens the palette); the popup stacks the
- * header, the search row and the scrollable entry list. Every colour utility carries its `dark:`
- * counterpart in the same string.
- * @property {string} root - Palette popup anchor over the canvas (centred, default height 4rem, overridden inline by the measured toolbar offset).
- * @property {string} iconSize - Glyph size inside the popup icon actions, a `--dcf-control-height` fraction.
+ * @summary The palette lives inside the kit `ngx-decaf-offcanvas` (non-fullscreen right panel); the
+ * offcanvas owns the dialog chrome, close button, Escape and outside click, while these slots style
+ * the projected palette content: subtitle, search row with optional back control, cheatsheet,
+ * catalogue status lines and the scrollable list of n8n-style rows (icon tile, two-line copy,
+ * favorite star or drill-down chevron). Every colour utility carries its `dark:` counterpart in the
+ * same string; sizes derive from `--dcf-control-height`.
+ * @property {string} body - Palette content column inside the offcanvas body.
+ * @property {string} iconSize - Glyph size inside palette row actions, a `--dcf-control-height` fraction.
  * @property {string} searchIconSize - Glyph size of the palette search leading icon, a `--dcf-control-height` fraction.
- * @property {string} popup - Palette popup surface: width cap, viewport max height, border, rounding, palette and shadow.
- * @property {string} popupCentered - Placement of the toolbar-anchored popup (centred below its anchor); omitted when the popup is pointer-anchored.
- * @property {string} popupHeader - Popup header row holding the surface title and its icon actions.
- * @property {string} popupTitle - Popup title text.
- * @property {string} headerActions - Right-aligned group of header icon actions.
- * @property {string} search - Search row pinned under the header: leading icon, kit input and clear control.
+ * @property {string} subtitle - Secondary line under the offcanvas header (trigger step subtitle).
+ * @property {string} search - Search row pinned under the header: optional back control, leading icon, kit input and clear control.
  * @property {string} searchIcon - Leading search icon colour.
  * @property {string} searchField - Flex wrapper letting the kit input take the remaining width.
  * @property {string} cheatsheet - Keyboard cheat-sheet block; its list of shortcut rows.
@@ -36,21 +35,25 @@
  * @property {string} statusDegraded - Degraded catalogue notice colour.
  * @property {string} statusFailed - Failed catalogue notice colour.
  * @property {string} statusEmpty - Empty-search and empty-step notice colour.
- * @property {string} list - Scrollable entry list container inside the popup.
- * @property {string} group - One discovery group; a top divider separates consecutive groups.
- * @property {string} groupTitle - Group title caption.
+ * @property {string} list - Scrollable row list container inside the offcanvas body.
+ * @property {string} group - One command group inside the list.
+ * @property {string} groupTitle - Command group title caption.
  * @property {string} command - Command palette row button.
+ * @property {string} separator - Hairline separating the category rows from the trailing action rows.
  * @property {string} entryRow - One palette entry row: the entry button plus its favorite toggle.
  * @property {string} entryHost - Host sizing of the entry button: shrinks inside the row and constrains the component's inner wrapper.
- * @property {string} entryButton - Entry button: icon tile, node name and subtitle.
+ * @property {string} entryButton - Row button shared by entry, category, "Other ways…" and "Add another trigger" rows.
  * @property {string} entryIcon - Flat icon tile mirroring the canvas node face; the category colour rides `--graph-accent`.
+ * @property {string} categoryIcon - Neutral icon tile of a category / utility row.
+ * @property {string} categoryIconSvg - Glyph colour inside the neutral category tile.
  * @property {string} entryIconBrand - Brand logo background box inside the tile (asset per `data-brand`).
  * @property {string} entryIconSvg - `catalogue` Tabler icon wrapper inside the tile (category accent colour on the kit icon).
  * @property {string} entryIconImg - `url`/`data:` icon image inside the tile.
  * @property {string} entryIconFallback - Readable letter silhouette shown when the manifest has no icon.
- * @property {string} entryInfo - Two-line text column of an entry row.
- * @property {string} entryTitle - Node name line.
- * @property {string} entrySubtitle - Node description/category line.
+ * @property {string} entryInfo - Two-line text column of a row.
+ * @property {string} entryTitle - Row name line.
+ * @property {string} entrySubtitle - Row description line, clamped to two lines.
+ * @property {string} chevron - Trailing drill-down chevron of category and utility rows.
  * @property {string} favoriteButton - Favorite toggle box shared by both states (no colour).
  * @property {string} favoriteOn - Favorited toggle colour.
  * @property {string} favoriteOff - Not-favorited toggle colour.
@@ -58,14 +61,10 @@
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
 export interface IGraphRendererPaletteTheme {
-  readonly root: string;
+  readonly body: string;
   readonly iconSize: string;
   readonly searchIconSize: string;
-  readonly popup: string;
-  readonly popupCentered: string;
-  readonly popupHeader: string;
-  readonly popupTitle: string;
-  readonly headerActions: string;
+  readonly subtitle: string;
   readonly search: string;
   readonly searchIcon: string;
   readonly searchField: string;
@@ -81,10 +80,13 @@ export interface IGraphRendererPaletteTheme {
   readonly group: string;
   readonly groupTitle: string;
   readonly command: string;
+  readonly separator: string;
   readonly entryRow: string;
   readonly entryHost: string;
   readonly entryButton: string;
   readonly entryIcon: string;
+  readonly categoryIcon: string;
+  readonly categoryIconSvg: string;
   readonly entryIconBrand: string;
   readonly entryIconSvg: string;
   readonly entryIconImg: string;
@@ -92,6 +94,7 @@ export interface IGraphRendererPaletteTheme {
   readonly entryInfo: string;
   readonly entryTitle: string;
   readonly entrySubtitle: string;
+  readonly chevron: string;
   readonly favoriteButton: string;
   readonly favoriteOn: string;
   readonly favoriteOff: string;
@@ -106,19 +109,10 @@ export interface IGraphRendererPaletteTheme {
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
 export const graphRendererPaletteTheme = {
-  root: 'absolute top-16 left-1/2 z-10 -translate-x-1/2',
+  body: 'flex min-h-0 flex-1 flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100',
   iconSize: 'calc(var(--dcf-control-height)*4/9)',
   searchIconSize: 'calc(var(--dcf-control-height)*4/9)',
-  popup:
-    'absolute z-40 flex max-h-[min(420px,60vh)] w-[320px] max-w-[calc(100vw-2rem)] flex-col ' +
-    'overflow-hidden rounded-lg border border-gray-200 bg-white shadow-theme-sm ' +
-    'dark:border-gray-700 dark:bg-gray-900',
-  popupCentered: 'top-full left-1/2 mt-2 -translate-x-1/2',
-  popupHeader:
-    'flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 px-3 py-2 ' +
-    'dark:border-gray-700',
-  popupTitle: 'truncate text-sm font-semibold text-gray-900 dark:text-white',
-  headerActions: 'flex shrink-0 items-center gap-1',
+  subtitle: 'm-0 shrink-0 px-4 pt-3 text-sm text-gray-500 dark:text-gray-400',
   search: 'flex shrink-0 items-center gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-700',
   searchIcon: 'shrink-0 text-gray-400 dark:text-gray-500',
   searchField: 'min-w-0 flex-1',
@@ -129,21 +123,21 @@ export const graphRendererPaletteTheme = {
   kbd:
     'inline-flex min-w-[1.6em] justify-center rounded border border-gray-300 bg-white px-1 ' +
     'text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200',
-  status: 'm-0 shrink-0 border-b border-gray-200 px-3 py-2 text-sm dark:border-gray-700',
+  status: 'm-0 shrink-0 border-b border-gray-200 px-4 py-2 text-sm dark:border-gray-700',
   statusDefault: 'text-gray-500 dark:text-gray-400',
   statusDegraded: 'bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400',
   statusFailed: 'bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400',
   statusEmpty: 'text-gray-500 dark:text-gray-400',
-  list: 'min-h-0 flex-1 overflow-auto p-1',
-  group: 'border-t border-gray-200 py-1 first:border-t-0 dark:border-gray-700',
-  groupTitle:
-    'm-0 px-2 py-1 text-xs font-semibold tracking-[0.08em] text-gray-500 uppercase dark:text-gray-400',
+  list: 'min-h-0 flex-1 overflow-auto p-2',
+  group: 'py-1',
+  groupTitle: 'm-0 px-2 py-1 text-xs font-semibold text-gray-500 dark:text-gray-400',
   command:
     'flex min-h-(--dcf-control-height) w-full cursor-pointer items-center rounded-lg px-3 py-1.5 ' +
     'text-left text-sm text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 ' +
     'focus-visible:-outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-100 ' +
     'dark:hover:bg-white/10 dark:focus-visible:outline-primary-300',
-  entryRow: 'flex items-center gap-1 px-1',
+  separator: 'my-2 border-t border-gray-200 dark:border-gray-700',
+  entryRow: 'flex items-center gap-1',
   entryHost: 'min-w-0 flex-1 [&>div]:min-w-0 [&>div]:flex-1',
   entryButton:
     'flex min-h-(--dcf-control-height) w-full min-w-0 flex-1 cursor-pointer items-center gap-2 ' +
@@ -153,6 +147,10 @@ export const graphRendererPaletteTheme = {
   entryIcon:
     'inline-flex size-[calc(var(--dcf-control-height)*8/9)] shrink-0 items-center justify-center ' +
     'rounded-lg border border-gray-900/10 bg-white dark:border-white/15 dark:bg-gray-800',
+  categoryIcon:
+    'inline-flex size-[calc(var(--dcf-control-height)*8/9)] shrink-0 items-center justify-center ' +
+    'rounded-lg border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-white/[0.04]',
+  categoryIconSvg: 'text-gray-600 dark:text-gray-300',
   entryIconBrand: 'size-[calc(var(--dcf-control-height)*5/9)] shrink-0 bg-contain bg-center bg-no-repeat',
   entryIconSvg: 'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
   entryIconImg: 'size-[calc(var(--dcf-control-height)*5/9)] object-contain',
@@ -161,7 +159,8 @@ export const graphRendererPaletteTheme = {
     'text-[color:var(--graph-accent,var(--dcf-color-primary))]',
   entryInfo: 'flex min-w-0 flex-1 flex-col',
   entryTitle: 'block truncate text-sm font-medium text-gray-900 dark:text-white',
-  entrySubtitle: 'block truncate text-xs text-gray-500 dark:text-gray-400',
+  entrySubtitle: 'block line-clamp-2 text-xs text-gray-500 dark:text-gray-400',
+  chevron: 'inline-flex shrink-0 items-center text-gray-400 dark:text-gray-500',
   favoriteButton:
     'inline-flex h-(--dcf-control-height) w-(--dcf-control-height) shrink-0 cursor-pointer ' +
     'items-center justify-center rounded-full transition-colors hover:bg-gray-100 ' +
@@ -170,6 +169,18 @@ export const graphRendererPaletteTheme = {
   favoriteOn: 'text-warning-600 dark:text-warning-400',
   favoriteOff: 'text-gray-400 dark:text-gray-500',
 } as const satisfies IGraphRendererPaletteTheme;
+
+/**
+ * @description Partial theme override passed to the kit offcanvas hosting the palette.
+ * @summary Replaces only the offcanvas body slot: the palette owns its own scrolling list, so the
+ * body becomes a non-scrolling column and the list scrolls under the pinned search row. Every
+ * other offcanvas slot (panel, header, title, close button) keeps the kit default.
+ * @const graphRendererPaletteOffcanvasTheme
+ * @memberOf module:for-angular/graph/components/graph-renderer/theme
+ */
+export const graphRendererPaletteOffcanvasTheme = {
+  body: 'dcf-offcanvas-body flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain p-0',
+} as const;
 
 /**
  * @description Class map of the graph renderer right-hand inspector dock.

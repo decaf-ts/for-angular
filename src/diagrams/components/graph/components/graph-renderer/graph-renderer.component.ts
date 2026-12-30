@@ -4,7 +4,6 @@ import {
   computed,
   effect,
   ElementRef,
-  HostListener,
   inject,
   Injector,
   input,
@@ -44,6 +43,7 @@ import {
   DcfEmptyStateComponent,
   DcfIconComponent,
   DcfInputFieldComponent,
+  DcfOffcanvasComponent,
   DcfTabComponent,
   DcfTextAreaComponent,
 } from '@decaf-ts/for-angular';
@@ -108,20 +108,35 @@ import {
   type GraphPaletteEntry,
 } from '../../utils';
 import {
-  graphPaletteGroupsOf,
+  graphPaletteBack,
+  graphPaletteCanGoBack,
+  graphPaletteCategoriesOf,
+  graphPaletteCategoryEntriesOf,
+  graphPaletteCategoryView,
+  graphPaletteEntryMatches,
+  graphPaletteInitialView,
+  graphPaletteNextView,
+  graphPaletteOtherWaysView,
+  graphPaletteSubtitleOf,
+  graphPaletteTitleOf,
+  graphPaletteTriggerEntriesOf,
+  graphPaletteTriggerView,
   isTriggerPaletteEntry,
   readGraphPaletteFavorites,
   readGraphPaletteRecents,
   recordGraphPaletteRecent,
   toggleGraphPaletteFavorite,
+  type GraphPaletteCategory,
   type GraphPaletteCommand,
-  type GraphPaletteGroup,
   type GraphPaletteMode,
-  type GraphPaletteStep,
+  type GraphPaletteSurface,
+  type GraphPaletteText,
+  type GraphPaletteView,
 } from './graph-node-picker';
 import type { IGraphRendererPaletteTheme, IGraphRendererDockTheme, IGraphRendererAnnotationTheme } from './theme';
 import {
   graphRendererPaletteTheme,
+  graphRendererPaletteOffcanvasTheme,
   graphRendererDockTheme,
   graphRendererDockTabsTheme,
   graphRendererAnnotationTheme,
@@ -239,6 +254,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfEmptyStateComponent,
     DcfIconComponent,
     DcfInputFieldComponent,
+    DcfOffcanvasComponent,
     DcfTabComponent,
     DcfTextAreaComponent,
     GraphCanvasDockComponent,
@@ -259,6 +275,8 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
 export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private readonly formBuilder = inject(FormBuilder);
   private readonly injector = inject(Injector);
+  /** Host element of the renderer (used to find the rendered palette rows for roving focus). */
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly diagramService = inject(NgDiagramService, { optional: true });
   private readonly viewportService = inject(NgDiagramViewportService, { optional: true });
   private readonly diagramModelService = inject(NgDiagramModelService, { optional: true });
@@ -407,37 +425,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   );
   readonly draggingInputPath = signal<string | null>(null);
   readonly canvasDropActive = signal(false);
-  /**
-   * Viewport coordinates the add-node palette is anchored at when it was opened
-   * from a loop ghost; null keeps the default button-anchored popup.
-   */
-  readonly paletteAnchor = signal<{ x: number; y: number } | null>(null);
-  /** Palette root (button + popup): the outside-click close target (R2-3(5)). */
-  @ViewChild('paletteRoot') private paletteRoot?: ElementRef<HTMLElement>;
-  /** Canvas right rail: pointerdowns inside it never close the palette. */
-  @ViewChild('canvasRail', { read: ElementRef }) private canvasRail?: ElementRef<HTMLElement>;
-
   @ViewChild('dockPanel') private dockPanel?: ElementRef<HTMLElement>;
 
   @ViewChild('canvasRoot') private canvasRoot?: ElementRef<HTMLElement>;
-
-  /**
-   * Wrapper around the projected floating toolbar. Its rendered toolbar is
-   * measured so the add-node palette can sit below the real (possibly wrapped)
-   * toolbar height instead of a fixed offset that overlaps it on phones.
-   */
-  @ViewChild('floatingControls') private floatingControlsRoot?: ElementRef<HTMLElement>;
-
-  /** Canvas-relative top offset (px) for the add-node palette popup. */
-  readonly paletteTop = signal<number | null>(null);
-
-  /**
-   * Viewport-bounded max height (px) for the open palette popup, measured from
-   * the space left inside the (clipping) canvas below the floating toolbar. On a
-   * short phone the popup would otherwise overflow the canvas bottom and be
-   * clipped, hiding the last node options.
-   */
-  readonly paletteMaxHeight = signal<number | null>(null);
 
   /**
    * Inverse of the live canvas zoom. The diagram scales all canvas content,
@@ -453,12 +443,11 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     return scale > 0 ? 1.02 / scale : 1;
   });
 
-  private floatingControlsObserver?: ResizeObserver;
-
   /**
-   * R4-3: the palette search input is focused as soon as the popup renders so a
-   * keyboard-first user can start typing the node name immediately. The `@if`
-   * around the popup recreates the input on each open, re-firing the setter.
+   * R4-3: the palette search input is focused as soon as the offcanvas content
+   * renders so a keyboard-first user can start typing immediately. The `@if`
+   * around the palette content recreates the input on each open, re-firing the
+   * setter; view changes refocus the same input explicitly.
    */
   private paletteSearchEl?: ElementRef<HTMLElement>;
 
@@ -867,17 +856,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     () => this.runResultState() !== 'idle' || Object.keys(graphExecutionState.nodeStates()).length > 0
   );
 
-  /**
-   * Inline offset for the palette popup when a loop ghost opened it, expressed
-   * relative to the palette root (its positioned ancestor). Empty when the
-   * palette is button-anchored. Placement is clamped/flipped to the viewport by
-   * {@link paletteAnchorOffsetOf}.
-   */
-  readonly palettePopupStyle = computed<{ left?: string; top?: string }>(() => {
-    const anchor = this.paletteAnchor();
-    return anchor ? { left: `${anchor.x}px`, top: `${anchor.y}px` } : {};
-  });
-
   readonly snapshotPreview = computed(() => this.snapshotJson());
 
   /**
@@ -924,18 +902,43 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   ];
   /** Unique id linking the visually hidden search label to the palette search input. */
   protected readonly paletteSearchId = `graph-palette-search-${++paletteSearchUid}`;
+  /** Offcanvas theme override keeping the palette list as its own scroll container. */
+  protected readonly paletteOffcanvasTheme = graphRendererPaletteOffcanvasTheme;
+  /** Whether the add-node palette offcanvas is open. */
   readonly paletteOpen = signal(false);
   /**
    * Palette search query (R6, DECAF-50 gate-4 follow-up): the node add list
-   * filters its manifest entries by title, kind, and category as the user types.
+   * filters the manifest entries of the current view as the user types.
    */
   readonly paletteQuery = signal('');
+  /**
+   * Typed navigation state of the palette (n8n-style views: trigger, next,
+   * category, other-ways and commands), advanced only through the pure helpers
+   * of `graph-node-picker.ts`.
+   */
+  readonly paletteView = signal<GraphPaletteView>(graphPaletteInitialView('nodes', false));
   /**
    * Manifest-driven palette entries (P7 cutover §4.14): entries derive from
    * {@link GraphNodeManifest}s through {@link graphPaletteEntriesOf} — no node
    * constructors participate in discovery.
    */
   readonly paletteEntries = computed(() => graphPaletteEntriesOf(this.availableNodes()));
+
+  /** Surface the palette currently presents (`commands` or a node view). */
+  readonly paletteSurface = computed<GraphPaletteSurface>(() => this.paletteView().surface);
+  /** Which surface the palette presents: node discovery or the command palette (UI9). */
+  readonly paletteMode = computed<GraphPaletteMode>(() =>
+    this.paletteSurface() === 'commands' ? 'commands' : 'nodes'
+  );
+  /** Whether the current view has a previous view to return to. */
+  readonly paletteCanGoBack = computed(() => graphPaletteCanGoBack(this.paletteView()));
+  /** Offcanvas title for the current view, resolved through the locale service. */
+  readonly paletteHeaderText = computed<string>(() => this.resolvePaletteText(graphPaletteTitleOf(this.paletteView())));
+  /** Subtitle under the offcanvas header for views that carry one (trigger step). */
+  protected readonly paletteSubtitleText = computed<string | null>(() => {
+    const subtitle = graphPaletteSubtitleOf(this.paletteView());
+    return subtitle ? this.resolvePaletteText(subtitle) : null;
+  });
 
   /**
    * Brand logo key rendered in a palette entry tile, reusing the canvas node
@@ -980,33 +983,37 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Search-filtered palette entries (R6): the palette list renders these so the
-   * search field filters the catalogue by title, kind, or category.
+   * Search-filtered palette entries (R6): the palette views filter the
+   * catalogue by title, kind, category or description.
    */
   readonly filteredPaletteEntries = computed(() => {
-    const query = this.paletteQuery().trim().toLowerCase();
-    const entries = this.paletteEntries();
-    if (!query) return entries;
-    return entries.filter(
-      (entry) =>
-        entry.title.toLowerCase().includes(query) ||
-        entry.kind.toLowerCase().includes(query) ||
-        (entry.category ?? '').toLowerCase().includes(query)
-    );
+    const query = this.paletteQuery();
+    return this.paletteEntries().filter((entry) => graphPaletteEntryMatches(entry, query));
   });
 
-  /** Whether the search query matched no catalogue entry (R6 empty state). */
-  readonly paletteSearchEmpty = computed(
-    () => this.paletteQuery().trim().length > 0 && this.filteredPaletteEntries().length === 0
+  /** Whether the palette has no entries at all, driving its empty state (G3-26). */
+  readonly paletteEmpty = computed(() => this.paletteEntries().length === 0);
+
+  /** Trigger rows visible on the `trigger` surface, filtered by the query. */
+  readonly paletteTriggerEntries = computed<GraphPaletteEntry[]>(() =>
+    graphPaletteTriggerEntriesOf(this.paletteEntries(), this.paletteQuery())
   );
 
-  /** Which surface the popup presents: node discovery or the command palette (UI9). */
-  readonly paletteMode = signal<GraphPaletteMode>('nodes');
-  /** Current step of the trigger-first creation flow (§4.2). */
-  readonly paletteStep = signal<GraphPaletteStep>('all');
-  /** Whether the palette was opened as a first-run trigger → action flow. */
-  readonly paletteTriggerFirst = signal(false);
-  /** Whether the keyboard cheat sheet is expanded inside the picker. */
+  /** Non-empty action categories visible on the `next` and `other-ways` surfaces. */
+  readonly paletteCategories = computed<GraphPaletteCategory[]>(() =>
+    graphPaletteCategoriesOf(this.paletteEntries(), this.paletteQuery())
+  );
+
+  /** Entry rows visible on the `category` surface, filtered by the query. */
+  readonly paletteCategoryEntries = computed<GraphPaletteEntry[]>(() =>
+    graphPaletteCategoryEntriesOf(
+      this.paletteEntries(),
+      this.paletteView().categoryId ?? '',
+      this.paletteQuery()
+    )
+  );
+
+  /** Whether the keyboard cheat sheet is expanded inside the palette. */
   readonly paletteShortcutsVisible = signal(false);
   /** Favorite node kinds (persisted, newest toggle wins). */
   readonly paletteFavorites = signal<string[]>(readGraphPaletteFavorites());
@@ -1019,64 +1026,44 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     return !document || (document.nodes?.length ?? 0) === 0;
   });
 
-  /**
-   * Entries visible for the current step: step 1 lists triggers, step 2 lists
-   * everything else, and the general "add a node" step shows both.
-   */
-  readonly paletteStepEntries = computed<GraphPaletteEntry[]>(() => {
-    const entries = this.filteredPaletteEntries();
-    switch (this.paletteStep()) {
+  /** Whether a search query is active. */
+  protected readonly paletteSearchActive = computed(() => this.paletteQuery().trim().length > 0);
+
+  /** Whether the query matched no row of the current view. */
+  readonly paletteSearchEmpty = computed(() => {
+    if (!this.paletteSearchActive()) return false;
+    switch (this.paletteSurface()) {
+      case 'commands':
+        return this.filteredPaletteCommands().length === 0;
       case 'trigger':
-        return entries.filter((entry) => isTriggerPaletteEntry(entry));
-      case 'action':
-        return entries.filter((entry) => !isTriggerPaletteEntry(entry));
+        return this.paletteTriggerEntries().length === 0;
+      case 'category':
+        return this.paletteCategoryEntries().length === 0;
       default:
-        return entries;
+        return this.paletteCategories().length === 0;
     }
   });
 
-  /** Step entries grouped into the report's discovery categories. */
-  readonly paletteGroups = computed<GraphPaletteGroup[]>(() => graphPaletteGroupsOf(this.paletteStepEntries()));
-
-  /** Favorite entries within the current step/query, in catalog order. */
-  readonly paletteFavoriteEntries = computed<GraphPaletteEntry[]>(() => {
-    const favorites = this.paletteFavorites();
-    return this.paletteStepEntries().filter((entry) => favorites.includes(entry.kind));
-  });
-
-  /** Recent entries within the current step/query, most recent first. */
-  readonly paletteRecentEntries = computed<GraphPaletteEntry[]>(() => {
-    const entries = this.paletteStepEntries();
-    return this.paletteRecents()
-      .map((kind) => entries.find((entry) => entry.kind === kind))
-      .filter((entry): entry is GraphPaletteEntry => !!entry);
-  });
-
-  /** Whether the current step has no entries to show (e.g. catalogue has no triggers). */
-  readonly paletteStepEmpty = computed(
-    () =>
-      !this.paletteSearchEmpty() && this.paletteStepEntries().length === 0 && this.paletteQuery().trim().length === 0
-  );
-
-  /** Whether the query matched nothing within the current step. */
-  readonly paletteStepSearchEmpty = computed(
-    () => this.paletteQuery().trim().length > 0 && this.paletteStepEntries().length === 0
-  );
-
-  /** Header question for the current picker surface/step. */
-  readonly paletteHeaderText = computed<string>(() => {
-    if (this.paletteMode() === 'commands') {
-      return this.paletteText('commands_title', 'Command palette');
-    }
-    switch (this.paletteStep()) {
+  /** Whether the current node view has no rows at all (e.g. catalogue has no triggers). */
+  readonly paletteStepEmpty = computed(() => {
+    if (this.paletteSearchActive() || this.paletteEmpty()) return false;
+    switch (this.paletteSurface()) {
+      case 'commands':
+        return false;
       case 'trigger':
-        return this.paletteText('trigger_step_title', 'What triggers this workflow?');
-      case 'action':
-        return this.paletteText('action_step_title', 'What happens next?');
+        return this.paletteTriggerEntries().length === 0;
+      case 'category':
+        return this.paletteCategoryEntries().length === 0;
       default:
-        return this.paletteText('add_title', 'Add a node');
+        return this.paletteCategories().length === 0;
     }
   });
+
+  /** Close-button overrides for the offcanvas header: translated name plus the palette hook class. */
+  protected readonly paletteCloseButtonProps = computed(() => ({
+    ariaLabel: this.paletteText('close', 'Close node picker'),
+    className: 'graph-renderer__palette-close',
+  }));
 
   /**
    * The keyboard-first command list (UI9). Commands are scoped to the editor
@@ -1088,7 +1075,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         id: 'add-node',
         label: this.paletteText('command_add_node', 'Add a node'),
         keywords: 'create insert palette node n',
-        run: () => this.setPaletteStepFromCommand('all'),
+        run: () => this.openPaletteNextView(),
       },
       {
         id: 'node-search',
@@ -1162,9 +1149,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Structured failure of the last degraded/failed catalogue load (G3-27). */
   readonly catalogFailure = computed(() => this.catalogService?.failure() ?? null);
 
-  /** Whether the palette has no entries at all, driving its empty state (G3-26). */
-  readonly paletteEmpty = computed(() => this.paletteEntries().length === 0);
-
   /**
    * Human-readable catalogue status message (G3-26/G3-27): distinguishes a
    * backend that is down from one that answered out of contract, and reports the
@@ -1174,17 +1158,23 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const failure = this.catalogFailure();
     switch (this.catalogStatus()) {
       case 'loading':
-        return 'Loading the node catalogue…';
+        return this.paletteText('catalog_loading', 'Loading the node catalogue…');
       case 'degraded':
         return failure?.kind === 'malformed-response'
-          ? 'The node catalogue backend returned an unexpected response; showing the built-in nodes only.'
-          : 'The node catalogue backend is unavailable; showing the built-in nodes only.';
+          ? this.paletteText(
+              'catalog_degraded_malformed',
+              'The node catalogue backend returned an unexpected response; showing the built-in nodes only.'
+            )
+          : this.paletteText(
+              'catalog_degraded_unavailable',
+              'The node catalogue backend is unavailable; showing the built-in nodes only.'
+            );
       case 'failed':
-        return failure?.message ?? 'The node catalogue could not be loaded.';
+        return failure?.message ?? this.paletteText('catalog_failed', 'The node catalogue could not be loaded.');
       case 'ready':
-        return 'Node catalogue ready.';
+        return this.paletteText('catalog_ready', 'Node catalogue ready.');
       default:
-        return 'The node catalogue has not loaded yet.';
+        return this.paletteText('catalog_pending', 'The node catalogue has not loaded yet.');
     }
   });
 
@@ -1288,15 +1278,15 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     });
 
     // Open palette when a ghost node + is clicked, or when a node-side add
-    // connector is clicked (G3-29 n8n-look ruling).
+    // connector is clicked (G3-29 n8n-look ruling). These requests keep the
+    // non-first-run behaviour and open the "What happens next?" category view.
     effect(() => {
       const pendingId = ghostNodeStore.pendingParentId();
       const pendingAdd = ghostNodeStore.pendingAddSource();
-      const anchor = ghostNodeStore.pendingAnchor();
-      if (pendingId || pendingAdd) {
-        this.paletteOpen.set(true);
-      }
-      this.paletteAnchor.set(this.paletteAnchorOffsetOf(anchor));
+      if (!pendingId && !pendingAdd) return;
+      untracked(() => {
+        if (!this.paletteOpen()) this.openPalette('nodes');
+      });
     });
 
     // Re-project once when the canvas enters/leaves run (execution) mode so the
@@ -1327,14 +1317,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Measures the inspector dock and binds the editor shortcuts once the view is ready. */
   ngAfterViewInit(): void {
     this.measureDock();
-    this.observeFloatingControls();
     this.shortcuts?.registerCommands?.(this.shortcutCommands);
     this.shortcuts?.attach?.();
   }
 
   /** Releases the global shortcuts this renderer registered. */
   ngOnDestroy(): void {
-    this.floatingControlsObserver?.disconnect();
     this.canvasControls.unregister(this.canvasController);
     this.shortcuts?.clearCommands?.(this.shortcutCommands);
     this.shortcuts?.detach?.();
@@ -1865,50 +1853,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Keeps the add-node palette below the projected floating toolbar. The
-   * toolbar wraps to several rows on phone widths and its height is not a fixed
-   * token, so measure the rendered `.graph-float-controls` and park the palette
-   * underneath it instead of at a fixed `top: 4rem` that overlapped the rows.
-   */
-  private observeFloatingControls(): void {
-    const toolbar = this.floatingToolbarElement();
-    this.floatingControlsObserver?.disconnect();
-    if (typeof ResizeObserver !== 'undefined') {
-      this.floatingControlsObserver = new ResizeObserver(() => this.measurePaletteTop());
-      if (toolbar) this.floatingControlsObserver.observe(toolbar);
-    }
-    this.measurePaletteTop();
-  }
-
-  /** The absolute-positioned toolbar element inside the projected wrapper. */
-  private floatingToolbarElement(): HTMLElement | null {
-    const host = this.floatingControlsRoot?.nativeElement;
-    return (host?.querySelector('.graph-float-controls') as HTMLElement | null) ?? null;
-  }
-
-  /** Positions the palette a small gap below the toolbar's rendered bottom edge. */
-  private measurePaletteTop(): void {
-    const toolbar = this.floatingToolbarElement();
-    const canvas = this.canvasRoot?.nativeElement;
-    if (!toolbar || !canvas) return;
-    const canvasRect = canvas.getBoundingClientRect();
-    const toolbarRect = toolbar.getBoundingClientRect();
-    if (!toolbarRect.height) return;
-    const top = Math.ceil(toolbarRect.bottom - canvasRect.top + 8);
-    if (top !== this.paletteTop()) this.paletteTop.set(top);
-
-    const root = this.paletteRoot?.nativeElement;
-    if (!root) return;
-    // The popup opens at `calc(100% + gap)` below the palette root, whose top we
-    // just set, so its canvas-relative top is the new `top` plus the root height.
-    const popupTop = Math.ceil(top + root.getBoundingClientRect().height + 8);
-    const available = Math.floor(canvasRect.height - popupTop - 16);
-    // Cap at the palette's 420px design height but never exceed the canvas space.
-    const maxHeight = Math.max(180, Math.min(420, available));
-    if (maxHeight !== this.paletteMaxHeight()) this.paletteMaxHeight.set(maxHeight);
-  }
-
-  /**
    * Debounces a fit-to-viewport pass after a layout change (panel toggles,
    * console open/close) so the canvas is measured before it is framed.
    */
@@ -1965,53 +1909,39 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  /**
-   * Converts a viewport-space pointer anchor into an offset relative to the
-   * palette root (the popup's positioned ancestor), clamping and flipping the
-   * 280x420 popup so it stays inside the viewport.
-   */
-  private paletteAnchorOffsetOf(anchor: { x: number; y: number } | null): { x: number; y: number } | null {
-    if (!anchor || typeof window === 'undefined') return null;
-    const root = this.paletteRoot?.nativeElement;
-    if (!root) return null;
-    const rect = root.getBoundingClientRect();
-    const width = 280;
-    const height = 420;
-    const margin = 12;
-    const maxLeft = Math.max(margin, window.innerWidth - width - margin);
-    const left = Math.min(Math.max(margin, anchor.x), maxLeft);
-    const below = anchor.y + 8;
-    const top = below + height > window.innerHeight - margin ? Math.max(margin, anchor.y - height - 8) : below;
-    return { x: left - rect.left, y: top - rect.top };
-  }
-
-  togglePalette() {
+  togglePalette(): void {
     if (this.paletteOpen()) {
       this.closePalette();
       return;
     }
-    this.paletteAnchor.set(null);
     this.openPalette('nodes');
   }
 
   /**
-   * Opens the picker on the requested surface and picks the right step (§4.2):
-   * an empty workflow starts trigger-first, anything else starts on the grouped
-   * "add a node" list. The command palette always opens on its command surface.
+   * Opens the palette offcanvas on the requested surface and picks the initial
+   * view: the command surface for `commands`; for `nodes`, the first-run
+   * `trigger` step on an empty workflow without a pending add request, else the
+   * `next` category list.
    *
    * @param mode - `nodes` for the creation picker, `commands` for Cmd/Ctrl+K.
    */
   openPalette(mode: GraphPaletteMode): void {
     if (mode === 'nodes' && !this.canEditWorkflow()) return;
     const pendingAdd = ghostNodeStore.pendingAddSource() !== null || ghostNodeStore.pendingParentId() !== null;
-    const triggerFirst = mode === 'nodes' && !pendingAdd && this.graphEmpty();
-    this.paletteMode.set(mode);
-    this.paletteTriggerFirst.set(triggerFirst);
-    this.paletteStep.set(triggerFirst ? 'trigger' : 'all');
+    const firstRun = mode === 'nodes' && !pendingAdd && this.graphEmpty();
+    this.paletteView.set(graphPaletteInitialView(mode, firstRun));
     this.firstTriggerSource = null;
     this.paletteShortcutsVisible.set(false);
     this.paletteQuery.set('');
     this.paletteOpen.set(true);
+  }
+
+  /**
+   * Moves focus into the palette search field once the offcanvas open pass has
+   * settled (the kit focuses the panel on the microtask after `openEvent`).
+   */
+  protected onPaletteOpened(): void {
+    this.queuePaletteSearchFocus();
   }
 
   /**
@@ -2036,27 +1966,67 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.queuePaletteSearchFocus();
   }
 
-  closePalette() {
+  /**
+   * Closes the palette offcanvas and resets its navigation and search state;
+   * clears any pending ghost add request so the next open starts clean.
+   */
+  closePalette(): void {
     ghostNodeStore.clear();
     this.firstTriggerSource = null;
-    this.paletteAnchor.set(null);
     this.paletteQuery.set('');
-    this.paletteMode.set('nodes');
-    this.paletteStep.set('all');
-    this.paletteTriggerFirst.set(false);
+    this.paletteView.set(graphPaletteInitialView('nodes', false));
     this.paletteShortcutsVisible.set(false);
     this.paletteOpen.set(false);
   }
 
   /**
-   * Moves the trigger-first flow back to step 1 without discarding the trigger
-   * already placed on the canvas.
+   * Drills into an action category and moves focus to the search field of the
+   * new view.
+   *
+   * @param categoryId - Category id chosen in the category list.
    */
-  backToTriggerStep(): void {
-    this.firstTriggerSource = null;
-    this.paletteTriggerFirst.set(true);
-    this.paletteStep.set('trigger');
+  openPaletteCategory(categoryId: string): void {
+    this.paletteView.set(graphPaletteCategoryView(this.paletteView(), categoryId));
+    this.queuePaletteSearchFocus();
+  }
+
+  /**
+   * Opens the "Other ways…" all-categories view (escape hatch for starting with
+   * a non-trigger node), clearing the query and focusing the search field.
+   */
+  openPaletteOtherWays(): void {
     this.paletteQuery.set('');
+    this.paletteView.set(graphPaletteOtherWaysView(this.paletteView()));
+    this.queuePaletteSearchFocus();
+  }
+
+  /**
+   * Returns to the previous palette view, clearing the query and focusing the
+   * search field; a view without history stays put.
+   */
+  backPaletteView(): void {
+    if (!this.paletteCanGoBack()) return;
+    this.paletteQuery.set('');
+    this.paletteView.set(graphPaletteBack(this.paletteView()));
+    this.queuePaletteSearchFocus();
+  }
+
+  /**
+   * Opens the trigger list to add another trigger without the first-run
+   * trigger → action edge flow: drops any pending first trigger, clears the
+   * query and focuses the search field.
+   */
+  addAnotherTrigger(): void {
+    this.firstTriggerSource = null;
+    this.paletteQuery.set('');
+    this.paletteView.set(graphPaletteTriggerView(false));
+    this.queuePaletteSearchFocus();
+  }
+
+  /** Switches the command palette into the `next` node-creation surface. */
+  private openPaletteNextView(): void {
+    this.paletteQuery.set('');
+    this.paletteView.set(graphPaletteNextView(false));
     this.queuePaletteSearchFocus();
   }
 
@@ -2066,16 +2036,17 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Selects a palette entry through the two-step flow: a trigger placed in step
-   * 1 keeps the picker open on step 2 and remembers the trigger as the source,
-   * so the chosen action is auto-connected. Any other selection adds the node
-   * (and connects it to a pending trigger when present).
+   * Selects a palette entry: a trigger placed on the first-run `trigger` view
+   * is created without closing and advances the palette to `next`, remembering
+   * the trigger as the source so the next action picked is auto-connected. Any
+   * other selection adds the node, connects it to a pending trigger when
+   * present, and closes the palette (the normal add flow).
    *
    * @param entry - The chosen catalogue entry.
    */
   selectPaletteEntry(entry: GraphPaletteEntry): void {
-    const triggerFirst =
-      this.paletteMode() === 'nodes' && this.paletteStep() === 'trigger' && isTriggerPaletteEntry(entry);
+    const view = this.paletteView();
+    const triggerFirst = view.surface === 'trigger' && view.firstRun && isTriggerPaletteEntry(entry);
     if (triggerFirst) {
       const created = this.addNode(entry, { close: false });
       if (created) {
@@ -2083,7 +2054,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
           nodeId: created.id,
           portId: this.paletteOutputPortOf(entry),
         };
-        this.paletteStep.set('action');
+        this.paletteView.set(graphPaletteNextView(true));
         this.paletteQuery.set('');
         this.queuePaletteSearchFocus();
       }
@@ -2100,7 +2071,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Adds a node kind to (or removes it from) the favorites list and refreshes
-   * the palette's favorite group.
+   * the palette's favorite state.
    *
    * @param entry - The entry to favorite/unfavorite.
    * @param event - The originating click; stopped so it never adds the node.
@@ -2121,8 +2092,22 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Accessible name of the favorite toggle of one palette row: names the row and
+   * the action, both translated.
+   *
+   * @param entry - The palette entry the toggle belongs to.
+   * @returns The translated `aria-label`/`title` for the star button.
+   */
+  protected favoriteLabel(entry: GraphPaletteEntry): string {
+    return this.isFavorite(entry)
+      ? this.paletteTextWith('favorite_remove', 'Remove from favorites: {name}', { name: entry.title })
+      : this.paletteTextWith('favorite_add', 'Add to favorites: {name}', { name: entry.title });
+  }
+
+  /**
    * Keyboard navigation from the search field: ArrowDown jumps into the list,
-   * Escape closes, and Enter picks the single remaining match.
+   * Escape closes, and Enter activates the single remaining row of the current
+   * view (entry, category or command).
    *
    * @param event - The keydown event on the search input.
    */
@@ -2140,20 +2125,36 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       }
       return;
     }
-    if (event.key === 'Enter') {
-      const entries = this.paletteStepEntries();
-      if (entries.length === 1) {
+    if (event.key !== 'Enter') return;
+    const surface = this.paletteSurface();
+    if (surface === 'commands') {
+      const commands = this.filteredPaletteCommands();
+      if (commands.length === 1) {
         event.preventDefault();
-        this.selectPaletteEntry(entries[0]);
+        commands[0].run();
       }
+      return;
+    }
+    if (surface === 'next' || surface === 'other-ways') {
+      const categories = this.paletteCategories();
+      if (categories.length === 1) {
+        event.preventDefault();
+        this.openPaletteCategory(categories[0].id);
+      }
+      return;
+    }
+    const entries = surface === 'trigger' ? this.paletteTriggerEntries() : this.paletteCategoryEntries();
+    if (entries.length === 1) {
+      event.preventDefault();
+      this.selectPaletteEntry(entries[0]);
     }
   }
 
   /**
    * Roving keyboard navigation inside the palette list: Arrow keys move focus
-   * between item buttons and Escape closes the picker.
+   * between the rendered rows and Escape closes the picker.
    *
-   * @param event - The keydown event on a palette item.
+   * @param event - The keydown event on a palette row.
    */
   onPaletteItemKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
@@ -2164,21 +2165,21 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     const items = this.paletteItemButtons();
-    const current = items.indexOf(event.target as HTMLElement);
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    const row = target?.closest<HTMLElement>('.graph-renderer__palette-item') ?? target;
+    const current = row ? items.indexOf(row) : -1;
     if (current < 0) return;
     const delta = event.key === 'ArrowDown' ? 1 : -1;
     const next = (current + delta + items.length) % items.length;
     items[next]?.focus();
   }
 
-  /** The main add buttons currently rendered in the palette, in DOM order. */
+  /** The actionable palette rows currently rendered, in DOM order. */
   private paletteItemButtons(): HTMLElement[] {
-    const root = this.paletteRoot?.nativeElement;
-    if (!root) return [];
-    return Array.from(root.querySelectorAll<HTMLElement>('.graph-renderer__palette-item'));
+    return Array.from(this.hostElement.nativeElement.querySelectorAll<HTMLElement>('.graph-renderer__palette-item'));
   }
 
-  /** Moves focus into the search field once the popup has rendered. */
+  /** Moves focus into the search field on the next microtask. */
   private queuePaletteSearchFocus(): void {
     if (typeof queueMicrotask !== 'function') return;
     queueMicrotask(() => this.focusPaletteSearch());
@@ -2206,54 +2207,58 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.closePalette();
   }
 
-  /** Switches the command palette into the node-creation surface. */
-  private setPaletteStepFromCommand(step: GraphPaletteStep): void {
-    this.paletteMode.set('nodes');
-    this.paletteStep.set(step);
-    this.paletteTriggerFirst.set(false);
-    this.paletteQuery.set('');
-    this.queuePaletteSearchFocus();
-  }
-
-  /** Fallback from an empty trigger step to the full grouped catalogue. */
+  /** Fallback from an empty trigger step to the all-categories catalogue. */
   showAllNodes(): void {
-    this.setPaletteStepFromCommand('all');
+    this.openPaletteOtherWays();
   }
 
-  /** Resolves picker copy through the graph locale service with an English fallback. */
-  private paletteText(key: string, fallback: string): string {
+  /**
+   * Resolves one palette copy key (`graph.editor.palette.<key>`) through the
+   * graph locale service with an English fallback.
+   *
+   * @param key - Key relative to `graph.editor.palette.`.
+   * @param fallback - English fallback when the catalogue has no entry.
+   * @returns The translated palette string.
+   */
+  protected paletteText(key: string, fallback: string): string {
     return this.i18n.key(`graph.editor.palette.${key}`, fallback);
   }
 
   /**
-   * R2-3(5) (round-2): clicking outside the add-node popup closes it. The
-   * pointerdown on the palette root (button + popup) is inside and never closes;
-   * a pointerdown inside the canvas right rail is also ignored so its add-node
-   * button can both open and close the palette. A pointerdown anywhere else in
-   * the document closes the open palette and clears any pending add-node request
-   * so the next open starts clean.
+   * Resolves one pure picker text descriptor through the locale service.
+   *
+   * @param text - Locale key and English fallback returned by the picker helpers.
+   * @returns The translated string.
    */
-  @HostListener('document:pointerdown', ['$event'])
-  onDocumentPointerDown(event: Event): void {
-    if (!this.paletteOpen()) return;
-    const root = this.paletteRoot?.nativeElement;
-    const rail = this.canvasRail?.nativeElement;
-    const target = event.target as Node | null;
-    if (root && target && root.contains(target)) return;
-    if (rail && target && rail.contains(target)) return;
-    this.closePalette();
+  private resolvePaletteText(text: GraphPaletteText): string {
+    return this.paletteText(text.key, text.fallback);
   }
 
   /**
-   * Applies the palette search query (R6): the node add list filters its
-   * manifest entries by title/kind/category.
+   * Resolves a palette string and substitutes its `{name}` placeholders with the
+   * supplied values (single braces, matching the project's I18nParser convention).
+   *
+   * @param key - Key relative to `graph.editor.palette.`.
+   * @param fallback - English fallback when the catalogue has no entry.
+   * @param params - Placeholder values keyed by name.
+   * @returns The translated string with placeholders replaced.
    */
-  onPaletteQueryChange(value: string) {
+  protected paletteTextWith(key: string, fallback: string, params: Record<string, string>): string {
+    return this.paletteText(key, fallback).replace(/\{(\w+)\}/g, (match, name: string) => params[name] ?? match);
+  }
+
+  /**
+   * Applies the palette search query (R6): the current palette view filters its
+   * rows by title, kind, category or description.
+   *
+   * @param value - The new search query.
+   */
+  onPaletteQueryChange(value: string): void {
     this.paletteQuery.set(value ?? '');
   }
 
   /** Clears the palette search query (R6). */
-  clearPaletteQuery() {
+  clearPaletteQuery(): void {
     this.paletteQuery.set('');
   }
 
