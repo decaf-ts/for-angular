@@ -199,6 +199,27 @@ class SpecNameInputComponent {
 }
 
 /**
+ * @description Spec-local node instrument declaring `handlers` as a required input signal.
+ * @summary Guards hydration against reading an unset `input.required()` before treating the
+ * signal as absent.
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-spec-required-handlers',
+  template: `<div data-testid="spec-required-handlers"></div>`,
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class SpecRequiredHandlersInputComponent {
+  /** @description Field name supplied by the renderer as a read-only input signal. */
+  readonly name = input<string>('');
+  /** @description Node handler registry declared as a required input signal. */
+  readonly handlers = input.required<Record<string, unknown>>();
+  /** @description Output emitted by the node to trigger engine event dispatch. */
+  readonly changeEvent = new EventEmitter<unknown>();
+}
+
+/**
  * @description Spec-local handler-ready decorated model.
  * @summary Replaces the deleted login fixture model as the model-source subject with real field
  * metadata: `@uielement`-decorated required fields whose controls the engine registers into the
@@ -271,6 +292,11 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
     NgxRenderingEngine.registerComponent('ngx-decaf-fixture-leaf', FixtureLeafComponent, true);
     NgxRenderingEngine.registerComponent('ngx-decaf-spec-item', SpecItemComponent, true);
     NgxRenderingEngine.registerComponent('ngx-decaf-spec-name-input', SpecNameInputComponent, true);
+    NgxRenderingEngine.registerComponent(
+      'ngx-decaf-spec-required-handlers',
+      SpecRequiredHandlersInputComponent,
+      true
+    );
     hostFixture = TestBed.createComponent(HostComponent);
     host = hostFixture.componentInstance;
     hostFixture.detectChanges();
@@ -1045,6 +1071,31 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
       hostFixture.detectChanges();
       const instance = result.instance as unknown as SpecNameInputComponent;
       expect(instance.name()).toBe('settingsRow');
+      instance.changeEvent.emit({ value: 'x' });
+      expect(names).toEqual(['settingsRow']);
+      result.session.destroy();
+    });
+
+    it('hydrates an unset required handlers input without throwing NG0950', () => {
+      const names: unknown[] = [];
+      const result = engine.renderRequest({
+        source: {
+          kind: 'component',
+          component: SpecRequiredHandlersInputComponent,
+          props: {
+            name: 'settingsRow',
+            handlers: {
+              changeEvent: (_component: unknown, _event: unknown, name: unknown): void => {
+                names.push(name);
+              },
+            },
+          },
+        },
+        injector: host.injector,
+        vcr: host.vcr,
+      });
+      hostFixture.detectChanges();
+      const instance = result.instance as unknown as SpecRequiredHandlersInputComponent;
       instance.changeEvent.emit({ value: 'x' });
       expect(names).toEqual(['settingsRow']);
       result.session.destroy();

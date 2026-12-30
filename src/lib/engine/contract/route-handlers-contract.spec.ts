@@ -146,7 +146,7 @@ class DefaultPersistModel extends Model {
   }
 }
 
-/** @description Tag-rendered component that invokes its engine-resolved route callback and emits an output. */
+/** @description Tag-rendered component that emits a handled output and an unhandled one. */
 @Component({
   selector: 'route-handler-probe',
   standalone: true,
@@ -156,13 +156,16 @@ class RouteHandlerProbeComponent {
   /** @description Handler registry hydrated by the rendering engine. */
   readonly handlers = input<Record<string, (...args: unknown[]) => unknown>>({});
 
-  /** @description Output forwarded through the renderer session sink. */
+  /** @description Output whose key matches a route handler: the engine dispatches and consumes it. */
   readonly routeActionEvent = output<void>();
 
-  /** @description Calls the configured handler and emits a normal component output. */
+  /** @description Output with no handler: forwarded through the renderer session sink. */
+  readonly bubbleEvent = output<void>();
+
+  /** @description Emits the handled output and the unhandled output. */
   handleRouteAction(): void {
-    this.handlers()['routeActionEvent']?.({ name: 'routeActionEvent' });
     this.routeActionEvent.emit();
+    this.bubbleEvent.emit();
   }
 }
 
@@ -277,8 +280,9 @@ describe('route handlers contract — route data to page to renderer to engine',
     const subscription = renderer.listenEvent.subscribe((event) => bubbled.push(event));
     (element.querySelector('[data-testid="route-action"]') as HTMLButtonElement).click();
     await harness.fixture.whenStable();
-    expect(routeAction).toHaveBeenCalled();
-    expect(bubbled.length).toBeGreaterThan(0);
+    expect(routeAction).toHaveBeenCalledTimes(1);
+    expect(bubbled).toHaveLength(1);
+    expect(bubbled[0]).toMatchObject({ name: 'bubbleEvent' });
     subscription.unsubscribe();
   });
 
