@@ -6,7 +6,7 @@
 // node_modules/ng-diagram/{tokens,primitives}.css for the original values).
 :root {
   /* Semantic tokens consumed directly by ng-diagram's own stylesheet. */
-  --ngd-diagram-background-color: var(--dcf-background-color);
+  --ngd-diagram-background-color: var(--gx-canvas-bg, var(--dcf-background-color));
   --ngd-txt-primary-default: var(--dcf-color-text-primary);
   --ngd-shadow: color-mix(in srgb, var(--dcf-color-contrast-black) 20%, transparent);
   --ngd-node-bg-primary-default: var(--dcf-color-surface);
