@@ -42,6 +42,9 @@ Give an optional `<ng-template #row let-item let-state="state">` inside the menu
 button keeps its role, keyboard, search and shortcut handling; the template draws its content
 and receives `state: IContextMenuRowState` (`active`, `disabled`, `checked`, `hasChildren`,
 `level`). Without it the default row (icon or image, label, check, key badge, chevron) is drawn.
+The template renders inside the row `<button>`: keep its content non-interactive (text, icons,
+images); an interactive element would nest controls and its click bubbles into row selection. Use
+the item `action` for a second control.
 
 ## Area behaviour
 

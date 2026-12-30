@@ -832,7 +832,7 @@ describe('context menu token contrast', () => {
   });
 
   it.each([
-    ['light', LIGHT_SURFACE, mixSrgb('#111827', LIGHT_SURFACE, 0.06), '#111827', '#535862', '#a61e2c'],
+    ['light', LIGHT_SURFACE, mixSrgb('#101828', LIGHT_SURFACE, 0.06), '#101828', '#535862', '#a61e2c'],
     [
       'dark',
       DARK_SURFACE,

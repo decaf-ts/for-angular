@@ -842,10 +842,17 @@ describe('DcfContextMenuComponent', () => {
       await settle(fixture);
       expectSlotRendered(contextMenuTheme.submenu);
       expectSlotRendered(contextMenuTheme.side);
+      fixture.componentRef.setInput('beside', false);
+      fixture.componentRef.setInput('point', null);
+      fixture.componentRef.setInput('anchor', anchor);
+      fixture.componentRef.setInput('placement', 'top');
+      fixture.detectChanges();
+      await settle(fixture);
+      expectSlotRendered(contextMenuTheme.panelTop);
+      expectThemeOverrideRendered(fixture);
     } finally {
       anchor.remove();
     }
-    expectThemeOverrideRendered(fixture);
   });
 
   it('registers through @Dynamic and exports through the public API barrel', () => {
@@ -873,7 +880,7 @@ describe('DcfContextMenuComponent', () => {
     searchable.componentInstance.searchable.set(true);
     searchable.componentInstance.items.set([
       { id: 'one', label: 'ctx.one', checked: true, action: { icon: 'pin', label: 'ctx.label', pressed: false } },
-      { id: 'two', label: 'ctx.two', radio: true, checked: false },
+      { id: 'two', label: 'ctx.two', radio: true, checked: false, separatorBefore: true },
     ]);
     searchable.detectChanges();
     contextmenu(searchable.nativeElement.querySelector('#area-text')!, 20, 20);

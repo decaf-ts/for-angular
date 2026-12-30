@@ -61,7 +61,7 @@ export interface IContextMenuAction {
  * @memberOf module:lib/components/context-menu/theme
  */
 export interface IContextMenuItem {
-  /** Unique in the whole menu; ends the `data-context-menu-row` attribute of the row. */
+  /** Unique in the whole menu; ends the `data-row` attribute of the row. */
   readonly id: string;
   /** Translation key, or the text itself with `literal`. */
   readonly label: string;

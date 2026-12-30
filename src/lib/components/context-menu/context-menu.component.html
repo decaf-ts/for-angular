@@ -105,7 +105,11 @@
   @for (item of $any(list); track item.id; let index = $index) {
     @let listed = searchable() && level === 0;
     @if (item.separatorBefore && !(listed && query())) {
-      <div [class]="resolvedTheme().divider" role="separator"></div>
+      <div
+        [class]="resolvedTheme().divider"
+        [attr.role]="listed ? null : 'separator'"
+        [attr.aria-hidden]="listed ? 'true' : null"
+      ></div>
     }
     <div [class]="resolvedTheme().row" role="none">
       <button
