@@ -2,6 +2,8 @@
 
 Collapsible graph page sidebar rail. Top actions: add, search and collapse/expand.
 Primary entries: Overview, Chat. Secondary entries: Templates, Insights, Help, Settings.
+Icons render through the kit `ngx-decaf-icon` (Tabler sprite, 16px, stroke 2); labels,
+aria and behaviour are unchanged.
 
 ## Consumer API
 
@@ -29,6 +31,11 @@ Inputs: `collapsed` (default `true`). Outputs: `collapsedChange` and
 - Pushing item navigation from the host requires an event the component does not emit;
   do not assume `actionSelectedEvent` covers items.
 - Labels and action titles are static English strings.
+- Icons are kit `ngx-decaf-icon` Tabler sprites, never `ti ti-*` webfont classes (the app does
+  not load the icon webfont). Every name must exist in `src/assets/icons-sprites.svg`:
+  `location-plus`, `search`, `layout-sidebar-right-expand`, `layout-sidebar-left-expand`,
+  `home-dot`, `brand-line`, `package` (Templates; the sprite has no `package-open`),
+  `chart-line`, `help-octagon` and `settings`.
 
 ## Accessibility
 

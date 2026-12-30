@@ -8,7 +8,8 @@ rail/dock, the run logs widget, the validity projection and global shortcuts. Bu
 standard: `ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-offcanvas`, `ngx-decaf-context-menu`,
 `ngx-decaf-dropdown`, `ngx-decaf-alert`, `ngx-decaf-empty-state`, `ngx-decaf-card`,
 `ngx-decaf-searchbar` and `ngx-decaf-tab`, with the Tailwind class maps in `theme.ts`. The
-component stylesheet keeps only structural canvas layout rules.
+component stylesheet keeps the structural canvas layout, the inspector dock open/close keyframes
+and the sticky-note tint variables.
 
 ## Consumer API
 
@@ -57,11 +58,14 @@ tokens.
   capability fails open. A degraded or failed capability load renders a banner.
 - Sticky notes are canvas annotations from `document.ui.annotations`: drag, text edit, colour
   presets, eight resize handles (minimum 150×80 canvas units) and a delete/colour context menu;
-  every mutation goes through the document store and is blocked on read-only documents.
-- The inspector dock is a single full-height resizable dock: workflow tabs (Parameters, Settings,
-  Output, Docs) when no node is open, `app-graph-node-inspection` when one is. Double-clicking a
-  node opens the dock (the node open revision re-opens it); the rail toggle stays manual. The
-  canvas re-frames on dock open/close/resize/tab change, never for the run console.
+  every mutation goes through the document store and is blocked on read-only documents. The
+  note's surface, ink and hairline edge tint derive from the stored `annotation.color` (light ink
+  on dark fills; the dark palette deepens the fill).
+- The inspector dock is a single full-height resizable dock that starts collapsed: workflow tabs
+  (Parameters, Settings, Output, Docs) when no node is open, `app-graph-node-inspection` when
+  one is. Double-clicking a node opens the dock (the node open revision re-opens it); the rail
+  toggle stays manual. The canvas re-frames on dock open/close/resize/tab change, never for the
+  run console.
 - Dropping a workflow input on the canvas or pressing its `+` button moves the matching input
   boundary and persists `ui.boundaryPositions`; required validators from the generated model
   surface in the field panel and numeric inputs submit as numbers.
@@ -79,6 +83,10 @@ tokens.
   `graphRendererPaletteOffcanvasTheme`, `graphRendererDockTheme`, `graphRendererDockTabsTheme`
   and `graphRendererAnnotationTheme`. Every colour utility carries its `dark:` counterpart;
   sizes derive from `--dcf-control-height`.
+- The dock surface uses the smallest kit radius (`rounded-sm`, `--radius-sm`) and opens/closes
+  through the native `animate.enter`/`animate.leave` keyframe classes (`graphRendererDockTheme.animation`,
+  bound on the dock element): a roughly 320 ms ease-in-out width/fade transition that collapses
+  to 0 ms under `prefers-reduced-motion`.
 
 ## Gotchas (do not regress)
 
