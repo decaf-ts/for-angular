@@ -5,7 +5,12 @@
  */
 import { PortDirection, type GraphPortDefinition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { GraphPortFieldComponent, GRAPH_MODEL_BUILDER_COMPONENT } from '@decaf-ts/for-angular/diagrams';
+import {
+  GraphPortFieldComponent,
+  GRAPH_CODE_EDITOR_COMPONENT,
+  GRAPH_MODEL_BUILDER_COMPONENT,
+} from '@decaf-ts/for-angular/diagrams';
+import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 import { enterDarkMode } from 'src/stories/utils/dark-mode';
@@ -40,10 +45,17 @@ function buildField(
 const meta: Meta<GraphPortFieldComponent> = {
   title: 'Libraries/Diagrams/Port Field',
   component: GraphPortFieldComponent,
-  ...getStoryMeta([], [{ provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent }], {
-    parameters: { dcfFrame: 'default' },
-    argTypes: { field: { control: false, table: { disable: true } } },
-  }),
+  ...getStoryMeta(
+    [],
+    [
+      { provide: GRAPH_CODE_EDITOR_COMPONENT, useValue: DcfCodeEditorComponent },
+      { provide: GRAPH_MODEL_BUILDER_COMPONENT, useValue: DcfModelBuilderComponent },
+    ],
+    {
+      parameters: { dcfFrame: 'default' },
+      argTypes: { field: { control: false, table: { disable: true } } },
+    }
+  ),
 };
 export default meta;
 type Story = StoryObj<GraphPortFieldComponent>;
