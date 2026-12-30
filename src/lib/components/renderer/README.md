@@ -72,7 +72,12 @@ runs bound to the renderer's model directive and the event does not bubble. A `s
 owns persistence and calls `this.submit(event)`; without a submit handler, the model directive runs
 the transaction handler. That handler also owns direct and wrapper reads, before/after hooks and
 transaction-model construction; event-provided handlers override captured handlers per key. An
-output dispatches to a same-named resolved component handler, called as `(component, payload, name, modelId, model)` (for example, `handlers: { rowAction: RowActionHandler }`); unmatched outputs bubble through `listenEvent`, and `clickEvent` stays on the existing click path. The root renderer owns its render session,
+output dispatches to a same-named resolved component handler, called as `(node, event, name)`
+(for example, `handlers: { rowAction: RowActionHandler }`); unmatched outputs bubble through
+`listenEvent`, and `clickEvent` stays on the existing click path. The node's `name`, `handlers` and
+`events` are read through `NgxRenderingEngine.readCurrent`, which unwraps any Angular signal
+(`model()` or read-only `input()`) and reports an unset `input.required()` as `undefined` so
+hydration can still set it. The root renderer owns its render session,
 subscriptions, dynamic component references, and teardown.
 
 Specs: `renderer.component.spec.ts`, `NgxRenderingEngine.spec.ts`, and engine contract specs.
