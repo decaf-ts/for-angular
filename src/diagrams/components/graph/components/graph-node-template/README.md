@@ -31,9 +31,9 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
 
 - **Manifest-authoritative geometry**: the node fills the size `ng-diagram` projects from the
   manifest (`display.width`/`height`/`sizeRules`) and binds the manifest corner radius
-  (`nodeBorderRadius()`); entry nodes (`isEntryNode`: `core.trigger.*`, `core.agent.trigger.*`,
-  `Trigger` category or `graph-input-value-node`) get the D silhouette with left corners at half
-  the tile height and right corners at the manifest radius. The template never pins a node
+  (`nodeBorderRadius()`); entry nodes (`isEntryNode`, sharing the picker's `isTriggerPaletteEntry`:
+  `core.trigger.*`, `core.agent.trigger.*` or `Trigger` category) get the D silhouette with left
+  corners at half the tile height and right corners at the manifest radius. The template never pins a node
   dimension. The name is positioned below the tile (`top-full`), so it never changes the tile box.
 - **State precedence** (`visualState`): `disabled` > `pinned` > `cached` > `invalid` > run states
   (`skipped`/`failed`/`succeeded`/`blocked`/`running`) > `connecting` > `selected` > `idle`;

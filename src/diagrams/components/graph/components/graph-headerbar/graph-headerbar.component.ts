@@ -9,7 +9,6 @@ import {
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import { DcfContextMenuComponent, DcfIconComponent } from '@decaf-ts/for-angular';

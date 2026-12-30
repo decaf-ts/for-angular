@@ -2,6 +2,7 @@
   <ngx-decaf-context-menu
     [items]="nodeMenuItems()"
     [label]="nodeMenuLabel()"
+    [uid]="nodeMenuUid()"
     [open]="nodeMenuOpen()"
     [anchor]="nodeMenuAnchor()"
     (closeEvent)="closeNodeMenu()"
@@ -151,8 +152,8 @@
         [attr.title]="nodeMenuLabel()"
         [ariaHasPopup]="'menu'"
         [ariaExpanded]="nodeMenuOpen()"
+        [ariaControls]="nodeMenuUid()"
         (clickEvent)="toggleNodeMenu($event)"
-        (mousedown)="$event.stopPropagation()"
       >
         <ngx-decaf-icon
           name="dots"

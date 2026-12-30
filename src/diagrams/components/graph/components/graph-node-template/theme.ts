@@ -201,10 +201,10 @@ export const graphNodeTemplateTheme = {
   },
   actions:
     'absolute bottom-full right-0 z-1 flex items-center gap-0.5 pb-1 ' +
-    'pointer-events-none transition-opacity duration-150 ' +
+    'transition-opacity duration-150 ' +
     'group-hover:pointer-events-auto group-hover:opacity-100 ' +
     'group-focus-within:pointer-events-auto group-focus-within:opacity-100',
-  actionsHidden: 'opacity-0',
+  actionsHidden: 'pointer-events-none opacity-0',
   actionsVisible: 'pointer-events-auto opacity-100',
   actionButton:
     'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +

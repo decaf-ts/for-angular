@@ -58,6 +58,7 @@ import {
   type GraphSwitchEditResult,
 } from '../graph-switch-edit-modal/graph-switch-edit-modal.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import { isTriggerPaletteEntry } from '../graph-renderer/graph-node-picker';
 import { graphNodeStatusPillOf, type GraphNodeStatusPillState } from './graph-node-status';
 import type {
   GraphNodeConnectionZoneKey,
@@ -832,6 +833,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   /** Localized accessible name and menu label of the node actions context menu. */
   readonly nodeMenuLabel = computed(() => this.i18n.key('graph.editor.node.menu', 'Node actions'));
 
+  /** DOM id of the node actions menu panel, referenced by the "..." trigger `aria-controls`. */
+  readonly nodeMenuUid = computed<string>(() => `graph-node-menu-${this.node().id}`);
+
   /** Whether the button-triggered node actions context menu is open. */
   readonly nodeMenuOpen = signal(false);
   /** Trigger element the button-triggered node actions context menu anchors to. */
@@ -996,19 +1000,11 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   readonly cornerRadiusPx = computed<number>(() => this.node().data.cornerRadius ?? GRAPH_DEFAULT_NODE_CORNER_RADIUS);
 
   /**
-   * Whether the node is an entry node (workflow input boundary or trigger): the entry-node
-   * silhouette (R2) rounds its left corners large like n8n's trigger card.
+   * Whether the node is an entry node (trigger): the entry-node silhouette (R2) rounds its left
+   * corners large like n8n's trigger card. Uses the picker's trigger predicate so the canvas and
+   * the creation palette agree on which nodes are triggers.
    */
-  readonly isEntryNode = computed<boolean>(() => {
-    const data = this.node().data;
-    const kind = data.kind ?? '';
-    return (
-      kind === 'graph-input-value-node' ||
-      kind.startsWith('core.trigger.') ||
-      kind.startsWith('core.agent.trigger.') ||
-      (data.category ?? '').trim().toLowerCase().startsWith('trigger')
-    );
-  });
+  readonly isEntryNode = computed<boolean>(() => isTriggerPaletteEntry(this.node().data));
 
   /**
    * CSS `border-radius` of the node face. Regular nodes keep the manifest corner radius; entry

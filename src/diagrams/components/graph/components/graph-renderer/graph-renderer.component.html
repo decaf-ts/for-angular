@@ -99,6 +99,7 @@
         <ngx-decaf-context-menu
           [items]="annotationMenuItems(view.annotation)"
           [label]="annotationMenuLabel()"
+          [uid]="annotationMenuUid(view.annotation.id)"
           [open]="annotationMenuId() === view.annotation.id"
           [anchor]="annotationMenuAnchor()"
           (closeEvent)="closeAnnotationMenu()"
@@ -149,6 +150,7 @@
                 [attr.title]="annotationMenuLabel()"
                 [ariaHasPopup]="'menu'"
                 [ariaExpanded]="annotationMenuId() === view.annotation.id"
+                [ariaControls]="annotationMenuUid(view.annotation.id)"
                 (pointerdown)="$event.stopPropagation()"
                 (clickEvent)="toggleAnnotationMenu(view.annotation.id, $event)"
               >

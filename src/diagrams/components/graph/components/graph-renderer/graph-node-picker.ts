@@ -43,17 +43,19 @@ export interface GraphPaletteCommand {
   run: () => void;
 }
 
-const TRIGGER_KIND_PREFIX = 'core.trigger.';
+const TRIGGER_KIND_PREFIXES = ['core.trigger.', 'core.agent.trigger.'] as const;
 
 /**
- * Whether a palette entry creates a workflow trigger (vs. an action node).
+ * Whether a node (palette entry or canvas node data) is a workflow trigger rather than an action.
+ * Shared by the creation palette and the canvas node template so both agree on trigger nodes.
  *
- * @param entry - The palette entry to classify.
+ * @param entry - The palette entry or node data carrying `kind` and optional `category`.
  * @returns `true` for trigger nodes; `false` otherwise.
  */
-export function isTriggerPaletteEntry(entry: GraphPaletteEntry): boolean {
+export function isTriggerPaletteEntry(entry: Pick<GraphPaletteEntry, 'kind' | 'category'>): boolean {
   return (
-    entry.kind.startsWith(TRIGGER_KIND_PREFIX) || (entry.category ?? '').trim().toLowerCase().startsWith('trigger')
+    TRIGGER_KIND_PREFIXES.some((prefix) => entry.kind.startsWith(prefix)) ||
+    (entry.category ?? '').trim().toLowerCase().startsWith('trigger')
   );
 }
 

@@ -11,7 +11,7 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 
 | Selector | Rendered by | Role |
 | --- | --- | --- |
-| `app-graph-node-template` | `app-graph-renderer` node template map | Member node tile in the kit standard (flat n8n look): brand/kit icon centred, name below, status mark, flat borderless icon action row (disable, pin, delete, "..." actions menu) outside above the tile, port dots with chip labels, D-shaped entry nodes (workflow input / trigger); double-click opens inspection. Right click on the node opens the same actions as an `ngx-decaf-context-menu` (disable/enable, pin/unpin, delete in danger style). See [its README](./components/graph-node-template/README.md). |
+| `app-graph-node-template` | `app-graph-renderer` node template map | Member node tile in the kit standard (flat n8n look): brand/kit icon centred, name below, status mark, flat borderless icon action row (disable, pin, delete, "..." actions menu) outside above the tile, port dots with chip labels, D-shaped entry nodes (triggers); double-click opens inspection. Right click on the node opens the same actions as an `ngx-decaf-context-menu` (disable/enable, pin/unpin, delete in danger style). See [its README](./components/graph-node-template/README.md). |
 | `app-graph-boundary-node-template` | `app-graph-renderer` node template map | Workflow input/output boundary badge with ports, delete and open-editor activation. |
 | `app-graph-ghost-node-template` | `app-graph-renderer` node template map | Placeholder for loop/switch expansion; requests the node palette with Enter or Space. |
 | `ngx-decaf-graph-edge-template` | `app-graph-renderer` edge template map | Edge line with run-state modifier classes and optional label; editing is out of scope. |

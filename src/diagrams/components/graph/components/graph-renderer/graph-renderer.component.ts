@@ -3191,15 +3191,18 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * Rows of a sticky note's context menu (right click on the note and its "..."
    * button): the colour presets plus custom colour submenu (existing palette
-   * actions) and the destructive delete note row.
+   * actions) and the destructive delete note row. Every row (and colour child)
+   * is disabled when the workflow cannot be edited.
    */
   protected annotationMenuItems(annotation: GraphCanvasAnnotation): readonly IContextMenuItem[] {
+    const disabled = !this.canEditWorkflow();
     const colors: IContextMenuItem[] = GRAPH_CANVAS_ANNOTATION_COLOR_PRESETS.map((preset) => ({
       id: `color:${preset.color}`,
       label: this.annotationColorLabelOf(preset),
       literal: true,
       radio: true,
       checked: this.isAnnotationColorSelected(annotation, preset.color),
+      disabled,
     }));
     colors.push({
       id: 'color-custom',
@@ -3207,9 +3210,17 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       literal: true,
       icon: 'palette',
       separatorBefore: true,
+      disabled,
     });
     return [
-      { id: 'color', label: this.annotationColorLabel(), literal: true, icon: 'palette', children: colors },
+      {
+        id: 'color',
+        label: this.annotationColorLabel(),
+        literal: true,
+        icon: 'palette',
+        children: colors,
+        disabled,
+      },
       {
         id: 'delete',
         label: this.removeNoteLabel(),
@@ -3217,8 +3228,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         icon: 'trash',
         danger: true,
         separatorBefore: true,
+        disabled,
       },
     ];
+  }
+
+  /** DOM id of a note's actions menu panel, referenced by its "..." trigger `aria-controls`. */
+  protected annotationMenuUid(annotationId: string): string {
+    return `graph-annotation-menu-${this.annotationColorPickerUid}-${annotationId}`;
   }
 
   /** Opens or closes a sticky note's button-triggered context menu at its trigger. */
