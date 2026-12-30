@@ -233,6 +233,14 @@ export class AppRoutes {
   })
   features!: IDcfUiRouteConfig;
 
+  // Top-level alias of `features/graph`: same page, no menu entry, menu hidden like the feature child.
+  @uipage({
+    path: 'graph',
+    loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+    showMenu: false,
+  })
+  graph!: IDcfUiRouteConfig;
+
   @uipage<DcfPageComponent>({
     path: 'builders',
     menu: { label: 'menu.builders.label', icon: 'layers-union' },
