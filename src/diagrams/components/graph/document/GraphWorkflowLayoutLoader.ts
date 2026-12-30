@@ -5,22 +5,28 @@
  * layout/elk code into a lazy chunk and keep it out of every eager bundle.
  *
  * TEMPORARY WORKAROUND, move to `@decaf-ts/as-graph` (`computeGraphWorkflowLayout`):
- * everything below the exports compensates for what the shared layout does not do
- * yet: boundary inputs/outputs, real node sizes, label spacing, loop-return
- * edges, node ports with fixed side/position (Switch outputs included), output
- * badges constrained to the last layer, and manual edge routes (ELK route points
- * plus a lane route for the loop-return edges) fed back to the canvas. Once
+ * the shared layout package now owns the canvas ELK options with spacing
+ * floors, route simplification, collinear route-overlap separation and the
+ * loop-return lane route; what stays below the exports is the canvas-specific
+ * measuring and projection: boundary inputs/outputs, real node sizes, label
+ * spacing, node ports with fixed side/position (Switch outputs included),
+ * output badges constrained to the last layer, and manual edge routes (ELK
+ * route points snapped to the measured handles) fed back to the canvas. Once
  * as-graph covers them, delete it and re-export the function again.
  */
 import {
-  buildLayoutOptions,
+  buildGraphCanvasLayoutOptions,
   fromElkLayout,
+  graphLoopReturnLaneRoute,
   GraphLayoutMode,
+  separateRouteOverlaps,
+  simplifyRoute,
   toElkGraph,
   type GraphEndpoint,
   type GraphJsonValue,
   type GraphLayoutOptions,
   type GraphLayoutPoint,
+  type GraphLayoutRect,
   type GraphNodeInstance,
   type GraphWorkflowDocument,
   type GraphWorkflowLayoutResult,
@@ -41,256 +47,6 @@ const BOUNDARY_BOX: GraphNodeLayoutBox = { left: 0, top: 0, width: 72, height: 3
 
 /** Port id every boundary badge exposes (its single `value` handle). */
 const BOUNDARY_PORT = 'value';
-
-/**
- * Canvas-specific ELK options layered over the shared preset. Edge routes must
- * clear the measured node boxes (port labels included) and never share a lane,
- * so the canvas asks for:
- * - `mergeEdges: false` so parallel edges are routed separately;
- * - edge-edge / edge-node spacing large enough for the 2px wires plus the
- *   label chips and port labels (minimum values; a heavier shared profile wins);
- * - deterministic model order so equal layouts keep the same edge order.
- */
-const CANVAS_ELK_LAYOUT_OPTIONS: Readonly<Record<string, string>> = {
-  'elk.layered.mergeEdges': 'false',
-  'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-  'elk.spacing.edgeEdge': '24',
-  'elk.spacing.edgeNode': '24',
-  'elk.spacing.nodeNode': '40',
-  'elk.layered.spacing.edgeEdgeBetweenLayers': '24',
-  'elk.layered.spacing.edgeNodeBetweenLayers': '24',
-  'elk.layered.spacing.nodeNodeBetweenLayers': '64',
-};
-
-/**
- * Merges the shared layout preset with the canvas minimums: fixed canvas flags
- * override, spacing minimums keep the larger of the shared preset and the
- * canvas floor.
- */
-function canvasLayoutOptions(options: GraphLayoutOptions): Record<string, string> {
-  const shared = buildLayoutOptions(options) as Record<string, string>;
-  const result: Record<string, string> = { ...shared };
-  for (const [key, value] of Object.entries(CANVAS_ELK_LAYOUT_OPTIONS)) {
-    if (!key.includes('spacing')) {
-      result[key] = value;
-      continue;
-    }
-    const current = Number(shared[key]);
-    const floor = Number(value);
-    result[key] = String(Number.isFinite(current) && current > floor ? current : floor);
-  }
-  return result;
-}
-
-/** Perpendicular offset, in flow units, tried when two edge routes share a segment. */
-const ROUTE_OVERLAP_OFFSET = 14;
-
-/** Upper bound on route-separation passes so a pathological graph cannot loop. */
-const MAX_ROUTE_SEPARATION_PASSES = 128;
-
-/** Axis-aligned rectangle in flow coordinates, used to keep jogged routes clear of nodes. */
-interface GraphLayoutRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** Collinear overlap between two orthogonal segments. */
-interface GraphSegmentOverlap {
-  axis: 'horizontal' | 'vertical';
-  length: number;
-}
-
-/**
- * Measures the collinear overlap of two orthogonal route segments: two
- * horizontal segments on the same y, or two vertical segments on the same x,
- * sharing more than half a flow unit.
- */
-function segmentOverlap(a: [GraphLayoutPoint, GraphLayoutPoint], b: [GraphLayoutPoint, GraphLayoutPoint]): GraphSegmentOverlap | null {
-  const aHorizontal = Math.abs(a[0].y - a[1].y) < 0.01;
-  const bHorizontal = Math.abs(b[0].y - b[1].y) < 0.01;
-  const aVertical = Math.abs(a[0].x - a[1].x) < 0.01;
-  const bVertical = Math.abs(b[0].x - b[1].x) < 0.01;
-  if (aHorizontal && bHorizontal && Math.abs(a[0].y - b[0].y) < 0.5) {
-    const lo = Math.max(Math.min(a[0].x, a[1].x), Math.min(b[0].x, b[1].x));
-    const hi = Math.min(Math.max(a[0].x, a[1].x), Math.max(b[0].x, b[1].x));
-    return hi - lo > 0.5 ? { axis: 'horizontal', length: hi - lo } : null;
-  }
-  if (aVertical && bVertical && Math.abs(a[0].x - b[0].x) < 0.5) {
-    const lo = Math.max(Math.min(a[0].y, a[1].y), Math.min(b[0].y, b[1].y));
-    const hi = Math.min(Math.max(a[0].y, a[1].y), Math.max(b[0].y, b[1].y));
-    return hi - lo > 0.5 ? { axis: 'vertical', length: hi - lo } : null;
-  }
-  return null;
-}
-
-/** Segments of a route polyline. */
-function routeSegments(points: readonly GraphLayoutPoint[]): [GraphLayoutPoint, GraphLayoutPoint][] {
-  const segments: [GraphLayoutPoint, GraphLayoutPoint][] = [];
-  for (let index = 0; index < points.length - 1; index += 1) {
-    segments.push([points[index], points[index + 1]]);
-  }
-  return segments;
-}
-
-/** Counts collinear overlaps between two routes. */
-function routeOverlapCount(a: readonly GraphLayoutPoint[], b: readonly GraphLayoutPoint[]): number {
-  let count = 0;
-  for (const first of routeSegments(a)) {
-    for (const second of routeSegments(b)) {
-      if (segmentOverlap(first, second)) count += 1;
-    }
-  }
-  return count;
-}
-
-/** Whether an axis-aligned segment crosses the interior of a rectangle. */
-function segmentCrossesRect(segment: [GraphLayoutPoint, GraphLayoutPoint], rect: GraphLayoutRect): boolean {
-  const minX = Math.min(segment[0].x, segment[1].x);
-  const maxX = Math.max(segment[0].x, segment[1].x);
-  const minY = Math.min(segment[0].y, segment[1].y);
-  const maxY = Math.max(segment[0].y, segment[1].y);
-  return (
-    maxX > rect.x + 0.5 &&
-    minX < rect.x + rect.width - 0.5 &&
-    maxY > rect.y + 0.5 &&
-    minY < rect.y + rect.height - 0.5
-  );
-}
-
-/** Counts perpendicular crossings between two routes at interior points. */
-function routeCrossingCount(a: readonly GraphLayoutPoint[], b: readonly GraphLayoutPoint[]): number {
-  let count = 0;
-  for (const first of routeSegments(a)) {
-    const firstHorizontal = Math.abs(first[0].y - first[1].y) < 0.01;
-    for (const second of routeSegments(b)) {
-      const secondHorizontal = Math.abs(second[0].y - second[1].y) < 0.01;
-      if (firstHorizontal === secondHorizontal) continue;
-      const horizontal = firstHorizontal ? first : second;
-      const vertical = firstHorizontal ? second : first;
-      const hLo = Math.min(horizontal[0].x, horizontal[1].x);
-      const hHi = Math.max(horizontal[0].x, horizontal[1].x);
-      const vLo = Math.min(vertical[0].y, vertical[1].y);
-      const vHi = Math.max(vertical[0].y, vertical[1].y);
-      const x = vertical[0].x;
-      const y = horizontal[0].y;
-      if (x > hLo + 0.5 && x < hHi - 0.5 && y > vLo + 0.5 && y < vHi - 0.5) count += 1;
-    }
-  }
-  return count;
-}
-
-/**
- * Rewrites one segment of a route with a perpendicular jog at `delta`: the
- * segment moves to `coordinate + delta` and short connectors join it to the
- * original endpoints, so ports keep their handles and the route stays
- * orthogonal. Simplifying afterwards merges the connectors into the adjacent
- * segments when they are collinear.
- */
-function jogRouteSegment(points: readonly GraphLayoutPoint[], index: number, delta: number): GraphLayoutPoint[] {
-  const start = points[index];
-  const end = points[index + 1];
-  const horizontal = Math.abs(start.y - end.y) < 0.01;
-  const shifted: GraphLayoutPoint[] = horizontal
-    ? [
-        { x: start.x, y: start.y + delta },
-        { x: end.x, y: end.y + delta },
-      ]
-    : [
-        { x: start.x + delta, y: start.y },
-        { x: end.x + delta, y: end.y },
-      ];
-  return simplifyRoute([...points.slice(0, index + 1), ...shifted, ...points.slice(index + 1)]);
-}
-
-/**
- * Separates collinear edge routes without touching the node layout: whenever
- * two different edges share a segment (parallel edges into one port, shared
- * corridors), the later edge gets a small perpendicular jog chosen to create
- * no new overlap, no new node-box crossing and the fewest new edge crossings.
- * Deterministic and bounded; a conflict that no offset resolves is left as is.
- */
-function separateRouteOverlaps(
-  routes: Record<string, GraphLayoutPoint[]>,
-  edgeOrder: readonly string[],
-  edgeNodeIds: ReadonlyMap<string, ReadonlySet<string>>,
-  nodeRects: ReadonlyMap<string, GraphLayoutRect>
-): void {
-  const orderOf = (id: string): number => {
-    const index = edgeOrder.indexOf(id);
-    return index < 0 ? edgeOrder.length : index;
-  };
-  const orderedIds = (): string[] =>
-    Object.keys(routes)
-      .filter((id) => routes[id]?.length)
-      .sort((a, b) => orderOf(a) - orderOf(b) || a.localeCompare(b));
-  for (let pass = 0; pass < MAX_ROUTE_SEPARATION_PASSES; pass += 1) {
-    const ids = orderedIds();
-    let moved = false;
-    for (let firstIndex = 0; firstIndex < ids.length && !moved; firstIndex += 1) {
-      for (let secondIndex = firstIndex + 1; secondIndex < ids.length && !moved; secondIndex += 1) {
-        const firstId = ids[firstIndex];
-        const secondId = ids[secondIndex];
-        const firstSegments = routeSegments(routes[firstId]);
-        const secondSegments = routeSegments(routes[secondId]);
-        let conflictFirst = -1;
-        let conflictSecond = -1;
-        for (let index = 0; index < firstSegments.length && conflictFirst < 0; index += 1) {
-          for (let other = 0; other < secondSegments.length; other += 1) {
-            if (segmentOverlap(firstSegments[index], secondSegments[other])) {
-              conflictFirst = index;
-              conflictSecond = other;
-              break;
-            }
-          }
-        }
-        if (conflictFirst < 0) continue;
-        // The later edge yields: earlier edges keep the route ELK chose.
-        const loserId = secondId;
-        const loserSegmentIndex = conflictSecond;
-        const loserPoints = routes[loserId];
-        const protectedNodes = edgeNodeIds.get(loserId) ?? new Set<string>();
-        let best: { route: GraphLayoutPoint[]; score: number[] } | null = null;
-        for (const multiple of [1, -1, 2, -2, 3, -3]) {
-          const candidate = jogRouteSegment(loserPoints, loserSegmentIndex, multiple * ROUTE_OVERLAP_OFFSET);
-          if (candidate.length < 2) continue;
-          const repeated = candidate.some((point, index) =>
-            candidate.slice(0, index).some((other) => Math.abs(point.x - other.x) < 0.01 && Math.abs(point.y - other.y) < 0.01)
-          );
-          if (repeated) continue;
-          let overlaps = 0;
-          let crossings = 0;
-          for (const otherId of ids) {
-            if (otherId === loserId) continue;
-            overlaps += routeOverlapCount(candidate, routes[otherId]);
-            crossings += routeCrossingCount(candidate, routes[otherId]);
-          }
-          let nodeCrossings = 0;
-          for (const [nodeId, rect] of nodeRects) {
-            if (protectedNodes.has(nodeId)) continue;
-            if (routeSegments(candidate).some((segment) => segmentCrossesRect(segment, rect))) nodeCrossings += 1;
-          }
-          const score = [overlaps, nodeCrossings, crossings, Math.abs(multiple)];
-          if (!best || compareScores(score, best.score) < 0) best = { route: candidate, score };
-        }
-        if (best) {
-          routes[loserId] = best.route;
-          moved = true;
-        }
-      }
-    }
-    if (!moved) break;
-  }
-}
-
-/** Lexicographic score comparison for candidate route offsets. */
-function compareScores(a: readonly number[], b: readonly number[]): number {
-  for (let index = 0; index < Math.min(a.length, b.length); index += 1) {
-    if (a[index] !== b[index]) return a[index] - b[index];
-  }
-  return 0;
-}
 
 /**
  * Clearance, in flow units, between the loop-return lane routes and the nodes
@@ -433,35 +189,6 @@ function elkPortPositionOf(
 }
 
 /**
- * Drops duplicate consecutive points and collinear intermediate points from an
- * orthogonal route.
- */
-function simplifyRoute(points: GraphLayoutPoint[]): GraphLayoutPoint[] {
-  const deduped: GraphLayoutPoint[] = [];
-  for (const point of points) {
-    const previous = deduped[deduped.length - 1];
-    if (previous && Math.abs(previous.x - point.x) < 0.01 && Math.abs(previous.y - point.y) < 0.01) continue;
-    deduped.push({ x: point.x, y: point.y });
-  }
-  const simplified: GraphLayoutPoint[] = [];
-  for (let index = 0; index < deduped.length; index += 1) {
-    const previous = deduped[index - 1];
-    const current = deduped[index];
-    const next = deduped[index + 1];
-    if (
-      previous &&
-      next &&
-      ((Math.abs(previous.x - current.x) < 0.01 && Math.abs(current.x - next.x) < 0.01) ||
-        (Math.abs(previous.y - current.y) < 0.01 && Math.abs(current.y - next.y) < 0.01))
-    ) {
-      continue;
-    }
-    simplified.push(current);
-  }
-  return simplified;
-}
-
-/**
  * Lays out members and boundary badges together, using the measured canvas boxes.
  * The enriched document is a throwaway copy: sizes, badges and routes are never
  * persisted.
@@ -564,7 +291,7 @@ export async function computeGraphCanvasLayout(
     });
   }
   const layoutEdgeById = new Map(layoutEdges.map((edge) => [edge.id, edge]));
-  graph.layoutOptions = canvasLayoutOptions(options);
+  graph.layoutOptions = buildGraphCanvasLayoutOptions(options);
   graph.edges = (graph.edges ?? []).map((edge): ElkExtendedEdge => {
     const layoutEdge = layoutEdgeById.get(edge.id);
     if (!layoutEdge) return edge;
@@ -658,14 +385,8 @@ export async function computeGraphCanvasLayout(
         // south loop handle from below the node boxes: the horizontal leg stays
         // under every node and the vertical leg only touches the handle, never
         // the node body or its name label.
-        const route: GraphLayoutPoint[] = [
-          source,
-          { x: rightLane, y: source.y },
-          { x: rightLane, y: bottomLane },
-          { x: target.x, y: bottomLane },
-          target,
-        ];
-        routes[edge.id] = simplifyRoute(route);
+        const route: GraphLayoutPoint[] = graphLoopReturnLaneRoute(source, target, rightLane, bottomLane);
+        routes[edge.id] = route;
       }
     }
   }
