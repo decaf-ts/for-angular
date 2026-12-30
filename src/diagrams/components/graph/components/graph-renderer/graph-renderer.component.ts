@@ -265,7 +265,8 @@ function parseGraphCssColorChannels(color: string): [number, number, number, num
 function graphAnnotationFillLuminance(color: string, background = '#ffffff'): number | null {
   const parsed = parseGraphCssColorChannels(color);
   if (!parsed) return null;
-  let [red, green, blue, alpha] = parsed;
+  let [red, green, blue] = parsed;
+  const alpha = parsed[3];
   if (alpha < 1) {
     const [backdropRed = 255, backdropGreen = 255, backdropBlue = 255] =
       parseGraphCssColorChannels(background) ?? [];
