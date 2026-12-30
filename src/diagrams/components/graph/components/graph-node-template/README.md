@@ -23,7 +23,7 @@ and the touch reveal rules.
 Mounted through `app-graph-renderer`'s `NgDiagramNodeTemplateMap` (never placed by a screen
 author). Input: `node` (required `Node<GraphDemoNodeData>`). Outputs: none — actions write the
 canonical `GraphWorkflowDocumentStore` (pin, disable, delete) and double-click / Enter opens the
-inspector dock (`graphInspection.open`) or the switch case modal. `graphSelection`,
+inspector dock automatically (`graphInspection.open`, which also expands the dock) or the switch case modal. `graphSelection`,
 `graphExecutionState`, `graphValidity` and the document store drive the visual state.
 
 ## Behaviour contracts

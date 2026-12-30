@@ -31,6 +31,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
+import { NgDiagramModelService } from 'ng-diagram';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { graph, input, output } from '@decaf-ts/as-graph/shared';
@@ -119,7 +120,7 @@ interface Rendered {
 }
 
 /** Renders the real component template against a real document store. */
-function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered {
+function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS, openDock = true): Rendered {
   const store = new GraphWorkflowDocumentStore();
   store.initialize(documentWith(inputs));
 
@@ -130,6 +131,7 @@ function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered 
       { provide: GraphWorkflowDocumentStore, useValue: store },
       { provide: GraphWorkflowValidateClient, useValue: null },
       { provide: GRAPH_DEV_MODE, useValue: false },
+      { provide: NgDiagramModelService, useValue: { nodes: () => [] } },
     ],
   });
 
@@ -137,8 +139,10 @@ function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered 
   fixture.componentRef.setInput('graphRoot', TestWorkflow);
   (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = null;
   fixture.detectChanges();
-  fixture.componentInstance.dockOpen.set(true);
-  fixture.detectChanges();
+  if (openDock) {
+    fixture.componentInstance.dockOpen.set(true);
+    fixture.detectChanges();
+  }
 
   return { fixture, component: fixture.componentInstance, store };
 }
@@ -293,6 +297,40 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       graphRunLog.setCollapsed(true);
       fixture.detectChanges();
       expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
+    });
+
+    it('opens the collapsed inspector dock when a node is double-clicked and keeps the manual toggle working', () => {
+      const { fixture, component } = render(DEFAULT_INPUTS, false);
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(component.dockOpen()).toBe(false);
+      expect(host.querySelector('[data-testid="graph-dock"]')).toBeNull();
+
+      graphInspection.open('node-1');
+      fixture.detectChanges();
+
+      const dock = host.querySelector('[data-testid="graph-dock"]');
+      expect(component.dockOpen()).toBe(true);
+      expect(dock).not.toBeNull();
+      expect(dock?.querySelector('[data-open-node-id="node-1"]')).not.toBeNull();
+
+      component.handleDockPanelToggle();
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-dock"]')).toBeNull();
+      expect(graphInspection.openNodeId()).toBe('node-1');
+
+      // Re-double-clicking the same node (still openNodeId) reopens the dock.
+      graphInspection.open('node-1');
+      fixture.detectChanges();
+      expect(component.dockOpen()).toBe(true);
+      expect(host.querySelector('[data-testid="graph-dock"]')).not.toBeNull();
+
+      component.handleDockPanelToggle();
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-dock"]')).toBeNull();
+      component.handleDockPanelToggle();
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-dock"]')).not.toBeNull();
     });
   });
 

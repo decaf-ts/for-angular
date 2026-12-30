@@ -177,6 +177,12 @@ class GraphInspectionStore {
   readonly inspections = signal<Record<string, GraphNodeInspectionPayload>>({});
   /** Id of the node currently shown in the inspection panel, or `null`. */
   readonly openNodeId = signal<string | null>(null);
+  /**
+   * Monotonic counter bumped on every {@link open} call. Listeners that react
+   * to a node being opened (the renderer auto-opening its inspector dock) track
+   * this signal so re-opening the same node still notifies them.
+   */
+  readonly openRevision = signal(0);
 
   /**
    * Inspection payload of the currently-open node, or `null` when nothing is
@@ -223,9 +229,13 @@ class GraphInspectionStore {
     return this.inspections()[nodeId] != null;
   }
 
-  /** Opens the inspection panel for the given node. */
+  /**
+   * Opens the inspection panel for the given node and bumps {@link openRevision}.
+   * @param nodeId Node whose panel should open.
+   */
   open(nodeId: string): void {
     this.openNodeId.set(nodeId);
+    this.openRevision.update((revision) => revision + 1);
   }
 
   /** Closes the inspection panel. */

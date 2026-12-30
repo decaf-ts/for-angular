@@ -639,8 +639,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Active workflow-scoped tab in the dock (node selection owns its own tabs). */
   readonly activeDockTab = signal<GraphDockTab>('parameters');
   /**
-   * Whether the right inspector dock is open. Starts collapsed and is toggled
-   * only by the canvas rail's inspector control.
+   * Whether the right inspector dock is open. Starts collapsed, opens
+   * automatically when a node is opened for inspection, and can also be
+   * toggled by the canvas rail's inspector control.
    */
   readonly dockOpen = signal(false);
   /** Resizable width of the inspector dock, in CSS pixels. */
@@ -1592,6 +1593,17 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       this.activeDockTab();
       this.inspection.openNodeId();
       untracked(() => this.scheduleFitToViewport());
+    });
+
+    // Auto-open the dock when a node is opened for inspection (double-click on
+    // a canvas node) without fighting the manual rail toggle: closing the dock
+    // leaves `openNodeId` set, so the effect also tracks `openRevision` to
+    // reopen when the same node is opened again.
+    effect(() => {
+      const nodeId = this.inspection.openNodeId();
+      this.inspection.openRevision();
+      if (!nodeId) return;
+      untracked(() => this.dockOpen.set(true));
     });
   }
 
