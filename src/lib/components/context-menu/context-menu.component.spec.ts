@@ -3,9 +3,10 @@
  * @description Contract tests for {@link DcfContextMenuComponent}.
  * @summary Proves the area contract (right click inside vs outside, Shift+F10, ContextMenu key,
  * touch long press and its cancellation, nested areas, disabled, native opt-out), data rows that
- * change while open, submenus by pointer and keyboard, search, shortcut keys, the projected row
- * template, focus return, window edges, destroy cleanup, two menus on a page, the theme slot
- * contract and override, the `@Dynamic` registration, and the WCAG axe checks in both palettes.
+ * change while open, submenus by pointer and keyboard, submenu placement under a transformed and
+ * scaled ancestor, search, shortcut keys, the projected row template, focus return, window edges,
+ * destroy cleanup, two menus on a page, the theme slot contract and override, the `@Dynamic`
+ * registration, and the WCAG axe checks in both palettes.
  */
 import { Component, signal, type Type } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
@@ -719,6 +720,56 @@ describe('DcfContextMenuComponent', () => {
       expect(parseFloat(marks[0].style.height)).toBe(80);
     } finally {
       spy.mockRestore();
+    }
+  });
+
+  it('places a submenu box beside its row inside a translated and zoomed ancestor', async () => {
+    const fixture = await createHost();
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    const rect = (left: number, top: number, width = 0, height = 0): DOMRect =>
+      ({
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      // A containing block transformed by scale 0.5 and translated by (100, 50): a fixed probe at
+      // 0,0 lands at (100, 50), 1000px away at 1000 * 0.5, and stretched it fills the 800x600
+      // layout block at 400x300 viewport pixels.
+      if (this.style.position === 'fixed' && this.style.left !== '' && this.style.top !== '') {
+        if (this.style.right !== '') return rect(100, 50, 400, 300);
+        return rect(100 + parseFloat(this.style.left) * 0.5, 50 + parseFloat(this.style.top) * 0.5);
+      }
+      if (this.getAttribute('role') === 'none' && this.querySelector(':scope > button[data-row="with"]')) {
+        return rect(130, 330, 120, 20);
+      }
+      return original.call(this);
+    });
+    const widthSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+    const heightSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(150);
+    try {
+      contextmenu(fixture.nativeElement.querySelector('#area-text')!, 20, 20);
+      await settle(fixture);
+      row(fixture, 'with')!.dispatchEvent(pointerEvent('pointerenter', { pointerType: 'mouse' }));
+      await settle(fixture);
+      const box = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('[role="menu"]')).find(
+        (element) => element.querySelector('[data-row="code"]') !== null && element.querySelector('[data-row="open"]') === null
+      );
+      expect(box).toBeTruthy();
+      // Layout row: left 60, top 560, width 240, height 40. Beside right at 60 + 240 + 8 = 308;
+      // top clamped inside the 600px tall containing block: 600 - 150 - 4 = 446.
+      expect(parseFloat(box!.style.left)).toBe(308);
+      expect(parseFloat(box!.style.top)).toBe(446);
+    } finally {
+      spy.mockRestore();
+      widthSpy.mockRestore();
+      heightSpy.mockRestore();
     }
   });
 

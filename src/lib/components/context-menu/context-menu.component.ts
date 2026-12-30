@@ -279,24 +279,43 @@ export class DcfContextMenuComponent implements IDecafComponent {
 
   /**
    * Where a `fixed` element lands here and how an ancestor transform scales it: the origin of the
-   * containing block and the scale applied to fixed descendants (1 without a transformed or
-   * contained ancestor).
-   * @return {{ x: number; y: number; scaleX: number; scaleY: number }} Origin in viewport pixels and the scale factors.
+   * containing block, the scale applied to fixed descendants (1 without a transformed or contained
+   * ancestor), and the containing block's own size in layout pixels. The probe lives inside
+   * `root`: the component host for the first box, the box itself when it is placed, so a box in
+   * the top layer measures the viewport it is positioned against.
+   * @param {HTMLElement} root - Element whose containing block is measured.
+   * @return {{ x: number; y: number; scaleX: number; scaleY: number; width: number; height: number }} Origin in viewport pixels, the scale factors and the containing block size in layout pixels.
    */
-  private fixedOrigin(): { x: number; y: number; scaleX: number; scaleY: number } {
-    const probe = this.host.nativeElement.ownerDocument.createElement('span');
-    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;';
-    this.host.nativeElement.appendChild(probe);
+  private fixedOrigin(
+    root: HTMLElement = this.host.nativeElement
+  ): { x: number; y: number; scaleX: number; scaleY: number; width: number; height: number } {
+    const probe = root.ownerDocument.createElement('span');
+    probe.style.cssText =
+      'position:fixed;left:0;top:0;width:0;height:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none;';
+    root.appendChild(probe);
     const zero = probe.getBoundingClientRect();
     probe.style.left = '1000px';
     probe.style.top = '1000px';
     const unit = probe.getBoundingClientRect();
+    const scaleX = Math.abs(unit.left - zero.left) / 1000 || 1;
+    const scaleY = Math.abs(unit.top - zero.top) / 1000 || 1;
+    // Stretching the fixed probe to its insets resolves to the containing block: its viewport
+    // size divided by the scale is the block's size in layout pixels.
+    probe.style.left = '0px';
+    probe.style.top = '0px';
+    probe.style.right = '0px';
+    probe.style.bottom = '0px';
+    probe.style.width = 'auto';
+    probe.style.height = 'auto';
+    const block = probe.getBoundingClientRect();
     probe.remove();
     return {
       x: zero.left,
       y: zero.top,
-      scaleX: Math.abs(unit.left - zero.left) / 1000 || 1,
-      scaleY: Math.abs(unit.top - zero.top) / 1000 || 1,
+      scaleX,
+      scaleY,
+      width: block.width > 0 ? block.width / scaleX : window.innerWidth,
+      height: block.height > 0 ? block.height / scaleY : window.innerHeight,
     };
   }
 
@@ -862,23 +881,30 @@ export class DcfContextMenuComponent implements IDecafComponent {
   /**
    * @description Places a submenu box beside its row: on the right, else on the left; with room for
    * neither (a narrow screen) the box goes under the row, over the first menu, so the row that
-   * opened it stays in sight.
+   * opened it stays in sight. The row rect is converted through the box's containing block origin
+   * and scale and the edges are clamped to that containing block, so the box lands beside its row
+   * inside a transformed or contained ancestor (a zoomed or panned canvas).
    * @param {HTMLElement} box - The box to place.
    * @param {HTMLElement} row - The row element.
    * @return {void}
    */
   private place(box: HTMLElement, row: HTMLElement): void {
     const rect = row.getBoundingClientRect();
+    const origin = this.fixedOrigin(box);
+    const left = (rect.left - origin.x) / origin.scaleX;
+    const right = (rect.right - origin.x) / origin.scaleX;
+    const top = (rect.top - origin.y) / origin.scaleY;
+    const bottom = (rect.bottom - origin.y) / origin.scaleY;
     const { offsetWidth: width, offsetHeight: height } = box;
     // The padding and border of a box, so the two do not overlap.
     const gap = 8;
-    const right = rect.right + gap;
-    const left = rect.left - gap - width;
-    const beside = right + width <= window.innerWidth - EDGE || left >= EDGE;
-    const x = right + width <= window.innerWidth - EDGE ? right : left >= EDGE ? left : rect.left + 16;
-    let y = beside ? rect.top - 6 : rect.bottom + 2;
-    if (!beside && y + height > window.innerHeight - EDGE) y = rect.top - 2 - height;
-    box.style.left = `${Math.max(EDGE, Math.min(x, window.innerWidth - width - EDGE))}px`;
-    box.style.top = `${Math.max(EDGE, Math.min(y, window.innerHeight - height - EDGE))}px`;
+    const after = right + gap;
+    const before = left - gap - width;
+    const beside = after + width <= origin.width - EDGE || before >= EDGE;
+    const x = after + width <= origin.width - EDGE ? after : before >= EDGE ? before : left + 16;
+    let y = beside ? top - 6 : bottom + 2;
+    if (!beside && y + height > origin.height - EDGE) y = top - 2 - height;
+    box.style.left = `${Math.max(EDGE, Math.min(x, origin.width - width - EDGE))}px`;
+    box.style.top = `${Math.max(EDGE, Math.min(y, origin.height - height - EDGE))}px`;
   }
 }

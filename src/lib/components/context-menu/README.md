@@ -73,11 +73,13 @@ the item `action` for a second control.
   move in the wrong box. Keys with Ctrl, Alt or Meta and letters in a searchable menu stay out.
 - The box rebuilds when the place changes (tracked by its position), so a second right click
   places it anew. Destroy clears every timer and the document pointerdown listener.
-- The zero-size anchor marker is `position: fixed` and compensates for a transformed or contained
-  ancestor (for example the zoomable graph canvas): the viewport rect is converted into the
-  containing block's coordinates, including its scale, so the menu still opens at the pointer and
-  under the trigger at any zoom and pan. A `fixed` marker without the scale division lands far
-  from the trigger once the canvas zooms.
+- The zero-size anchor marker and the submenu (and beside) boxes are `position: fixed` and
+  compensate for a transformed or contained ancestor (for example the zoomable graph canvas): the
+  viewport rect is converted into the containing block's coordinates, including its scale, and
+  the submenu's edge clamp uses the containing block's own size (not the window), so the menu
+  opens at the pointer, under the trigger, and the submenu beside its row at any zoom and pan. A
+  `fixed` marker or box without the scale division lands far from its trigger once the canvas
+  zooms.
 - `@Dynamic()` registered; the component itself does not call the engine.
 
 ## Accessibility
@@ -102,9 +104,10 @@ markup and no search/submenu/shortcut is needed; use `ngx-decaf-menu` for naviga
 ## Tests
 
 `context-menu.component.spec.ts` — right click in/out, opt-out, Shift+F10/ContextMenu, long press,
-nested and disabled areas, rows changing while open, submenu by pointer/keys, search, shortcuts,
-projected row template, focus return, window edges, destroy cleanup, two menus, theme slots and
-override, `@Dynamic` + barrel, WCAG axe in light and dark. Run:
+nested and disabled areas, rows changing while open, submenu by pointer/keys, submenu placement
+inside a translated and zoomed ancestor, search, shortcuts, projected row template, focus return,
+window edges, destroy cleanup, two menus, theme slots and override, `@Dynamic` + barrel, WCAG axe
+in light and dark. Run:
 
 ```bash
 npm run test:fast -- --include='**/context-menu.component.spec.ts'
