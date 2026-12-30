@@ -485,9 +485,13 @@ export class GraphNodeViewComponent implements AfterViewInit {
     this.outputHasContent() ? GRAPH_NODE_VIEW_MIN_SIDE_CONTENT_WIDTH : GRAPH_NODE_VIEW_MIN_SIDE_WIDTH
   );
 
-  /** Maximum input column position in pixels (move handle `aria-valuemax`). */
+  /**
+   * Maximum input column width in pixels (move handle `aria-valuemax`).
+   * @summary Moving keeps the center column at its current width, so the input column can grow
+   * only up to the space left after the center column and the output minimum.
+   */
   protected readonly maxLeftPx = computed(() =>
-    Math.max(this.minLeftPx(), Math.round(this.effectiveWidth() - GRAPH_NODE_VIEW_MIN_MAIN_WIDTH - this.minRightPx()))
+    Math.max(this.minLeftPx(), Math.round(this.effectiveWidth() - this.mainWidthPx() - this.minRightPx()))
   );
 
   /**

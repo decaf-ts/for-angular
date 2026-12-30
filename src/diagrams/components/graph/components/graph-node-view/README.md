@@ -93,7 +93,15 @@ nodes, meta, inline-save patch and debug inputs) lives in
 - An in-flight resize/move drag is cleared when the open node changes (an effect on
   `dialogNodeId`), so a missed pointer release never carries over to the next node.
 
-## Debt
+## Spec and stories
 
-No spec, story, spec document, browser validation or technical-docs update was written for this
-component in this delivery (deferred to the end of the session).
+- [`graph-node-view.component.spec.ts`](./graph-node-view.component.spec.ts) proves the three
+  columns and their widths, the trigger layout, the empty/failed/payload run states, the tabs and
+  validation issues, keyboard resize/move, double-click reset, width persistence, the stacked
+  layout, loop body nodes, the footer actions, the read-only notice and the `theme.ts` contract.
+- [`../graph-node-shared/graph-node-inspection-state.spec.ts`](../graph-node-shared/graph-node-inspection-state.spec.ts)
+  proves the shared run-view projections.
+- [`graph-node-view.stories.ts`](./graph-node-view.stories.ts) covers a node never run, run data,
+  pending and failed fetches, an error payload, trigger, code, boundary and loop nodes, validation
+  issues and dark mode.
+- Run with `npm run test:fast -- --include='diagrams/components/graph/components/graph-node-view/**/*.spec.ts' --include='diagrams/components/graph/components/graph-node-shared/**/*.spec.ts'`.
