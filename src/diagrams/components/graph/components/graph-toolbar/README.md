@@ -63,8 +63,9 @@ split control and calls its save path directly.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
 - Floating n8n control look with the kit surface radius: each control cluster and secondary
-  action is a white rounded container (`rounded-lg`, thin border, `shadow-theme-xs`); the status
-  chips share the surface and radius;
+  action is a white rounded container (`rounded-lg`, thin border, `shadow-theme-xs`); the engine
+  label chip is flat inside its cluster (no own border, surface or radius), while the invalid and
+  error status chips keep their own surface and radius;
   Run is the one filled primary (`ngx-decaf-button color="primary" fill="solid"`) and
   Cancel the filled error action. Sizes derive from `--dcf-control-height`: icon buttons
   use `ngx-decaf-button shape="round"`, glyphs are `calc(var(--dcf-control-height)*5/9)`,

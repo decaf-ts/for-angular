@@ -7,11 +7,13 @@
  * @description Class map of the graph editor toolbar.
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
- * component carries no stylesheet. Clusters, chips and text follow the floating n8n control look:
- * white surface, thin border, soft shadow and the kit surface radius (`rounded-lg`), with the run
- * affordance as the single filled primary, centered on the canvas box on the same top row as the
- * history and node-expansion clusters. Buttons never shrink and labels never wrap inside a control,
- * so a narrow canvas makes the clusters wrap as units instead of clipping their labels.
+ * component carries no stylesheet. Clusters follow the floating n8n control look: white surface,
+ * thin border, soft shadow and the kit surface radius (`rounded-lg`); the engine label chip is flat
+ * inside its cluster (no own border, surface or radius), while the invalid and error status chips
+ * keep their own surface and radius. The run affordance is the single filled primary, centered on
+ * the canvas box on the same top row as the history and node-expansion clusters. Buttons never
+ * shrink and labels never wrap inside a control, so a narrow canvas makes the clusters wrap as
+ * units instead of clipping their labels.
  * @property {string} root - Absolute floating row spanning the canvas; wraps its clusters as units.
  * @property {string} left - Left cluster wrapper (history, node expansion); wraps its clusters.
  * @property {string} center - Centered Start/Cancel slot, absolutely centered on the canvas box's horizontal axis.

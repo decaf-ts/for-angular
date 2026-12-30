@@ -27,7 +27,10 @@ No inputs or outputs. Arrange lives in `app-graph-toolbar` (left history cluster
 ## Styling
 
 - Class strings live in `theme.ts` (`graphCanvasDockTheme`): `root`, `button`,
-  `iconSize`.
+  `buttonTheme`, `iconSize`. The dock is a `rounded-lg p-0.5` cluster; its buttons
+  override the kit round shape with a concentric `rounded-md` corner (`buttonTheme`,
+  same approach as `graph-toolbar`'s `clusterButtonTheme`) so hover/active
+  backgrounds follow the inner radius, keeping the button box size.
 - Absolute `bottom-4 left-4` inside the canvas: sits above the bottom-docked run
   console (the canvas shrinks and the dock moves up with it) and clear of the
   bottom-right minimap and the top floating toolbar. Light and dark through `dark:`
