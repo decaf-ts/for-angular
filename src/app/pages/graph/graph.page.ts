@@ -139,7 +139,9 @@ export class GraphPage implements OnInit, OnDestroy {
    */
   @Input()
   set workflowId(value: string | null | undefined) {
-    this.workflowIdValue = value === undefined || value === null || value === '' ? GraphPage.DEMO_WORKFLOW_ID : value;
+    const next = value === undefined || value === null || value === '' ? GraphPage.DEMO_WORKFLOW_ID : value;
+    if (next !== this.workflowIdValue) graphInspection.closeDialog();
+    this.workflowIdValue = next;
   }
   /** Returns the effective workflow id: route param, created id, or the demo default. */
   get workflowId(): string {
@@ -380,6 +382,9 @@ export class GraphPage implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.eventsSubscription?.unsubscribe();
     this.teardownCanonicalRuns();
+    // The inspection store is a module singleton: a dialog left open here would
+    // reopen on the next workflow's renderer with the previous workflow's node id.
+    graphInspection.closeDialog();
   }
 
   onNodeDragEnded(): void {

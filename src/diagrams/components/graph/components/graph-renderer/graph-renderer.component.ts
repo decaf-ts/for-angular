@@ -3742,6 +3742,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    *   restores and replay restores).
    */
   restoreFromDocument(saved: GraphWorkflowSnapshot, arrangeOnLoad = true): void {
+    // A loaded document starts a new workflow: close any node-view dialog left
+    // pointing at a node of the previous document.
+    graphInspection.closeDialog();
     this.restoreDocument(saved, arrangeOnLoad);
   }
 

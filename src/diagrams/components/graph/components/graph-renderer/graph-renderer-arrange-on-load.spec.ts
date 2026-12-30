@@ -29,6 +29,7 @@ import type { GraphNodeManifestReader } from '../../catalog/GraphNodeCatalogRead
 import { GraphWorkflowValidateClient } from '../../validation';
 import { GRAPH_DEV_MODE } from '../../tokens/graph-configuration.tokens';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
+import { graphInspection } from '../../execution/GraphInspectionStore';
 
 /** Minimal stand-in workflow root (the document store owns this canvas). */
 class DummyRoot {}
@@ -302,6 +303,15 @@ describe('GraphRendererComponent — load-time auto-arrange (TICKET-29-12-2026-0
     expect(layoutMock).not.toHaveBeenCalled();
     expect(positionOf(store, 'node-1')).toEqual({ x: 0, y: 0 });
     expect(positionOf(store, 'node-2')).toEqual({ x: 10, y: 10 });
+  });
+
+  it('closes a node-view dialog left open on the previous document', async () => {
+    stubCanvasMeasurements();
+    layoutMock.mockResolvedValue({ nodes: ARRANGED_NODES });
+    const { component } = render();
+    graphInspection.openDialog('node-1');
+    component.restoreFromDocument({ document: documentOf() }, false);
+    expect(graphInspection.dialogNodeId()).toBeNull();
   });
 
   it('drops a stale layout when the document version changes while it computes', async () => {

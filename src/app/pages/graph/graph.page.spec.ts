@@ -34,6 +34,7 @@ import {
   GraphSaveService,
   GraphWorkflowDocumentStore,
   GraphWorkflowValidateClient,
+  graphInspection,
   graphValidity,
 } from 'src/diagrams/components/graph';
 import { GraphPage } from './graph.page';
@@ -66,6 +67,9 @@ function createPage(operation: string): {
     mutationDetector: { configure },
     saveService: { saveDocument },
     renderer: undefined,
+    eventsSubscription: undefined,
+    runEventSubscribers: new Map(),
+    runEventClient: { disconnect: vi.fn() },
   });
   return { page, saveDocument, configure, documentStore };
 }
@@ -480,5 +484,32 @@ describe('GraphPage — runAllowed route binding (SAA-1425 regression)', () => {
     expect(page.runAllowed()).toBe(false);
     expect(page.canRun()).toBe(false);
     expect(runButton.disabled).toBe(true);
+  });
+});
+
+describe('GraphPage — node-view dialog reset on workflow switch and leave', () => {
+  afterEach(() => {
+    graphInspection.reset();
+  });
+
+  it('closes the node-view dialog when the workflow id changes', () => {
+    const { page } = createPage('update');
+    graphInspection.openDialog('node-1');
+    page.workflowId = 'wf-2';
+    expect(graphInspection.dialogNodeId()).toBeNull();
+  });
+
+  it('keeps the dialog when the workflow id is set to the same value', () => {
+    const { page } = createPage('update');
+    graphInspection.openDialog('node-1');
+    page.workflowId = 'wf-1';
+    expect(graphInspection.dialogNodeId()).toBe('node-1');
+  });
+
+  it('closes the node-view dialog when the page is destroyed', () => {
+    const { page } = createPage('update');
+    graphInspection.openDialog('node-1');
+    page.ngOnDestroy();
+    expect(graphInspection.dialogNodeId()).toBeNull();
   });
 });
