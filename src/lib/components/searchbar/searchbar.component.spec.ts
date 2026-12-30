@@ -753,4 +753,16 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     await createSearchbar();
     expectThemeOverrideRendered(fixture);
   });
+
+  it('clears a pending debounce timer on destroy so no search event fires after teardown', async () => {
+    vi.useFakeTimers();
+    await createSearchbar({ debounce: 300 });
+    const values = trackSearchEvent();
+
+    type('ab');
+    fixture.destroy();
+    vi.advanceTimersByTime(1000);
+
+    expect(values).toEqual([]);
+  });
 });

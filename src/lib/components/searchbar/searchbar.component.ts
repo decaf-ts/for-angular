@@ -478,8 +478,9 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
 
   /**
    * @description Angular destroy reference for this component instance.
-   * @summary Tears down the deferred focus subscription when the component is destroyed, so a
-   * pending 125 ms focus timer never touches a detached input element.
+   * @summary Tears down the deferred focus subscription and cancels a pending debounce timer when
+   * the component is destroyed, so a focus timer never touches a detached input element and no
+   * debounced search event fires after teardown.
    * @type {DestroyRef}
    * @memberOf DcfSearchbarComponent
    */
@@ -531,6 +532,10 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
         event.preventDefault();
         this.setFocus();
       });
+    this.destroyRef.onDestroy(() => {
+      if (this.debounceTimer) clearTimeout(this.debounceTimer);
+      this.debounceTimer = undefined;
+    });
   }
 
   /**

@@ -53,7 +53,8 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 
 - **Debounced emissions**: typing re-arms a `debounce` window (default 500 ms); an emission
   fires only when the debounced value differs from `currentValue`. Empty input emits
-  `undefined`. Clear emits `undefined` immediately and cancels any pending debounce.
+  `undefined`. Clear emits `undefined` immediately and cancels any pending debounce; destroy
+  also cancels any pending debounce so no event fires after teardown.
 - **Controlled `value` (inherited model)**: when the inherited `value` model holds a string
   that differs from the displayed text, the input mirrors it and cancels any pending debounce,
   emitting nothing. This lets a host clear or restore the text programmatically (view switches,
