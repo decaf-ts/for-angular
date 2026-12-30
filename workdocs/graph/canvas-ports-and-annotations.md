@@ -75,8 +75,10 @@ engine, so they never affect validation, fingerprints, or execution.
   zoom scale, clamp to the minimum size, and arrow keys resize from a focused
   handle by `GRAPH_ANNOTATION_RESIZE_STEP`. Read-only documents
   (`canEditWorkflow()` false) render neither the toolbar nor the resize handles.
-  The stored shape (`GraphCanvasAnnotation`) is unchanged: `color` and `size`
-  stay optional data on the annotation; the fill-luminance ink rule accepts
+  The stored shape (`GraphCanvasAnnotation`) is unchanged: `color` stays
+  optional and `size` is required in memory but optional on persisted read
+  (an entry without it takes `GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE`); the
+  fill-luminance ink rule accepts
   `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa` and `rgb()`/`rgba()` (translucent fills
   composite over `--dcf-background-color` before choosing black or white ink).
 
