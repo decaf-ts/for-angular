@@ -41,6 +41,7 @@ import {
   ElementRef,
   OnInit,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -501,6 +502,16 @@ export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
    */
   constructor() {
     super();
+    // Mirrors a programmatically bound inherited `value` into the visible input
+    // without emitting: hosts clear or restore the text across view switches.
+    effect(() => {
+      const value = this.value();
+      if (typeof value !== 'string' || value === this.inputValue()) return;
+      if (this.debounceTimer) clearTimeout(this.debounceTimer);
+      this.debounceTimer = undefined;
+      this.inputValue.set(value);
+      this.currentValue = value.length ? value : undefined;
+    });
     fromEvent<CustomEvent>((getWindow() ?? globalThis) as unknown as EventTarget, 'toggleSearchbarVisibility')
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.handleToggleVisibility());

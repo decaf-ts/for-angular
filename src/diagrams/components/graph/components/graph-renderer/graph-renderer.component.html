@@ -270,7 +270,10 @@
       @if (paletteOpen()) {
         <div [class]="theme.body + ' graph-renderer__palette-body'">
           @if (paletteSubtitleText(); as subtitle) {
-            <p [class]="theme.subtitle + ' graph-renderer__palette-subtitle'">{{ subtitle }}</p>
+            <ngx-decaf-card-subtitle
+              [className]="theme.subtitle + ' graph-renderer__palette-subtitle'"
+              >{{ subtitle }}
+            </ngx-decaf-card-subtitle>
           }
 
           <div [class]="theme.search + ' graph-renderer__palette-search'">
@@ -290,44 +293,19 @@
                 />
               </ngx-decaf-button>
             }
-            <ngx-decaf-icon
-              name="search"
-              [size]="theme.searchIconSize"
-              [class]="theme.searchIcon"
+            <ngx-decaf-searchbar
+              #paletteSearch
+              class="graph-renderer__palette-searchbar block min-w-0 flex-1"
+              [placeholder]="paletteText('search_placeholder', 'Search nodes…')"
+              [translatable]="false"
+              [debounce]="0"
+              [showCancelButton]="'never'"
+              [showShortcutBadge]="false"
+              [emitEventToWindow]="false"
+              [value]="paletteQuery()"
+              (searchEvent)="onPaletteQueryChange($event)"
+              (keydown)="onPaletteSearchKeydown($event)"
             />
-            <div [class]="theme.searchField">
-              <label
-                class="sr-only"
-                [attr.for]="paletteSearchId"
-              >{{ paletteText('search_label', 'Search nodes') }}</label>
-              <ngx-decaf-input
-                #paletteSearch
-                [for]="paletteSearchId"
-                name="paletteSearch"
-                type="search"
-                [placeholder]="paletteText('search_placeholder', 'Search nodes…')"
-                className="graph-renderer__palette-search-input [&::-webkit-search-cancel-button]:hidden"
-                [value]="paletteQuery()"
-                (inputEvent)="onPaletteQueryChange($event.value)"
-                (keydown)="onPaletteSearchKeydown($event)"
-              />
-            </div>
-            @if (paletteQuery().length) {
-              <ngx-decaf-button
-                shape="round"
-                fill="clear"
-                color="light"
-                [ariaLabel]="paletteText('clear_search', 'Clear node search')"
-                [attr.title]="paletteText('clear_search', 'Clear node search')"
-                className="graph-renderer__palette-search-clear"
-                (clickEvent)="clearPaletteQuery()"
-              >
-                <ngx-decaf-icon
-                  name="x"
-                  [size]="theme.iconSize"
-                />
-              </ngx-decaf-button>
-            }
           </div>
 
           @if (paletteShortcutsVisible()) {
@@ -355,90 +333,99 @@
           }
 
           @if (catalogStatus() === 'loading') {
-            <p
-              [class]="theme.status + ' ' + theme.statusDefault + ' graph-renderer__palette-status'"
-              role="status"
-              aria-live="polite"
-            >
-              {{ catalogStatusMessage() }}
-            </p>
+            <div [class]="theme.notice">
+              <ngx-decaf-alert
+                [visible]="true"
+                color="info"
+                [message]="catalogStatusMessage()"
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+                className="graph-renderer__palette-status"
+              />
+            </div>
           } @else if (catalogStatus() === 'degraded') {
-            <p
-              [class]="theme.status + ' ' + theme.statusDegraded + ' graph-renderer__palette-status graph-renderer__palette-status--degraded'"
-              role="status"
-              aria-live="polite"
-            >
-              {{ catalogStatusMessage() }}
-            </p>
+            <div [class]="theme.notice">
+              <ngx-decaf-alert
+                [visible]="true"
+                color="warning"
+                [message]="catalogStatusMessage()"
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+                className="graph-renderer__palette-status graph-renderer__palette-status--degraded"
+              />
+            </div>
           } @else if (catalogStatus() === 'failed') {
-            <p
-              [class]="theme.status + ' ' + theme.statusFailed + ' graph-renderer__palette-status graph-renderer__palette-status--failed'"
-              role="alert"
-            >
-              {{ catalogStatusMessage() }}
-            </p>
-            <ngx-decaf-button
-              color="error"
-              fill="outline"
-              size="small"
-              className="graph-renderer__palette-retry m-3 self-start"
-              (clickEvent)="reloadCatalogue()"
-            >
-              {{ paletteText('retry_catalogue', 'Retry catalogue') }}
-            </ngx-decaf-button>
+            <div [class]="theme.notice">
+              <ngx-decaf-alert
+                [visible]="true"
+                color="danger"
+                [message]="catalogStatusMessage()"
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+                className="graph-renderer__palette-status graph-renderer__palette-status--failed"
+              >
+                <ngx-decaf-button
+                  color="error"
+                  fill="outline"
+                  size="small"
+                  className="graph-renderer__palette-retry mt-2"
+                  (clickEvent)="reloadCatalogue()"
+                >
+                  {{ paletteText('retry_catalogue', 'Retry catalogue') }}
+                </ngx-decaf-button>
+              </ngx-decaf-alert>
+            </div>
           } @else if (paletteSurface() !== 'commands' && paletteEmpty()) {
-            <p
-              [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
-              role="status"
-            >
-              {{ paletteText('no_nodes_catalogue', 'No nodes are available in the catalogue.') }}
-            </p>
+            <div [class]="theme.empty">
+              <ngx-decaf-empty-state
+                [translatable]="false"
+                icon="folder-open"
+                [title]="paletteText('no_nodes_catalogue', 'No nodes are available in the catalogue.')"
+                className="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              />
+            </div>
           }
 
           @if (paletteSearchEmpty()) {
-            <p
-              [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
-              role="status"
-            >
-              @if (paletteSurface() === 'commands') {
-                {{
-                  paletteTextWith('no_commands_match', 'No commands match "{query}".', { query: paletteQuery() })
-                }}
-              } @else {
-                {{ paletteTextWith('no_nodes_match', 'No nodes match "{query}".', { query: paletteQuery() }) }}
-              }
-            </p>
+            <div [class]="theme.empty">
+              <ngx-decaf-empty-state
+                [translatable]="false"
+                icon="search"
+                [title]="
+                  paletteSurface() === 'commands'
+                    ? paletteTextWith('no_commands_match', 'No commands match &quot;{query}&quot;.', {
+                        query: paletteQuery(),
+                      })
+                    : paletteTextWith('no_nodes_match', 'No nodes match &quot;{query}&quot;.', {
+                        query: paletteQuery(),
+                      })
+                "
+                className="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              />
+            </div>
           } @else if (paletteStepEmpty()) {
-            <p
-              [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
-              role="status"
-            >
-              @if (paletteSurface() === 'trigger') {
-                {{ paletteText('no_triggers', 'No trigger nodes are available in the catalogue.') }}
-                <ngx-decaf-button
-                  color="primary"
-                  fill="clear"
-                  size="small"
-                  className="graph-renderer__palette-show-all ml-2"
-                  (clickEvent)="showAllNodes()"
-                >
-                  {{ paletteText('show_all', 'Show all nodes') }}
-                </ngx-decaf-button>
-              } @else {
-                {{ paletteText('no_nodes_step', 'No nodes are available for this step.') }}
-                @if (paletteSurface() !== 'other-ways') {
-                  <ngx-decaf-button
-                    color="primary"
-                    fill="clear"
-                    size="small"
-                    className="graph-renderer__palette-show-all ml-2"
-                    (clickEvent)="showAllNodes()"
-                  >
-                    {{ paletteText('show_all', 'Show all nodes') }}
-                  </ngx-decaf-button>
-                }
-              }
-            </p>
+            <div [class]="theme.empty">
+              <ngx-decaf-empty-state
+                [translatable]="false"
+                icon="filter"
+                [title]="
+                  paletteSurface() === 'trigger'
+                    ? paletteText(
+                        'no_triggers',
+                        'No trigger nodes are available in the catalogue.'
+                      )
+                    : paletteText('no_nodes_step', 'No nodes are available for this step.')
+                "
+                [buttonText]="
+                  paletteSurface() !== 'other-ways' ? paletteText('show_all', 'Show all nodes') : ''
+                "
+                (buttonEvent)="showAllNodes()"
+                className="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              />
+            </div>
           }
 
           @if (!paletteSearchEmpty() && (paletteSurface() === 'commands' || !paletteEmpty())) {
@@ -454,9 +441,10 @@
                     role="group"
                     [attr.aria-label]="paletteText('commands_label', 'Commands')"
                   >
-                    <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">
-                      {{ paletteText('commands_label', 'Commands') }}
-                    </p>
+                    <ngx-decaf-card-meta
+                      [className]="theme.groupTitle + ' graph-renderer__palette-group-title'"
+                      >{{ paletteText('commands_label', 'Commands') }}
+                    </ngx-decaf-card-meta>
                     @for (command of filteredPaletteCommands(); track command.id) {
                       <ngx-decaf-button
                         [unstyled]="true"
@@ -548,10 +536,7 @@
                   </ngx-decaf-button>
                 }
                 @if (paletteSurface() === 'next' && !paletteSearchActive()) {
-                  <div
-                    [class]="theme.separator + ' graph-renderer__palette-separator'"
-                    role="separator"
-                  ></div>
+                  <hr [class]="theme.separator + ' graph-renderer__palette-separator'" />
                   <ngx-decaf-button
                     [unstyled]="true"
                     [className]="

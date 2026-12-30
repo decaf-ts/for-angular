@@ -39,6 +39,8 @@ import {
   DcfBadgeComponent,
   DcfButtonComponent,
   DcfCardComponent,
+  DcfCardMetaComponent,
+  DcfCardSubtitleComponent,
   DcfCheckboxComponent,
   DcfDropdownComponent,
   DcfDropdownItemComponent,
@@ -46,6 +48,7 @@ import {
   DcfIconComponent,
   DcfInputFieldComponent,
   DcfOffcanvasComponent,
+  DcfSearchbarComponent,
   DcfTabComponent,
   DcfTextAreaComponent,
 } from '@decaf-ts/for-angular';
@@ -200,8 +203,6 @@ const DOCK_MIN_WIDTH = 260;
 const DOCK_MAX_WIDTH = 560;
 /** One explicit canvas zoom step for the toolbar's +/− controls (P4-10/UI7). */
 const GRAPH_CANVAS_ZOOM_STEP = 1.2;
-/** Module-level counter keeping the palette search input id unique per renderer instance. */
-let paletteSearchUid = 0;
 /** Module-level counter keeping each renderer's annotation colour picker ids unique. */
 let annotationColorUid = 0;
 /**
@@ -370,6 +371,8 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfBadgeComponent,
     DcfButtonComponent,
     DcfCardComponent,
+    DcfCardMetaComponent,
+    DcfCardSubtitleComponent,
     DcfCheckboxComponent,
     DcfDropdownComponent,
     DcfDropdownItemComponent,
@@ -377,6 +380,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfIconComponent,
     DcfInputFieldComponent,
     DcfOffcanvasComponent,
+    DcfSearchbarComponent,
     DcfTabComponent,
     DcfTextAreaComponent,
     GraphCanvasDockComponent,
@@ -587,10 +591,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   });
 
   /**
-   * R4-3: the palette search input is focused as soon as the offcanvas content
+   * R4-3: the palette searchbar is focused as soon as the offcanvas content
    * renders so a keyboard-first user can start typing immediately. The `@if`
-   * around the palette content recreates the input on each open, re-firing the
-   * setter; view changes refocus the same input explicitly.
+   * around the palette content recreates the searchbar on each open, re-firing
+   * the setter; view changes refocus the same searchbar explicitly.
    */
   private paletteSearchEl?: ElementRef<HTMLElement>;
 
@@ -1043,8 +1047,6 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     { title: 'Output', value: 'output' },
     { title: 'Docs', value: 'docs' },
   ];
-  /** Unique id linking the visually hidden search label to the palette search input. */
-  protected readonly paletteSearchId = `graph-palette-search-${++paletteSearchUid}`;
   /** Offcanvas theme override keeping the palette list as its own scroll container. */
   protected readonly paletteOffcanvasTheme = graphRendererPaletteOffcanvasTheme;
   /** Whether the add-node palette offcanvas is open. */
@@ -2329,8 +2331,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Focuses the visible native input inside the palette search host, tolerating
-   * both the kit input host element and a bare input in test templates.
+   * Focuses the visible native input inside the palette searchbar host,
+   * tolerating both the kit searchbar host element and a bare input in test
+   * templates.
    */
   private focusPaletteSearch(): void {
     const element = this.paletteSearchEl?.nativeElement;
@@ -2394,9 +2397,9 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * Applies the palette search query (R6): the current palette view filters its
    * rows by title, kind, category or description.
    *
-   * @param value - The new search query.
+   * @param value - The new search query; `undefined` (cleared searchbar) becomes an empty query.
    */
-  onPaletteQueryChange(value: string): void {
+  onPaletteQueryChange(value: string | undefined): void {
     this.paletteQuery.set(value ?? '');
   }
 

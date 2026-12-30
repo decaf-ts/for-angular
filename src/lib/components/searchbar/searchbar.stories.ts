@@ -41,6 +41,7 @@ const meta: Meta<DcfSearchbarComponent> = {
       queryKeys: 'name',
       showShortcutBadge: false,
       isVisible: true,
+      value: undefined,
       wrapper: false,
       wrapperColor: 'primary',
       emitEventToWindow: false,

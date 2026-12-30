@@ -32,6 +32,7 @@ event emission. Extends `DcfBaseDirective`. First-party Tailwind shell — the u
   [spellcheck]="false"
   [searchIcon]="'search-outline'"      <!-- trailing -outline/-sharp/-filled stripped -->
   [isVisible]="false"                  <!-- model; flipped by the global toggle event -->
+  [value]="'text'"                     <!-- inherited model; when bound, mirrors the text programmatically without emitting -->
   (searchEvent)="onSearch($event)"     <!-- string | undefined -->
 />
 ```
@@ -53,6 +54,10 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 - **Debounced emissions**: typing re-arms a `debounce` window (default 500 ms); an emission
   fires only when the debounced value differs from `currentValue`. Empty input emits
   `undefined`. Clear emits `undefined` immediately and cancels any pending debounce.
+- **Controlled `value` (inherited model)**: when the inherited `value` model holds a string
+  that differs from the displayed text, the input mirrors it and cancels any pending debounce,
+  emitting nothing. This lets a host clear or restore the text programmatically (view switches,
+  resets); leaving `value` unbound keeps the uncontrolled behavior.
 - **Dual-channel events**: `searchEvent` output always fires; with `emitEventToWindow`
   (default true) each accepted emission also dispatches one `searchbarEvent` window event
   with `detail.value`.

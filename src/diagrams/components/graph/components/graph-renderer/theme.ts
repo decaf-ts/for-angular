@@ -22,19 +22,13 @@
  * same string; sizes derive from `--dcf-control-height`.
  * @property {string} body - Palette content column inside the offcanvas body.
  * @property {string} iconSize - Glyph size inside palette row actions, a `--dcf-control-height` fraction.
- * @property {string} searchIconSize - Glyph size of the palette search leading icon, a `--dcf-control-height` fraction.
  * @property {string} subtitle - Secondary line under the offcanvas header (trigger step subtitle).
- * @property {string} search - Search row pinned under the header: optional back control, leading icon, kit input and clear control.
- * @property {string} searchIcon - Leading search icon colour.
- * @property {string} searchField - Flex wrapper letting the kit input take the remaining width.
+ * @property {string} search - Search row pinned under the header: optional back control plus the kit searchbar.
+ * @property {string} notice - Wrapper around the kit alert notices (catalogue status messages).
+ * @property {string} empty - Wrapper around the kit empty states (no results, empty step, empty catalogue).
  * @property {string} cheatsheet - Keyboard cheat-sheet block; its list of shortcut rows.
  * @property {string} cheatsheetRow - One shortcut row: key caps plus description.
  * @property {string} kbd - Key cap styling of the cheat-sheet keys.
- * @property {string} status - Palette status line layout shared by every catalogue state (no colour).
- * @property {string} statusDefault - Neutral status colour (loading message).
- * @property {string} statusDegraded - Degraded catalogue notice colour.
- * @property {string} statusFailed - Failed catalogue notice colour.
- * @property {string} statusEmpty - Empty-search and empty-step notice colour.
  * @property {string} list - Scrollable row list container inside the offcanvas body.
  * @property {string} group - One command group inside the list.
  * @property {string} groupTitle - Command group title caption.
@@ -63,19 +57,13 @@
 export interface IGraphRendererPaletteTheme {
   readonly body: string;
   readonly iconSize: string;
-  readonly searchIconSize: string;
   readonly subtitle: string;
   readonly search: string;
-  readonly searchIcon: string;
-  readonly searchField: string;
+  readonly notice: string;
+  readonly empty: string;
   readonly cheatsheet: string;
   readonly cheatsheetRow: string;
   readonly kbd: string;
-  readonly status: string;
-  readonly statusDefault: string;
-  readonly statusDegraded: string;
-  readonly statusFailed: string;
-  readonly statusEmpty: string;
   readonly list: string;
   readonly group: string;
   readonly groupTitle: string;
@@ -111,11 +99,10 @@ export interface IGraphRendererPaletteTheme {
 export const graphRendererPaletteTheme = {
   body: 'flex min-h-0 flex-1 flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100',
   iconSize: 'calc(var(--dcf-control-height)*4/9)',
-  searchIconSize: 'calc(var(--dcf-control-height)*4/9)',
-  subtitle: 'm-0 shrink-0 px-4 pt-3 text-sm text-gray-500 dark:text-gray-400',
+  subtitle: 'm-0 shrink-0 px-4 pt-3',
   search: 'flex shrink-0 items-center gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-700',
-  searchIcon: 'shrink-0 text-gray-400 dark:text-gray-500',
-  searchField: 'min-w-0 flex-1',
+  notice: 'shrink-0 p-2',
+  empty: 'shrink-0 p-2',
   cheatsheet:
     'm-0 grid shrink-0 list-none gap-1 border-b border-gray-200 bg-gray-50 px-3 py-2 ' +
     'dark:border-gray-700 dark:bg-white/[0.03]',
@@ -123,14 +110,9 @@ export const graphRendererPaletteTheme = {
   kbd:
     'inline-flex min-w-[1.6em] justify-center rounded border border-gray-300 bg-white px-1 ' +
     'text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200',
-  status: 'm-0 shrink-0 border-b border-gray-200 px-4 py-2 text-sm dark:border-gray-700',
-  statusDefault: 'text-gray-500 dark:text-gray-400',
-  statusDegraded: 'bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400',
-  statusFailed: 'bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400',
-  statusEmpty: 'text-gray-500 dark:text-gray-400',
   list: 'min-h-0 flex-1 overflow-auto p-2',
   group: 'py-1',
-  groupTitle: 'm-0 px-2 py-1 text-xs font-semibold text-gray-500 dark:text-gray-400',
+  groupTitle: 'm-0 px-2 py-1 font-semibold uppercase tracking-wide',
   command:
     'flex min-h-(--dcf-control-height) w-full cursor-pointer items-center rounded-lg px-3 py-1.5 ' +
     'text-left text-sm text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 ' +
