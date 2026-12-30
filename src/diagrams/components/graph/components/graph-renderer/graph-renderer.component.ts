@@ -131,6 +131,7 @@ import {
   graphPaletteTitleOf,
   graphPaletteTriggerEntriesOf,
   graphPaletteTriggerView,
+  graphPaletteViewFrom,
   isTriggerPaletteEntry,
   readGraphPaletteFavorites,
   readGraphPaletteRecents,
@@ -205,6 +206,8 @@ const DOCK_MAX_WIDTH = 560;
 const GRAPH_CANVAS_ZOOM_STEP = 1.2;
 /** Module-level counter keeping each renderer's annotation colour picker ids unique. */
 let annotationColorUid = 0;
+/** Module-level counter keeping each renderer's palette shortcuts menu id unique. */
+let paletteShortcutsMenuUid = 0;
 /**
  * WCAG relative-luminance crossover where black and white ink reach the same contrast
  * (≈4.58:1 each); fills at or below it take light ink, lighter fills take dark ink.
@@ -575,6 +578,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   @ViewChild('dockPanel') private dockPanel?: ElementRef<HTMLElement>;
 
   @ViewChild('canvasRoot') private canvasRoot?: ElementRef<HTMLElement>;
+
+  /** Header keyboard button anchoring the palette shortcuts dropdown. */
+  @ViewChild('paletteShortcutsButton', { read: ElementRef })
+  private paletteShortcutsButton?: ElementRef<HTMLElement>;
 
   /**
    * Inverse of the live canvas zoom. The diagram scales all canvas content,
@@ -1158,8 +1165,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     )
   );
 
-  /** Whether the keyboard cheat sheet is expanded inside the palette. */
+  /** Whether the keyboard shortcuts dropdown is open beside the palette header button. */
   readonly paletteShortcutsVisible = signal(false);
+  /** Unique DOM id linking the palette keyboard button to its shortcuts menu panel. */
+  protected readonly paletteShortcutsMenuId = `graph-palette-shortcuts-${++paletteShortcutsMenuUid}`;
   /** Favorite node kinds (persisted, newest toggle wins). */
   readonly paletteFavorites = signal<string[]>(readGraphPaletteFavorites());
   /** Recently added node kinds (persisted, newest first). */
@@ -1213,48 +1222,82 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * The keyboard-first command list (UI9). Commands are scoped to the editor
    * surfaces the renderer owns; the toolbar keeps Run/Save/Undo/Redo (P1-08).
+   * Each row carries a Tabler icon and a one-line description, matching the
+   * add-node palette rows.
    */
   readonly paletteCommands = computed<GraphPaletteCommand[]>(() => {
     const commands: GraphPaletteCommand[] = [
       {
         id: 'add-node',
         label: this.paletteText('command_add_node', 'Add a node'),
+        description: this.paletteText(
+          'command_add_node_description',
+          'Open the node list to add a step'
+        ),
+        icon: 'plus',
         keywords: 'create insert palette node n',
         run: () => this.openPaletteNextView(),
       },
       {
         id: 'node-search',
         label: this.paletteText('command_search', 'Search nodes'),
+        description: this.paletteText('command_search_description', 'Find a node in the catalogue'),
+        icon: 'search',
         keywords: 'find filter search slash',
         run: () => this.focusNodeSearch(),
       },
       {
         id: 'tab-parameters',
         label: this.paletteText('command_parameters', 'Show workflow parameters'),
+        description: this.paletteText(
+          'command_parameters_description',
+          'Edit the workflow inputs'
+        ),
+        icon: 'adjustments-horizontal',
         keywords: 'inputs parameters dock inspector',
         run: () => this.runDockCommand('parameters'),
       },
       {
         id: 'tab-settings',
         label: this.paletteText('command_settings', 'Show workflow settings'),
+        description: this.paletteText(
+          'command_settings_description',
+          'Open validation and workflow settings'
+        ),
+        icon: 'settings',
         keywords: 'validation settings dock inspector',
         run: () => this.runDockCommand('settings'),
       },
       {
         id: 'tab-docs',
         label: this.paletteText('command_docs', 'Show workflow documentation'),
+        description: this.paletteText(
+          'command_docs_description',
+          'Read the workflow documentation'
+        ),
+        icon: 'file-text',
         keywords: 'docs documentation help dock inspector',
         run: () => this.runDockCommand('docs'),
       },
       {
         id: 'tab-output',
         label: this.paletteText('command_output', 'Show run output'),
+        description: this.paletteText(
+          'command_output_description',
+          'Inspect the latest run output'
+        ),
+        icon: 'terminal-2',
         keywords: 'output result run dock inspector',
         run: () => this.runDockCommand('output'),
       },
       {
         id: 'shortcuts',
         label: this.paletteText('command_shortcuts', 'Keyboard shortcuts'),
+        description: this.paletteText(
+          'command_shortcuts_description',
+          'Show the keyboard shortcuts'
+        ),
+        icon: 'keyboard',
         keywords: 'shortcuts keys help cheat sheet question mark',
         run: () => this.showShortcuts(),
       },
@@ -1263,6 +1306,11 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       commands.push({
         id: 'retry-catalogue',
         label: this.paletteText('command_retry', 'Retry node catalogue'),
+        description: this.paletteText(
+          'command_retry_description',
+          'Load the node catalogue again'
+        ),
+        icon: 'refresh',
         keywords: 'retry reload catalogue backend',
         run: () => {
           void this.reloadCatalogue();
@@ -2090,18 +2138,31 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * `/` shortcut: focuses node search, opening the picker if it is closed.
+   * `/` shortcut and "Search nodes" command: focuses node search, opening the
+   * picker if it is closed. From the command palette it advances to the node
+   * view, remembering the command list as the back target.
    */
   focusNodeSearch(): void {
     if (!this.paletteOpen()) {
       this.openPalette('nodes');
+      this.queuePaletteSearchFocus();
+      return;
+    }
+    if (this.paletteSurface() === 'commands') {
+      const pendingAdd = ghostNodeStore.pendingAddSource() !== null || ghostNodeStore.pendingParentId() !== null;
+      const firstRun = !pendingAdd && this.graphEmpty();
+      this.paletteQuery.set('');
+      this.paletteView.set(
+        graphPaletteViewFrom(graphPaletteInitialView('nodes', firstRun), this.paletteView())
+      );
     }
     this.queuePaletteSearchFocus();
   }
 
   /**
-   * `?` shortcut / command: opens the picker and reveals the shortcut cheat
-   * sheet so a keyboard-first user can learn the surface in place.
+   * `?` shortcut / command: opens the picker and reveals the shortcut list in
+   * the header dropdown so a keyboard-first user can learn the surface in
+   * place.
    */
   showShortcuts(): void {
     if (!this.paletteOpen()) {
@@ -2168,16 +2229,30 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.queuePaletteSearchFocus();
   }
 
-  /** Switches the command palette into the `next` node-creation surface. */
+  /**
+   * Switches the command palette into the `next` node-creation surface,
+   * remembering the command list as the back target.
+   */
   private openPaletteNextView(): void {
+    const from = this.paletteSurface() === 'commands' ? this.paletteView() : undefined;
     this.paletteQuery.set('');
-    this.paletteView.set(graphPaletteNextView(false));
+    this.paletteView.set(graphPaletteNextView(false, from));
     this.queuePaletteSearchFocus();
   }
 
-  /** Toggles the keyboard cheatsheet inside the picker. */
+  /** Toggles the keyboard shortcuts dropdown beside the palette header button. */
   toggleShortcuts(): void {
     this.paletteShortcutsVisible.update((visible) => !visible);
+  }
+
+  /** Closes the shortcuts dropdown when the kit dropdown dismisses it. */
+  closePaletteShortcuts(): void {
+    this.paletteShortcutsVisible.set(false);
+  }
+
+  /** Anchor element of the shortcuts dropdown: the palette header keyboard button. */
+  protected paletteShortcutsAnchor(): HTMLElement | null {
+    return this.paletteShortcutsButton?.nativeElement ?? null;
   }
 
   /**

@@ -16,29 +16,30 @@
  * @description Class map of the graph renderer add-node palette.
  * @summary The palette lives inside the kit `ngx-decaf-offcanvas` (non-fullscreen right panel); the
  * offcanvas owns the dialog chrome, close button, Escape and outside click, while these slots style
- * the projected palette content: subtitle, search row with optional back control, cheatsheet,
- * catalogue status lines and the scrollable list of n8n-style rows (icon tile, two-line copy,
- * favorite star or drill-down chevron). Every colour utility carries its `dark:` counterpart in the
- * same string; sizes derive from `--dcf-control-height`.
+ * the projected palette content: subtitle, search row, catalogue status lines, the scrollable list
+ * of n8n-style rows (icon tile, two-line copy, favorite star or drill-down chevron) and the kit
+ * dropdown showing the keyboard shortcuts beside the header button. Every colour utility carries its
+ * `dark:` counterpart in the same string; sizes derive from `--dcf-control-height`.
  * @property {string} body - Palette content column inside the offcanvas body.
  * @property {string} iconSize - Glyph size inside palette row actions, a `--dcf-control-height` fraction.
  * @property {string} subtitle - Secondary line under the offcanvas header (trigger step subtitle).
- * @property {string} search - Search row pinned under the header: optional back control plus the kit searchbar.
+ * @property {string} search - Search row pinned under the header: the kit searchbar.
  * @property {string} notice - Wrapper around the kit alert notices (catalogue status messages).
  * @property {string} empty - Wrapper around the kit empty states (no results, empty step, empty catalogue).
- * @property {string} cheatsheet - Keyboard cheat-sheet block; its list of shortcut rows.
- * @property {string} cheatsheetRow - One shortcut row: key caps plus description.
- * @property {string} kbd - Key cap styling of the cheat-sheet keys.
+ * @property {string} shortcutsMenu - Kit dropdown panel hosting the keyboard shortcut list beside the header button.
+ * @property {string} shortcutItem - One shortcut row inside the dropdown: label on the start, key caps on the end.
+ * @property {string} shortcutLabel - Shortcut description line inside the row.
+ * @property {string} shortcutKeys - Key-cap group pinned to the end of the shortcut row.
+ * @property {string} kbd - Key cap styling of the shortcut keys.
  * @property {string} list - Scrollable row list container inside the offcanvas body.
  * @property {string} group - One command group inside the list.
  * @property {string} groupTitle - Command group title caption.
- * @property {string} command - Command palette row button.
  * @property {string} separator - Hairline separating the category rows from the trailing action rows.
  * @property {string} entryRow - One palette entry row: the entry button plus its favorite toggle.
  * @property {string} entryHost - Host sizing of the entry button: shrinks inside the row and constrains the component's inner wrapper.
- * @property {string} entryButton - Row button shared by entry, category, "Other ways…" and "Add another trigger" rows.
+ * @property {string} entryButton - Row button shared by entry, category, command, "Other ways…" and "Add another trigger" rows.
  * @property {string} entryIcon - Flat icon tile mirroring the canvas node face; the category colour rides `--graph-accent`.
- * @property {string} categoryIcon - Neutral icon tile of a category / utility row.
+ * @property {string} categoryIcon - Neutral icon tile of a category, utility or command row.
  * @property {string} categoryIconSvg - Glyph colour inside the neutral category tile.
  * @property {string} entryIconBrand - Brand logo background box inside the tile (asset per `data-brand`).
  * @property {string} entryIconSvg - `catalogue` Tabler icon wrapper inside the tile (category accent colour on the kit icon).
@@ -61,13 +62,14 @@ export interface IGraphRendererPaletteTheme {
   readonly search: string;
   readonly notice: string;
   readonly empty: string;
-  readonly cheatsheet: string;
-  readonly cheatsheetRow: string;
+  readonly shortcutsMenu: string;
+  readonly shortcutItem: string;
+  readonly shortcutLabel: string;
+  readonly shortcutKeys: string;
   readonly kbd: string;
   readonly list: string;
   readonly group: string;
   readonly groupTitle: string;
-  readonly command: string;
   readonly separator: string;
   readonly entryRow: string;
   readonly entryHost: string;
@@ -103,21 +105,22 @@ export const graphRendererPaletteTheme = {
   search: 'flex shrink-0 items-center gap-2 border-b border-gray-200 px-3 py-2 dark:border-gray-700',
   notice: 'shrink-0 p-2',
   empty: 'shrink-0 p-2',
-  cheatsheet:
-    'm-0 grid shrink-0 list-none gap-1 border-b border-gray-200 bg-gray-50 px-3 py-2 ' +
-    'dark:border-gray-700 dark:bg-white/[0.03]',
-  cheatsheetRow: 'flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300',
+  shortcutsMenu:
+    'z-40 min-w-56 rounded-xl border border-gray-200 bg-white p-1 shadow-lg overflow-hidden ' +
+    'dark:border-gray-700 dark:bg-gray-800',
+  shortcutItem:
+    'flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm ' +
+    'text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 ' +
+    'focus-visible:outline-primary-500 dark:text-gray-300 dark:hover:bg-white/10 ' +
+    'dark:focus-visible:outline-primary-300',
+  shortcutLabel: 'min-w-0 flex-1 truncate',
+  shortcutKeys: 'flex shrink-0 items-center gap-1',
   kbd:
     'inline-flex min-w-[1.6em] justify-center rounded border border-gray-300 bg-white px-1 ' +
     'text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200',
   list: 'min-h-0 flex-1 overflow-auto p-2',
   group: 'py-1',
   groupTitle: 'm-0 px-2 py-1 font-semibold uppercase tracking-wide',
-  command:
-    'flex min-h-(--dcf-control-height) w-full cursor-pointer items-center rounded-lg px-3 py-1.5 ' +
-    'text-left text-sm text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-2 ' +
-    'focus-visible:-outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-100 ' +
-    'dark:hover:bg-white/10 dark:focus-visible:outline-primary-300',
   separator: 'my-2 border-t border-gray-200 dark:border-gray-700',
   entryRow: 'flex items-center gap-1',
   entryHost: 'min-w-0 flex-1 [&>div]:min-w-0 [&>div]:flex-1',
@@ -154,9 +157,10 @@ export const graphRendererPaletteTheme = {
 
 /**
  * @description Partial theme override passed to the kit offcanvas hosting the palette.
- * @summary Replaces only the offcanvas body slot: the palette owns its own scrolling list, so the
- * body becomes a non-scrolling column and the list scrolls under the pinned search row. Every
- * other offcanvas slot (panel, header, title, close button) keeps the kit default.
+ * @summary Replaces the offcanvas body slot and lifts the projected header button after the title:
+ * the palette owns its own scrolling list, so the body becomes a non-scrolling column and the list
+ * scrolls under the pinned search row. Every other offcanvas slot (panel, header, title, close
+ * button) keeps the kit default.
  * @const graphRendererPaletteOffcanvasTheme
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */

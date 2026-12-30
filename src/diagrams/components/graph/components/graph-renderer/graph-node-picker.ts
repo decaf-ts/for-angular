@@ -33,6 +33,10 @@ export interface GraphPaletteCommand {
   id: string;
   /** Human-readable command label. */
   label: string;
+  /** Secondary line under the label, shown in the row like a node description. */
+  description: string;
+  /** Tabler icon name shown in the row's leading icon tile. */
+  icon: string;
   /** Extra search terms (shortcut, synonyms). */
   keywords: string;
   /** Runs the command. */
@@ -377,18 +381,35 @@ export function graphPaletteTriggerView(firstRun: boolean): GraphPaletteView {
 }
 
 /**
- * Builds a fresh `next` view with empty history. Used after the first trigger
- * is placed and by the "Add a node" command.
+ * Builds a `next` view. Used after the first trigger is placed and by the
+ * "Add a node" command; when `from` is given that view is kept as the back
+ * target (the command palette returns to the command list).
  *
  * @param firstRun - Whether a pending trigger awaits the action connection.
+ * @param from - Optional view to remember as the back target.
  * @returns The next-step category view.
  */
-export function graphPaletteNextView(firstRun: boolean): GraphPaletteView {
-  return { surface: 'next', categoryId: null, firstRun, history: [] };
+export function graphPaletteNextView(firstRun: boolean, from?: GraphPaletteView): GraphPaletteView {
+  const view: GraphPaletteView = { surface: 'next', categoryId: null, firstRun, history: [] };
+  return from ? graphPaletteViewFrom(view, from) : view;
 }
 
 function graphPaletteHistoryStepOf(view: GraphPaletteView): GraphPaletteHistoryStep {
   return { surface: view.surface, categoryId: view.categoryId, firstRun: view.firstRun };
+}
+
+/**
+ * Appends `from` to the back history of `view`, so the back button returns to it.
+ *
+ * @param view - The destination view.
+ * @param from - The view to remember as the back target.
+ * @returns The destination view carrying `from` at the top of its history.
+ */
+export function graphPaletteViewFrom(view: GraphPaletteView, from: GraphPaletteView): GraphPaletteView {
+  return {
+    ...view,
+    history: [...from.history, graphPaletteHistoryStepOf(from)],
+  };
 }
 
 /**
