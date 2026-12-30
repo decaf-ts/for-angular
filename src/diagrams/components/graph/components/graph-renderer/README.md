@@ -63,9 +63,12 @@ tokens.
   on dark fills; the dark palette deepens the fill).
 - The inspector dock is a single full-height resizable dock that starts collapsed: workflow tabs
   (Parameters, Settings, Output, Docs) when no node is open, `app-graph-node-inspection` when
-  one is. Double-clicking a node opens the dock (the node open revision re-opens it); the rail
-  toggle stays manual. The canvas re-frames on dock open/close/resize/tab change, never for the
-  run console.
+  one is. Double-clicking a node (or Enter/Space on it) opens the node details dialog
+  (`ngx-decaf-dialog` with `app-graph-node-view`) without opening the dock; the dock still opens
+  automatically for `graphInspection.open` (e.g. the toolbar retry-from-failed action, whose open
+  revision re-opens it), and the rail toggle stays manual. Canvas shortcuts are blocked while the
+  dialog is open. The canvas re-frames on dock open/close/resize/tab change, never for the run
+  console.
 - Dropping a workflow input on the canvas or pressing its `+` button moves the matching input
   boundary and persists `ui.boundaryPositions`; required validators from the generated model
   surface in the field panel and numeric inputs submit as numbers.
