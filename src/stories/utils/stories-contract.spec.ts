@@ -36,6 +36,7 @@ const NO_FRAME: Record<string, string> = {
   'src/lib/components/structure/shell/shell.stories.ts': 'it is the application shell',
   'src/lib/components/page/page.stories.ts': 'it is a whole page',
   'src/lib/components/modal/modal.stories.ts': 'it opens over the page',
+  'src/lib/components/dialog/dialog.stories.ts': 'it opens over the page',
   'src/lib/components/offcanvas/offcanvas.stories.ts': 'it opens over the page',
   'src/lib/components/toast/toast.stories.ts': 'it opens over the page',
   'src/lib/components/loading/loading.stories.ts': 'it opens over the page',

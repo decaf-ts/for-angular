@@ -92,4 +92,9 @@ Keys in `src/lib/i18n/data/{en,pt}.json`: `component.dialog.close`, `component.d
 
 ## Spec
 
-Pending: the contract spec (`dialog.component.spec.ts`) is scheduled for the end of the port round.
+Contract spec: [`dialog.component.spec.ts`](./dialog.component.spec.ts), ported from the
+`harness-modal` contract spec, plus the pure-helper specs
+[`dialog-layer-stack.spec.ts`](./dialog-layer-stack.spec.ts) and
+[`dialog-resize.spec.ts`](./dialog-resize.spec.ts). Run them with
+`npm run test:fast -- --include='lib/components/dialog/**/*.spec.ts'`. Stories live in
+[`dialog.stories.ts`](./dialog.stories.ts).
