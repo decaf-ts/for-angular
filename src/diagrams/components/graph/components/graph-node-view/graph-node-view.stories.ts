@@ -277,7 +277,7 @@ export const CodeNode: Story = {
 /**
  * @description Boundary node with the workflow-input form.
  * @summary The Parameters pane renders the workflow-input editor bound to the caller's form and
- * field definitions; the footer hides the member-only actions.
+ * field definitions; the header hides the member-only actions.
  */
 export const BoundaryNode: Story = {
   name: 'Boundary node',

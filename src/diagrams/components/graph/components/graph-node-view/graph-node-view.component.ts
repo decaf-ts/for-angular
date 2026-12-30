@@ -2,10 +2,10 @@
  * @module for-angular/graph/components/graph-node-view
  * @summary Three-column node view for the graph editor (`graph-node-view`).
  * @description n8n-style node details view: input column (run inputs) | center column (node
- * settings: Parameters, Settings and Docs tabs) | output column (run outputs or error, loop body
- * nodes below). Like n8n it always renders three columns, also for a node that has not run (the
- * side columns show empty states); trigger nodes have no input column. The center column resizes
- * by dragging either edge, moves by its top drag handle, resets on double-click and resizes from
+ * settings: Parameters and Settings tabs, Docs from the header link) | output column (run outputs
+ * or error, loop body nodes below). Like n8n it always renders three columns, also for a node that
+ * has not run (the side columns show empty states); trigger nodes have no input column. The center
+ * column resizes by dragging either edge, moves by its top drag tab, resets on double-click and resizes from
  * the keyboard (arrow keys on its `role="separator"` handles). Widths persist in `localStorage`
  * per pane type and never persist before the container is measured. Below 900px the columns stack.
  * The component fills its host and never imports the dialog host: `app-graph-renderer` projects it
@@ -385,7 +385,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
     resizeReset: this.i18n.key('graph.editor.node.view.resize.reset', 'Double-click to reset'),
   }));
 
-  /** Tabler glyph size used by the header and footer controls. */
+  /** Tabler glyph size used by the header, tab bar and nested-node controls. */
   protected readonly iconSize = this.theme.iconSize;
 
   /** Measured host width in pixels (`0` before the first measurement). */

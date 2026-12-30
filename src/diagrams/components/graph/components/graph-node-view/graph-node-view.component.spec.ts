@@ -3,9 +3,9 @@
  * @summary Contract coverage for {@link GraphNodeViewComponent}.
  * @description Proves the three-column node view: the input | settings | output columns and
  * their widths, the trigger node without an input column, the empty/failed/payload run states,
- * the Parameters/Settings/Docs tabs, keyboard resize and move, double-click reset, width
- * persistence per pane type, the stacked layout below the breakpoint, loop body nodes, the
- * footer actions, the read-only notice and the `theme.ts` contract.
+ * the Parameters/Settings tabs and header Docs link, keyboard resize and move, double-click reset,
+ * width persistence per pane type, the stacked layout below the breakpoint, loop body nodes, the
+ * header actions, the read-only notice and the `theme.ts` contract.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
