@@ -29,6 +29,7 @@
 import { vi } from 'vitest';
 import { Component, signal, type Signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
@@ -123,6 +124,7 @@ function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered 
   store.initialize(documentWith(inputs));
 
   TestBed.configureTestingModule({
+    imports: [TranslateModule.forRoot()],
     providers: [
       { provide: GraphWorkflowDocumentStore, useValue: store },
       { provide: GraphWorkflowValidateClient, useValue: null },
@@ -211,7 +213,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       configurable: true,
       value: 1440,
     });
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
   });
 
   afterEach(() => {

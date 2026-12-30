@@ -45,15 +45,11 @@
   --gx-surface-inset: color-mix(in srgb, var(--dcf-color-text-primary, #111827) 4%, transparent);
   /* Flat surfaces: the former field/canvas gradients are gone. */
   --gx-field-gradient: var(--dcf-background-color, #ffffff);
-  /* Canvas sits slightly darker than the surrounding app surface so the graph
-     workspace reads apart from the app around it: light 92% kit background +
-     8% black (#ffffff -> ~#ebebeb), dark 70% kit background + 30% black
-     (#111827 -> ~#0c111b, declared in gx-dark-vars). */
-  --gx-canvas-bg: color-mix(
-    in srgb,
-    var(--dcf-background-color, #ffffff) 92%,
-    var(--dcf-color-contrast-black, #000000) 8%
-  );
+  /* Canvas sits on the closest kit gray in light mode so the dot grid stays
+     readable (~#f5f5f5 in the n8n canvas): kit gray-100 (#f3f4f6). Dark keeps
+     a deeper mix (70% kit background + 30% black, ~#0c111b, declared in
+     gx-dark-vars). */
+  --gx-canvas-bg: var(--dcf-color-gray-1, #f3f4f6);
 
   // Borders
   --gx-border-soft: var(--dcf-color-outline, #e5e7eb);

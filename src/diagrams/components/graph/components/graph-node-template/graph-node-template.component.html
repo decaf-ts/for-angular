@@ -1,4 +1,12 @@
 <ng-diagram-base-node-template [node]="node()" [removeDefaultPorts]="true">
+  <ngx-decaf-context-menu
+    [items]="nodeMenuItems()"
+    [label]="nodeMenuLabel()"
+    [open]="nodeMenuOpen()"
+    [anchor]="nodeMenuAnchor()"
+    (closeEvent)="closeNodeMenu()"
+    (selectEvent)="onNodeMenuSelect($event)"
+  >
   <article
     class="graph-node group"
     [ngClass]="[theme.node, nodeStateClasses()]"
@@ -92,7 +100,7 @@
       >
         <ngx-decaf-icon
           [name]="isDisabled() ? 'player-play' : 'player-pause'"
-          [size]="12"
+          [size]="theme.actionIconSize"
         />
       </ngx-decaf-button>
 
@@ -111,7 +119,7 @@
         >
           <ngx-decaf-icon
             name="pin"
-            [size]="12"
+            [size]="theme.actionIconSize"
           />
         </ngx-decaf-button>
       }
@@ -128,8 +136,27 @@
         (mousedown)="$event.stopPropagation()"
       >
         <ngx-decaf-icon
-          name="x"
-          [size]="12"
+          name="trash"
+          [size]="theme.actionIconSize"
+        />
+      </ngx-decaf-button>
+
+      <ngx-decaf-button
+        shape="round"
+        fill="clear"
+        color="light"
+        [unstyled]="true"
+        [className]="theme.actionButton + ' graph-node__btn graph-node__btn--menu ' + theme.actionTone.idle"
+        [ariaLabel]="nodeMenuLabel()"
+        [attr.title]="nodeMenuLabel()"
+        [ariaHasPopup]="'menu'"
+        [ariaExpanded]="nodeMenuOpen()"
+        (clickEvent)="toggleNodeMenu($event)"
+        (mousedown)="$event.stopPropagation()"
+      >
+        <ngx-decaf-icon
+          name="dots"
+          [size]="theme.actionIconSize"
         />
       </ngx-decaf-button>
     </div>
@@ -221,4 +248,5 @@
       }
     }
   </article>
+  </ngx-decaf-context-menu>
 </ng-diagram-base-node-template>

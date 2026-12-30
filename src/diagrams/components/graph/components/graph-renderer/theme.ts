@@ -404,8 +404,8 @@ export const GRAPH_ANNOTATION_RESIZE_STEP = 16;
  * Sizes derive from `--dcf-control-height`.
  * @property {string} shell - Positioned note wrapper holding the toolbar, note and resize handles (canvas pixels via inline styles).
  * @property {string} note - Note box filling the shell: column layout, radius, hairline border and restrained neutral shadow.
- * @property {string} toolbar - Floating action row sitting above the note's top edge.
- * @property {string} toolbarButton - Icon action button shared by the toolbar delete and palette buttons (complete list passed through `ngx-decaf-button` `unstyled`): floored 24px target, hover wash, visible focus ring.
+ * @property {string} toolbar - Flat floating action row sitting above the note's top edge: no background, border or shadow.
+ * @property {string} toolbarButton - Flat icon action button shared by the toolbar delete, palette and actions-menu buttons (complete list passed through `ngx-decaf-button` `unstyled`): no background, border or shadow, 24px canvas geometry derived from `--dcf-control-height`, subtle hover wash, visible focus ring.
  * @property {string} header - Slim drag row holding only the grip glyph.
  * @property {string} grip - Grip glyph alignment and muted emphasis.
  * @property {string} iconSize - Glyph size shared by the grip and toolbar icons, a `--dcf-control-height` fraction.
@@ -457,14 +457,12 @@ export interface IGraphRendererAnnotationTheme {
 export const graphRendererAnnotationTheme = {
   shell: 'absolute pointer-events-auto',
   note: 'flex h-full w-full flex-col overflow-hidden rounded-xl border shadow-theme-sm dark:shadow-none',
-  toolbar:
-    'absolute bottom-full left-0 mb-1 flex items-center gap-0.5 rounded-lg border border-gray-200 bg-white ' +
-    'p-0.5 shadow-theme-sm dark:border-gray-700 dark:bg-gray-800',
+  toolbar: 'absolute bottom-full left-0 mb-1 flex items-center gap-0.5',
   toolbarButton:
     'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
-    'justify-center rounded-md border-0 bg-transparent p-0 leading-none text-gray-500 transition-colors ' +
+    'justify-center rounded-md border-0 bg-transparent p-0 leading-none text-gray-700 transition-colors ' +
     'hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 ' +
-    'focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white ' +
+    'focus-visible:outline-primary-500 dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white ' +
     'dark:focus-visible:outline-primary-300',
   header:
     'flex shrink-0 cursor-grab touch-none items-center px-3 py-1 select-none ' +

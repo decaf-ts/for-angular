@@ -9,9 +9,11 @@ import {
   AfterViewInit,
   OnDestroy,
   NgZone,
+  signal,
 } from '@angular/core';
 import { ModalController } from '@ionic/angular';
-import { DcfButtonComponent, DcfIconComponent } from '@decaf-ts/for-angular';
+import { DcfButtonComponent, DcfContextMenuComponent, DcfIconComponent } from '@decaf-ts/for-angular';
+import type { IContextMenuItem } from '@decaf-ts/for-angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
   NgDiagramNodeTemplate,
@@ -546,7 +548,14 @@ function computeSwitchMetadataChange(
 @Component({
   selector: 'app-graph-node-template',
   standalone: true,
-  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
+  imports: [
+    CommonModule,
+    DcfButtonComponent,
+    DcfContextMenuComponent,
+    DcfIconComponent,
+    NgDiagramBaseNodeTemplateComponent,
+    NgDiagramPortComponent,
+  ],
   templateUrl: './graph-node-template.component.html',
   styleUrl: './graph-node-template.component.scss',
 })
@@ -820,6 +829,75 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   /** Localized accessible name for the delete action (icon-only control, OD11). */
   readonly deleteLabel = computed(() => this.i18n.key('graph.editor.node.delete', 'Delete node'));
 
+  /** Localized accessible name and menu label of the node actions context menu. */
+  readonly nodeMenuLabel = computed(() => this.i18n.key('graph.editor.node.menu', 'Node actions'));
+
+  /** Whether the button-triggered node actions context menu is open. */
+  readonly nodeMenuOpen = signal(false);
+  /** Trigger element the button-triggered node actions context menu anchors to. */
+  readonly nodeMenuAnchor = signal<HTMLElement | null>(null);
+
+  /**
+   * Rows of the node actions context menu (right click on the node and the "..."
+   * button): the same actions the flat action row already offers — disable/enable,
+   * pin/unpin when the node is pinnable, and delete (danger).
+   */
+  readonly nodeMenuItems = computed<readonly IContextMenuItem[]>(() => {
+    const items: IContextMenuItem[] = [
+      {
+        id: 'disable',
+        label: this.disableLabel(),
+        literal: true,
+        icon: this.isDisabled() ? 'player-play' : 'player-pause',
+      },
+    ];
+    if (this.isPinnable()) {
+      items.push({ id: 'pin', label: this.pinLabel(), literal: true, icon: 'pin' });
+    }
+    items.push({
+      id: 'delete',
+      label: this.deleteLabel(),
+      literal: true,
+      icon: 'trash',
+      danger: true,
+      separatorBefore: true,
+    });
+    return items;
+  });
+
+  /** Opens or closes the button-triggered node actions menu at its trigger. */
+  toggleNodeMenu(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.nodeMenuOpen()) {
+      this.closeNodeMenu();
+      return;
+    }
+    this.nodeMenuAnchor.set((event.currentTarget ?? event.target) as HTMLElement);
+    this.nodeMenuOpen.set(true);
+  }
+
+  /** Closes the button-triggered node actions menu. */
+  closeNodeMenu(): void {
+    this.nodeMenuOpen.set(false);
+  }
+
+  /** Runs the chosen node actions menu row through the existing action methods. */
+  onNodeMenuSelect(item: IContextMenuItem): void {
+    this.nodeMenuOpen.set(false);
+    switch (item.id) {
+      case 'disable':
+        this.toggleDisabled();
+        break;
+      case 'pin':
+        this.pinNode();
+        break;
+      case 'delete':
+        void this.deleteNode();
+        break;
+    }
+  }
+
   /**
    * Accessible name for the focusable node surface (OD11 keyboard reachability).
    * The node article is in the tab order so keyboard users can open it without a
@@ -1005,9 +1083,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     return colors[category] ?? '#64748b';
   }
 
-  async deleteNode(event: Event) {
-    event.preventDefault();
-    event.stopPropagation();
+  async deleteNode(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nodeId = this.node().id;
     if (nodeId.startsWith(GRAPH_CANVAS_GHOST_PREFIX) || nodeId.startsWith(GRAPH_CANVAS_BOUNDARY_NODE_PREFIX)) {
       // Legacy-viewport placeholders are canvas-only; remove them directly.
@@ -1280,9 +1358,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    * parameter values, unpinning releases them. Never a local CSS-only toggle,
    * and never wired to the engine's cache pinning (`GraphPinning`).
    */
-  pinNode(event: Event) {
-    event.preventDefault();
-    event.stopPropagation();
+  pinNode(event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nodeId = this.node().id;
     if (!this.documentStore) return;
     try {
@@ -1302,9 +1380,9 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    * both see the same state. A consumed-widget canvas without a document store
    * degrades to a no-op.
    */
-  toggleDisabled(event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
+  toggleDisabled(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
     const nodeId = this.node().id;
     if (!this.documentStore) return;
     try {

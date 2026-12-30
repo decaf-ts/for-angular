@@ -42,6 +42,7 @@ import {
   DcfCardMetaComponent,
   DcfCardSubtitleComponent,
   DcfCheckboxComponent,
+  DcfContextMenuComponent,
   DcfDropdownComponent,
   DcfDropdownItemComponent,
   DcfEmptyStateComponent,
@@ -52,6 +53,7 @@ import {
   DcfTabComponent,
   DcfTextAreaComponent,
 } from '@decaf-ts/for-angular';
+import type { IContextMenuItem } from '@decaf-ts/for-angular';
 import {
   createMiddlewares,
   NgDiagramBackgroundComponent,
@@ -382,6 +384,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfCardMetaComponent,
     DcfCardSubtitleComponent,
     DcfCheckboxComponent,
+    DcfContextMenuComponent,
     DcfDropdownComponent,
     DcfDropdownItemComponent,
     DcfEmptyStateComponent,
@@ -505,6 +508,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   protected readonly annotationColorPickerUid = ++annotationColorUid;
   /** Note whose colour swatch picker is open, or `null` when every picker is closed. */
   protected readonly annotationColorPickerId = signal<string | null>(null);
+  /** Sticky note whose "..." actions context menu is open, or `null` when closed. */
+  protected readonly annotationMenuId = signal<string | null>(null);
+  /** Trigger element the sticky-note actions context menu anchors to. */
+  protected readonly annotationMenuAnchor = signal<HTMLElement | null>(null);
   /** Bumped by `ng-diagram` viewport changes so the annotation overlay re-projects. */
   private readonly viewportRevision = signal(0);
   /** In-flight annotation drag/resize preview (canvas-space geometry), cleared on drop. */
@@ -561,6 +568,68 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   protected readonly annotationCustomColorLabel = computed(() =>
     this.i18n.key('graph.editor.annotations.custom_color', 'Custom colour')
   );
+  /** Localized accessible name and menu label of the sticky-note actions context menu. */
+  protected readonly annotationMenuLabel = computed(() =>
+    this.i18n.key('graph.editor.annotations.menu', 'Sticky note actions')
+  );
+  /** Localized accessible name of the canvas actions context menu. */
+  protected readonly canvasMenuLabel = computed(() =>
+    this.i18n.key('graph.editor.canvas_menu.label', 'Canvas actions')
+  );
+  /**
+   * Rows of the empty-canvas context menu: the editor actions that already exist
+   * in the floating toolbar, rail and canvas dock (add node, add sticky note,
+   * search commands, fit view, auto-arrange, expand/collapse all).
+   */
+  protected readonly canvasMenuItems = computed<readonly IContextMenuItem[]>(() => [
+    {
+      id: 'add-node',
+      label: this.i18n.key('graph.editor.canvas_menu.add_node', 'Add node'),
+      literal: true,
+      icon: 'plus',
+      disabled: !this.canEditWorkflow(),
+    },
+    {
+      id: 'add-note',
+      label: this.i18n.key('graph.editor.canvas_menu.add_note', 'Add sticky note'),
+      literal: true,
+      icon: 'note',
+      disabled: !this.canEditWorkflow(),
+    },
+    {
+      id: 'search',
+      label: this.i18n.key('graph.editor.canvas_menu.search', 'Search commands'),
+      literal: true,
+      icon: 'search',
+    },
+    {
+      id: 'fit',
+      label: this.i18n.key('graph.editor.canvas_menu.fit', 'Fit view'),
+      literal: true,
+      icon: 'arrows-maximize',
+      separatorBefore: true,
+    },
+    {
+      id: 'arrange',
+      label: this.i18n.key('graph.editor.canvas_menu.arrange', 'Auto-arrange graph'),
+      literal: true,
+      icon: 'layout-grid',
+      disabled: this.isRunning(),
+    },
+    {
+      id: 'expand',
+      label: this.i18n.key('graph.editor.canvas_menu.expand', 'Expand all nodes'),
+      literal: true,
+      icon: 'maximize',
+      separatorBefore: true,
+    },
+    {
+      id: 'collapse',
+      label: this.i18n.key('graph.editor.canvas_menu.collapse', 'Collapse all nodes'),
+      literal: true,
+      icon: 'minimize',
+    },
+  ]);
   readonly inputsPanelCollapsed = signal(false);
   readonly outputsPanelCollapsed = signal(false);
   readonly inputsPanelWidth = signal(280);
@@ -3086,10 +3155,115 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   }
 
   /** Deletes a sticky note through the document store. */
-  removeAnnotation(annotationId: string, event: Event): void {
-    event.stopPropagation();
+  removeAnnotation(annotationId: string, event?: Event): void {
+    event?.stopPropagation();
     if (!this.canEditWorkflow()) return;
     this.documentStore?.removeAnnotation(annotationId);
+  }
+
+  /** Runs the chosen empty-canvas context menu row through the existing editor actions. */
+  onCanvasMenuSelect(item: IContextMenuItem): void {
+    switch (item.id) {
+      case 'add-node':
+        this.togglePalette();
+        break;
+      case 'add-note':
+        this.addStickyNote();
+        break;
+      case 'search':
+        this.openPalette('commands');
+        break;
+      case 'fit':
+        this.canvasControls.fitToContent();
+        break;
+      case 'arrange':
+        if (!this.isRunning()) void this.arrangeWorkflow();
+        break;
+      case 'expand':
+        this.canvasControls.expandAllNodes();
+        break;
+      case 'collapse':
+        this.canvasControls.collapseAllNodes();
+        break;
+    }
+  }
+
+  /**
+   * Rows of a sticky note's context menu (right click on the note and its "..."
+   * button): the colour presets plus custom colour submenu (existing palette
+   * actions) and the destructive delete note row.
+   */
+  protected annotationMenuItems(annotation: GraphCanvasAnnotation): readonly IContextMenuItem[] {
+    const colors: IContextMenuItem[] = GRAPH_CANVAS_ANNOTATION_COLOR_PRESETS.map((preset) => ({
+      id: `color:${preset.color}`,
+      label: this.annotationColorLabelOf(preset),
+      literal: true,
+      radio: true,
+      checked: this.isAnnotationColorSelected(annotation, preset.color),
+    }));
+    colors.push({
+      id: 'color-custom',
+      label: this.annotationCustomColorLabel(),
+      literal: true,
+      icon: 'palette',
+      separatorBefore: true,
+    });
+    return [
+      { id: 'color', label: this.annotationColorLabel(), literal: true, icon: 'palette', children: colors },
+      {
+        id: 'delete',
+        label: this.removeNoteLabel(),
+        literal: true,
+        icon: 'trash',
+        danger: true,
+        separatorBefore: true,
+      },
+    ];
+  }
+
+  /** Opens or closes a sticky note's button-triggered context menu at its trigger. */
+  toggleAnnotationMenu(annotationId: string, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.annotationMenuId() === annotationId) {
+      this.closeAnnotationMenu();
+      return;
+    }
+    this.annotationMenuAnchor.set((event.currentTarget ?? event.target) as HTMLElement);
+    this.annotationMenuId.set(annotationId);
+  }
+
+  /** Closes the sticky-note actions context menu. */
+  closeAnnotationMenu(): void {
+    this.annotationMenuId.set(null);
+  }
+
+  /** Runs the chosen sticky-note context menu row through the existing note actions. */
+  protected onAnnotationMenuSelect(annotationId: string, item: IContextMenuItem): void {
+    this.annotationMenuId.set(null);
+    if (item.id.startsWith('color:')) {
+      this.updateAnnotationColor(annotationId, item.id.slice('color:'.length));
+      return;
+    }
+    if (item.id === 'color-custom') {
+      this.openCustomAnnotationColor(annotationId);
+      return;
+    }
+    if (item.id === 'delete') {
+      this.removeAnnotation(annotationId);
+    }
+  }
+
+  /** Opens the native colour input behind the custom-colour context menu row. */
+  protected openCustomAnnotationColor(annotationId: string): void {
+    if (typeof document === 'undefined') return;
+    const input = document.getElementById(this.customColorInputId(annotationId)) as HTMLInputElement | null;
+    input?.click();
+  }
+
+  /** DOM id of a note's hidden native colour input, targeted by the custom-colour row. */
+  protected customColorInputId(annotationId: string): string {
+    return `graph-annotation-custom-color-${this.annotationColorPickerUid}-${annotationId}`;
   }
 
   /**

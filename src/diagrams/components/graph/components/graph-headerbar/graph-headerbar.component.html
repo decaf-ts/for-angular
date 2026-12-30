@@ -139,12 +139,24 @@
         />
       </button>
     }
-    <div class="dcf-actions-menu">
+    <ngx-decaf-context-menu
+      [items]="actionMenuItems()"
+      label="graph.editor.headerbar.actions_menu"
+      uid="graph-headerbar-actions-menu"
+      [open]="actionsOpen()"
+      [anchor]="actionsAnchor()"
+      (closeEvent)="closeActionsMenu()"
+      (selectEvent)="onActionSelected($event)"
+    >
       <button
+        #actionsTrigger
         type="button"
         class="dcf-btn dcf-btn-ghost"
         (click)="toggleActionsMenu()"
-        aria-label="Workflow actions"
+        [attr.aria-label]="actionsMenuLabel()"
+        aria-haspopup="menu"
+        aria-controls="graph-headerbar-actions-menu"
+        [attr.aria-expanded]="actionsOpen()"
       >
         <ngx-decaf-icon
           name="dots"
@@ -152,61 +164,7 @@
           [stroke]="2"
         />
       </button>
-
-      @if (actionsOpen()) {
-        <div class="dcf-actions-dropdown">
-          @for (action of actions; track trackAction($index, action)) {
-            <button
-              type="button"
-              class="dcf-actions-dropdown-item"
-              [disabled]="action.id === 'export' && !canExport()"
-              (click)="runAction(action.id)"
-            >
-              <span class="dcf-actions-dropdown-icon">
-                @switch (action.icon) {
-                  @case ('upload') {
-                    <ngx-decaf-icon
-                      name="upload"
-                      [size]="14"
-                      [stroke]="2"
-                    />
-                  }
-                  @case ('templates') {
-                    <ngx-decaf-icon
-                      name="layout-grid"
-                      [size]="14"
-                      [stroke]="2"
-                    />
-                  }
-                  @case ('copy') {
-                    <ngx-decaf-icon
-                      name="copy"
-                      [size]="14"
-                      [stroke]="2"
-                    />
-                  }
-                  @case ('download') {
-                    <ngx-decaf-icon
-                      name="download"
-                      [size]="14"
-                      [stroke]="2"
-                    />
-                  }
-                  @default {
-                    <ngx-decaf-icon
-                      name="settings"
-                      [size]="14"
-                      [stroke]="2"
-                    />
-                  }
-                }
-              </span>
-              <span>{{ actionLabel(action) }}</span>
-            </button>
-          }
-        </div>
-      }
-    </div>
+    </ngx-decaf-context-menu>
   </div>
 
   <input

@@ -844,7 +844,28 @@
         "assistant": "Assistente de IA",
         "assistant-unavailable": "O assistente de IA ainda não está disponível"
       },
+      "canvas_menu": {
+        "label": "Ações do canvas",
+        "add_node": "Adicionar nó",
+        "add_note": "Adicionar nota adesiva",
+        "search": "Pesquisar comandos",
+        "fit": "Ajustar à vista",
+        "arrange": "Organizar grafo automaticamente",
+        "expand": "Expandir todos os nós",
+        "collapse": "Recolher todos os nós"
+      },
+      "headerbar": {
+        "actions_menu": "Ações do fluxo de trabalho",
+        "action": {
+          "import": "Importar JSON",
+          "export": "Exportar JSON",
+          "templates": "Começar a partir de um modelo",
+          "duplicate": "Duplicar fluxo de trabalho",
+          "settings": "Definições do fluxo de trabalho"
+        }
+      },
       "annotations": {
+        "menu": "Ações da nota adesiva",
         "region": "Anotações do canvas",
         "title": "Nota adesiva",
         "remove": "Excluir nota adesiva",
@@ -873,6 +894,12 @@
         }
       },
       "node": {
+        "menu": "Ações do nó",
+        "disable": "Desativar nó",
+        "enable": "Ativar nó",
+        "pin": "Fixar nó",
+        "unpin": "Desafixar nó",
+        "delete": "Excluir nó",
         "cancel": "Cancelar",
         "save": "Guardar",
         "code": "Código",

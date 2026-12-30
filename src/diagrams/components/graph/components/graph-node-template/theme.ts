@@ -75,11 +75,12 @@ export type GraphNodePortSide = 'top' | 'bottom' | 'left' | 'right';
  * @property {string} name - Node name under the tile (8px gap, 200% of the node width, two-line clamp).
  * @property {string} status - Small rounded status mark chip at the tile's top right.
  * @property {Readonly<Record<GraphNodeStatusPillState, string>>} statusTone - Mark fill, border and glyph colour per status-pill state.
- * @property {string} actions - Hover/focus action cluster base (revealed by the group hover/focus variants).
+ * @property {string} actions - Hover/focus flat action row base (revealed by the group hover/focus variants).
  * @property {string} actionsHidden - Cluster hidden state (idle nodes).
  * @property {string} actionsVisible - Cluster shown state (pinned and disabled nodes stay actionable).
- * @property {string} actionButton - Action button box: round 20px canvas geometry, touch floor 44px.
- * @property {Readonly<Record<'idle' | 'disabled' | 'pin' | 'pinned' | 'delete', string>>} actionTone - Border, fill and glyph tone per action button state.
+ * @property {string} actionButton - Flat icon action button box shared with the sticky-note toolbar: no border, background or shadow, 24px canvas geometry derived from `--dcf-control-height`.
+ * @property {string} actionIconSize - Glyph size of the action icons, a `--dcf-control-height` fraction shared with the sticky-note toolbar.
+ * @property {Readonly<Record<'idle' | 'disabled' | 'pin' | 'pinned' | 'delete', string>>} actionTone - Glyph colour per action button state (flat icons, subtle hover wash only).
  * @property {string} ports - Port group container base.
  * @property {string} portsIn - Input port column on the left edge, evenly distributed.
  * @property {string} portsOut - Output port column on the right edge, evenly distributed.
@@ -117,6 +118,7 @@ export interface IGraphNodeTemplateTheme {
   readonly actionsHidden: string;
   readonly actionsVisible: string;
   readonly actionButton: string;
+  readonly actionIconSize: string;
   readonly actionTone: Readonly<Record<'idle' | 'disabled' | 'pin' | 'pinned' | 'delete', string>>;
   readonly ports: string;
   readonly portsIn: string;
@@ -192,22 +194,25 @@ export const graphNodeTemplateTheme = {
   actionsHidden: 'opacity-0',
   actionsVisible: 'opacity-100',
   actionButton:
-    'inline-flex items-center justify-center rounded-full border transition-colors cursor-pointer ' +
-    'size-5 max-sm:size-11 pointer-coarse:size-11 ' +
+    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
+    'justify-center rounded-md border-0 bg-transparent p-0 leading-none transition-colors ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ' +
     'dark:focus-visible:outline-primary-300',
+  actionIconSize: 'calc(var(--dcf-control-height)*4/9)',
   actionTone: {
     idle:
-      'border-gray-900/15 bg-white/95 text-gray-600 hover:bg-gray-100 ' +
-      'dark:border-white/20 dark:bg-gray-800/95 dark:text-gray-300 dark:hover:bg-gray-700',
-    disabled: 'border-error-600 bg-error-600 text-white hover:bg-error-700 dark:border-error-400',
+      'text-gray-700 hover:bg-gray-100 hover:text-gray-900 ' +
+      'dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white',
+    disabled:
+      'text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10',
     pin:
-      'border-primary-500/40 bg-white/95 text-primary-600 hover:bg-primary-50 ' +
-      'dark:border-primary-400/40 dark:bg-gray-800/95 dark:text-primary-300 dark:hover:bg-primary-500/10',
-    pinned: 'border-primary-600 bg-primary-500 text-white hover:bg-primary-600 dark:border-primary-400',
+      'text-gray-700 hover:bg-gray-100 hover:text-gray-900 ' +
+      'dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white',
+    pinned:
+      'text-primary-600 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-500/10',
     delete:
-      'border-error-500/40 bg-white/95 text-error-600 hover:bg-error-50 ' +
-      'dark:border-error-400/40 dark:bg-gray-800/95 dark:text-error-400 dark:hover:bg-error-500/10',
+      'text-gray-700 hover:bg-error-50 hover:text-error-600 ' +
+      'dark:text-gray-200 dark:hover:bg-error-500/10 dark:hover:text-error-400',
   },
   ports: 'pointer-events-none absolute z-2 flex',
   portsIn: 'top-1.5 bottom-1.5 -left-2 flex-col justify-evenly',

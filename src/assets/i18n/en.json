@@ -844,7 +844,28 @@
         "assistant": "AI assistant",
         "assistant-unavailable": "AI assistant is not available yet"
       },
+      "canvas_menu": {
+        "label": "Canvas actions",
+        "add_node": "Add node",
+        "add_note": "Add sticky note",
+        "search": "Search commands",
+        "fit": "Fit view",
+        "arrange": "Auto-arrange graph",
+        "expand": "Expand all nodes",
+        "collapse": "Collapse all nodes"
+      },
+      "headerbar": {
+        "actions_menu": "Workflow actions",
+        "action": {
+          "import": "Import JSON",
+          "export": "Export JSON",
+          "templates": "Start from template",
+          "duplicate": "Duplicate workflow",
+          "settings": "Workflow settings"
+        }
+      },
       "annotations": {
+        "menu": "Sticky note actions",
         "region": "Canvas annotations",
         "title": "Sticky note",
         "remove": "Delete sticky note",
@@ -873,6 +894,12 @@
         }
       },
       "node": {
+        "menu": "Node actions",
+        "disable": "Disable node",
+        "enable": "Enable node",
+        "pin": "Pin node",
+        "unpin": "Unpin node",
+        "delete": "Delete node",
         "cancel": "Cancel",
         "save": "Save",
         "code": "Code",

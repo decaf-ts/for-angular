@@ -59,25 +59,31 @@
       </div>
     }
     @if (model(); as graphModel) {
-      <ng-diagram
-        [model]="graphModel"
-        [config]="diagramConfig()"
-        [nodeTemplateMap]="nodeTemplateMap()"
-        [edgeTemplateMap]="edgeTemplateMap"
-        [middlewares]="middlewares"
-        (selectionChanged)="onSelectionChanged($event)"
-        (nodeDragEnded)="onNodeDragEnded($event)"
-        (edgeDrawn)="onEdgeDrawn($event)"
-        (edgeDrawEnded)="onEdgeDrawEnded($event)"
-        (selectionRemoved)="onElementsRemoved($event)"
-        (viewportChanged)="onCanvasViewportChanged($event)"
+      <ngx-decaf-context-menu
+        [items]="canvasMenuItems()"
+        [label]="canvasMenuLabel()"
+        (selectEvent)="onCanvasMenuSelect($event)"
       >
-        <ng-diagram-background type="dots" />
-        <ng-diagram-minimap
-          position="bottom-right"
-          [showZoomControls]="true"
-        />
-      </ng-diagram>
+        <ng-diagram
+          [model]="graphModel"
+          [config]="diagramConfig()"
+          [nodeTemplateMap]="nodeTemplateMap()"
+          [edgeTemplateMap]="edgeTemplateMap"
+          [middlewares]="middlewares"
+          (selectionChanged)="onSelectionChanged($event)"
+          (nodeDragEnded)="onNodeDragEnded($event)"
+          (edgeDrawn)="onEdgeDrawn($event)"
+          (edgeDrawEnded)="onEdgeDrawEnded($event)"
+          (selectionRemoved)="onElementsRemoved($event)"
+          (viewportChanged)="onCanvasViewportChanged($event)"
+        >
+          <ng-diagram-background type="dots" />
+          <ng-diagram-minimap
+            position="bottom-right"
+            [showZoomControls]="true"
+          />
+        </ng-diagram>
+      </ngx-decaf-context-menu>
     } @else {
       <div class="graph-renderer__loading">
         <ion-spinner name="circular" color="primary" />
@@ -90,6 +96,14 @@
       [attr.aria-label]="annotationsLabel()"
     >
       @for (view of annotationViews(); track view.annotation.id) {
+        <ngx-decaf-context-menu
+          [items]="annotationMenuItems(view.annotation)"
+          [label]="annotationMenuLabel()"
+          [open]="annotationMenuId() === view.annotation.id"
+          [anchor]="annotationMenuAnchor()"
+          (closeEvent)="closeAnnotationMenu()"
+          (selectEvent)="onAnnotationMenuSelect(view.annotation.id, $event)"
+        >
         <div
           [class]="annotationTheme.shell"
           [style.left.px]="view.left"
@@ -125,6 +139,21 @@
               >
                 <ngx-decaf-icon
                   name="palette"
+                  [size]="annotationTheme.iconSize"
+                />
+              </ngx-decaf-button>
+              <ngx-decaf-button
+                [unstyled]="true"
+                [className]="'graph-annotation__menu ' + annotationTheme.toolbarButton"
+                [ariaLabel]="annotationMenuLabel()"
+                [attr.title]="annotationMenuLabel()"
+                [ariaHasPopup]="'menu'"
+                [ariaExpanded]="annotationMenuId() === view.annotation.id"
+                (pointerdown)="$event.stopPropagation()"
+                (clickEvent)="toggleAnnotationMenu(view.annotation.id, $event)"
+              >
+                <ngx-decaf-icon
+                  name="dots"
                   [size]="annotationTheme.iconSize"
                 />
               </ngx-decaf-button>
@@ -182,6 +211,7 @@
               <input
                 #customColorInput
                 type="color"
+                [id]="customColorInputId(view.annotation.id)"
                 [class]="'gx-field-focus ' + annotationTheme.colorInput"
                 tabindex="-1"
                 [attr.aria-label]="annotationCustomColorLabel()"
@@ -207,6 +237,7 @@
               />
             </header>
             <textarea
+              data-dcf-native-context-menu
               [class]="'graph-annotation__text ' + annotationTheme.text"
               [value]="view.annotation.text"
               [attr.aria-label]="noteTextLabel()"
@@ -228,6 +259,7 @@
             }
           }
         </div>
+        </ngx-decaf-context-menu>
       }
     </div>
 

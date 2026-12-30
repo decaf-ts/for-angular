@@ -7,8 +7,10 @@ LLM-facing guide for the canvas member node template. Read this before changing 
 The base node webcomponent of the graph editor (DECAF-50 §4.4, 08-graph-design.md "Base node
 webcomponent"): it renders a node from its manifest-derived data — flat 96px-class tile (thin
 translucent border, manifest corner radius, 40px brand or kit icon centred), node name below the
-tile, small status mark, hover action cluster (disable, pin, delete), input/output port dots with
-chip labels on the left/right edges and zoned connection ports. Built on the kit standard: the
+tile, small status mark, hover flat action row (disable, pin, delete, "..." actions menu, dark icons
+with no background, border or shadow), input/output port dots with chip labels on the left/right edges
+and zoned connection ports. Right click on the node and the "..." button open the same
+`ngx-decaf-context-menu` actions (disable/enable, pin/unpin, delete in danger style). Built on the kit standard: the
 Tailwind class map lives in [`theme.ts`](./theme.ts), icon actions use `ngx-decaf-button`
 (`unstyled`, keeping the kit native button semantics and ARIA forwarding) and `ngx-decaf-icon`.
 The stylesheet keeps only the ng-diagram wrapper neutralisation, the brand-icon asset references
@@ -43,8 +45,10 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
   keeps the kit icon path (`catalogue` sprite `<use>`, `url`/`data:` image or letter silhouette).
 - **Actions**: disable/pin/delete are document commands (`updateNode`, `pinNode`/`unpinNode`,
   `removeNode`); a canvas-only ghost or boundary placeholder deletes through the model service.
-  Pinned and disabled nodes stay actionable; the action cluster is revealed on hover/focus, and
-  on touch only for the focused/selected/pinned/disabled node.
+  The flat action row and the node context menu (`ngx-decaf-context-menu`, right click on the
+  article or the "..." button) run the same existing actions; the delete row uses the menu's
+  danger style. Pinned and disabled nodes stay actionable; the action cluster is revealed on
+  hover/focus, and on touch only for the focused/selected/pinned/disabled node.
 
 ## Gotchas (do not regress)
 

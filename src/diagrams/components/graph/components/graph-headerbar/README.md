@@ -2,8 +2,9 @@
 
 Graph page header bar: project chip, editable workflow name, tags, Editor/Executions/
 Evaluations tabs and an actions menu (Import JSON, Export JSON, Start from template,
-Duplicate workflow, Workflow settings), plus the version-history control when the
-selected engine advertises versioning.
+Duplicate workflow, Workflow settings) rendered with the kit `ngx-decaf-context-menu` on the
+"..." trigger, plus the version-history control when the selected engine advertises
+versioning.
 
 ## Consumer API
 
@@ -40,13 +41,17 @@ Outputs: `documentImportedEvent` (`GraphWorkflowDocument`), `documentExportedEve
 
 - The gallery is embedded here; `templatesRequestedEvent` is the notification for hosts
   that also want to react, not a request to open it yourself.
-- Outside clicks close the actions menu, cancel tag editing and cancel the name edit.
+- The actions menu is `ngx-decaf-context-menu` (caller `open` path anchored to the trigger);
+  its rows are data (`actionMenuItems()`) and Export is disabled with no document. Outside
+  clicks close it (through the menu `closeEvent` and the headerbar document listener), cancel
+  tag editing and cancel the name edit.
 - Requires `GraphWorkflowDocumentStore`, `GraphWorkflowTransferService`,
   `GraphEngineCapabilityService` and `GraphTranslateService`.
 
 ## Accessibility
 
-Buttons carry `aria-label`s; the name and tag inputs are labelled and accept Enter and
+Buttons carry `aria-label`s; the actions trigger also carries `aria-haspopup="menu"`,
+`aria-controls` and `aria-expanded`; the name and tag inputs are labelled and accept Enter and
 Escape; the hidden file input is `tabindex="-1"` and `aria-hidden`; transfer errors render
 as `role="alert"`. The header tabs are plain buttons without `role="tab"` or
 `aria-selected`, so a host using them for navigation must supply the tab semantics.
