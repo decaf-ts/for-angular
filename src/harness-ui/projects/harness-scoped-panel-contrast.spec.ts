@@ -21,11 +21,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const HERE = __dirname;
-const TOKENS = resolve(HERE, '../theme/_tokens.scss');
-const CREDENTIALS = resolve(HERE, 'harness-scoped-credentials/theme.ts');
-const INTEGRATIONS = resolve(HERE, 'harness-scoped-integrations/theme.ts');
-const INTEGRATIONS_PAGE = resolve(HERE, '../integrations/harness-integrations.page.ts');
+const HERE = resolve(process.cwd(), 'src/harness-ui');
+const TOKENS = resolve(HERE, 'theme/_tokens.scss');
+const CREDENTIALS = resolve(HERE, 'projects/harness-scoped-credentials/theme.ts');
+const INTEGRATIONS = resolve(HERE, 'projects/harness-scoped-integrations/theme.ts');
+const INTEGRATIONS_PAGE = resolve(HERE, 'integrations/harness-integrations.page.ts');
 
 function read(file: string): string {
   return readFileSync(file, 'utf8');
