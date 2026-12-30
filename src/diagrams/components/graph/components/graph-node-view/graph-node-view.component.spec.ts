@@ -29,6 +29,8 @@ import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocument
 import { GraphEngineCapabilityStore } from '../../capabilities/GraphEngineCapabilityStore';
 import type { GraphEngineCapabilityManifest, GraphEngineFeatureVerdict } from '../../capabilities';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
+import { GraphNodePinningService } from '../graph-node-inspection/graph-node-pinning.service';
+import { GraphNodeExecutionService } from '../../execution/GraphNodeExecutionService';
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
 import { GraphIoViewerComponent } from '../graph-io-viewer/graph-io-viewer.component';
 import { DcfIconComponent } from '@decaf-ts/for-angular';
@@ -318,6 +320,7 @@ describe('GraphNodeViewComponent', () => {
       for (const column of ['input', 'output'] as const) {
         const section = columnOf(host, column)!;
         expectSlotRendered(section, theme.stateWrap);
+        expectSlotRendered(section, theme.stateIcon);
         expectSlotRendered(section, theme.stateTitle);
         expectSlotRendered(section, theme.stateHint);
         expect(section.querySelector('ngx-decaf-icon'), column).not.toBeNull();
@@ -429,6 +432,49 @@ describe('GraphNodeViewComponent', () => {
       expect(settings.textContent).not.toContain('No validation issues are recorded for this node.');
     });
 
+    it('gives the center tabs the kit ARIA and keyboard contract', () => {
+      const { host, fixture } = mount({ payload: payload('code-1') });
+      const parameters = tabNamed(host, 'Parameters');
+      const settings = tabNamed(host, 'Settings');
+      expect(parameters.id).not.toBe('');
+      expect(settings.id).not.toBe(parameters.id);
+      const parametersPanel = host.querySelector('[data-pane="parameters"]')!;
+      expect(parametersPanel.getAttribute('role')).toBe('tabpanel');
+      expect(parametersPanel.getAttribute('aria-labelledby')).toBe(parameters.id);
+      expect(parameters.getAttribute('aria-controls')).toBe(parametersPanel.id);
+      const settingsPanelId = settings.getAttribute('aria-controls')!;
+      const settingsPlaceholder = host.querySelector(`[id="${settingsPanelId}"]`);
+      expect(settingsPlaceholder).not.toBeNull();
+      expect(settingsPlaceholder!.getAttribute('role')).toBe('tabpanel');
+      expect(settingsPlaceholder!.getAttribute('hidden')).not.toBeNull();
+
+      parameters.focus();
+      expect(keyOn(fixture, parameters, 'ArrowRight').defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(settings);
+      expect(parameters.getAttribute('tabindex')).toBe('-1');
+      expect(settings.getAttribute('tabindex')).toBe('0');
+      expect(host.querySelector('[data-pane="settings"]')).toBeNull();
+
+      keyOn(fixture, settings, 'Enter');
+      expect(host.querySelector('[data-pane="parameters"]')).toBeNull();
+      const settingsPanel = host.querySelector('[data-pane="settings"]')!;
+      expect(settingsPanel.id).toBe(settingsPanelId);
+      expect(settingsPanel.getAttribute('role')).toBe('tabpanel');
+      expect(settingsPanel.getAttribute('aria-labelledby')).toBe(settings.id);
+      expect(settings.getAttribute('aria-selected')).toBe('true');
+      expect(parameters.getAttribute('aria-selected')).toBe('false');
+      expect(host.querySelector(`[id="${parameters.getAttribute('aria-controls')}"]`)).not.toBeNull();
+
+      keyOn(fixture, settings, 'ArrowLeft');
+      expect(document.activeElement).toBe(parameters);
+      keyOn(fixture, parameters, 'End');
+      expect(document.activeElement).toBe(settings);
+      keyOn(fixture, settings, 'Home');
+      expect(document.activeElement).toBe(parameters);
+      expect(keyOn(fixture, parameters, 'ArrowRight').defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(settings);
+    });
+
     it('shows the docs link only when the node has a description', () => {
       const { host } = mount({
         nodes: [regularNode('plain', 'unknown.kind')],
@@ -456,6 +502,27 @@ describe('GraphNodeViewComponent', () => {
       expect(host.querySelector('app-graph-workflow-input-editor')).not.toBeNull();
       expect(host.querySelector('app-graph-node-inline-editor')).toBeNull();
       expect(host.querySelector('[data-node-view-actions]')).toBeNull();
+    });
+  });
+
+  describe('header error bars', () => {
+    it('renders the errorBar slot for a pin failure and for a debug failure', () => {
+      const { host, fixture } = mount({ payload: payload('code-1') });
+      const pinning = TestBed.inject(GraphNodePinningService);
+      pinning.lastError.set('Pin request failed');
+      fixture.detectChanges();
+      expectSlotRendered(host, theme.errorBar);
+      expect(host.textContent).toContain('Pin request failed');
+      pinning.lastError.set(null);
+      fixture.detectChanges();
+      expect(host.querySelectorAll('ngx-decaf-alert').length).toBe(0);
+
+      const execution = TestBed.inject(GraphNodeExecutionService);
+      execution.lastError.set('Step execution failed');
+      fixture.detectChanges();
+      expectSlotRendered(host, theme.errorBar);
+      expect(host.textContent).toContain('Step execution failed');
+      execution.lastError.set(null);
     });
   });
 

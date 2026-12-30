@@ -26,7 +26,8 @@ screen authors.
 - `previewContext` (`GraphPreviewContext | null`): sample data for expression/template previews.
 - `flat` (`boolean`, default `false`): borderless field-row variant used by the node details
   dialog — no card, label above the control, mode chips revealed on hover/focus while staying
-  keyboard reachable. The inspector dock keeps the default field-card look.
+  keyboard reachable. Hidden chips ignore pointer events (a tap cannot fire an invisible chip);
+  keyboard Tab focus is unaffected. The inspector dock keeps the default field-card look.
 - Outputs: `fieldChange` (`{ property, value, useAsPort }`), `fieldModeChangeEvent`
   (`{ property, mode, language? }`).
 - Public methods: `modeLabel(key)`, `setValueMode(mode)`, `toggleFx()`, `convertToPort()`,

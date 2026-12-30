@@ -940,7 +940,6 @@
         "view": {
           "input_title": "Entradas da execução",
           "output_title": "Saídas da execução",
-          "no_run_data": "Ainda sem dados de execução",
           "retry": "Tentar novamente",
           "fetch_failed": "Não foi possível obter o resultado da execução",
           "running": "Em execução…",

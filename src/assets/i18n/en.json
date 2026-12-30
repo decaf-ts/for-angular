@@ -940,7 +940,6 @@
         "view": {
           "input_title": "Run inputs",
           "output_title": "Run outputs",
-          "no_run_data": "No run data yet",
           "retry": "Retry result fetch",
           "fetch_failed": "Could not fetch the run result",
           "running": "Running…",

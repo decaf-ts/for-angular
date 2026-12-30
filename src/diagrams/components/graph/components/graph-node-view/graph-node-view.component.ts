@@ -6,7 +6,9 @@
  * or error, loop body nodes below). Like n8n it always renders three columns, also for a node that
  * has not run (the side columns show empty states); trigger nodes have no input column. The center
  * column resizes by dragging either edge, moves by its top drag tab, resets on double-click and resizes from
- * the keyboard (arrow keys on its `role="separator"` handles). Widths persist in `localStorage`
+ * the keyboard (arrow keys on its `role="separator"` handles). The Parameters/Settings tabs
+ * follow the kit tab contract (ARIA tablist/tab/tabpanel with `aria-controls` and
+ * `aria-labelledby`, roving `tabindex`, ArrowLeft/ArrowRight, Home/End and Enter/Space). Widths persist in `localStorage`
  * per pane type and never persist before the container is measured. Below 900px the columns stack.
  * The component fills its host and never imports the dialog host: `app-graph-renderer` projects it
  * inside `ngx-decaf-dialog` when `graphInspection.dialogNodeId()` is set (double-click or Enter on a
@@ -83,6 +85,8 @@ import {
 const GRAPH_NODE_VIEW_FALLBACK_WIDTH = 1024;
 /** Node kind that uses the wide center column (code editor). */
 const GRAPH_NODE_VIEW_WIDE_KIND = 'core.utility.code';
+/** Counter producing one unique tab/panel DOM id prefix per mounted view. */
+let graphNodeViewTabSetCounter = 0;
 
 /** In-flight edge resize drag of the center column. */
 interface IGraphNodeViewResizeDrag {
@@ -322,6 +326,18 @@ export class GraphNodeViewComponent implements AfterViewInit {
     { title: this.i18n.key('graph.editor.node.parameters', 'Parameters'), value: 'parameters' },
     { title: this.i18n.key('graph.editor.node.settings', 'Settings'), value: 'settings' },
   ]);
+  /** Domain id prefix of this view instance's tabs and panels. */
+  private readonly tabSetId = `graph-node-view-tabs-${(graphNodeViewTabSetCounter += 1)}`;
+  /** Tab that currently holds focus (roving tab stop), or `null` before any tab is focused. */
+  private readonly focusedTab = signal<GraphNodeViewTab | null>(null);
+  /** Tab holding the roving tab stop: the focused tab, else the selected tab, else the first tab. */
+  protected readonly rovingTab = computed<GraphNodeViewTab>(() => {
+    const values = this.tabs().map((tab) => tab.value);
+    const focused = this.focusedTab();
+    if (focused && values.includes(focused)) return focused;
+    const active = this.activeTab();
+    return values.includes(active) ? active : (values[0] ?? 'parameters');
+  });
 
   /** Nested body node the reviewer expanded, or `null`. */
   protected readonly expandedNestedNodeId = signal<string | null>(null);
@@ -330,7 +346,6 @@ export class GraphNodeViewComponent implements AfterViewInit {
   protected readonly labels = computed(() => ({
     inputTitle: this.i18n.key('graph.editor.node.view.input_title', 'Run inputs'),
     outputTitle: this.i18n.key('graph.editor.node.view.output_title', 'Run outputs'),
-    noRunData: this.i18n.key('graph.editor.node.view.no_run_data', 'No run data yet'),
     retry: this.i18n.key('graph.editor.node.view.retry', 'Retry result fetch'),
     fetchFailed: this.i18n.key('graph.editor.node.view.fetch_failed', 'Could not fetch the run result'),
     running: this.i18n.key('graph.editor.node.view.running', 'Running…'),
@@ -486,11 +501,65 @@ export class GraphNodeViewComponent implements AfterViewInit {
   );
 
   /**
-   * Selects a center tab.
+   * Selects a center tab and makes it the roving tab stop.
    * @param tab - Tab identifier to activate.
    */
   protected setActiveTab(tab: GraphNodeViewTab): void {
+    this.focusedTab.set(tab);
     this.activeTabSignal.set(tab);
+  }
+
+  /**
+   * DOM id of a center tab button.
+   * @param tab - Tab identifier.
+   * @returns {string} Stable per-instance tab id referenced by the pane's `aria-labelledby`.
+   */
+  protected tabId(tab: GraphNodeViewTab): string {
+    return `${this.tabSetId}-tab-${tab}`;
+  }
+
+  /**
+   * DOM id of a center tab panel.
+   * @param tab - Tab identifier.
+   * @returns {string} Stable per-instance panel id referenced by the tab's `aria-controls`.
+   */
+  protected panelId(tab: GraphNodeViewTab): string {
+    return `${this.tabSetId}-panel-${tab}`;
+  }
+
+  /**
+   * Aligns the roving tab stop with the focused tab.
+   * @param tab - Tab that received focus.
+   */
+  protected handleTabFocus(tab: GraphNodeViewTab): void {
+    this.focusedTab.set(tab);
+  }
+
+  /**
+   * Implements the kit tab keyboard contract: arrows move focus and wrap, Home/End jump to the
+   * boundaries, and Enter/Space activate the focused tab.
+   * @param event - Keyboard event from the focused tab.
+   * @param current - Tab that received the event.
+   */
+  protected handleTabKeydown(event: KeyboardEvent, current: GraphNodeViewTab): void {
+    const order = this.tabs().map((tab) => tab.value);
+    const index = order.indexOf(current);
+    if (index < 0) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.setActiveTab(current);
+      return;
+    }
+    let target = -1;
+    if (event.key === 'ArrowRight') target = (index + 1) % order.length;
+    else if (event.key === 'ArrowLeft') target = (index - 1 + order.length) % order.length;
+    else if (event.key === 'Home') target = 0;
+    else if (event.key === 'End') target = order.length - 1;
+    if (target < 0) return;
+    event.preventDefault();
+    this.focusedTab.set(order[target]);
+    const next = this.host.nativeElement.querySelector<HTMLButtonElement>(`[id="${this.tabId(order[target])}"]`);
+    next?.focus();
   }
 
   /**

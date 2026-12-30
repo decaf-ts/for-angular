@@ -362,10 +362,14 @@
                 <button
                   type="button"
                   role="tab"
+                  [id]="tabId(tab.value)"
+                  [attr.aria-controls]="panelId(tab.value)"
                   [attr.aria-selected]="activeTab() === tab.value"
-                  [attr.tabindex]="activeTab() === tab.value ? 0 : -1"
+                  [attr.tabindex]="rovingTab() === tab.value ? 0 : -1"
                   [class]="tabClass(tab.value)"
                   (click)="setActiveTab(tab.value)"
+                  (focus)="handleTabFocus(tab.value)"
+                  (keydown)="handleTabKeydown($event, tab.value)"
                 >
                   {{ tab.title }}
                 </button>
@@ -407,6 +411,10 @@
             @switch (activeTab()) {
               @case ('parameters') {
                 <section
+                  role="tabpanel"
+                  [id]="panelId('parameters')"
+                  [attr.aria-labelledby]="tabId('parameters')"
+                  tabindex="0"
                   [class]="theme.pane"
                   data-pane="parameters"
                 >
@@ -443,6 +451,10 @@
               }
               @case ('settings') {
                 <section
+                  role="tabpanel"
+                  [id]="panelId('settings')"
+                  [attr.aria-labelledby]="tabId('settings')"
+                  tabindex="0"
                   [class]="theme.pane"
                   data-pane="settings"
                 >
@@ -536,6 +548,17 @@
                     </div>
                   </dl>
                 </section>
+              }
+            }
+            @for (tab of tabs(); track tab.value) {
+              @if (activeTab() !== tab.value) {
+                <section
+                  role="tabpanel"
+                  [id]="panelId(tab.value)"
+                  [attr.aria-labelledby]="tabId(tab.value)"
+                  tabindex="-1"
+                  hidden
+                ></section>
               }
             }
           </div>

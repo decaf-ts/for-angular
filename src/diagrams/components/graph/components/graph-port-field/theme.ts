@@ -26,7 +26,9 @@
  * @property {string} labelRow - Label plus control chips row.
  * @property {string} label - Field label (uppercase caption).
  * @property {string} controls - Right-aligned chip cluster.
- * @property {string} controlsFlat - Reveal-on-hover/focus modifier of the flat variant chips.
+ * @property {string} controlsFlat - Reveal-on-hover/focus modifier of the flat variant chips; the
+ * hidden chips also leave hit-testing so a first tap cannot fire an invisible chip (keyboard focus
+ * is unaffected by `pointer-events`).
  * @property {string} modes - Value-mode chip group.
  * @property {string} modeButton - Value-mode chip extras (minimum width, centred glyph).
  * @property {string} fxButton - Expression (`fx`) toggle chip typography.
@@ -111,7 +113,9 @@ export const graphPortFieldTheme = {
   labelRow: 'flex flex-wrap items-center justify-between gap-x-2 gap-y-1',
   label: 'text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400',
   controls: 'inline-flex flex-wrap items-center justify-end gap-1',
-  controlsFlat: 'opacity-0 transition-opacity group-hover/field:opacity-100 group-focus-within/field:opacity-100',
+  controlsFlat:
+    'pointer-events-none opacity-0 transition-opacity group-hover/field:pointer-events-auto ' +
+    'group-hover/field:opacity-100 group-focus-within/field:pointer-events-auto group-focus-within/field:opacity-100',
   modes: 'inline-flex items-center gap-0.5',
   modeButton: 'min-w-[max(1.5rem,calc(var(--dcf-control-height)*11/18))] justify-center whitespace-nowrap',
   fxButton: 'italic',

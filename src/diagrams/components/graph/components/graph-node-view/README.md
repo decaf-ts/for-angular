@@ -55,7 +55,10 @@ and `GraphNodeCatalogService`.
   hint). Trigger nodes (`isTriggerPaletteEntry`) have no input column (`inputless` pane type).
 - The center column is visually raised (own surface, shadow and hairlines). Its tab bar holds
   the `Parameters` and `Settings` tabs plus the `Execute step` action on the right; Docs opens
-  from the header docs link.
+  from the header docs link. The tabs follow the kit tab contract: `role="tablist"`/`role="tab"`/
+  `role="tabpanel"` with per-instance `id`, `aria-controls` and `aria-labelledby`, a roving
+  `tabindex`, ArrowLeft/ArrowRight (wrap) and Home/End move focus, Enter/Space activates the
+  focused tab. While Docs is open neither tab is selected; clicking or activating a tab returns.
 - Center defaults: 420px regular, 640px for wide editors (`core.utility.code`), 480px when there
   is no input column; the side columns share the rest equally.
 - Minimums: center 368px, sides 120px (280px when the column has content: the input column when a
@@ -111,6 +114,9 @@ nodes, meta, inline-save patch and debug inputs) lives in
   render its own title row above it.
 - Flat port-field styling is gated by the `flat` input: `app-graph-node-inspection` keeps the
   default field-card look.
+- Do not drop the hidden `tabpanel` placeholders for the inactive tab: `aria-controls` must
+  always resolve, and the tab list is keyboard-operated (never bind a tab list without the
+  keyboard handler).
 
 ## Spec and stories
 
