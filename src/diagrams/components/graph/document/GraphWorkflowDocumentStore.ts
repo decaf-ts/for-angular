@@ -359,20 +359,26 @@ export class GraphWorkflowDocumentStore {
    * commands a drag-end produces, so drag and auto-layout share one commit path,
    * one history step and one autosave notification. The computed edge routes
    * are kept in canvas-only store state for {@link arrangedEdgeRoutes}. When
-   * the document version changes while the layout is being computed, the stale
-   * moves are dropped and nothing is dispatched.
+   * the document version changes while the layout is being computed, or when
+   * `shouldAbort` reports an abort once the layout resolves, the stale moves
+   * are dropped and nothing is dispatched.
    * @param options - Layout mode/spacing options; defaults to READABILITY.
    * @param boxes - Measured canvas box per node id, boundary badges and port handles included.
    * @param markDirty - When `false` the previous dirty flag is restored after the
    *   layout commits, so an automatic arrange on document load leaves the store
    *   clean (the document is still accepted and its version advances).
+   * @param shouldAbort - Optional predicate evaluated after the layout computes;
+   *   when it returns `true` the stale moves and routes are dropped, nothing is
+   *   dispatched and `false` is returned (the load-time arrange aborts when a
+   *   run starts or the load is superseded while the layout is in flight).
    * @returns {Promise<boolean>} true when at least one node moved on the
    *   current document version.
    */
   async arrange(
     options?: GraphLayoutOptions,
     boxes?: Record<string, GraphNodeLayoutBox>,
-    markDirty = true
+    markDirty = true,
+    shouldAbort?: () => boolean
   ): Promise<boolean> {
     const current = this.documentSignal();
     if (!current) {
@@ -382,9 +388,10 @@ export class GraphWorkflowDocumentStore {
     const version = this.versionSignal();
     const snapshot = this.snapshot();
     const result = await this.computeLayout(snapshot, options, boxes);
-    if (this.versionSignal() !== version) {
-      // The document changed while the layout was computed: the moves would
-      // overwrite newer edits, so abort instead of dispatching stale positions.
+    if (this.versionSignal() !== version || shouldAbort?.()) {
+      // The document changed (or the caller aborted) while the layout was
+      // computed: the moves would overwrite newer edits or land after a run
+      // started, so abort instead of dispatching stale positions.
       this.arrangedEdges = {};
       return false;
     }

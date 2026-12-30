@@ -61,18 +61,6 @@ function seededStore(): GraphWorkflowDocumentStore {
   return store;
 }
 
-/** Call shape of `arrange` once the optional abort predicate exists. */
-type ArrangeWithAbort = (
-  options?: GraphLayoutOptions,
-  boxes?: Record<string, GraphNodeLayoutBox>,
-  markDirty?: boolean,
-  shouldAbort?: () => boolean
-) => Promise<boolean>;
-
-function arrangeWithAbort(store: GraphWorkflowDocumentStore): ArrangeWithAbort {
-  return store.arrange.bind(store) as unknown as ArrangeWithAbort;
-}
-
 /** A promise whose settlement the spec controls, for in-flight layout checks. */
 function deferredLayout(): {
   promise: Promise<GraphWorkflowLayoutResult>;
@@ -212,7 +200,7 @@ describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
     const store = seededStore();
     let aborted = false;
     const versionBefore = store.version();
-    const pending = arrangeWithAbort(store)(undefined, undefined, true, () => aborted);
+    const pending = store.arrange(undefined, undefined, true, () => aborted);
     const dispatch = vi.spyOn(store, 'dispatchCommand');
 
     aborted = true;
@@ -240,7 +228,7 @@ describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
     });
     const store = seededStore();
 
-    await expect(arrangeWithAbort(store)(undefined, undefined, true, () => false)).resolves.toBe(true);
+    await expect(store.arrange(undefined, undefined, true, () => false)).resolves.toBe(true);
 
     expect(store.document()!.nodes.find((node) => node.id === 'node-1')!.ui!.position).toEqual({ x: 100, y: 200 });
   });
