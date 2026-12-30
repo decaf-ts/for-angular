@@ -8,7 +8,7 @@
  * `ngx-decaf-offcanvas` and follows the n8n node creator: a right side panel with the title in the
  * offcanvas header, the search fixed at the top and rows with an icon tile, the node name and its
  * description; category and utility rows carry a trailing chevron. The dock follows the n8n right panel: header
- * with the workflow icon and name, toggle-mode kit tabs, and a roomy form with small labels and dashed
+ * with the workflow icon and name, underline tabs, and a roomy form with small labels and dashed
  * drop/empty areas.
  */
 
@@ -169,8 +169,8 @@ export const graphRendererPaletteOffcanvasTheme = {
 /**
  * @description Class map of the graph renderer right-hand inspector dock.
  * @summary The dock follows the n8n right panel: a header row with the workflow icon, name and
- * run/expand/close actions, kit toggle tabs (Parameters, Settings, Output, Docs in that order;
- * Docs opens internally and carries no icon) and flat sections split by hairlines. Every colour utility
+ * run/expand/close actions, kit underline tabs (Parameters, Settings and Output on the left, Docs
+ * last; Docs opens internally and carries no icon) and flat sections split by hairlines. Every colour utility
  * carries its `dark:` counterpart; sizes derive from `--dcf-control-height`; on narrow editors
  * the dock becomes a full-width bottom sheet and its resize handle hides. The dock
  * surface uses the kit surface radius (`rounded-lg`) and opens/closes with the native
@@ -330,14 +330,27 @@ export const graphRendererDockTheme = {
 
 /**
  * @description Theme override of the kit tab component used by the dock.
- * @summary Keeps the kit's own `toggle` mode tab look (segmented pills, set on the component's
- * `mode` input) and only pins the host/panel wiring: the component fills the dock column and
- * the projected panel scrolls on its own.
+ * @summary Keeps the kit underline tab treatment, keeps Docs as the last normal tab, wraps the
+ * tab list instead of scrolling sideways in narrow docks, and lets the projected panel fill the
+ * dock so each section scrolls on its own.
  * @const graphRendererDockTabsTheme
  * @memberOf module:for-angular/graph/components/graph-renderer/theme
  */
 export const graphRendererDockTabsTheme = {
   root: (_position: string) => 'flex min-h-0 flex-1 flex-col',
+  tabList: (_position: string, _mode: string) =>
+    'flex flex-row flex-wrap items-center gap-0.5 border-b border-gray-200 ' +
+    'text-center dark:border-gray-700',
+  tab: (_position: string, _mode: string) =>
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
+    'transition-colors focus-visible:outline-none focus-visible:border-gray-900 ' +
+    'dark:focus-visible:border-white',
+  active: (_position: string, _mode: string) =>
+    'border-primary-500 text-primary-700 dark:border-primary-400 dark:text-primary-300',
+  inactive: (_position: string, _mode: string) =>
+    'border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 ' +
+    'dark:hover:bg-white/[0.04] dark:hover:text-white',
+  disabled: 'cursor-not-allowed opacity-50',
   panel: 'min-w-0 min-h-0 flex-1 overflow-auto p-0 text-gray-900 empty:hidden dark:text-gray-100',
 } as const;
 

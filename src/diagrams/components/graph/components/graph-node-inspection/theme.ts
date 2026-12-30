@@ -3,7 +3,7 @@
  * @description Theme class map and tab override of the node inspection dock panel.
  * @summary The inspection panel fills the renderer dock with the same n8n right-panel look as the
  * workflow dock: header row (icon, name, run/expand/close actions) closed by a hairline, kit
- * toggle tabs (Parameters, Settings, Output, Docs in that order; Docs opens internally
+ * underline tabs (Parameters, Settings and Output on the left, Docs last; Docs opens internally
  * and carries no icon) and flat sections split by hairlines. Every colour utility carries its `dark:` counterpart;
  * sizes derive from `--dcf-control-height`.
  */
@@ -122,13 +122,26 @@ export const graphNodeInspectionTheme = {
 
 /**
  * @description Theme override of the kit tab component used by the node inspection panel.
- * @summary Keeps the kit's own `toggle` mode tab look (segmented pills, set on the component's
- * `mode` input) and only pins the host/panel wiring: the component fills the dock column and
- * the projected panel scrolls on its own.
+ * @summary Same underline treatment as the workflow dock: Docs stays the last normal tab, the
+ * tab list wraps instead of scrolling sideways in narrow docks, and the projected panel fills
+ * the column.
  * @const graphNodeInspectionTabsTheme
  * @memberOf module:for-angular/graph/components/graph-node-inspection/theme
  */
 export const graphNodeInspectionTabsTheme = {
   root: (_position: string) => 'flex min-h-0 flex-1 flex-col',
+  tabList: (_position: string, _mode: string) =>
+    'flex flex-row flex-wrap items-center gap-0.5 border-b border-gray-200 ' +
+    'text-center dark:border-gray-700',
+  tab: (_position: string, _mode: string) =>
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 py-2.5 text-sm font-medium ' +
+    'transition-colors focus-visible:outline-none focus-visible:border-gray-900 ' +
+    'dark:focus-visible:border-white',
+  active: (_position: string, _mode: string) =>
+    'border-primary-500 text-primary-700 dark:border-primary-400 dark:text-primary-300',
+  inactive: (_position: string, _mode: string) =>
+    'border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 ' +
+    'dark:hover:bg-white/[0.04] dark:hover:text-white',
+  disabled: 'cursor-not-allowed opacity-50',
   panel: 'min-w-0 min-h-0 flex-1 overflow-auto p-0 text-gray-900 empty:hidden dark:text-gray-100',
 } as const;
