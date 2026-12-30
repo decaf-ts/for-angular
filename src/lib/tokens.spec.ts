@@ -126,7 +126,10 @@ describe('placeholder contrast (owner decision 2026-12-10)', () => {
 
     const forbidden: Array<[string, RegExp]> = [
       ['src/lib/directives/form-field/config.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
-      ['src/lib/components/form-elements/multi-input/theme.ts', /(?<!disabled:)placeholder:text-gray-400|placeholder:text-white\/30/],
+      [
+        'src/lib/components/form-elements/multi-input/theme.ts',
+        /(?<!disabled:)placeholder:text-gray-400|placeholder:text-white\/30/,
+      ],
       ['src/lib/components/form-elements/file-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/form-elements/select/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
       ['src/lib/components/searchbar/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
@@ -792,4 +795,59 @@ describe('side menu colour contract (--dcf-menu-* defaults)', () => {
       expect(contrast(text, active)).toBeGreaterThanOrEqual(3);
     });
   }
+});
+
+describe('context menu token contrast', () => {
+  const variables = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
+  // Resolved palette values of the tokens: light surface gray-50, dark surface gray-800, text
+  // gray-900 in light and white in dark (Tailwind 4 oklch steps).
+  const LIGHT_SURFACE = '#f9fafb';
+  const DARK_SURFACE = '#1e2939';
+  const mixSrgb = (foreground: string, background: string, amount: number): string => {
+    const channels = (hex: string): number[] => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+    const [fg, bg] = [channels(foreground), channels(background)];
+    return `#${fg
+      .map((value, index) =>
+        Math.round(value * amount + bg[index] * (1 - amount))
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')}`;
+  };
+
+  it('declares muted text, pointer row and danger text in light and dark', () => {
+    for (const token of ['--dcf-color-text-muted', '--dcf-color-surface-hover', '--dcf-color-danger-text']) {
+      expect(variables.match(new RegExp(`${token}:`, 'g')) ?? [], token).toHaveLength(2);
+    }
+    const flat = variables.replace(/\s+/g, ' ');
+    expect(flat).toContain('--dcf-color-text-muted: var(--dcf-color-medium);');
+    expect(flat).toContain('--dcf-color-text-muted: var(--dcf-color-medium-tint);');
+    expect(flat).toContain(
+      '--dcf-color-surface-hover: color-mix( in srgb, var(--dcf-color-text-primary) 6%, var(--dcf-color-surface) );'
+    );
+    expect(flat).toContain('--dcf-color-danger-text: #a61e2c;');
+    expect(flat).toContain(
+      '--dcf-color-danger-text: color-mix( in srgb, var(--dcf-color-danger) 55%, var(--dcf-color-contrast-white) );'
+    );
+  });
+
+  it.each([
+    ['light', LIGHT_SURFACE, mixSrgb('#101828', LIGHT_SURFACE, 0.06), '#101828', '#535862', '#a61e2c'],
+    [
+      'dark',
+      DARK_SURFACE,
+      mixSrgb('#ffffff', DARK_SURFACE, 0.06),
+      '#ffffff',
+      '#98a2b3',
+      mixSrgb('#dc2626', '#ffffff', 0.55),
+    ],
+  ])(
+    '%s: text, muted text and danger text reach 4.5:1 on the box and on the pointer row',
+    (_mode, surface, hover, text, muted, danger) => {
+      for (const foreground of [text, muted, danger]) {
+        expect(contrast(foreground, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(foreground, hover)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  );
 });

@@ -41,12 +41,18 @@ colors:
     on-surface: oklch(21% 0.034 264.665)
     outline: oklch(92.8% 0.006 264.531)
     input-fill: oklch(96.7% 0.003 264.542)
+    text-muted: "#535862"
+    surface-hover: "#ebecee"
+    danger-text: "#a61e2c"
   dark-theme:
     background: oklch(21% 0.034 264.665)
     surface: oklch(27.8% 0.033 256.848)
     on-surface: "#ffffff"
     outline: oklch(37.3% 0.034 259.733)
     input-fill: oklch(27.8% 0.033 256.848)
+    text-muted: "#98a2b3"
+    surface-hover: "#2c3645"
+    danger-text: "#ec8888"
 typography:
   body:
     fontFamily: Inter
@@ -112,6 +118,7 @@ The palette is a deep violet brand on cool gray neutrals, with a full set of fee
 - **Secondary (blue) and Tertiary (cyan):** supporting brand accents for secondary actions and highlights.
 - **Success, Warning, Danger, Info:** feedback only; never decorative.
 - **Light, Medium, Dark:** neutral roles for chips, muted text and dark surfaces.
+- **Menu surfaces:** `--dcf-color-text-muted` (muted text), `--dcf-color-surface-hover` (the row under the pointer, 6% of the text colour mixed into the surface) and `--dcf-color-danger-text` (danger text). Each text token keeps at least 4.5:1 on `--dcf-color-surface` and on `--dcf-color-surface-hover` in both palettes.
 - **Surfaces:** the page background, card surface, outline and input fill change with the palette; the brand and feedback roles keep one value in both palettes.
 
 Each brand and feedback role exposes a `-shade` (pressed, hover on solid fills), a `-tint` (soft backgrounds) and a contrast color for text placed on it. Tonal scales `25` to `950` of `primary`, `secondary`, `success`, `warning` and `error` (the scale of `danger`) are generated in OKLCH with `color-mix` from the runtime role variable, so overriding one `--dcf-color-<role>` re-tints its whole scale.
@@ -129,6 +136,9 @@ The light palette is the `:root` default. The dark palette applies under `.dcf-p
 | Text on surface | gray-900 | white |
 | Outline | gray-200 | gray-700 |
 | Input fill | gray-100 | gray-800 |
+| Muted text (`--dcf-color-text-muted`) | medium (#535862) | medium-tint (#98a2b3) |
+| Pointer row (`--dcf-color-surface-hover`) | text 6% over surface | text 6% over surface |
+| Danger text (`--dcf-color-danger-text`) | #a61e2c | danger 55% + white |
 | Step 50 → 950 | gray-50 → gray-950 | gray-900 → white |
 
 ## Typography

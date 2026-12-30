@@ -1,0 +1,4 @@
+/* The menu takes no room where the caller puts it. */
+:host {
+  display: contents;
+}

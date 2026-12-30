@@ -10,6 +10,8 @@ export * from './badge/badge.component';
 export * from './button/button.component';
 export * from './card/card.component';
 export * from './container/container.component';
+export * from './context-menu/context-menu.component';
+export * from './context-menu/theme';
 export * from './crud-field/crud-field.component';
 export * from './crud-field/theme';
 export * from './crud-form/crud-form.component';
