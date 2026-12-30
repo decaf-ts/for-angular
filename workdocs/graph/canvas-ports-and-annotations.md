@@ -55,12 +55,30 @@ engine, so they never affect validation, fingerprints, or execution.
   (`GraphDocumentCommands`/`GraphWorkflowDocumentStore`). The store exposes
   `addAnnotation`/`updateAnnotation`/`removeAnnotation`/`moveAnnotation`; the
   renderer's overlay projects canvas-space notes into pixels and commits a move
-  once, on pointer-up.
-- A fresh note uses `GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE` (240 × 150) and
+  once, on pointer-up. A resize commits one `annotation.update` with the final
+  `size` (and `position` for north/west handles), so each gesture undoes as a
+  single command; a colour choice commits one `annotation.update` with `color`.
+- A fresh note uses `GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE` (240 × 150),
+  `GRAPH_CANVAS_ANNOTATION_MIN_SIZE` (150 × 80) as the resize floor, and
   `GRAPH_CANVAS_ANNOTATION_DEFAULT_COLOR`; ids are derived from a `sticky-note`
   base with a `-2`, `-3`, … fallback.
 - Reading is defensive: malformed entries are dropped so a corrupt document
-  cannot break the canvas, and the stored value is cloned before use.
+  cannot break the canvas, the stored value is cloned before use, and an entry
+  persisted without `size` is read with the default size (`GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE`).
+- Every editable note renders in a positioned shell with a floating toolbar
+  above the note (delete plus a colour-palette button) and eight resize handles
+  (edges and corners). The palette button opens a kit dropdown swatch popover
+  with the 7 `GRAPH_CANVAS_ANNOTATION_COLOR_PRESETS` (yellow default, gold,
+  red, green, blue, purple, neutral; labels from `graph.editor.annotations.colors.*`)
+  and one custom swatch over a hidden native `<input type="color">` whose
+  `change` commits `#rrggbb`. Resize drags convert pointer deltas by the canvas
+  zoom scale, clamp to the minimum size, and arrow keys resize from a focused
+  handle by `GRAPH_ANNOTATION_RESIZE_STEP`. Read-only documents
+  (`canEditWorkflow()` false) render neither the toolbar nor the resize handles.
+  The stored shape (`GraphCanvasAnnotation`) is unchanged: `color` and `size`
+  stay optional data on the annotation; the fill-luminance ink rule accepts
+  `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa` and `rgb()`/`rgba()` (translucent fills
+  composite over `--dcf-background-color` before choosing black or white ink).
 
 ## Floating canvas controls
 
