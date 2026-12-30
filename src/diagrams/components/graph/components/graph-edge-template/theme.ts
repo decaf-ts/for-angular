@@ -50,7 +50,7 @@ export const graphEdgeTemplateTheme = {
     'default-edge [--edge-stroke-width:2] [--edge-stroke-transition:stroke_0.15s_ease-in-out] ' +
     '[&.temporary]:[--edge-stroke-opacity:0.5]',
   edgeIdle:
-    '[--edge-stroke:var(--dcf-color-gray-3)] dark:[--edge-stroke:var(--dcf-color-gray-7)] ' +
+    '[--edge-stroke:var(--dcf-color-gray-4)] dark:[--edge-stroke:var(--dcf-color-gray-6)] ' +
     '[&:hover:not(.selected):not(.temporary)]:[--edge-stroke:var(--dcf-color-gray-5)] ' +
     'dark:[&:hover:not(.selected):not(.temporary)]:[--edge-stroke:var(--dcf-color-gray-4)] ' +
     '[&.selected]:[--edge-stroke:var(--dcf-color-primary)]',
