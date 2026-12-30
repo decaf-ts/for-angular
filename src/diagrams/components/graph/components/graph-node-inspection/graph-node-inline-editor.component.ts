@@ -310,6 +310,12 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     return value === undefined || value === null ? '' : String(value);
   }
 
+  /**
+   * Stores an edited manifest parameter, coerced to the parameter's declared type.
+   * @param parameterId - Id of the edited parameter.
+   * @param parameter - Manifest definition of the parameter, when known.
+   * @param raw - Value emitted by the kit control; `undefined` emissions are ignored.
+   */
   onParameterChange(parameterId: string, parameter: GraphParameterDefinition | undefined, raw: unknown): void {
     // Kit fields emit `valueChange(undefined)` during ngOnDestroy; ignore it so
     // tearing down a node's fields never rewrites the newly opened node.

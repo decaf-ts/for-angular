@@ -10,8 +10,8 @@ translucent border, manifest corner radius, 40px brand or kit icon centred), nod
 tile, small status mark, hover flat action row sitting outside above the tile (disable, pin, delete,
 "..." actions menu, dark icons with no background, border or shadow), input/output port dots with
 chip labels on the left/right edges and zoned connection ports. Entry nodes (triggers) take an n8n-style D silhouette: the left corners round by half the tile height while the
-right corners keep the smaller manifest corner radius. Right click on the node and the "..."
-button open the same `ngx-decaf-context-menu` actions (disable/enable, pin/unpin, delete in danger
+right corners keep the smaller manifest corner radius. The "..." button opens the
+`ngx-decaf-context-menu` actions (disable/enable, pin/unpin, delete in danger
 style). Built on the kit standard: the
 Tailwind class map lives in [`theme.ts`](./theme.ts), icon actions use `ngx-decaf-button`
 (`unstyled`, keeping the kit native button semantics and ARIA forwarding) and `ngx-decaf-icon`.
@@ -49,8 +49,8 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
   keeps the kit icon path (`catalogue` sprite `<use>`, `url`/`data:` image or letter silhouette).
 - **Actions**: disable/pin/delete are document commands (`updateNode`, `pinNode`/`unpinNode`,
   `removeNode`); a canvas-only ghost or boundary placeholder deletes through the model service.
-  The flat action row and the node context menu (`ngx-decaf-context-menu`, right click on the
-  article or the "..." button) run the same existing actions; the delete row uses the menu's
+  The flat action row and the node context menu (`ngx-decaf-context-menu`, opened by the "..."
+  button) run the same existing actions; the delete row uses the menu's
   danger style. The action row sits above the tile with its padded box touching the top edge, so
   the pointer reaches it without a dead gap and hidden rows take no pointer events; the row keeps
   a lower z-index than the ports. Pinned and disabled nodes stay actionable; the action cluster is

@@ -375,7 +375,7 @@ export class GraphPortFieldComponent implements OnInit {
   /**
    * Stores an edited text/textarea value and emits the change. Accepts the
    * kit form fields' `(valueChange)` payload (or a native input event).
-   * @param value - Edited value from the kit field, or a native input event.
+   * @param value - Edited value from the kit field, or a native input event. `undefined` emissions are ignored.
    */
   onValueChange(value: unknown): void {
     // Kit form fields clear their `value` model in ngOnDestroy, which emits
@@ -383,7 +383,7 @@ export class GraphPortFieldComponent implements OnInit {
     // mode switch). Ignore that teardown emission so it never resets the form.
     if (value === undefined) return;
     const raw = value instanceof Event ? (value.target as HTMLInputElement | HTMLTextAreaElement).value : value;
-    this._value.set(raw === null || raw === undefined ? '' : String(raw));
+    this._value.set(raw === null ? '' : String(raw));
     if (this._valueMode() === 'template') {
       this.refreshPreview();
     } else {

@@ -204,6 +204,18 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     expect(fixture.componentInstance._value()).toBe('return 42;');
   });
 
+  it('ignores undefined value emissions so teardown never clears a bound field', () => {
+    const fixture = render(config({ value: 'keep me' }));
+    const changes: Array<{ property: string; value: unknown; useAsPort: boolean }> = [];
+    fixture.componentInstance.fieldChange.subscribe((change) => changes.push(change));
+
+    fixture.componentInstance.onValueChange(undefined);
+    fixture.destroy();
+
+    expect(changes).toEqual([]);
+    expect(fixture.componentInstance._value()).toBe('keep me');
+  });
+
   it('seeds a model-builder port with the saved definition and emits updated definitions', () => {
     const saved = { model: 'Order', instructions: 'Keep it short' };
     const modelBuilderPort = {

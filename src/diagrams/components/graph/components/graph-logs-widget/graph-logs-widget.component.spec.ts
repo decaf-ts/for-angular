@@ -223,7 +223,7 @@ describe('GraphLogsWidgetComponent — always-visible dock bar and animated draw
     const fixture = render();
 
     expect(header(fixture).textContent).toContain('Run console');
-    expect(header(fixture).textContent).toContain('Run console');
+    expect(header(fixture).querySelector('[data-testid="graph-logs-count"]')).not.toBeNull();
     expect(kitButton(fixture, 'graph-logs-handle')).not.toBeNull();
     expect(drawer(fixture).getAttribute('aria-hidden')).toBe('true');
     expect(drawer(fixture).getAttribute('inert')).toBe('');

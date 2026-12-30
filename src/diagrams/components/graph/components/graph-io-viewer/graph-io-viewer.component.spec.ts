@@ -1228,7 +1228,7 @@ describe('GraphIoViewerComponent — search (SAA-2601)', () => {
     expect(component.matchCount()).toBe(0);
     const empty = fixture.nativeElement.querySelector('[data-testid="graph-io-search-empty"]') as HTMLElement;
     expect(empty).not.toBeNull();
-    expect(empty.getAttribute('data-testid')).toBe('graph-io-search-empty');
+    expect(empty.textContent?.trim().length).toBeGreaterThan(0);
   });
 
   it('clears the search, restores every row and returns to page 1', () => {
