@@ -332,8 +332,8 @@ describe('GraphPage — per-workflow run gate (SAA-1359 D5)', () => {
  * ones absent from the route/query — is set by Angular exactly as it is in the
  * running app. The renderer canvas cannot mount under jsdom, so its template is
  * replaced by a content projection while its declared inputs stay intact; the
- * real toolbar (and its `button.graph-float-btn--run`) still renders from the
- * page template.
+ * real toolbar (and its kit `Start` button) still renders from the page
+ * template.
  *
  * @param url - Route URL to activate (with or without a `runAllowed` query).
  * @return The harness, the routed page, and the rendered Run control.
@@ -416,6 +416,7 @@ async function mountGraphRoute(url: string): Promise<{
       {
         provide: GraphHistoryService,
         useValue: {
+          revision: signal(0),
           setActiveWorkflow: vi.fn(),
           canUndoFor: vi.fn(() => false),
           canRedoFor: vi.fn(() => false),
@@ -449,9 +450,9 @@ async function mountGraphRoute(url: string): Promise<{
   harness.detectChanges();
 
   const page = harness.routeDebugElement?.componentInstance as GraphPage;
-  const runButton = harness.fixture.nativeElement.querySelector(
-    'button.graph-float-btn--run'
-  ) as HTMLButtonElement | null;
+  const runButton = Array.from(
+    harness.fixture.nativeElement.querySelectorAll('app-graph-toolbar button') as NodeListOf<HTMLButtonElement>
+  ).find((button) => button.textContent?.trim() === 'Start');
   if (!runButton) {
     throw new Error(`Run control not rendered for ${url}`);
   }
@@ -469,10 +470,8 @@ describe('GraphPage — runAllowed route binding (SAA-1425 regression)', () => {
 
     expect(page.runAllowed()).toBe(true);
     expect(page.canRun()).toBe(true);
-    expect(runButton.classList.contains('graph-float-btn--run')).toBe(true);
     expect(runButton.hidden).toBe(false);
     expect(runButton.disabled).toBe(false);
-    expect(runButton.getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('keeps Run disabled when ?runAllowed=false is bound from the route', async () => {
@@ -481,6 +480,5 @@ describe('GraphPage — runAllowed route binding (SAA-1425 regression)', () => {
     expect(page.runAllowed()).toBe(false);
     expect(page.canRun()).toBe(false);
     expect(runButton.disabled).toBe(true);
-    expect(runButton.getAttribute('aria-disabled')).toBe('true');
   });
 });
