@@ -66,7 +66,7 @@ Public members kept for hosts: `theme`, `store`, `raised`, `filterLabels`, `leve
   `lifecycleMessageTone`), `time`, `node`, `payload`, `empty` and `iconSize`. Height bounds
   and defaults live in the same file (`GRAPH_LOGS_*_HEIGHT`, `GRAPH_LOGS_RESIZE_STEP`).
 - The surface follows the kit terminal block (`ngx-decaf-terminal-emulator` `screen`:
-  `rounded-lg`, 1px gray border, `bg-white` / `dark:bg-gray-900`, `font-mono! text-sm
+  `rounded-sm` (smallest radius the kit ships), 1px gray border, `bg-white` / `dark:bg-gray-900`, `font-mono! text-sm
   leading-5`, `text-gray-900` / `dark:text-gray-100`); the drawer geometry follows the n8n
   log drawer (36px header via `min-h-(--dcf-control-height)`, 1px column borders, row
   hover wash).

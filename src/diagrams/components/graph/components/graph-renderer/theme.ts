@@ -177,7 +177,7 @@ export const graphRendererPaletteOffcanvasTheme = {
  * last; Docs opens internally and carries no icon) and flat sections split by hairlines. Every colour utility
  * carries its `dark:` counterpart; sizes derive from `--dcf-control-height`; on narrow editors
  * the dock becomes a full-width bottom sheet and its resize handle hides. The dock
- * surface uses the kit surface radius (`rounded-lg`) and opens/closes with the native
+ * surface uses the smallest radius the kit ships (`rounded-sm`, --radius-sm) and opens/closes with the native
  * `animate.enter`/`animate.leave` keyframe classes.
  * @property {string} dock - Dock root: card surface, column layout and the narrow bottom-sheet rules.
  * @property {string} resizeHandle - Full-height left-edge resize affordance (hidden on narrow editors).
@@ -273,7 +273,7 @@ export interface IGraphRendererDockTheme {
  */
 export const graphRendererDockTheme = {
   dock:
-    'relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 ' +
+    'relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-sm border border-gray-200 ' +
     'bg-white shadow-theme-sm [@media(max-width:1100px)]:h-auto [@media(max-width:1100px)]:max-h-[60vh] ' +
     '[@media(max-width:1100px)]:min-h-[240px] [@media(max-width:1100px)]:w-full! dark:border-gray-700 dark:bg-gray-900',
   resizeHandle:

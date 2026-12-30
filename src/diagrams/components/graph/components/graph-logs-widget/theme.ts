@@ -108,7 +108,7 @@ export interface IGraphLogsWidgetTheme {
  */
 export const graphLogsWidgetTheme = {
   root:
-    'relative flex shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white ' +
+    'relative flex shrink-0 flex-col overflow-hidden rounded-sm border border-gray-200 bg-white ' +
     'font-mono! text-sm leading-5 text-gray-900 shadow-theme-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
   borderActive: 'border-t-primary-500 dark:border-t-primary-400',
   resizeHandle:
