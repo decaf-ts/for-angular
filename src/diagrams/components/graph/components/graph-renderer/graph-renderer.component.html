@@ -254,7 +254,7 @@
         [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
         [ariaPressed]="paletteShortcutsVisible()"
         [ariaLabel]="paletteText('shortcuts', 'Keyboard shortcuts')"
-        [title]="paletteText('shortcuts_hint', 'Keyboard shortcuts (?)')"
+        [attr.title]="paletteText('shortcuts_hint', 'Keyboard shortcuts (?)')"
         [className]="
           'graph-renderer__palette-shortcuts-btn' +
           (paletteShortcutsVisible() ? ' graph-renderer__palette-shortcuts-btn--active' : '')
@@ -280,7 +280,7 @@
                 fill="clear"
                 color="light"
                 [ariaLabel]="paletteText('back', 'Back')"
-                [title]="paletteText('back', 'Back')"
+                [attr.title]="paletteText('back', 'Back')"
                 className="graph-renderer__palette-back"
                 (clickEvent)="backPaletteView()"
               >
@@ -318,7 +318,7 @@
                 fill="clear"
                 color="light"
                 [ariaLabel]="paletteText('clear_search', 'Clear node search')"
-                [title]="paletteText('clear_search', 'Clear node search')"
+                [attr.title]="paletteText('clear_search', 'Clear node search')"
                 className="graph-renderer__palette-search-clear"
                 (clickEvent)="clearPaletteQuery()"
               >
@@ -658,7 +658,7 @@
                 "
                 [ariaPressed]="isFavorite(entry)"
                 [ariaLabel]="favoriteLabel(entry)"
-                [title]="favoriteLabel(entry)"
+                [attr.title]="favoriteLabel(entry)"
                 (clickEvent)="toggleFavorite(entry, $event)"
               >
                 <ngx-decaf-icon
@@ -680,6 +680,7 @@
       [canEdit]="canEditWorkflow()"
       [panelOpen]="dockOpen()"
       [paletteOpen]="paletteOpen()"
+      (pointerdown)="$event.stopPropagation()"
       (addNodeEvent)="togglePalette()"
       (searchEvent)="openPalette('commands')"
       (addNoteEvent)="addStickyNote()"
