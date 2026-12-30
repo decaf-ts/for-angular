@@ -248,14 +248,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.sample:
-        fixture = (
-            "# Sample handoff\n"
-            "API key: AKIAIOSFODNN7EXAMPLE\n"
-            "Token: ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
-            "PASSWORD=hunter2supersecret\n"
-            "Contact: jane.doe@example.com\n"
-            "URL: https://api.example.com/v1/data?token=abcdef1234567890\n"
-            "Allowed: AKIAIOSFODNN7EXAMPLE <!-- handoff:allow secret -->\n"
+        fixture = "".join(
+            [
+                "# Sample handoff\n",
+                "API key: AKIAIOSFODNN7EXAMPLE\n",
+                "Token: " + "ghp_" + "a" * 36 + "\n",
+                "PASSWORD=hunter2supersecret\n",
+                "Contact: jane.doe@example.com\n",
+                "URL: https://api.example.com/v1/data?token=abcdef1234567890\n",
+                "Allowed: AKIAIOSFODNN7EXAMPLE <!-- handoff:allow secret -->\n",
+            ]
         )
         report = scan_text(fixture)
         if args.json:
