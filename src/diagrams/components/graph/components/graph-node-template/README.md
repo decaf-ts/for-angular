@@ -7,10 +7,13 @@ LLM-facing guide for the canvas member node template. Read this before changing 
 The base node webcomponent of the graph editor (DECAF-50 §4.4, 08-graph-design.md "Base node
 webcomponent"): it renders a node from its manifest-derived data — flat 96px-class tile (thin
 translucent border, manifest corner radius, 40px brand or kit icon centred), node name below the
-tile, small status mark, hover flat action row (disable, pin, delete, "..." actions menu, dark icons
-with no background, border or shadow), input/output port dots with chip labels on the left/right edges
-and zoned connection ports. Right click on the node and the "..." button open the same
-`ngx-decaf-context-menu` actions (disable/enable, pin/unpin, delete in danger style). Built on the kit standard: the
+tile, small status mark, hover flat action row sitting outside above the tile (disable, pin, delete,
+"..." actions menu, dark icons with no background, border or shadow), input/output port dots with
+chip labels on the left/right edges and zoned connection ports. Entry nodes (workflow input or
+trigger) take an n8n-style D silhouette: the left corners round by half the tile height while the
+right corners keep the smaller manifest corner radius. Right click on the node and the "..."
+button open the same `ngx-decaf-context-menu` actions (disable/enable, pin/unpin, delete in danger
+style). Built on the kit standard: the
 Tailwind class map lives in [`theme.ts`](./theme.ts), icon actions use `ngx-decaf-button`
 (`unstyled`, keeping the kit native button semantics and ARIA forwarding) and `ngx-decaf-icon`.
 The stylesheet keeps only the ng-diagram wrapper neutralisation, the brand-icon asset references
@@ -28,8 +31,10 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
 
 - **Manifest-authoritative geometry**: the node fills the size `ng-diagram` projects from the
   manifest (`display.width`/`height`/`sizeRules`) and binds the manifest corner radius
-  (`cornerRadiusPx()`); the template never pins a node dimension. The name is positioned below
-  the tile (`top-full`), so it never changes the tile box.
+  (`nodeBorderRadius()`); entry nodes (`isEntryNode`: `core.trigger.*`, `core.agent.trigger.*`,
+  `Trigger` category or `graph-input-value-node`) get the D silhouette with left corners at half
+  the tile height and right corners at the manifest radius. The template never pins a node
+  dimension. The name is positioned below the tile (`top-full`), so it never changes the tile box.
 - **State precedence** (`visualState`): `disabled` > `pinned` > `cached` > `invalid` > run states
   (`skipped`/`failed`/`succeeded`/`blocked`/`running`) > `connecting` > `selected` > `idle`;
   a selected pinned/disabled node keeps the translucent selection halo (`selectedRing`).
@@ -47,8 +52,10 @@ inspector dock (`graphInspection.open`) or the switch case modal. `graphSelectio
   `removeNode`); a canvas-only ghost or boundary placeholder deletes through the model service.
   The flat action row and the node context menu (`ngx-decaf-context-menu`, right click on the
   article or the "..." button) run the same existing actions; the delete row uses the menu's
-  danger style. Pinned and disabled nodes stay actionable; the action cluster is revealed on
-  hover/focus, and on touch only for the focused/selected/pinned/disabled node.
+  danger style. The action row sits above the tile with its padded box touching the top edge, so
+  the pointer reaches it without a dead gap and hidden rows take no pointer events; the row keeps
+  a lower z-index than the ports. Pinned and disabled nodes stay actionable; the action cluster is
+  revealed on hover/focus, and on touch only for the focused/selected/pinned/disabled node.
 
 ## Gotchas (do not regress)
 

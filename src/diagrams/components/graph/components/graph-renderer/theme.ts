@@ -457,7 +457,7 @@ export interface IGraphRendererAnnotationTheme {
 export const graphRendererAnnotationTheme = {
   shell: 'absolute pointer-events-auto',
   note: 'flex h-full w-full flex-col overflow-hidden rounded-xl border shadow-theme-sm dark:shadow-none',
-  toolbar: 'absolute bottom-full left-0 mb-1 flex items-center gap-0.5',
+  toolbar: 'absolute bottom-full left-0 flex items-center gap-0.5 pb-1',
   toolbarButton:
     'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
     'justify-center rounded-md border-0 bg-transparent p-0 leading-none text-gray-700 transition-colors ' +

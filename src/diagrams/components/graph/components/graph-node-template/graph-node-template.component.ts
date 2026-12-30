@@ -24,7 +24,7 @@ import {
   type Edge,
 } from 'ng-diagram';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import { GRAPH_DEFAULT_NODE_CORNER_RADIUS, graphNodeSizeOf } from '@decaf-ts/as-graph/shared';
+import { GRAPH_DEFAULT_NODE_CORNER_RADIUS, GRAPH_DEFAULT_NODE_SIZE, graphNodeSizeOf } from '@decaf-ts/as-graph/shared';
 import type {
   GraphIconReference,
   GraphInputBinding,
@@ -65,7 +65,7 @@ import type {
   GraphNodeVisualState,
   IGraphNodeTemplateTheme,
 } from './theme';
-import { graphNodeTemplateTheme } from './theme';
+import { GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO, graphNodeTemplateTheme } from './theme';
 import { graphIconImageSrcOf, graphIconNameOf } from './graph-icon';
 
 export { graphIconImageSrcOf, graphIconNameOf, graphIconSpriteHrefOf } from './graph-icon';
@@ -994,6 +994,34 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
 
   /** Manifest-authoritative corner radius (D1/G3-04). */
   readonly cornerRadiusPx = computed<number>(() => this.node().data.cornerRadius ?? GRAPH_DEFAULT_NODE_CORNER_RADIUS);
+
+  /**
+   * Whether the node is an entry node (workflow input boundary or trigger): the entry-node
+   * silhouette (R2) rounds its left corners large like n8n's trigger card.
+   */
+  readonly isEntryNode = computed<boolean>(() => {
+    const data = this.node().data;
+    const kind = data.kind ?? '';
+    return (
+      kind === 'graph-input-value-node' ||
+      kind.startsWith('core.trigger.') ||
+      kind.startsWith('core.agent.trigger.') ||
+      (data.category ?? '').trim().toLowerCase().startsWith('trigger')
+    );
+  });
+
+  /**
+   * CSS `border-radius` of the node face. Regular nodes keep the manifest corner radius; entry
+   * nodes take an n8n-style D silhouette: the left corners round by half the tile height (a full
+   * semicircle) and the right corners keep the smaller manifest radius.
+   */
+  readonly nodeBorderRadius = computed<string>(() => {
+    const radius = this.cornerRadiusPx();
+    if (!this.isEntryNode()) return `${radius}px`;
+    const height = this.node().size?.height ?? GRAPH_DEFAULT_NODE_SIZE;
+    const left = Math.max(radius, Math.round(height * GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO));
+    return `${left}px ${radius}px ${radius}px ${left}px`;
+  });
 
   /** Manifest-authoritative face silhouette (D1/G3-04). */
   readonly nodeShape = computed<string>(() => this.node().data.shape ?? 'rounded');

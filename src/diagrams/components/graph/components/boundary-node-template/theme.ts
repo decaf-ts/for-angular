@@ -60,11 +60,11 @@ export const GRAPH_BOUNDARY_RUN_STATUSES: readonly GraphBoundaryRunStatus[] = [
  * only owner of those properties. Fixed 56px tile geometry follows the ghost node placeholder.
  * @property {string} badge - Badge tile base: flat surface, 1.5px border width, hover lift, pointer and shared focus ring.
  * @property {Readonly<Record<GraphBoundaryVisualState, string>>} state - Border, ring, shadow and animation per visual state.
- * @property {Readonly<Record<GraphBoundaryRole, string>>} role - Corner rounding per boundary role (kit surface radius `rounded-lg` for both roles).
+ * @property {Readonly<Record<GraphBoundaryRole, string>>} role - Corner rounding per boundary role: the input (trigger) badge is D-shaped (`rounded-l-full rounded-r-lg`), the output badge keeps `rounded-lg`.
  * @property {Readonly<Record<GraphBoundaryRole, string>>} roleIcon - Tabler sprite glyph naming the boundary direction.
  * @property {string} icon - Role glyph colour: boundary accent over the kit primary fallback.
  * @property {string} name - Small property label under the tile, centred and non-interactive.
- * @property {string} actions - Hover/focus action cluster base (revealed by the group hover/focus variants).
+ * @property {string} actions - Hover/focus action cluster base sitting outside above the tile (revealed by the group hover/focus variants; the padded box bridges the gap so the pointer keeps the row open and hidden rows take no pointer).
  * @property {string} actionsHidden - Cluster hidden state.
  * @property {string} actionButton - Round delete button box: 20px canvas geometry, touch floor 44px.
  * @property {string} actionTone - Delete button border, fill and glyph colours.
@@ -127,7 +127,7 @@ export const graphBoundaryNodeTheme = {
     cached: 'border-success-500 shadow-lg shadow-success-500/15 ring-2 ring-success-500/25',
   },
   role: {
-    input: 'rounded-lg',
+    input: 'rounded-l-full rounded-r-lg',
     output: 'rounded-lg',
   },
   roleIcon: {
@@ -139,8 +139,10 @@ export const graphBoundaryNodeTheme = {
     'absolute left-1/2 top-full mt-2 w-max max-w-[200%] -translate-x-1/2 text-center text-xs font-medium ' +
     'leading-tight text-gray-900 pointer-events-none select-none dark:text-white',
   actions:
-    'absolute -right-2 -top-2 z-3 flex items-center gap-0.5 transition-opacity duration-150 ' +
-    'group-hover:opacity-100 group-focus-within:opacity-100',
+    'absolute bottom-full right-0 z-1 flex items-center gap-0.5 pb-1 ' +
+    'pointer-events-none transition-opacity duration-150 ' +
+    'group-hover:pointer-events-auto group-hover:opacity-100 ' +
+    'group-focus-within:pointer-events-auto group-focus-within:opacity-100',
   actionsHidden: 'opacity-0',
   actionButton:
     'inline-flex items-center justify-center rounded-full border transition-colors cursor-pointer ' +

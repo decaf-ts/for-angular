@@ -8,8 +8,8 @@ The canvas template for the workflow boundary badges (DECAF-48 ยง4.5, DECAF-50 ย
 D2/G3-09, D3/G3-10): the input boundary (trigger) and the output boundary (result) projected from
 `document.inputs`/`document.outputs`. On the kit standard it follows the n8n node look: a flat
 56px tile with a thin 1.5px translucent border, the role icon centred and the small property label
-below. The input (trigger) badge rounds only its left side (`rounded-l-full rounded-r-xl`); the
-output badge keeps the regular `rounded-xl` tile. Visual classes live in [`theme.ts`](./theme.ts);
+below. The input (trigger) badge is D-shaped (`rounded-l-full rounded-r-lg`, large rounded left
+corners and smaller right corners); the output badge keeps the regular `rounded-lg` tile. Visual classes live in [`theme.ts`](./theme.ts);
 the stylesheet keeps only the ng-diagram wrapper neutralisation, the port-dot surface fallback,
 the host token aliases and the touch reveal rules.
 
@@ -23,9 +23,10 @@ dock (`graphInspection.open`), the delete action removes the node through `NgDia
 
 ## Behaviour contracts
 
-- **Role geometry**: `input` renders the trigger style (rounded left side, `arrow-bar-to-right`
-  glyph, `--dcf-color-tertiary` accent) and exposes its output port; `output` renders the result
-  tile (`arrow-bar-to-left` glyph, `--dcf-color-primary` accent) and exposes its input port.
+- **Role geometry**: `input` renders the trigger style (D-shaped card with large rounded left
+  corners and smaller right corners, `arrow-bar-to-right` glyph, `--dcf-color-tertiary` accent)
+  and exposes its output port; `output` renders the result tile (`arrow-bar-to-left` glyph,
+  `--dcf-color-primary` accent) and exposes its input port.
   `--graph-accent` carries the role accent for the icon glyph.
 - **Visual state precedence** (`visualState`): run status (`running`, `blocked`, `succeeded`,
   `failed`, `skipped`, `cached`) > `selected` > `idle`, matching the member node template. The

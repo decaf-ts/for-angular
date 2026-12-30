@@ -22,7 +22,7 @@
     [class.graph-node--skipped]="statusLabel() === 'skipped'"
     [class.graph-node--cached]="statusLabel() === 'cached'"
     [style.--graph-accent]="node().data.color || 'var(--dcf-color-primary)'"
-    [style.border-radius.px]="cornerRadiusPx()"
+    [style.border-radius]="nodeBorderRadius()"
     [attr.data-node-shape]="nodeShape()"
     tabindex="0"
     role="group"

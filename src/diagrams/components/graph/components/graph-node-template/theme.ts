@@ -75,7 +75,7 @@ export type GraphNodePortSide = 'top' | 'bottom' | 'left' | 'right';
  * @property {string} name - Node name under the tile (8px gap, 200% of the node width, two-line clamp).
  * @property {string} status - Small rounded status mark chip at the tile's top right.
  * @property {Readonly<Record<GraphNodeStatusPillState, string>>} statusTone - Mark fill, border and glyph colour per status-pill state.
- * @property {string} actions - Hover/focus flat action row base (revealed by the group hover/focus variants).
+ * @property {string} actions - Hover/focus flat action row base sitting outside above the tile (revealed by the group hover/focus variants; the padded box bridges the gap so the pointer keeps the row open and hidden rows take no pointer).
  * @property {string} actionsHidden - Cluster hidden state (idle nodes).
  * @property {string} actionsVisible - Cluster shown state (pinned and disabled nodes stay actionable).
  * @property {string} actionButton - Flat icon action button box shared with the sticky-note toolbar: no border, background or shadow, 24px canvas geometry derived from `--dcf-control-height`.
@@ -141,6 +141,17 @@ export interface IGraphNodeTemplateTheme {
 }
 
 /**
+ * @description Fraction of an entry node's tile height used as the large left corner radius.
+ * @summary Entry nodes (workflow input / trigger) take an n8n-style D silhouette: the left corners
+ * round by half the tile height (a full semicircle) while the right corners keep the smaller
+ * manifest corner radius.
+ * @const GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO
+ * @type {number}
+ * @memberOf module:for-angular/graph/components/graph-node-template/theme
+ */
+export const GRAPH_ENTRY_NODE_LEFT_RADIUS_RATIO = 0.5;
+
+/**
  * @description Tailwind class strings used by the graph canvas member node template.
  * @summary `as const satisfies` keeps the class strings literal while the compiler enforces that
  * every slot of {@link IGraphNodeTemplateTheme} is covered.
@@ -189,10 +200,12 @@ export const graphNodeTemplateTheme = {
     pinned: 'border-primary-600 bg-primary-500 text-white',
   },
   actions:
-    'absolute -right-2 -top-2 z-3 flex items-center gap-0.5 transition-opacity duration-150 ' +
-    'group-hover:opacity-100 group-focus-within:opacity-100',
+    'absolute bottom-full right-0 z-1 flex items-center gap-0.5 pb-1 ' +
+    'pointer-events-none transition-opacity duration-150 ' +
+    'group-hover:pointer-events-auto group-hover:opacity-100 ' +
+    'group-focus-within:pointer-events-auto group-focus-within:opacity-100',
   actionsHidden: 'opacity-0',
-  actionsVisible: 'opacity-100',
+  actionsVisible: 'pointer-events-auto opacity-100',
   actionButton:
     'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
     'justify-center rounded-md border-0 bg-transparent p-0 leading-none transition-colors ' +

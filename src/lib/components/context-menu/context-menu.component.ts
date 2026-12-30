@@ -228,17 +228,23 @@ export class DcfContextMenuComponent implements IDecafComponent {
     const rect = point
       ? { left: point.x, top: untracked(() => this.fitTop(point.y)), width: 0, height: 0 }
       : (this.anchor()?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 });
-    // A `fixed` marker inside an ancestor with a transform is placed against that ancestor, not the
-    // window: subtract where the browser puts a `fixed` zero at, so the marker lands on the trigger.
+    // A `fixed` marker inside an ancestor with a transform (or layout containment) is placed
+    // against that ancestor, not the window, and a scaled ancestor scales the marker too: convert
+    // the viewport rect into the containing block's own coordinates so the marker lands on the
+    // trigger at any canvas zoom and pan.
     const origin = this.fixedOrigin();
+    const left = (rect.left - origin.x) / origin.scaleX;
+    const top = (rect.top - origin.y) / origin.scaleY;
+    const width = rect.width / origin.scaleX;
+    const height = rect.height / origin.scaleY;
     return [
       {
-        key: `${rect.left - origin.x}:${rect.top - origin.y}:${rect.width}:${rect.height}`,
+        key: `${left}:${top}:${width}:${height}`,
         style: {
-          left: `${rect.left - origin.x}px`,
-          top: `${rect.top - origin.y}px`,
-          width: `${rect.width}px`,
-          height: `${rect.height}px`,
+          left: `${left}px`,
+          top: `${top}px`,
+          width: `${width}px`,
+          height: `${height}px`,
         },
         // A trigger on the right half shares its right edge with the box.
         side: !point && rect.left + rect.width / 2 > window.innerWidth / 2 ? 'right-0' : 'left-0',
@@ -271,14 +277,27 @@ export class DcfContextMenuComponent implements IDecafComponent {
     return boxes;
   });
 
-  /** Where a `fixed` element at zero lands on this page: the origin of its containing block. */
-  private fixedOrigin(): { x: number; y: number } {
+  /**
+   * Where a `fixed` element lands here and how an ancestor transform scales it: the origin of the
+   * containing block and the scale applied to fixed descendants (1 without a transformed or
+   * contained ancestor).
+   * @return {{ x: number; y: number; scaleX: number; scaleY: number }} Origin in viewport pixels and the scale factors.
+   */
+  private fixedOrigin(): { x: number; y: number; scaleX: number; scaleY: number } {
     const probe = this.host.nativeElement.ownerDocument.createElement('span');
     probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;';
     this.host.nativeElement.appendChild(probe);
-    const rect = probe.getBoundingClientRect();
+    const zero = probe.getBoundingClientRect();
+    probe.style.left = '1000px';
+    probe.style.top = '1000px';
+    const unit = probe.getBoundingClientRect();
     probe.remove();
-    return { x: rect.left, y: rect.top };
+    return {
+      x: zero.left,
+      y: zero.top,
+      scaleX: Math.abs(unit.left - zero.left) / 1000 || 1,
+      scaleY: Math.abs(unit.top - zero.top) / 1000 || 1,
+    };
   }
 
   constructor() {
