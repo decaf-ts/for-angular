@@ -468,6 +468,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private arrangedEdgeRoutes: GraphCanvasEdgeRoutes | null = null;
   /** Document version the {@link arrangedEdgeRoutes} were computed for. */
   private arrangedEdgeRoutesVersion = -1;
+  /** Whether the next reconciled document open should auto-arrange once measured. */
+  private arrangeOnNextLoad = true;
+  /** Generation of the pending load-time auto-arrange; a newer load or teardown cancels waits. */
+  private loadArrangeGeneration = 0;
+  /** Document version the pending load-time auto-arrange waits on; a user edit cancels it. */
+  private loadArrangeVersion = -1;
   private fitTimer?: ReturnType<typeof setTimeout>;
   private readonly duplicateCounts = signal<Record<string, number>>({});
   private readonly workflowInputValues = signal<Record<string, unknown>>({});
@@ -1525,6 +1531,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Releases the global shortcuts this renderer registered. */
   ngOnDestroy(): void {
+    this.loadArrangeGeneration += 1;
     this.cancelPendingPaletteShortcuts();
     this.canvasControls.unregister(this.canvasController);
     this.shortcuts?.clearCommands?.(this.shortcutCommands);
@@ -1666,12 +1673,15 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * through ng-diagram itself (the reconcile keeps the canvas position of a
    * moved node), and the computed edge routes are applied in manual routing
    * mode so the arranged wires stay clear until the next user edit clears them.
+   * @param markDirty - When `false` the document store keeps its previous dirty
+   *   flag, so the automatic arrange on document load never marks the document
+   *   dirty (the toolbar Arrange keeps the default `true`).
    * @returns {Promise<boolean>} true when at least one node moved.
    */
-  async arrangeWorkflow(): Promise<boolean> {
+  async arrangeWorkflow(markDirty = true): Promise<boolean> {
     const documentStore = this.documentStore;
     if (!documentStore) return false;
-    const arranged = await documentStore.arrange(undefined, this.measureNodeBoxes());
+    const arranged = await documentStore.arrange(undefined, this.measureNodeBoxes(), markDirty);
     const routes = documentStore.arrangedEdgeRoutes();
     this.arrangedEdgeRoutes = Object.keys(routes).length ? routes : null;
     this.arrangedEdgeRoutesVersion = Object.keys(routes).length ? documentStore.version() : -1;
@@ -3318,6 +3328,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     if (!document || !documentStore) {
       const seedSnapshot = this.buildSnapshot();
       if (!seedSnapshot || !documentStore || documentStore.document()) return;
+      this.arrangeOnNextLoad = true;
       documentStore.initialize(seedSnapshot.document);
       return;
     }
@@ -3344,13 +3355,71 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.restoreOptions = null;
     this.reconciledVersion = version;
     this.model.set(diagram as never);
-    // A restored document without a persisted viewport (server fixtures, fresh
-    // imports) uses its authored coordinates; frame them so the workflow is
-    // visible instead of living below the initial pan offset. The diagram may
-    // still be initializing when the document lands, so retry until measured.
-    if (restoredOptions?.restore && !restoredOptions.applyViewport) {
+    if (this.arrangeOnNextLoad) {
+      // Opening a document (initial seed or loaded workflow) auto-arranges it
+      // once the canvas has measured every node and port; the arrange itself
+      // frames the result, so the restored-diagram fit below is not needed.
+      this.arrangeOnNextLoad = false;
+      this.scheduleArrangeOnLoad(version);
+    } else if (restoredOptions?.restore && !restoredOptions.applyViewport) {
+      // A restored document without a persisted viewport (server fixtures, fresh
+      // imports) uses its authored coordinates; frame them so the workflow is
+      // visible instead of living below the initial pan offset. The diagram may
+      // still be initializing when the document lands, so retry until measured.
       void this.fitRestoredDiagramWhenReady();
     }
+  }
+
+  /**
+   * Schedules the one automatic arrange for a freshly opened document. A newer
+   * load, a user edit (document version change) or teardown supersedes it, so
+   * the load-time arrange never fights later edits and never loops.
+   */
+  private scheduleArrangeOnLoad(version: number): void {
+    const generation = ++this.loadArrangeGeneration;
+    this.loadArrangeVersion = version;
+    void this.arrangeWhenCanvasMeasured(generation);
+  }
+
+  /**
+   * Waits (bounded) until ng-diagram is initialized and the rendered canvas
+   * carries every projected node (and a measured port when the document has
+   * edges), then runs the toolbar's {@link arrangeWorkflow} path and fits it.
+   */
+  private async arrangeWhenCanvasMeasured(generation: number): Promise<void> {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      if (generation !== this.loadArrangeGeneration) return;
+      if (this.documentStore?.version() !== this.loadArrangeVersion) return;
+      if (this.canvasMeasuredForArrange()) {
+        if (typeof requestAnimationFrame !== 'undefined') {
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        }
+        if (generation !== this.loadArrangeGeneration) return;
+        if (this.documentStore?.version() !== this.loadArrangeVersion) return;
+        await this.arrangeWorkflow(false);
+        return;
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 150));
+    }
+  }
+
+  /** Whether the canvas is initialized and every projected node/port has been measured. */
+  private canvasMeasuredForArrange(): boolean {
+    if (!this.diagramService?.isInitialized() || !this.viewportService) return false;
+    const document = this.documentStore?.document();
+    const catalogue = this.catalogService?.reader();
+    if (!document || !catalogue) return false;
+    const boxes = this.measureNodeBoxes();
+    const boxIds = Object.keys(boxes);
+    if (!boxIds.length) return false;
+    const { nodes } = graphWorkflowDocumentCanvasModelOf(document, catalogue, {
+      includeLoopGhosts: !this.executionActive(),
+    });
+    if (nodes.some((node) => !boxes[node.id])) return false;
+    return (
+      !document.edges.length ||
+      boxIds.some((id) => Object.keys(boxes[id].ports ?? {}).length > 0)
+    );
   }
 
   /** Fits a restored document once ng-diagram has measured and initialized. */
@@ -3370,10 +3439,22 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * Reinstates a persisted canonical wrapper (`{ document, editor, metadata }`,
    * §4.10): the loaded document replaces the store's current one, and the next
-   * reconcile applies the document positions/sizes/viewport verbatim
-   * (restore mode; 12-step E2E steps 6–7).
+   * reconcile applies the document positions/sizes/viewport verbatim (restore
+   * mode; 12-step E2E steps 6–7). A document opened this way is then
+   * auto-arranged once the canvas is measured, whatever its saved positions
+   * (forced layout, followed by fit-to-view), without dirtying the store or
+   * recording a history step.
    */
   restoreFromDocument(saved: GraphWorkflowSnapshot): void {
+    this.restoreDocument(saved, true);
+  }
+
+  /**
+   * Reinstates the document and schedules the load-time auto-arrange when the
+   * caller opened a document (`arrangeOnLoad`), or keeps the restored positions
+   * for history restores (undo/redo).
+   */
+  private restoreDocument(saved: GraphWorkflowSnapshot, arrangeOnLoad: boolean): void {
     const documentStore = this.documentStore;
     if (!documentStore || !saved?.document) return;
     documentStore.replace(saved.document);
@@ -3381,6 +3462,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     if (duplicateCounts) {
       this.duplicateCounts.set({ ...duplicateCounts });
     }
+    this.arrangeOnNextLoad = arrangeOnLoad;
     this.restoreOptions = { restore: true, applyViewport: !!saved.document.ui?.viewport };
     this.settleCanvasFromDocument();
   }
@@ -3388,10 +3470,11 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * Restores an undo/redo history entry (canonical snapshot; §4.11): every
    * entry is the document-first wrapper (`{ document, editor?, metadata? }`,
-   * §4.26 R2-2), so it restores through the same document path as a load.
+   * §4.26 R2-2), so it restores through the same document path as a load —
+   * without the load-time auto-arrange, so undo returns the saved positions.
    */
   restoreFromSnapshot(snapshot: GraphWorkflowSnapshot): void {
-    this.restoreFromDocument(snapshot);
+    this.restoreDocument(snapshot, false);
   }
 
   private setUpCanvasViewport(viewport: { x: number; y: number; zoom: number }) {

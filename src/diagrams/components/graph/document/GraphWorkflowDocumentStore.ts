@@ -361,9 +361,16 @@ export class GraphWorkflowDocumentStore {
    * are kept in canvas-only store state for {@link arrangedEdgeRoutes}.
    * @param options - Layout mode/spacing options; defaults to READABILITY.
    * @param boxes - Measured canvas box per node id, boundary badges and port handles included.
+   * @param markDirty - When `false` the previous dirty flag is restored after the
+   *   layout commits, so an automatic arrange on document load leaves the store
+   *   clean (the document is still accepted and its version advances).
    * @returns {Promise<boolean>} true when at least one node moved.
    */
-  async arrange(options?: GraphLayoutOptions, boxes?: Record<string, GraphNodeLayoutBox>): Promise<boolean> {
+  async arrange(
+    options?: GraphLayoutOptions,
+    boxes?: Record<string, GraphNodeLayoutBox>,
+    markDirty = true
+  ): Promise<boolean> {
     const current = this.documentSignal();
     if (!current) {
       this.arrangedEdges = {};
@@ -378,9 +385,11 @@ export class GraphWorkflowDocumentStore {
     }));
     const commands = graphNodeMovesCommandsOf(current, moves);
     if (!commands.length) return false;
+    const wasDirty = this.dirtySignal();
     for (const command of commands) {
       this.dispatchCommand(command);
     }
+    if (!markDirty) this.dirtySignal.set(wasDirty);
     return true;
   }
 

@@ -34,6 +34,19 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 | `app-graph-condition-editor` | edit modal, switch modal, inline editor | Graphical or code condition editor; emits `conditionChange` and `portDelegatedChange`. |
 | `app-graph-port-field` | edit modal and inline editor | Port value/mode editor, preview and output split; hosts `app-code-editor` and `ngx-decaf-model-builder`. |
 
+## Canvas load behavior
+
+`app-graph-renderer` auto-arranges a document when it opens it (initial seed and
+loaded workflow documents): once `ng-diagram` is initialized and every projected
+node/port is measured, it calls the same `arrangeWorkflow` path as the toolbar
+Arrange button, then fits the viewport. The layout is forced even when the
+document carries saved positions; the automatic run does not mark the document
+store dirty and records no history/undo step. A newer load, a document version
+change (user edit) or teardown cancels a pending run, so it never loops or fights
+later drags. Undo/redo restores keep their positions, and the arranged manual
+edge routes survive the load-time reconciles until the next user edit clears
+them.
+
 ## Schema-driven parameter renderers
 
 `app-graph-parameter-field` dispatches by parameter type through
