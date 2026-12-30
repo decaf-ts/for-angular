@@ -12,12 +12,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { NgDiagramModelService, type Node } from 'ng-diagram';
-import {
-  GraphVisualState,
-  type GraphNodeInspectionPayload,
-  type GraphNodeInstance,
-  type GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import { GraphVisualState, type GraphNodeInstance } from '@decaf-ts/as-graph/shared';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
 import { GraphNodePinningService } from './graph-node-pinning.service';
@@ -32,7 +27,7 @@ import {
 } from '@decaf-ts/for-angular';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
-import { normalizeWorkflowInputValues, type WorkflowInputFieldDefinition } from '../../workflow-inputs';
+import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
 import { GraphIoViewerComponent } from '../graph-io-viewer/graph-io-viewer.component';
 import type { GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
 import { GraphNodeInlineEditorComponent } from './graph-node-inline-editor.component';
@@ -40,95 +35,32 @@ import { GraphWorkflowInputEditorComponent } from './graph-workflow-input-editor
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphNodeExecutionService, type GraphNodeExecutionMode } from '../../execution/GraphNodeExecutionService';
-import { graphNodeStatusPillOf } from '../graph-node-template/graph-node-status';
 import { graphIconNameOf } from '../graph-node-template/graph-icon';
 import type { IGraphNodeInspectionTheme } from './theme';
 import { graphNodeInspectionTheme, graphNodeInspectionTabsTheme } from './theme';
+import {
+  graphLoopBodyNodesOf,
+  graphNestedBodyNodesOf,
+  graphNodeInlineSavePatchOf,
+  graphNodeMetaOf,
+  graphNodeRunViewOf,
+  graphNodeStatusBadgeColorOf,
+  graphNodeStatusBadgeIconOf,
+  graphNodeStatusPillViewOf,
+  graphNodeWorkflowInputsForDebug,
+  type GraphInspectionRunState,
+  type GraphRunValidationIssue,
+  type IGraphNodeMeta,
+  type IGraphNestedBodyNodeView,
+} from '../graph-node-shared/graph-node-inspection-state';
 
-/** Run-result lifecycle the split view renders its run panes from (G3-12). */
-export type GraphInspectionRunState = 'idle' | 'pending' | 'ready' | 'failed';
-
-/** Structured validation issue surfaced by a run (G3-33). */
-export interface GraphRunValidationIssue {
-  path?: string;
-  message: string;
-  code?: string;
-}
+export type {
+  GraphInspectionRunState,
+  GraphRunValidationIssue,
+} from '../graph-node-shared/graph-node-inspection-state';
 
 /** Tabs of the full-height node inspector dock (§4.3, UI8). */
 type GraphInspectionTab = 'parameters' | 'settings' | 'docs' | 'output';
-
-interface InspectionNodeMeta {
-  title: string;
-  sourceClass: string;
-  kind: string;
-  description: string;
-}
-
-interface NestedBodyNodeView {
-  node: GraphNodeInstance;
-  payload: GraphNodeInspectionPayload | null;
-  state: string;
-  derived: boolean;
-}
-
-/**
- * Visits every node of a workflow document, descending into nested loop bodies.
- */
-function graphDocumentNodesDepthFirst(document: GraphWorkflowDocument, visit: (node: GraphNodeInstance) => void): void {
-  for (const node of document.nodes) {
-    visit(node);
-    if (node.loop?.body) graphDocumentNodesDepthFirst(node.loop.body, visit);
-  }
-}
-
-/**
- * Collects the body nodes a loop executes. Only direct nested bodies are
- * returned for the open loop; a nested loop's own body is shown under that
- * loop, not flattened into its parent.
- */
-function graphLoopBodyNodesOf(node: GraphNodeInstance | null): GraphNodeInstance[] {
-  const body = node?.loop?.body;
-  if (!body) return [];
-  const nodes: GraphNodeInstance[] = [];
-  graphDocumentNodesDepthFirst(body, (member) => nodes.push(member));
-  return nodes;
-}
-
-/**
- * Derives the `core.flow.break` inspection payload from the enclosing loop's
- * run result. The break node carries `value` on its `GraphBreakSignal`, and the
- * loop appends that value to its collected results, so the carried value is the
- * last collected result when the loop reports `broken: true`. Break declares no
- * output port, so the payload carries inputs only.
- */
-function graphNestedBreakPayloadOf(
-  node: GraphNodeInstance,
-  loopPayload: GraphNodeInspectionPayload | null
-): GraphNodeInspectionPayload | null {
-  if (node.kind !== 'core.flow.break' || !loopPayload) return null;
-  const outputs = (loopPayload.outputs ?? {}) as Record<string, unknown>;
-  if (outputs['broken'] !== true) return null;
-  const collected = outputs['completed'] ?? outputs['results'];
-  const value = Array.isArray(collected) ? collected[collected.length - 1] : collected;
-  return {
-    runId: loopPayload.runId,
-    workflowId: loopPayload.workflowId,
-    nodeId: node.id,
-    state: GraphVisualState.SUCCEEDED,
-    inputs: { value },
-  };
-}
-
-function nodeMeta(node: Node | undefined, nodeId: string): InspectionNodeMeta {
-  const data = (node?.data ?? {}) as Record<string, unknown>;
-  return {
-    title: String(data['title'] ?? nodeId),
-    sourceClass: String(data['sourceClass'] ?? nodeId),
-    kind: String(data['kind'] ?? 'node'),
-    description: String(data['description'] ?? ''),
-  };
-}
 
 /**
  * Three-pane split view (D3/G3-10..G3-13, DECAF-50 §4.22): the CENTER pane is
@@ -216,9 +148,7 @@ export class GraphNodeInspectionComponent {
     { title: 'Docs', value: 'docs' },
   ];
   /** Index of {@link activeTab} in {@link tabs}. */
-  protected readonly activeTabIndex = computed(() =>
-    this.tabs.findIndex((tab) => tab.value === this.activeTab())
-  );
+  protected readonly activeTabIndex = computed(() => this.tabs.findIndex((tab) => tab.value === this.activeTab()));
 
   /** Selects a tab in the node inspector dock. */
   protected setActiveTab(tab: GraphInspectionTab): void {
@@ -250,10 +180,10 @@ export class GraphNodeInspectionComponent {
   });
 
   /** Resolved identity (title / source class / kind) of the open node. */
-  protected readonly meta = computed<InspectionNodeMeta | null>(() => {
+  protected readonly meta = computed<IGraphNodeMeta | null>(() => {
     const nodeId = this.store.openNodeId();
     if (!nodeId) return null;
-    return nodeMeta(this.openNode(), nodeId);
+    return graphNodeMetaOf(this.openNode(), nodeId);
   });
 
   /** Display title of the open node (falls back to the node id). */
@@ -284,12 +214,11 @@ export class GraphNodeInspectionComponent {
     this.i18n.key('graph.editor.node.readonly.body', 'The selected engine does not support editing workflows.')
   );
 
+  /** Run-view state shared by the node surfaces (payload, retry and empty reason). */
+  protected readonly runView = computed(() => graphNodeRunViewOf(this.payload(), this.runState()));
+
   /** Execution state of the open node, rendered in the header badge. */
-  protected readonly nodeState = computed(() => {
-    const payload = this.payload();
-    if (payload) return String(payload.state ?? '');
-    return String(this.runState() === 'ready' ? 'succeeded' : this.runState());
-  });
+  protected readonly nodeState = computed(() => this.runView().state);
 
   /** Whether the open node is pinned in the canonical document (D4/UI2). */
   protected readonly isPinned = computed(() => this.nodeInstance()?.pinned !== undefined);
@@ -302,49 +231,15 @@ export class GraphNodeInspectionComponent {
    * `idle | running | success | error | skipped | pinned`, with the canonical
    * pin state filling in when the node has not run.
    */
-  protected readonly statusPill = computed(() => {
-    const pill = graphNodeStatusPillOf(this.nodeState(), this.isPinned());
-    return {
-      state: pill.state,
-      label: this.i18n.key(`graph.editor.node.status.${pill.state}`, pill.label),
-    };
-  });
+  protected readonly statusPill = computed(() =>
+    graphNodeStatusPillViewOf(this.nodeState(), this.isPinned(), (key, fallback) => this.i18n.key(key, fallback))
+  );
 
   /** Semantic badge colour of the open node's status pill. */
-  protected readonly statusBadgeColor = computed<
-    'success' | 'error' | 'warning' | 'info' | 'primary' | 'light'
-  >(() => {
-    switch (this.statusPill().state) {
-      case 'success':
-        return 'success';
-      case 'error':
-        return 'error';
-      case 'running':
-        return 'info';
-      case 'pinned':
-        return 'primary';
-      default:
-        return 'light';
-    }
-  });
+  protected readonly statusBadgeColor = computed(() => graphNodeStatusBadgeColorOf(this.statusPill().state));
 
   /** Tabler icon paired with the status label so status never relies on colour alone (OD11). */
-  protected readonly statusBadgeIcon = computed(() => {
-    switch (this.statusPill().state) {
-      case 'running':
-        return 'loader-2';
-      case 'success':
-        return 'check';
-      case 'error':
-        return 'x';
-      case 'pinned':
-        return 'pin';
-      case 'skipped':
-        return 'minus';
-      default:
-        return 'circle-dot';
-    }
-  });
+  protected readonly statusBadgeIcon = computed(() => graphNodeStatusBadgeIconOf(this.statusPill().state));
 
   /** Tabler icon name shown in the header tile for the open node; aliases unknown names and falls back to `puzzle`. */
   protected readonly headerIconName = computed(() => {
@@ -367,9 +262,7 @@ export class GraphNodeInspectionComponent {
    * @param state - Nested node run state label.
    * @return {'success' | 'error' | 'warning' | 'light' | 'info'} Badge colour.
    */
-  protected nestedBadgeColor(
-    state: string
-  ): 'success' | 'error' | 'warning' | 'light' | 'info' {
+  protected nestedBadgeColor(state: string): 'success' | 'error' | 'warning' | 'light' | 'info' {
     if (state === 'success' || state === 'succeeded') return 'success';
     if (state === 'error' || state === 'failed') return 'error';
     if (state === 'break' || state === 'blocked') return 'warning';
@@ -419,22 +312,10 @@ export class GraphNodeInspectionComponent {
   protected readonly parameterDefs = computed(() => this.catalog?.get(this.meta()?.kind ?? '')?.parameters ?? []);
 
   /** Nested body nodes the open loop executes, with their review payloads. */
-  protected readonly nestedBodyNodes = computed<NestedBodyNodeView[]>(() => {
+  protected readonly nestedBodyNodes = computed<IGraphNestedBodyNodeView[]>(() => {
     const bodyNodes = graphLoopBodyNodesOf(this.nodeInstance());
     if (!bodyNodes.length) return [];
-    const inspections = this.store.inspections();
-    const loopPayload = this.payload();
-    return bodyNodes.map((node) => {
-      const direct = inspections[node.id] ?? null;
-      const derived = direct ? null : graphNestedBreakPayloadOf(node, loopPayload);
-      const payload = direct ?? derived;
-      return {
-        node,
-        payload,
-        state: derived ? 'break' : String(payload?.state ?? (node.kind === 'core.flow.break' ? 'break' : 'nested')),
-        derived: derived !== null,
-      };
-    });
+    return graphNestedBodyNodesOf(bodyNodes, this.store.inspections(), this.payload());
   });
 
   /** Nested body node the reviewer expanded, or `null`. */
@@ -457,7 +338,7 @@ export class GraphNodeInspectionComponent {
   }
 
   /** Whether a run payload exists for the open node (G3-12). */
-  protected readonly hasPayload = computed(() => this.payload() !== null);
+  protected readonly hasPayload = computed(() => this.runView().hasPayload);
 
   /**
    * R4-8: whether the split view renders its run panes. A node that has run
@@ -465,20 +346,16 @@ export class GraphNodeInspectionComponent {
    * outputs RIGHT; a node that has not run shows the same split view with only
    * the CRUD center pane, so un-ran and ran nodes share one editor surface.
    */
-  protected readonly showRunPanes = computed(() => this.hasPayload() || this.runState() !== 'idle');
+  protected readonly showRunPanes = computed(() => this.runView().showRunPanes);
 
   /** Whether the open node's run result fetch failed (G3-12/G3-33). */
-  protected readonly runFailed = computed(() => this.runState() === 'failed');
+  protected readonly runFailed = computed(() => this.runView().runFailed);
 
   /**
    * Explicit empty-state reason for a run pane: a node with run status but no
    * fetched payload renders this instead of nothing (G3-12).
    */
-  protected readonly emptyReason = computed(() => {
-    if (this.runState() === 'pending') return 'Fetching the run result…';
-    if (this.runState() === 'failed') return 'The run result could not be fetched.';
-    return 'No run data recorded for this node.';
-  });
+  protected readonly emptyReason = computed(() => this.runView().emptyReason.fallback);
 
   /** Closes the inspector dock. */
   protected close(): void {
@@ -612,7 +489,7 @@ export class GraphNodeInspectionComponent {
     const nodeId = this.store.openNodeId();
     const document = this.documentStore?.document();
     if (!nodeId || !document || this.debugRunning()) return;
-    const inputs = this.workflowInputsForDebug(document);
+    const inputs = graphNodeWorkflowInputsForDebug(document, this.workflowInputForm(), this.workflowInputFields());
     try {
       const result =
         mode === 'test'
@@ -626,30 +503,12 @@ export class GraphNodeInspectionComponent {
     }
   }
 
-  private workflowInputsForDebug(document: GraphWorkflowDocument): Record<string, unknown> {
-    const form = this.workflowInputForm();
-    const fields = this.workflowInputFields();
-    if (form && fields.length) {
-      return normalizeWorkflowInputValues(fields, form.getRawValue() as Record<string, unknown>);
-    }
-    const inputs: Record<string, unknown> = {};
-    for (const port of document.inputs ?? []) {
-      if (port.defaultValue !== undefined) inputs[port.id] = port.defaultValue;
-    }
-    return inputs;
-  }
-
   /** Dispatches the inline CRUD form's patch into the canonical document. */
   protected onInlineSave(result: GraphNodeEditResult): void {
     const store = this.documentStore;
     if (!store) return;
     try {
-      store.updateNode(result.nodeId, {
-        inputBindings: result.inputBindings,
-        parameters: result.parameters,
-        ...(result.disabled !== undefined ? { disabled: result.disabled } : {}),
-        ...(result.metadata && Object.keys(result.metadata).length ? { metadata: result.metadata } : {}),
-      });
+      store.updateNode(result.nodeId, graphNodeInlineSavePatchOf(result));
     } catch (error) {
       console.warn('[GraphNodeInspectionComponent] inline document write skipped', error);
     }

@@ -28,6 +28,7 @@ export * from './graph-node-edit-modal/graph-node-edit-modal.component';
 export * from './graph-node-inspection/graph-node-inspection.component';
 export * from './graph-node-inspection/graph-node-inline-editor.component';
 export * from './graph-node-inspection/graph-workflow-input-editor.component';
+export * from './graph-node-view/graph-node-view.component';
 export * from './graph-engine-workflow-picker/graph-engine-workflow-picker.component';
 export * from './graph-node-template/graph-node-template.component';
 export * from './graph-port-field/graph-port-field.component';

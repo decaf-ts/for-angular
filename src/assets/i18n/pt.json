@@ -913,7 +913,66 @@
         "outputs_hint": "Ativa \"Usar como porta\" para expor esta saída a ligações seguintes. Usa \"Dividir saída\" para ligar uma saída a várias entradas.",
         "timeout": "Tempo limite (ms)",
         "catalogue_degraded": "Catálogo degradado",
-        "catalogue_degraded_fallback": "O backend do catálogo de nós está indisponível; algumas opções de parâmetros dinâmicos podem faltar."
+        "catalogue_degraded_fallback": "O backend do catálogo de nós está indisponível; algumas opções de parâmetros dinâmicos podem faltar.",
+        "settings": "Configurações",
+        "docs": "Documentação",
+        "pinned": "Fixado",
+        "test-step": "Testar passo",
+        "run-from-node": "Executar a partir do nó",
+        "retry-from-failed": "Repetir a partir do nó falhado",
+        "status": {
+          "idle": "Parado",
+          "running": "Em execução",
+          "success": "Sucesso",
+          "error": "Erro",
+          "skipped": "Ignorado",
+          "pinned": "Fixado"
+        },
+        "readonly": {
+          "title": "Edição desativada",
+          "body": "O motor selecionado não suporta a edição de workflows."
+        },
+        "empty": {
+          "pending": "A obter o resultado da execução…",
+          "failed": "Não foi possível obter o resultado da execução.",
+          "idle": "Não existem dados de execução registados para este nó."
+        },
+        "view": {
+          "input_title": "Entradas da execução",
+          "output_title": "Saídas da execução",
+          "no_run_data": "Ainda sem dados de execução",
+          "retry": "Tentar novamente",
+          "fetch_failed": "Não foi possível obter o resultado da execução",
+          "running": "Em execução…",
+          "settings": {
+            "node_id": "Id do nó",
+            "kind": "Tipo",
+            "source_class": "Classe de origem",
+            "state": "Estado",
+            "validation": "Validação",
+            "validation_issue": "Problema de validação",
+            "no_issues": "Não existem problemas de validação registados para este nó."
+          },
+          "docs": {
+            "no_description": "Não existe descrição publicada para este tipo de nó."
+          },
+          "nested": {
+            "title": "Nós do corpo do ciclo",
+            "hint": "Executados dentro deste ciclo · seleciona um nó para ver as suas entradas e saídas",
+            "no_outputs": "Sem saídas de execução",
+            "break_no_output": "O break não declara porta de saída; termina o ciclo que o contém.",
+            "nested_no_output": "O nó aninhado não registou nenhum valor de saída.",
+            "no_per_node": "Sem dados de execução por nó",
+            "no_per_node_hint": "Este nó corre dentro do corpo do ciclo; o motor registra os seus resultados no nó do ciclo que o contém.",
+            "derived": "Derivado da saída broken do ciclo: o break levou value para os resultados recolhidos."
+          },
+          "resize": {
+            "left": "Redimensionar colunas de entrada e definições do nó",
+            "right": "Redimensionar colunas de definições do nó e saída",
+            "move": "Mover coluna de definições do nó",
+            "reset": "Duplo clique para repor"
+          }
+        }
       },
       "port": {
         "port_disabled": "Valor fornecido diretamente — limpa-o para ligar a montante",

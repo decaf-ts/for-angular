@@ -913,7 +913,66 @@
         "outputs_hint": "Toggle \"Use as port\" to expose this output for downstream connection. Use \"Split output\" to connect a single output to multiple inputs.",
         "timeout": "Timeout (ms)",
         "catalogue_degraded": "Catalogue degraded",
-        "catalogue_degraded_fallback": "The node catalogue backend is unavailable; some dynamic parameter options may be missing."
+        "catalogue_degraded_fallback": "The node catalogue backend is unavailable; some dynamic parameter options may be missing.",
+        "settings": "Settings",
+        "docs": "Docs",
+        "pinned": "Pinned",
+        "test-step": "Test step",
+        "run-from-node": "Run from node",
+        "retry-from-failed": "Retry from failed node",
+        "status": {
+          "idle": "Idle",
+          "running": "Running",
+          "success": "Success",
+          "error": "Error",
+          "skipped": "Skipped",
+          "pinned": "Pinned"
+        },
+        "readonly": {
+          "title": "Editing disabled",
+          "body": "The selected engine does not support editing workflows."
+        },
+        "empty": {
+          "pending": "Fetching the run result…",
+          "failed": "The run result could not be fetched.",
+          "idle": "No run data recorded for this node."
+        },
+        "view": {
+          "input_title": "Run inputs",
+          "output_title": "Run outputs",
+          "no_run_data": "No run data yet",
+          "retry": "Retry result fetch",
+          "fetch_failed": "Could not fetch the run result",
+          "running": "Running…",
+          "settings": {
+            "node_id": "Node id",
+            "kind": "Kind",
+            "source_class": "Source class",
+            "state": "State",
+            "validation": "Validation",
+            "validation_issue": "Validation issue",
+            "no_issues": "No validation issues are recorded for this node."
+          },
+          "docs": {
+            "no_description": "No description is published for this node kind."
+          },
+          "nested": {
+            "title": "Loop body nodes",
+            "hint": "Executed inside this loop · select a node to review its run inputs and outputs",
+            "no_outputs": "No run outputs",
+            "break_no_output": "Break declares no output port; it ends the enclosing loop.",
+            "nested_no_output": "The nested node recorded no output value.",
+            "no_per_node": "No per-node run data",
+            "no_per_node_hint": "This node runs inside the loop body; the engine records its results on the enclosing loop node.",
+            "derived": "Derived from the loop's broken output: the break carried value into the collected results."
+          },
+          "resize": {
+            "left": "Resize input and node settings columns",
+            "right": "Resize node settings and output columns",
+            "move": "Move node settings column",
+            "reset": "Double-click to reset"
+          }
+        }
       },
       "port": {
         "port_disabled": "Value provided directly — clear it to connect from upstream",
