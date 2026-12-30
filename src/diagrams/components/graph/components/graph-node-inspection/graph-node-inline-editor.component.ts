@@ -216,9 +216,20 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     return this._parameterDefs().filter((param) => graphParameterVisibilityOf(param.visibility, values as never));
   });
 
+  /**
+   * Manifest parameter rows without a rendered port field: a manifest parameter whose id also matches
+   * an input port is shown only once, through the richer port field (code editor, port conversion and
+   * value/expression modes). Used for rendering only; `save()` still commits every visible parameter row
+   * so the parameter copy keeps winning the input binding exactly as before.
+   */
+  readonly configurableParameterDefs = computed<GraphParameterDefinition[]>(() => {
+    const portIds = new Set(this.inputFieldConfigs().map((config) => config.port.path || config.port.property));
+    return this.visibleParameterDefs().filter((param) => !portIds.has(param.id));
+  });
+
   readonly parameterFields = computed<GraphParameterFieldConfig[]>(() => {
     const parameters = this._parameters();
-    return this.visibleParameterDefs()
+    return this.configurableParameterDefs()
       .filter((param) => param.type !== 'hidden')
       .map((param) => ({
         id: param.id,

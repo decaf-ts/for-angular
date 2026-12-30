@@ -10,7 +10,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { PortDirection, type GraphNodeInstance, type SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
+import {
+  PortDirection,
+  type GraphNodeInstance,
+  type GraphParameterDefinition,
+  type SwitchCaseCondition,
+} from '@decaf-ts/as-graph/shared';
 import { DcfModelBuilderComponent } from '@decaf-ts/for-angular/builders';
 
 import { GraphNodeInlineEditorComponent } from './graph-node-inline-editor.component';
@@ -235,6 +240,81 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       expect(fixture.nativeElement.querySelector('header')).toBeNull();
       expect(fixture.nativeElement.textContent).not.toContain('Repeated Title');
       expect(portFieldOf(fixture).flat).toBe(true);
+      fixture.destroy();
+    });
+  });
+
+  describe('shared port and parameter ids', () => {
+    const kind = 'core.utility.code';
+    const CODE_PORT = {
+      property: 'code',
+      name: 'code',
+      label: 'Code',
+      direction: PortDirection.INPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    };
+    const TIMEOUT_PORT = {
+      property: 'timeoutMs',
+      name: 'timeoutMs',
+      label: 'Timeout',
+      direction: PortDirection.INPUT,
+      type: 'number',
+      required: false,
+      hidden: false,
+    };
+    const PARAMETER_DEFS = [
+      { type: 'code', id: 'code', label: 'Code', required: true, language: 'javascript' },
+      { type: 'number', id: 'timeoutMs', label: 'Timeout', required: false },
+      { type: 'options', id: 'language', label: 'Language', required: true, defaultValue: 'javascript' },
+    ] as GraphParameterDefinition[];
+    const data = nodeData(kind, 'Split', [CODE_PORT, TIMEOUT_PORT]);
+
+    function openWithParameters(fixture: ComponentFixture<GraphNodeInlineEditorComponent>, instance: GraphNodeInstance): void {
+      fixture.componentRef.setInput('parameterDefs', PARAMETER_DEFS);
+      fixture.componentRef.setInput('nodeId', instance.id);
+      fixture.componentRef.setInput('nodeData', data);
+      fixture.componentRef.setInput('nodeInstance', instance);
+      fixture.detectChanges();
+    }
+
+    function savedOf(fixture: ComponentFixture<GraphNodeInlineEditorComponent>): GraphNodeEditResult {
+      const saved: GraphNodeEditResult[] = [];
+      fixture.componentInstance.savedEvent.subscribe((result) => saved.push(result));
+      fixture.componentInstance.save();
+      expect(saved).toHaveLength(1);
+      return saved[0];
+    }
+
+    it('renders a manifest parameter id that matches a port only once, as the port field', () => {
+      const fixture = mount(false);
+      openWithParameters(fixture, nodeInstance('code-a', kind));
+
+      expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual(['language']);
+      expect(fixture.nativeElement.querySelectorAll('app-graph-port-field')).toHaveLength(2);
+      const parameterLabels = [...fixture.nativeElement.querySelectorAll('label')].map((label) =>
+        String(label.textContent).trim()
+      );
+      expect(parameterLabels).not.toContain('Code');
+      expect(parameterLabels).not.toContain('Timeout');
+      expect(parameterLabels).toContain('Language');
+      fixture.destroy();
+    });
+
+    it('keeps the parameter copy winning the input binding when the two copies differ on save', () => {
+      const fixture = mount(false);
+      openWithParameters(
+        fixture,
+        nodeInstance('code-a', kind, {
+          inputBindings: { code: { mode: 'literal', value: 'port copy' } },
+          parameters: { code: 'parameter copy' },
+        })
+      );
+
+      const result = savedOf(fixture);
+      expect(result.inputBindings['code']).toEqual({ mode: 'literal', value: 'parameter copy' });
+      expect(result.parameters['code']).toBe('port copy');
       fixture.destroy();
     });
   });
