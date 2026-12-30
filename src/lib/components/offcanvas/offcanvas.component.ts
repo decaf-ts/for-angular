@@ -49,11 +49,12 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Fallback delay for leaving the top layer after a fullscreen close, in milliseconds. The
- * slide-out transition runs first; engines without CSS transitions (reduced-motion guards,
- * jsdom) never fire `transitionend`, so the deferred `hidePopover` still happens.
+ * Fallback delay for finalizing a close (leaving the fullscreen top layer and emitting
+ * `closeEvent`), in milliseconds. The leave transition runs first; engines without CSS
+ * transitions (reduced-motion guards, `none` mode, jsdom) never fire `transitionend`, so the
+ * deferred finalize still happens.
  */
-const FULLSCREEN_HIDE_FALLBACK_MS = 320;
+const LEAVE_FALLBACK_MS = 320;
 
 /**
  * @description Tailwind-only offcanvas side panel.
@@ -146,6 +147,26 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   readonly width = input<string>('290px');
 
   /**
+   * @description Panel maximum height.
+   * @summary Any CSS length. When set the panel is never taller than this value: the body
+   * scrolls while the header and footer stay visible. Combined with `offsetTop` the tighter of
+   * the two applies, so the panel never overflows the viewport (or the flex container in `push`
+   * mode). Ignored while `fullscreen` is on.
+   * @type {string | undefined}
+   */
+  readonly maxHeight = input<string | undefined>();
+
+  /**
+   * @description Distance the panel starts below its default top edge.
+   * @summary Any CSS length. The panel starts this far from the top of the area it occupies
+   * today and its bottom stays inside that area: the height is capped at `calc(100% - offsetTop)`
+   * so the offset never pushes the bottom past the viewport bottom (`slide`/`none`) or the flex
+   * container bottom (`push`). Ignored while `fullscreen` is on.
+   * @type {string | undefined}
+   */
+  readonly offsetTop = input<string | undefined>();
+
+  /**
    * @description Whether the Escape key closes the open panel.
    * @type {boolean}
    * @default true
@@ -232,7 +253,12 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   readonly willCloseEvent = output<void>();
 
   /**
-   * @description Emitted once the closing state has been applied and focus returned.
+   * @description Emitted once the panel has finished leaving.
+   * @summary Fires on the panel `transitionend` of `translate` or `transform` (the root `width`
+   * transition in `push` mode) or after the 320 ms fallback, together with leaving the
+   * fullscreen top layer.
+   * Emitted once per close; re-opening before it finishes cancels the pending emit, and
+   * destroying the component cancels it without emitting.
    * @type {OutputEmitterRef<void>}
    */
   readonly closeEvent = output<void>();
@@ -315,6 +341,36 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   /** @description Resolved panel width. */
   protected readonly panelWidth = computed<string>(() => this.width() || '290px');
 
+  /** @description Whether the size constraints apply (ignored while `fullscreen` is on). */
+  private readonly sizingApplies = computed<boolean>(() => !this.fullscreen());
+
+  /**
+   * @description Inline top offset of the panel, `null` when inactive.
+   * @summary Reads `offsetTop` unless `fullscreen` is on; an empty string counts as unset.
+   * @return {string | null} The margin-top value, or `null` to leave no inline margin.
+   */
+  protected readonly panelOffsetTop = computed<string | null>(() => {
+    if (!this.sizingApplies()) return null;
+    return this.offsetTop() || null;
+  });
+
+  /**
+   * @description Inline maximum height of the panel, `null` when inactive.
+   * @summary `maxHeight` alone caps the panel; `offsetTop` alone caps it at
+   * `calc(100% - offsetTop)` so the offset never pushes the bottom out of the container; both
+   * combine into `min(maxHeight, calc(100% - offsetTop))`. Empty strings count as unset.
+   * @return {string | null} The max-height value, or `null` to leave no inline max-height.
+   */
+  protected readonly panelMaxHeight = computed<string | null>(() => {
+    if (!this.sizingApplies()) return null;
+    const maxHeight = this.maxHeight() || undefined;
+    const offsetTop = this.offsetTop() || undefined;
+    if (maxHeight && offsetTop) return `min(${maxHeight}, calc(100% - ${offsetTop}))`;
+    if (maxHeight) return maxHeight;
+    if (offsetTop) return `calc(100% - ${offsetTop})`;
+    return null;
+  });
+
   /** @description Whether a projected body node exists (renderer content excluded). */
   private readonly hasProjectedBody = signal<boolean>(false);
 
@@ -336,8 +392,11 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   /** @description Whether the panel is currently shown in the top layer (`fullscreen`). */
   private fullscreenShown = false;
 
-  /** @description Cancels the deferred top-layer exit (pending timer and listener). */
-  private fullscreenHideTeardown: (() => void) | undefined;
+  /** @description Cancels the deferred close finalize (pending timer and listener). */
+  private leaveTeardown: (() => void) | undefined;
+
+  /** @description Fullscreen layer root waiting to leave the top layer when the close finishes. */
+  private pendingFullscreenExit: HTMLElement | undefined;
 
   /** @description Whether the runtime implements the Popover API the fullscreen escape needs. */
   private readonly popoverSupported =
@@ -366,7 +425,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
         document.removeEventListener('pointerdown', onPointerDown);
         document.removeEventListener('click', onClick);
         document.removeEventListener('focusin', onFocusIn);
-        this.cancelFullscreenHide();
+        this.cancelLeave();
         this.releaseScrollLock();
       });
     });
@@ -480,20 +539,21 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
     const first = this.lastState === undefined;
     this.lastState = open;
     if (open) {
+      // re-opening before a close finished cancels the pending close emit
+      this.cancelLeave();
       this.willOpenEvent.emit();
       this.captureFocus();
       this.lockScroll();
       this.schedulePanelFocus();
       this.openEvent.emit();
-      this.syncFullscreenLayer(true);
+      this.showFullscreenLayer();
       return;
     }
     if (first) return;
     this.willCloseEvent.emit();
     this.releaseScrollLock();
     this.restoreFocus();
-    this.closeEvent.emit();
-    this.syncFullscreenLayer(false);
+    this.scheduleLeave();
   }
 
   /**
@@ -679,33 +739,74 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   }
 
   /**
-   * @description Applies the fullscreen top-layer state for one open-state transition.
-   * @summary On open the panel is shown through the Popover API so it escapes the `.ion-page`
-   * containing block; on close the exit is deferred until the slide-out transition ends, so the
-   * leaving panel does not vanish mid-animation.
-   * @param {boolean} open - The new open state.
+   * @description Defers the close finalize until the panel has finished leaving.
+   * @summary Waits for the leave transition (`translate` or `transform` on the panel itself, or
+   * `width` on the root in `push` mode), falling back to a 320 ms timer when the engine never fires
+   * `transitionend` (jsdom, reduced motion, `none` mode). One wait finalizes both leaving the
+   * fullscreen top layer and emitting `closeEvent`.
    * @return {void}
    */
-  private syncFullscreenLayer(open: boolean): void {
-    if (open) {
-      this.showFullscreenLayer();
+  private scheduleLeave(): void {
+    this.cancelLeave();
+    if (this.fullscreenShown) {
+      const layerRoot = this.rootRef()?.nativeElement;
+      if (layerRoot) {
+        this.fullscreenShown = false;
+        this.pendingFullscreenExit = layerRoot;
+      }
+    }
+    const root = this.rootRef()?.nativeElement;
+    if (!root) {
+      this.finalizeLeave();
       return;
     }
-    if (!this.fullscreenShown) return;
-    const root = this.rootRef()?.nativeElement;
-    if (!root) return;
-    this.fullscreenShown = false;
-    const finalize = (): void => this.leaveFullscreenLayer(root);
-    const timer = setTimeout(finalize, FULLSCREEN_HIDE_FALLBACK_MS);
+    let settled = false;
+    let teardown = (): void => undefined;
+    const finalize = (): void => {
+      if (settled) return;
+      settled = true;
+      teardown();
+      this.leaveTeardown = undefined;
+      this.finalizeLeave();
+    };
+    const timer = setTimeout(finalize, LEAVE_FALLBACK_MS);
     const onTransitionEnd = (event: TransitionEvent): void => {
-      // the slide-out transform transition lives on the panel and bubbles to the root listener
-      if (event.propertyName === 'transform') finalize();
+      if (this.isLeaveTransition(event)) finalize();
     };
     root.addEventListener('transitionend', onTransitionEnd);
-    this.fullscreenHideTeardown = (): void => {
+    teardown = (): void => {
       clearTimeout(timer);
       root.removeEventListener('transitionend', onTransitionEnd);
     };
+    this.leaveTeardown = teardown;
+  }
+
+  /**
+   * @description Whether a `transitionend` ends the leave animation.
+   * @summary The slide-out transition lives on the panel and bubbles to the root listener; a
+   * descendant transition is ignored. Tailwind v4 animates `translate-x-*` with the CSS
+   * `translate` property, so both `translate` and `transform` are accepted. In `push` mode the
+   * root animates its own width instead.
+   * @param {TransitionEvent} event - The transitionend event seen at the root.
+   * @return {boolean} True when the event matches the leave transition.
+   */
+  private isLeaveTransition(event: TransitionEvent): boolean {
+    if (this.isPush()) return event.propertyName === 'width' && event.target === this.rootRef()?.nativeElement;
+    return (
+      (event.propertyName === 'translate' || event.propertyName === 'transform') &&
+      event.target === this.panelRef()?.nativeElement
+    );
+  }
+
+  /**
+   * @description Finalizes a close: leaves the fullscreen top layer and emits `closeEvent`.
+   * @return {void}
+   */
+  private finalizeLeave(): void {
+    const root = this.pendingFullscreenExit;
+    this.pendingFullscreenExit = undefined;
+    if (root) this.leaveFullscreenLayer(root);
+    this.closeEvent.emit();
   }
 
   /**
@@ -717,7 +818,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    */
   private showFullscreenLayer(): void {
     if (!this.fullscreen() || this.isPush() || !this.popoverSupported || this.fullscreenShown) return;
-    this.cancelFullscreenHide();
+    this.cancelLeave();
     const root = this.rootRef()?.nativeElement;
     if (!root) return;
     this.fullscreenShown = true;
@@ -736,7 +837,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    * @return {void}
    */
   private leaveFullscreenLayer(root: HTMLElement): void {
-    this.cancelFullscreenHide();
+    this.cancelLeave();
     if (typeof root.hidePopover === 'function') {
       try {
         root.hidePopover();
@@ -747,10 +848,11 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
     root.removeAttribute('popover');
   }
 
-  /** @description Cancels a pending deferred top-layer exit. */
-  private cancelFullscreenHide(): void {
-    this.fullscreenHideTeardown?.();
-    this.fullscreenHideTeardown = undefined;
+  /** @description Cancels a pending deferred close finalize. */
+  private cancelLeave(): void {
+    this.leaveTeardown?.();
+    this.leaveTeardown = undefined;
+    this.pendingFullscreenExit = undefined;
   }
 
   /**

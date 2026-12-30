@@ -24,6 +24,7 @@ const meta: Meta<DcfTabComponent> = {
         { title: 'Unavailable', disabled: true },
       ],
       activeIndex: 0,
+      ariaLabel: undefined,
       position: 'top',
       mode: 'default',
       className: '',

@@ -29,12 +29,14 @@ accepts only the usual `theme` override input).
   [width]="320"                             <!-- optional; without it the img is w-full -->
   [className]="'extra-class'"               <!-- appended on the img -->
   [caption]="'Figure 1'"                    <!-- default ''; non-empty wraps in <figure> -->
+  [loading]="'eager'"                       <!-- 'eager' | 'lazy', default 'lazy' -->
 />
 
 <ngx-decaf-image-grid
   [images]="[{ src: 'a.jpg', alt: 'A' }, { src: 'b.jpg' }]"  <!-- required -->
   [columns]="2"                             <!-- 1 | 2 | 3, default 2 -->
   [className]="'extra-class'"               <!-- appended on the grid wrapper -->
+  [loading]="'eager'"                       <!-- 'eager' | 'lazy', default 'lazy' -->
 />
 <!-- grid entry shape: { src: string; alt?: string; caption?: string } -->
 ```
@@ -62,6 +64,9 @@ bindings; only the optional `[theme]` override applies.
   `imageGridTheme.image` through `className`. Every img carries `imageGridTheme.image`
   (`w-full` + border + `rounded-xl`, with `dark:` variants). Missing `alt` renders as empty
   string. `alt` is never replaced by the caption.
+- **Loading**: every `<img>` rendered by `ngx-decaf-image` and `ngx-decaf-image-grid` carries
+  a `loading` attribute from the component's `loading` input (`'lazy'` by default; pass
+  `'eager'` for above-the-fold images, which makes the browser fetch them immediately).
 - **Theme slots** (`imageTheme`, `imageGridTheme`, plus per-variant themes) are plain class
   strings applied via `[class]`; `className` inputs are appended next to them.
 

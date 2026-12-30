@@ -199,11 +199,11 @@ describe('modal presentation helpers (modal checks)', () => {
     expect(presentSpy).toHaveBeenCalled();
   });
 
-  it('C30: presentModalConfirm builds the confirm child with transparent header, confirm classes and alert false; presentModalAlert adds the alert shape with a close default role', async () => {
+  it('C30: presentModalConfirm builds the confirm child with the close button inside, confirm classes and alert false; presentModalAlert adds the alert shape with a close default role', async () => {
     const modal = await presentModalConfirm({ data: { uid: 'u1' } } as never, ActionRoles.delete, injector);
     const confirmed = createdInstance();
     expect(confirmed.tag()).toBe('ngx-decaf-modal-confirm');
-    expect(confirmed.headerTransparent()).toBe(true);
+    expect(confirmed.headerTransparent()).toBe(false);
     expect(confirmed.className()).toContain('dcf-modal-confirm');
     expect(confirmed.className()).toContain('dcf-delete');
     expect((confirmed.globals() as { alert?: boolean })['alert']).toBe(false);

@@ -34,6 +34,7 @@ The folder also exports the presentation helpers used by callers: `getNgxModalCo
   [fullscreen]="false"
   [expandable]="false"
   [lightBox]="false"
+  [blank]="false"                       <!-- no panel surface/spacing; content over the backdrop -->
   [headerTransparent]="false"
   [headerBackground]="'transparent'"
   [showHeader]="true"

@@ -282,7 +282,7 @@ export class DcfModalConfirmComponent extends DcfModalComponent implements OnIni
 
 /**
  * @description Presents a standard confirmation modal.
- * @summary Opens the confirmation modal with transparent header styling and a hidden close button.
+ * @summary Opens the confirmation modal with the close button inside the panel.
  *
  * @param {Partial<DcfModalConfirmComponent>} props - Properties used to initialize the confirmation modal.
  * @param {ActionRole} [role=ActionRoles.confirm] - The dismiss role applied to the modal.
@@ -297,7 +297,6 @@ export async function presentModalConfirm(
   return await getNgxModalComponent(
     {
       tag: 'ngx-decaf-modal-confirm',
-      headerTransparent: true,
       className: `dcf-modal-confirm dcf-${role}`,
       globals: Object.assign({}, { role }, props, { alert: false }),
     } as unknown as Partial<DcfModalComponent>,

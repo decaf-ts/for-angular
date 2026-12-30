@@ -51,6 +51,7 @@ const modalBindings = `
   [fullscreen]="fullscreen"
   [expandable]="expandable"
   [lightBox]="lightBox"
+  [blank]="blank"
   [headerTransparent]="headerTransparent"
   [headerBackground]="headerBackground"
   [showHeader]="showHeader"
@@ -110,6 +111,7 @@ function openTriggerTemplate(): string {
  */
 const baselineModalProps = {
   title: 'Modal title',
+  blank: false,
   inlineContentPosition: 'top',
   showHeader: true,
   showCloseButton: true,
@@ -193,6 +195,16 @@ export const lightBox: Story = {
     headerBackground: 'primary',
     title: undefined,
     // A symbol sprite renders nothing visible on its own; the lightbox needs a real image.
+    inlineContent: '<img src="assets/icons/icon-512.webp" alt="" />',
+  },
+};
+
+export const blank: Story = {
+  args: {
+    lightBox: true,
+    fullscreen: true,
+    blank: true,
+    title: undefined,
     inlineContent: '<img src="assets/icons/icon-512.webp" alt="" />',
   },
 };

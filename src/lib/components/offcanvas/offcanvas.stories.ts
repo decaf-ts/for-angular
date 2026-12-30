@@ -30,6 +30,8 @@ const meta: Meta<DcfOffcanvasComponent> = {
       mode: 'slide',
       overlay: false,
       width: '290px',
+      maxHeight: undefined,
+      offsetTop: undefined,
       escClose: true,
       bgClose: true,
       closeButton: 'icon',
@@ -78,6 +80,8 @@ export const Default: Story = {
         [mode]="mode"
         [overlay]="overlay"
         [width]="width"
+        [maxHeight]="maxHeight"
+        [offsetTop]="offsetTop"
         [escClose]="escClose"
         [bgClose]="bgClose"
         [closeButton]="closeButton"
@@ -146,6 +150,17 @@ export const ClosePropsOverride: Story = {
 export const Fullscreen: Story = {
   name: 'Fullscreen',
   args: { fullscreen: true, title: 'Fullscreen panel' },
+  render: Default.render,
+};
+
+/**
+ * @description Panel constrained by `maxHeight` and `offsetTop`.
+ * @summary The panel starts below the top edge and never grows past the tighter of `maxHeight`
+ * and the remaining viewport height; the body scrolls while the header and footer stay visible.
+ */
+export const SizeLimits: Story = {
+  name: 'Size limits',
+  args: { maxHeight: '70vh', offsetTop: '3rem', title: 'Size limits' },
   render: Default.render,
 };
 

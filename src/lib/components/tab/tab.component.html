@@ -2,6 +2,7 @@
   <div
     [class]="resolvedTheme().tabList(position(), mode())"
     role="tablist"
+    [attr.aria-label]="(ariaLabel() | translate) || null"
     [attr.aria-orientation]="position() === 'left' ? 'vertical' : 'horizontal'"
   >
     @for (item of items(); track $index; let index = $index) {
