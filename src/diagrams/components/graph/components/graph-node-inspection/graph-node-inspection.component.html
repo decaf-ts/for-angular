@@ -27,20 +27,6 @@
           shape="round"
           color="light"
           fill="clear"
-          [ariaPressed]="dockExpanded()"
-          [ariaLabel]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
-          [title]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
-          (clickEvent)="requestExpand()"
-        >
-          <ngx-decaf-icon
-            [name]="dockExpanded() ? 'minimize' : 'maximize'"
-            [size]="theme.iconSize"
-          />
-        </ngx-decaf-button>
-        <ngx-decaf-button
-          shape="round"
-          color="primary"
-          fill="solid"
           [disabled]="!canDebugNode() || debugRunning()"
           [ariaLabel]="testStepLabel()"
           [title]="testStepLabel()"
@@ -48,6 +34,21 @@
         >
           <ngx-decaf-icon
             name="player-play"
+            color="primary"
+            [size]="theme.iconSize"
+          />
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          shape="round"
+          color="light"
+          fill="clear"
+          [ariaPressed]="dockExpanded()"
+          [ariaLabel]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
+          [title]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
+          (clickEvent)="requestExpand()"
+        >
+          <ngx-decaf-icon
+            [name]="dockExpanded() ? 'minimize' : 'maximize'"
             [size]="theme.iconSize"
           />
         </ngx-decaf-button>
@@ -70,6 +71,7 @@
 
     <ngx-decaf-tab
       class="flex min-h-0 flex-1 flex-col"
+      mode="toggle"
       [className]="theme.tabsHost"
       [items]="tabs"
       [activeIndex]="activeTabIndex()"

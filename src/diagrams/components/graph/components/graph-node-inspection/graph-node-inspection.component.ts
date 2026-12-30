@@ -208,7 +208,7 @@ export class GraphNodeInspectionComponent {
   protected readonly theme: IGraphNodeInspectionTheme = graphNodeInspectionTheme;
   /** Theme override of the kit tab component used by the panel (`theme.ts`). */
   protected readonly tabsTheme = graphNodeInspectionTabsTheme;
-  /** Panel tabs, in display order: Parameters, Settings and Output left; Docs pushed right. */
+  /** Panel tabs, in display order: Parameters, Settings, Output, Docs. */
   protected readonly tabs = [
     { title: 'Parameters', value: 'parameters' },
     { title: 'Settings', value: 'settings' },

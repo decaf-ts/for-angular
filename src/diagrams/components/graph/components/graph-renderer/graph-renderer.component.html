@@ -739,6 +739,21 @@
             shape="round"
             color="light"
             fill="clear"
+            ariaLabel="Run workflow"
+            title="Run workflow"
+            [disabled]="!canRun() || isRunning()"
+            (clickEvent)="requestWorkflowRun()"
+          >
+            <ngx-decaf-icon
+              name="player-play"
+              color="primary"
+              [size]="dockTheme.iconSize"
+            />
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            shape="round"
+            color="light"
+            fill="clear"
             [ariaPressed]="dockExpanded()"
             [ariaLabel]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
             [title]="dockExpanded() ? 'Collapse inspector' : 'Expand inspector'"
@@ -751,15 +766,14 @@
           </ngx-decaf-button>
           <ngx-decaf-button
             shape="round"
-            color="primary"
-            fill="solid"
-            ariaLabel="Run workflow"
-            title="Run workflow"
-            [disabled]="!canRun() || isRunning()"
-            (clickEvent)="requestWorkflowRun()"
+            color="light"
+            fill="clear"
+            ariaLabel="Close inspector"
+            title="Close inspector"
+            (clickEvent)="handleDockPanelToggle()"
           >
             <ngx-decaf-icon
-              name="player-play"
+              name="x"
               [size]="dockTheme.iconSize"
             />
           </ngx-decaf-button>
@@ -768,6 +782,7 @@
 
       <ngx-decaf-tab
         class="flex min-h-0 flex-1 flex-col"
+        mode="toggle"
         [className]="dockTheme.tabsHost"
         [items]="dockTabs"
         [activeIndex]="activeDockTabIndex()"

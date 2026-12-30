@@ -1040,7 +1040,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   protected readonly dockTabsTheme = graphRendererDockTabsTheme;
   /** Tailwind class map of the canvas sticky-note annotations (`theme.ts`). */
   protected readonly annotationTheme: IGraphRendererAnnotationTheme = graphRendererAnnotationTheme;
-  /** Dock tabs, in display order: Parameters, Settings and Output left; Docs pushed right. */
+  /** Dock tabs, in display order: Parameters, Settings, Output, Docs. */
   protected readonly dockTabs = [
     { title: 'Parameters', value: 'parameters' },
     { title: 'Settings', value: 'settings' },
