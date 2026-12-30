@@ -53,10 +53,12 @@ split control and calls its save path directly.
 
 - Class strings live in `theme.ts` (`graphToolbarTheme`): `root`, `left`, `center`,
   `right`, `cluster`, `divider`, `chip`, `invalidChip`, `errorChip`,
-  `button`, `buttonTheme`, `clusterButtonTheme`, `iconSize`. The engine label chip
-  and the Edit button share one `cluster`; the chip is flat inside it (no own
-  border, surface or radius, non-clickable) and the Edit button follows the same
-  cluster look. Buttons inside a cluster use `clusterButtonTheme` for concentric
+  `button`, `buttonTheme`, `clusterButtonTheme`, `iconSize`. The engine label chip,
+  the invalid and debug-error status chips and the Edit button share one `cluster`
+  (rendered when any of them is visible); all three chips are flat inside it (no own
+  border, surface or radius, non-clickable), the two error chips differing only by
+  their error text colour, and the Edit button follows the same cluster look.
+  Buttons inside a cluster use `clusterButtonTheme` for concentric
   corners (`rounded-md`, round shape kept square) so their hover/active
   backgrounds match the `rounded-lg` container; the centered Start/Cancel uses
   `buttonTheme`.
@@ -64,8 +66,8 @@ split control and calls its save path directly.
   `html.dcf-palette-dark`); no component SCSS.
 - Floating n8n control look with the kit surface radius: each control cluster and secondary
   action is a white rounded container (`rounded-lg`, thin border, `shadow-theme-xs`); the engine
-  label chip is flat inside its cluster (no own border, surface or radius), while the invalid and
-  error status chips keep their own surface and radius;
+  label chip and the invalid and error status chips are flat inside the status cluster (no own
+  border, surface or radius), the error chips keeping only their error text colour;
   Run is the one filled primary (`ngx-decaf-button color="primary" fill="solid"`) and
   Cancel the filled error action. Sizes derive from `--dcf-control-height`: icon buttons
   use `ngx-decaf-button shape="round"`, glyphs are `calc(var(--dcf-control-height)*5/9)`,

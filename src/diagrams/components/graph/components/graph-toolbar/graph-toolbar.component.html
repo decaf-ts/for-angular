@@ -117,7 +117,7 @@
   </div>
 
   <div [class]="theme.right">
-    @if (engineLabel() || (hasRun() && !isRunning())) {
+    @if (engineLabel() || invalid() || (hasRun() && !isRunning()) || debugError()) {
       <div [class]="theme.cluster">
         @if (engineLabel()) {
           <span
@@ -126,6 +126,16 @@
             [title]="engineLabel()"
           >
             {{ engineLabel() }}
+          </span>
+        }
+
+        @if (invalid()) {
+          <span
+            [class]="theme.invalidChip"
+            role="status"
+            [title]="runTitle()"
+          >
+            Invalid ({{ validationIssues().length }})
           </span>
         }
 
@@ -141,17 +151,17 @@
             Edit
           </ngx-decaf-button>
         }
-      </div>
-    }
 
-    @if (invalid()) {
-      <span
-        [class]="theme.invalidChip"
-        role="status"
-        [title]="runTitle()"
-      >
-        Invalid ({{ validationIssues().length }})
-      </span>
+        @if (debugError()) {
+          <span
+            [class]="theme.errorChip"
+            role="alert"
+            [title]="debugError() ?? ''"
+          >
+            {{ debugErrorLabel() }}
+          </span>
+        }
+      </div>
     }
 
     @if (canRetryFailedNode()) {
@@ -170,16 +180,6 @@
           {{ retryFailedLabel() }}
         </ngx-decaf-button>
       </div>
-    }
-
-    @if (debugError()) {
-      <span
-        [class]="theme.errorChip"
-        role="alert"
-        [title]="debugError() ?? ''"
-      >
-        {{ debugErrorLabel() }}
-      </span>
     }
   </div>
 </div>

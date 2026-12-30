@@ -8,9 +8,9 @@
  * @summary Every slot is a Tailwind utility string or a `--dcf-control-height` fraction. Light and
  * dark palettes are expressed through `dark:` utilities driven by `html.dcf-palette-dark`; the
  * component carries no stylesheet. Clusters follow the floating n8n control look: white surface,
- * thin border, soft shadow and the kit surface radius (`rounded-lg`); the engine label chip is flat
- * inside its cluster (no own border, surface or radius), while the invalid and error status chips
- * keep their own surface and radius. The run affordance is the single filled primary, centered on
+ * thin border, soft shadow and the kit surface radius (`rounded-lg`); the engine label chip and the
+ * invalid and error status chips are flat inside the status cluster (no own border, surface or
+ * radius), the two error chips differing only by their error text colour. The run affordance is the single filled primary, centered on
  * the canvas box on the same top row as the history and node-expansion clusters. Buttons never
  * shrink and labels never wrap inside a control, so a narrow canvas makes the clusters wrap as
  * units instead of clipping their labels.
@@ -21,8 +21,8 @@
  * @property {string} cluster - Floating rounded container holding one control cluster or a single secondary action.
  * @property {string} divider - Separator inside a cluster.
  * @property {string} chip - Flat neutral status chip (engine label) living inside its cluster surface; it keeps the control height and the tight horizontal padding but carries no own border, surface or radius.
- * @property {string} invalidChip - Validation status chip (`Invalid (n)`).
- * @property {string} errorChip - Debug failure status chip (`role="alert"`).
+ * @property {string} invalidChip - Flat error-coloured validation status chip (`Invalid (n)`) living inside the status cluster like `chip`, differing only by its error text colour.
+ * @property {string} errorChip - Flat error-coloured debug failure status chip (`role="alert"`) living inside the status cluster like `chip`, truncated to a bounded width.
  * @property {string} button - Added to every kit button so controls never shrink or wrap their labels.
  * @property {object} buttonTheme - `ngx-decaf-button` theme override: tighter horizontal padding and
  * the `--dcf-control-height` text fraction for the default size so the toolbar fits a narrow canvas.
@@ -71,13 +71,11 @@ export const graphToolbarTheme = {
     'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap px-3 ' +
     'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-gray-500 dark:text-gray-400',
   invalidChip:
-    'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap rounded-lg border ' +
-    'border-error-500/40 bg-error-50 px-3 text-[length:calc(var(--dcf-control-height)*7/18)] font-semibold ' +
-    'text-error-700 shadow-theme-xs dark:border-error-400/40 dark:bg-error-500/15 dark:text-error-400',
+    'inline-flex h-(--dcf-control-height) shrink-0 items-center whitespace-nowrap px-3 ' +
+    'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-error-700 dark:text-error-400',
   errorChip:
-    'inline-flex h-(--dcf-control-height) max-w-48 shrink-0 items-center truncate rounded-lg border ' +
-    'border-error-500/40 bg-error-50 px-3 text-[length:calc(var(--dcf-control-height)*7/18)] font-medium ' +
-    'text-error-700 shadow-theme-xs dark:border-error-400/40 dark:bg-error-500/15 dark:text-error-400',
+    'inline-flex h-(--dcf-control-height) max-w-48 shrink-0 items-center truncate px-3 ' +
+    'text-[length:calc(var(--dcf-control-height)*7/18)] font-medium text-error-700 dark:text-error-400',
   button: 'shrink-0 whitespace-nowrap',
   buttonTheme: {
     size: {
