@@ -61,6 +61,30 @@ function seededStore(): GraphWorkflowDocumentStore {
   return store;
 }
 
+/** Call shape of `arrange` once the optional abort predicate exists. */
+type ArrangeWithAbort = (
+  options?: GraphLayoutOptions,
+  boxes?: Record<string, GraphNodeLayoutBox>,
+  markDirty?: boolean,
+  shouldAbort?: () => boolean
+) => Promise<boolean>;
+
+function arrangeWithAbort(store: GraphWorkflowDocumentStore): ArrangeWithAbort {
+  return store.arrange.bind(store) as unknown as ArrangeWithAbort;
+}
+
+/** A promise whose settlement the spec controls, for in-flight layout checks. */
+function deferredLayout(): {
+  promise: Promise<GraphWorkflowLayoutResult>;
+  resolve: (result: GraphWorkflowLayoutResult) => void;
+} {
+  let resolve!: (result: GraphWorkflowLayoutResult) => void;
+  const promise = new Promise<GraphWorkflowLayoutResult>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
 describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
   beforeEach(() => {
     layoutMock.mockReset();
@@ -157,6 +181,68 @@ describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
 
     await expect(store.arrange()).resolves.toBe(false);
     expect(store.version()).toBe(versionAfterFirst);
+  });
+
+  it('drops the moves and dispatches nothing when the document version changes while the layout is computed', async () => {
+    const layout = deferredLayout();
+    layoutMock.mockReturnValue(layout.promise);
+    const store = seededStore();
+    const pending = store.arrange();
+    const dispatch = vi.spyOn(store, 'dispatchCommand');
+
+    store.moveNode('node-1', { x: 5, y: 5 });
+    layout.resolve({
+      nodes: {
+        'node-1': { x: 100, y: 200 },
+        'node-2': { x: 300, y: 400 },
+      },
+      edges: { 'edge-1': [{ x: 0, y: 0 }, { x: 50, y: 50 }] },
+    });
+
+    await expect(pending).resolves.toBe(false);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith({ type: 'node.move', nodeId: 'node-1', position: { x: 5, y: 5 } });
+    expect(store.document()!.nodes.find((node) => node.id === 'node-1')!.ui!.position).toEqual({ x: 5, y: 5 });
+    expect(store.arrangedEdgeRoutes()).toEqual({});
+  });
+
+  it('drops the moves and dispatches nothing when the abort predicate reports an abort while the layout is computed', async () => {
+    const layout = deferredLayout();
+    layoutMock.mockReturnValue(layout.promise);
+    const store = seededStore();
+    let aborted = false;
+    const versionBefore = store.version();
+    const pending = arrangeWithAbort(store)(undefined, undefined, true, () => aborted);
+    const dispatch = vi.spyOn(store, 'dispatchCommand');
+
+    aborted = true;
+    layout.resolve({
+      nodes: {
+        'node-1': { x: 100, y: 200 },
+        'node-2': { x: 300, y: 400 },
+      },
+      edges: { 'edge-1': [{ x: 0, y: 0 }, { x: 50, y: 50 }] },
+    });
+
+    await expect(pending).resolves.toBe(false);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(store.version()).toBe(versionBefore);
+    expect(store.document()!.nodes.find((node) => node.id === 'node-1')!.ui!.position).toEqual({ x: 0, y: 0 });
+    expect(store.arrangedEdgeRoutes()).toEqual({});
+  });
+
+  it('commits the moves when the abort predicate keeps returning false', async () => {
+    layoutMock.mockResolvedValue({
+      nodes: {
+        'node-1': { x: 100, y: 200 },
+        'node-2': { x: 300, y: 400 },
+      },
+    });
+    const store = seededStore();
+
+    await expect(arrangeWithAbort(store)(undefined, undefined, true, () => false)).resolves.toBe(true);
+
+    expect(store.document()!.nodes.find((node) => node.id === 'node-1')!.ui!.position).toEqual({ x: 100, y: 200 });
   });
 });
 
