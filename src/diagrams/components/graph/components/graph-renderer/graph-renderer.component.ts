@@ -204,6 +204,11 @@ const DOCK_MIN_WIDTH = 260;
 const DOCK_MAX_WIDTH = 560;
 /** One explicit canvas zoom step for the toolbar's +/− controls (P4-10/UI7). */
 const GRAPH_CANVAS_ZOOM_STEP = 1.2;
+/**
+ * Fallback wait for the palette offcanvas open slide when no `transitionend`
+ * fires (reduced motion, jsdom), mirroring the kit offcanvas leave fallback.
+ */
+const PALETTE_OPEN_SETTLE_MS = 320;
 /** Module-level counter keeping each renderer's annotation colour picker ids unique. */
 let annotationColorUid = 0;
 /** Module-level counter keeping each renderer's palette shortcuts menu id unique. */
@@ -1169,6 +1174,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly paletteShortcutsVisible = signal(false);
   /** Unique DOM id linking the palette keyboard button to its shortcuts menu panel. */
   protected readonly paletteShortcutsMenuId = `graph-palette-shortcuts-${++paletteShortcutsMenuUid}`;
+  /** Whether `?` requested the shortcuts dropdown while the palette was still sliding open. */
+  private pendingPaletteShortcuts = false;
+  /** Cancels the pending palette open-slide wait before it reveals the shortcuts dropdown. */
+  private cancelPaletteSettle: (() => void) | undefined;
   /** Favorite node kinds (persisted, newest toggle wins). */
   readonly paletteFavorites = signal<string[]>(readGraphPaletteFavorites());
   /** Recently added node kinds (persisted, newest first). */
@@ -1516,6 +1525,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Releases the global shortcuts this renderer registered. */
   ngOnDestroy(): void {
+    this.cancelPendingPaletteShortcuts();
     this.canvasControls.unregister(this.canvasController);
     this.shortcuts?.clearCommands?.(this.shortcutCommands);
     this.shortcuts?.detach?.();
@@ -2124,6 +2134,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     const firstRun = mode === 'nodes' && !pendingAdd && this.graphEmpty();
     this.paletteView.set(graphPaletteInitialView(mode, firstRun));
     this.firstTriggerSource = null;
+    this.cancelPendingPaletteShortcuts();
     this.paletteShortcutsVisible.set(false);
     this.paletteQuery.set('');
     this.paletteOpen.set(true);
@@ -2132,9 +2143,15 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * Moves focus into the palette search field once the offcanvas open pass has
    * settled (the kit focuses the panel on the microtask after `openEvent`).
+   * When `?` asked for the shortcuts while the palette was closed, the
+   * dropdown opens only after the panel slide ends so it anchors to the final
+   * header button position.
    */
   protected onPaletteOpened(): void {
     this.queuePaletteSearchFocus();
+    if (this.pendingPaletteShortcuts) {
+      this.revealPaletteShortcutsWhenSettled();
+    }
   }
 
   /**
@@ -2162,14 +2179,21 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * `?` shortcut / command: opens the picker and reveals the shortcut list in
    * the header dropdown so a keyboard-first user can learn the surface in
-   * place.
+   * place. When the picker was closed, the dropdown waits for the offcanvas
+   * slide to settle so it anchors to the final header button position.
    */
   showShortcuts(): void {
     if (!this.paletteOpen()) {
       this.openPalette('commands');
+      if (!this.paletteShortcutsButton?.nativeElement) {
+        this.paletteShortcutsVisible.set(true);
+        return;
+      }
+      this.pendingPaletteShortcuts = true;
+      return;
     }
-    this.paletteShortcutsVisible.set(true);
-    this.queuePaletteSearchFocus();
+    if (this.pendingPaletteShortcuts) return;
+    this.revealPaletteShortcuts();
   }
 
   /**
@@ -2177,6 +2201,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * clears any pending ghost add request so the next open starts clean.
    */
   closePalette(): void {
+    this.cancelPendingPaletteShortcuts();
     ghostNodeStore.clear();
     this.firstTriggerSource = null;
     this.paletteQuery.set('');
@@ -2240,14 +2265,81 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
     this.queuePaletteSearchFocus();
   }
 
-  /** Toggles the keyboard shortcuts dropdown beside the palette header button. */
+  /**
+   * Toggles the keyboard shortcuts dropdown beside the palette header button.
+   * Opening focuses the button first so the dropdown returns focus there on
+   * close; a pending open-slide wait keeps the dropdown hidden until settled.
+   */
   toggleShortcuts(): void {
-    this.paletteShortcutsVisible.update((visible) => !visible);
+    if (this.paletteShortcutsVisible()) {
+      this.paletteShortcutsVisible.set(false);
+      return;
+    }
+    if (this.pendingPaletteShortcuts) return;
+    this.revealPaletteShortcuts();
   }
 
   /** Closes the shortcuts dropdown when the kit dropdown dismisses it. */
   closePaletteShortcuts(): void {
     this.paletteShortcutsVisible.set(false);
+  }
+
+  /** Focuses the palette header keyboard button and opens the shortcuts dropdown. */
+  private revealPaletteShortcuts(): void {
+    if (!this.paletteOpen()) return;
+    this.focusPaletteShortcutsButton();
+    this.paletteShortcutsVisible.set(true);
+  }
+
+  /**
+   * Reveals the shortcuts dropdown after the palette panel open slide ends:
+   * waits for the panel `translate`/`transform` transition, falling back to
+   * {@link PALETTE_OPEN_SETTLE_MS} when the engine fires none.
+   */
+  private revealPaletteShortcutsWhenSettled(): void {
+    this.cancelPaletteSettle?.();
+    this.cancelPaletteSettle = undefined;
+    const panel = this.paletteShortcutsButton?.nativeElement.closest<HTMLElement>('aside');
+    if (!panel) {
+      this.pendingPaletteShortcuts = false;
+      this.revealPaletteShortcuts();
+      return;
+    }
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const teardown = (): void => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+      panel.removeEventListener('transitionend', onTransitionEnd);
+    };
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      teardown();
+      this.cancelPaletteSettle = undefined;
+      this.pendingPaletteShortcuts = false;
+      this.revealPaletteShortcuts();
+    };
+    const onTransitionEnd = (event: TransitionEvent): void => {
+      if (event.target !== panel) return;
+      if (event.propertyName !== 'translate' && event.propertyName !== 'transform') return;
+      finish();
+    };
+    panel.addEventListener('transitionend', onTransitionEnd);
+    timer = setTimeout(finish, PALETTE_OPEN_SETTLE_MS);
+    this.cancelPaletteSettle = teardown;
+  }
+
+  /** Clears a pending shortcuts reveal and its slide listener/timer. */
+  private cancelPendingPaletteShortcuts(): void {
+    this.pendingPaletteShortcuts = false;
+    this.cancelPaletteSettle?.();
+    this.cancelPaletteSettle = undefined;
+  }
+
+  /** Moves focus to the palette header keyboard shortcuts button. */
+  private focusPaletteShortcutsButton(): void {
+    this.paletteShortcutsButton?.nativeElement.focus({ preventScroll: true });
   }
 
   /** Anchor element of the shortcuts dropdown: the palette header keyboard button. */
@@ -2334,7 +2426,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   onPaletteSearchKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
-      this.closePalette();
+      if (!this.handlePaletteEscape()) this.closePalette();
       return;
     }
     if (event.key === 'ArrowDown') {
@@ -2379,7 +2471,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   onPaletteItemKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
-      this.closePalette();
+      if (!this.handlePaletteEscape()) this.closePalette();
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -2397,6 +2489,20 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** The actionable palette rows currently rendered, in DOM order. */
   private paletteItemButtons(): HTMLElement[] {
     return Array.from(this.hostElement.nativeElement.querySelectorAll<HTMLElement>('.graph-renderer__palette-item'));
+  }
+
+  /**
+   * Handles an Escape pressed inside palette content: when the shortcuts
+   * dropdown is open, only the dropdown closes and focus returns to its header
+   * button, so the next Escape closes the palette itself.
+   *
+   * @returns True when the Escape was consumed by the shortcuts dropdown.
+   */
+  private handlePaletteEscape(): boolean {
+    if (!this.paletteShortcutsVisible()) return false;
+    this.closePaletteShortcuts();
+    this.focusPaletteShortcutsButton();
+    return true;
   }
 
   /** Moves focus into the search field on the next microtask. */
