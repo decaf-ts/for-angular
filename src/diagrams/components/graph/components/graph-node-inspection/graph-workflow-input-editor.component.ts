@@ -2,10 +2,10 @@
  * @module for-angular/graph/components/graph-node-inspection/graph-workflow-input-editor
  * @summary Inline CRUD editor for a workflow-boundary node (D3/G3-10).
  * @description Boundary (workflow-input) nodes get double-click CRUD
- * (DECAF-50 §4.22 D3): the split view's CENTER pane renders the editable
- * workflow-input form control the renderer builds and validates, so editing a
- * boundary badge edits the same input the run submits (G3-13). Output boundaries
- * render their run value read-only.
+ * (DECAF-50 §4.22 D3): the node details dialog's split view CENTER pane renders
+ * the editable workflow-input form control the renderer builds and validates,
+ * so editing a boundary badge edits the same input the run submits (G3-13).
+ * Output boundaries render their run value read-only.
  */
 import { Component, Input, computed } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';

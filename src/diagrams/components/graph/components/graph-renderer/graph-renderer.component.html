@@ -1221,4 +1221,23 @@
     }
   </aside>
   }
+
+  <ngx-decaf-dialog
+    [open]="inspection.dialogNodeId() !== null"
+    [title]="nodeViewTitle()"
+    size="full"
+    [fullscreenToggle]="true"
+    shortcutModal="graph-node-view"
+    (closeEvent)="closeNodeViewDialog()"
+  >
+    @if (inspection.dialogNodeId()) {
+      <app-graph-node-view
+        [runState]="runResultState()"
+        [validationIssues]="validationIssues()"
+        [workflowInputForm]="workflowInputForm()"
+        [workflowInputFields]="workflowInputFields()"
+        (retryEvent)="retryRunResultEvent.emit()"
+      />
+    }
+  </ngx-decaf-dialog>
 </section>

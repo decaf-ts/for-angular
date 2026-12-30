@@ -180,6 +180,31 @@ describe('GraphKeyboardShortcutsService', () => {
   });
 
   describe('editable-field suppression', () => {
+    it('suppresses every canvas shortcut while a modal shortcut scope is open', () => {
+      const restore = vi.fn();
+      const commands = makeCommands();
+      service.configure('wf1', restore);
+      service.registerCommands(commands);
+      service.attach();
+      history.push('wf1', makeSnapshot('a'), 'first');
+      history.push('wf1', makeSnapshot('b'), 'second');
+      const dialog = document.createElement('div');
+      dialog.setAttribute('data-shortcut-modal', 'graph-node-view');
+      document.body.appendChild(dialog);
+
+      press('n');
+      press('/');
+      press('?');
+      press('k', { ctrlKey: true });
+      press('z', { ctrlKey: true });
+
+      expect(commands.addNode).not.toHaveBeenCalled();
+      expect(commands.focusNodeSearch).not.toHaveBeenCalled();
+      expect(commands.showShortcuts).not.toHaveBeenCalled();
+      expect(commands.openCommandPalette).not.toHaveBeenCalled();
+      expect(restore).not.toHaveBeenCalled();
+    });
+
     it('suppresses N, / and ? while focus is in an input', () => {
       const commands = makeCommands();
       service.registerCommands(commands);

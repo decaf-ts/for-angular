@@ -1,13 +1,14 @@
 /**
  * @module for-angular/graph/components/graph-node-inspection
- * @summary Three-pane node split view for double-click CRUD (D3/G3-10..G3-12).
- * @description Renders the D3 split view for the current
- * `graphInspection.openNodeId()`: run inputs LEFT, the node's CRUD form
- * CENTER, run outputs RIGHT — all three populated after a run. The panel always
- * renders an explicit empty/failed state for a node that has run status but no
- * inspection payload, so it can never render nothing ("right now NOTHING APPEARS",
- * DECAF-50 §4.22 D3/G3-12). Boundary (workflow-input) nodes render the
- * editable workflow-input form as their CRUD center pane (G3-10/G3-13).
+ * @summary Three-pane node split view for the inspector dock (D3/G3-10..G3-12).
+ * @description Renders the D3 split view in the inspector dock for the current
+ * `graphInspection.openNodeId()` (double-click now opens the node-view dialog
+ * instead): run inputs LEFT, the node's CRUD form CENTER, run outputs RIGHT —
+ * all three populated after a run. The panel always renders an explicit
+ * empty/failed state for a node that has run status but no inspection payload,
+ * so it can never render nothing ("right now NOTHING APPEARS", DECAF-50 §4.22
+ * D3/G3-12). Boundary (workflow-input) nodes render the editable
+ * workflow-input form as their CRUD center pane (G3-10/G3-13).
  */
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';

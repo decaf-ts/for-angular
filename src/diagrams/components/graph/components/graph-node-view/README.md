@@ -3,9 +3,11 @@
 Three-column node details view for the graph editor (n8n's node details view): the run inputs on
 the left, the node settings in the center (`Parameters`, `Settings` and `Docs` tabs) and the run
 outputs on the right, with the loop body nodes under the output viewer. It fills its host and is
-meant to be projected inside `ngx-decaf-dialog` by a host; the component never imports the dialog
-and does not change the existing inspector dock (`app-graph-node-inspection`) or the canvas
-double-click. Built on the kit standard (`ngx-decaf-tab`, `ngx-decaf-badge`, `ngx-decaf-alert`,
+projected inside `ngx-decaf-dialog` by `app-graph-renderer`, which opens it when
+`graphInspection.dialogNodeId()` is set (double-click / Enter on a member node or boundary badge);
+the switch node keeps its cases modal before it has run. The component never imports the dialog
+and leaves the inspector dock (`app-graph-node-inspection`) working from its own
+`graphInspection.openNodeId()` intent. Built on the kit standard (`ngx-decaf-tab`, `ngx-decaf-badge`, `ngx-decaf-alert`,
 `ngx-decaf-empty-state`, `ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-card`) and reuses
 `app-graph-io-viewer`, `app-graph-node-inline-editor` and `app-graph-workflow-input-editor`.
 
@@ -24,8 +26,12 @@ double-click. Built on the kit standard (`ngx-decaf-tab`, `ngx-decaf-badge`, `ng
 Inputs mirror the inspector dock: `runState` (`'idle' | 'pending' | 'ready' | 'failed'`, default
 `'idle'`), `validationIssues` (`GraphRunValidationIssue[]`), `workflowInputForm`
 (`FormGroup | null`) and `workflowInputFields` (`WorkflowInputFieldDefinition[]`). Output:
-`retryEvent` (re-fetch the failed run result). The open node and payload come from the shared
-`graphInspection` store (`openNodeId`/`openPayload`/`inspections`), like the inspector.
+`retryEvent` (re-fetch the failed run result). The open node and payload come from the dialog
+intent of the shared `graphInspection` store (`dialogNodeId`/`dialogPayload`/`inspections`).
+`app-graph-renderer` projects it inside a `size="full"` `ngx-decaf-dialog` with the fullscreen
+toggle and a generic dialog header title (`graph.editor.node.view.dialog_title`) so the node title
+is not duplicated between the dialog header and the view header; closing the dialog (X, Escape,
+mask) calls `graphInspection.closeDialog()`.
 
 Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapabilityService`,
 `GraphNodeExecutionService`, `GraphNodePinningService`, plus optional `GraphWorkflowDocumentStore`
@@ -84,6 +90,8 @@ nodes, meta, inline-save patch and debug inputs) lives in
   and never drops a column below its current minimum (side minimums rise to 280px with content).
 - `persistSize()` guards on `measured()`; never write widths before the container is measured.
 - The move handle only renders when there is an input column.
+- An in-flight resize/move drag is cleared when the open node changes (an effect on
+  `dialogNodeId`), so a missed pointer release never carries over to the next node.
 
 ## Debt
 

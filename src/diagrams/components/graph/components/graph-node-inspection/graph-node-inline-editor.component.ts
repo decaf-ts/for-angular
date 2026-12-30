@@ -3,9 +3,9 @@
  * @summary Inline CRUD editor for the D3 split view's CENTER pane.
  * @description Document-native node editor rendered inside the split view
  * (DECAF-50 §4.22 D3/G3-10/G3-11): double-click ALWAYS opens the node's CRUD
- * form, and after a run that form is the CENTER pane of the three-pane split
- * view (run inputs LEFT / CRUD CENTER / run outputs RIGHT). This component
- * reuses the same document-native write path as the edit modal
+ * form in the node details dialog, and that form is the CENTER pane of the
+ * three-pane split view (run inputs LEFT / CRUD CENTER / run outputs RIGHT).
+ * This component reuses the same document-native write path as the edit modal
  * ({@link GraphWorkflowDocumentStore.updateNode}) but renders inline, so the
  * canvas never has to leave the split view to edit a node.
  *

@@ -141,14 +141,15 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
   }
 
   /**
-   * Double-click on a boundary badge opens its CRUD form (D3/G3-10, DECAF-50
-   * §4.22): a workflow input boundary renders the editable workflow-input form,
-   * an output boundary its run value — both in the split view's CENTER pane.
+   * Double-click on a boundary badge opens the node details dialog with its CRUD
+   * form (D3/G3-10, DECAF-50 §4.22): a workflow input boundary renders the
+   * editable workflow-input form, an output boundary its run value — both in the
+   * view's CENTER pane. The dialog intent does not open the inspector dock.
    * @param event - The activating double-click or keydown event.
    */
   openEditor(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    graphInspection.open(this.node().id);
+    graphInspection.openDialog(this.node().id);
   }
 }

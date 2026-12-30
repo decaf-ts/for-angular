@@ -8,8 +8,10 @@
  * by dragging either edge, moves by its top drag handle, resets on double-click and resizes from
  * the keyboard (arrow keys on its `role="separator"` handles). Widths persist in `localStorage`
  * per pane type and never persist before the container is measured. Below 900px the columns stack.
- * The component fills its host and never imports the dialog host: a host projects it inside
- * `ngx-decaf-dialog` and the existing sidebar (`app-graph-node-inspection`) keeps working.
+ * The component fills its host and never imports the dialog host: `app-graph-renderer` projects it
+ * inside `ngx-decaf-dialog` when `graphInspection.dialogNodeId()` is set (double-click or Enter on a
+ * member node or boundary badge), while the existing sidebar (`app-graph-node-inspection`) keeps
+ * working from its own `graphInspection.openNodeId()` intent.
  */
 import {
   AfterViewInit,
@@ -165,24 +167,24 @@ export class GraphNodeViewComponent implements AfterViewInit {
   readonly retryEvent = output<void>();
 
   /** Payload of the currently-open node, or `null` when no payload landed. */
-  protected readonly payload = this.store.openPayload;
+  protected readonly payload = this.store.dialogPayload;
 
   /** Canvas node the view is showing, when it is still on canvas. */
   protected readonly openNode = computed<Node | undefined>(() => {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     if (!nodeId) return undefined;
     return this.modelService.nodes().find((node) => node.id === nodeId);
   });
 
   /** Resolved identity (title / source class / kind / description) of the open node. */
   protected readonly meta = computed<IGraphNodeMeta | null>(() => {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     if (!nodeId) return null;
     return graphNodeMetaOf(this.openNode(), nodeId);
   });
 
   /** Display title of the open node (falls back to the node id). */
-  protected readonly nodeTitle = computed(() => this.meta()?.title ?? this.store.openNodeId() ?? '');
+  protected readonly nodeTitle = computed(() => this.meta()?.title ?? this.store.dialogNodeId() ?? '');
 
   /** Documentation blurb for the open node kind (node data, then manifest). */
   protected readonly nodeDescription = computed(() => {
@@ -286,7 +288,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Canonical node instance of the open node, when it is a member node. */
   protected readonly nodeInstance = computed(() => {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     if (!nodeId) return null;
     return this.documentStore?.document()?.nodes.find((node) => node.id === nodeId) ?? null;
   });
@@ -410,6 +412,15 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.observer?.disconnect());
+    // An in-flight column drag belongs to the previous node; clear it when the
+    // dialog switches node so a missed pointerup never carries over.
+    effect(() => {
+      this.store.dialogNodeId();
+      untracked(() => {
+        this.resizeDrag = null;
+        this.moveDrag = null;
+      });
+    });
     effect(() => {
       const paneType = this.paneType();
       if (!this.measured()) return;
@@ -548,7 +559,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
    * command path (`node.update`), never a component-local flag.
    */
   protected toggleDisabled(): void {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     if (!this.canEditWorkflow() || !nodeId || this.isBoundary() || !this.nodeInstance()) return;
     try {
       this.documentStore?.updateNode(nodeId, { disabled: !this.isDisabled() });
@@ -559,7 +570,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Removes the open member node from the document through the store command. */
   protected deleteNode(): void {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     if (!this.canEditWorkflow() || !nodeId || !this.canDelete()) return;
     try {
       this.documentStore?.removeNode(nodeId);
@@ -568,7 +579,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
       return;
     }
     this.expandedNestedNodeId.set(null);
-    this.store.close();
+    this.store.closeDialog();
   }
 
   /** Localized disable-toggle label (`Disable node`/`Enable node`). */
@@ -600,7 +611,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Whether the open node's run data is pinned. */
   protected readonly isEnginePinned = computed(() => {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     if (!nodeId) return false;
     const fallback = graphExecutionState.nodeStates()[nodeId]?.pinned === true;
     return this.pinning.isPinned(nodeId, fallback);
@@ -608,7 +619,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Whether a pin/unpin request is in flight for the open node. */
   protected readonly pinPending = computed(() => {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     return !!nodeId && this.pinning.isPending(nodeId);
   });
 
@@ -627,7 +638,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** UI11 pin/unpin control driven by the P1-03 engine pinning API. */
   protected togglePin(): void {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     const runId = this.pinRunId();
     if (!nodeId || !runId || !this.canPinNode() || this.pinPending()) return;
     const request = this.isEnginePinned() ? this.pinning.unpin(runId, nodeId) : this.pinning.pin(runId, nodeId);
@@ -670,7 +681,7 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Executes one debug action against the open node with the workflow inputs. */
   private async executeDebug(mode: GraphNodeExecutionMode): Promise<void> {
-    const nodeId = this.store.openNodeId();
+    const nodeId = this.store.dialogNodeId();
     const document = this.documentStore?.document();
     if (!nodeId || !document || this.debugRunning()) return;
     const inputs = graphNodeWorkflowInputsForDebug(document, this.workflowInputForm(), this.workflowInputFields());

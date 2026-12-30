@@ -319,7 +319,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       expect(host.querySelector('[data-testid="graph-dock"]')).toBeNull();
       expect(graphInspection.openNodeId()).toBe('node-1');
 
-      // Re-double-clicking the same node (still openNodeId) reopens the dock.
+      // Opening the same node again (still openNodeId) reopens the dock.
       graphInspection.open('node-1');
       fixture.detectChanges();
       expect(component.dockOpen()).toBe(true);
@@ -331,6 +331,25 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       component.handleDockPanelToggle();
       fixture.detectChanges();
       expect(host.querySelector('[data-testid="graph-dock"]')).not.toBeNull();
+    });
+
+    it('opens the node-view dialog on openDialog without opening the inspector dock and clears it on close', () => {
+      const { fixture, component } = render(DEFAULT_INPUTS, false);
+      const host = fixture.nativeElement as HTMLElement;
+
+      graphInspection.openDialog('node-1');
+      fixture.detectChanges();
+
+      expect(component.dockOpen()).toBe(false);
+      expect(host.querySelector('[data-testid="graph-dock"]')).toBeNull();
+      expect(host.querySelector('[data-testid="dialog-dialog"]')).not.toBeNull();
+      expect(host.querySelector('app-graph-node-view')).not.toBeNull();
+
+      component.closeNodeViewDialog();
+      fixture.detectChanges();
+
+      expect(graphInspection.dialogNodeId()).toBeNull();
+      expect(host.querySelector('[data-testid="dialog-dialog"]')).toBeNull();
     });
   });
 

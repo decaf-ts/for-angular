@@ -43,6 +43,7 @@ import {
   DcfCardSubtitleComponent,
   DcfCheckboxComponent,
   DcfContextMenuComponent,
+  DcfDialogComponent,
   DcfDropdownComponent,
   DcfDropdownItemComponent,
   DcfEmptyStateComponent,
@@ -184,6 +185,7 @@ import {
   type GraphInspectionRunState,
   type GraphRunValidationIssue,
 } from '../graph-node-inspection/graph-node-inspection.component';
+import { GraphNodeViewComponent } from '../graph-node-view/graph-node-view.component';
 import {
   GraphNodeTemplateComponent,
   graphIconImageSrcOf,
@@ -385,6 +387,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     DcfCardSubtitleComponent,
     DcfCheckboxComponent,
     DcfContextMenuComponent,
+    DcfDialogComponent,
     DcfDropdownComponent,
     DcfDropdownItemComponent,
     DcfEmptyStateComponent,
@@ -398,6 +401,7 @@ type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
     GraphCanvasRailComponent,
     GraphLogsWidgetComponent,
     GraphNodeInspectionComponent,
+    GraphNodeViewComponent,
   ],
   providers: [provideNgDiagram()],
   templateUrl: './graph-renderer.component.html',
@@ -636,6 +640,14 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly outputsPanelWidth = signal(280);
   /** The unified right-hand inspector dock (§4.1/§4.3, UI8). */
   readonly inspection = graphInspection;
+  /**
+   * Localized header title of the node-view dialog. Generic on purpose: the
+   * projected `app-graph-node-view` carries the node title, kind and status, so
+   * repeating the node title here would duplicate it.
+   */
+  protected readonly nodeViewTitle = computed(() =>
+    this.i18n.key('graph.editor.node.view.dialog_title', 'Node details')
+  );
   /** Active workflow-scoped tab in the dock (node selection owns its own tabs). */
   readonly activeDockTab = signal<GraphDockTab>('parameters');
   /**
@@ -1595,10 +1607,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       untracked(() => this.scheduleFitToViewport());
     });
 
-    // Auto-open the dock when a node is opened for inspection (double-click on
-    // a canvas node) without fighting the manual rail toggle: closing the dock
-    // leaves `openNodeId` set, so the effect also tracks `openRevision` to
-    // reopen when the same node is opened again.
+    // Auto-open the dock when a node is opened for dock inspection
+    // (`graphInspection.open`, e.g. retry-from-failed) without fighting the
+    // manual rail toggle: closing the dock leaves `openNodeId` set, so the
+    // effect also tracks `openRevision` to reopen when the same node is opened
+    // again. Double-click uses the separate `openDialog` intent and never
+    // opens the dock.
     effect(() => {
       const nodeId = this.inspection.openNodeId();
       this.inspection.openRevision();
@@ -1933,6 +1947,13 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Opens or collapses the right inspector dock from the canvas rail. */
   handleDockPanelToggle(): void {
     this.dockOpen.update((open) => !open);
+  }
+
+  /**
+   * Clears the node-view dialog state when the user closes it (X, Escape, mask).
+   */
+  closeNodeViewDialog(): void {
+    this.inspection.closeDialog();
   }
 
   /**

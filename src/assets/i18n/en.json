@@ -971,7 +971,8 @@
             "right": "Resize node settings and output columns",
             "move": "Move node settings column",
             "reset": "Double-click to reset"
-          }
+          },
+          "dialog_title": "Node details"
         }
       },
       "port": {

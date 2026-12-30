@@ -17,8 +17,9 @@ the host token aliases and the touch reveal rules.
 
 Mounted through `app-graph-renderer`'s `NgDiagramNodeTemplateMap` (`core.boundary.input` /
 `core.boundary.output`); never placed by a screen author. Input: `node` (required
-`Node<GraphBoundaryNodeData>`). Outputs: none — double-click or Enter/Space opens the inspector
-dock (`graphInspection.open`), the delete action removes the node through `NgDiagramModelService`.
+`Node<GraphBoundaryNodeData>`). Outputs: none — double-click or Enter/Space opens the node details
+dialog (`graphInspection.openDialog`, projected inside `ngx-decaf-dialog` by the renderer), the
+delete action removes the node through `NgDiagramModelService`.
 `graphSelection`, `graphExecutionState` and `graphBoundaryNodeTheme` drive the visual state.
 
 ## Behaviour contracts

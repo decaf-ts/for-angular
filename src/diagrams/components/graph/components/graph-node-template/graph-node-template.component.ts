@@ -928,12 +928,12 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
 
   /**
    * Whether this node has already executed. It never removes the CRUD form:
-   * double-clicking always opens CRUD, and a ran node routes to the D3
-   * three-pane split view whose CENTER pane is that same CRUD form
-   * (DECAF-50 §4.22 D3/G3-10).
+   * double-clicking always opens the node details dialog (`app-graph-node-view`
+   * projected inside `ngx-decaf-dialog`) whose CENTER pane is that same CRUD
+   * form (DECAF-50 §4.22 D3/G3-10).
    *
    * R2-3(10): `skipped` is the faded run state and counts as executed for the
-   * split-view route — a faded node must still open its inputs/outputs.
+   * dialog route — a faded node must still open its inputs/outputs.
    */
   readonly hasRan = computed(() => {
     if (graphInspection.has(this.node().id)) return true;
@@ -1134,26 +1134,21 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     event.preventDefault();
     event.stopPropagation();
 
-    // D3 (DECAF-50 §4.22): double-click ALWAYS opens the CRUD form. A node
-    // that has run opens the three-pane split view whose CENTER pane is the
-    // CRUD form (run inputs LEFT / CRUD CENTER / run outputs RIGHT) — the
-    // `hasRan` state is kept but never removes CRUD (G3-10, supersedes
-    // DECAF-48 §4.6 / DECAF-32 §21.11).
-    if (this.hasRan()) {
-      graphInspection.open(this.node().id);
+    // D3 (DECAF-50 §4.22): double-click ALWAYS opens the CRUD form in the node
+    // details dialog (`app-graph-node-view` in `ngx-decaf-dialog`), whose CENTER
+    // pane is that CRUD form (run inputs LEFT / CRUD CENTER / run outputs RIGHT)
+    // — the `hasRan` state never removes CRUD (G3-10, supersedes DECAF-48 §4.6 /
+    // DECAF-32 §21.11). The dialog intent does not open the inspector dock.
+    //
+    // The switch node keeps its dedicated cases editor (condition/case CRUD
+    // lives there, not in the generic inline form), so only it still opens the
+    // modal before it has run.
+    if (this.node().data.kind === 'core.flow.switch' && !this.hasRan()) {
+      await this.openCrudModal();
       return;
     }
 
-    // R4-8: an un-ran node opens the SAME unified split view, whose CRUD center
-    // (`app-graph-node-inline-editor`) edits the document in place. The switch
-    // node keeps its dedicated cases editor (condition/case CRUD lives there,
-    // not in the generic inline form), so only it still opens the modal.
-    if (this.node().data.kind !== 'core.flow.switch') {
-      graphInspection.open(this.node().id);
-      return;
-    }
-
-    await this.openCrudModal();
+    graphInspection.openDialog(this.node().id);
   }
 
   /**

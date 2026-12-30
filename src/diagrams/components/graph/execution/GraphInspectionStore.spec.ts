@@ -138,6 +138,38 @@ describe('GraphInspectionStore', () => {
     expect(graphInspection.openNodeId()).toBeNull();
     expect(graphInspection.isOpen()).toBe(false);
   });
+
+  it('openDialog sets the dialog node and bumps dialogRevision without opening the dock intent', () => {
+    graphInspection.set(payload('n1'));
+    const initial = graphInspection.dialogRevision();
+
+    graphInspection.openDialog('n1');
+
+    expect(graphInspection.dialogNodeId()).toBe('n1');
+    expect(graphInspection.dialogRevision()).toBe(initial + 1);
+    expect(graphInspection.dialogPayload()).toMatchObject({ nodeId: 'n1', inputs: { data: 'Hello' } });
+    expect(graphInspection.openNodeId()).toBeNull();
+    expect(graphInspection.isOpen()).toBe(false);
+  });
+
+  it('closeDialog clears only the dialog node', () => {
+    graphInspection.set(payload('n1'));
+    graphInspection.open('n1');
+    graphInspection.openDialog('n1');
+
+    graphInspection.closeDialog();
+
+    expect(graphInspection.dialogNodeId()).toBeNull();
+    expect(graphInspection.dialogPayload()).toBeNull();
+    expect(graphInspection.openNodeId()).toBe('n1');
+  });
+
+  it('reset clears the dialog intent too', () => {
+    graphInspection.openDialog('n1');
+    graphInspection.reset();
+    expect(graphInspection.dialogNodeId()).toBeNull();
+    expect(graphInspection.dialogPayload()).toBeNull();
+  });
 });
 
 describe('graphInspectionPayloadsFromRunEvents (SAA-829 event-derived inspection fold)', () => {

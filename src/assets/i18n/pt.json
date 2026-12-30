@@ -971,7 +971,8 @@
             "right": "Redimensionar colunas de definições do nó e saída",
             "move": "Mover coluna de definições do nó",
             "reset": "Duplo clique para repor"
-          }
+          },
+          "dialog_title": "Detalhes do nó"
         }
       },
       "port": {

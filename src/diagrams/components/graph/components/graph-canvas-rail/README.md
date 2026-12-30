@@ -40,10 +40,11 @@ button is rendered disabled and emits nothing.
 - The assistant button is disabled until a chat surface is wired; it carries a
   tooltip explaining that it is unavailable.
 - The panel button is a disclosure control: `aria-expanded` mirrors `panelOpen`.
-- Dock state: the inspector dock starts collapsed and opens automatically when a node is
-  double-clicked / opened for inspection. Closing it from the rail keeps the node selected
-  (`graphInspection.openNodeId()` stays set); double-clicking the node again reopens the
-  dock, and the rail button still toggles it manually.
+- Dock state: the inspector dock starts collapsed and opens automatically when a node is opened
+  for dock inspection (`graphInspection.open`, e.g. retry from failed). Closing it from the rail
+  keeps the node selected (`graphInspection.openNodeId()` stays set); opening the same node again
+  reopens the dock, and the rail button still toggles it manually. Double-click opens the node
+  details dialog instead and never opens the dock.
 
 ## Styling
 

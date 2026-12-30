@@ -246,24 +246,25 @@ describe('GraphNodeTemplateComponent — action row, entry silhouette and menu c
   });
 });
 
-describe('GraphNodeTemplateComponent — double-click opens node inspection', () => {
+describe('GraphNodeTemplateComponent — double-click opens node view dialog', () => {
   afterEach(() => {
     graphExecutionState.reset();
     graphInspection.reset();
     TestBed.resetTestingModule();
   });
 
-  it('routes the template dblclick through openEditor into graphInspection.open', () => {
+  it('routes the template dblclick through openEditor into graphInspection.openDialog without opening the dock', () => {
     graphInspection.reset();
     configure([{ id: 'node-a' }]);
     const fixture = mount(nodeFace('node-a', 'core.utility.code', 'Utility'));
     const tile = hostOf(fixture).querySelector('article.graph-node') as HTMLElement | null;
     expect(tile).not.toBeNull();
-    const revision = graphInspection.openRevision();
+    const revision = graphInspection.dialogRevision();
 
     tile?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
 
-    expect(graphInspection.openNodeId()).toBe('node-a');
-    expect(graphInspection.openRevision()).toBe(revision + 1);
+    expect(graphInspection.dialogNodeId()).toBe('node-a');
+    expect(graphInspection.dialogRevision()).toBe(revision + 1);
+    expect(graphInspection.openNodeId()).toBeNull();
   });
 });

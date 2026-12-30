@@ -88,6 +88,11 @@ export class GraphKeyboardShortcutsService {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
+    // A modal surface owning the keyboard (a dialog with `data-shortcut-modal`)
+    // blocks every canvas shortcut: undo/redo, delete or the palette keys must
+    // never act on the canvas behind the dialog.
+    if (this.isModalScopeActive()) return;
+
     const key = event.key;
     const mod = event.ctrlKey || event.metaKey;
 
@@ -162,5 +167,11 @@ export class GraphKeyboardShortcutsService {
     if (el.hasAttribute('contenteditable')) return true;
     if (el.closest('.cm-editor')) return true;
     return false;
+  }
+
+  /** Whether a modal surface holding the keyboard is currently open (`data-shortcut-modal`). */
+  private isModalScopeActive(): boolean {
+    if (typeof document === 'undefined') return false;
+    return document.querySelector('[data-shortcut-modal]') !== null;
   }
 }
