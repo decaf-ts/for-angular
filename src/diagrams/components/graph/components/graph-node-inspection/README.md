@@ -1,8 +1,9 @@
 # `app-graph-node-inspection`
 
 Node inspector rendered inside the graph renderer's right-hand dock. It shows the node driven by
-the shared `graphInspection` store: header with the node icon, title, source class/kind, status
-pill and run actions, then the `Parameters`, `Settings`, `Output` and `Docs` tabs. Member nodes
+the shared `graphInspection` store: header with the node icon, title, source class/kind and dock
+actions, then the `Parameters`, `Settings`, `Output` and `Docs` tabs; the status pill and the
+Pin, debug and disable/delete actions live in the footer. Member nodes
 edit through `app-graph-node-inline-editor`; workflow boundary nodes edit the renderer's
 workflow-input form through `app-graph-workflow-input-editor`; run panes render through
 `app-graph-io-viewer`. Built on the kit standard: `ngx-decaf-card`, `ngx-decaf-badge`,
@@ -89,16 +90,17 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
 
 ## Accessibility
 
-The header actions carry localized labels; the status badge pairs icon and text; footer actions
-are kit buttons with `aria-label`; every user-facing label resolves through the locale service
-(`graph.editor.node.*`), icons are `aria-hidden` (kit icon default).
+Header and footer actions are kit buttons with `aria-label` or visible text; the status badge
+pairs icon and text. Action and status labels resolve through the locale service
+(`graph.editor.node.*`), while the expand/close inspector labels, tab titles, Settings/Docs copy
+and empty states are English literals today; icons are `aria-hidden` (kit icon default).
 
 ## Spec and story
 
 `graph-node-inspection.stories.ts` beside this file: `memberWithRunPayload`,
 `memberWithoutPayload`, `memberFailedRun`, `memberFailedNode`, `boundaryInput`, `boundaryOutput`,
 `memberIdle`, `memberRunningBadge`, `memberBlockedBadge`, `memberSkippedBadge`,
-`memberPendingNoPayload`, `memberReadyNoPayload` and the closing `DarkMode`. Also
+`memberPendingNoPayload` and `memberReadyNoPayload`. Also
 `graph-node-inline-editor.stories.ts`, `graph-node-pin.stories.ts`,
 `graph-node-run-from-node.stories.ts`, `graph-node-inspection-status.stories.ts` and
 `graph-workflow-input-editor.stories.ts`.

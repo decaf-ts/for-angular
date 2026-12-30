@@ -42,7 +42,7 @@ into the canvas floating-controls slot. Public signals `graphValidityStatus`, `g
 
 Provide the graph services it injects (`GraphWorkflowDocumentStore`, `GraphNodeCatalogService`,
 `GraphEngineCapabilityService`, `GraphCanvasControlService`, `GraphKeyboardShortcutsService`,
-`GraphTranslateService`, `GraphNodeExecutionService`, `GraphInspectionStore`'s singleton) and
+`GraphTranslateService`, `GraphInspectionStore`'s singleton) and
 load `@decaf-ts/for-angular/diagrams/assets/theme/graph-theme.scss` globally for the `--gx-*`
 tokens.
 
@@ -96,15 +96,16 @@ tokens.
 
 The palette is a dialog offcanvas with a labelled searchbox and buttons; the validation,
 capability and run-failure banners use `role="alert"` with live regions; the annotation group is
-labelled; every label resolves through the locale service (`graph.editor.*`); icons are
-`aria-hidden` (kit icon default).
+labelled; palette and annotation copy resolves through the locale service (`graph.editor.*`),
+while some template labels (e.g. the dock `aria-label`, `Run workflow`, `Close inspector`) are
+still English literals; icons are `aria-hidden` (kit icon default).
 
 ## Spec and story
 
 `graph-renderer.stories.ts` beside this file: `defaultCanvas`, `paletteOpen`,
 `paletteSearchEmpty`, `catalogueLoading`, `catalogueDegraded`, `catalogueFailed`,
-`runResultPending`, `runResultReady`, `runResultFailed`, `invalidWithIssues`, `devModeSnapshot`
-and the closing `DarkMode`. Also `graph-sticky-note.stories.ts`.
+`runResultPending`, `runResultReady`, `runResultFailed`, `invalidWithIssues` and
+`devModeSnapshot`. Also `graph-sticky-note.stories.ts`.
 
 Specs beside this file: `graph-renderer-add-node.spec.ts`,
 `graph-renderer-annotations.spec.ts`, `graph-renderer-canvas-controls.spec.ts`,
