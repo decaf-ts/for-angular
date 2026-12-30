@@ -118,7 +118,7 @@ export default tseslint.config(
   // part of the parity baseline, so the rules below stay off for the ported files only; the Angular
   // components under src/ascii/components keep the full library rule set.
   {
-    files: ['src/ascii/**/*.ts'],
+    files: ['src/ascii/**/*.ts', 'src/ascii-core/**/*.ts', 'src/ascii-kit/**/*.ts'],
     ignores: ['src/ascii/components/**'],
     rules: {
       '@typescript-eslint/no-unused-expressions': 'off',
