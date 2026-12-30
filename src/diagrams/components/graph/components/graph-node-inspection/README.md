@@ -1,0 +1,110 @@
+# `app-graph-node-inspection`
+
+Node inspector rendered inside the graph renderer's right-hand dock. It shows the node driven by
+the shared `graphInspection` store: header with the node icon, title, source class/kind, status
+pill and run actions, then the `Parameters`, `Settings`, `Output` and `Docs` tabs. Member nodes
+edit through `app-graph-node-inline-editor`; workflow boundary nodes edit the renderer's
+workflow-input form through `app-graph-workflow-input-editor`; run panes render through
+`app-graph-io-viewer`. Built on the kit standard: `ngx-decaf-card`, `ngx-decaf-badge`,
+`ngx-decaf-alert`, `ngx-decaf-empty-state`, `ngx-decaf-button`, `ngx-decaf-tab` and
+`ngx-decaf-icon`, with the Tailwind class map in `theme.ts` and no component stylesheet.
+
+## Consumer API
+
+Mounted by `app-graph-renderer` inside its inspector dock when `graphInspection.openNodeId()` is
+set; consumers normally do not place it themselves.
+
+```html
+<app-graph-node-inspection
+  [runState]="runResultState()"
+  [validationIssues]="validationIssues()"
+  [workflowInputForm]="workflowInputForm()"
+  [workflowInputFields]="workflowInputFields()"
+  [dockExpanded]="dockExpanded()"
+  (retryEvent)="retryRunResultEvent.emit()"
+  (expandEvent)="toggleDockExpand()"
+/>
+```
+
+Inputs: `runState` (`'idle' | 'pending' | 'ready' | 'failed'`, default `'idle'`),
+`validationIssues` (`GraphRunValidationIssue[]`), `workflowInputForm` (`FormGroup | null`),
+`workflowInputFields` (`WorkflowInputFieldDefinition[]`) and `dockExpanded` (`boolean`).
+Outputs: `retryEvent` (re-fetch the failed run result) and `expandEvent` (toggle the dock's
+expanded width).
+
+Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapabilityService`,
+`GraphNodeExecutionService` and `GraphNodePinningService`, plus optional
+`GraphWorkflowDocumentStore` and `GraphNodeCatalogService`.
+
+## Behaviour contracts
+
+- The open node comes only from the shared `graphInspection` store (`openNodeId`/`openPayload`);
+  `close()` resets the tab override and nested-node expansion and calls `store.close()`.
+- Tabs are ordered Parameters, Settings, Output, Docs. With a run payload the default tab is
+  Output; without one it is Parameters. An explicit tab choice overrides the default.
+- Parameters renders the inline editor for member nodes and the workflow-input editor for
+  boundary nodes (input boundaries editable, output boundaries read-only). When the engine
+  cannot update workflows (`canUpdateWorkflow` false) a read-only notice replaces the editor.
+- Settings lists the node facts and the run's structured validation issues. Docs shows the node
+  description (node data, then catalogue manifest) plus kind and source class.
+- Output renders the run inputs and outputs through `app-graph-io-viewer` when a payload exists
+  (the error path keeps the outputs viewer without a download identity). A node with run state
+  but no payload renders explicit pending/failed/empty copy; a failed fetch shows the
+  `Retry result fetch` button emitting `retryEvent`. The panel never renders nothing.
+- A loop node also lists its body nodes under Output. Each nested node expands to its own run
+  payload; a `core.flow.break` node without a direct payload derives one from the enclosing
+  loop's run result (`broken: true`, value = last collected result).
+- The status pill folds the node state onto `idle | running | success | error | skipped |
+  pinned` (canonical pin state fills in when the node has not run) and pairs a Tabler icon with
+  the label so status never relies on colour alone.
+- Pin/Unpin shows only for a member node with a run payload when the engine allows pinning
+  (`canPinNodes`). It calls `GraphNodePinningService.pin/unpin(runId, nodeId)` against the run
+  that produced the data, disables while a request is in flight and renders a failure in the
+  alert slot. A user pin/unpin override wins over the run-state `pinned` fallback.
+- Footer debug actions (Test step, Run from node, Retry from failed) show for member nodes when
+  the engine allows testing steps. Retry from failed keys off the payload state, not the run
+  state. They call `GraphNodeExecutionService.testStep/runFromNode/retryFromFailed` with the
+  workflow-input values (form plus fields, else the document input defaults) and switch to the
+  Output tab on a result.
+- Disable/Delete write through `GraphWorkflowDocumentStore.updateNode/removeNode`; Delete closes
+  the panel. Inline saves write `inputBindings`, `parameters`, `disabled` and `metadata` through
+  `updateNode`, never a component-local copy.
+
+## Styling
+
+- Class strings live in `theme.ts` (`graphNodeInspectionTheme`, `graphNodeInspectionTabsTheme`):
+  header, tabs host, pane, facts, issues, nested-node slots, footer and `iconSize`. Every colour
+  utility carries its `dark:` counterpart; sizes derive from `--dcf-control-height`.
+- No component stylesheet.
+
+## Gotchas (do not regress)
+
+- There is no `theme` input / `resolvedTheme()` override surface yet (protected `theme` class map
+  only). The public override surface is the open part of TICKET-29-12-2026-03; do not add one
+  without the owner's decision.
+- `Retry from failed` keys off the payload `state === 'failed'`, not `runState`.
+- A boundary node never exposes Delete, Disable, debug actions or Pin; output boundary values
+  are read-only.
+- Workflow store write failures are logged with `console.warn` and never thrown into the view.
+
+## Accessibility
+
+The header actions carry localized labels; the status badge pairs icon and text; footer actions
+are kit buttons with `aria-label`; every user-facing label resolves through the locale service
+(`graph.editor.node.*`), icons are `aria-hidden` (kit icon default).
+
+## Spec and story
+
+`graph-node-inspection.stories.ts` beside this file: `memberWithRunPayload`,
+`memberWithoutPayload`, `memberFailedRun`, `memberFailedNode`, `boundaryInput`, `boundaryOutput`,
+`memberIdle`, `memberRunningBadge`, `memberBlockedBadge`, `memberSkippedBadge`,
+`memberPendingNoPayload`, `memberReadyNoPayload` and the closing `DarkMode`. Also
+`graph-node-inline-editor.stories.ts`, `graph-node-pin.stories.ts`,
+`graph-node-run-from-node.stories.ts`, `graph-node-inspection-status.stories.ts` and
+`graph-workflow-input-editor.stories.ts`.
+
+Specs beside this file: `graph-node-inspection.component.spec.ts`,
+`graph-node-inspection.pin.spec.ts`, `graph-node-inspection-readonly.spec.ts`,
+`graph-node-inspection.status.spec.ts`, `graph-node-run-from-node.spec.ts`,
+`graph-node-inline-editor.component.spec.ts` and `graph-node-pinning.service.spec.ts`. Run with
+`npm run test:fast -- --include='diagrams/components/graph/components/graph-node-inspection/**/*.spec.ts'`.
