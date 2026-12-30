@@ -38,14 +38,18 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 
 `app-graph-renderer` auto-arranges a document when it opens it (initial seed and
 loaded workflow documents): once `ng-diagram` is initialized and every projected
-node/port is measured, it calls the same `arrangeWorkflow` path as the toolbar
-Arrange button, then fits the viewport. The layout is forced even when the
-document carries saved positions; the automatic run does not mark the document
-store dirty and records no history/undo step. A newer load, a document version
-change (user edit) or teardown cancels a pending run, so it never loops or fights
-later drags. Undo/redo restores keep their positions, and the arranged manual
-edge routes survive the load-time reconciles until the next user edit clears
-them.
+node plus at least one port is measured, it calls the same `arrangeWorkflow` path
+as the toolbar Arrange button, then fits the viewport. The layout is forced even
+when the document carries saved positions; the automatic run does not mark the
+document store dirty and records no history/undo step. A newer load, a document
+version change (user edit) or teardown cancels a pending run, so it never loops
+or fights later drags. The arrange is skipped while a run is in flight or its
+results are active (`isRunning` / `executionActive`), checked both when
+scheduling and right before arranging; an `?autorun` load awaits
+`whenLoadArrangeSettled()` before starting the run, so the graph still opens
+arranged when the canvas measures in time. Undo/redo and replay restores keep
+their positions, and the arranged manual edge routes survive the load-time
+reconciles until the next user edit clears them.
 
 ## Schema-driven parameter renderers
 

@@ -343,9 +343,13 @@ export class GraphPage implements OnInit, OnDestroy {
         this.workflowRunnable.set(summary?.runnable !== false);
         if (document) {
           this.workflowName.set(document.name ?? this.workflowId);
-          this.renderer?.restoreFromDocument({ document });
+          if (this.replayRun) this.renderer?.restoreFromDocument({ document }, false);
+          else this.renderer?.restoreFromDocument({ document });
           if (this.replayRun) await this.replayRecordedRun(this.replayRun, document);
-          else if (this.autorun) await this.runWorkflow();
+          else if (this.autorun) {
+            await this.renderer?.whenLoadArrangeSettled?.();
+            await this.runWorkflow();
+          }
           return;
         }
       }
@@ -361,9 +365,13 @@ export class GraphPage implements OnInit, OnDestroy {
       const document = loaded ? (loaded.document ?? (loaded as unknown as GraphWorkflowDocument)) : null;
       if (!document) return;
       this.workflowName.set(document.name ?? '');
-      this.renderer?.restoreFromDocument({ document });
+      if (this.replayRun) this.renderer?.restoreFromDocument({ document }, false);
+      else this.renderer?.restoreFromDocument({ document });
       if (this.replayRun) await this.replayRecordedRun(this.replayRun, document);
-      else if (this.autorun) await this.runWorkflow();
+      else if (this.autorun) {
+        await this.renderer?.whenLoadArrangeSettled?.();
+        await this.runWorkflow();
+      }
     } catch {
       // Backend without a saved workflow: keep the canvas-derived document.
     }
@@ -838,7 +846,9 @@ export class GraphPage implements OnInit, OnDestroy {
         this.documentStore.document() ?? ({} as GraphWorkflowDocument)
       );
       if (executed !== loaded) {
-        this.renderer?.restoreFromDocument({ document: result.document });
+        // Replay restore keeps the executed version's saved positions; the
+        // load-time auto-arrange must not replace them.
+        this.renderer?.restoreFromDocument({ document: result.document }, false);
         graphRunLog.recordLifecycle('restored', `Restored the version executed by run '${runId}'.`, { runId });
       }
     }

@@ -81,14 +81,18 @@ The graph editor is a document editor, not a hidden orchestrator.
   canvas to the document and never runs a workflow on its own.
 - Opening or loading a workflow document (first seed or a loaded saved document)
   automatically runs the toolbar's Arrange path once per loaded document: after
-  the canvas has measured every node and port it computes the layout, applies the
-  computed manual edge routes and fits the viewport. Saved positions are replaced
-  by the arranged layout; the automatic run leaves the store clean (not dirty),
-  records no history/undo step and never re-runs after later user edits (a newer
-  load, a document version change or teardown cancels a pending run). History
-  restores (undo/redo) keep their restored positions unchanged. The manual edge
-  routes from the arranged layout survive the load-time reconciles and are
-  dropped on the next user edit, returning edges to automatic routing.
+  the canvas has measured every projected node and at least one port it computes
+  the layout, applies the computed manual edge routes and fits the viewport.
+  Saved positions are replaced by the arranged layout; the automatic run leaves
+  the store clean (not dirty), records no history/undo step and never re-runs
+  after later user edits (a newer load, a document version change or teardown
+  cancels a pending run). It is skipped when a run is in flight or its results
+  are active (`isRunning` / `executionActive`), checked when scheduling and
+  again right before arranging; an `?autorun` load awaits the arrange before
+  starting the run so the workflow still opens arranged. History restores
+  (undo/redo) and replay restores keep their restored positions unchanged. The
+  manual edge routes from the arranged layout survive the load-time reconciles
+  and are dropped on the next user edit, returning edges to automatic routing.
 - Execution is explicit: `GraphExecutionService` / `GraphRunClient` call the
   configured backend (`GRAPH_BACKEND_URL`), and run state lands in the
   singleton stores (`graphExecutionState`, `graphRunLog`, `graphInspection`).

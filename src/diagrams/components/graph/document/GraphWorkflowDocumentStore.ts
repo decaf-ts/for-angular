@@ -358,13 +358,16 @@ export class GraphWorkflowDocumentStore {
    * dispatches the returned positions as the SAME `node.moves`/`boundary.moves`
    * commands a drag-end produces, so drag and auto-layout share one commit path,
    * one history step and one autosave notification. The computed edge routes
-   * are kept in canvas-only store state for {@link arrangedEdgeRoutes}.
+   * are kept in canvas-only store state for {@link arrangedEdgeRoutes}. When
+   * the document version changes while the layout is being computed, the stale
+   * moves are dropped and nothing is dispatched.
    * @param options - Layout mode/spacing options; defaults to READABILITY.
    * @param boxes - Measured canvas box per node id, boundary badges and port handles included.
    * @param markDirty - When `false` the previous dirty flag is restored after the
    *   layout commits, so an automatic arrange on document load leaves the store
    *   clean (the document is still accepted and its version advances).
-   * @returns {Promise<boolean>} true when at least one node moved.
+   * @returns {Promise<boolean>} true when at least one node moved on the
+   *   current document version.
    */
   async arrange(
     options?: GraphLayoutOptions,
@@ -376,8 +379,15 @@ export class GraphWorkflowDocumentStore {
       this.arrangedEdges = {};
       return false;
     }
+    const version = this.versionSignal();
     const snapshot = this.snapshot();
     const result = await this.computeLayout(snapshot, options, boxes);
+    if (this.versionSignal() !== version) {
+      // The document changed while the layout was computed: the moves would
+      // overwrite newer edits, so abort instead of dispatching stale positions.
+      this.arrangedEdges = {};
+      return false;
+    }
     this.arrangedEdges = result.edges ?? {};
     const moves: GraphDiagramNodeMove[] = Object.entries(result.nodes).map(([nodeId, { x, y }]) => ({
       nodeId,
