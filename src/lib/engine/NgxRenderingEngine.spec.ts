@@ -17,6 +17,7 @@ import {
   inject,
   InjectionToken,
   input,
+  model as ngModel,
   provideZonelessChangeDetection,
   signal,
   TemplateRef,
@@ -177,6 +178,27 @@ class SpecDecafComponent extends DcfBaseDirective {
 }
 
 /**
+ * @description Spec-local node instrument declaring `name` as a read-only input signal.
+ * @summary Reproduces the node-dispatch bug: a `name = input()` signal must be unwrapped before
+ * the engine hands the field name to a node handler.
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-spec-name-input',
+  template: `<div data-testid="spec-name-input"></div>`,
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class SpecNameInputComponent {
+  /** @description Field name supplied by the renderer as a read-only input signal. */
+  readonly name = input<string>('');
+  /** @description Node handler registry declared as a model signal. */
+  readonly handlers = ngModel<Record<string, unknown>>({});
+  /** @description Output emitted by the node to trigger engine event dispatch. */
+  readonly changeEvent = new EventEmitter<unknown>();
+}
+
+/**
  * @description Spec-local handler-ready decorated model.
  * @summary Replaces the deleted login fixture model as the model-source subject with real field
  * metadata: `@uielement`-decorated required fields whose controls the engine registers into the
@@ -248,6 +270,7 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
     NgxRenderingEngine.registerComponent('ngx-decaf-fixture-node', FixtureNodeComponent, true);
     NgxRenderingEngine.registerComponent('ngx-decaf-fixture-leaf', FixtureLeafComponent, true);
     NgxRenderingEngine.registerComponent('ngx-decaf-spec-item', SpecItemComponent, true);
+    NgxRenderingEngine.registerComponent('ngx-decaf-spec-name-input', SpecNameInputComponent, true);
     hostFixture = TestBed.createComponent(HostComponent);
     host = hostFixture.componentInstance;
     hostFixture.detectChanges();
@@ -999,6 +1022,32 @@ describe('NgxRenderingEngine (unified pipeline)', () => {
       external.unsubscribe();
       item.onClick();
       expect(externalEvents.length).toBe(2);
+    });
+
+    it('passes a read-only signal input name to a node handler', () => {
+      const names: unknown[] = [];
+      const result = engine.renderRequest({
+        source: {
+          kind: 'component',
+          component: SpecNameInputComponent,
+          props: {
+            name: 'settingsRow',
+            handlers: {
+              changeEvent: (_component: unknown, _event: unknown, name: unknown): void => {
+                names.push(name);
+              },
+            },
+          },
+        },
+        injector: host.injector,
+        vcr: host.vcr,
+      });
+      hostFixture.detectChanges();
+      const instance = result.instance as unknown as SpecNameInputComponent;
+      expect(instance.name()).toBe('settingsRow');
+      instance.changeEvent.emit({ value: 'x' });
+      expect(names).toEqual(['settingsRow']);
+      result.session.destroy();
     });
 
     it('routes every materialized node output to the session sink (REV-06)', () => {
