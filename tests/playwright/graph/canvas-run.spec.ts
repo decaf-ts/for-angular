@@ -452,16 +452,16 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     // R4-8: double-click opens the unified split view; pre-run it renders the
     // CRUD center pane only (the run panes are omitted).
     await openNodeEditor(page, ADDED);
-    const addedInspection = page.locator('.graph-node-inspection');
+    const addedInspection = page.locator('[data-testid="graph-node-view"]');
     await expect(addedInspection).toBeVisible({ timeout: 10_000 });
     const levelField = addedInspection
-      .locator('.graph-node-inline-editor__param-row')
+      .locator('app-graph-node-inline-editor label')
       .filter({ hasText: 'Log level' })
       .first();
     await expect(levelField).toBeVisible();
-    await levelField.locator('ion-input input').fill(EDITED_LITERAL);
-    await addedInspection.locator('.graph-node-inline-editor__save').click();
-    await addedInspection.locator('.graph-node-inspection__close').click();
+    await levelField.locator('xpath=following-sibling::ngx-decaf-input//input').fill(EDITED_LITERAL);
+    await addedInspection.locator('app-graph-node-inline-editor button').filter({ hasText: 'Save' }).click();
+    await addedInspection.locator('[data-testid="graph-node-view-close"]').click();
     await expect(addedInspection).toBeHidden({ timeout: 10_000 });
 
     // ── Step 3.5: pin the added node (D4 data pinning) ───────────────────
@@ -523,14 +523,14 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     expect(await isPortConnected(page, ADDED, 'value__out')).toBe(true);
     // The edited literal restored: reopening the editor shows `level` = warn.
     await openNodeEditor(page, ADDED);
-    const restoredInspection = page.locator('.graph-node-inspection');
+    const restoredInspection = page.locator('[data-testid="graph-node-view"]');
     await expect(restoredInspection).toBeVisible({ timeout: 10_000 });
     const restoredLevel = restoredInspection
-      .locator('.graph-node-inline-editor__param-row')
+      .locator('app-graph-node-inline-editor label')
       .filter({ hasText: 'Log level' })
       .first();
-    await expect(restoredLevel.locator('ion-input input')).toHaveValue(EDITED_LITERAL);
-    await restoredInspection.locator('.graph-node-inspection__close').click();
+    await expect(restoredLevel.locator('xpath=following-sibling::ngx-decaf-input//input')).toHaveValue(EDITED_LITERAL);
+    await restoredInspection.locator('[data-testid="graph-node-view-close"]').click();
 
     // The persisted wrapper itself carries the edited literal + new edges.
     const savedDocument = server.savedWrapper!.document;
@@ -607,17 +607,15 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     );
     // The added node's stored result carries the edited literal as its input.
     await openNodeEditor(page, ADDED);
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    // Post-run node dock: Output is the default tab with the run viewers.
-    const outputPane = inspection.locator('.graph-node-inspection__output');
-    const inputsViewer = outputPane.locator('app-graph-io-viewer').nth(0);
+    // Post-run node dialog: the input column viewer carries the edited literal.
+    const inputsViewer = inspection.locator('[data-column="input"] app-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.locator('.graph-io__json')).toContainText(EDITED_LITERAL);
-    await expect(outputPane.locator('app-graph-io-viewer').nth(1).locator('.graph-io__json')).toBeVisible();
+    await expect(inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0)).toBeVisible();
     // Parameters still carries the editable CRUD form.
-    await inspection.locator('#node-inspection-tab-parameters').click();
-    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
 
     // ── Definition-of-done proof (PM-approved): the document the SERVER
     // persisted at save time equals the document the run consumed —

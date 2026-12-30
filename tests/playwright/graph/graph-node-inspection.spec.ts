@@ -170,15 +170,15 @@ async function startRun(page: Page): Promise<void> {
  * default tab when a payload exists and Parameters otherwise.
  */
 function panes(page: Page) {
-  const inspection = page.locator('.graph-node-inspection');
+  const inspection = page.locator('[data-testid="graph-node-view"]');
   return {
     inspection,
-    parametersTab: inspection.locator('#node-inspection-tab-parameters'),
-    outputTab: inspection.locator('#node-inspection-tab-output'),
-    crud: inspection.locator('.graph-node-inspection__pane--crud'),
-    output: inspection.locator('.graph-node-inspection__output'),
-    inputs: inspection.locator('.graph-node-inspection__output app-graph-io-viewer').nth(0),
-    outputs: inspection.locator('.graph-node-inspection__output app-graph-io-viewer').nth(1),
+    crud: inspection.locator('[data-pane="parameters"]'),
+    inputPane: inspection.locator('[data-column="input"]'),
+    output: inspection.locator('[data-column="output"]'),
+    inputs: inspection.locator('[data-column="input"] app-graph-io-viewer').nth(0),
+    outputs: inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0),
+    close: inspection.locator('[data-testid="graph-node-view-close"]'),
   };
 }
 
@@ -197,23 +197,23 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await mockBackend(page, backend);
     await gotoGraph(page);
 
-    // ── Pre-run: the SAME split view, with the run panes omitted (R4-8). ──
+    // ── Pre-run: the same node dialog, with empty run columns (R4-8). ──
     await openNodeEditor(page, SPLIT);
-    const { inspection, parametersTab, inputs, crud, outputs } = panes(page);
+    const { inspection, inputs, crud, outputs, close } = panes(page);
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     // The old pre-run Ionic edit modal is gone (R4-8).
     await expect(page.locator('ion-modal')).toBeHidden();
     // CENTER pane carries the editable inline CRUD form.
-    await expect(parametersTab).toHaveAttribute('aria-selected', 'true');
     await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
-    await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
     // The run input/output viewers are omitted for an un-ran node.
     await expect(inputs).toHaveCount(0);
     await expect(outputs).toHaveCount(0);
-    await inspection.locator('.graph-node-inspection__close').click();
+    await expect(inspection.locator('[data-column="input"]')).toContainText('No input data');
+    await expect(inspection.locator('[data-column="output"]')).toContainText('No output data');
+    await close.click();
     await expect(inspection).toBeHidden();
 
-    // ── Post-run: the same dock, Output default with both I/O viewers. ─────
+    // ── Post-run: the same dialog with both I/O columns populated. ─────
     await startRun(page);
     const split = getNodeArticle(page, SPLIT);
     await expect(split).toHaveClass(/graph-node--succeeded/);
@@ -224,9 +224,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(page.locator('ion-modal')).toBeHidden();
     await expect(inputs).toBeVisible();
     await expect(outputs).toBeVisible();
-    await expect(inspection).not.toHaveClass(/graph-node-inspection--crud-only/);
-    // Parameters still carries the editable CRUD form when selected.
-    await parametersTab.click();
+    // Parameters still carries the editable CRUD form.
     await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
   });
 
@@ -246,30 +244,27 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(split).toHaveClass(/graph-node--succeeded/);
     await split.dblclick({ force: true });
 
-    const { inspection, parametersTab, outputTab, crud, inputs, outputs } = panes(page);
+    const { inspection, crud, inputs, outputs } = panes(page);
     await expect(inspection).toBeVisible();
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Split');
-    await expect(outputTab).toHaveAttribute('aria-selected', 'true');
+    await expect(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('Split');
 
-    // LEFT viewer: the populated "Run inputs" pane.
+    // LEFT column viewer: the populated "Run inputs" payload.
     const inputsViewer = inputs;
     await expect(inputsViewer).toBeVisible();
-    await expect(inputsViewer.locator('.graph-io__title')).toHaveText('Run inputs');
     await expect(inputsViewer.locator('.graph-io__json')).toContainText('Hello');
     expect((await inputsViewer.locator('.graph-io__json').textContent())?.trim().length).toBeGreaterThan(0);
 
-    // RIGHT viewer: the populated "Run outputs" pane.
+    // RIGHT column viewer: the populated "Run outputs" payload.
     const outputsViewer = outputs;
     await expect(outputsViewer).toBeVisible();
-    await expect(outputsViewer.locator('.graph-io__title')).toHaveText('Run outputs');
     await expect(outputsViewer.locator('.graph-io__json')).toContainText('5');
     expect((await outputsViewer.locator('.graph-io__json').textContent())?.trim().length).toBeGreaterThan(0);
 
-    // No pane renders the explicit empty state on a populated run.
-    await expect(inspection.locator('.graph-node-inspection__empty')).toHaveCount(0);
+    // No column renders the explicit empty state on a populated run.
+    await expect(inspection.locator('[data-column="input"]')).not.toContainText('No input data');
+    await expect(inspection.locator('[data-column="output"]')).not.toContainText('No output data');
 
     // Parameters keeps the editable CRUD form.
-    await parametersTab.click();
     await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
   });
 
@@ -287,33 +282,25 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(split).toHaveClass(/graph-node--succeeded/);
     await split.dblclick({ force: true });
 
-    const { inspection, parametersTab, outputTab, crud, inputs, outputs } = panes(page);
+    const { inspection, crud, inputs, outputs } = panes(page);
     await expect(inspection).toBeVisible();
 
-    // A failed fetch has no payload, so Parameters is the default; the explicit
-    // failed state and retry live on the Output tab.
-    await expect(parametersTab).toHaveAttribute('aria-selected', 'true');
-    await outputTab.click();
-    await expect(outputTab).toHaveAttribute('aria-selected', 'true');
-
-    // The failed state is explicit: never a blank panel.
-    const retry = inspection.locator('.graph-node-inspection__retry');
+    // A failed fetch has no payload: both side columns render the explicit
+    // failed state with a retry action, never a blank panel.
+    const retry = inspection.locator('[data-column="input"] button').filter({ hasText: 'Retry result fetch' });
     await expect(retry.first()).toBeVisible({ timeout: 15_000 });
-    await expect(inspection.locator('.graph-node-inspection__output .graph-node-inspection__empty')).toContainText(
-      'The run result could not be fetched.'
-    );
+    await expect(inspection.locator('[data-column="output"]')).toContainText('Could not fetch the run result');
+    await expect(inspection.locator('[data-column="output"]')).toContainText('The run result could not be fetched.');
 
-    // The CRUD tab survives the failed fetch.
-    await parametersTab.click();
+    // The CRUD pane survives the failed fetch.
     await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
-    await outputTab.click();
 
     // The backend now serves the stored result; retry populates the viewers.
     backend.serveResult = true;
     await retry.first().click();
     await expect(inputs.locator('.graph-io__json')).toContainText('Hello');
     await expect(outputs.locator('.graph-io__json')).toContainText('5');
-    await expect(inspection.locator('.graph-node-inspection__empty')).toHaveCount(0);
+    await expect(inspection.locator('[data-column="input"]')).not.toContainText('No input data');
   });
 
   test('workflow-input boundary double-click opens editable CRUD bound to the run form (G3-13)', async ({
@@ -329,19 +316,19 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
 
     // ── Input boundary: editable workflow-input CRUD in the CENTER pane. ─────
     await openNodeEditor(page, INPUT_COUNT);
-    const { inspection, crud } = panes(page);
+    const { inspection, crud, close } = panes(page);
     await expect(inspection).toBeVisible();
 
     const editor = crud.locator('app-graph-workflow-input-editor');
     await expect(editor).toBeVisible();
-    const control = editor.locator('.graph-workflow-input-editor__control');
+    const control = editor.locator('input').first();
     await expect(control).toBeVisible();
     await expect(control).toHaveValue('1');
 
     // Edit the boundary's own form control, then run: the run submits the
     // renderer's edited workflow-input value, never a hardcoded demo input.
     await control.fill('7');
-    await inspection.locator('.graph-node-inspection__close').click();
+    await close.click();
     await expect(inspection).toBeHidden();
 
     await startRun(page);
@@ -362,16 +349,17 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await openNodeEditor(page, OUTPUT_RESULT);
     const { inspection, crud } = panes(page);
     await expect(inspection).toBeVisible();
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('result');
+    await expect(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('result');
 
     // Output boundaries render the read-only run value, never an editable form.
-    await expect(crud.locator('.graph-workflow-input-editor__field--readonly')).toBeVisible();
-    await expect(crud.locator('.graph-workflow-input-editor__control')).toHaveCount(0);
+    const readOnlyEditor = crud.locator('app-graph-workflow-input-editor');
+    await expect(readOnlyEditor).toBeVisible();
+    await expect(readOnlyEditor.locator('input').first()).not.toBeEditable();
 
     // The other demo input boundary stays editable.
-    await inspection.locator('.graph-node-inspection__close').click();
+    await panes(page).close.click();
     await openNodeEditor(page, INPUT_TEXT);
     await expect(panes(page).crud.locator('app-graph-workflow-input-editor')).toBeVisible();
-    await expect(panes(page).crud.locator('.graph-workflow-input-editor__control')).toBeVisible();
+    await expect(panes(page).crud.locator('app-graph-workflow-input-editor input').first()).toBeEditable();
   });
 });
