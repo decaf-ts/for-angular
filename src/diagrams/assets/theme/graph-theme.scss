@@ -45,14 +45,14 @@
   --gx-surface-inset: color-mix(in srgb, var(--dcf-color-text-primary, #111827) 4%, transparent);
   /* Flat surfaces: the former field/canvas gradients are gone. */
   --gx-field-gradient: var(--dcf-background-color, #ffffff);
-  /* Canvas sits at least 30% darker than the surrounding app surface in both
-     palettes (70% kit background + 30% black: #ffffff -> ~#b3b3b3 light,
-     #111827 -> ~#0c111b dark), so the graph workspace reads apart from the app
-     around it. Mixing the kit tokens keeps the dark palette automatic. */
+  /* Canvas sits slightly darker than the surrounding app surface so the graph
+     workspace reads apart from the app around it: light 92% kit background +
+     8% black (#ffffff -> ~#ebebeb), dark 70% kit background + 30% black
+     (#111827 -> ~#0c111b, declared in gx-dark-vars). */
   --gx-canvas-bg: color-mix(
     in srgb,
-    var(--dcf-background-color, #ffffff) 70%,
-    var(--dcf-color-contrast-black, #000000) 30%
+    var(--dcf-background-color, #ffffff) 92%,
+    var(--dcf-color-contrast-black, #000000) 8%
   );
 
   // Borders
@@ -156,6 +156,14 @@
 }
 
 @mixin gx-dark-vars {
+  // Dark canvas keeps the deeper 70/30 mix so the workspace separates from
+  // the dark app surface (#111827 -> ~#0c111b).
+  --gx-canvas-bg: color-mix(
+    in srgb,
+    var(--dcf-background-color, #ffffff) 70%,
+    var(--dcf-color-contrast-black, #000000) 30%
+  );
+
   // Tokens whose kit base colour is constant across palettes need a lifted /
   // translucent value on dark surfaces.
   --gx-text-secondary: var(--dcf-color-gray-3, #d1d5db);
