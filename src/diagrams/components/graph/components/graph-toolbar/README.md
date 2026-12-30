@@ -71,9 +71,9 @@ split control and calls its save path directly.
 - BUG-29-12-2026-01: every button carries `theme.button` (`shrink-0 whitespace-nowrap`)
   and every cluster and chip `shrink-0`, so labels never wrap or clip inside a control; a narrow
   canvas (about 920 px with the dock open) makes the clusters wrap as units instead.
-- The root element keeps the `.graph-float-controls` class: `app-graph-renderer` observes
-  and measures it to park the add-node palette below the toolbar. Dropping the class
-  breaks that measurement.
+- The root element keeps the `.graph-float-controls` class as the toolbar hook; the
+  add-node palette is now a right-side offcanvas, so `app-graph-renderer` no longer
+  observes or measures the toolbar.
 - The toolbar only emits intents; persistence, run clients and snapshot restore live in
   the page.
 - It injects `GraphHistoryService`, `GraphAutoSaveService`,

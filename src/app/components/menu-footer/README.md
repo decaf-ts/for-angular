@@ -21,8 +21,8 @@ None — the shell instantiates it with no inputs. The component injects `NgxMen
 <app-menu-footer menuFooter />
 ```
 
-The action button is the kit `ngx-decaf-button` (`fill="clear"`, `expand="block"`) with the
-`ti-logout` sprite icon projected as content.
+The action button is the kit `ngx-decaf-button` (`fill="clear"`, `color="default"`,
+`expand="block"`) with the `ti-logout` sprite icon projected as content.
 
 ## Behavior contracts
 
@@ -32,19 +32,23 @@ The action button is the kit `ngx-decaf-button` (`fill="clear"`, `expand="block"
   logout mechanism in the app. Flagged to the owner as the smallest implementation.
 - **Visibility**: always visible. The app has no reactive "logged in" notion (the window flag
   is not a signal), so the button never hides itself.
-- **Collapsed rail** (`NgxMenuService.collapsed()`): renders the icon only, keeps an
-  accessible name through the translated `ariaLabel` input of the kit button (it must be the
-  input, not an attribute — the host `ngx-decaf-button` has no implicit role) and keeps the
-  kit button's visible focus ring.
-- **Expanded**: icon plus the translated label (`menu.logout`).
+- **Collapsed rail** (`NgxMenuService.collapsed()`): renders the icon only, centred in a
+  `--dcf-control-height` square with no horizontal padding so it fits the 48px rail
+  (`--dcf-sidebar-width`); keeps an accessible name through the translated `ariaLabel` input
+  of the kit button (it must be the input, not an attribute — the host `ngx-decaf-button` has
+  no implicit role) and keeps the kit button's visible focus ring.
+- **Expanded**: icon plus the translated label (`menu.logout`) with the menu footer item
+  metrics (control height, `px-2.5`, 7/18 icon, `text-sm` label).
 - **i18n**: `menu.logout` lives ONLY in the app catalogs `src/assets/i18n/en.json`
   ("Logout") and `src/assets/i18n/pt.json` ("Sair") — never in `src/lib/i18n/data`.
 
 ## Styling
 
-All class strings live in `theme.ts` (`appMenuFooterTheme`: `root`, `icon`, `label` slots),
-Tailwind utilities consistent with the menu footer (`dcf-menu-footer` token pair in the menu
-theme: `border-gray-200 dark:border-gray-700`). No new design tokens, no page-level SCSS.
+All class strings live in `theme.ts` (`appMenuFooterTheme`: `root`, `rootCollapsed`, `icon`,
+`iconCollapsed`, `label`; `appMenuFooterButtonTheme` holds the kit button `theme` overrides
+for the expanded and collapsed states). Colours read the menu row tokens (`text-menu-muted`,
+`hover:bg-menu-hover`, `hover:text-menu-text`) so the footer follows the same surface tokens
+as the generated menu items in both palettes. No new design tokens, no page-level SCSS.
 
 ## Gotchas (do not regress)
 

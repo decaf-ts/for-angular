@@ -90,124 +90,206 @@
       [attr.aria-label]="annotationsLabel()"
     >
       @for (view of annotationViews(); track view.annotation.id) {
-        <article
-          [class]="'graph-annotation ' + annotationTheme.note + (view.lightInk ? ' graph-annotation--light-ink' : '')"
-          data-graph-annotation
+        <div
+          [class]="annotationTheme.shell"
           [style.left.px]="view.left"
           [style.top.px]="view.top"
           [style.width.px]="view.width"
           [style.height.px]="view.height"
-          [style.--graph-annotation-fill]="view.annotation.color || defaultAnnotationColor"
         >
-          <header
-            [class]="'graph-annotation__header ' + annotationTheme.header"
-            [title]="annotationHeaderLabel()"
-            (pointerdown)="onAnnotationPointerDown($event, view.annotation)"
+          @if (canEditWorkflow()) {
+            <div [class]="annotationTheme.toolbar">
+              <ngx-decaf-button
+                [unstyled]="true"
+                [className]="'graph-annotation__delete ' + annotationTheme.toolbarButton"
+                [ariaLabel]="removeNoteLabel()"
+                [attr.title]="removeNoteLabel()"
+                (pointerdown)="$event.stopPropagation()"
+                (clickEvent)="removeAnnotation(view.annotation.id, $event)"
+              >
+                <ngx-decaf-icon
+                  name="trash"
+                  [size]="annotationTheme.iconSize"
+                />
+              </ngx-decaf-button>
+              <ngx-decaf-button
+                [unstyled]="true"
+                [className]="'graph-annotation__color ' + annotationTheme.toolbarButton"
+                [ariaLabel]="annotationColorLabel()"
+                [attr.title]="annotationColorLabel()"
+                [ariaHasPopup]="'menu'"
+                [ariaExpanded]="annotationColorPickerId() === view.annotation.id"
+                [ariaControls]="colorPickerId(view.annotation.id)"
+                (pointerdown)="$event.stopPropagation()"
+                (clickEvent)="toggleAnnotationColorPicker(view.annotation.id)"
+              >
+                <ngx-decaf-icon
+                  name="palette"
+                  [size]="annotationTheme.iconSize"
+                />
+              </ngx-decaf-button>
+              <ngx-decaf-dropdown
+                [id]="colorPickerId(view.annotation.id)"
+                [isOpen]="annotationColorPickerId() === view.annotation.id"
+                [ariaLabel]="annotationColorLabel()"
+                [baseClassName]="annotationTheme.swatchPanel"
+                (closeEvent)="closeAnnotationColorPicker()"
+              >
+                @for (preset of annotationColorPresets; track preset.color) {
+                  <ngx-decaf-dropdown-item
+                    [checked]="isAnnotationColorSelected(view.annotation, preset.color)"
+                    [ariaLabel]="annotationColorLabelOf(preset)"
+                    [baseClassName]="annotationTheme.swatchItem"
+                    [className]="
+                      isAnnotationColorSelected(view.annotation, preset.color)
+                        ? annotationTheme.swatchItemSelected
+                        : ''
+                    "
+                    (clickEvent)="updateAnnotationColor(view.annotation.id, preset.color)"
+                  >
+                    <span
+                      [class]="annotationTheme.swatchDot"
+                      [style.background]="preset.color"
+                    >
+                      @if (isAnnotationColorSelected(view.annotation, preset.color)) {
+                        <ngx-decaf-icon
+                          name="check"
+                          [size]="annotationTheme.swatchIconSize"
+                          [class]="annotationTheme.swatchCheck"
+                          aria-hidden="true"
+                        />
+                      }
+                    </span>
+                  </ngx-decaf-dropdown-item>
+                }
+                <ngx-decaf-dropdown-item
+                  [ariaLabel]="annotationCustomColorLabel()"
+                  [baseClassName]="annotationTheme.swatchItem"
+                  (clickEvent)="openCustomColorPicker(customColorInput)"
+                >
+                  <span
+                    [class]="annotationTheme.swatchCustom"
+                    aria-hidden="true"
+                  >
+                    <ngx-decaf-icon
+                      name="plus"
+                      [size]="annotationTheme.swatchIconSize"
+                      [class]="annotationTheme.swatchPlus"
+                    />
+                  </span>
+                </ngx-decaf-dropdown-item>
+              </ngx-decaf-dropdown>
+              <input
+                #customColorInput
+                type="color"
+                [class]="'gx-field-focus ' + annotationTheme.colorInput"
+                tabindex="-1"
+                [attr.aria-label]="annotationCustomColorLabel()"
+                [value]="annotationCustomColorInputValue(view.annotation)"
+                (change)="onAnnotationCustomColorChange(view.annotation.id, $event)"
+              />
+            </div>
+          }
+          <article
+            [class]="'graph-annotation ' + annotationTheme.note + (view.lightInk ? ' graph-annotation--light-ink' : '')"
+            data-graph-annotation
+            [style.--graph-annotation-fill]="view.annotation.color || defaultAnnotationColor"
           >
-            <ngx-decaf-icon
-              name="grip-vertical"
-              [size]="annotationTheme.iconSize"
-              [class]="annotationTheme.grip"
-            />
-            <ngx-decaf-button
-              [unstyled]="true"
-              [className]="'graph-annotation__delete ' + annotationTheme.deleteButton"
-              [ariaLabel]="removeNoteLabel()"
-              [title]="removeNoteLabel()"
-              (pointerdown)="$event.stopPropagation()"
-              (clickEvent)="removeAnnotation(view.annotation.id, $event)"
+            <header
+              [class]="'graph-annotation__header ' + annotationTheme.header"
+              [title]="annotationHeaderLabel()"
+              (pointerdown)="onAnnotationPointerDown($event, view.annotation)"
             >
               <ngx-decaf-icon
-                name="x"
+                name="grip-vertical"
                 [size]="annotationTheme.iconSize"
+                [class]="annotationTheme.grip"
               />
-            </ngx-decaf-button>
-          </header>
-          <textarea
-            [class]="'graph-annotation__text ' + annotationTheme.text"
-            [value]="view.annotation.text"
-            [attr.aria-label]="noteTextLabel()"
-            [placeholder]="notePlaceholder()"
-            (pointerdown)="$event.stopPropagation()"
-            (change)="updateAnnotationText(view.annotation.id, $event)"
-          ></textarea>
-        </article>
+            </header>
+            <textarea
+              [class]="'graph-annotation__text ' + annotationTheme.text"
+              [value]="view.annotation.text"
+              [attr.aria-label]="noteTextLabel()"
+              [placeholder]="notePlaceholder()"
+              (pointerdown)="$event.stopPropagation()"
+              (change)="updateAnnotationText(view.annotation.id, $event)"
+            ></textarea>
+          </article>
+          @if (canEditWorkflow()) {
+            @for (direction of annotationResizeDirections; track direction) {
+              <button
+                type="button"
+                [class]="annotationTheme.resizeHandle + ' ' + annotationTheme.resizeHandles[direction]"
+                [attr.aria-label]="resizeNoteLabel(direction)"
+                [title]="resizeNoteLabel(direction)"
+                (pointerdown)="onAnnotationResizePointerDown($event, view.annotation, direction)"
+                (keydown)="onAnnotationResizeKeydown($event, view.annotation, direction)"
+              ></button>
+            }
+          }
+        </div>
       }
     </div>
 
-    <div
-      #paletteRoot
-      [class]="theme.root + ' graph-renderer__palette'"
-      [style.top.px]="paletteTop()"
+    <ngx-decaf-offcanvas
+      class="graph-renderer__palette"
+      [isOpen]="paletteOpen()"
+      (openEvent)="onPaletteOpened()"
+      (closeEvent)="closePalette()"
+      mode="slide"
+      side="right"
+      [overlay]="false"
+      [fullscreen]="false"
+      [escClose]="true"
+      [bgClose]="true"
+      [width]="'22rem'"
+      [title]="paletteHeaderText()"
+      [theme]="paletteOffcanvasTheme"
+      [closeButtonProps]="paletteCloseButtonProps()"
     >
+      <ngx-decaf-button
+        offcanvasHeader
+        shape="round"
+        color="light"
+        [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
+        [ariaPressed]="paletteShortcutsVisible()"
+        [ariaLabel]="paletteText('shortcuts', 'Keyboard shortcuts')"
+        [attr.title]="paletteText('shortcuts_hint', 'Keyboard shortcuts (?)')"
+        [className]="
+          'graph-renderer__palette-shortcuts-btn' +
+          (paletteShortcutsVisible() ? ' graph-renderer__palette-shortcuts-btn--active' : '')
+        "
+        (clickEvent)="toggleShortcuts()"
+      >
+        <ngx-decaf-icon
+          name="keyboard"
+          [size]="theme.iconSize"
+        />
+      </ngx-decaf-button>
+
       @if (paletteOpen()) {
-        <div
-          [class]="
-            theme.popup +
-            ' graph-renderer__palette-popup' +
-            (paletteAnchor()
-              ? ' graph-renderer__palette-popup--anchored'
-              : ' ' + theme.popupCentered)
-          "
-          [style]="palettePopupStyle()"
-          [style.max-height.px]="paletteMaxHeight()"
-          role="dialog"
-          [attr.aria-label]="paletteHeaderText()"
-        >
-          <div [class]="theme.popupHeader + ' graph-renderer__palette-popup-header'">
-            <span [class]="theme.popupTitle + ' graph-renderer__palette-title'">{{ paletteHeaderText() }}</span>
-            <div [class]="theme.headerActions + ' graph-renderer__palette-header-actions'">
-              @if (paletteStep() === 'action' && paletteTriggerFirst()) {
-                <ngx-decaf-button
-                  shape="round"
-                  fill="clear"
-                  color="light"
-                  ariaLabel="Back to triggers"
-                  title="Back to triggers"
-                  className="graph-renderer__palette-back"
-                  (clickEvent)="backToTriggerStep()"
-                >
-                  <ngx-decaf-icon
-                    name="chevron-left"
-                    [size]="theme.iconSize"
-                  />
-                </ngx-decaf-button>
-              }
-              <ngx-decaf-button
-                shape="round"
-                color="light"
-                [fill]="paletteShortcutsVisible() ? 'light' : 'clear'"
-                [ariaPressed]="paletteShortcutsVisible()"
-                ariaLabel="Keyboard shortcuts"
-                title="Keyboard shortcuts (?)"
-                [className]="
-                  'graph-renderer__palette-shortcuts-btn' +
-                  (paletteShortcutsVisible() ? ' graph-renderer__palette-shortcuts-btn--active' : '')
-                "
-                (clickEvent)="toggleShortcuts()"
-              >
-                <ngx-decaf-icon
-                  name="keyboard"
-                  [size]="theme.iconSize"
-                />
-              </ngx-decaf-button>
+        <div [class]="theme.body + ' graph-renderer__palette-body'">
+          @if (paletteSubtitleText(); as subtitle) {
+            <p [class]="theme.subtitle + ' graph-renderer__palette-subtitle'">{{ subtitle }}</p>
+          }
+
+          <div [class]="theme.search + ' graph-renderer__palette-search'">
+            @if (paletteCanGoBack()) {
               <ngx-decaf-button
                 shape="round"
                 fill="clear"
                 color="light"
-                ariaLabel="Close node picker"
-                className="graph-renderer__palette-close"
-                (clickEvent)="closePalette()"
+                [ariaLabel]="paletteText('back', 'Back')"
+                [attr.title]="paletteText('back', 'Back')"
+                className="graph-renderer__palette-back"
+                (clickEvent)="backPaletteView()"
               >
                 <ngx-decaf-icon
-                  name="x"
+                  name="chevron-left"
                   [size]="theme.iconSize"
                 />
               </ngx-decaf-button>
-            </div>
-          </div>
-
-          <div [class]="theme.search + ' graph-renderer__palette-search'">
+            }
             <ngx-decaf-icon
               name="search"
               [size]="theme.searchIconSize"
@@ -217,13 +299,13 @@
               <label
                 class="sr-only"
                 [attr.for]="paletteSearchId"
-              >Search nodes</label>
+              >{{ paletteText('search_label', 'Search nodes') }}</label>
               <ngx-decaf-input
                 #paletteSearch
                 [for]="paletteSearchId"
                 name="paletteSearch"
                 type="search"
-                placeholder="Search nodes…"
+                [placeholder]="paletteText('search_placeholder', 'Search nodes…')"
                 className="graph-renderer__palette-search-input [&::-webkit-search-cancel-button]:hidden"
                 [value]="paletteQuery()"
                 (inputEvent)="onPaletteQueryChange($event.value)"
@@ -235,7 +317,8 @@
                 shape="round"
                 fill="clear"
                 color="light"
-                ariaLabel="Clear node search"
+                [ariaLabel]="paletteText('clear_search', 'Clear node search')"
+                [attr.title]="paletteText('clear_search', 'Clear node search')"
                 className="graph-renderer__palette-search-clear"
                 (clickEvent)="clearPaletteQuery()"
               >
@@ -250,13 +333,24 @@
           @if (paletteShortcutsVisible()) {
             <ul
               [class]="theme.cheatsheet + ' graph-renderer__palette-cheatsheet'"
-              aria-label="Keyboard shortcuts"
+              [attr.aria-label]="paletteText('shortcuts', 'Keyboard shortcuts')"
             >
-              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">N</kbd><span>Add a node</span></li>
-              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">/</kbd><span>Focus search</span></li>
-              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">Cmd/Ctrl</kbd><kbd [class]="theme.kbd">K</kbd><span>Command palette</span></li>
-              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">?</kbd><span>Toggle this list</span></li>
-              <li [class]="theme.cheatsheetRow"><kbd [class]="theme.kbd">Esc</kbd><span>Close</span></li>
+              <li [class]="theme.cheatsheetRow">
+                <kbd [class]="theme.kbd">N</kbd><span>{{ paletteText('shortcut_add_node', 'Add a node') }}</span>
+              </li>
+              <li [class]="theme.cheatsheetRow">
+                <kbd [class]="theme.kbd">/</kbd><span>{{ paletteText('shortcut_focus_search', 'Focus search') }}</span>
+              </li>
+              <li [class]="theme.cheatsheetRow">
+                <kbd [class]="theme.kbd">Cmd/Ctrl</kbd><kbd [class]="theme.kbd">K</kbd>
+                <span>{{ paletteText('shortcut_command_palette', 'Command palette') }}</span>
+              </li>
+              <li [class]="theme.cheatsheetRow">
+                <kbd [class]="theme.kbd">?</kbd><span>{{ paletteText('shortcut_toggle_list', 'Toggle this list') }}</span>
+              </li>
+              <li [class]="theme.cheatsheetRow">
+                <kbd [class]="theme.kbd">Esc</kbd><span>{{ paletteText('shortcut_close', 'Close') }}</span>
+              </li>
             </ul>
           }
 
@@ -290,117 +384,219 @@
               className="graph-renderer__palette-retry m-3 self-start"
               (clickEvent)="reloadCatalogue()"
             >
-              Retry catalogue
+              {{ paletteText('retry_catalogue', 'Retry catalogue') }}
             </ngx-decaf-button>
-          } @else if (paletteEmpty()) {
+          } @else if (paletteSurface() !== 'commands' && paletteEmpty()) {
             <p
               [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
               role="status"
             >
-              No nodes are available in the catalogue.
+              {{ paletteText('no_nodes_catalogue', 'No nodes are available in the catalogue.') }}
             </p>
           }
 
-          @if (paletteStepSearchEmpty()) {
+          @if (paletteSearchEmpty()) {
             <p
               [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
               role="status"
             >
-              No nodes match "{{ paletteQuery() }}".
+              @if (paletteSurface() === 'commands') {
+                {{
+                  paletteTextWith('no_commands_match', 'No commands match "{query}".', { query: paletteQuery() })
+                }}
+              } @else {
+                {{ paletteTextWith('no_nodes_match', 'No nodes match "{query}".', { query: paletteQuery() }) }}
+              }
             </p>
           } @else if (paletteStepEmpty()) {
             <p
               [class]="theme.status + ' ' + theme.statusEmpty + ' graph-renderer__palette-status graph-renderer__palette-status--empty'"
               role="status"
             >
-              @if (paletteStep() === 'trigger') {
-                No trigger nodes are available in the catalogue.
+              @if (paletteSurface() === 'trigger') {
+                {{ paletteText('no_triggers', 'No trigger nodes are available in the catalogue.') }}
+                <ngx-decaf-button
+                  color="primary"
+                  fill="clear"
+                  size="small"
+                  className="graph-renderer__palette-show-all ml-2"
+                  (clickEvent)="showAllNodes()"
+                >
+                  {{ paletteText('show_all', 'Show all nodes') }}
+                </ngx-decaf-button>
               } @else {
-                No nodes are available for this step.
+                {{ paletteText('no_nodes_step', 'No nodes are available for this step.') }}
+                @if (paletteSurface() !== 'other-ways') {
+                  <ngx-decaf-button
+                    color="primary"
+                    fill="clear"
+                    size="small"
+                    className="graph-renderer__palette-show-all ml-2"
+                    (clickEvent)="showAllNodes()"
+                  >
+                    {{ paletteText('show_all', 'Show all nodes') }}
+                  </ngx-decaf-button>
+                }
               }
-              <ngx-decaf-button
-                color="primary"
-                fill="clear"
-                size="small"
-                className="graph-renderer__palette-show-all ml-2"
-                (clickEvent)="showAllNodes()"
-              >
-                Show all nodes
-              </ngx-decaf-button>
             </p>
           }
 
-          @if (!paletteStepSearchEmpty() && !paletteEmpty()) {
+          @if (!paletteSearchEmpty() && (paletteSurface() === 'commands' || !paletteEmpty())) {
             <div
               [class]="theme.list + ' graph-renderer__palette-list'"
               role="group"
               [attr.aria-label]="paletteHeaderText()"
             >
-              @if (paletteMode() === 'commands' && filteredPaletteCommands().length) {
-                <div
-                  [class]="theme.group + ' graph-renderer__palette-group'"
-                  role="group"
-                  aria-label="Commands"
-                >
-                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">Commands</p>
-                  @for (command of filteredPaletteCommands(); track command.id) {
-                    <ngx-decaf-button
-                      [unstyled]="true"
-                      [className]="theme.command + ' graph-renderer__palette-command'"
-                      (clickEvent)="command.run()"
+              @if (paletteSurface() === 'commands') {
+                @if (filteredPaletteCommands().length) {
+                  <div
+                    [class]="theme.group + ' graph-renderer__palette-group'"
+                    role="group"
+                    [attr.aria-label]="paletteText('commands_label', 'Commands')"
+                  >
+                    <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">
+                      {{ paletteText('commands_label', 'Commands') }}
+                    </p>
+                    @for (command of filteredPaletteCommands(); track command.id) {
+                      <ngx-decaf-button
+                        [unstyled]="true"
+                        [className]="theme.command + ' graph-renderer__palette-command graph-renderer__palette-item'"
+                        (clickEvent)="command.run()"
+                        (keydown)="onPaletteItemKeydown($event)"
+                      >
+                        {{ command.label }}
+                      </ngx-decaf-button>
+                    }
+                  </div>
+                }
+              } @else if (paletteSurface() === 'trigger') {
+                @for (entry of paletteTriggerEntries(); track entry.kind) {
+                  <ng-container
+                    [ngTemplateOutlet]="paletteEntry"
+                    [ngTemplateOutletContext]="{ $implicit: entry }"
+                  ></ng-container>
+                }
+                @if (!paletteSearchActive()) {
+                  <ngx-decaf-button
+                    [unstyled]="true"
+                    [className]="
+                      theme.entryButton + ' graph-renderer__palette-item graph-renderer__palette-other-ways'
+                    "
+                    (clickEvent)="openPaletteOtherWays()"
+                    (keydown)="onPaletteItemKeydown($event)"
+                  >
+                    <span [class]="theme.categoryIcon + ' graph-renderer__palette-icon'">
+                      <ngx-decaf-icon
+                        name="folder"
+                        [size]="'calc(var(--dcf-control-height)*5/9)'"
+                        [stroke]="2"
+                        [className]="theme.categoryIconSvg"
+                      />
+                    </span>
+                    <span [class]="theme.entryInfo + ' graph-renderer__palette-info'">
+                      <strong [class]="theme.entryTitle">{{ paletteText('other_ways_title', 'Other ways…') }}</strong>
+                      <small [class]="theme.entrySubtitle">{{
+                        paletteText('other_ways_description', 'Start with a node that is not a trigger')
+                      }}</small>
+                    </span>
+                    <span
+                      [class]="theme.chevron + ' graph-renderer__palette-chevron'"
+                      aria-hidden="true"
                     >
-                      {{ command.label }}
-                    </ngx-decaf-button>
-                  }
-                </div>
-              }
-
-              @if (!paletteQuery().trim() && paletteFavoriteEntries().length) {
-                <div
-                  [class]="theme.group + ' graph-renderer__palette-group'"
-                  role="group"
-                  aria-label="Favorites"
-                >
-                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">Favorites</p>
-                  @for (entry of paletteFavoriteEntries(); track entry.kind) {
-                    <ng-container
-                      [ngTemplateOutlet]="paletteEntry"
-                      [ngTemplateOutletContext]="{ $implicit: entry }"
-                    ></ng-container>
-                  }
-                </div>
-              }
-
-              @if (!paletteQuery().trim() && paletteRecentEntries().length) {
-                <div
-                  [class]="theme.group + ' graph-renderer__palette-group'"
-                  role="group"
-                  aria-label="Recent"
-                >
-                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">Recent</p>
-                  @for (entry of paletteRecentEntries(); track entry.kind) {
-                    <ng-container
-                      [ngTemplateOutlet]="paletteEntry"
-                      [ngTemplateOutletContext]="{ $implicit: entry }"
-                    ></ng-container>
-                  }
-                </div>
-              }
-
-              @for (group of paletteGroups(); track group.id) {
-                <div
-                  [class]="theme.group + ' graph-renderer__palette-group'"
-                  role="group"
-                  [attr.aria-label]="group.label"
-                >
-                  <p [class]="theme.groupTitle + ' graph-renderer__palette-group-title'">{{ group.label }}</p>
-                  @for (entry of group.entries; track entry.kind) {
-                    <ng-container
-                      [ngTemplateOutlet]="paletteEntry"
-                      [ngTemplateOutletContext]="{ $implicit: entry }"
-                    ></ng-container>
-                  }
-                </div>
+                      <ngx-decaf-icon
+                        name="chevron-right"
+                        [size]="theme.iconSize"
+                      />
+                    </span>
+                  </ngx-decaf-button>
+                }
+              } @else if (paletteSurface() === 'next' || paletteSurface() === 'other-ways') {
+                @for (category of paletteCategories(); track category.id) {
+                  <ngx-decaf-button
+                    [unstyled]="true"
+                    [className]="
+                      theme.entryButton + ' graph-renderer__palette-item graph-renderer__palette-category'
+                    "
+                    (clickEvent)="openPaletteCategory(category.id)"
+                    (keydown)="onPaletteItemKeydown($event)"
+                  >
+                    <span [class]="theme.categoryIcon + ' graph-renderer__palette-icon'">
+                      <ngx-decaf-icon
+                        [name]="category.icon"
+                        [size]="'calc(var(--dcf-control-height)*5/9)'"
+                        [stroke]="2"
+                        [className]="theme.categoryIconSvg"
+                      />
+                    </span>
+                    <span [class]="theme.entryInfo + ' graph-renderer__palette-info'">
+                      <strong [class]="theme.entryTitle">{{
+                        paletteText(category.labelKey, category.label)
+                      }}</strong>
+                      <small [class]="theme.entrySubtitle">{{
+                        paletteText(category.descriptionKey, category.description)
+                      }}</small>
+                    </span>
+                    <span
+                      [class]="theme.chevron + ' graph-renderer__palette-chevron'"
+                      aria-hidden="true"
+                    >
+                      <ngx-decaf-icon
+                        name="chevron-right"
+                        [size]="theme.iconSize"
+                      />
+                    </span>
+                  </ngx-decaf-button>
+                }
+                @if (paletteSurface() === 'next' && !paletteSearchActive()) {
+                  <div
+                    [class]="theme.separator + ' graph-renderer__palette-separator'"
+                    role="separator"
+                  ></div>
+                  <ngx-decaf-button
+                    [unstyled]="true"
+                    [className]="
+                      theme.entryButton + ' graph-renderer__palette-item graph-renderer__palette-add-trigger'
+                    "
+                    (clickEvent)="addAnotherTrigger()"
+                    (keydown)="onPaletteItemKeydown($event)"
+                  >
+                    <span [class]="theme.categoryIcon + ' graph-renderer__palette-icon'">
+                      <ngx-decaf-icon
+                        name="bolt"
+                        [size]="'calc(var(--dcf-control-height)*5/9)'"
+                        [stroke]="2"
+                        [className]="theme.categoryIconSvg"
+                      />
+                    </span>
+                    <span [class]="theme.entryInfo + ' graph-renderer__palette-info'">
+                      <strong [class]="theme.entryTitle">{{
+                        paletteText('add_another_trigger', 'Add another trigger')
+                      }}</strong>
+                      <small [class]="theme.entrySubtitle">{{
+                        paletteText(
+                          'add_another_trigger_description',
+                          'Triggers start your workflow. Workflows can have multiple triggers.'
+                        )
+                      }}</small>
+                    </span>
+                    <span
+                      [class]="theme.chevron + ' graph-renderer__palette-chevron'"
+                      aria-hidden="true"
+                    >
+                      <ngx-decaf-icon
+                        name="chevron-right"
+                        [size]="theme.iconSize"
+                      />
+                    </span>
+                  </ngx-decaf-button>
+                }
+              } @else {
+                @for (entry of paletteCategoryEntries(); track entry.kind) {
+                  <ng-container
+                    [ngTemplateOutlet]="paletteEntry"
+                    [ngTemplateOutletContext]="{ $implicit: entry }"
+                  ></ng-container>
+                }
               }
             </div>
           }
@@ -461,7 +657,8 @@
                     : theme.favoriteOff + ' graph-renderer__palette-favorite')
                 "
                 [ariaPressed]="isFavorite(entry)"
-                [ariaLabel]="(isFavorite(entry) ? 'Remove ' : 'Add to favorites: ') + entry.title"
+                [ariaLabel]="favoriteLabel(entry)"
+                [attr.title]="favoriteLabel(entry)"
                 (clickEvent)="toggleFavorite(entry, $event)"
               >
                 <ngx-decaf-icon
@@ -473,18 +670,17 @@
           </ng-template>
         </div>
       }
-    </div>
+    </ngx-decaf-offcanvas>
 
-    <div #floatingControls class="graph-renderer__floating-controls">
+    <div class="graph-renderer__floating-controls">
       <ng-content select="[graphFloatingControls]"></ng-content>
     </div>
 
     <app-graph-canvas-rail
-      #canvasRail
       [canEdit]="canEditWorkflow()"
       [panelOpen]="dockOpen()"
       [paletteOpen]="paletteOpen()"
-      [style.--graph-rail-top]="(paletteTop() ?? 80) + 'px'"
+      (pointerdown)="$event.stopPropagation()"
       (addNodeEvent)="togglePalette()"
       (searchEvent)="openPalette('commands')"
       (addNoteEvent)="addStickyNote()"

@@ -58,7 +58,8 @@ export class GraphGhostNodeTemplateComponent implements NgDiagramNodeTemplate<Gr
   }
 
   /**
-   * Requests the add-node palette anchored at the activation pointer.
+   * Requests the add-node palette, recording the activation pointer as the
+   * pending anchor.
    * @param event - The click or keyboard activation event.
    */
   onAddNode(event: Event): void {
