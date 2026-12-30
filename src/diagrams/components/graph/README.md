@@ -45,8 +45,12 @@ when the document carries saved positions; the automatic run does not mark the
 document store dirty and records no history/undo step. A newer load, a document
 version change (user edit) or teardown cancels a pending run, so it never loops
 or fights later drags. The arrange is skipped while a run is in flight or its
-results are active (`isRunning` / `executionActive`), checked both when
-scheduling and right before arranging; an `?autorun` load awaits
+results are active (`isRunning` / `executionActive`), checked when
+scheduling, right before arranging and through the arrange abort predicate
+after the layout computes: a run started while the layout is in flight makes
+`GraphWorkflowDocumentStore.arrange` drop the stale moves (no `node.moves`
+dispatched, routes cleared) and the renderer apply no routes, node updates or
+fit. An `?autorun` load awaits
 `whenLoadArrangeSettled()` before starting the run, so the graph still opens
 arranged when the canvas measures in time. Undo/redo and replay restores keep
 their positions, and the arranged manual edge routes survive the load-time

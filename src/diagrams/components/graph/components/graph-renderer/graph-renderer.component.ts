@@ -1764,13 +1764,23 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * @param markDirty - When `false` the document store keeps its previous dirty
    *   flag, so the automatic arrange on document load never marks the document
    *   dirty (the toolbar Arrange keeps the default `true`).
+   * @param shouldAbort - Optional predicate forwarded to the document store and
+   *   re-checked after it resolves; when it returns `true` the stale moves are
+   *   dropped and this method returns `false` without applying routes, node
+   *   moves or the fit (the load-time arrange aborts when a run starts or the
+   *   load is superseded while the layout computes).
    * @returns {Promise<boolean>} true when at least one node moved and the
    *   arranged layout is still the current document version.
    */
-  async arrangeWorkflow(markDirty = true): Promise<boolean> {
+  async arrangeWorkflow(markDirty = true, shouldAbort?: () => boolean): Promise<boolean> {
     const documentStore = this.documentStore;
     if (!documentStore) return false;
-    const arranged = await documentStore.arrange(undefined, this.measureNodeBoxes(), markDirty);
+    const arranged = await documentStore.arrange(undefined, this.measureNodeBoxes(), markDirty, shouldAbort);
+    if (shouldAbort?.()) {
+      this.arrangedEdgeRoutes = null;
+      this.arrangedEdgeRoutesVersion = -1;
+      return false;
+    }
     const version = documentStore.version();
     const routes = documentStore.arrangedEdgeRoutes();
     this.arrangedEdgeRoutes = Object.keys(routes).length ? routes : null;
@@ -3640,8 +3650,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * Waits (bounded) until ng-diagram is initialized and the rendered canvas
    * carries every projected node plus at least one measured port, then runs the
    * toolbar's {@link arrangeWorkflow} path and fits it. Aborts when a run is in
-   * flight or its results are active, checked when waiting and again right
-   * before arranging.
+   * flight or its results are active, checked when waiting, right before
+   * arranging, and again through the arrange abort predicate after the layout
+   * resolves, so a run started while the layout computes never receives the
+   * stale moves.
    */
   private async arrangeWhenCanvasMeasured(generation: number): Promise<void> {
     for (let attempt = 0; attempt < 20; attempt += 1) {
@@ -3655,7 +3667,10 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
         if (generation !== this.loadArrangeGeneration) return;
         if (this.documentStore?.version() !== this.loadArrangeVersion) return;
         if (this.runActiveForArrange()) return;
-        await this.arrangeWorkflow(false);
+        await this.arrangeWorkflow(
+          false,
+          () => generation !== this.loadArrangeGeneration || this.runActiveForArrange()
+        );
         return;
       }
       await new Promise<void>((resolve) => setTimeout(resolve, 150));
