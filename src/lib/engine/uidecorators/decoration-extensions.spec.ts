@@ -16,12 +16,11 @@ import {
   appendVisibilityGate,
   getUIAttributeKey,
   getVisibilityGates,
-  hideOn,
-  uielement,
   uimodel,
   UIKeys,
-  visibleIf,
   type UIVisibilityContext,
+  type UIVisibilityGateKind,
+  type UIVisibilityPredicate,
 } from '@decaf-ts/ui-decorators';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resolveDefinitionVisibility } from '../../shared/helpers';
@@ -40,6 +39,77 @@ const UI_DECORATOR_KEYS = {
   HIDE_ON: 'hideOn',
   UI_ELEMENT: UIKeys.ELEMENT,
 } as const;
+
+let anonymousVisibilityGateId = 0;
+
+function visibleIfBase(
+  predicate: UIVisibilityPredicate | UIVisibilityPredicate[],
+  options: { id?: string; kind?: UIVisibilityGateKind } = {}
+) {
+  const predicates = Array.isArray(predicate) ? predicate : [predicate];
+  const kind = options.kind ?? 'show';
+  const ids = predicates.map((predicateFn, index) => {
+    const base = options.id ?? (predicateFn.name || `visible-if:${++anonymousVisibilityGateId}`);
+    return predicates.length === 1 ? base : `${base}:${index}`;
+  });
+  return (target: object, propertyKey?: string | symbol) => {
+    predicates.forEach((predicateFn, index) => {
+      appendVisibilityGate(target, ids[index], kind, predicateFn, propertyKey);
+    });
+  };
+}
+
+function visibleIf(
+  predicate: UIVisibilityPredicate | UIVisibilityPredicate[],
+  options: { id?: string; kind?: UIVisibilityGateKind } = {}
+) {
+  return Decoration.for(UI_DECORATOR_KEYS.VISIBLE_IF)
+    .define({ decorator: visibleIfBase, args: [predicate, options] })
+    .apply();
+}
+
+function hideOnBase(...operations: string[]) {
+  return (target: object, propertyKey?: string | symbol) => {
+    visibleIfBase(({ operation }) => !operation || !operations.includes(operation), {
+      id: `hideOn:${operations.join(',')}`,
+      kind: 'hide',
+    })(target, propertyKey);
+    if (typeof propertyKey !== 'undefined') {
+      propMetadata(getUIAttributeKey(propertyKey.toString(), UIKeys.HIDDEN), operations)(target, propertyKey);
+    }
+  };
+}
+
+function hideOn(...operations: string[]) {
+  return Decoration.for(UI_DECORATOR_KEYS.HIDE_ON)
+    .define({ decorator: hideOnBase, args: operations })
+    .apply();
+}
+
+function uielementBase(tag: string | Record<string, unknown>, props?: Record<string, unknown>, serialize = false) {
+  return (original: object, propertyKey?: string | symbol) => {
+    if (typeof propertyKey === 'undefined') return;
+    if (typeof tag === 'object') {
+      props = tag;
+      tag = '';
+    }
+    const metadata = {
+      tag,
+      serialize,
+      props: Object.assign({}, props || {}, { name: propertyKey }),
+    };
+    return propMetadata(getUIAttributeKey(propertyKey.toString(), UIKeys.ELEMENT), metadata)(
+      original,
+      propertyKey
+    );
+  };
+}
+
+function uielement(tag: string | Record<string, unknown>, props?: Record<string, unknown>, serialize = false) {
+  return Decoration.for(UI_DECORATOR_KEYS.UI_ELEMENT)
+    .define({ decorator: uielementBase, args: [tag, props, serialize] })
+    .apply();
+}
 
 function snapshotDecorationRegistry(): DecorationRegistry {
   return Object.fromEntries(

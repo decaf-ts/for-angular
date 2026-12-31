@@ -1,8 +1,45 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PROJECT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const PROJECT_PACKAGE_NAME = '@decaf-ts/for-angular';
+
+function findProjectRoot(): string {
+  const starts = new Set<string>();
+  try {
+    starts.add(process.cwd());
+  } catch {}
+  try {
+    starts.add(dirname(fileURLToPath(import.meta.url)));
+  } catch {}
+  if (process.env['GITHUB_WORKSPACE']) starts.add(process.env['GITHUB_WORKSPACE']);
+
+  for (const start of starts) {
+    let current = resolve(start);
+    for (;;) {
+      const manifestPath = join(current, 'package.json');
+      if (existsSync(manifestPath)) {
+        try {
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { name?: unknown };
+          if (
+            manifest.name === PROJECT_PACKAGE_NAME &&
+            existsSync(join(current, 'src', 'lib')) &&
+            existsSync(join(current, 'src', 'app'))
+          ) {
+            return current;
+          }
+        } catch {}
+      }
+      const parent = dirname(current);
+      if (parent === current) break;
+      current = parent;
+    }
+  }
+
+  throw new Error(`Could not locate the ${PROJECT_PACKAGE_NAME} project root from ${[...starts].join(', ')}`);
+}
+
+const PROJECT_ROOT = findProjectRoot();
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.js', '.mjs', '.cjs', '.json']);
 const DEPENDENCY_SECTIONS = [
