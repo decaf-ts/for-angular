@@ -54,8 +54,9 @@ dispatched, routes cleared) and the renderer apply no routes, node updates or
 fit. An `?autorun` load awaits
 `whenLoadArrangeSettled()` before starting the run, so the graph still opens
 arranged when the canvas measures in time. The canvas stays visually hidden (still
-measurable) until that load-time arrange settles, whatever its outcome; the
-toolbar Arrange action never hides it. Undo/redo and replay restores keep
+measurable) until that load-time arrange settles, whatever its outcome, or until a
+10 s watchdog reveals it when the arrange promise never settles; the toolbar Arrange
+action never hides it. Undo/redo and replay restores keep
 their positions, and the arranged manual edge routes survive the load-time
 reconciles until the next user edit clears them.
 
