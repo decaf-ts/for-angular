@@ -79,7 +79,7 @@ import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, CrudOperationKeys, UIModelMetadata } from '@decaf-ts/ui-decorators';
-import { IonList, IonReorder, IonReorderGroup, IonSpinner, ItemReorderEventDetail } from '@ionic/angular';
+import { IonList, IonReorder, IonReorderGroup, ItemReorderEventDetail } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
@@ -97,6 +97,7 @@ import type { DecafRepository, FormParent, KeyValue, MapperLike } from '../../sh
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfCardComponent, DcfCardDescriptionComponent, DcfCardTitleComponent } from '../card/card.component';
 import { DcfIconComponent } from '../icon/icon.component';
+import { DcfSkeletonComponent } from '../skeleton/skeleton.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import { DcfListItemComponent } from '../list/list-item/list-item.component';
 import { presentModalConfirm } from '../modal/modal-confirm.component';
@@ -163,12 +164,12 @@ import { mergeTheme } from '../../shared/helpers';
   styleUrl: './fieldset.component.scss',
   standalone: true,
   imports: [
+    DcfSkeletonComponent,
     CommonModule,
     TranslatePipe,
     IonList,
     IonReorder,
     IonReorderGroup,
-    IonSpinner,
     DcfLayoutComponent,
     DcfButtonComponent,
     DcfCardComponent,

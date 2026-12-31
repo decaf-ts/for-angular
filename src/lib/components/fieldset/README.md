@@ -147,7 +147,7 @@ gating, refresh per operation, mapper/pk, engine registration, theme contract. R
 npm test -- --include="**/fieldset.component.spec.ts"
 ```
 
-The read-branch loading spinner is announced as a translated status and marked busy.
+The read-branch loading placeholder (`ngx-decaf-skeleton`) is announced as a translated status and marked busy.
 
 ## Hidden fields
 

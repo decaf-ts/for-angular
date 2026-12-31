@@ -1020,6 +1020,9 @@
       "search_by": "Search by: {0}",
       "clear": "Clear search"
     },
+    "skeleton": {
+      "loading": "Loading..."
+    },
     "spinner": {
       "loading": "Loading..."
     },

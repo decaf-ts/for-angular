@@ -223,8 +223,15 @@
                   [class]="resolvedTheme().skeletonRow"
                   aria-hidden="true"
                 >
-                  <span [class]="resolvedTheme().skeletonIcon"></span>
-                  <span [class]="resolvedTheme().skeletonBar"></span>
+                  <ngx-decaf-skeleton
+                    shape="circle"
+                    width="calc(var(--dcf-control-height)*4/9)"
+                    height="calc(var(--dcf-control-height)*4/9)"
+                  />
+                  <ngx-decaf-skeleton
+                    width="calc(var(--dcf-control-height)*4)"
+                    height="calc(var(--dcf-control-height)*1/3)"
+                  />
                 </div>
               }
             </div>

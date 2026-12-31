@@ -85,7 +85,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, input, model, computed} from '@angular/core';
 import { ComponentEventNames, HTML5InputTypes } from '@decaf-ts/ui-decorators';
 import type { InputChangeEventDetail } from '@ionic/angular';
-import { IonLabel, IonSkeletonText } from '@ionic/angular';
+import { IonLabel } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormFieldDirective } from '../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../engine/decorators';
@@ -96,6 +96,7 @@ import { DcfButtonComponent } from '../button/button.component';
 import { DcfCardComponent } from '../card/card.component';
 import { DcfIconComponent } from '../icon/icon.component';
 import { DcfListItemComponent } from '../list/list-item/list-item.component';
+import { DcfSkeletonComponent } from '../skeleton/skeleton.component';
 import { presentNgxInlineModal, presentNgxLightBoxModal } from '../modal/modal.component';
 import type { IFileUploadTheme } from './theme';
 import { fileUploadTheme } from './theme';
@@ -135,7 +136,7 @@ import { mergeTheme } from '../../shared/helpers';
     DcfButtonComponent,
     DcfListItemComponent,
     IonLabel,
-    IonSkeletonText,
+    DcfSkeletonComponent,
   ],
 })
 export class DcfFileUploadComponent extends DcfFormFieldDirective implements OnInit {

@@ -74,6 +74,8 @@ export * from './progress/theme';
 export * from './renderer';
 export * from './searchbar/searchbar.component';
 export * from './section/section.component';
+export * from './skeleton/skeleton.component';
+export * from './skeleton/theme';
 export * from './spinner/spinner.component';
 export * from './spinner/theme';
 export * from './structure/header/header.component';

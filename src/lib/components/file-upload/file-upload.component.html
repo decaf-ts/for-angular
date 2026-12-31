@@ -266,7 +266,7 @@
                 {{ locale() + '.empty' | translate }}
               </span>
             } @else {
-              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+              <ngx-decaf-skeleton [lines]="2" />
             }
           </div>
         } @else {

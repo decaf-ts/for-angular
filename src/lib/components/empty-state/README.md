@@ -10,9 +10,9 @@ button. Built on `ngx-decaf-card` companions; extends `DcfBaseDirective` (so it 
 `refreshing`, `translatable`, `model`, `route`, `operations`, router helpers).
 Registered for dynamic rendering via `@Dynamic()`.
 
-The spinner wrapper is a `role="status"` live region that stays mounted with a translated label;
+The loading wrapper is a `role="status"` live region that stays mounted with a translated label;
 `aria-busy` follows `refreshing()`, and the wrapper takes no height while idle (only while the
-spinner renders).
+skeleton renders, `aria-hidden` inside the labelled status region).
 
 ## Consumer API
 
@@ -46,7 +46,7 @@ spinner renders).
 
 ### Behavior contracts
 
-- While `refreshing()` (inherited) only an `ion-spinner` renders; the card is withheld.
+- While `refreshing()` (inherited) only an `ngx-decaf-skeleton` renders; the card is withheld.
 - The action button carries `emptyStateTheme.actionButton[size()]` after the button size preset
   (`h-auto` plus a `min-h-*` token formula matching that preset: `--dcf-control-height` default,
   0.5rem less for small, 0.75rem more for large). A label that wraps in a narrow container grows
@@ -70,7 +70,7 @@ spinner renders).
 
 ## Testing
 
-Spec: `empty-state.component.spec.ts` (C1, C17–C26) — spinner gating, button emission,
+Spec: `empty-state.component.spec.ts` (C1, C17–C26) — loading skeleton gating, button emission,
 string vs function `buttonLink` navigation, subtitle interpolation + sanitization,
 input defaults, engine registration, barrel exports, theme contract. Run:
 
@@ -80,9 +80,9 @@ npm test -- --include="**/empty-state.component.spec.ts"
 
 Stories: `src/lib/components/empty-state/empty-state.stories.ts`.
 
-The spinner wrapper is a `role="status"` live region that stays mounted with a translated label;
+The loading wrapper is a `role="status"` live region that stays mounted with a translated label;
 `aria-busy` follows `refreshing()`, and the wrapper takes no height while idle (only while the
-spinner renders).
+skeleton renders, `aria-hidden` inside the labelled status region).
 
 ## Theme override (`theme` input)
 

@@ -4,7 +4,6 @@
  */
 import { ChangeDetectionStrategy, Component, OnInit, computed, input, output } from '@angular/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { IonSpinner } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfBaseDirective } from '../../directives/base/base.directive';
 import { Dynamic } from '../../engine/decorators';
@@ -14,6 +13,7 @@ import { DcfButtonComponent } from '../button/button.component';
 import type { ButtonSize } from '../button/theme';
 import { DcfCardComponent, DcfCardSubtitleComponent, DcfCardTitleComponent } from '../card/card.component';
 import { DcfIconComponent } from '../icon/icon.component';
+import { DcfSkeletonComponent } from '../skeleton/skeleton.component';
 import type { IEmptyStateTheme } from './theme';
 import { emptyStateTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
@@ -30,7 +30,7 @@ import { mergeTheme } from '../../shared/helpers';
     DcfCardSubtitleComponent,
     DcfIconComponent,
     DcfButtonComponent,
-    IonSpinner,
+    DcfSkeletonComponent,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

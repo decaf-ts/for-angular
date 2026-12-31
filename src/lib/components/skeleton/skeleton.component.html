@@ -1,0 +1,16 @@
+<div
+  role="status"
+  aria-live="polite"
+  aria-busy="true"
+  [class]="elementClass"
+>
+  @for (line of lineIndexes(); track $index) {
+    <span
+      aria-hidden="true"
+      [class]="shapeClasses()"
+      [style.width]="widthStyle()"
+      [style.height]="heightStyle()"
+    ></span>
+  }
+  <span class="sr-only">{{ resolvedLabel() }}</span>
+</div>

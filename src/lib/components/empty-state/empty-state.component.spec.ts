@@ -47,7 +47,7 @@ describe('DcfEmptyStateComponent', () => {
     const fixture = TestBed.createComponent(DcfEmptyStateComponent);
     fixture.componentRef.setInput('refreshing', true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('ion-spinner')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-skeleton')).not.toBeNull();
     const status = fixture.nativeElement.querySelector('[role="status"][aria-busy="true"]') as HTMLElement;
     expect(status).not.toBeNull();
     expect(status.getAttribute('aria-label')).toBeTruthy();
@@ -58,7 +58,7 @@ describe('DcfEmptyStateComponent', () => {
     fixture.detectChanges();
     // idle: the live region stays mounted but no longer reports busy
     expect(fixture.nativeElement.querySelector('[role="status"]').getAttribute('aria-busy')).toBe('false');
-    expect(fixture.nativeElement.querySelector('ion-spinner')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-skeleton')).toBeNull();
     const emitted: void[] = [];
     fixture.componentInstance.buttonEvent.subscribe(() => emitted.push(undefined));
     await fixture.componentInstance.handleButtonClick();

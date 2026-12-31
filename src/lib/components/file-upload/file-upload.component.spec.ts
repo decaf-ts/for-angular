@@ -698,7 +698,7 @@ describe('DcfFileUploadComponent (file-upload checks)', () => {
 
     // refreshing renders the skeleton instead of the empty message
     await createFileUpload({ operation: OperationKeys.READ, refreshing: true });
-    expect(fixture.nativeElement.querySelector('ion-skeleton-text')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-skeleton')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('span.dcf-file-empty')).toBeNull();
 
     // a single stored image renders one projected list-item row with the image thumbnail

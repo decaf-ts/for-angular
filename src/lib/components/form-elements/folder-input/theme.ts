@@ -53,8 +53,6 @@ export const FOLDER_INPUT_ICON_SIZE = 'calc(var(--dcf-control-height)*1/2)';
  * @property {string} enterButton - Chevron button at the end of a folder row that enters the folder.
  * @property {string} state - Centred loading, empty or error state inside the panel.
  * @property {string} skeletonRow - Decorative placeholder row shown while listing.
- * @property {string} skeletonIcon - Pulsing icon placeholder of a loading row.
- * @property {string} skeletonBar - Pulsing name placeholder of a loading row.
  * @property {string} notice - Note shown under a truncated folder list.
  * @property {string} footer - Bottom area of the panel: the actions row and the inline create row.
  * @property {string} footerActions - One-line row, aligned to the right, holding "Use this folder" and "New folder".
@@ -98,8 +96,6 @@ export interface IFolderInputTheme {
   readonly enterButton: string;
   readonly state: string;
   readonly skeletonRow: string;
-  readonly skeletonIcon: string;
-  readonly skeletonBar: string;
   readonly notice: string;
   readonly footer: string;
   readonly footerActions: string;
@@ -160,10 +156,6 @@ export const folderInputTheme = {
   state:
     'flex flex-col items-center justify-center gap-2 px-3 py-3 text-center text-sm text-gray-500 dark:text-gray-400',
   skeletonRow: 'flex min-h-(--dcf-control-height) items-center gap-2 px-3',
-  skeletonIcon:
-    'size-[calc(var(--dcf-control-height)*4/9)] shrink-0 animate-pulse rounded bg-gray-200 motion-reduce:animate-none dark:bg-gray-700',
-  skeletonBar:
-    'h-[calc(var(--dcf-control-height)*1/3)] w-32 max-w-[60%] animate-pulse rounded bg-gray-200 motion-reduce:animate-none dark:bg-gray-700',
   notice: 'm-0 px-3 py-1 text-xs text-gray-500 dark:text-gray-400',
   footer: 'flex flex-col gap-2 border-t border-gray-200 p-2 dark:border-gray-700',
   footerActions: 'flex flex-wrap items-center justify-end gap-2',

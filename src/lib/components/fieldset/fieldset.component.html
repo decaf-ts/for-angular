@@ -252,10 +252,11 @@
       aria-busy="true"
       [attr.aria-label]="loadingLabel"
     >
-      <ion-spinner
-        name="crescent"
-        color="primary"
-      ></ion-spinner>
+      <ngx-decaf-skeleton
+        class="w-full max-w-sm"
+        aria-hidden="true"
+        [lines]="3"
+      />
     </div>
   } @else {
     <ngx-decaf-card

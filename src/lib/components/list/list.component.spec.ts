@@ -390,12 +390,12 @@ describe('DcfListComponent', () => {
     // first change detection, and the flag itself is covered by the directive spec.
     component.refreshing.set(true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('ion-skeleton-text').length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-skeleton').length).toBeGreaterThan(0);
     component.refreshing.set(false);
     fixture.detectChanges();
     await vi.waitFor(() => expect(component.items().length).toBe(10));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('ion-skeleton-text').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-skeleton').length).toBe(0);
   });
 
   it('navigates forward through the pager and keeps the back control reachable on the last page', async () => {
@@ -799,7 +799,7 @@ describe('DcfListComponent', () => {
     function showSkeleton(): void {
       fixture.componentRef.setInput('refreshing', true);
       fixture.detectChanges();
-      expect(rootEl().querySelector('ion-item ion-skeleton-text')).toBeTruthy();
+      expect(rootEl().querySelector('ngx-decaf-skeleton')).toBeTruthy();
     }
 
     it('publishes the root slot', () => {

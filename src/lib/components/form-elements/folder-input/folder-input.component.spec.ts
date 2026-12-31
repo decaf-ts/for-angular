@@ -1180,8 +1180,6 @@ describe('DcfFolderInputComponent', () => {
       click(toggle());
       fixture.detectChanges();
       expectSlot(folderInputTheme.skeletonRow, 'skeletonRow');
-      expectSlot(folderInputTheme.skeletonIcon, 'skeletonIcon');
-      expectSlot(folderInputTheme.skeletonBar, 'skeletonBar');
       pending.resolve({ path: '/home', folders: [{ name: 'ana', path: '/home/ana', badge: 'Git' }] });
       await flush();
       expectSlot(folderInputTheme.folderBadge, 'folderBadge');

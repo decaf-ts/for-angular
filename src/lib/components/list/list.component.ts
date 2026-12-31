@@ -20,13 +20,9 @@ import type { InfiniteScrollCustomEvent, RefresherCustomEvent, SpinnerTypes } fr
 import {
   IonInfiniteScroll,
   IonInfiniteScrollContent,
-  IonItem,
-  IonLabel,
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSkeletonText,
-  IonThumbnail,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfListDirective } from '../../directives/list/list.directive';
@@ -40,6 +36,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfPaginationComponent } from '../pagination/pagination.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfSearchbarComponent } from '../searchbar/searchbar.component';
+import { DcfSkeletonComponent } from '../skeleton/skeleton.component';
 import type { IListTheme } from './theme';
 import { listTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
@@ -114,13 +111,10 @@ import { mergeTheme } from '../../shared/helpers';
     DcfButtonComponent,
     DcfPaginationComponent,
     DcfSearchbarComponent,
+    DcfSkeletonComponent,
     IonRefresher,
     IonRefresherContent,
     IonList,
-    IonItem,
-    IonThumbnail,
-    IonSkeletonText,
-    IonLabel,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
   ],

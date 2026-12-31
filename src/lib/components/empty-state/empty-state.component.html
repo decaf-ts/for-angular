@@ -5,9 +5,10 @@
   [attr.aria-label]="loadingLabel"
 >
   @if (refreshing()) {
-    <ion-spinner
-      color="primary"
-      name="circular"
+    <ngx-decaf-skeleton
+      class="w-full max-w-xs"
+      aria-hidden="true"
+      [lines]="2"
     />
   }
 </div>

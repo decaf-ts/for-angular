@@ -32,6 +32,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { mergeTheme } from '../../../shared/helpers';
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfSkeletonComponent } from '../../skeleton/skeleton.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfInputFieldComponent } from '../input-field/input-field.component';
 import { DcfLabelComponent } from '../label/label.component';
@@ -245,6 +246,7 @@ export async function pickFolderFromBrowser(_value = ''): Promise<IFolderInputFo
     DcfInputFieldComponent,
     DcfButtonComponent,
     DcfIconComponent,
+    DcfSkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './folder-input.component.html',
