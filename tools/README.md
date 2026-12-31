@@ -2,6 +2,43 @@
 
 Angular Devkit schematics (`collection.json`) and CLI module (`src/cli/cli-module.ts`) shipped with `@decaf-ts/for-angular`.
 
+### CLI (`decaf angular ...`)
+
+The package exports its CLI module at `@decaf-ts/for-angular/cli` (`./tools/src/cli/cli-module.cjs` in the published
+package). The `decaf` binary discovers any installed package that ships a `cli-module.cjs` file, so in a consumer app
+that has both packages installed, the module registers under `angular`:
+
+```bash
+decaf angular generate <type> <name> [--project <project>] [--path <path>] [--dry-run]
+decaf angular icons --scan <dirs...> --out <file> [--keep <file>]
+```
+
+`@decaf-ts/cli` is an optional peer dependency: it provides the `decaf` binary and is only needed to run these
+commands (`npx @decaf-ts/cli` or a global/dev install).
+
+#### `generate`
+
+Runs the matching `ng generate @decaf-ts/for-angular:<type>` schematic of this package for `component`, `page` or
+`storybook`.
+
+#### `icons`
+
+Writes a trimmed copy of the Tabler SVG sprite with only the icons the app uses:
+
+- `--scan <dirs...>` (required): folders scanned recursively for icon references: `tabler-*` and `ti-*` tokens,
+  `<ngx-decaf-icon name="...">` attributes, and quoted tokens matching a sprite icon name (for example `icon: 'edit'`).
+- `--out <file>`: output sprite path, default `src/assets/icons-sprites.svg`. The base name must stay
+  `icons-sprites.svg`, the default `spritePath` of `ngx-decaf-icon`.
+- `--keep <file>`: optional whitespace/comma-separated list of icon names built at run time that a text scan cannot see.
+
+The output always also keeps the icons the library itself references (read from the installed package, so it follows
+each release without the app maintaining a list). The full sprite comes from `@tabler/icons-sprite`, a dependency of
+this package; the library keeps shipping the full sprite and trimming happens only in the consumer. Any name that does
+not exist in the Tabler sprite is reported and the command exits with code 1 without writing the output.
+
+Serve the generated file at `assets/icons-sprites.svg` (for example through the `assets` glob of `angular.json`) so
+the default `spritePath` resolves.
+
 ### Available Schematics
 
 - `component` (alias `c`), `directive` (alias `d`), `service` (alias `s`), `pipe` (alias `p`), `storybook`, `page`.

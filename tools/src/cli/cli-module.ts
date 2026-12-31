@@ -2,6 +2,8 @@ import { Command } from '@decaf-ts/cli';
 import { spawnSync } from 'child_process';
 import { packageName } from '../schemas/util/package-name';
 import { GENERATE_TYPES } from './constants';
+import { generateIconSprite, SPRITE_FILE_NAME } from './icons';
+import type { IIconsOptions } from './icons';
 import type { IGenerateOptions } from './interfaces';
 
 /**
@@ -36,6 +38,27 @@ export default function angular(): Command {
       if (options.dryRun) args.push('--dry-run');
 
       process.exitCode = spawnSync(process.execPath, [ng, ...args], { stdio: 'inherit' }).status ?? 1;
+    });
+
+  root
+    .command('icons')
+    .description(
+      `Write a trimmed copy of the Tabler sprite (${SPRITE_FILE_NAME}) with only the scanned app, library and --keep icons`
+    )
+    .requiredOption('--scan <dirs...>', 'folders to scan for icon names')
+    .option('--out <file>', `output sprite file (must be named ${SPRITE_FILE_NAME})`, `src/assets/${SPRITE_FILE_NAME}`)
+    .option('--keep <file>', 'file listing icon names generated at run time')
+    .action((options: IIconsOptions, command: Command) => {
+      try {
+        const result = generateIconSprite({
+          scan: options.scan,
+          out: options.out,
+          ...(options.keep ? { keep: options.keep } : {}),
+        });
+        console.log(`${SPRITE_FILE_NAME} written to ${result.out} (${result.kept} of ${result.total} icons).`);
+      } catch (e) {
+        command.error(e instanceof Error ? e.message : String(e));
+      }
     });
 
   return root;

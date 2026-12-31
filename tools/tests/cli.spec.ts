@@ -135,7 +135,7 @@ describe('built cli module', () => {
     expect(fs.existsSync(cliModule)).toBe(true);
     const script = `const m=require(${JSON.stringify(cliModule)}).default;const c=m();console.log(JSON.stringify([m.name,c.name(),c.commands.map(x=>x.name())]))`;
     const printed = execFileSync(process.execPath, ['-e', script], { encoding: 'utf-8' });
-    expect(JSON.parse(printed.trim())).toEqual(['angular', 'angular', ['generate']]);
+    expect(JSON.parse(printed.trim())).toEqual(['angular', 'angular', ['generate', 'icons']]);
   });
 
   it('decaf discovers the angular module in a consumer install', () => {
@@ -164,6 +164,34 @@ describe('built cli module', () => {
     // eslint-disable-next-line no-control-regex
     const plain = help.stdout.replace(/\x1b\[[0-9;]*m/g, '');
     expect(plain).toMatch(/^\s+angular \[options\]/m);
+
+    // the discovered module runs from the consumer install
+    const app = path.join(root, 'src/app');
+    fs.mkdirSync(app, { recursive: true });
+    fs.writeFileSync(path.join(app, 'home.component.html'), '<ngx-decaf-icon name="home" />');
+    fs.writeFileSync(path.join(root, 'keep.txt'), 'ti-calendar\n');
+    const out = path.join(root, 'public/assets/icons-sprites.svg');
+    const icons = spawnSync(
+      process.execPath,
+      [
+        path.join(modules, '@decaf-ts/cli/lib/cjs/bin/cli.cjs'),
+        'angular',
+        'icons',
+        '--scan',
+        'src',
+        '--out',
+        out,
+        '--keep',
+        'keep.txt',
+      ],
+      { cwd: root, encoding: 'utf-8' }
+    );
+    expect(icons.status, icons.stderr).toBe(0);
+    const sprite = fs.readFileSync(out, 'utf-8');
+    expect(sprite).toContain('id="tabler-home"');
+    expect(sprite).toContain('id="tabler-calendar"');
+    expect(sprite).toContain('id="tabler-resize"');
+    expect(sprite).not.toContain('id="tabler-zzz"');
   }, 120_000);
 
   it('cli-module takes Command from @decaf-ts/cli and not from commander', () => {
@@ -184,5 +212,110 @@ describe('built cli module', () => {
     expect(pkg.peerDependencies['@inquirer/prompts']).toBe('^7.10.1');
     expect(pkg.peerDependenciesMeta['@decaf-ts/cli']).toEqual({ optional: true });
     expect(pkg.peerDependenciesMeta['@inquirer/prompts']).toEqual({ optional: true });
+  });
+});
+
+describe('decaf angular icons', () => {
+  function fixture(files: Record<string, string>, keep?: string): { cwd: string; out: string; keep?: string } {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'decaf-icons-'));
+    scratch.push(cwd);
+    for (const [file, content] of Object.entries(files)) {
+      const full = path.join(cwd, file);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, content);
+    }
+    const result: { cwd: string; out: string; keep?: string } = {
+      cwd,
+      out: path.join(cwd, 'public/assets/icons-sprites.svg'),
+    };
+    if (keep !== undefined) {
+      result.keep = path.join(cwd, 'keep.txt');
+      fs.writeFileSync(result.keep, keep);
+    }
+    return result;
+  }
+
+  const iconArgs = (f: { cwd: string; out: string; keep?: string }, ...extra: string[]): string[] => [
+    'icons',
+    '--scan',
+    'src',
+    '--out',
+    f.out,
+    ...(f.keep ? ['--keep', f.keep] : []),
+    ...extra,
+  ];
+
+  const symbolIds = (file: string): string[] =>
+    [...fs.readFileSync(file, 'utf-8').matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]!);
+
+  it('keeps the scanned, library and keep names and drops the rest', () => {
+    const f = fixture(
+      {
+        'src/app/home.component.html': '<ngx-decaf-icon name="home" />\n<ngx-decaf-icon name="ti-bell" />',
+        'src/app/home.component.ts': "const link = 'assets/icons-sprites.svg#tabler-arrow-left';\nconst icon = { icon: 'edit' };",
+        'src/app/home.component.scss': '.tabler-icon { color: red; }',
+      },
+      'calendar\ntabler-circle-check\n'
+    );
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    for (const expected of ['tabler-home', 'tabler-bell', 'tabler-arrow-left', 'tabler-edit', 'tabler-calendar', 'tabler-circle-check']) {
+      expect(ids, expected).toContain(expected);
+    }
+    // used by the library itself (builder-dashboard references tabler-resize)
+    expect(ids).toContain('tabler-resize');
+    // unused icons from the full sprite are dropped
+    expect(ids.length).toBeLessThan(1000);
+    expect(ids).not.toContain('tabler-zzz');
+    const sprite = fs.readFileSync(f.out, 'utf-8');
+    expect(sprite.startsWith('<svg xmlns="http://www.w3.org/2000/svg"><defs><symbol')).toBe(true);
+    expect(sprite.endsWith('</symbol></defs></svg>')).toBe(true);
+  });
+
+  it('fails on a scanned icon name missing from the sprite and writes nothing', () => {
+    const f = fixture({ 'src/app/home.component.html': '<ngx-decaf-icon name="does-not-exist" />' });
+    const result = run(iconArgs(f), f);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('tabler-does-not-exist');
+    expect(fs.existsSync(f.out)).toBe(false);
+  });
+
+  it('fails on a prefixed missing icon name and on a missing keep name', () => {
+    const prefixed = fixture({ 'src/app/home.component.ts': "const icon = 'ti-nope';" });
+    const prefixResult = run(iconArgs(prefixed), prefixed);
+    expect(prefixResult.status).toBe(1);
+    expect(prefixResult.stderr).toContain('tabler-nope');
+
+    const keep = fixture({ 'src/app/a.html': '<ngx-decaf-icon name="home" />' }, 'also-nope\n');
+    const keepResult = run(iconArgs(keep), keep);
+    expect(keepResult.status).toBe(1);
+    expect(keepResult.stderr).toContain('tabler-also-nope');
+    expect(fs.existsSync(keep.out)).toBe(false);
+  });
+
+  it('fails when the output file is not named icons-sprites.svg', () => {
+    const f = fixture({ 'src/app/a.html': '<ngx-decaf-icon name="home" />' });
+    const result = run(['icons', '--scan', 'src', '--out', path.join(f.cwd, 'public/sprite.svg')], f);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('icons-sprites.svg');
+  });
+
+  it('fails on a missing scan folder or keep file', () => {
+    const f = fixture({});
+    const noDir = run(iconArgs(f), f);
+    expect(noDir.status).toBe(1);
+    expect(noDir.stderr).toContain('scan folder not found');
+
+    const missingKeep = run(['icons', '--scan', '.', '--out', f.out, '--keep', 'nope.txt'], f);
+    expect(missingKeep.status).toBe(1);
+    expect(missingKeep.stderr).toContain('keep file not found');
+  });
+
+  it('requires --scan', () => {
+    const f = fixture({});
+    const result = run(['icons', '--out', f.out], f);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('--scan');
   });
 });
