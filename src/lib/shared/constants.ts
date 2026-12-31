@@ -177,7 +177,7 @@ export const DefaultModalOptions = {
   focusTrap: true,
 } as ModalOptions;
 
-export { ActionRoles } from '../engine/uidecorators/constants';
+export { ActionRoles } from '../engine/uidecorators';
 
 /**
  * @description Runtime list of the supported CRUD operation roles.

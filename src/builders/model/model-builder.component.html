@@ -1040,7 +1040,7 @@
   </div>
 
   <!-- Preview Panel -->
-  @if (preview()) {
+  @if (previewEnabled()) {
     <div [ngClass]="resolvedTheme().preview">
       <div [ngClass]="resolvedTheme().previewHeader">
         <h2 [ngClass]="resolvedTheme().title">

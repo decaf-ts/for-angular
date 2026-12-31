@@ -32,12 +32,17 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 import { CrudOperations, OperationKeys, PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { Model, ModelConstructor } from '@decaf-ts/decorator-validation';
-import { UIKeys, type UIVisibilityProps } from '@decaf-ts/ui-decorators';
+import {
+  DecafComponent,
+  runRenderHooks,
+  UIKeys,
+  type CallbackRegistry,
+  type UIVisibilityProps,
+} from '@decaf-ts/ui-decorators';
 import { debounceTime, fromEvent, shareReplay, Subject } from 'rxjs';
 import type { IDcfRenderSession } from '../../engine/interfaces';
 import { injectRepository } from '../../engine/decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
-import { DecafComponent, type CallbackRegistry, runRenderHooks } from '../../engine/uidecorators/DecafComponent';
 import { getLocaleContext } from '../../i18n';
 import { NgxRouterService, NgxTranslateService } from '../../services';
 import { NgxMediaService } from '../../services/media/media.service';
@@ -462,9 +467,7 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
    * @type {OperationKeys}
    * @return {OperationKeys} The enum itself, for comparisons in the template.
    */
-  protected override get OperationKeys(): typeof OperationKeys {
-    return OperationKeys;
-  }
+  protected override readonly OperationKeys = OperationKeys;
 
   /**
    * @description Output event emitted when component data refreshes.

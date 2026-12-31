@@ -17,9 +17,7 @@ export class AppCardTitleComponent extends DcfBaseDirective implements OnInit {
   /** @description Effective theme map (fixture shim). */
   protected readonly resolvedTheme = computed<object>(() => this.theme() ?? {});
 
-  protected override get OperationKeys(): typeof OperationKeys {
-    return OperationKeys;
-  }
+  protected override readonly OperationKeys = OperationKeys;
 
   @Input()
   subtitle?: string = '';

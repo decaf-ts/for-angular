@@ -1,27 +1,28 @@
 /**
  * @module lib/engine/uidecorators/decorators
- * @description Decorators that record route declarations and guard callbacks.
+ * @description Angular-typed wrappers over the `@decaf-ts/ui-decorators` route and guard decorators.
  * @summary Exposes `@uiroutes`, `@uipage`, and `@uiguard`, plus slot-specific guard decorators.
+ * The decorators are implemented by `@decaf-ts/ui-decorators`; these wrappers only narrow the
+ * Angular guard callback and page component types for this library's consumers.
  * `@uiguard(config?, inheritKeys?, handler?)` accepts a bare handler function or guard class as
  * `canActivate` or an `IUiGuardSlots` object; each slot decorator delegates to `@uiguard` with its
  * selected slot.
  */
 import type { Type } from '@angular/core';
 import type { CanActivateChildFn, CanActivateFn, CanDeactivateFn, CanMatchFn } from '@angular/router';
-import { Decoration, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
-import { getUIAttributeKey, UIFunctionLike } from '@decaf-ts/ui-decorators';
+import {
+  uicanactivate as uidecoratorsUicanactivate,
+  uicanactivatechild as uidecoratorsUicanactivatechild,
+  uicandeactivate as uidecoratorsUicandeactivate,
+  uicanmatch as uidecoratorsUicanmatch,
+  uiguard as uidecoratorsUiguard,
+  uipage as uidecoratorsUipage,
+  uiroutes as uidecoratorsUiroutes,
+  type UIFunctionLike,
+} from '@decaf-ts/ui-decorators';
 import type { DcfGuard } from '../../guards/DcfGuard';
-import { RouteActivationHandlerKeys, RouteKeys } from './constants';
-import type { IUiGuardSlots, IUiPageConfig, IUiRoutesMetadata } from './interfaces';
+import type { IUiGuardSlots, IUiPageConfig } from './interfaces';
 import type { UiGuardInheritance } from './types';
-
-function uiroutesBase(props?: Record<string, unknown>) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any) => {
-    const meta: IUiRoutesMetadata = { name: original.name, props };
-    return metadata(Metadata.key(RouteKeys.REFLECT, RouteKeys.ROUTES), meta)(original);
-  };
-}
 
 /**
  * @description Marks a class as a route table.
@@ -33,13 +34,7 @@ function uiroutesBase(props?: Record<string, unknown>) {
  * @category Class Decorators
  */
 export function uiroutes(props?: Record<string, unknown>) {
-  return Decoration.for(RouteKeys.ROUTES).define({ decorator: uiroutesBase, args: [props] }).apply();
-}
-
-function uipageBase<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any, propertyKey?: any) =>
-    propMetadata(getUIAttributeKey(propertyKey, RouteKeys.PAGE), config)(original, propertyKey);
+  return uidecoratorsUiroutes(props);
 }
 
 /**
@@ -53,27 +48,7 @@ function uipageBase<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
  * @category Property Decorators
  */
 export function uipage<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
-  return Decoration.for(RouteKeys.PAGE).define({ decorator: uipageBase, args: [config] }).apply();
-}
-
-function uiguardBase<G extends object = Record<string, unknown>>(
-  config: G | undefined,
-  inheritKeys: UiGuardInheritance,
-  slots: IUiGuardSlots
-) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any, propertyKey?: any) => {
-    if (config)
-      propMetadata(getUIAttributeKey(propertyKey, RouteKeys.GUARD), { props: config, inheritKeys })(
-        original,
-        propertyKey
-      );
-    for (const slot of Object.keys(slots) as (keyof IUiGuardSlots)[])
-      propMetadata(getUIAttributeKey(propertyKey, RouteActivationHandlerKeys[slot]), slots[slot])(
-        original,
-        propertyKey
-      );
-  };
+  return uidecoratorsUipage(config);
 }
 
 /**
@@ -95,11 +70,7 @@ export function uiguard<G extends object = Record<string, unknown>>(
   inheritKeys: UiGuardInheritance = true,
   handler: UIFunctionLike | Type<Pick<DcfGuard, 'canActivate'>> | IUiGuardSlots = {}
 ) {
-  // A bare function fills `canActivate`; the object form selects other slots.
-  const handlerFn: IUiGuardSlots = typeof handler === 'function' ? { canActivate: handler } : handler;
-  return Decoration.for(RouteKeys.GUARD)
-    .define({ decorator: uiguardBase, args: [config, inheritKeys, handlerFn] })
-    .apply();
+  return uidecoratorsUiguard(config, inheritKeys, handler);
 }
 
 /**
@@ -111,7 +82,7 @@ export function uiguard<G extends object = Record<string, unknown>>(
  * @category Property Decorators
  */
 export function uicanactivate(fn: CanActivateFn | Type<Pick<DcfGuard, 'canActivate'>>) {
-  return uiguard(undefined, true, { canActivate: fn });
+  return uidecoratorsUicanactivate(fn);
 }
 
 /**
@@ -123,7 +94,7 @@ export function uicanactivate(fn: CanActivateFn | Type<Pick<DcfGuard, 'canActiva
  * @category Property Decorators
  */
 export function uicanactivatechild(fn: CanActivateChildFn | Type<Pick<DcfGuard, 'canActivateChild'>>) {
-  return uiguard(undefined, true, { canActivateChild: fn });
+  return uidecoratorsUicanactivatechild(fn);
 }
 
 /**
@@ -135,7 +106,7 @@ export function uicanactivatechild(fn: CanActivateChildFn | Type<Pick<DcfGuard, 
  * @category Property Decorators
  */
 export function uicanmatch(fn: CanMatchFn | Type<Pick<DcfGuard, 'canMatch'>>) {
-  return uiguard(undefined, true, { canMatch: fn });
+  return uidecoratorsUicanmatch(fn);
 }
 
 /**
@@ -148,5 +119,5 @@ export function uicanmatch(fn: CanMatchFn | Type<Pick<DcfGuard, 'canMatch'>>) {
  * @category Property Decorators
  */
 export function uicandeactivate<T>(fn: CanDeactivateFn<T> | Type<Pick<DcfGuard, 'canDeactivate'>>) {
-  return uiguard(undefined, true, { canDeactivate: fn as CanDeactivateFn<unknown> | Type<Pick<DcfGuard, 'canDeactivate'>> });
+  return uidecoratorsUicandeactivate(fn);
 }

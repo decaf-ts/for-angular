@@ -187,8 +187,11 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   /**
    * @description Whether the live preview panel is rendered beside the builder.
    * @summary When enabled, the built model instance renders through the unified renderer.
+   * Exposed as the `preview` input through its alias; the member is named `previewEnabled`
+   * because the `DecafComponent` base declares a `preview()` method.
    */
-  override readonly preview = input<boolean>(true);
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- `preview` is the documented template binding and predates the `DecafComponent.preview()` method.
+  readonly previewEnabled = input<boolean>(true, { alias: 'preview' });
 
   /**
    * @description Flavour registered on the built model class through `uses()`.
@@ -576,7 +579,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @return {string} Composite CSS class string.
    */
   override get elementClass(): string {
-    const root = this.preview() ? this.resolvedTheme().rootWithPreview : this.resolvedTheme().root;
+    const root = this.previewEnabled() ? this.resolvedTheme().rootWithPreview : this.resolvedTheme().root;
     return `${root} ${this.className()}`.trim();
   }
 

@@ -12,7 +12,7 @@
  * MIGRATION NOTES — decisions taken while porting from `for-angular`, to revisit as the port advances.
  *
  * 1. Upstream `@Input()` properties are signal inputs/models here (repo-wide convention).
- *    `multiple`, `value`, `ordenable`, `pk`, `_data` and `repository` are writable models
+ *    `multiple`, `value`, `ordenable`, `pk`, `_data` and `boundRepository` (template alias `repository`) are writable models
  *    because the component mutates them (upstream reassigned the plain fields): ngOnInit
  *    forces `multiple` off at `max === 1` and `ordenable` off when not multiple, `getMapper`
  *    derives `pk` from the first key, and the door-2/door-4 guards read the repository.
@@ -44,7 +44,8 @@
  *    Ionic's reorder group declares no such input and the reorder contract runs entirely
  *    through `(ionItemReorder)`.
  * 8. `_repository`/`_data` came from the extended upstream repository chain; door 1 rejected
- *    extending that chain, so the fieldset declares its own `repository` and `_data` models
+ *    extending that chain, so the fieldset declares its own `boundRepository` (template alias
+ *    `repository`) and `_data` models
  *    (the only consumers are the door-2/door-4 guards and `refresh`).
  * 9. `presentModalConfirm` props are cast (`as Parameters<typeof presentModalConfirm>[0]`):
  *    the helper's parameter types describe signal inputs while callers hand it plain props
@@ -383,13 +384,15 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
    * @description Repository bound to the parent model, when one exists.
    * @summary Only read by the delete-confirmation (door 2) and DELETE-event (door 4) guards;
    * items without a bound repository degrade to silent local removal. Writable model so the
-   * engine props can bind it.
+   * engine props can bind it. Exposed as the `repository` input through its alias; the member
+   * is named `boundRepository` because the `DecafComponent` base declares a `repository`
+   * accessor.
    *
    * @type {ModelSignal<DecafRepository<Model> | undefined>}
    * @default undefined
    * @memberOf DcfFieldsetComponent
    */
-  readonly repository = model<DecafRepository<Model> | undefined>(undefined);
+  readonly boundRepository = model<DecafRepository<Model> | undefined>(undefined, { alias: 'repository' });
 
   /**
    * @description Source data used to fill the fieldset.
@@ -827,7 +830,7 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
     confirmed: boolean = false,
     value: KeyValue | undefined = undefined
   ): Promise<void> {
-    const repository = this.repository();
+    const repository = this.boundRepository();
     const formArray = this.formGroup as FormArray;
     if (!value) {
       value = this.fieldValue.length
@@ -1062,7 +1065,7 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
    * @memberOf DcfFieldsetComponent
    */
   handleEmitEvent(value: KeyValue, operation: CrudOperations): void {
-    if (this.repository() && this.operation() === OperationKeys.UPDATE && this.isPersisted(value)) {
+    if (this.boundRepository() && this.operation() === OperationKeys.UPDATE && this.isPersisted(value)) {
       this.listenEvent.emit({
         name: ComponentEventNames.Submit,
         role: operation,
@@ -1070,7 +1073,7 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
         handler: this.handlers()[ComponentEventNames.Submit] || undefined,
         data: value,
         context: {
-          repository: this.repository() as DecafRepository<Model>,
+          repository: this.boundRepository() as DecafRepository<Model>,
           modelName: this.name(),
         },
       });

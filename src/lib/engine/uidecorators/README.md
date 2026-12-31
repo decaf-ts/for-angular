@@ -1,9 +1,11 @@
 # UI route decorators
 
-This folder records route declarations in the same metadata layout as `@decaf-ts/ui-decorators`.
-It has no Angular imports in its readers. Decorators are lowercase (`uiroutes`, `uipage`,
-`uiguard`, `uicanactivate`, `uicanactivatechild`, `uicanmatch`, `uicandeactivate`); keys live in
-`RouteKeys` and `RouteActivationHandlerKeys`.
+This folder is the Angular-typed surface over `@decaf-ts/ui-decorators`, which owns the route
+decorators, the metadata keys, the readers and the model metadata statics. The local decorators
+are thin wrappers that narrow the Angular guard callbacks and `DcfGuard` slots; the local readers
+re-export the package route readers and narrow them. Decorators are lowercase (`uiroutes`,
+`uipage`, `uiguard`, `uicanactivate`, `uicanactivatechild`, `uicanmatch`, `uicandeactivate`); keys
+live in `RouteKeys` and `RouteActivationHandlerKeys`.
 
 ## Usage
 
@@ -176,10 +178,10 @@ accumulate without replacing each other (`uiRouteDecorationOf(cls, property, key
 
 ## Decoration-API definitions and extensions
 
-`@uiroutes`, `@uipage`, and `@uiguard` are built on `@decaf-ts/decoration`:
-`Decoration.for(RouteKeys.ROUTES).define({ decorator: uiroutesBase, args: [props] }).apply()`,
-`Decoration.for(RouteKeys.PAGE).define({ decorator: uipageBase, args: [config] }).apply()`, and
-`Decoration.for(RouteKeys.GUARD).define({ decorator: uiguardBase, args: [config, inheritKeys, slots] }).apply()`.
+`@uiroutes`, `@uipage`, and `@uiguard` are built on `@decaf-ts/decoration` inside
+`@decaf-ts/ui-decorators`, which defines them with
+`Decoration.for(RouteKeys.ROUTES).define(...)`, `Decoration.for(RouteKeys.PAGE).define(...)` and
+`Decoration.for(RouteKeys.GUARD).define(...)`; the local wrappers delegate to those decorators.
 The keys are the lowercase `"uiroutes"`, `"uipage"`, and `"uiguard"`, so other packages can extend
 the decorators without editing route classes or changing the metadata layout:
 
@@ -235,8 +237,13 @@ additive metadata under `ui.sentry.uiroutes` and `ui.sentry.properties.<prop>.ui
 
 ## Files
 
-`constants.ts` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`, and `ActionRoles` (temporary local copy of ui-decorators' constant plus `close`); `decorators.ts` defines the decorators through `@decaf-ts/decoration` and writes metadata;
-`readers.ts` reads route declarations; `interfaces.ts` defines route configuration and metadata interfaces;
-`types.ts` defines type aliases for route-page and guard metadata; `index.ts`
-exports the decorator surface. `decorators.spec.ts` verifies metadata and type behavior;
-`src/lib/engine/routes.ts` consumes the metadata and `routes.spec.ts` covers generated route objects.
+`@decaf-ts/ui-decorators` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`,
+`ActionRoles` (including `close`), `parseValueByType`, `DecafComponent` and the callback helpers;
+the local `index.ts` re-exports them. `decorators.ts` holds the Angular-typed wrappers around the
+package decorators; `readers.ts` re-exports the package route readers, narrows the guard slot
+readers and wraps the `Model.ui*Of` statics; `interfaces.ts` holds the Angular-narrowed route
+configuration and guard slot interfaces; `types.ts` keeps the component-typed `UiPageProps` and
+re-exports the guard and model-loader aliases. `decorators.spec.ts` verifies metadata and type
+behavior; `src/lib/engine/contract/uidecorators-package-adoption-contract.spec.ts` proves the
+metadata keys match the installed package; `src/lib/engine/routes.ts` consumes the metadata and
+`routes.spec.ts` covers generated route objects.

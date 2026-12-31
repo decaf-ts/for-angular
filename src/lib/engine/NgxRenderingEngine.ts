@@ -69,9 +69,13 @@ import {
   IDecafToast,
   getUIAttributeKey,
   RenderingEngine,
+  resolveEvent,
+  resolveHandler,
+  runRenderHooks,
   type ResolvedFieldDefinition,
   UIKeys,
   type UIFunctionLike,
+  writeRegistry,
 } from '@decaf-ts/ui-decorators';
 import type { ModalOptions } from '@ionic/angular';
 import { Unsubscribable } from 'rxjs';
@@ -101,7 +105,6 @@ import {
   LIST_CONTAINER_TAG as ENGINE_LIST_CONTAINER_TAG,
   GLOBAL_CONTEXT_KEYS,
 } from './types';
-import { resolveEvent, resolveHandler, runRenderHooks, writeRegistry } from './uidecorators/DecafComponent';
 import { uiDecorationOf, uiListModelOf, uiModelOf, uiPropertiesOf } from './uidecorators/readers';
 
 export type { DynamicComponentEntry } from './types';

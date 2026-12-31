@@ -1,13 +1,25 @@
 /**
  * @module lib/engine/uidecorators
- * @description Public barrel for UI route decorators and their metadata readers.
- * @summary Exports route metadata constants, decorator functions, reader helpers, interfaces, and
- * type aliases from the framework-agnostic ui-decorators layer.
+ * @description Public barrel for the Angular-typed route decorator surface.
+ * @summary Re-exports the framework-neutral route constants, callback helpers, `DecafComponent`
+ * and input parser from `@decaf-ts/ui-decorators`, plus the Angular-narrowed decorators, types
+ * and readers that live in this folder.
  */
-export * from './constants';
-export * from './DecafComponent';
+export {
+  ActionRoles,
+  DEFAULT_INHERIT_KEYS,
+  DecafComponent,
+  parseValueByType,
+  resolveEvent,
+  resolveHandler,
+  RouteActivationHandlerKeys,
+  RouteKeys,
+  runRenderHooks,
+  writeRegistry,
+  type CallbackRegistry,
+  type CallbackRegistrySource,
+} from '@decaf-ts/ui-decorators';
 export * from './decorators';
 export * from './interfaces';
 export * from './readers';
 export * from './types';
-export * from './utils';

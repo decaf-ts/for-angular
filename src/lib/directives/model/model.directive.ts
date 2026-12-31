@@ -125,7 +125,7 @@ export abstract class DcfModelDirective<M extends Model> extends DcfRepositoryDi
    * @private
    * @type {Location}
    */
-  location: Location = inject(Location);
+  override location: Location = inject(Location);
 
   // override async initialize(): Promise<void> {
   //   await this.refresh(this.modelId());

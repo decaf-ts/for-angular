@@ -263,7 +263,7 @@ export abstract class DcfRepositoryDirective<M extends Model> extends DcfBaseDir
    * @return {DecafRepository<M>} Active repository context, or an undefined cast when neither a
    * context nor a resolvable model source exists.
    */
-  get repository(): DecafRepository<M> {
+  override get repository(): DecafRepository<M> {
     const source = this.model() ?? this.modelName();
     const sourceName = source
       ? typeof source === Primitives.STRING
@@ -308,7 +308,7 @@ export abstract class DcfRepositoryDirective<M extends Model> extends DcfBaseDir
    * @param {DecafRepository<M>} value - Repository used by this directive.
    * @return {void} Does not return a value.
    */
-  set repository(value: DecafRepository<M>) {
+  override set repository(value: DecafRepository<M>) {
     this.context = value;
     this.contextModelName = undefined;
   }

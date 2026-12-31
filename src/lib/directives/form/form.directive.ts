@@ -39,7 +39,7 @@ export abstract class DcfFormDirective
   /**
    * @description Injected platform Location service for navigation back actions.
    */
-  protected readonly location = inject(Location);
+  override location: Location = inject(Location);
 
   /** @description Card size preset of the card wrapping the form; `blank` (no surface) by default. */
   readonly card = input<CardSize, CardSize | undefined>('blank', {
