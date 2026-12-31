@@ -451,6 +451,54 @@ describe('GraphRendererComponent — load-time auto-arrange (TICKET-29-12-2026-0
       }
     });
 
+    it('reveals the canvas when the load-time arrange never settles', async () => {
+      vi.useFakeTimers();
+      try {
+        stubCanvasMeasurements();
+        layoutMock.mockReturnValue(new Promise(() => undefined));
+        const { fixture } = render();
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(layoutMock).toHaveBeenCalledTimes(1);
+        expect(canvasHidden(fixture)).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(canvasHidden(fixture)).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps a newer load hidden past the watchdog of the superseded arrange', async () => {
+      vi.useFakeTimers();
+      try {
+        stubCanvasMeasurements();
+        layoutMock.mockReturnValueOnce(new Promise(() => undefined));
+        const { fixture, component } = render();
+
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(layoutMock).toHaveBeenCalledTimes(1);
+        expect(canvasHidden(fixture)).toBe(true);
+
+        const next = deferredLayout();
+        layoutMock.mockReturnValueOnce(next.promise);
+        component.restoreFromDocument({ document: { ...documentOf(), id: 'wf-next' } }, true);
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(1000);
+        await vi.advanceTimersByTimeAsync(8500);
+        expect(layoutMock).toHaveBeenCalledTimes(2);
+        expect(canvasHidden(fixture)).toBe(true);
+
+        const settled = component.whenLoadArrangeSettled();
+        next.resolve({ nodes: ARRANGED_NODES });
+        await vi.advanceTimersByTimeAsync(1000);
+        await settled;
+        expect(canvasHidden(fixture)).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('reveals the canvas when the document has no nodes', async () => {
       vi.useFakeTimers();
       try {

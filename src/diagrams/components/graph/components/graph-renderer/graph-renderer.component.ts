@@ -213,6 +213,13 @@ const GRAPH_CANVAS_ZOOM_STEP = 1.2;
  * fires (reduced motion, jsdom), mirroring the kit offcanvas leave fallback.
  */
 const PALETTE_OPEN_SETTLE_MS = 320;
+/**
+ * Upper bound on the hidden window of the load-time auto-arrange. When the
+ * arrange promise never settles (for example a hung lazy layout chunk), the
+ * canvas is revealed anyway once this elapses so the user is never left with
+ * an invisible canvas.
+ */
+const LOAD_ARRANGE_WATCHDOG_MS = 10_000;
 /** Module-level counter keeping each renderer's annotation colour picker ids unique. */
 let annotationColorUid = 0;
 /** Module-level counter keeping each renderer's palette shortcuts menu id unique. */
@@ -486,9 +493,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /**
    * Whether the canvas is kept visually hidden (still measurable) while the load-time
    * auto-arrange is pending, so the user only sees the final arranged and fitted view.
-   * Always cleared when the arrange settles, is skipped or is superseded.
+   * Cleared when the arrange settles, is skipped, is superseded, or after the
+   * {@link LOAD_ARRANGE_WATCHDOG_MS} watchdog elapses for a promise that never settles.
    */
   readonly canvasRevealPending = signal(false);
+  /** Watchdog bounding the hidden window of the pending load-time arrange. */
+  private loadArrangeWatchdog?: ReturnType<typeof setTimeout>;
   private fitTimer?: ReturnType<typeof setTimeout>;
   private readonly duplicateCounts = signal<Record<string, number>>({});
   private readonly workflowInputValues = signal<Record<string, unknown>>({});
@@ -1637,6 +1647,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Releases the global shortcuts this renderer registered. */
   ngOnDestroy(): void {
     this.loadArrangeGeneration += 1;
+    this.clearLoadArrangeWatchdog();
     this.cancelPendingPaletteShortcuts();
     this.canvasControls.unregister(this.canvasController);
     this.shortcuts?.clearCommands?.(this.shortcutCommands);
@@ -3647,11 +3658,21 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    */
   private scheduleArrangeOnLoad(version: number): void {
     const generation = ++this.loadArrangeGeneration;
+    this.clearLoadArrangeWatchdog();
     this.loadArrangePromise = Promise.resolve();
     this.canvasRevealPending.set(false);
     if (this.runActiveForArrange()) return;
     this.loadArrangeVersion = version;
     this.canvasRevealPending.set(true);
+    if (typeof setTimeout !== 'undefined') {
+      // A load arrange whose promise never settles must not keep the canvas
+      // hidden forever: reveal once the watchdog elapses, still respecting the
+      // generation guard so a newer load owns its own reveal.
+      this.loadArrangeWatchdog = setTimeout(() => {
+        this.loadArrangeWatchdog = undefined;
+        if (generation === this.loadArrangeGeneration) this.canvasRevealPending.set(false);
+      }, LOAD_ARRANGE_WATCHDOG_MS);
+    }
     this.loadArrangePromise = this.arrangeWhenCanvasMeasured(generation)
       .catch((error) => {
         console.warn('[GraphRendererComponent] load-time arrange failed', error);
@@ -3659,8 +3680,18 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       .finally(() => {
         // A newer load owns the reveal of its own arrange; every other settle
         // (arranged, aborted, superseded, failed, unmeasured, no nodes) reveals.
-        if (generation === this.loadArrangeGeneration) this.canvasRevealPending.set(false);
+        if (generation === this.loadArrangeGeneration) {
+          this.clearLoadArrangeWatchdog();
+          this.canvasRevealPending.set(false);
+        }
       });
+  }
+
+  /** Cancels the load-time arrange watchdog; a no-op when none is pending. */
+  private clearLoadArrangeWatchdog(): void {
+    if (this.loadArrangeWatchdog === undefined) return;
+    clearTimeout(this.loadArrangeWatchdog);
+    this.loadArrangeWatchdog = undefined;
   }
 
   /**

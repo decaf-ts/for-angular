@@ -79,8 +79,9 @@ tokens.
   before any move, route or fit is applied. The canvas stays visually hidden (still measurable,
   `canvasRevealPending()` bound as `invisible`) until that load-time arrange settles, so only the
   final arranged and fitted view paints; it always reveals when the arrange finishes, aborts,
-  is superseded, fails, or has unmeasured/no nodes, and when a run is already active. The
-  toolbar/menu Arrange action never hides the canvas.
+  is superseded, fails, or has unmeasured/no nodes, and when a run is already active. A watchdog
+  (10 s) reveals the canvas even when the arrange promise never settles; a newer load still owns
+  its own reveal. The toolbar/menu Arrange action never hides the canvas.
 - Edge draws ending on empty canvas open the palette at the drop point; mandatory loop-chain
   edges and ghost nodes are protected by middlewares.
 - Validity projects onto the canvas `data-graph-validity` attribute and a structured issue
