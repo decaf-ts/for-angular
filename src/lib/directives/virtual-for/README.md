@@ -51,18 +51,23 @@ virtual lists: `windowRange`, `rowOffset`, `rowHeight`, `VirtualRowObserver`,
 - **Scroll container resolution**: the `scroller` input when set, else the nearest ancestor that
   is a content scroller (`ion-content`: `getScrollElement()` when present, else its shadow
   `.inner-scroll`) or scrolls vertically (`overflow-y: auto | scroll | overlay`), else the page
-  scroller. The offset of the first row slot is measured live from the rendered slot on every
-  scroll sync and in `scrollTo`, so content above the list inside the scroller or its wrapper, the
-  wrapper border and padding, the page scroller and content above changing height all shift the
-  window correctly. A hidden or zero-layout slot rect is ignored (the last valid offset is kept).
+  scroller. The offset of the first row slot is measured synchronously in `scrollTo` and, after the
+  next paint, whenever a scroll or layout change scheduled it (one measure pending at a time); the
+  scroll handler itself reads no geometry and uses the cached offset, so scrolling never forces a
+  synchronous layout. Content above the list inside the scroller or its wrapper, the wrapper border
+  and padding, the page scroller and content above changing height all shift the window correctly
+  once the measure runs. A hidden or zero-layout slot rect is ignored (the last valid offset is
+  kept). The viewport height is read when the scroller is selected and on `resize` and
+  `ResizeObserver` events, never inside the scroll handler.
 - **Short lists render everything**: a list whose total height fits the viewport draws every row;
   an empty list draws none.
 - **Focused row is never destroyed**: the row holding keyboard focus stays rendered while the
   window scrolls away (a mid-list spacer holds its place). It is removed after focus leaves.
 - **List changes do not jump scroll**: changing the items keeps the scroll position, reconciles
   views by key (surviving rows keep their DOM node) and updates only what changed.
-- **No ResizeObserver**: rows keep the estimate; scrolling and the viewport height from
-  `clientHeight` still window the list. The directive never throws where it is absent.
+- **No ResizeObserver**: rows keep the estimate; the viewport height read from `clientHeight` on
+  scroller selection and `resize` still windows the list. The directive never throws where it is
+  absent.
 
 ## Gotchas
 
