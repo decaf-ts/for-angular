@@ -126,6 +126,9 @@ export class DcfVirtualForDirective<T = unknown> {
   private pendingContent: HTMLElement | null = null;
   private initialized = false;
   private destroyed = false;
+  private slotsOffset = 0;
+  private slotsOffsetKnown = false;
+  private lastKeys: readonly string[] | null = null;
 
   private readonly items = computed<readonly T[]>(() => this.dcfVirtualForOf() ?? []);
 
@@ -201,8 +204,14 @@ export class DcfVirtualForDirective<T = unknown> {
     effect(() => {
       const rows = this.rows();
       const scroller = this.scroller();
+      const keys = this.keys();
+      if (keys !== this.lastKeys) {
+        this.lastKeys = keys;
+        this.slotsOffsetKnown = false;
+      }
       this.reconcile(rows);
       untracked(() => {
+        if (scroller && !this.slotsOffsetKnown) this.updateSlotsOffset(scroller);
         this.syncObserver(scroller);
         this.syncScroll();
       });
@@ -214,6 +223,23 @@ export class DcfVirtualForDirective<T = unknown> {
         else if (this.initialized) this.resolveScroller();
       });
     });
+    effect(() => {
+      const keys = this.keys();
+      const measured = untracked(() => this.measured());
+      if (!measured.size) return;
+      const allowed = new Set(keys);
+      let stale = false;
+      for (const key of measured.keys()) {
+        if (!allowed.has(key)) {
+          stale = true;
+          break;
+        }
+      }
+      if (!stale) return;
+      const next = new Map<string, number>();
+      for (const [key, height] of measured) if (allowed.has(key)) next.set(key, height);
+      untracked(() => this.measured.set(next));
+    });
     this.destroyRef.onDestroy(() => this.cleanup());
   }
 
@@ -223,7 +249,8 @@ export class DcfVirtualForDirective<T = unknown> {
    * container `scrollTop` and re-renders the window around it. A row key that is not in the list
    * leaves the scroll untouched.
    * @param {string} key - Key of the row to reveal.
-   * @return {boolean} `true` when the key exists and the container moved.
+   * @return {boolean} `true` when the key exists and a scroll container is resolved; the
+   * container may already sit at the row or clamp the requested position.
    * @memberOf DcfVirtualForDirective
    */
   scrollTo(key: string): boolean {
@@ -231,7 +258,7 @@ export class DcfVirtualForDirective<T = unknown> {
     const index = keys.indexOf(key);
     const scroller = this.scroller();
     if (index < 0 || !scroller) return false;
-    scroller.scrollTop = this.listOffset(scroller) + rowOffset(keys, this.measured(), this.estimate(), index);
+    scroller.scrollTop = this.slotsOffset + rowOffset(keys, this.measured(), this.estimate(), index);
     this.syncScroll();
     return true;
   }
@@ -457,13 +484,19 @@ export class DcfVirtualForDirective<T = unknown> {
     if (!scroller) return;
     const document = scroller.ownerDocument;
     const view = document?.defaultView ?? null;
-    const isDocument = !!document && (scroller === document.scrollingElement || scroller === document.documentElement);
+    const isDocument = this.isDocumentScroller(scroller);
     this.scrollListener = () => this.syncScroll();
     this.scrollTarget = isDocument && view ? view : scroller;
     this.scrollTarget.addEventListener('scroll', this.scrollListener, { passive: true });
     this.resizeTarget = view;
-    this.resizeListener = () => this.syncScroll();
+    this.resizeListener = () => {
+      this.slotsOffsetKnown = false;
+      this.updateSlotsOffset(scroller);
+      this.syncScroll();
+    };
     view?.addEventListener('resize', this.resizeListener, { passive: true });
+    this.slotsOffsetKnown = false;
+    this.updateSlotsOffset(scroller);
     this.syncScroll();
   }
 
@@ -487,7 +520,7 @@ export class DcfVirtualForDirective<T = unknown> {
   private syncScroll(): void {
     const scroller = this.scroller();
     if (!scroller) return;
-    const top = Math.max(0, scroller.scrollTop - this.listOffset(scroller));
+    const top = Math.max(0, scroller.scrollTop - this.slotsOffset);
     if (top !== this.scrollTop()) this.scrollTop.set(top);
     this.refreshViewport();
   }
@@ -500,25 +533,50 @@ export class DcfVirtualForDirective<T = unknown> {
     const scroller = this.scroller();
     if (!scroller) return;
     const document = scroller.ownerDocument;
-    const isDocument = !!document && (scroller === document.scrollingElement || scroller === document.documentElement);
+    const isDocument = this.isDocumentScroller(scroller);
     const height = isDocument ? (document?.defaultView?.innerHeight ?? 0) : scroller.clientHeight;
     if (height && height !== this.viewport()) this.viewport.set(height);
   }
 
   /**
-   * Offset of the row container inside the scroll container content, so a list with content above
-   * it still windows around its own rows.
+   * Whether the scroller is the page scroller rather than an element.
    * @param {HTMLElement} scroller - Resolved scroll container.
-   * @return {number} Pixels between the top of the scrolled content and the first rendered slot.
+   * @return {boolean} `true` for `document.scrollingElement` / `documentElement`.
    */
-  private listOffset(scroller: HTMLElement): number {
-    const container = this.anchor.nativeElement.parentElement;
-    if (!container || container === scroller) return 0;
-    const containerRect = container.getBoundingClientRect?.();
-    const scrollerRect = scroller.getBoundingClientRect?.();
-    if (!containerRect || !scrollerRect) return 0;
-    const offset = containerRect.top - scrollerRect.top + scroller.scrollTop;
-    return Number.isFinite(offset) ? offset : 0;
+  private isDocumentScroller(scroller: HTMLElement): boolean {
+    const document = scroller.ownerDocument;
+    return !!document && (scroller === document.scrollingElement || scroller === document.documentElement);
+  }
+
+  /**
+   * Top border width of an element in pixels.
+   * @param {HTMLElement} element - Element to measure.
+   * @return {number} Border top width, `0` when absent.
+   */
+  private borderTop(element: HTMLElement): number {
+    const style = element.ownerDocument?.defaultView?.getComputedStyle?.(element);
+    return parseFloat(style?.borderTopWidth ?? '') || 0;
+  }
+
+  /**
+   * Measures where the first row slot starts inside the scroll container content, so content above
+   * the template (inside the scroller, inside its wrapper, or the wrapper padding/border) and the
+   * page scroller are all accounted for. Cached; recomputed when the list, scroller or viewport
+   * changes.
+   * @param {HTMLElement} scroller - Resolved scroll container.
+   * @return {void}
+   */
+  private updateSlotsOffset(scroller: HTMLElement): void {
+    const slot = this.spacers[0];
+    if (!slot || !slot.parentNode) return;
+    const slotRect = slot.getBoundingClientRect?.();
+    if (!slotRect) return;
+    const isDocument = this.isDocumentScroller(scroller);
+    const scrollerTop = isDocument ? 0 : (scroller.getBoundingClientRect?.().top ?? 0) + this.borderTop(scroller);
+    const offset = slotRect.top - scrollerTop + scroller.scrollTop;
+    if (!Number.isFinite(offset)) return;
+    this.slotsOffset = offset;
+    this.slotsOffsetKnown = true;
   }
 
   /**
@@ -527,9 +585,7 @@ export class DcfVirtualForDirective<T = unknown> {
    * @return {void}
    */
   private syncObserver(scroller: HTMLElement | null): void {
-    const document = this.anchor.nativeElement.ownerDocument;
-    const isDocument =
-      !!scroller && !!document && (scroller === document.scrollingElement || scroller === document.documentElement);
+    const isDocument = !!scroller && this.isDocumentScroller(scroller);
     this.observer.sync(isDocument ? undefined : (scroller ?? undefined), this.observedRows());
   }
 

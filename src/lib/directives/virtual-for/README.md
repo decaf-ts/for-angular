@@ -24,8 +24,9 @@ template stays with the consumer and `ngx-decaf-list` does not change. No Angula
 | `scroller: el` | `dcfVirtualForScroller` | auto | Scroll container override (`HTMLElement`) |
 
 Exported as `dcfVirtualFor` (`#vf="dcfVirtualFor"`): `scrollTo(key: string): boolean` scrolls the
-container so the row with that key starts at its top and re-renders the window; an unknown key
-leaves the scroll untouched and returns `false`.
+container so the row with that key starts at its top and re-renders the window. An unknown key
+leaves the scroll untouched and returns `false`; an existing key returns `true` once a scroll
+container is resolved, even when the container clamps the position or was already there.
 
 Template context: `$implicit` (item, `let item`), `index` (`let i = index`) and `key`.
 
@@ -37,7 +38,8 @@ virtual lists: `windowRange`, `rowOffset`, `rowHeight`, `VirtualRowObserver`,
 
 - **Heights by key**: an unmeasured row uses the estimate; the measured height (ResizeObserver)
   replaces it for that key and the spacers recalculate. A key kept across a filter or sort keeps
-  its measured height and its DOM view.
+  its measured height and its DOM view; the measured height of a key that leaves the list is
+  dropped so the map stays bounded.
 - **Spacers**: plain `div[data-dcf-virtual-spacer][aria-hidden="true"]` siblings with an inline
   height. They work inside a plain scrollable `div`, an `ion-list` and content projected into
   `ngx-decaf-list`. Leading/trailing spacers are always present; mid-list spacers appear only for
@@ -45,7 +47,10 @@ virtual lists: `windowRange`, `rowOffset`, `rowHeight`, `VirtualRowObserver`,
 - **Scroll container resolution**: the `scroller` input when set, else the nearest ancestor that
   is a content scroller (`ion-content`: `getScrollElement()` when present, else its shadow
   `.inner-scroll`) or scrolls vertically (`overflow-y: auto | scroll | overlay`), else the page
-  scroller. Content above the rows inside the container is offset out of the window calculation.
+  scroller. The offset of the first row slot is measured from the rendered slot, so content above
+  the list inside the scroller or its wrapper, the wrapper border and padding, and the page
+  scroller all shift the window correctly; the offset is cached and recomputed on resize, scroller
+  change and list change.
 - **Short lists render everything**: a list whose total height fits the viewport draws every row;
   an empty list draws none.
 - **Focused row is never destroyed**: the row holding keyboard focus stays rendered while the

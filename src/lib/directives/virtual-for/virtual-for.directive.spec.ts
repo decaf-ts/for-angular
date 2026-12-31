@@ -10,7 +10,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, Type, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DcfVirtualForDirective } from './virtual-for.directive';
-import { VIRTUAL_FOR_DEFAULT_ESTIMATE, VIRTUAL_FOR_DEFAULT_OVERSCAN } from './config';
 import type { VirtualEstimate } from './virtual-list';
 
 /** Row fixture. */
@@ -158,6 +157,85 @@ class ContentHostComponent {
   readonly keyOf = (item: ITestRow): string => item.id;
 }
 
+/** Host with a header sibling above the list inside the same scroll container. */
+@Component({
+  selector: 'ngx-decaf-virtual-for-header-host',
+  standalone: true,
+  imports: [DcfVirtualForDirective],
+  template: `
+    <div data-testid="scroller" style="overflow-y: auto" data-client-height="100">
+      <div data-testid="header" style="height: 200px">Header</div>
+      <div *dcfVirtualFor="let item of items(); key: keyOf; estimate: 40; overscan: 0" [attr.data-testid]="item.id">
+        {{ item.label }}
+      </div>
+    </div>
+  `,
+})
+class HeaderHostComponent {
+  readonly items = signal<ITestRow[]>(makeRows(100));
+  readonly keyOf = (item: ITestRow): string => item.id;
+  @ViewChild(DcfVirtualForDirective) virtual?: DcfVirtualForDirective<ITestRow>;
+}
+
+/** Host whose wrapper has border and padding inset plus content above the list. */
+@Component({
+  selector: 'ngx-decaf-virtual-for-inset-host',
+  standalone: true,
+  imports: [DcfVirtualForDirective],
+  template: `
+    <div data-testid="scroller" style="overflow-y: auto" data-client-height="100">
+      <div data-testid="wrapper" style="border-top: 4px solid transparent; padding-top: 12px">
+        <p data-testid="heading" style="height: 30px">Section</p>
+        <div *dcfVirtualFor="let item of items(); key: keyOf; estimate: 40; overscan: 0" [attr.data-testid]="item.id">
+          {{ item.label }}
+        </div>
+      </div>
+    </div>
+  `,
+})
+class InsetHostComponent {
+  readonly items = signal<ITestRow[]>(makeRows(100));
+  readonly keyOf = (item: ITestRow): string => item.id;
+}
+
+/** Host with no scrollable ancestor, so the page scroller is resolved. */
+@Component({
+  selector: 'ngx-decaf-virtual-for-document-host',
+  standalone: true,
+  imports: [DcfVirtualForDirective],
+  template: `
+    <div data-testid="list">
+      <div *dcfVirtualFor="let item of items(); key: keyOf; estimate: 40; overscan: 0" [attr.data-testid]="item.id">
+        {{ item.label }}
+      </div>
+    </div>
+  `,
+})
+class DocumentHostComponent {
+  readonly items = signal<ITestRow[]>(makeRows(100));
+  readonly keyOf = (item: ITestRow): string => item.id;
+  @ViewChild(DcfVirtualForDirective) virtual?: DcfVirtualForDirective<ITestRow>;
+}
+
+/** Host omitting estimate and overscan, with a viewport that starts unknown. */
+@Component({
+  selector: 'ngx-decaf-virtual-for-defaults-host',
+  standalone: true,
+  imports: [DcfVirtualForDirective],
+  template: `
+    <div data-testid="scroller" style="overflow-y: auto" [attr.data-client-height]="height()">
+      <div *dcfVirtualFor="let item of items(); key: keyOf" [attr.data-testid]="item.id">
+        {{ item.label }}
+      </div>
+    </div>
+  `,
+})
+class DefaultsHostComponent {
+  readonly items = signal<ITestRow[]>(makeRows(100));
+  readonly height = signal<string | undefined>(undefined);
+  readonly keyOf = (item: ITestRow): string => item.id;
+}
+
 const prototypeClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientHeight');
 
 function renderedIds(fixture: ComponentFixture<unknown>, root: HTMLElement = fixture.nativeElement): string[] {
@@ -259,9 +337,21 @@ describe('DcfVirtualForDirective', () => {
     expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '0px']);
   });
 
-  it('uses the default estimate and overscan constants when inputs are absent', () => {
-    expect(VIRTUAL_FOR_DEFAULT_ESTIMATE).toBe(40);
-    expect(VIRTUAL_FOR_DEFAULT_OVERSCAN).toBe(160);
+  it('falls back to the default estimate and overscan and to the fallback viewport when inputs are absent', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [DefaultsHostComponent] }).compileComponents();
+    const fixture = await render(DefaultsHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    expect(renderedIds(fixture).length).toBe(24);
+    expect(renderedIds(fixture)[0]).toBe('item-0');
+    expect(renderedIds(fixture)[23]).toBe('item-23');
+    expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3040px']);
+    fixture.componentInstance.height.set('100');
+    fixture.detectChanges();
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2', 'item-3', 'item-4', 'item-5', 'item-6']);
+    expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3720px']);
   });
 
   it('keeps the focused row rendered while the window scrolls away', async () => {
@@ -301,6 +391,9 @@ describe('DcfVirtualForDirective', () => {
     scroller.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
     const row20 = scroller.querySelector('[data-testid="item-20"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    spacer.getBoundingClientRect = () =>
+      ({ top: -scroller.scrollTop, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
     fixture.componentInstance.items.set(makeRows(100).filter((item) => item.id !== 'item-21'));
     fixture.detectChanges();
     expect(scroller.scrollTop).toBe(800);
@@ -409,6 +502,102 @@ describe('DcfVirtualForDirective', () => {
     scroller.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-20', 'item-21', 'item-22']);
+  });
+
+  it('accounts for content above the list inside the same scroll container', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [HeaderHostComponent] }).compileComponents();
+    const fixture = await render(HeaderHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    spacer.getBoundingClientRect = () =>
+      ({ top: 200 - scroller.scrollTop, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    window.dispatchEvent(new Event('resize'));
+    scroller.scrollTop = 400;
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
+    expect(fixture.componentInstance.virtual?.scrollTo('item-10')).toBe(true);
+    fixture.detectChanges();
+    expect(scroller.scrollTop).toBe(600);
+    expect(renderedIds(fixture)).toEqual(['item-10', 'item-11', 'item-12']);
+  });
+
+  it('subtracts the wrapper border, padding and content above inside the wrapper', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [InsetHostComponent] }).compileComponents();
+    const fixture = await render(InsetHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    // 4px border + 12px padding + 30px heading above the template.
+    spacer.getBoundingClientRect = () =>
+      ({ top: 46 - scroller.scrollTop, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    window.dispatchEvent(new Event('resize'));
+    scroller.scrollTop = 246;
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
+  });
+
+  it('windows against the page scroller without double-counting scrollTop', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [DocumentHostComponent] }).compileComponents();
+    const root = document.documentElement;
+    const rootScrollTop = Object.getOwnPropertyDescriptor(root, 'scrollTop');
+    const rootRect = root.getBoundingClientRect;
+    const innerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    let scrollY = 0;
+    Object.defineProperty(root, 'scrollTop', {
+      configurable: true,
+      get: () => scrollY,
+      set: (value: number) => {
+        scrollY = value;
+      },
+    });
+    root.getBoundingClientRect = () =>
+      ({ top: -scrollY, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 100 });
+    try {
+      const fixture = await render(DocumentHostComponent);
+      const list = fixture.nativeElement.querySelector('[data-testid="list"]') as HTMLElement;
+      const spacer = list.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+      spacer.getBoundingClientRect = () =>
+        ({ top: 500 - scrollY, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+      window.dispatchEvent(new Event('resize'));
+      root.scrollTop = 800;
+      window.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(renderedIds(fixture)).toEqual(['item-7', 'item-8', 'item-9']);
+      root.scrollTop = 1300;
+      window.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(renderedIds(fixture)).toEqual(['item-20', 'item-21', 'item-22']);
+      expect(fixture.componentInstance.virtual?.scrollTo('item-10')).toBe(true);
+      fixture.detectChanges();
+      expect(root.scrollTop).toBe(900);
+      expect(renderedIds(fixture)).toEqual(['item-10', 'item-11', 'item-12']);
+    } finally {
+      if (rootScrollTop) Object.defineProperty(root, 'scrollTop', rootScrollTop);
+      else delete (root as unknown as Record<string, unknown>)['scrollTop'];
+      root.getBoundingClientRect = rootRect;
+      if (innerHeight) Object.defineProperty(window, 'innerHeight', innerHeight);
+    }
+  });
+
+  it('drops measured heights of keys that leave the list', async () => {
+    const fixture = await render(PlainHostComponent);
+    const row = fixture.nativeElement.querySelector('[data-testid="item-0"]') as HTMLElement;
+    FakeResizeObserver.last!.emit(row, 100);
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-0']);
+    expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3960px']);
+    fixture.componentInstance.items.set(makeRows(100).slice(1));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-1', 'item-2', 'item-3']);
+    fixture.componentInstance.items.set(makeRows(100));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2']);
+    expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3880px']);
   });
 
   it('releases rendered rows, spacers and listeners on destroy', async () => {
