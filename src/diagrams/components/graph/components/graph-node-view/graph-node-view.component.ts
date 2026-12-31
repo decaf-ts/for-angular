@@ -760,13 +760,15 @@ export class GraphNodeViewComponent implements AfterViewInit {
   /**
    * Last debug action failure message when it belongs to the open node, else `null`.
    * Transport and HTTP failures leave no node result, so the message is rendered in the
-   * Output column; a failure recorded for another node never shows in this dialog.
+   * Output column; a failure recorded for another node never shows in this dialog. The alert is
+   * skipped only when the payload already shows the same failure message; an older payload error
+   * never hides a newer, different failure.
    */
   protected readonly debugError = computed<string | null>(() => {
     const error = this.nodeExecution.lastError();
     const nodeId = this.store.dialogNodeId();
     if (!error || !nodeId || this.nodeExecution.lastErrorNodeId() !== nodeId) return null;
-    return this.payload()?.error ? null : error;
+    return this.payload()?.error?.message === error ? null : error;
   });
 
   /** Localized Execute step label shown on the tab bar action. */

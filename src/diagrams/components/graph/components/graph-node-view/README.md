@@ -94,8 +94,9 @@ and `GraphNodeCatalogService`.
   the Output column (`data-testid="graph-node-view-debug-error"`), bound to the same shared
   `graphIoErrorAlertTheme` as the viewer error (top-aligned icon, no border, no shadow, no
   vertical divider), only when
-  `lastErrorNodeId` is the open dialog node and the payload carries no error viewer of its own
-  (no duplicate alert). There is no debug-error banner between the header and the columns; the
+  `lastErrorNodeId` is the open dialog node and the payload does not already show the same
+  failure message (no duplicate alert; an older payload error never hides a newer transport
+  failure). There is no debug-error banner between the header and the columns; the
   header `errorBar` remains for the pin failure only. A later run clears the attribution (the
   service resets `lastError`/`lastErrorNodeId` at the start of every run), so the alert never
   survives a later successful run of the node.

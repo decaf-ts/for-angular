@@ -584,6 +584,22 @@ describe('GraphNodeViewComponent', () => {
       expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).toBeNull();
       expect(columnOf(host, 'output')!.querySelector('app-graph-io-viewer')).not.toBeNull();
     });
+
+    it('shows a new transport failure even when the payload carries an older error', () => {
+      const failed = payload('code-1', {
+        state: GraphVisualState.FAILED,
+        outputs: undefined,
+        error: { name: 'GraphNodeError', message: 'old boom' },
+      });
+      const { host, fixture } = mount({ payload: failed });
+      const execution = TestBed.inject(GraphNodeExecutionService);
+      execution.lastError.set('Graph backend is not running.');
+      execution.lastErrorNodeId.set('code-1');
+      fixture.detectChanges();
+      const output = columnOf(host, 'output')!;
+      expect(output.querySelector('[data-testid="graph-node-view-debug-error"]')).not.toBeNull();
+      expect(output.textContent).toContain('Graph backend is not running.');
+    });
   });
 
   describe('resize and move by keyboard', () => {
