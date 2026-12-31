@@ -13,7 +13,7 @@ import { By } from '@angular/platform-browser';
 import type { CanActivateChildFn, CanActivateFn, CanDeactivateFn, CanMatchFn } from '@angular/router';
 import { Router, RouteReuseStrategy, RouterOutlet } from '@angular/router';
 import { BlockOperations, InternalError, OperationKeys } from '@decaf-ts/db-decorators';
-import { DecorationKeys, Metadata } from '@decaf-ts/decoration';
+import { Decoration, DecorationKeys, Metadata } from '@decaf-ts/decoration';
 import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uimodel } from '@decaf-ts/ui-decorators';
 import { IonicRouteStrategy } from '@ionic/angular';
@@ -271,6 +271,256 @@ describe('@uiroutes / @uipage / @uiguard metadata', () => {
     class Plain {}
     expect(uiRoutesOf(Plain)).toBeUndefined();
     expect(uiPagesOf(Plain)).toEqual([]);
+  });
+});
+
+type DecorationRegistryEntry = { decorators?: Set<unknown>; extras?: Set<unknown> };
+type DecorationRegistry = Record<string, Record<string, DecorationRegistryEntry>>;
+
+const decorationRegistry = (Decoration as unknown as { decorators: DecorationRegistry }).decorators;
+
+function snapshotDecorationRegistry(): DecorationRegistry {
+  return Object.fromEntries(
+    Object.entries(decorationRegistry).map(([key, flavours]) => [
+      key,
+      Object.fromEntries(
+        Object.entries(flavours).map(([flavour, entry]) => [
+          flavour,
+          { decorators: entry.decorators, extras: entry.extras },
+        ])
+      ),
+    ])
+  );
+}
+
+function restoreDecorationRegistry(snapshot: DecorationRegistry): void {
+  for (const key of Object.keys(decorationRegistry)) delete decorationRegistry[key];
+  for (const [key, flavours] of Object.entries(snapshot)) {
+    decorationRegistry[key] = {};
+    for (const [flavour, entry] of Object.entries(flavours)) {
+      decorationRegistry[key][flavour] = {
+        ...(entry.decorators ? { decorators: entry.decorators } : {}),
+        ...(entry.extras ? { extras: entry.extras } : {}),
+      };
+    }
+  }
+}
+
+describe('Decoration-API extensions', () => {
+  let registrySnapshot: DecorationRegistry;
+
+  beforeEach(() => {
+    registrySnapshot = snapshotDecorationRegistry();
+  });
+
+  afterEach(() => {
+    restoreDecorationRegistry(registrySnapshot);
+  });
+
+  it('runs a @uiroutes extension with the original args, after base metadata, preserving it', () => {
+    const observed: { args: unknown[]; base: unknown }[] = [];
+    const extension =
+      (...args: unknown[]) =>
+      (target: object) => {
+        observed.push({ args, base: uiRoutesOf(target as Type<unknown>) });
+      };
+    Decoration.for(RouteKeys.ROUTES).extend({ decorator: extension }).apply();
+
+    const props = { source: 'uiroutes-extension' };
+    @uiroutes(props)
+    class ExtendedRoutes {
+      @uipage({ path: 'extended' })
+      extended!: unknown;
+    }
+
+    expect(observed).toEqual([
+      { args: [props], base: { name: 'ExtendedRoutes', props: { source: 'uiroutes-extension' } } },
+    ]);
+    expect(uiRoutesOf(ExtendedRoutes)).toEqual({ name: 'ExtendedRoutes', props: { source: 'uiroutes-extension' } });
+    expect(toAngularRoutes(ExtendedRoutes, options).map((route) => route.path)).toEqual(['extended']);
+  });
+
+  it('runs a @uipage extension with the original args, after base metadata, preserving it', () => {
+    const observed: { args: unknown[]; base: unknown }[] = [];
+    const extension =
+      (...args: unknown[]) =>
+      (target: object, propertyKey?: string | symbol) => {
+        const owner = target.constructor as Type<unknown>;
+        observed.push({ args, base: uiPageOf(owner, String(propertyKey)) });
+      };
+    Decoration.for(RouteKeys.PAGE).extend({ decorator: extension }).apply();
+
+    const config = { path: 'extended-page' };
+    @uiroutes()
+    class ExtendedPages {
+      @uipage(config)
+      page!: unknown;
+    }
+
+    expect(observed).toEqual([{ args: [config], base: { path: 'extended-page' } }]);
+    expect(uiPageOf(ExtendedPages, 'page')).toEqual({ path: 'extended-page' });
+    expect(toAngularRoutes(ExtendedPages, options)[0].path).toBe('extended-page');
+  });
+
+  it('runs a @uiguard extension with the original args, after base metadata, preserving it', () => {
+    const observed: { args: unknown[]; base: unknown }[] = [];
+    const extension =
+      (...args: unknown[]) =>
+      (target: object, propertyKey?: string | symbol) => {
+        const owner = target.constructor as Type<unknown>;
+        observed.push({ args, base: uiGuardOf(owner, String(propertyKey)) });
+      };
+    Decoration.for(RouteKeys.GUARD).extend({ decorator: extension }).apply();
+
+    const guardConfig = { requires: 'extended.read', roles: ['admin'] };
+    @uiroutes()
+    class ExtendedGuards {
+      @uipage({ path: 'guarded' })
+      @uiguard(guardConfig, false)
+      guarded!: unknown;
+    }
+
+    expect(observed).toEqual([
+      {
+        args: [guardConfig, false, {}],
+        base: { props: { requires: 'extended.read', roles: ['admin'] }, inheritKeys: false },
+      },
+    ]);
+    expect(uiGuardOf(ExtendedGuards, 'guarded')).toEqual({
+      props: { requires: 'extended.read', roles: ['admin'] },
+      inheritKeys: false,
+    });
+  });
+
+  it('runs the @uiguard extension for every slot decorator with the delegated args, after base metadata', () => {
+    const observed: { args: unknown[]; decoration: unknown }[] = [];
+    const extension =
+      (...args: unknown[]) =>
+      (target: object, propertyKey?: string | symbol) => {
+        const owner = target.constructor as Type<unknown>;
+        observed.push({ args, decoration: uiRouteDecorationOf(owner, String(propertyKey)) });
+      };
+    Decoration.for(RouteKeys.GUARD).extend({ decorator: extension }).apply();
+
+    @uiroutes()
+    class SlotExtendedRoutes {
+      @uicanactivate(activateGuard)
+      activate!: unknown;
+
+      @uicanactivatechild(activateChildGuard)
+      activateChild!: unknown;
+
+      @uicanmatch(matchGuard)
+      match!: unknown;
+
+      @uicandeactivate(deactivateGuard)
+      deactivate!: unknown;
+    }
+
+    expect(observed).toEqual([
+      {
+        args: [undefined, true, { canActivate: activateGuard }],
+        decoration: { uicanactivate: activateGuard },
+      },
+      {
+        args: [undefined, true, { canActivateChild: activateChildGuard }],
+        decoration: { uicanactivatechild: activateChildGuard },
+      },
+      {
+        args: [undefined, true, { canMatch: matchGuard }],
+        decoration: { uicanmatch: matchGuard },
+      },
+      {
+        args: [undefined, true, { canDeactivate: deactivateGuard }],
+        decoration: { uicandeactivate: deactivateGuard },
+      },
+    ]);
+    expect(uiRouteDecorationOf(SlotExtendedRoutes, 'activate', RouteActivationHandlerKeys.canActivate)).toBe(
+      activateGuard
+    );
+    expect(uiRouteDecorationOf(SlotExtendedRoutes, 'activateChild', RouteActivationHandlerKeys.canActivateChild)).toBe(
+      activateChildGuard
+    );
+    expect(uiRouteDecorationOf(SlotExtendedRoutes, 'match', RouteActivationHandlerKeys.canMatch)).toBe(matchGuard);
+    expect(uiRouteDecorationOf(SlotExtendedRoutes, 'deactivate', RouteActivationHandlerKeys.canDeactivate)).toBe(
+      deactivateGuard
+    );
+  });
+
+  it('keeps extensions across subsequent decorator calls and .define() registrations', () => {
+    const routeRuns: { args: unknown[]; base: unknown }[] = [];
+    const pageRuns: { args: unknown[]; base: unknown }[] = [];
+    const guardRuns: { args: unknown[]; base: unknown }[] = [];
+
+    Decoration.for(RouteKeys.ROUTES)
+      .extend({
+        decorator:
+          (...args: unknown[]) =>
+          (target: object) => {
+            routeRuns.push({ args, base: uiRoutesOf(target as Type<unknown>) });
+          },
+      })
+      .apply();
+    Decoration.for(RouteKeys.PAGE)
+      .extend({
+        decorator:
+          (...args: unknown[]) =>
+          (target: object, propertyKey?: string | symbol) => {
+            const owner = target.constructor as Type<unknown>;
+            pageRuns.push({ args, base: uiPageOf(owner, String(propertyKey)) });
+          },
+      })
+      .apply();
+    Decoration.for(RouteKeys.GUARD)
+      .extend({
+        decorator:
+          (...args: unknown[]) =>
+          (target: object, propertyKey?: string | symbol) => {
+            const owner = target.constructor as Type<unknown>;
+            guardRuns.push({ args, base: uiGuardOf(owner, String(propertyKey)) });
+          },
+      })
+      .apply();
+
+    const firstRoutes = uiroutes({ source: 'first' });
+    const firstPage = uipage({ path: 'first' });
+    const firstGuard = uiguard({ requires: 'first' });
+    @firstRoutes
+    class FirstRoutes {
+      @firstPage
+      @firstGuard
+      first!: unknown;
+    }
+
+    const secondRoutes = uiroutes({ source: 'second' });
+    const secondPage = uipage({ path: 'second' });
+    const secondGuard = uiguard({ requires: 'second' });
+    @secondRoutes
+    class SecondRoutes {
+      @secondPage
+      @secondGuard
+      second!: unknown;
+    }
+
+    expect(routeRuns).toEqual([
+      { args: [{ source: 'first' }], base: { name: 'FirstRoutes', props: { source: 'first' } } },
+      { args: [{ source: 'second' }], base: { name: 'SecondRoutes', props: { source: 'second' } } },
+    ]);
+    expect(pageRuns).toEqual([
+      { args: [{ path: 'first' }], base: { path: 'first' } },
+      { args: [{ path: 'second' }], base: { path: 'second' } },
+    ]);
+    expect(guardRuns).toEqual([
+      { args: [{ requires: 'first' }, true, {}], base: { props: { requires: 'first' }, inheritKeys: true } },
+      { args: [{ requires: 'second' }, true, {}], base: { props: { requires: 'second' }, inheritKeys: true } },
+    ]);
+    expect(uiRoutesOf(FirstRoutes)).toEqual({ name: 'FirstRoutes', props: { source: 'first' } });
+    expect(uiPageOf(FirstRoutes, 'first')).toEqual({ path: 'first' });
+    expect(uiGuardOf(FirstRoutes, 'first')).toEqual({ props: { requires: 'first' }, inheritKeys: true });
+    expect(uiRoutesOf(SecondRoutes)).toEqual({ name: 'SecondRoutes', props: { source: 'second' } });
+    expect(uiPageOf(SecondRoutes, 'second')).toEqual({ path: 'second' });
+    expect(uiGuardOf(SecondRoutes, 'second')).toEqual({ props: { requires: 'second' }, inheritKeys: true });
+    expect(toAngularRoutes(SecondRoutes, options).map((route) => route.path)).toEqual(['second']);
   });
 });
 

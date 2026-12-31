@@ -47,6 +47,12 @@ reports!: IDcfUiRouteConfig;
 
 ## Route side — `@uiguard` and guard-slot decorators
 
+`@uiguard` and every slot decorator are Decoration-API definitions on the `uiguard` key (slot
+decorators delegate to `@uiguard`). Packages can register `.extend()` decorators on that key;
+extensions run after `ui.properties.<prop>.uiguard` and slot leaves are written, must preserve
+those keys, and should write additive metadata under separate keys. A single `uiguard` extension
+covers all slot decorators; see `src/lib/engine/uidecorators/README.md`.
+
 | Rule                                                                                                                                                                                                    | Why                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Put `@uiguard(config?, inheritKeys?, handler?)` on the same field as `@uipage`; config contains application keys such as `roles`, `namespaces`, `requires`, and `blockOperations`. | Keys stay at the route's top level for the guard; resolved `blockOperations` is also copied into `data` for page input binding. |

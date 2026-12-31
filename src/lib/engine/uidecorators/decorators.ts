@@ -15,6 +15,14 @@ import { RouteActivationHandlerKeys, RouteKeys } from './constants';
 import type { IUiGuardSlots, IUiPageConfig, IUiRoutesMetadata } from './interfaces';
 import type { UiGuardInheritance } from './types';
 
+function uiroutesBase(props?: Record<string, unknown>) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (original: any) => {
+    const meta: IUiRoutesMetadata = { name: original.name, props };
+    return metadata(Metadata.key(RouteKeys.REFLECT, RouteKeys.ROUTES), meta)(original);
+  };
+}
+
 /**
  * @description Marks a class as a route table.
  * @summary Records the class name and optional properties for `toAngularRoutes` to recognize as
@@ -25,11 +33,13 @@ import type { UiGuardInheritance } from './types';
  * @category Class Decorators
  */
 export function uiroutes(props?: Record<string, unknown>) {
+  return Decoration.for(RouteKeys.ROUTES).define({ decorator: uiroutesBase, args: [props] }).apply();
+}
+
+function uipageBase<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any) => {
-    const meta: IUiRoutesMetadata = { name: original.name, props };
-    return metadata(Metadata.key(RouteKeys.REFLECT, RouteKeys.ROUTES), meta)(original);
-  };
+  return (original: any, propertyKey?: any) =>
+    propMetadata(getUIAttributeKey(propertyKey, RouteKeys.PAGE), config)(original, propertyKey);
 }
 
 /**
@@ -43,9 +53,27 @@ export function uiroutes(props?: Record<string, unknown>) {
  * @category Property Decorators
  */
 export function uipage<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
+  return Decoration.for(RouteKeys.PAGE).define({ decorator: uipageBase, args: [config] }).apply();
+}
+
+function uiguardBase<G extends object = Record<string, unknown>>(
+  config: G | undefined,
+  inheritKeys: UiGuardInheritance,
+  slots: IUiGuardSlots
+) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any, propertyKey?: any) =>
-    propMetadata(getUIAttributeKey(propertyKey, RouteKeys.PAGE), config)(original, propertyKey);
+  return (original: any, propertyKey?: any) => {
+    if (config)
+      propMetadata(getUIAttributeKey(propertyKey, RouteKeys.GUARD), { props: config, inheritKeys })(
+        original,
+        propertyKey
+      );
+    for (const slot of Object.keys(slots) as (keyof IUiGuardSlots)[])
+      propMetadata(getUIAttributeKey(propertyKey, RouteActivationHandlerKeys[slot]), slots[slot])(
+        original,
+        propertyKey
+      );
+  };
 }
 
 /**
@@ -69,23 +97,8 @@ export function uiguard<G extends object = Record<string, unknown>>(
 ) {
   // A bare function fills `canActivate`; the object form selects other slots.
   const handlerFn: IUiGuardSlots = typeof handler === 'function' ? { canActivate: handler } : handler;
-  function uiguard(config: G | undefined, inheritKeys: UiGuardInheritance, slots: IUiGuardSlots) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (original: any, propertyKey?: any) => {
-      if (config)
-        propMetadata(getUIAttributeKey(propertyKey, RouteKeys.GUARD), { props: config, inheritKeys })(
-          original,
-          propertyKey
-        );
-      for (const slot of Object.keys(slots) as (keyof IUiGuardSlots)[])
-        propMetadata(getUIAttributeKey(propertyKey, RouteActivationHandlerKeys[slot]), slots[slot])(
-          original,
-          propertyKey
-        );
-    };
-  }
   return Decoration.for(RouteKeys.GUARD)
-    .define({ decorator: uiguard, args: [config, inheritKeys, handlerFn] })
+    .define({ decorator: uiguardBase, args: [config, inheritKeys, handlerFn] })
     .apply();
 }
 

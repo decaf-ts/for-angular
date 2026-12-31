@@ -83,6 +83,7 @@ export class AppRoutes {
 - `@uipage<DcfPageComponent>({...})` only types the `page` key against the default page inputs; it imports nothing (keep `import type { DcfPageComponent }`).
 - A field typed with a real component class makes that class the page EAGERLY. Never do that: use `loadComponent`.
 - Children are plain objects inside `children: [...]` (same keys as `@uipage`), or a `@uiroutes()` class (`children: AccessRoutes`) when they need `@uiguard`.
+- The route decorators are Decoration-API definitions under the lowercase keys `uiroutes`, `uipage`, and `uiguard`. External packages may register `.extend()` hooks on those keys; hooks run after the base metadata is written and should add separate metadata keys rather than altering `ui.uiroutes` or `ui.properties.<prop>.*`. See `src/lib/engine/uidecorators/README.md`.
 
 ### Keys
 

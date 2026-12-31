@@ -7,6 +7,17 @@ export default defineConfig({
     alias: [
       { find: /^echarts$/, replacement: fileURLToPath(new URL('./tools/tests/echarts-mock.ts', import.meta.url)) },
     ],
+    // Workspace packages under node_modules/@decaf-ts/* are symlinked to sibling module realpaths, so their
+    // imports (e.g. @decaf-ts/integrations/sentry/angular) would otherwise resolve a second @angular/core copy
+    // from that module's node_modules instead of this workspace's copy, breaking Angular DI/TestBed identity.
+    dedupe: [
+      '@angular/core',
+      '@angular/router',
+      '@angular/common',
+      '@angular/platform-browser',
+      '@angular/compiler',
+      '@angular/forms',
+    ],
   },
   test: {
     environment: './vitest.environment.ts',

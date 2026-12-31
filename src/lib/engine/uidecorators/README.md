@@ -153,9 +153,68 @@ Full route, guard, and named-rule examples: [references/examples.md](references/
 Property decorators write separate leaves beneath `ui.properties.<property>`; decorations
 accumulate without replacing each other (`uiRouteDecorationOf(cls, property, key)`).
 
+## Decoration-API definitions and extensions
+
+`@uiroutes`, `@uipage`, and `@uiguard` are built on `@decaf-ts/decoration`:
+`Decoration.for(RouteKeys.ROUTES).define({ decorator: uiroutesBase, args: [props] }).apply()`,
+`Decoration.for(RouteKeys.PAGE).define({ decorator: uipageBase, args: [config] }).apply()`, and
+`Decoration.for(RouteKeys.GUARD).define({ decorator: uiguardBase, args: [config, inheritKeys, slots] }).apply()`.
+The keys are the lowercase `"uiroutes"`, `"uipage"`, and `"uiguard"`, so other packages can extend
+the decorators without editing route classes or changing the metadata layout:
+
+```ts
+import { Decoration } from '@decaf-ts/decoration';
+
+Decoration.for('uiroutes')
+  .extend({
+    decorator: (props?: Record<string, unknown>) => (target: Function) => {
+      // runs after the base uiroutes decorator; read Metadata.get(target, 'ui.uiroutes')
+    },
+  })
+  .apply();
+
+Decoration.for('uipage')
+  .extend({
+    decorator: (config: Record<string, unknown>) => (target: object, propertyKey: string | symbol) => {
+      // runs after uipageBase; base key is ui.properties.<prop>.uipage
+    },
+  })
+  .apply();
+
+Decoration.for('uiguard')
+  .extend({
+    decorator: (
+      config?: Record<string, unknown>,
+      inheritKeys?: boolean | string[],
+      slots?: Record<string, unknown>
+    ) => (target: object, propertyKey: string | symbol) => {
+      // runs after uiguardBase; base keys are ui.properties.<prop>.uiguard and slot keys
+    },
+  })
+  .apply();
+```
+
+- An extension registered without its own `args` receives the cloned arguments of each decorator
+  call it extends: `[props]` for `@uiroutes`, `[config]` for `@uipage`, and
+  `[config, inheritKeys, normalizedSlots]` for `@uiguard` (`normalizedSlots` is
+  `{ canActivate: handler }` for a bare function/class or the supplied slot object).
+- Extensions run after the base decorator, in registration order. Preserve the existing metadata
+  shape (`ui.uiroutes`, `ui.properties.<prop>.uipage`, `ui.properties.<prop>.uiguard`, and slot
+  leaves); write additive metadata under separate keys.
+- The slot decorators (`@uicanactivate`, `@uicanactivatechild`, `@uicanmatch`,
+  `@uicandeactivate`) delegate to `@uiguard`, so a `"uiguard"` extension covers slot decorations
+  too.
+- Keep extension installation idempotent when it runs as an import side effect.
+
+The Sentry Angular integration is a consumer of this API:
+`import '@decaf-ts/integrations/sentry/angular'` calls `installSentryAngularExtensions()`, which
+registers `.extend(...)` decorators on `"uiroutes"`, `"uipage"`, and `"uiguard"` and writes
+additive metadata under `ui.sentry.uiroutes` and `ui.sentry.properties.<prop>.uipage` /
+`.uiguard`. The readers and generated routes are unaffected by those extra keys.
+
 ## Files
 
-`constants.ts` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`, and `ActionRoles` (temporary local copy of ui-decorators' constant plus `close`); `decorators.ts` writes metadata;
+`constants.ts` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`, and `ActionRoles` (temporary local copy of ui-decorators' constant plus `close`); `decorators.ts` defines the decorators through `@decaf-ts/decoration` and writes metadata;
 `readers.ts` reads route declarations; `interfaces.ts` defines route configuration and metadata interfaces;
 `types.ts` defines type aliases for route-page and guard metadata; `index.ts`
 exports the decorator surface. `decorators.spec.ts` verifies metadata and type behavior;
