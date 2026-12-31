@@ -254,6 +254,11 @@ function hasTestId(fixture: ComponentFixture<unknown>, id: string): boolean {
   return !!fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
 }
 
+/** Waits for the after-paint slot offset measurement scheduled by the directive. */
+async function flushSlotsOffset(): Promise<void> {
+  await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+}
+
 /** Zero-height layout rect of a rendered slot at a viewport y. */
 function layoutRect(top: number): DOMRect {
   return { top, bottom: top, left: 0, right: 400, width: 400, height: 0, x: 0, y: top } as DOMRect;
@@ -353,7 +358,7 @@ describe('DcfVirtualForDirective', () => {
     expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3040px']);
     fixture.componentInstance.height.set('100');
     fixture.detectChanges();
-    scroller.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('resize'));
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2', 'item-3', 'item-4', 'item-5', 'item-6']);
     expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3720px']);
@@ -516,6 +521,7 @@ describe('DcfVirtualForDirective', () => {
     const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
     spacer.getBoundingClientRect = () => layoutRect(200 - scroller.scrollTop);
     window.dispatchEvent(new Event('resize'));
+    await flushSlotsOffset();
     scroller.scrollTop = 400;
     scroller.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
@@ -535,6 +541,7 @@ describe('DcfVirtualForDirective', () => {
     // 4px border + 12px padding + 30px heading above the template.
     spacer.getBoundingClientRect = () => layoutRect(46 - scroller.scrollTop);
     window.dispatchEvent(new Event('resize'));
+    await flushSlotsOffset();
     scroller.scrollTop = 246;
     scroller.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
@@ -549,12 +556,14 @@ describe('DcfVirtualForDirective', () => {
     const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
     let headerHeight = 200;
     spacer.getBoundingClientRect = () => layoutRect(headerHeight - scroller.scrollTop);
+    await flushSlotsOffset();
     scroller.scrollTop = 400;
     scroller.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
     headerHeight = 400;
     scroller.dispatchEvent(new Event('scroll'));
+    await flushSlotsOffset();
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2']);
     expect(fixture.componentInstance.virtual?.scrollTo('item-10')).toBe(true);
@@ -587,6 +596,7 @@ describe('DcfVirtualForDirective', () => {
       const spacer = list.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
       spacer.getBoundingClientRect = () => layoutRect(500 - scrollY);
       window.dispatchEvent(new Event('resize'));
+      await flushSlotsOffset();
       root.scrollTop = 800;
       window.dispatchEvent(new Event('scroll'));
       fixture.detectChanges();
@@ -618,9 +628,11 @@ describe('DcfVirtualForDirective', () => {
       ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
     scroller.scrollTop = 400;
     scroller.dispatchEvent(new Event('scroll'));
+    await flushSlotsOffset();
     fixture.detectChanges();
     spacer.getBoundingClientRect = () => layoutRect(200 - scroller.scrollTop);
     scroller.dispatchEvent(new Event('scroll'));
+    await flushSlotsOffset();
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
   });
@@ -639,6 +651,61 @@ describe('DcfVirtualForDirective', () => {
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2']);
     expect(spacerHeights(fixture.nativeElement)).toEqual(['0px', '3880px']);
+  });
+
+  it('does not read geometry inside the scroll handler and refreshes the offset after the next paint', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [HeaderHostComponent] }).compileComponents();
+    const fixture = await render(HeaderHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    let headerHeight = 200;
+    let rectReads = 0;
+    let heightReads = 0;
+    spacer.getBoundingClientRect = () => {
+      rectReads += 1;
+      return layoutRect(headerHeight - scroller.scrollTop);
+    };
+    const scrollerRect = scroller.getBoundingClientRect.bind(scroller);
+    scroller.getBoundingClientRect = () => {
+      rectReads += 1;
+      return scrollerRect();
+    };
+    Object.defineProperty(scroller, 'clientHeight', {
+      configurable: true,
+      get: () => {
+        heightReads += 1;
+        return 100;
+      },
+    });
+    await flushSlotsOffset();
+    rectReads = 0;
+    heightReads = 0;
+    headerHeight = 400;
+    scroller.scrollTop = 400;
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(rectReads).toBe(0);
+    expect(heightReads).toBe(0);
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
+    await flushSlotsOffset();
+    fixture.detectChanges();
+    expect(rectReads).toBeGreaterThan(0);
+    expect(heightReads).toBe(0);
+    expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2']);
+  });
+
+  it('measures the slot offset synchronously in scrollTo without waiting for a paint', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [HeaderHostComponent] }).compileComponents();
+    const fixture = await render(HeaderHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    spacer.getBoundingClientRect = () => layoutRect(300 - scroller.scrollTop);
+    expect(fixture.componentInstance.virtual?.scrollTo('item-10')).toBe(true);
+    expect(scroller.scrollTop).toBe(700);
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-10', 'item-11', 'item-12']);
   });
 
   it('releases rendered rows, spacers and listeners on destroy', async () => {

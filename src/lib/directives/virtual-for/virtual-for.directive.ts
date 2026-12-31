@@ -127,6 +127,7 @@ export class DcfVirtualForDirective<T = unknown> {
   private initialized = false;
   private destroyed = false;
   private slotsOffset = 0;
+  private slotsOffsetPending = false;
 
   private readonly items = computed<readonly T[]>(() => this.dcfVirtualForOf() ?? []);
 
@@ -205,7 +206,7 @@ export class DcfVirtualForDirective<T = unknown> {
       this.reconcile(rows);
       untracked(() => {
         this.syncObserver(scroller);
-        this.syncScroll();
+        this.scheduleSlotsOffset();
       });
     });
     effect(() => {
@@ -250,7 +251,7 @@ export class DcfVirtualForDirective<T = unknown> {
     const index = keys.indexOf(key);
     const scroller = this.scroller();
     if (index < 0 || !scroller) return false;
-    this.updateSlotsOffset(scroller);
+    this.measureSlotsOffset(scroller);
     scroller.scrollTop = this.slotsOffset + rowOffset(keys, this.measured(), this.estimate(), index);
     this.syncScroll();
     return true;
@@ -482,8 +483,12 @@ export class DcfVirtualForDirective<T = unknown> {
     this.scrollTarget = isDocument && view ? view : scroller;
     this.scrollTarget.addEventListener('scroll', this.scrollListener, { passive: true });
     this.resizeTarget = view;
-    this.resizeListener = () => this.syncScroll();
+    this.resizeListener = () => {
+      this.refreshViewport();
+      this.syncScroll();
+    };
     view?.addEventListener('resize', this.resizeListener, { passive: true });
+    this.refreshViewport();
     this.syncScroll();
   }
 
@@ -501,20 +506,50 @@ export class DcfVirtualForDirective<T = unknown> {
   }
 
   /**
-   * Reads the scroll position and viewport height of the container into the signals.
+   * @description Reads the scroll position of the container into the scroll top signal using the cached slot
+   * offset, then schedules a fresh offset measure after the next paint. Called from the scroll
+   * listener, so it does not read layout-dependent geometry synchronously (that would force a
+   * synchronous layout over the DOM changes of a re-window).
    * @return {void}
    */
   private syncScroll(): void {
     const scroller = this.scroller();
     if (!scroller) return;
-    this.updateSlotsOffset(scroller);
     const top = Math.max(0, scroller.scrollTop - this.slotsOffset);
     if (top !== this.scrollTop()) this.scrollTop.set(top);
-    this.refreshViewport();
+    this.scheduleSlotsOffset();
   }
 
   /**
-   * Reads the current visible height of the scroll container into the viewport signal.
+   * @description Schedules a slot offset measurement after the next paint, one pending at a time. Reading the
+   * geometry once the browser laid the changes out is cheap; when the offset changed, the scroll
+   * top signal is refreshed from it.
+   * @return {void}
+   */
+  private scheduleSlotsOffset(): void {
+    if (this.slotsOffsetPending) return;
+    this.slotsOffsetPending = true;
+    const view = this.anchor.nativeElement.ownerDocument?.defaultView;
+    const refresh = () => {
+      this.slotsOffsetPending = false;
+      if (this.destroyed) return;
+      const scroller = this.scroller();
+      if (!scroller) return;
+      const before = this.slotsOffset;
+      this.measureSlotsOffset(scroller);
+      if (before !== this.slotsOffset) {
+        const top = Math.max(0, scroller.scrollTop - this.slotsOffset);
+        if (top !== this.scrollTop()) this.scrollTop.set(top);
+      }
+    };
+    if (view?.requestAnimationFrame && view.setTimeout) view.requestAnimationFrame(() => view.setTimeout(refresh, 0));
+    else setTimeout(refresh, 0);
+  }
+
+  /**
+   * @description Reads the current visible height of the scroll container into the viewport signal. Called when
+   * the scroller is selected and on resize and ResizeObserver events, never from the scroll
+   * handler: reading the height there would force a layout over the re-window changes.
    * @return {void}
    */
   private refreshViewport(): void {
@@ -549,13 +584,14 @@ export class DcfVirtualForDirective<T = unknown> {
   /**
    * Measures where the first row slot starts inside the scroll container content, so content above
    * the template (inside the scroller, inside its wrapper, or the wrapper padding/border) and the
-   * page scroller are all accounted for. Measured live on every scroll sync and in `scrollTo`, so
-   * content above that changes height is picked up without a resize. A detached or zero-layout
-   * rect (hidden page) is ignored and the last valid offset is kept.
+   * page scroller are all accounted for. Called synchronously by `scrollTo` and, after a paint, by
+   * `scheduleSlotsOffset`, so content above that changes height is picked up without a resize and
+   * no layout is forced over pending DOM changes. A detached or zero-layout rect (hidden page) is
+   * ignored and the last valid offset is kept.
    * @param {HTMLElement} scroller - Resolved scroll container.
    * @return {void}
    */
-  private updateSlotsOffset(scroller: HTMLElement): void {
+  private measureSlotsOffset(scroller: HTMLElement): void {
     const slot = this.spacers[0];
     if (!slot || !slot.parentNode || slot.isConnected === false) return;
     const slotRect = slot.getBoundingClientRect?.();
