@@ -15,12 +15,34 @@ import type { IDialogSize } from './dialog-resize';
 export type DialogSize = 'small' | 'default' | 'large' | 'xlarge' | 'expand' | 'full';
 
 /**
+ * @description Presets the dialog surface can enter and leave with.
+ * @summary The scrim always fades through `DcfAnimationDirective`; the preset drives the
+ * directive's `animationChild` on the dialog `section`: `slide-bottom` rises 10px while fading,
+ * `fade` fades in place and `scale` enters from scale 1.5.
+ * @const DIALOG_ANIMATIONS
+ * @memberOf module:lib/components/dialog/theme
+ */
+export const DIALOG_ANIMATIONS = ['slide-bottom', 'fade', 'scale'] as const;
+
+/**
+ * @description Preset the dialog surface enters and leaves with.
+ * @type {DialogAnimation}
+ * @memberOf module:lib/components/dialog/theme
+ */
+export type DialogAnimation = (typeof DIALOG_ANIMATIONS)[number];
+
+/**
+ * @description Preset used when the `animation` input is not a valid member.
+ * @const DIALOG_DEFAULT_ANIMATION
+ * @memberOf module:lib/components/dialog/theme
+ */
+export const DIALOG_DEFAULT_ANIMATION: DialogAnimation = 'slide-bottom';
+
+/**
  * @description Tailwind class slots rendered by the dialog.
  * @property {string} overlay - Full-viewport scrim in the top layer that centres the dialog.
  * @property {string} overlayInset - Space kept around the dialog, dropped in fullscreen.
  * @property {string} overlayBlur - Blur of the page behind the scrim, on unless `backdropBlur` is `false`.
- * @property {Readonly<Record<'enter' | 'leave', string>>} animation - Overlay classes of the native
- * `animate.enter`/`animate.leave` bindings; the keyframes live in `dialog.component.scss`.
  * @property {string} dialog - Dialog surface: column layout and elevated colours.
  * @property {string} windowed - Corners, border and shadow, dropped in fullscreen.
  * @property {Readonly<Record<DialogSize, string>>} size - Width cap of each `size` preset.
@@ -51,7 +73,6 @@ export interface IDialogTheme {
   readonly overlay: string;
   readonly overlayInset: string;
   readonly overlayBlur: string;
-  readonly animation: Readonly<Record<'enter' | 'leave', string>>;
   readonly dialog: string;
   readonly windowed: string;
   readonly size: Readonly<Record<DialogSize, string>>;
@@ -88,10 +109,6 @@ export const dialogTheme = {
     'fixed inset-0 z-[1000] m-0 flex size-full max-h-none max-w-none items-center justify-center border-0 bg-gray-900/50',
   overlayInset: 'p-4',
   overlayBlur: 'backdrop-blur-sm',
-  animation: {
-    enter: 'dcf-dialog-enter',
-    leave: 'dcf-dialog-leave',
-  },
   dialog:
     'relative flex max-h-full w-full flex-col bg-white text-gray-900 outline-none dark:bg-gray-800 dark:text-gray-100',
   windowed: 'rounded-xl border border-gray-200 shadow-2xl dark:border-gray-700',

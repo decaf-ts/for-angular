@@ -29,6 +29,7 @@ import {
 import type { AfterContentChecked, EmbeddedViewRef, OnInit, Signal, WritableSignal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Dynamic } from '../../engine/decorators';
+import { DcfAnimationDirective } from '../../directives/animation/animation.directive';
 import { NgxMediaService } from '../../services/media/media.service';
 import { AngularEngineKeys } from '../../shared/constants';
 import { generateRandomValue, mergeTheme } from '../../shared/helpers';
@@ -39,8 +40,8 @@ import type { IDialogLayer } from './dialog-layer-stack';
 import { isTopDialogLayer, pushDialogLayer, removeDialogLayer } from './dialog-layer-stack';
 import type { IDialogSize } from './dialog-resize';
 import { resizeDialog, resizeKeyDelta } from './dialog-resize';
-import type { DialogSize, IDialogTheme } from './theme';
-import { dialogTheme } from './theme';
+import type { DialogAnimation, DialogSize, IDialogTheme } from './theme';
+import { DIALOG_ANIMATIONS, DIALOG_DEFAULT_ANIMATION, dialogTheme } from './theme';
 
 /** Dialog size on screen and the space available for it, in CSS pixels. */
 interface IDialogBounds {
@@ -75,7 +76,9 @@ const FOCUSABLE =
  * Escape (unless {@link closeOnEscape} is `false`) and a mask click close the dialog and emit
  * {@link closeEvent}; with {@link closeDisabled} set they leave it open. With several dialogs open
  * only the one opened last reacts to Escape and keeps Tab inside. An `ion-modal` presented meanwhile
- * (the library confirmation) is shown above it and gets Tab and Escape until it is dismissed. The width follows the {@link size}
+ * (the library confirmation) is shown above it and gets Tab and Escape until it is dismissed. The overlay
+ * animates through `DcfAnimationDirective` (`slow` speed): the scrim fades and the dialog surface follows the
+ * {@link animation} preset. The width follows the {@link size}
  * preset; the user can maximise the dialog ({@link fullscreenToggle}) and drag it to another size
  * or resize it with the arrow keys ({@link resizable}), and both reset when it closes. Every visual class comes from
  * {@link dialogTheme} through the merged {@link resolvedTheme}; the host palette follows {@link NgxMediaService}.
@@ -95,7 +98,7 @@ const FOCUSABLE =
   selector: 'ngx-decaf-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, TranslatePipe],
+  imports: [CommonModule, DcfAnimationDirective, DcfButtonComponent, DcfIconComponent, TranslatePipe],
   templateUrl: './dialog.component.html',
   styleUrl: './dialog.component.scss',
 })
@@ -104,6 +107,11 @@ export class DcfDialogComponent implements IDecafComponent, OnInit, AfterContent
   readonly theme = input<Partial<IDialogTheme>>();
   /** @description Effective theme map: component default merged with the `theme` override. */
   protected readonly resolvedTheme = computed<IDialogTheme>(() => mergeTheme<IDialogTheme>(dialogTheme, this.theme()));
+  /** @description {@link animation} when it is one of {@link DIALOG_ANIMATIONS}, else the default preset. */
+  protected readonly resolvedAnimation = computed<DialogAnimation>(() => {
+    const requested = this.animation();
+    return DIALOG_ANIMATIONS.includes(requested) ? requested : DIALOG_DEFAULT_ANIMATION;
+  });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly mediaService = inject(NgxMediaService);
@@ -154,6 +162,12 @@ export class DcfDialogComponent implements IDecafComponent, OnInit, AfterContent
   readonly resizable = input(false);
   /** @description Whether the page behind the mask is blurred. */
   readonly backdropBlur = input(true);
+  /**
+   * @description Preset the dialog surface enters and leaves with: `slide-bottom` (rises 10px
+   * while fading), `fade` or `scale`. The scrim always fades; unknown values fall back to
+   * `slide-bottom`.
+   */
+  readonly animation = input<DialogAnimation>(DIALOG_DEFAULT_ANIMATION);
   /** @description Shortcut scope written to `data-shortcut-modal`; unset leaves the attribute out. */
   readonly shortcutModal = input<string | undefined>(undefined);
   /** @description Label of the close button, used as given instead of `component.dialog.close`. */

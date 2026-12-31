@@ -31,6 +31,7 @@ wraps Ionic's `ion-modal`.
 | `headless` | input, `false` | Default content alone in the dialog: no header, close button, body region, footer or handle. |
 | `fullscreenToggle`, `resizable` | input, `false` | Header toggle and corner resize handle (drag, or arrow keys on it). No handle when headless, fullscreen or `size="full"`. |
 | `backdropBlur` | input, `true` | Blur of the page behind the mask. |
+| `animation` | input, `"slide-bottom"` | Surface preset through `DcfAnimationDirective`'s `animationChild`: `slide-bottom` (rises 10px while fading), `fade` or `scale`. The scrim always fades; an unknown value falls back to `slide-bottom`. |
 | `shortcutModal` | input | Shortcut scope, written to `data-shortcut-modal`. |
 | `closeLabel`, `expandLabel`, `collapseLabel` | input | Replace the translated button labels, as given. |
 | `closeOnEscape` | input, `true` | Whether Escape closes the dialog. `false` keeps it open on Escape (close button and mask click still close). |
@@ -46,7 +47,7 @@ wraps Ionic's `ion-modal`.
 - `role="dialog"`, `aria-modal="true"`, `aria-label` = `title`, `aria-describedby` = the description.
 - The overlay is a `popover="manual"` element shown with `showPopover()` after render, so it sits in
   the top layer. Without the Popover API (jsdom) it stays a fixed overlay.
-- The overlay enters and leaves with `animate.enter`/`animate.leave` (`theme.animation`, keyframes in `dialog.component.scss`): the scrim fades and the surface rises 10px, 0.45s in and 0.2s out. The leaving overlay stays in the DOM until its animation ends and takes no pointer events. Content the caller removes in the same pass as `open = false` leaves at once, so hold it with its own `animate.leave` (analog: the node view in `graph-renderer.component.html`). Reduced motion is covered globally.
+- The overlay enters and leaves through `DcfAnimationDirective` (`[dcfAnimation]="'fade'"`, `[animationSpeed]="'slow'"`, `[animationChild]="resolvedAnimation()"`): the scrim fades and the surface follows the `animation` preset (`slide-bottom` rises 10px while fading, `fade` or `scale`), 0.4s in and 0.25s out. The leaving overlay stays in the DOM until its animation ends and takes no pointer events. Content the caller removes in the same pass as `open = false` leaves at once, so hold it with its own `animate.leave` of at least the 0.25s leave (analog: the node view in `graph-renderer.component.html`, held 0.25s). Reduced motion is covered globally.
 - `dialog-layer-stack.ts` holds the open dialogs. Only the last one opened reacts to Escape and Tab.
   Destroying an open dialog takes it off the stack.
 - An `ion-modal` presented while the dialog is open (`presentModalConfirm`) is made a

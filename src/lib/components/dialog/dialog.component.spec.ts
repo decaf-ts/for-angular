@@ -10,14 +10,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Component, ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
+import { DcfAnimationDirective } from '../../directives/animation/animation.directive';
 import { AngularEngineKeys } from '../../shared/constants';
 import { NgxMediaService } from '../../services/media/media.service';
 import { expectThemeOverrideRendered } from '../../shared/theme-testing';
 import { DcfDialogComponent } from './dialog.component';
 import { dialogLayerCount, resetDialogLayers } from './dialog-layer-stack';
-import type { DialogSize, IDialogTheme } from './theme';
+import type { DialogAnimation, DialogSize, IDialogTheme } from './theme';
 import { dialogTheme as theme } from './theme';
 
 type PopoverElement = { showPopover?: () => void };
@@ -165,7 +167,11 @@ describe('DcfDialogComponent', () => {
     return byTestId(fixture, testId)!.querySelector('button')!;
   }
 
-  function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = document.activeElement!): KeyboardEvent {
+  function press(
+    key: string,
+    init: KeyboardEventInit = {},
+    target: EventTarget = document.activeElement!
+  ): KeyboardEvent {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
     target.dispatchEvent(event);
     return event;
@@ -390,9 +396,35 @@ describe('DcfDialogComponent', () => {
       expect(overlayOf(fixture).className).not.toContain('backdrop-blur');
     });
 
-    it('names the enter and leave classes its stylesheet animates and still closes at once without animations', () => {
+    it('animates the overlay through the dcfAnimation directive: fading scrim, slow speed, surface preset', () => {
+      const { fixture } = mount();
+      const animationOf = (): DcfAnimationDirective =>
+        fixture.debugElement.query(By.directive(DcfAnimationDirective)).injector.get(DcfAnimationDirective);
+      const dir = animationOf();
+      expect(isSignal(dir.animationSpeed)).toBe(true);
+      expect(dir.animationSpeed()).toBe('slow');
+      expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-slow dcf-animation-child-slide-bottom-small');
+      expect(dir.leaveAnimation).toBe(
+        'dcf-animation-fade dcf-animation-slow dcf-animation-reverse dcf-animation-child-slide-bottom-small'
+      );
+
+      fixture.componentRef.setInput('animation', 'fade');
+      fixture.detectChanges();
+      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-slow dcf-animation-child-fade');
+
+      fixture.componentRef.setInput('animation', 'scale');
+      fixture.detectChanges();
+      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-slow dcf-animation-child-scale');
+
+      fixture.componentRef.setInput('animation', 'bogus' as DialogAnimation);
+      fixture.detectChanges();
+      expect(animationOf().enterAnimation).toBe(
+        'dcf-animation-fade dcf-animation-slow dcf-animation-child-slide-bottom-small'
+      );
+    });
+
+    it('still closes at once without animations', () => {
       // jsdom has no Element.getAnimations: the browser holds the leaving overlay, this proves the removal.
-      expect(theme.animation).toEqual({ enter: 'dcf-dialog-enter', leave: 'dcf-dialog-leave' });
       const fixture = render(StackHostComponent);
       fixture.componentInstance.first.set(true);
       fixture.detectChanges();
@@ -422,7 +454,13 @@ describe('DcfDialogComponent', () => {
     it('[C31] exposes the IDecafComponent surface and follows the dark palette', () => {
       const { fixture } = mount({ className: 'caller-class' });
       const component = fixture.componentInstance;
-      const surface = [component.className, component.uid, component.locale, component.refreshing, component.enableDarkMode];
+      const surface = [
+        component.className,
+        component.uid,
+        component.locale,
+        component.refreshing,
+        component.enableDarkMode,
+      ];
       for (const member of surface) expect(isSignal(member)).toBe(true);
       expect(component.uid()).toMatch(/^dcf-dialog-/);
       expectClasses(dialogOf(fixture), 'caller-class');
@@ -614,7 +652,13 @@ describe('DcfDialogComponent', () => {
       mask.style.padding = '16px';
     }
 
-    function pointer(fixture: ComponentFixture<unknown>, type: string, x = 0, y = 0, init: PointerEventInit = {}): void {
+    function pointer(
+      fixture: ComponentFixture<unknown>,
+      type: string,
+      x = 0,
+      y = 0,
+      init: PointerEventInit = {}
+    ): void {
       const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, ...init });
       Object.defineProperty(event, 'pointerId', { value: init.pointerId ?? 1 });
       byTestId(fixture, 'dialog-resize-handle')!.dispatchEvent(event);
@@ -713,7 +757,13 @@ describe('DcfDialogComponent', () => {
 
     it.each([
       ['adds the distance', 100, 50, rect(1032, 732), ['600px', '450px']],
-      ['stops at the minimum', -1000, -1000, rect(1032, 732), [`${theme.minSize.width}px`, `${theme.minSize.height}px`]],
+      [
+        'stops at the minimum',
+        -1000,
+        -1000,
+        rect(1032, 732),
+        [`${theme.minSize.width}px`, `${theme.minSize.height}px`],
+      ],
       ['stops at the overlay inner box', 5000, 5000, rect(1032, 732), ['1000px', '700px']],
       ['lets a smaller inner box win over the minimum', -1000, -1000, rect(232, 132), ['200px', '100px']],
     ])('[C26] %s on a drag', (_name, dx, dy, overlay, expected) => {

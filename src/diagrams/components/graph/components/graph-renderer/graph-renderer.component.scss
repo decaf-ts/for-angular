@@ -488,7 +488,7 @@ html.dcf-palette-dark .graph-annotation {
 }
 
 /* Closing the node dialog unmounts its content at once; holding it for the length of the dialog's
-   leave animation keeps the panel from fading out empty. */
+   leave animation (slow speed: 0.25s) keeps the panel from fading out empty. */
 @keyframes graph-renderer-node-view-hold {
   from {
     opacity: 1;
@@ -499,5 +499,5 @@ html.dcf-palette-dark .graph-annotation {
 }
 
 .graph-renderer-node-view-hold {
-  animation: graph-renderer-node-view-hold 0.2s;
+  animation: graph-renderer-node-view-hold 0.25s;
 }

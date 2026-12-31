@@ -3,10 +3,10 @@
  * @description Storybook stories for {@link DcfDialogComponent}.
  * @summary Covers the dialog frame driven by Controls: every input (title, description,
  * classes, headless, the six size presets, fullscreen toggle, resize, backdrop blur, shortcut
- * scope, close/expand/collapse labels, escape and close-disabled switches, `theme` override and
- * the `IDecafComponent` surface), the projected title-icon/actions/body/footer slots, the closed
- * state with its reopen trigger, an empty dialog without projected regions, and the closing
- * `Dark mode` story. The dialog is a top-layer overlay, so it opens over the page (`NO_FRAME`)
+ * scope, close/expand/collapse labels, escape and close-disabled switches, the animation preset,
+ * `theme` override and the `IDecafComponent` surface), the projected title-icon/actions/body/footer
+ * slots, the closed state with its reopen trigger, an empty dialog without projected regions, a
+ * story per animation preset, and the closing `Dark mode` story. The dialog is a top-layer overlay, so it opens over the page (`NO_FRAME`)
  * and each story renders the real component open with a trigger behind it. Deliberate
  * omissions: none — the six presets each have a story because a top-layer overlay cannot show
  * them side by side.
@@ -17,7 +17,7 @@ import { fn } from 'storybook/test';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfIconComponent } from '../icon/icon.component';
 import { DcfDialogComponent } from './dialog.component';
-import type { DialogSize } from './theme';
+import type { DialogAnimation, DialogSize } from './theme';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
@@ -71,6 +71,7 @@ function dialogTemplate(content: string = BODY + FOOTER): string {
       [fullscreenToggle]="fullscreenToggle"
       [resizable]="resizable"
       [backdropBlur]="backdropBlur"
+      [animation]="animation"
       [shortcutModal]="shortcutModal"
       [closeLabel]="closeLabel"
       [closeOnEscape]="closeOnEscape"
@@ -102,6 +103,7 @@ const baselineArgs = {
   fullscreenToggle: false,
   resizable: false,
   backdropBlur: true,
+  animation: 'slide-bottom' as DialogAnimation,
   shortcutModal: undefined,
   closeLabel: undefined,
   closeOnEscape: true,
@@ -120,6 +122,10 @@ const meta: Meta<DcfDialogComponent> = {
       size: {
         control: 'select',
         options: ['small', 'default', 'large', 'xlarge', 'expand', 'full'],
+      },
+      animation: {
+        control: 'select',
+        options: ['slide-bottom', 'fade', 'scale'],
       },
     },
     render: (args) => ({
@@ -314,6 +320,26 @@ export const EnableDarkModeOff: Story = {
 };
 
 /**
+ * @description Surface animation preset: fade.
+ * @summary `animation="fade"` fades the dialog surface in place while the scrim fades; the
+ * preset also drives the leave mirror.
+ */
+export const AnimationFade: Story = {
+  name: 'Animation — fade',
+  args: { animation: 'fade', title: 'Fade animation' },
+};
+
+/**
+ * @description Surface animation preset: scale.
+ * @summary `animation="scale"` enters the dialog surface from scale 1.5 while fading and leaves
+ * back to it.
+ */
+export const AnimationScale: Story = {
+  name: 'Animation — scale',
+  args: { animation: 'scale', title: 'Scale animation' },
+};
+
+/**
  * @description Dialog without projected content.
  * @summary No body region and no footer row render when the caller projects nothing; the header
  * and controls stay.
@@ -345,10 +371,8 @@ export const Closed: Story = {
  * applies `dcf-palette-dark` on mount — and the in-canvas theme toggle flips to light and back.
  */
 export const DarkMode: Story = {
-  ...darkStory(
-    dialogTemplate(),
-    () => ({ ...baselineArgs, open: signal(true), closeEvent: fn(), actionClick: fn() }),
-    { frame: false }
-  ),
+  ...darkStory(dialogTemplate(), () => ({ ...baselineArgs, open: signal(true), closeEvent: fn(), actionClick: fn() }), {
+    frame: false,
+  }),
   name: 'Dark mode',
 };
