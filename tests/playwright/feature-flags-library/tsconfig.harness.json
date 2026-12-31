@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../out-tsc/feature-flags-library-harness",
+    "rootDir": "../../..",
+    "types": ["node"]
+  },
+  "files": ["main.ts"],
+  "include": ["**/*.ts"]
+}

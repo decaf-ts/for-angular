@@ -240,7 +240,11 @@
     "./cli": {
       "default": "./tools/src/cli/cli-module.cjs"
     },
-    "./diagrams/assets/*": "./diagrams/assets/*"
+    "./diagrams/assets/*": "./diagrams/assets/*",
+    "./feature-flags": {
+      "types": "./types/decaf-ts-for-angular-lib-feature-flags.d.ts",
+      "default": "./fesm2022/decaf-ts-for-angular-lib-feature-flags.mjs"
+    }
   },
   "overrides": {
     "webpack-dev-middleware@<7.4.5": "^7.4.5",
