@@ -18,6 +18,9 @@
 @use "./theme/utils/tooltip.scss";
 @use "./theme/utils/math-keyboard.scss";
 @use "./theme/utils/a11y.scss";
+/* dcf-animation-* vocabulary: only the animations sheet reaches consumers (never main.css),
+   loaded before the local sheet, which overrides its durations and adds the local presets. */
+@use "@decaf-ts/styles/dist/components/animations.css";
 @use "./theme/utils/animation.scss";
 /* Ionic structural + token overrides merged into one file: loaded via the angular.json
    styles array (src/assets/theme/overrides/ionic.scss), not from here. */

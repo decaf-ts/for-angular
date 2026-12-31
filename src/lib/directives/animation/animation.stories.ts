@@ -2,16 +2,23 @@
  * @module stories/animation
  * @description Storybook stories for {@link DcfAnimationDirective} in the standard meta pattern.
  * @summary Covers every preset of `ANIMATION_PRESETS` (a gallery with a Play button per preset),
- * both directions of the directional presets, the `animationDefault` fallback for an empty
- * preset, a swap of two elements where one leaves while the other enters (`push` / `pull` /
- * `slide`), and the closing `Dark mode` story. The Default story toggles the element with
- * Controls driving the preset, direction and fallback inputs.
+ * every `slide-*` size, every speed, both directions of `push`/`pull`, the `animationDefault`
+ * fallback for an empty preset, a swap of two elements where one leaves while the other enters
+ * (`push` / `pull` with `animationDirection`), the fading scrim with an animated child surface
+ * (`animationChild`), and the closing `Dark mode` story. The Default story toggles the element
+ * with Controls driving the preset, size, speed, direction, fallback and child inputs.
  */
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { DcfAnimationDirective } from './animation.directive';
-import { ANIMATION_DIRECTIONS, ANIMATION_DIRECTIONAL_PRESETS, ANIMATION_PRESETS } from './config';
-import type { AnimationDirection, AnimationPreset } from './config';
+import {
+  ANIMATION_DIRECTIONS,
+  ANIMATION_PRESETS,
+  ANIMATION_SIZES,
+  ANIMATION_SLIDE_PRESETS,
+  ANIMATION_SPEEDS,
+} from './config';
+import type { AnimationDirection, AnimationPreset, AnimationSize, AnimationSpeed } from './config';
 import { darkStory } from 'src/stories/utils/dark-mode';
 import { getStoryMeta } from 'src/stories/utils/story-meta';
 
@@ -21,7 +28,11 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
 interface AnimationStoryArgs {
   /** Requested preset; empty falls back to `fallback`. */
   preset: AnimationPreset | '';
-  /** Direction of the directional presets. */
+  /** Size of the `slide-*` presets. */
+  size: AnimationSize;
+  /** Speed of the animation. */
+  speed: AnimationSpeed;
+  /** Direction of `push` and `pull`. */
   direction: AnimationDirection;
   /** Preset used when `preset` is empty or unknown. */
   fallback: AnimationPreset;
@@ -30,7 +41,11 @@ interface AnimationStoryArgs {
 }
 
 const presets: AnimationPreset[] = [...ANIMATION_PRESETS];
+const sizes: AnimationSize[] = [...ANIMATION_SIZES];
+const speeds: AnimationSpeed[] = [...ANIMATION_SPEEDS];
 const directions: AnimationDirection[] = [...ANIMATION_DIRECTIONS];
+const slidePresets: AnimationPreset[] = [...ANIMATION_SLIDE_PRESETS];
+const directionalPresets: AnimationPreset[] = ['push', 'pull'];
 
 const BOX =
   'flex h-24 w-48 items-center justify-center rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 shadow-theme-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200';
@@ -53,13 +68,17 @@ const meta: Meta<AnimationStoryArgs> = {
   ...getStoryMeta<AnimationStoryArgs>([DcfAnimationDirective], [], {
     parameters: { dcfFrame: 'default' },
     args: {
-      preset: 'rise' as AnimationPreset,
+      preset: 'fade' as AnimationPreset,
+      size: 'small' as AnimationSize,
+      speed: 'medium' as AnimationSpeed,
       direction: 'forward' as AnimationDirection,
       fallback: 'fade' as AnimationPreset,
       child: '' as AnimationPreset | '',
     },
     argTypes: {
       preset: { control: 'select', options: ['', ...presets] },
+      size: { control: 'select', options: sizes },
+      speed: { control: 'select', options: speeds },
       direction: { control: 'select', options: directions },
       fallback: { control: 'select', options: presets },
       child: { control: 'select', options: ['', ...presets] },
@@ -73,6 +92,8 @@ const meta: Meta<AnimationStoryArgs> = {
             <div
               data-testid="anim-target"
               [dcfAnimation]="preset"
+              [animationSize]="size"
+              [animationSpeed]="speed"
               [animationDirection]="direction"
               [animationDefault]="fallback"
               [animationChild]="child"
@@ -91,8 +112,8 @@ type Story = StoryObj<AnimationStoryArgs>;
 
 /**
  * @description Default toggle driven by Controls.
- * @summary The box enters and leaves with the chosen preset and direction; an empty preset uses
- * the `fallback` input.
+ * @summary The box enters and leaves with the chosen preset, size, speed, direction and child
+ * preset; an empty preset uses the `fallback` input.
  */
 export const Default: Story = {};
 
@@ -107,7 +128,7 @@ export const Presets: Story = {
     return {
       props: { ...args, active, presets, play: (preset: AnimationPreset) => active.set(preset) },
       template: `
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-5">
           @for (preset of presets; track preset) {
             <div class="flex flex-col items-center gap-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
               <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ preset }}</span>
@@ -116,6 +137,8 @@ export const Presets: Story = {
                   <div
                     [attr.data-testid]="'anim-target-' + preset"
                     [dcfAnimation]="preset"
+                    [animationSize]="size"
+                    [animationSpeed]="speed"
                     [animationDirection]="direction"
                     class="flex h-16 w-32 items-center justify-center rounded-lg bg-primary-50 text-sm font-medium text-primary-500 dark:bg-primary-500/20 dark:text-primary-400"
                   >
@@ -139,20 +162,112 @@ export const Presets: Story = {
 };
 
 /**
- * @description Both directions of the directional presets.
+ * @description Every size of the `slide-*` presets.
+ * @summary A row per slide preset and column per size (`small`, `medium`, `full`); each tile
+ * has its own Play button so the entered and left sizes can be compared.
+ */
+export const Sizes: Story = {
+  render: (args) => {
+    const active = signal<string | null>(null);
+    const combos = slidePresets.flatMap((preset) => sizes.map((size) => ({ key: `${preset}-${size}`, preset, size })));
+    return {
+      props: {
+        ...args,
+        active,
+        combos,
+        play: (key: string) => active.set(key),
+      },
+      template: `
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          @for (combo of combos; track combo.key) {
+            <div class="flex flex-col items-center gap-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ combo.preset }} · {{ combo.size }}</span>
+              <div class="flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-50 dark:bg-gray-900">
+                @if (active() === combo.key) {
+                  <div
+                    [attr.data-testid]="'anim-target-' + combo.key"
+                    [dcfAnimation]="combo.preset"
+                    [animationSize]="combo.size"
+                    [animationSpeed]="speed"
+                    class="flex h-16 w-32 items-center justify-center rounded-lg bg-primary-50 text-sm font-medium text-primary-500 dark:bg-primary-500/20 dark:text-primary-400"
+                  >
+                    {{ combo.size }}
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                class="cursor-pointer rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200"
+                (click)="play(combo.key)"
+              >
+                Play
+              </button>
+            </div>
+          }
+        </div>
+      `,
+    };
+  },
+};
+
+/**
+ * @description The three speeds on a fading box.
+ * @summary `fast`, `medium` and `slow` side by side; the local sheet overrides the `0.8s`
+ * duration of the styles `.dcf-animation-fade` with the speed's enter and leave times.
+ */
+export const Speeds: Story = {
+  render: (args) => {
+    const active = signal<string | null>(null);
+    const combos = speeds.map((speed) => ({ key: speed, speed }));
+    return {
+      props: { ...args, active, combos, play: (key: string) => active.set(key) },
+      template: `
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          @for (combo of combos; track combo.key) {
+            <div class="flex flex-col items-center gap-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ combo.speed }}</span>
+              <div class="flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-50 dark:bg-gray-900">
+                @if (active() === combo.key) {
+                  <div
+                    [attr.data-testid]="'anim-target-' + combo.key"
+                    [dcfAnimation]="'fade'"
+                    [animationSpeed]="combo.speed"
+                    class="flex h-16 w-32 items-center justify-center rounded-lg bg-primary-50 text-sm font-medium text-primary-500 dark:bg-primary-500/20 dark:text-primary-400"
+                  >
+                    {{ combo.speed }}
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                class="cursor-pointer rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200"
+                (click)="play(combo.key)"
+              >
+                Play
+              </button>
+            </div>
+          }
+        </div>
+      `,
+    };
+  },
+};
+
+/**
+ * @description Both directions of `push` and `pull`.
  * @summary A row per directional preset and column per direction, each with its own Play
  * button; the previous element leaves while the played one enters.
  */
 export const Directions: Story = {
   render: (args) => {
     const active = signal<string | null>(null);
-    const combos = ANIMATION_DIRECTIONAL_PRESETS.flatMap((preset) =>
+    const combos = directionalPresets.flatMap((preset) =>
       directions.map((direction) => ({ key: `${preset}-${direction}`, preset, direction }))
     );
     return {
       props: { ...args, active, combos, play: (key: string) => active.set(key) },
       template: `
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           @for (combo of combos; track combo.key) {
             <div class="flex flex-col items-center gap-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
               <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ combo.preset }} · {{ combo.direction }}</span>
@@ -162,6 +277,7 @@ export const Directions: Story = {
                     [attr.data-testid]="'anim-target-' + combo.key"
                     [dcfAnimation]="combo.preset"
                     [animationDirection]="combo.direction"
+                    [animationSpeed]="speed"
                     class="flex h-16 w-32 items-center justify-center rounded-lg bg-primary-50 text-sm font-medium text-primary-500 dark:bg-primary-500/20 dark:text-primary-400"
                   >
                     {{ combo.direction }}
@@ -192,7 +308,7 @@ export const Directions: Story = {
 export const Swap: Story = {
   args: { preset: 'push' as AnimationPreset, direction: 'forward' as AnimationDirection },
   argTypes: {
-    preset: { control: 'select', options: ['push', 'pull', 'slide'] },
+    preset: { control: 'select', options: ['push', 'pull'] },
   },
   render: (args) => {
     const page = signal<'a' | 'b'>('a');
@@ -233,6 +349,7 @@ export const Swap: Story = {
                 data-testid="panel-a"
                 [dcfAnimation]="preset"
                 [animationDirection]="direction()"
+                [animationSpeed]="speed"
                 class="absolute inset-0 flex items-center justify-center bg-primary-50 text-sm font-medium text-primary-500 dark:bg-primary-500/20 dark:text-primary-400"
               >
                 Panel A
@@ -242,6 +359,7 @@ export const Swap: Story = {
                 data-testid="panel-b"
                 [dcfAnimation]="preset"
                 [animationDirection]="direction()"
+                [animationSpeed]="speed"
                 class="absolute inset-0 flex items-center justify-center bg-secondary-light-50 text-sm font-medium text-secondary-light-500 dark:bg-secondary-light-500/20 dark:text-secondary-light-400"
               >
                 Panel B
@@ -255,9 +373,9 @@ export const Swap: Story = {
 };
 
 /**
- * @description A fading scrim and a rising surface inside it, the dialog composition.
+ * @description A fading scrim and a scaling surface inside it, the dialog composition.
  * @summary The removed element is the scrim (`fade`); its direct child surface plays the
- * `animationChild` preset (`rise`). Angular waits for the scrim's own animation and removes the
+ * `animationChild` preset (`scale`). Angular waits for the scrim's own animation and removes the
  * subtree with it, so both animations end in the same window.
  */
 export const ScrimAndSurface: Story = {
@@ -271,7 +389,8 @@ export const ScrimAndSurface: Story = {
             <div
               data-testid="anim-scrim"
               [dcfAnimation]="'fade'"
-              [animationChild]="'rise'"
+              [animationSpeed]="speed"
+              [animationChild]="'scale'"
               class="absolute inset-0 grid place-items-center bg-gray-900/50"
             >
               <section
@@ -290,16 +409,16 @@ export const ScrimAndSurface: Story = {
 
 /**
  * @description Empty preset falls back to the component default.
- * @summary `preset` is empty and `fallback` is `rise`; the element uses the rise animation.
+ * @summary `preset` is empty and `fallback` is `scale`; the element uses the scale animation.
  */
 export const Fallback: Story = {
-  args: { preset: '', fallback: 'rise' as AnimationPreset },
+  args: { preset: '', fallback: 'scale' as AnimationPreset },
 };
 
 /**
  * @description Dark palette: the directive only animates; the box follows the palette.
  * @summary Enters in dark mode with the in-canvas theme toggle; the box leaves and enters with
- * the rise preset.
+ * the scale preset.
  */
 export const DarkMode: Story = {
   ...darkStory(
@@ -316,10 +435,10 @@ export const DarkMode: Story = {
         @if (shown()) {
           <div
             data-testid="anim-target"
-            [dcfAnimation]="'rise'"
+            [dcfAnimation]="'scale'"
             class="${BOX}"
           >
-            rise
+            scale
           </div>
         }
       </div>

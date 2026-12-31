@@ -1,195 +1,223 @@
 /**
- * Enter/leave animation presets of `DcfAnimationDirective` (`[dcfAnimation]`).
+ * Enter/leave animation classes of `DcfAnimationDirective` (`[dcfAnimation]`).
  *
  * Global sheet on purpose: the directive binds these classes on plain consumer elements, which
- * component style encapsulation cannot reach. `animate.enter` adds the `*-enter` class when the
- * element enters the DOM and removes it at `animationend`; `animate.leave` adds the `*-leave`
- * class when Angular removes the element and keeps the element until the animation ends.
+ * component style encapsulation cannot reach. It follows the `dcf-animation-*` vocabulary of
+ * `@decaf-ts/styles`: the styles animations sheet (`dist/components/animations.css`, loaded by
+ * `src/assets/main.no-core.scss` before this file and never `main.css`) provides `fade`, the
+ * `slide-*` presets and `scale-up`/`scale-down`, the `-reverse` modifier and the base/fast/medium
+ * durations. This sheet adds only what that sheet does not provide:
+ * - the `scale`, `push` and `pull` presets (same naming);
+ * - the `slow` duration (0.4s) and the leave durations (0.10s / 0.15s / 0.25s) of `-reverse`;
+ * - speed overrides that beat the equal-specificity `0.8s` of `.dcf-animation-fade`;
+ * - the child rules (`> *`), which the styles sheet has no selector for.
  *
- * Enter classes use `backwards` fill only: nothing is left behind after the enter ends. Leave
- * classes use `forwards` fill so the element holds its final state until Angular removes it.
- * Movement uses the standalone `translate` / `scale` properties, never `transform`.
- * Each `dcf-anim-child-<preset>-<side>` selector plays the same animation on the host's direct
- * children (`> *`) inside the host's own window: the host's animation gates removal.
+ * `push` and `pull` use the enter duration on leave too, so both swapped panes move together.
+ * Their movement uses the standalone `translate` property; the styles presets animate
+ * `transform`, so a host with its own `transform` loses it while those presets run.
  * Reduced motion is covered globally by `src/assets/theme/utils/a11y.scss`.
  */
 
-/* ---------- fade ---------- */
-@keyframes dcf-anim-fade-in {
-  from {
-    opacity: 0;
-  }
+/* ---------- durations: styles provides fast (0.15s) and medium (0.25s); slow and the leave
+ * times live here. Compound selectors beat .dcf-animation-fade (0.8s) of the styles sheet. ---------- */
+.dcf-animation-fast {
+  --dcf-animation-duration: 0.15s;
 }
-@keyframes dcf-anim-fade-out {
-  to {
-    opacity: 0;
-  }
+.dcf-animation-medium {
+  --dcf-animation-duration: 0.25s;
 }
-.dcf-anim-fade-enter,
-.dcf-anim-child-fade-enter > * {
-  animation: dcf-anim-fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.dcf-animation-slow {
+  --dcf-animation-duration: 0.4s;
 }
-.dcf-anim-fade-leave,
-.dcf-anim-child-fade-leave > * {
-  animation: dcf-anim-fade-out 0.2s ease-in forwards;
+[class*="dcf-animation-"].dcf-animation-fast {
+  animation-duration: 0.15s;
 }
-
-/* ---------- rise: fade with a 10px lift (dialog surface, Flipboard dcf-rise / sheet-rise) ---------- */
-@keyframes dcf-anim-rise-in {
-  from {
-    opacity: 0;
-    translate: 0 0.625rem;
-  }
+[class*="dcf-animation-"].dcf-animation-medium {
+  animation-duration: 0.25s;
 }
-@keyframes dcf-anim-rise-out {
-  to {
-    opacity: 0;
-    translate: 0 0.625rem;
-  }
-}
-.dcf-anim-rise-enter,
-.dcf-anim-child-rise-enter > * {
-  animation: dcf-anim-rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-.dcf-anim-rise-leave,
-.dcf-anim-child-rise-leave > * {
-  animation: dcf-anim-rise-out 0.2s ease-in forwards;
+[class*="dcf-animation-"].dcf-animation-slow {
+  animation-duration: 0.4s;
 }
 
-/* ---------- fade-up: soft list entrance (Flipboard flb-fade-up: 6px, 0.8s ease-out) ---------- */
-@keyframes dcf-anim-fade-up-in {
-  from {
-    opacity: 0;
-    translate: 0 0.375rem;
-  }
+/* ---------- leave durations of the reversed presets ---------- */
+.dcf-animation-reverse.dcf-animation-fast {
+  --dcf-animation-duration: 0.1s;
 }
-.dcf-anim-fade-up-enter,
-.dcf-anim-child-fade-up-enter > * {
-  animation: dcf-anim-fade-up-in 0.8s ease-out backwards;
+.dcf-animation-reverse.dcf-animation-medium {
+  --dcf-animation-duration: 0.15s;
 }
-.dcf-anim-fade-up-leave,
-.dcf-anim-child-fade-up-leave > * {
-  animation: dcf-anim-fade-out 0.2s ease-in forwards;
+.dcf-animation-reverse.dcf-animation-slow {
+  --dcf-animation-duration: 0.25s;
 }
-
-/* ---------- scale: enters from 1.5 while fading, leaves at 1.5 while fading (Flipboard) ---------- */
-@keyframes dcf-anim-scale-in {
-  from {
-    opacity: 0;
-    scale: 1.5;
-  }
+[class*="dcf-animation-"].dcf-animation-reverse.dcf-animation-fast {
+  animation-duration: 0.1s;
 }
-@keyframes dcf-anim-scale-out {
-  to {
-    opacity: 0;
-    scale: 1.5;
-  }
+[class*="dcf-animation-"].dcf-animation-reverse.dcf-animation-medium {
+  animation-duration: 0.15s;
 }
-.dcf-anim-scale-enter,
-.dcf-anim-child-scale-enter > * {
-  animation: dcf-anim-scale-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-.dcf-anim-scale-leave,
-.dcf-anim-child-scale-leave > * {
-  animation: dcf-anim-scale-out 0.2s ease-in forwards;
+[class*="dcf-animation-"].dcf-animation-reverse.dcf-animation-slow {
+  animation-duration: 0.25s;
 }
 
-/* ---------- slide / push / pull: Flipboard two-pane moves along X ----------
- * Both sides share their enter and leave duration so a pair of swapped elements moves together
- * (Flipboard section move: 0.7 of the 620ms turn = 434ms, same ease, rounded to 0.45s).
- * The offset comes from `--dcf-anim-x`, set per direction class on the host and its children.
+/* ---------- scale: enters from 1.5 while fading; leave reverses back to 1.5 ---------- */
+.dcf-animation-scale {
+  animation-name: dcf-animation-scale;
+}
+
+/* ---------- push / pull: two-pane moves along X, same distances as before ----------
+ * The offset comes from `--dcf-animation-x`, set per direction class.
+ * push: forward enters from 100% / leaves to -30%; back enters from -30% / leaves to 100%.
+ * pull: forward enters from 30% / leaves to -100%; back enters from -100% / leaves to 30%.
  */
-@keyframes dcf-anim-slide-enter {
-  from {
-    translate: var(--dcf-anim-x) 0;
-  }
+.dcf-animation-push-forward {
+  --dcf-animation-x: 100%;
+  animation-name: dcf-animation-push-enter;
 }
-@keyframes dcf-anim-slide-leave {
-  to {
-    translate: var(--dcf-anim-x) 0;
-  }
+.dcf-animation-push-forward-leave {
+  --dcf-animation-x: -30%;
+  animation-name: dcf-animation-push-leave;
 }
-@keyframes dcf-anim-push-enter {
-  from {
-    translate: var(--dcf-anim-x) 0;
-  }
+.dcf-animation-push-back {
+  --dcf-animation-x: -30%;
+  animation-name: dcf-animation-push-enter;
 }
-@keyframes dcf-anim-push-leave {
-  to {
-    translate: var(--dcf-anim-x) 0;
-  }
+.dcf-animation-push-back-leave {
+  --dcf-animation-x: 100%;
+  animation-name: dcf-animation-push-leave;
 }
-@keyframes dcf-anim-pull-enter {
-  from {
-    translate: var(--dcf-anim-x) 0;
-  }
+.dcf-animation-pull-forward {
+  --dcf-animation-x: 30%;
+  animation-name: dcf-animation-pull-enter;
 }
-@keyframes dcf-anim-pull-leave {
-  to {
-    translate: var(--dcf-anim-x) 0;
-  }
+.dcf-animation-pull-forward-leave {
+  --dcf-animation-x: -100%;
+  animation-name: dcf-animation-pull-leave;
+}
+.dcf-animation-pull-back {
+  --dcf-animation-x: -100%;
+  animation-name: dcf-animation-pull-enter;
+}
+.dcf-animation-pull-back-leave {
+  --dcf-animation-x: 30%;
+  animation-name: dcf-animation-pull-leave;
 }
 
-/* slide: forward enters from 100% and leaves to -100%; back reverses. */
-.dcf-anim-slide-forward-enter,
-.dcf-anim-child-slide-forward-enter > * {
-  --dcf-anim-x: 100%;
-  animation: dcf-anim-slide-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+/* ---------- children: the host's direct children (`> *`) play the child preset inside the
+ * host's own window; the host's animation still gates removal. ---------- */
+[class*="dcf-animation-child-"] > * {
+  animation-duration: var(--dcf-animation-duration, 0.25s);
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
 }
-.dcf-anim-slide-forward-leave,
-.dcf-anim-child-slide-forward-leave > * {
-  --dcf-anim-x: -100%;
-  animation: dcf-anim-slide-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dcf-animation-reverse[class*="dcf-animation-child-"] > * {
+  animation-direction: reverse;
+  animation-timing-function: ease-in;
 }
-.dcf-anim-slide-back-enter,
-.dcf-anim-child-slide-back-enter > * {
-  --dcf-anim-x: -100%;
-  animation: dcf-anim-slide-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.dcf-animation-child-fade > * {
+  animation-name: dcf-fade;
 }
-.dcf-anim-slide-back-leave,
-.dcf-anim-child-slide-back-leave > * {
-  --dcf-anim-x: 100%;
-  animation: dcf-anim-slide-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dcf-animation-child-scale > * {
+  animation-name: dcf-animation-scale;
 }
-/* push: the entering element covers from 100%, the leaving one drifts to -30%. */
-.dcf-anim-push-forward-enter,
-.dcf-anim-child-push-forward-enter > * {
-  --dcf-anim-x: 100%;
-  animation: dcf-anim-push-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.dcf-animation-child-scale-up > * {
+  animation-name: dcf-fade, dcf-scale-up;
 }
-.dcf-anim-push-forward-leave,
-.dcf-anim-child-push-forward-leave > * {
-  --dcf-anim-x: -30%;
-  animation: dcf-anim-push-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dcf-animation-child-scale-down > * {
+  animation-name: dcf-fade, dcf-scale-down;
 }
-.dcf-anim-push-back-enter,
-.dcf-anim-child-push-back-enter > * {
-  --dcf-anim-x: -30%;
-  animation: dcf-anim-push-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.dcf-animation-child-slide-top > * {
+  animation-name: dcf-fade, dcf-slide-top;
 }
-.dcf-anim-push-back-leave,
-.dcf-anim-child-push-back-leave > * {
-  --dcf-anim-x: 100%;
-  animation: dcf-anim-push-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dcf-animation-child-slide-top-small > * {
+  animation-name: dcf-fade, dcf-slide-top-small;
 }
-/* pull: the entering element drifts in from 30%, the leaving one leaves to -100%. */
-.dcf-anim-pull-forward-enter,
-.dcf-anim-child-pull-forward-enter > * {
-  --dcf-anim-x: 30%;
-  animation: dcf-anim-pull-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.dcf-animation-child-slide-top-medium > * {
+  animation-name: dcf-fade, dcf-slide-top-medium;
 }
-.dcf-anim-pull-forward-leave,
-.dcf-anim-child-pull-forward-leave > * {
-  --dcf-anim-x: -100%;
-  animation: dcf-anim-pull-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dcf-animation-child-slide-bottom > * {
+  animation-name: dcf-fade, dcf-slide-bottom;
 }
-.dcf-anim-pull-back-enter,
-.dcf-anim-child-pull-back-enter > * {
-  --dcf-anim-x: -100%;
-  animation: dcf-anim-pull-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+.dcf-animation-child-slide-bottom-small > * {
+  animation-name: dcf-fade, dcf-slide-bottom-small;
 }
-.dcf-anim-pull-back-leave,
-.dcf-anim-child-pull-back-leave > * {
-  --dcf-anim-x: 30%;
-  animation: dcf-anim-pull-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dcf-animation-child-slide-bottom-medium > * {
+  animation-name: dcf-fade, dcf-slide-bottom-medium;
+}
+.dcf-animation-child-slide-left > * {
+  animation-name: dcf-fade, dcf-slide-left;
+}
+.dcf-animation-child-slide-left-small > * {
+  animation-name: dcf-fade, dcf-slide-left-small;
+}
+.dcf-animation-child-slide-left-medium > * {
+  animation-name: dcf-fade, dcf-slide-left-medium;
+}
+.dcf-animation-child-slide-right > * {
+  animation-name: dcf-fade, dcf-slide-right;
+}
+.dcf-animation-child-slide-right-small > * {
+  animation-name: dcf-fade, dcf-slide-right-small;
+}
+.dcf-animation-child-slide-right-medium > * {
+  animation-name: dcf-fade, dcf-slide-right-medium;
+}
+.dcf-animation-child-push-forward > * {
+  --dcf-animation-x: 100%;
+  animation-name: dcf-animation-push-enter;
+}
+.dcf-animation-child-push-forward-leave > * {
+  --dcf-animation-x: -30%;
+  animation-name: dcf-animation-push-leave;
+}
+.dcf-animation-child-push-back > * {
+  --dcf-animation-x: -30%;
+  animation-name: dcf-animation-push-enter;
+}
+.dcf-animation-child-push-back-leave > * {
+  --dcf-animation-x: 100%;
+  animation-name: dcf-animation-push-leave;
+}
+.dcf-animation-child-pull-forward > * {
+  --dcf-animation-x: 30%;
+  animation-name: dcf-animation-pull-enter;
+}
+.dcf-animation-child-pull-forward-leave > * {
+  --dcf-animation-x: -100%;
+  animation-name: dcf-animation-pull-leave;
+}
+.dcf-animation-child-pull-back > * {
+  --dcf-animation-x: -100%;
+  animation-name: dcf-animation-pull-enter;
+}
+.dcf-animation-child-pull-back-leave > * {
+  --dcf-animation-x: 30%;
+  animation-name: dcf-animation-pull-leave;
+}
+
+/* ---------- local keyframes (names differ from every styles keyframe) ---------- */
+@keyframes dcf-animation-scale {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+@keyframes dcf-animation-push-enter {
+  from {
+    translate: var(--dcf-animation-x) 0;
+  }
+}
+@keyframes dcf-animation-push-leave {
+  to {
+    translate: var(--dcf-animation-x) 0;
+  }
+}
+@keyframes dcf-animation-pull-enter {
+  from {
+    translate: var(--dcf-animation-x) 0;
+  }
+}
+@keyframes dcf-animation-pull-leave {
+  to {
+    translate: var(--dcf-animation-x) 0;
+  }
 }

@@ -1,9 +1,10 @@
 /**
  * @module lib/directives/animation/animation.directive.spec
  * @description Specs for {@link DcfAnimationDirective} and its preset catalog.
- * @summary Locks the preset to class-name mapping (host and child classes, both directions), the
- * fallback rules, the late class resolution of the host bindings, and the contract between the
- * generated class names and the global `src/assets/theme/utils/animation.scss` sheet.
+ * @summary Locks the preset to class-name mapping (host and child classes, sizes, speeds and
+ * directions), the fallback rules, the late class resolution of the host bindings, and the
+ * contract between the generated class names and the `@decaf-ts/styles` animations sheet plus
+ * the local `src/assets/theme/utils/animation.scss` sheet.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -13,16 +14,26 @@ import { By } from '@angular/platform-browser';
 import { DcfAnimationDirective } from './animation.directive';
 import {
   ANIMATION_CLASS_PREFIX,
+  ANIMATION_CHILD_PREFIX,
+  ANIMATION_DEFAULT_DIRECTION,
   ANIMATION_DEFAULT_PRESET,
+  ANIMATION_DEFAULT_SIZE,
+  ANIMATION_DEFAULT_SPEED,
   ANIMATION_DIRECTIONS,
   ANIMATION_DIRECTIONAL_PRESETS,
   ANIMATION_PRESETS,
+  ANIMATION_REVERSE_CLASS,
+  ANIMATION_SIZES,
+  ANIMATION_SLIDE_PRESETS,
+  ANIMATION_SPEEDS,
   animationChildClasses,
   animationClasses,
   isAnimationDirection,
   isAnimationPreset,
+  isAnimationSize,
+  isAnimationSpeed,
 } from './config';
-import type { AnimationDirection, AnimationPreset } from './config';
+import type { AnimationDirection, AnimationPreset, AnimationSize, AnimationSpeed } from './config';
 
 @Component({
   standalone: true,
@@ -33,6 +44,8 @@ import type { AnimationDirection, AnimationPreset } from './config';
         data-testid="target"
         [dcfAnimation]="preset()"
         [animationDefault]="fallback()"
+        [animationSize]="size()"
+        [animationSpeed]="speed()"
         [animationDirection]="direction()"
         [animationChild]="child()"
       >
@@ -43,99 +56,223 @@ import type { AnimationDirection, AnimationPreset } from './config';
 })
 class HostComponent {
   readonly shown = signal(true);
-  readonly preset = signal<AnimationPreset | ''>('rise');
+  readonly preset = signal<AnimationPreset | ''>('fade');
   readonly fallback = signal<AnimationPreset>('fade');
+  readonly size = signal<AnimationSize>('small');
+  readonly speed = signal<AnimationSpeed>('medium');
   readonly direction = signal<AnimationDirection>('forward');
   readonly child = signal<AnimationPreset | ''>('');
 }
 
 const SHEET = readFileSync(join('src', 'assets', 'theme', 'utils', 'animation.scss'), 'utf8');
+const STYLES_SHEET = readFileSync(
+  join('node_modules', '@decaf-ts', 'styles', 'dist', 'components', 'animations.css'),
+  'utf8'
+);
 const NO_CORE = readFileSync(join('src', 'assets', 'main.no-core.scss'), 'utf8');
 const ENTRIES = readFileSync(join('src', 'lib', 'directives', 'index.ts'), 'utf8');
 
+const LOCAL_ONLY_PRESETS = ['scale', 'push', 'pull'];
+const STYLES_PRESETS = ANIMATION_PRESETS.filter((preset) => !LOCAL_ONLY_PRESETS.includes(preset));
+
 describe('animation config', () => {
-  it('exports every preset and direction as a guardable literal union', () => {
-    expect(ANIMATION_PRESETS).toEqual(['fade', 'rise', 'fade-up', 'scale', 'slide', 'push', 'pull']);
+  it('exports every preset, size, speed and direction as a guardable literal union', () => {
+    expect(ANIMATION_PRESETS).toEqual([
+      'fade',
+      'slide-top',
+      'slide-bottom',
+      'slide-left',
+      'slide-right',
+      'scale',
+      'scale-up',
+      'scale-down',
+      'push',
+      'pull',
+    ]);
+    expect(ANIMATION_SIZES).toEqual(['small', 'medium', 'full']);
+    expect(ANIMATION_SPEEDS).toEqual(['fast', 'medium', 'slow']);
     expect(ANIMATION_DIRECTIONS).toEqual(['forward', 'back']);
-    expect(ANIMATION_DIRECTIONAL_PRESETS).toEqual(['slide', 'push', 'pull']);
+    expect(ANIMATION_SLIDE_PRESETS).toEqual(['slide-top', 'slide-bottom', 'slide-left', 'slide-right']);
+    expect(ANIMATION_DIRECTIONAL_PRESETS).toEqual(['push', 'pull']);
     for (const preset of ANIMATION_PRESETS) expect(isAnimationPreset(preset)).toBe(true);
+    for (const size of ANIMATION_SIZES) expect(isAnimationSize(size)).toBe(true);
+    for (const speed of ANIMATION_SPEEDS) expect(isAnimationSpeed(speed)).toBe(true);
     for (const direction of ANIMATION_DIRECTIONS) expect(isAnimationDirection(direction)).toBe(true);
+    expect(isAnimationPreset('rise')).toBe(false);
+    expect(isAnimationPreset('fade-up')).toBe(false);
+    expect(isAnimationPreset('slide')).toBe(false);
     expect(isAnimationPreset('')).toBe(false);
-    expect(isAnimationPreset('bogus')).toBe(false);
     expect(isAnimationPreset(undefined)).toBe(false);
+    expect(isAnimationSize('large')).toBe(false);
+    expect(isAnimationSpeed('slowest')).toBe(false);
     expect(isAnimationDirection('sideways')).toBe(false);
   });
 
-  it('maps symmetric presets to one class pair and directional presets to a pair per direction', () => {
-    expect(animationClasses('fade', 'forward')).toEqual({ enter: 'dcf-anim-fade-enter', leave: 'dcf-anim-fade-leave' });
-    expect(animationClasses('fade', 'back')).toEqual({ enter: 'dcf-anim-fade-enter', leave: 'dcf-anim-fade-leave' });
-    expect(animationClasses('rise', 'back')).toEqual({ enter: 'dcf-anim-rise-enter', leave: 'dcf-anim-rise-leave' });
-    expect(animationClasses('fade-up', 'back')).toEqual({
-      enter: 'dcf-anim-fade-up-enter',
-      leave: 'dcf-anim-fade-up-leave',
+  it('maps presets to the dcf-animation classes of the styles vocabulary', () => {
+    expect(animationClasses('fade', { speed: 'fast' })).toEqual({
+      enter: 'dcf-animation-fade dcf-animation-fast',
+      leave: 'dcf-animation-fade dcf-animation-fast dcf-animation-reverse',
     });
-    expect(animationClasses('scale', 'back')).toEqual({ enter: 'dcf-anim-scale-enter', leave: 'dcf-anim-scale-leave' });
-    expect(animationClasses('slide', 'forward')).toEqual({
-      enter: 'dcf-anim-slide-forward-enter',
-      leave: 'dcf-anim-slide-forward-leave',
+    expect(animationClasses('fade', { direction: 'back' })).toEqual({
+      enter: 'dcf-animation-fade dcf-animation-medium',
+      leave: 'dcf-animation-fade dcf-animation-medium dcf-animation-reverse',
     });
-    expect(animationClasses('slide', 'back')).toEqual({
-      enter: 'dcf-anim-slide-back-enter',
-      leave: 'dcf-anim-slide-back-leave',
+    expect(animationClasses('slide-top', { size: 'small', speed: 'slow' })).toEqual({
+      enter: 'dcf-animation-slide-top-small dcf-animation-slow',
+      leave: 'dcf-animation-slide-top-small dcf-animation-slow dcf-animation-reverse',
     });
-    expect(animationClasses('push', 'forward')).toEqual({
-      enter: 'dcf-anim-push-forward-enter',
-      leave: 'dcf-anim-push-forward-leave',
+    expect(animationClasses('slide-bottom', { size: 'medium' }).enter).toBe(
+      'dcf-animation-slide-bottom-medium dcf-animation-medium'
+    );
+    expect(animationClasses('slide-left', { size: 'full' }).enter).toBe(
+      'dcf-animation-slide-left dcf-animation-medium'
+    );
+    expect(animationClasses('slide-right', { size: 'full', direction: 'back' }).leave).toBe(
+      'dcf-animation-slide-right dcf-animation-medium dcf-animation-reverse'
+    );
+    expect(animationClasses('scale', { size: 'full', speed: 'fast' })).toEqual({
+      enter: 'dcf-animation-scale dcf-animation-fast',
+      leave: 'dcf-animation-scale dcf-animation-fast dcf-animation-reverse',
     });
-    expect(animationClasses('pull', 'back')).toEqual({
-      enter: 'dcf-anim-pull-back-enter',
-      leave: 'dcf-anim-pull-back-leave',
+    expect(animationClasses('scale-up').enter).toBe('dcf-animation-scale-up dcf-animation-medium');
+    expect(animationClasses('scale-down').enter).toBe('dcf-animation-scale-down dcf-animation-medium');
+    expect(animationClasses('push', { direction: 'forward', speed: 'medium' })).toEqual({
+      enter: 'dcf-animation-push-forward dcf-animation-medium',
+      leave: 'dcf-animation-push-forward-leave dcf-animation-medium',
     });
-    expect(animationChildClasses('rise', 'forward')).toEqual({
-      enter: 'dcf-anim-child-rise-enter',
-      leave: 'dcf-anim-child-rise-leave',
+    expect(animationClasses('push', { direction: 'back', speed: 'fast' })).toEqual({
+      enter: 'dcf-animation-push-back dcf-animation-fast',
+      leave: 'dcf-animation-push-back-leave dcf-animation-fast',
     });
-    expect(animationChildClasses('push', 'back')).toEqual({
-      enter: 'dcf-anim-child-push-back-enter',
-      leave: 'dcf-anim-child-push-back-leave',
+    expect(animationClasses('pull', { direction: 'forward', speed: 'slow' })).toEqual({
+      enter: 'dcf-animation-pull-forward dcf-animation-slow',
+      leave: 'dcf-animation-pull-forward-leave dcf-animation-slow',
+    });
+    expect(animationClasses('pull', { direction: 'back' })).toEqual({
+      enter: 'dcf-animation-pull-back dcf-animation-medium',
+      leave: 'dcf-animation-pull-back-leave dcf-animation-medium',
     });
   });
 
-  it('declares every generated host and child class in the global sheet, loaded by main.no-core.scss', () => {
+  it('maps child classes with the same size, speed and direction rules under the child prefix', () => {
+    expect(animationChildClasses('fade', { speed: 'fast' })).toEqual({
+      enter: 'dcf-animation-child-fade dcf-animation-fast',
+      leave: 'dcf-animation-child-fade dcf-animation-fast dcf-animation-reverse',
+    });
+    expect(animationChildClasses('slide-top', { size: 'medium' })).toEqual({
+      enter: 'dcf-animation-child-slide-top-medium dcf-animation-medium',
+      leave: 'dcf-animation-child-slide-top-medium dcf-animation-medium dcf-animation-reverse',
+    });
+    expect(animationChildClasses('slide-left', { size: 'full' }).enter).toBe(
+      'dcf-animation-child-slide-left dcf-animation-medium'
+    );
+    expect(animationChildClasses('scale', { speed: 'slow' }).enter).toBe(
+      'dcf-animation-child-scale dcf-animation-slow'
+    );
+    expect(animationChildClasses('push', { direction: 'back', speed: 'fast' })).toEqual({
+      enter: 'dcf-animation-child-push-back dcf-animation-fast',
+      leave: 'dcf-animation-child-push-back-leave dcf-animation-fast',
+    });
+    expect(animationChildClasses('pull', { direction: 'forward' }).leave).toBe(
+      'dcf-animation-child-pull-forward-leave dcf-animation-medium'
+    );
+  });
+
+  it('falls back to the defaults for invalid option values', () => {
+    expect(
+      animationClasses('slide-top', { size: 'huge' as AnimationSize, speed: 'slowest' as AnimationSpeed })
+    ).toEqual({
+      enter: 'dcf-animation-slide-top-small dcf-animation-medium',
+      leave: 'dcf-animation-slide-top-small dcf-animation-medium dcf-animation-reverse',
+    });
+    expect(animationClasses('push', { direction: 'sideways' as AnimationDirection })).toEqual({
+      enter: `dcf-animation-push-${ANIMATION_DEFAULT_DIRECTION} dcf-animation-${ANIMATION_DEFAULT_SPEED}`,
+      leave: `dcf-animation-push-${ANIMATION_DEFAULT_DIRECTION}-leave dcf-animation-${ANIMATION_DEFAULT_SPEED}`,
+    });
+  });
+
+  it('uses classes declared by the styles sheet or the local sheet, loaded in that order', () => {
     for (const preset of ANIMATION_PRESETS) {
+      const sizes = ANIMATION_SLIDE_PRESETS.includes(preset) ? ANIMATION_SIZES : [ANIMATION_DEFAULT_SIZE];
       const directions = ANIMATION_DIRECTIONAL_PRESETS.includes(preset)
         ? ANIMATION_DIRECTIONS
-        : [ANIMATION_DIRECTIONS[0]];
-      for (const direction of directions) {
-        const host = animationClasses(preset, direction);
-        const child = animationChildClasses(preset, direction);
-        for (const klass of [host.enter, host.leave]) {
-          expect(SHEET.includes(`.${klass},`), `${preset}/${direction}: .${klass}`).toBe(true);
+        : [ANIMATION_DEFAULT_DIRECTION];
+      for (const size of sizes) {
+        for (const direction of directions) {
+          for (const speed of ANIMATION_SPEEDS) {
+            const host = animationClasses(preset, { size, speed, direction });
+            const child = animationChildClasses(preset, { size, speed, direction });
+            const label = `${preset}/${size}/${direction}/${speed}`;
+            const presetToken = host.enter.split(' ')[0];
+            const sheet = LOCAL_ONLY_PRESETS.includes(preset) ? SHEET : STYLES_SHEET;
+            expect(sheet, `${label}: .${presetToken}`).toContain(`.${presetToken}`);
+            if (ANIMATION_DIRECTIONAL_PRESETS.includes(preset)) {
+              expect(SHEET, `${label}: leave class`).toContain(`.${presetToken}-leave`);
+              expect(SHEET, `${label}: child class`).toContain(`.${child.enter.split(' ')[0]} > *`);
+              expect(SHEET, `${label}: child leave class`).toContain(`.${child.leave.split(' ')[0]} > *`);
+            } else {
+              expect(host.leave).toContain(ANIMATION_REVERSE_CLASS);
+              expect(STYLES_SHEET).toContain(`.${ANIMATION_REVERSE_CLASS}`);
+              expect(SHEET, `${label}: child class`).toContain(`.${child.enter.split(' ')[0]} > *`);
+            }
+            expect(host.enter).toContain(`dcf-animation-${speed}`);
+            expect(host.leave).toContain(`dcf-animation-${speed}`);
+            expect(child.enter).toContain(`dcf-animation-${speed}`);
+            expect(child.leave).toContain(`dcf-animation-${speed}`);
+            expect(presetToken.startsWith(`${ANIMATION_CLASS_PREFIX}-`)).toBe(true);
+            expect(child.enter.split(' ')[0].startsWith(`${ANIMATION_CHILD_PREFIX}-`)).toBe(true);
+            expect(klassStarts(presetToken)).toBe(true);
+          }
         }
-        for (const klass of [child.enter, child.leave]) {
-          expect(SHEET.includes(`.${klass} > *`), `${preset}/${direction}: .${klass} > *`).toBe(true);
-        }
-        expect(klassStarts(host.enter)).toBe(true);
-        expect(klassStarts(host.leave)).toBe(true);
       }
     }
-    expect(NO_CORE).toContain('@use "./theme/utils/animation.scss";');
+    for (const preset of STYLES_PRESETS) {
+      expect(STYLES_SHEET, `styles sheet declares ${preset}`).toContain(`.${ANIMATION_CLASS_PREFIX}-${preset}`);
+    }
+    for (const preset of LOCAL_ONLY_PRESETS) {
+      expect(SHEET, `local sheet declares ${preset}`).toContain(`.${ANIMATION_CLASS_PREFIX}-${preset}`);
+    }
+  });
+
+  it('loads the styles animations sheet before the local sheet and never main.css, in the named order', () => {
+    const stylesUse = NO_CORE.indexOf('@use "@decaf-ts/styles/dist/components/animations.css";');
+    const localUse = NO_CORE.indexOf('@use "./theme/utils/animation.scss";');
+    expect(stylesUse).toBeGreaterThan(-1);
+    expect(localUse).toBeGreaterThan(stylesUse);
+    const activeNoCore = NO_CORE.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(activeNoCore).not.toContain('@decaf-ts/styles/dist/main');
     expect(ENTRIES).toContain("export * from './animation/animation.directive';");
     expect(ENTRIES).toContain("export * from './animation/config';");
   });
 
-  it('moves with the standalone translate/scale properties and keeps no fill after enter', () => {
-    expect(SHEET).not.toContain('transform:');
-    for (const klass of ['dcf-anim-rise-in', 'dcf-anim-fade-up-in', 'dcf-anim-scale-in']) {
-      expect(SHEET).toContain(`@keyframes ${klass}`);
+  it('declares local slow and leave durations without redefining styles keyframes', () => {
+    expect(SHEET).toContain('--dcf-animation-duration: 0.4s;');
+    expect(SHEET).toContain('--dcf-animation-duration: 0.1s;');
+    expect(SHEET).toContain('--dcf-animation-duration: 0.15s;');
+    expect(SHEET).toContain('--dcf-animation-duration: 0.25s;');
+    expect(SHEET).toContain('animation-duration: 0.1s;');
+    expect(SHEET).not.toMatch(/@keyframes\s+dcf-fade\b/);
+    expect(SHEET).not.toMatch(/@keyframes\s+dcf-slide-/);
+    expect(SHEET).not.toMatch(/@keyframes\s+dcf-scale-/);
+    const stylesKeyframes = keyframesOf(STYLES_SHEET);
+    const localKeyframes = keyframesOf(SHEET);
+    expect(localKeyframes).toEqual([
+      'dcf-animation-scale',
+      'dcf-animation-push-enter',
+      'dcf-animation-push-leave',
+      'dcf-animation-pull-enter',
+      'dcf-animation-pull-leave',
+    ]);
+    for (const name of localKeyframes) {
+      expect(stylesKeyframes.includes(name), `${name} collides with styles`).toBe(false);
     }
-    expect(SHEET).toContain('translate: 0 0.625rem;');
-    expect(SHEET).toContain('scale: 1.5;');
-    expect(SHEET).not.toMatch(/\bboth;/);
-    expect(SHEET).toContain(' backwards;');
-    expect(SHEET).toContain(' forwards;');
+    expect(SHEET).not.toMatch(/\bdcf-anim-/);
   });
 });
+
+function keyframesOf(css: string): string[] {
+  return [...css.matchAll(/@keyframes\s+([A-Za-z0-9_-]+)/g)].map((match) => match[1]);
+}
 
 function klassStarts(klass: string): boolean {
   return klass.startsWith(`${ANIMATION_CLASS_PREFIX}-`);
@@ -157,36 +294,55 @@ describe('DcfAnimationDirective', () => {
     fixture.detectChanges();
   });
 
-  it('takes signal inputs for preset, default, direction and child preset', () => {
+  it('takes signal inputs for preset, default, size, speed, direction and child preset', () => {
     const dir = directive();
-    for (const key of ['dcfAnimation', 'animationDefault', 'animationDirection', 'animationChild'] as const) {
+    for (const key of [
+      'dcfAnimation',
+      'animationDefault',
+      'animationSize',
+      'animationSpeed',
+      'animationDirection',
+      'animationChild',
+    ] as const) {
       expect(isSignal(dir[key]), key).toBe(true);
     }
+    expect(dir.animationSize()).toBe(ANIMATION_DEFAULT_SIZE);
+    expect(dir.animationSpeed()).toBe(ANIMATION_DEFAULT_SPEED);
+    expect(dir.animationDirection()).toBe(ANIMATION_DEFAULT_DIRECTION);
+    expect(dir.animationDefault()).toBe(ANIMATION_DEFAULT_PRESET);
   });
 
   it('binds the resolved preset classes as strings read through getters', () => {
     const dir = directive();
     expect(typeof dir.enterAnimation).toBe('string');
     expect(typeof dir.leaveAnimation).toBe('string');
-    expect(dir.enterAnimation).toBe('dcf-anim-rise-enter');
-    expect(dir.leaveAnimation).toBe('dcf-anim-rise-leave');
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium');
+    expect(dir.leaveAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-reverse');
     const descriptor = Object.getOwnPropertyDescriptor(DcfAnimationDirective.prototype, 'enterAnimation');
     expect(typeof descriptor?.get).toBe('function');
   });
 
-  it('resolves a new preset after mount, so the host binding sees the current value', () => {
+  it('resolves a new preset, size, speed and direction after mount', () => {
     const dir = directive();
     for (const preset of ANIMATION_PRESETS) {
+      const sizes = ANIMATION_SLIDE_PRESETS.includes(preset) ? ANIMATION_SIZES : [ANIMATION_DEFAULT_SIZE];
       const directions = ANIMATION_DIRECTIONAL_PRESETS.includes(preset)
         ? ANIMATION_DIRECTIONS
-        : [ANIMATION_DIRECTIONS[0]];
-      for (const direction of directions) {
-        host.preset.set(preset);
-        host.direction.set(direction);
-        fixture.detectChanges();
-        const expected = animationClasses(preset, direction);
-        expect(dir.enterAnimation, `${preset}/${direction} enter`).toBe(expected.enter);
-        expect(dir.leaveAnimation, `${preset}/${direction} leave`).toBe(expected.leave);
+        : [ANIMATION_DEFAULT_DIRECTION];
+      for (const size of sizes) {
+        for (const direction of directions) {
+          for (const speed of ANIMATION_SPEEDS) {
+            host.preset.set(preset);
+            host.size.set(size);
+            host.direction.set(direction);
+            host.speed.set(speed);
+            fixture.detectChanges();
+            const expected = animationClasses(preset, { size, speed, direction });
+            const label = `${preset}/${size}/${direction}/${speed}`;
+            expect(dir.enterAnimation, `${label} enter`).toBe(expected.enter);
+            expect(dir.leaveAnimation, `${label} leave`).toBe(expected.leave);
+          }
+        }
       }
     }
   });
@@ -194,54 +350,86 @@ describe('DcfAnimationDirective', () => {
   it('falls back to animationDefault when the preset is empty or unknown, then to fade', () => {
     const dir = directive();
     host.preset.set('');
-    host.fallback.set('rise');
+    host.fallback.set('scale');
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-rise-enter');
+    expect(dir.enterAnimation).toBe('dcf-animation-scale dcf-animation-medium');
 
     host.preset.set('bogus' as AnimationPreset);
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-rise-enter');
+    expect(dir.enterAnimation).toBe('dcf-animation-scale dcf-animation-medium');
 
     host.fallback.set('also-bogus' as AnimationPreset);
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe(`dcf-anim-${ANIMATION_DEFAULT_PRESET}-enter`);
-    expect(dir.leaveAnimation).toBe(`dcf-anim-${ANIMATION_DEFAULT_PRESET}-leave`);
+    expect(dir.enterAnimation).toBe(
+      `dcf-animation-${ANIMATION_DEFAULT_PRESET} dcf-animation-${ANIMATION_DEFAULT_SPEED}`
+    );
+    expect(dir.leaveAnimation).toBe(
+      `dcf-animation-${ANIMATION_DEFAULT_PRESET} dcf-animation-${ANIMATION_DEFAULT_SPEED} dcf-animation-reverse`
+    );
   });
 
-  it('falls back to forward for an unknown direction and ignores direction on symmetric presets', () => {
+  it('falls back to the default size, speed and direction on invalid runtime values', () => {
     const dir = directive();
+    host.preset.set('slide-top');
+    host.size.set('huge' as AnimationSize);
+    host.speed.set('slowest' as AnimationSpeed);
+    fixture.detectChanges();
+    expect(dir.enterAnimation).toBe('dcf-animation-slide-top-small dcf-animation-medium');
+
     host.preset.set('push');
     host.direction.set('sideways' as AnimationDirection);
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-push-forward-enter');
+    expect(dir.enterAnimation).toBe('dcf-animation-push-forward dcf-animation-medium');
+    expect(dir.leaveAnimation).toBe('dcf-animation-push-forward-leave dcf-animation-medium');
 
-    host.preset.set('fade');
+    host.preset.set('scale');
     host.direction.set('back');
+    host.size.set('full');
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-fade-enter');
+    expect(dir.enterAnimation).toBe('dcf-animation-scale dcf-animation-medium');
   });
 
   it('appends the child preset classes to the host classes and omits them when empty or unknown', () => {
     const dir = directive();
     host.preset.set('fade');
-    host.child.set('rise');
+    host.child.set('scale');
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-fade-enter dcf-anim-child-rise-enter');
-    expect(dir.leaveAnimation).toBe('dcf-anim-fade-leave dcf-anim-child-rise-leave');
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-scale');
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-fade dcf-animation-medium dcf-animation-reverse dcf-animation-child-scale'
+    );
 
-    host.child.set('slide');
-    host.direction.set('back');
+    host.preset.set('slide-top');
+    host.size.set('medium');
+    host.speed.set('fast');
+    host.child.set('slide-bottom');
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-fade-enter dcf-anim-child-slide-back-enter');
+    expect(dir.enterAnimation).toBe(
+      'dcf-animation-slide-top-medium dcf-animation-fast dcf-animation-child-slide-bottom-medium'
+    );
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-slide-top-medium dcf-animation-fast dcf-animation-reverse dcf-animation-child-slide-bottom-medium'
+    );
+
+    host.preset.set('fade');
+    host.size.set('small');
+    host.speed.set('medium');
+    host.direction.set('back');
+    host.child.set('push');
+    fixture.detectChanges();
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-push-back');
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-fade dcf-animation-medium dcf-animation-reverse dcf-animation-child-push-back-leave'
+    );
 
     host.child.set('');
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-fade-enter');
-    expect(dir.leaveAnimation).toBe('dcf-anim-fade-leave');
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium');
+    expect(dir.leaveAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-reverse');
 
     host.child.set('bogus' as AnimationPreset);
     fixture.detectChanges();
-    expect(dir.enterAnimation).toBe('dcf-anim-fade-enter');
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium');
   });
 
   it('still removes and recreates the host element when the browser has no animation support', () => {
@@ -250,10 +438,10 @@ describe('DcfAnimationDirective', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="target"]')).toBeNull();
 
     host.shown.set(true);
-    host.preset.set('fade-up');
+    host.preset.set('slide-top');
     fixture.detectChanges();
     const element = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="target"]');
     expect(element).not.toBeNull();
-    expect(directive().enterAnimation).toBe('dcf-anim-fade-up-enter');
+    expect(directive().enterAnimation).toBe('dcf-animation-slide-top-small dcf-animation-medium');
   });
 });

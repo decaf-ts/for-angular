@@ -4,34 +4,39 @@
  * `animate.leave` host bindings.
  * @summary Defines `DcfAnimationDirective` (`[dcfAnimation]`): the host element receives the CSS
  * classes of the resolved preset when Angular adds it to the DOM and when it removes it, so
- * Angular holds the removed element until its leave animation ends. The animations are plain
- * CSS keyframes from the global `src/assets/theme/utils/animation.scss` sheet; no Angular
- * animations package is involved.
+ * Angular holds the removed element until its leave animation ends. The animation classes follow
+ * the `@decaf-ts/styles` `dcf-animation-*` vocabulary (its animations sheet is loaded before the
+ * local `src/assets/theme/utils/animation.scss` sheet); no Angular animations package is
+ * involved.
  */
 import { computed, Directive, input } from '@angular/core';
 import {
   ANIMATION_DEFAULT_DIRECTION,
   ANIMATION_DEFAULT_PRESET,
+  ANIMATION_DEFAULT_SIZE,
+  ANIMATION_DEFAULT_SPEED,
   animationChildClasses,
   animationClasses,
   isAnimationDirection,
   isAnimationPreset,
+  isAnimationSize,
+  isAnimationSpeed,
 } from './config';
-import type { AnimationDirection, AnimationPreset, IAnimationClasses } from './config';
+import type { AnimationDirection, AnimationPreset, AnimationSize, AnimationSpeed, IAnimationClasses } from './config';
 
 /**
  * @description Animates the host element as it enters and leaves the DOM.
  * @summary Binds `animate.enter` and `animate.leave` on the host. An empty or unknown preset
- * falls back to the `animationDefault` input (itself falling back to `fade`), and an unknown
- * direction falls back to `forward`. The preset is read when the animation runs, so it can
- * change while the host stays mounted. Angular removes the host only after its own leave
- * animation ends; nested elements are removed with it, so a surface child gets its own
- * `animationChild` preset, whose keyframes run on the host's direct children inside the same
- * window (a child animation that outlasts the host's is cut).
+ * falls back to the `animationDefault` input (itself falling back to `fade`); invalid size,
+ * speed or direction values fall back to `small`, `medium` and `forward`. The preset is read when
+ * the animation runs, so it can change while the host stays mounted. Angular removes the host
+ * only after its own leave animation ends; nested elements are removed with it, so a surface
+ * child gets its own `animationChild` preset, whose keyframes run on the host's direct children
+ * inside the same window (a child animation that outlasts the host's is cut).
  * @example
  * ```html
  * @if (open()) {
- *   <div [dcfAnimation]="'fade'" [animationChild]="'rise'">
+ *   <div [dcfAnimation]="'fade'" [animationSpeed]="'fast'" [animationChild]="'scale'">
  *     <section>Content</section>
  *   </div>
  * }
@@ -61,8 +66,20 @@ export class DcfAnimationDirective {
   readonly animationDefault = input<AnimationPreset>(ANIMATION_DEFAULT_PRESET);
 
   /**
-   * @description Direction of the directional presets (`slide`, `push`, `pull`); ignored by the
-   * symmetric ones. Unknown values fall back to `forward`.
+   * @description Size of the `slide-*` presets (`small`, `medium`, `full`); ignored by the other
+   * presets. Unknown values fall back to `small`.
+   */
+  readonly animationSize = input<AnimationSize>(ANIMATION_DEFAULT_SIZE);
+
+  /**
+   * @description Speed of the animation (`fast`, `medium`, `slow`). Unknown values fall back to
+   * `medium`.
+   */
+  readonly animationSpeed = input<AnimationSpeed>(ANIMATION_DEFAULT_SPEED);
+
+  /**
+   * @description Direction of the directional presets (`push`, `pull`); ignored by the others.
+   * Unknown values fall back to `forward`.
    */
   readonly animationDirection = input<AnimationDirection>(ANIMATION_DEFAULT_DIRECTION);
 
@@ -97,19 +114,35 @@ export class DcfAnimationDirective {
     return isAnimationPreset(fallback) ? fallback : ANIMATION_DEFAULT_PRESET;
   });
 
+  private readonly size = computed<AnimationSize>(() => {
+    const requested = this.animationSize();
+    return isAnimationSize(requested) ? requested : ANIMATION_DEFAULT_SIZE;
+  });
+
+  private readonly speed = computed<AnimationSpeed>(() => {
+    const requested = this.animationSpeed();
+    return isAnimationSpeed(requested) ? requested : ANIMATION_DEFAULT_SPEED;
+  });
+
   private readonly direction = computed<AnimationDirection>(() => {
     const requested = this.animationDirection();
     return isAnimationDirection(requested) ? requested : ANIMATION_DEFAULT_DIRECTION;
   });
 
   private readonly classes = computed<IAnimationClasses>(() => {
-    const host = animationClasses(this.preset(), this.direction());
+    const options = { size: this.size(), speed: this.speed(), direction: this.direction() };
+    const host = animationClasses(this.preset(), options);
     const child = this.animationChild();
     if (!isAnimationPreset(child)) return host;
-    const childClasses = animationChildClasses(child, this.direction());
+    const childClasses = animationChildClasses(child, options);
     return {
-      enter: `${host.enter} ${childClasses.enter}`,
-      leave: `${host.leave} ${childClasses.leave}`,
+      enter: mergeClasses(host.enter, childClasses.enter),
+      leave: mergeClasses(host.leave, childClasses.leave),
     };
   });
+}
+
+function mergeClasses(...lists: string[]): string {
+  const tokens = lists.flatMap((list) => list.split(' ').filter(Boolean));
+  return [...new Set(tokens)].join(' ');
 }
