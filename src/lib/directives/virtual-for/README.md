@@ -37,13 +37,17 @@ virtual lists: `windowRange`, `rowOffset`, `rowHeight`, `VirtualRowObserver`,
 ## Behavior contracts
 
 - **Heights by key**: an unmeasured row uses the estimate; the measured height (ResizeObserver)
-  replaces it for that key and the spacers recalculate. A key kept across a filter or sort keeps
-  its measured height and its DOM view; the measured height of a key that leaves the list is
-  dropped so the map stays bounded.
+  replaces it for that key and the spacers recalculate. A measured height of `0` is ignored and
+  the estimate stays. A key kept across a filter or sort keeps its measured height and its DOM
+  view; the measured height of a key that leaves the list is dropped so the map stays bounded.
+- **Viewport fallback**: until the scroll container reports its height (no layout yet), the
+  window assumes `800` px (`VIRTUAL_FOR_FALLBACK_VIEWPORT`); the window calculation treats any
+  viewport below `1` px as `1` px.
 - **Spacers**: plain `div[data-dcf-virtual-spacer][aria-hidden="true"]` siblings with an inline
   height. They work inside a plain scrollable `div`, an `ion-list` and content projected into
-  `ngx-decaf-list`. Leading/trailing spacers are always present; mid-list spacers appear only for
-  real gaps (a focused row kept outside the window).
+  `ngx-decaf-list`. For a non-empty list the leading and trailing spacers are always present (an
+  empty list renders none); mid-list spacers appear only for real gaps (a focused row kept
+  outside the window).
 - **Scroll container resolution**: the `scroller` input when set, else the nearest ancestor that
   is a content scroller (`ion-content`: `getScrollElement()` when present, else its shadow
   `.inner-scroll`) or scrolls vertically (`overflow-y: auto | scroll | overlay`), else the page
@@ -62,8 +66,9 @@ virtual lists: `windowRange`, `rowOffset`, `rowHeight`, `VirtualRowObserver`,
 
 ## Gotchas
 
-1. **Keys must be unique**; a duplicate key collapses rows into one view. Use a stable identity
-   (`row.id`), not the badge index, or a filter will keep the old row's height.
+1. **Keys must be unique**; a duplicate key collapses rows into one view. Keys are stringified
+   (`String(key)`), so `1` and `'1'` are the same key. Use a stable identity (`row.id`), not the
+   list index, or a filter will keep the old row's height.
 2. **Pass the key function as an arrow property**, not a component method reference: the template
    evaluates `keyFn` without binding `this`.
 3. **Do not put your own wrapper around rows**: the directive inserts the embedded views and the

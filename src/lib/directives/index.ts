@@ -4,7 +4,8 @@
  * @summary Exposes the abstract directives every library component derives from:
  * {@link DcfRepositoryDirective}, which carries the data layer, and {@link DcfBaseDirective},
  * which adds props mapping, event routing, dark mode and lifecycle hooks on top of it, plus the
- * `*visibleWhen` structural directive gating elements through app-provided access rules.
+ * `*visibleWhen` structural directive gating elements through app-provided access rules, and the
+ * `*dcfVirtualFor` structural directive windowing long variable-height lists.
  */
 export * from './animation/animation.directive';
 export * from './animation/config';
