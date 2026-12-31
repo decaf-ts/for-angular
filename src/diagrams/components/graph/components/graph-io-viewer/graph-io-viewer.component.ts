@@ -29,7 +29,7 @@ import { isGraphBinaryPayload, isGraphBinaryReference } from '@decaf-ts/as-graph
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import type { IGraphIoViewerTheme } from './theme';
-import { graphIoViewerTheme } from './theme';
+import { graphIoErrorAlertTheme, graphIoViewerTheme } from './theme';
 
 /**
  * View representation selected in the I/O viewer, rendered as toggle buttons
@@ -534,6 +534,8 @@ let graphIoViewerCounter = 0;
 export class GraphIoViewerComponent {
   /** Tailwind class map of the component (`theme.ts`). */
   protected readonly theme: IGraphIoViewerTheme = graphIoViewerTheme;
+  /** Alert theme override: top-aligned icon, no border, no shadow and no vertical divider. */
+  protected readonly errorAlertTheme = graphIoErrorAlertTheme;
 
   /** Per-instance id prefix for the mode tab and panel ids. */
   protected readonly viewerId = `graph-io-${(graphIoViewerCounter += 1)}`;

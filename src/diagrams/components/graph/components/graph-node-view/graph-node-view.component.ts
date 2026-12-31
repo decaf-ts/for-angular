@@ -42,6 +42,7 @@ import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import { GraphNodeExecutionService, type GraphNodeExecutionMode } from '../../execution/GraphNodeExecutionService';
 import { GraphIoViewerComponent } from '../graph-io-viewer/graph-io-viewer.component';
+import { graphIoErrorAlertTheme } from '../graph-io-viewer/theme';
 import type { GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
 import { GraphNodeInlineEditorComponent } from '../graph-node-inspection/graph-node-inline-editor.component';
 import { GraphWorkflowInputEditorComponent } from '../graph-node-inspection/graph-workflow-input-editor.component';
@@ -139,6 +140,8 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Tailwind class map of the view (`theme.ts`). */
   protected readonly theme: IGraphNodeViewTheme = graphNodeViewTheme;
+  /** Shared run-error alert override: top-aligned icon, no border, no shadow and no vertical divider. */
+  protected readonly errorAlertTheme = graphIoErrorAlertTheme;
   /** The shared inspection store driving which node is shown. */
   protected get store(): typeof graphInspection {
     return graphInspection;

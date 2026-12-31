@@ -210,3 +210,29 @@ export const graphIoViewerTheme = {
   pageSizeSelect: 'w-24',
   iconSize: 'calc(var(--dcf-control-height)*5/9)',
 } as const satisfies IGraphIoViewerTheme;
+
+/**
+ * @description Consumer `theme` override applied to the kit `ngx-decaf-alert` that renders run
+ * errors, shared by the I/O viewer error pane and the node-view debug failure alert.
+ * @summary The alert keeps its icon badge, colors and dark palette; only the surface loses its
+ * border and shadow, the baseline row aligns the icon to the top and the content drops the
+ * vertical divider line. Merged one level deep into the alert theme through the alert `theme`
+ * input.
+ * @const graphIoErrorAlertTheme
+ * @memberOf module:diagrams/components/graph/components/graph-io-viewer/theme
+ */
+export const graphIoErrorAlertTheme = {
+  base: 'dcf-alert flex w-full p-4 text-gray-500 bg-white rounded-lg dark:text-gray-400 dark:bg-gray-800',
+  border: {
+    neutral: 'border-0',
+  },
+  layout: {
+    baseline: 'flex-row items-start',
+    stacked: 'relative flex-col items-start',
+  },
+  content: {
+    divider: 'alert-content ms-2.5 text-sm flex-1 min-w-0 ps-3.5',
+    plain: 'alert-content ms-3 text-sm flex-1 min-w-0',
+    stacked: 'alert-content text-sm flex-1 min-w-0',
+  },
+} as const;

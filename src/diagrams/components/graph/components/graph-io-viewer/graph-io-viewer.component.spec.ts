@@ -42,6 +42,7 @@ import {
   type GraphIoViewerField,
 } from './graph-io-viewer.component';
 import { GRAPH_IO_PANEL_LIMIT, type GraphIoPanelLimit } from '../../tokens/graph-configuration.tokens';
+import { graphIoErrorAlertTheme } from './theme';
 import { GraphRunClient } from '../../runs/GraphRunClient';
 
 /** Reads a Blob's text content through the jsdom FileReader implementation. */
@@ -1467,6 +1468,40 @@ describe('GraphIoViewerComponent — error alert', () => {
     const pre = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="graph-io-error-stack"]')!;
     expect(pre.closest('ngx-decaf-alert')).not.toBeNull();
     expect(pre.closest('.alert-content')).not.toBeNull();
+  });
+
+  it('top-aligns the icon and drops the border, shadow and divider through the shared alert theme', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('error', { name: 'E', message: 'm' });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const surface = host.querySelector('[role="alert"]') as HTMLElement;
+    expect(surface).not.toBeNull();
+    const surfaceTokens = `${graphIoErrorAlertTheme.base} ${graphIoErrorAlertTheme.layout.baseline} ${graphIoErrorAlertTheme.border.neutral}`
+      .split(/\s+/)
+      .filter(Boolean);
+    for (const token of surfaceTokens) {
+      expect(surface.classList.contains(token), token).toBe(true);
+    }
+    for (const token of ['border', 'shadow-sm', 'items-center']) {
+      expect(surface.classList.contains(token), token).toBe(false);
+    }
+
+    const content = host.querySelector('.alert-content') as HTMLElement;
+    expect(content).not.toBeNull();
+    for (const token of graphIoErrorAlertTheme.content.divider.split(/\s+/).filter(Boolean)) {
+      expect(content.classList.contains(token), token).toBe(true);
+    }
+    for (const token of ['border-s', 'border-gray-200', 'dark:border-gray-700']) {
+      expect(content.classList.contains(token), token).toBe(false);
+    }
+
+    const badge = surface.querySelector('.alert-icon') as HTMLElement;
+    expect(badge).not.toBeNull();
+    for (const token of ['rounded-lg', 'bg-danger-tint', 'text-danger', 'dark:bg-danger/20', 'dark:text-danger-tint']) {
+      expect(badge.classList.contains(token), token).toBe(true);
+    }
   });
 });
 

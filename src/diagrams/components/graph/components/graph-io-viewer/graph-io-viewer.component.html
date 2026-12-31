@@ -51,6 +51,7 @@
         data-testid="graph-io-error"
         [visible]="true"
         color="danger"
+        [theme]="errorAlertTheme"
         [header]="error()?.name || 'Error'"
         [message]="errorMessage()"
         [translatable]="false"

@@ -91,7 +91,9 @@ and `GraphNodeCatalogService`.
   the enclosing loop result).
 - Error presentation: a debug failure that produced no node result (backend unreachable, HTTP
   error; `GraphNodeExecutionService.lastError`) renders as the same danger `ngx-decaf-alert` in
-  the Output column (`data-testid="graph-node-view-debug-error"`), only when
+  the Output column (`data-testid="graph-node-view-debug-error"`), bound to the same shared
+  `graphIoErrorAlertTheme` as the viewer error (top-aligned icon, no border, no shadow, no
+  vertical divider), only when
   `lastErrorNodeId` is the open dialog node and the payload carries no error viewer of its own
   (no duplicate alert). There is no debug-error banner between the header and the columns; the
   header `errorBar` remains for the pin failure only. A later run clears the attribution (the

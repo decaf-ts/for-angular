@@ -33,6 +33,7 @@ import { GraphNodePinningService } from '../graph-node-inspection/graph-node-pin
 import { GraphNodeExecutionService } from '../../execution/GraphNodeExecutionService';
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
 import { GraphIoViewerComponent } from '../graph-io-viewer/graph-io-viewer.component';
+import { graphIoErrorAlertTheme } from '../graph-io-viewer/theme';
 import { DcfIconComponent } from '@decaf-ts/for-angular';
 
 const BACKEND_URL = 'http://backend.test';
@@ -530,9 +531,23 @@ describe('GraphNodeViewComponent', () => {
       fixture.detectChanges();
       expect(host.querySelector('[data-testid="graph-node-view-header"] ngx-decaf-alert')).toBeNull();
       const output = columnOf(host, 'output')!;
-      expect(output.querySelector('[data-testid="graph-node-view-debug-error"]')).not.toBeNull();
+      const debugError = output.querySelector('[data-testid="graph-node-view-debug-error"]') as HTMLElement;
+      expect(debugError).not.toBeNull();
       expect(output.textContent).toContain('Step execution failed');
       expect(columnOf(host, 'input')!.textContent).not.toContain('Step execution failed');
+
+      const surface = debugError.querySelector('[role="alert"]') as HTMLElement;
+      expect(surface).not.toBeNull();
+      expectClasses(
+        surface,
+        `${graphIoErrorAlertTheme.base} ${graphIoErrorAlertTheme.layout.baseline} ${graphIoErrorAlertTheme.border.neutral}`
+      );
+      expectClasses(surface, 'border shadow-sm items-center', false);
+      const content = debugError.querySelector('.alert-content') as HTMLElement;
+      expect(content).not.toBeNull();
+      expectClasses(content, graphIoErrorAlertTheme.content.divider);
+      expectClasses(content, 'border-s border-gray-200 dark:border-gray-700', false);
+      expect(debugError.querySelector('.alert-icon')?.classList.contains('bg-danger-tint')).toBe(true);
     });
 
     it('shows the debug failure only for the open node and clears it after a later successful run', () => {
