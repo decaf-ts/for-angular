@@ -217,3 +217,74 @@ Required before the release:
    private wrapper) with the package export; L2 goes into the release notes.
 
 STATUS: DONE
+
+---
+
+## Round 2 — fix round 1 (`b128c7ab`)
+
+Scope: only the fix commit after the round 1 review, `b128c7ab`
+(`DECAF-26 fix(engine): address review round 1 of ui-decorators adoption`), 7 files:
+`README.md`, `src/builders/model/README.md`, `src/lib/components/fieldset/README.md`,
+`src/lib/components/file-upload/file-upload.component.ts`, `src/lib/shared/helpers.ts`,
+`workdocs/4-Description.md`, `workdocs/ai/specs/adopt-uidecorators/REPORT.md`. Its fix narrative is
+the "Fix round 1 (REVIEW.md)" section of the report.
+
+### M1 — duplicated `camera`/`scanner` rows (medium) — FIXED
+
+- `workdocs/4-Description.md`: the second pair (`@zxing/browser@^0.1.4`, former lines 37-38) is
+  removed; one pair stays at `:31-32` with `@zxing/browser@^0.1.5`, matching `package.json:367`.
+- `README.md` regenerated: diff is the same 2 removed rows; one pair stays at `:70-71`
+  (`@zxing/browser@^0.1.5`), no other drift in the generated file.
+- `workdocs/5-HowToUse.md` has no such rows; no duplicate remains in any of the three files.
+
+### H1 — renamed public TS members (high) — ADDRESSED as required (documentation)
+
+- `src/builders/model/README.md:53-61`: new "Breaking change — programmatic access" block: input
+  member `preview` → `previewEnabled`, binding `[preview]`/`setInput('preview', false)` unchanged,
+  read `builder.previewEnabled()`, inherited `DecafComponent.preview()` returns a truthy
+  `Promise<void>` so `if (builder.preview())` is always true, no shim possible.
+- `src/lib/components/fieldset/README.md:41-48`: new block: signal member `repository` →
+  `boundRepository`, binding `[repository]`/`setInput('repository', repo)` unchanged, read
+  `fieldset.boundRepository()`, inherited `repository` accessor returns `undefined`, calling
+  `fieldset.repository()` throws `TypeError`.
+- `workdocs/ai/specs/adopt-uidecorators/REPORT.md` "Fix round 1 → Release notes" carries both
+  breaking entries (and the L2 behavior note).
+- No code change, as agreed in round 1 (an `async` override cannot return a falsy boolean); the
+  built typings touched in round 1 are unchanged by this commit.
+
+### L1 — duplicated `escapeHtml` (low) — FIXED
+
+- `src/lib/shared/helpers.ts:24` imports `escapeHtml as packageEscapeHtml` from
+  `@decaf-ts/ui-decorators`; `:939-941` is `return packageEscapeHtml(\`${value}\`)`; the local regex
+  map is gone.
+- Package signature `escapeHtml(value: string): string`
+  (`node_modules/@decaf-ts/ui-decorators/lib/types/ui/utils.d.mts:57`); the `${value}` coercion keeps
+  the former behavior on falsy/odd inputs: `''` → `''` (package returns falsy as-is), `null` →
+  `'null'`, `undefined` → `'undefined'`, `0` → `'0'`, `{}` → `'[object Object]'`; the five-character
+  map (`& < > " '`) is identical to the deleted local one.
+- `src/lib/components/file-upload/file-upload.component.ts`: private `escapeHtml` wrapper removed;
+  `:818` calls the imported helper; no `this.escapeHtml` call remains. The other callers
+  (`empty-state.component.ts:137`, `list.component.ts:411`) are untouched and reach the same helper.
+- `escapeHtml` keeps its name, `(value: unknown) => string` signature and export path.
+
+### L2 — quote escaping in `parseValueByType` (low) — DOCUMENTED
+
+Release-note entry present in `REPORT.md` "Fix round 1 → Release notes" (escaped length for
+`minlength`/`maxlength`/pattern on strings with quotes; date-only local-midnight improvement). No code
+change intended or needed.
+
+### Regression check
+
+- The commit touches only the 7 files above; no library source change other than
+  `helpers.ts` and `file-upload.component.ts` (both limited to L1), no dependency, no public export
+  change.
+- Affected specs re-run by the reviewer:
+  `npm run test:fast -- --include='lib/shared/helpers.spec.ts' --include='lib/security-probes/*.spec.ts' --include='lib/components/file-upload/file-upload.component.spec.ts'`
+  -> `Test Files 7 passed (7); Tests 98 passed (98)`.
+- No new findings.
+
+### Verdict
+
+APPROVED
+
+ROUND2: DONE
