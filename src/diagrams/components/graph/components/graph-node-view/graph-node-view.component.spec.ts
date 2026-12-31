@@ -310,6 +310,13 @@ describe('GraphNodeViewComponent', () => {
       expect(byTestId(host, 'graph-node-view-resize-right')).toBeNull();
       expect(byTestId(host, 'graph-node-view-move-handle')).toBeNull();
     });
+
+    it('drops the top gap so the center borders reach the header bottom border', () => {
+      const { host } = mount();
+      const settings = columnOf(host, 'settings')!;
+      expect(settings.classList.contains('mt-[calc(var(--dcf-control-height)*1/2)]')).toBe(false);
+      expect('centerOffset' in theme).toBe(false);
+    });
   });
 
   describe('run states', () => {
@@ -605,6 +612,105 @@ describe('GraphNodeViewComponent', () => {
       fixture.detectChanges();
       expect(move.getAttribute('aria-valuenow')).toBe('390');
     });
+
+    function dragHandle(
+      fixture: ComponentFixture<unknown>,
+      handle: HTMLElement,
+      fromX: number,
+      toX: number
+    ): void {
+      handle.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: fromX }));
+      handle.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: toX }));
+      handle.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: toX }));
+      fixture.detectChanges();
+    }
+
+    it('follows the pointer on both edges: dragging outward grows the center column, inward shrinks it', () => {
+      const { host, fixture } = mount();
+      const left = byTestId(host, 'graph-node-view-resize-left')!;
+      const right = byTestId(host, 'graph-node-view-resize-right')!;
+      const main = (): string => right.getAttribute('aria-valuenow')!;
+
+      dragHandle(fixture, left, 100, 0);
+      expect(main()).toBe('520');
+      expect(left.getAttribute('aria-valuenow')).toBe('520');
+      expect(left.getAttribute('aria-valuemin')).toBe('368');
+
+      dragHandle(fixture, right, 0, 100);
+      expect(main()).toBe('620');
+
+      left.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      fixture.detectChanges();
+      expect(main()).toBe('420');
+
+      dragHandle(fixture, left, 100, 140);
+      expect(main()).toBe('380');
+
+      dragHandle(fixture, right, 100, 50);
+      expect(main()).toBe('368');
+
+      right.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      fixture.detectChanges();
+      expect(main()).toBe('420');
+    });
+
+    it('keeps the edge following the pointer after the column was moved by its drag tab', () => {
+      const { host, fixture } = mount();
+      const move = byTestId(host, 'graph-node-view-move-handle')!;
+      const left = byTestId(host, 'graph-node-view-resize-left')!;
+      const right = byTestId(host, 'graph-node-view-resize-right')!;
+
+      dragHandle(fixture, move, 600, 500);
+      expect(move.getAttribute('aria-valuenow')).toBe('290');
+      expect(right.getAttribute('aria-valuenow')).toBe('420');
+
+      dragHandle(fixture, left, 100, 50);
+      expect(right.getAttribute('aria-valuenow')).toBe('470');
+      expect(left.getAttribute('aria-valuenow')).toBe('470');
+      expect(parseFloat(columnOf(host, 'input')!.style.width)).toBeCloseTo((240 / HOST_WIDTH) * 100, 5);
+    });
+
+    it('paints only the active column hairline in the primary colour on hover, focus and drag', () => {
+      const { host, fixture } = mount();
+      const left = byTestId(host, 'graph-node-view-resize-left')!;
+      const right = byTestId(host, 'graph-node-view-resize-right')!;
+      const settings = columnOf(host, 'settings')!;
+      const idle = `${theme.centerBorder}`;
+
+      expectClasses(settings, idle);
+      expect(theme.resizeHandle).not.toContain('hover:bg-');
+      expect(theme.resizeHandle).not.toContain('focus-visible:bg-');
+
+      left.dispatchEvent(new Event('pointerenter'));
+      fixture.detectChanges();
+      expectClasses(settings, theme.centerBorderLeftActive);
+      expect(settings.classList.contains(theme.centerBorderRightActive.split(' ')[0])).toBe(false);
+      left.dispatchEvent(new Event('pointerleave'));
+      fixture.detectChanges();
+      expectClasses(settings, idle);
+      expectClasses(settings, theme.centerBorderLeftActive, false);
+
+      right.dispatchEvent(new Event('pointerenter'));
+      fixture.detectChanges();
+      expectClasses(settings, theme.centerBorderRightActive);
+      right.dispatchEvent(new Event('pointerleave'));
+      fixture.detectChanges();
+      expectClasses(settings, idle);
+
+      left.focus();
+      fixture.detectChanges();
+      expectClasses(settings, theme.centerBorderLeftActive);
+      left.blur();
+      fixture.detectChanges();
+      expectClasses(settings, idle);
+
+      right.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 0 }));
+      fixture.detectChanges();
+      expectClasses(settings, theme.centerBorderRightActive);
+      right.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 0 }));
+      fixture.detectChanges();
+      expectClasses(settings, idle);
+    });
   });
 
   describe('width persistence', () => {
@@ -769,7 +875,6 @@ describe('GraphNodeViewComponent', () => {
         theme.sideColumn,
         theme.centerColumn,
         theme.centerBorder,
-        theme.centerOffset,
         theme.sideLabel,
         theme.columnScroll,
         theme.centerScroll,
@@ -797,9 +902,18 @@ describe('GraphNodeViewComponent', () => {
       expectClasses(byTestId(host, 'graph-node-view-resize-right'), `${theme.resizeHandle} ${theme.resizeHandleRight}`);
       expectClasses(
         host.querySelector('[data-column="settings"]'),
-        `${theme.column} ${theme.centerColumn} ${theme.centerBorder} ${theme.centerOffset}`
+        `${theme.column} ${theme.centerColumn} ${theme.centerBorder}`
       );
       expectClasses(host.querySelector('[data-column="input"]'), `${theme.column} ${theme.sideColumn}`);
+      byTestId(host, 'graph-node-view-resize-left')!.dispatchEvent(new Event('pointerenter'));
+      fixture.detectChanges();
+      expectSlotRendered(host, theme.centerBorderLeftActive);
+      byTestId(host, 'graph-node-view-resize-left')!.dispatchEvent(new Event('pointerleave'));
+      byTestId(host, 'graph-node-view-resize-right')!.dispatchEvent(new Event('pointerenter'));
+      fixture.detectChanges();
+      expectSlotRendered(host, theme.centerBorderRightActive);
+      byTestId(host, 'graph-node-view-resize-right')!.dispatchEvent(new Event('pointerleave'));
+      fixture.detectChanges();
 
       // Settings pane slots.
       tabNamed(host, 'Settings').click();

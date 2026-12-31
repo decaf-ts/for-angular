@@ -89,8 +89,9 @@ export const GRAPH_NODE_VIEW_STORAGE_PREFIX = 'dcf.graph-node-view.panelWidth';
  * @property {string} columnBorderBottom - Single hairline separating stacked columns.
  * @property {string} sideColumn - Flat, recessive side-pane surface.
  * @property {string} centerColumn - Raised center column surface.
- * @property {string} centerBorder - Hairlines separating the raised center column from the side panes.
- * @property {string} centerOffset - Top gap holding the protruding drag tab above the center column.
+ * @property {string} centerBorder - Hairlines separating the raised center column from the side panes; they reach the header bottom border.
+ * @property {string} centerBorderLeftActive - Left hairline in the primary colour while the left resize handle is hovered, focused or dragged.
+ * @property {string} centerBorderRightActive - Right hairline in the primary colour while the right resize handle is hovered, focused or dragged.
  * @property {string} sideLabel - Small uppercase INPUT / OUTPUT pane caption.
  * @property {string} columnScroll - Scrollable content area of a side column.
  * @property {string} centerScroll - Flex column of the center column holding the tab bar and panes.
@@ -101,10 +102,10 @@ export const GRAPH_NODE_VIEW_STORAGE_PREFIX = 'dcf.graph-node-view.panelWidth';
  * @property {string} tabInactive - Idle tab: transparent underline and muted text.
  * @property {string} tabActions - Right-aligned actions of the tab bar.
  * @property {string} centerBody - Scrolling body under the tab bar.
- * @property {string} resizeHandle - Vertical edge resize handle (focusable separator) centered on a column border.
+ * @property {string} resizeHandle - Vertical edge resize handle (focusable separator) centered on a column border; invisible hit area, the active side paints the column hairline through `centerBorderLeftActive` / `centerBorderRightActive`.
  * @property {string} resizeHandleLeft - Left edge placement of an edge resize handle.
  * @property {string} resizeHandleRight - Right edge placement of an edge resize handle.
- * @property {string} dragHandle - Protruding drag tab at the top edge of the center column that moves the column.
+ * @property {string} dragHandle - Drag tab sitting on the header bottom line (rising into the header) that moves the column.
  * @property {string} dragGrip - One of the three grip bars inside the drag tab.
  * @property {string} pane - One center pane: single-column flat stack with roomy padding.
  * @property {string} sectionTitle - Sentence-case section title.
@@ -147,7 +148,8 @@ export interface IGraphNodeViewTheme {
   readonly sideColumn: string;
   readonly centerColumn: string;
   readonly centerBorder: string;
-  readonly centerOffset: string;
+  readonly centerBorderLeftActive: string;
+  readonly centerBorderRightActive: string;
   readonly sideLabel: string;
   readonly columnScroll: string;
   readonly centerScroll: string;
@@ -212,7 +214,8 @@ export const graphNodeViewTheme = {
   sideColumn: 'bg-gray-50 dark:bg-gray-900/40',
   centerColumn: 'bg-white shadow-theme-xs dark:bg-gray-800',
   centerBorder: 'border-x border-gray-200 dark:border-gray-700',
-  centerOffset: 'mt-[calc(var(--dcf-control-height)*1/2)]',
+  centerBorderLeftActive: 'border-l-primary-500 dark:border-l-primary-400',
+  centerBorderRightActive: 'border-r-primary-500 dark:border-r-primary-400',
   sideLabel:
     'px-3 pb-1 pt-3 text-[length:calc(var(--dcf-control-height)*5/18)] font-semibold uppercase tracking-[0.08em] ' +
     'text-gray-500 dark:text-gray-400',
@@ -230,8 +233,8 @@ export const graphNodeViewTheme = {
   tabActions: 'ml-auto flex shrink-0 items-center gap-1',
   centerBody: 'min-h-0 min-w-0 flex-1 overflow-auto',
   resizeHandle:
-    'absolute inset-y-0 z-20 w-2 cursor-col-resize touch-none select-none bg-transparent outline-hidden transition-colors ' +
-    'hover:bg-primary-500/30 focus-visible:bg-primary-500/40 dark:hover:bg-primary-400/30 dark:focus-visible:bg-primary-400/40',
+    'absolute inset-y-0 z-20 w-2 cursor-col-resize touch-none select-none bg-transparent outline-hidden ' +
+    'focus-visible:outline-hidden',
   resizeHandleLeft: '-left-1',
   resizeHandleRight: '-right-1',
   dragHandle:

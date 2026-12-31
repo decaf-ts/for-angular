@@ -53,7 +53,8 @@ and `GraphNodeCatalogService`.
   recessive side panes carry a small uppercase `INPUT` / `OUTPUT` label and small centered empty
   states (icon, one short line, an existing action — Run from node / Execute step — and the short
   hint). Trigger nodes (`isTriggerPaletteEntry`) have no input column (`inputless` pane type).
-- The center column is visually raised (own surface, shadow and hairlines). Its tab bar holds
+- The center column is visually raised (own surface, shadow and hairlines). Its side hairlines run
+  from the header's bottom border to the bottom of the view, with no top gap. Its tab bar holds
   the `Parameters` and `Settings` tabs plus the `Execute step` action on the right; Docs opens
   from the header docs link. The tabs follow the kit tab contract: `role="tablist"`/`role="tab"`/
   `role="tabpanel"` with per-instance `id`, `aria-controls` and `aria-labelledby`, a roving
@@ -63,9 +64,13 @@ and `GraphNodeCatalogService`.
   is no input column; the side columns share the rest equally.
 - Minimums: center 368px, sides 120px (280px when the column has content: the input column when a
   payload landed, the output column when a payload or loop body nodes exist).
-- Resize by dragging either edge of the center column; move the center column by its protruding
-  top drag tab (the `|||` grip); double-click on any handle resets. All handles are focusable
-  `role="separator"` controls: ArrowLeft/ArrowRight resize or move by 16px, Home/End jump to the
+- Resize by dragging either edge of the center column: the grabbed edge follows the pointer, so
+  dragging either edge outward grows the center column and dragging it inward shrinks it. Move
+  the center column by its `|||` drag tab, which sits on the header's bottom line and rises into
+  the header; double-click on any handle resets. Hovering, focusing or dragging a resize handle
+  paints only that column hairline in the primary colour (no glow strip; the hit area stays 8px
+  wide, invisible). All handles are focusable `role="separator"` controls: ArrowLeft/ArrowRight
+  move the focused edge outward/inward by 16px (the same rule as dragging), Home/End jump to the
   bounds.
 - Widths persist in `localStorage` per pane type (`dcf.graph-node-view.panelWidth_<PANE>`); they
   never persist before the host is measured (`ResizeObserver`). Below 900px the columns stack and
@@ -107,7 +112,13 @@ nodes, meta, inline-save patch and debug inputs) lives in
 - Widths use percentages of the measured container; normalization always keeps the total at 100
   and never drops a column below its current minimum (side minimums rise to 280px with content).
 - `persistSize()` guards on `measured()`; never write widths before the container is measured.
-- The move handle only renders when there is an input column.
+- The move handle only renders when there is an input column and sits above the header
+  (`z-30`), overlapping the header by half a control height; never clip it with an ancestor
+  overflow or lower its stacking below the header.
+- Resize drag math is edge-relative: the left edge uses `left + dx, main - dx` and the right edge
+  `right - dx, main + dx`, with clamps `[-growLimit, shrinkLimit]` on the left and
+  `[-shrinkLimit, growLimit]` on the right. Flipping the left sign without flipping its clamps
+  makes dragging left shrink instead of grow.
 - An in-flight resize/move drag is cleared when the open node changes (an effect on
   `dialogNodeId`), so a missed pointer release never carries over to the next node.
 - The dialog is `headless` on purpose: the view owns the single header, so the dialog must not

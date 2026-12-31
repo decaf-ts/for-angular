@@ -284,7 +284,7 @@
           ' ' +
           (stacked()
             ? theme.columnStacked + ' ' + theme.columnBorderBottom
-            : theme.centerColumn + ' ' + theme.centerBorder + ' ' + theme.centerOffset)
+            : theme.centerColumn + ' ' + centerBorderClass())
         "
         [style.width.%]="stacked() ? null : panelSize().main"
       >
@@ -301,6 +301,10 @@
               [attr.aria-valuemax]="maxMainPx()"
               [class]="theme.resizeHandle + ' ' + theme.resizeHandleLeft"
               data-testid="graph-node-view-resize-left"
+              (pointerenter)="handleResizeHover('left')"
+              (pointerleave)="handleResizeHoverEnd('left')"
+              (focus)="handleResizeFocus('left')"
+              (blur)="handleResizeBlur('left')"
               (pointerdown)="handleResizePointerDown('left', $event)"
               (pointermove)="handleResizePointerMove($event)"
               (pointerup)="handleResizePointerUp($event)"
@@ -342,6 +346,10 @@
             [attr.aria-valuemax]="maxMainPx()"
             [class]="theme.resizeHandle + ' ' + theme.resizeHandleRight"
             data-testid="graph-node-view-resize-right"
+            (pointerenter)="handleResizeHover('right')"
+            (pointerleave)="handleResizeHoverEnd('right')"
+            (focus)="handleResizeFocus('right')"
+            (blur)="handleResizeBlur('right')"
             (pointerdown)="handleResizePointerDown('right', $event)"
             (pointermove)="handleResizePointerMove($event)"
             (pointerup)="handleResizePointerUp($event)"

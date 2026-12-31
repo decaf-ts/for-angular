@@ -415,6 +415,16 @@ export class GraphNodeViewComponent implements AfterViewInit {
   private moveDrag: IGraphNodeViewMoveDrag | null = null;
   /** Host resize observer. */
   private observer: ResizeObserver | null = null;
+  /** Resize handle currently under the pointer, or `null`. */
+  private readonly hoveredResizeSide = signal<GraphNodeViewResizeSide | null>(null);
+  /** Resize handle currently focused from the keyboard, or `null`. */
+  private readonly focusedResizeSide = signal<GraphNodeViewResizeSide | null>(null);
+  /** Resize handle whose edge drag is in flight, or `null`. */
+  private readonly draggedResizeSide = signal<GraphNodeViewResizeSide | null>(null);
+  /** Edge whose center-column hairline is highlighted (drag wins over focus, focus over hover). */
+  protected readonly activeResizeSide = computed<GraphNodeViewResizeSide | null>(
+    () => this.draggedResizeSide() ?? this.focusedResizeSide() ?? this.hoveredResizeSide()
+  );
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.observer?.disconnect());
@@ -425,6 +435,9 @@ export class GraphNodeViewComponent implements AfterViewInit {
       untracked(() => {
         this.resizeDrag = null;
         this.moveDrag = null;
+        this.draggedResizeSide.set(null);
+        this.hoveredResizeSide.set(null);
+        this.focusedResizeSide.set(null);
       });
     });
     effect(() => {
@@ -571,6 +584,18 @@ export class GraphNodeViewComponent implements AfterViewInit {
     return this.activeTab() === tab
       ? `${this.theme.tab} ${this.theme.tabActive}`
       : `${this.theme.tab} ${this.theme.tabInactive}`;
+  }
+
+  /**
+   * Hairline classes of the raised center column: both side borders plus the primary
+   * highlight on the edge whose resize handle is hovered, focused or dragged.
+   * @returns {string} The center-column border class string.
+   */
+  protected centerBorderClass(): string {
+    const active = this.activeResizeSide();
+    if (active === 'left') return `${this.theme.centerBorder} ${this.theme.centerBorderLeftActive}`;
+    if (active === 'right') return `${this.theme.centerBorder} ${this.theme.centerBorderRightActive}`;
+    return this.theme.centerBorder;
   }
 
   /**
@@ -786,6 +811,26 @@ export class GraphNodeViewComponent implements AfterViewInit {
     }
   }
 
+  /** Highlights the left or right column hairline while its resize handle is hovered. */
+  protected handleResizeHover(side: GraphNodeViewResizeSide): void {
+    this.hoveredResizeSide.set(side);
+  }
+
+  /** Clears the hover highlight of a resize handle. */
+  protected handleResizeHoverEnd(side: GraphNodeViewResizeSide): void {
+    this.hoveredResizeSide.update((current) => (current === side ? null : current));
+  }
+
+  /** Highlights the column hairline while its resize handle holds keyboard focus. */
+  protected handleResizeFocus(side: GraphNodeViewResizeSide): void {
+    this.focusedResizeSide.set(side);
+  }
+
+  /** Clears the focus highlight of a resize handle. */
+  protected handleResizeBlur(side: GraphNodeViewResizeSide): void {
+    this.focusedResizeSide.update((current) => (current === side ? null : current));
+  }
+
   /** Starts a pointer drag on an edge resize handle of the center column. */
   protected handleResizePointerDown(side: GraphNodeViewResizeSide, event: PointerEvent): void {
     if (event.button !== 0 || this.stacked()) return;
@@ -797,9 +842,14 @@ export class GraphNodeViewComponent implements AfterViewInit {
       initial: this.panelSize(),
       width: this.effectiveWidth(),
     };
+    this.draggedResizeSide.set(side);
   }
 
-  /** Resizes the center column while dragging its left or right edge. */
+  /**
+   * Resizes the center column while dragging its left or right edge: the grabbed edge
+   * follows the pointer, so dragging either edge outward grows the center column and
+   * dragging it inward shrinks it.
+   */
   protected handleResizePointerMove(event: PointerEvent): void {
     const drag = this.resizeDrag;
     if (!drag) return;
@@ -807,12 +857,18 @@ export class GraphNodeViewComponent implements AfterViewInit {
     const minMain = (GRAPH_NODE_VIEW_MIN_MAIN_WIDTH / drag.width) * 100;
     const minSide =
       drag.side === 'left' ? (this.minLeftPx() / drag.width) * 100 : (this.minRightPx() / drag.width) * 100;
-    const minDx = minMain - drag.initial.main;
-    const maxDx = (drag.side === 'left' ? drag.initial.left : drag.initial.right) - minSide;
-    const dx = Math.min(Math.max(dxPct, minDx), Math.max(minDx, maxDx));
+    // Outward travel of the grabbed edge before its side column hits its minimum,
+    // and inward travel before the center column hits its minimum.
+    const side = drag.side === 'left' ? drag.initial.left : drag.initial.right;
+    const growLimit = Math.max(0, side - minSide);
+    const shrinkLimit = Math.max(0, drag.initial.main - minMain);
+    const dx =
+      drag.side === 'left'
+        ? Math.min(Math.max(dxPct, -growLimit), shrinkLimit)
+        : Math.min(Math.max(dxPct, -shrinkLimit), growLimit);
     const next =
       drag.side === 'left'
-        ? { ...drag.initial, left: drag.initial.left - dx, main: drag.initial.main + dx }
+        ? { ...drag.initial, left: drag.initial.left + dx, main: drag.initial.main - dx }
         : { ...drag.initial, right: drag.initial.right - dx, main: drag.initial.main + dx };
     this.sizeState.set(this.normalizeSize(next, drag.width));
   }
@@ -822,10 +878,14 @@ export class GraphNodeViewComponent implements AfterViewInit {
     if (!this.resizeDrag) return;
     (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
     this.resizeDrag = null;
+    this.draggedResizeSide.set(null);
     this.persistSize();
   }
 
-  /** Resizes the center column from the keyboard: arrows resize, Home/End jump to the bounds. */
+  /**
+   * Resizes the center column from the keyboard: ArrowLeft/ArrowRight move the focused
+   * edge outward/inward (the same rule as dragging), Home/End jump to the bounds.
+   */
   protected handleResizeKeydown(side: GraphNodeViewResizeSide, event: KeyboardEvent): void {
     const width = this.effectiveWidth();
     const current = this.panelSize();
