@@ -1,0 +1,9 @@
+/**
+ * Dialog section component styles.
+ *
+ * The host takes no layout box: the wrapping block carries the section classes and sits directly
+ * in the dialog body, so the host must not create a formatting context around it.
+ */
+:host {
+  display: contents;
+}
