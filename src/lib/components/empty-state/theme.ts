@@ -2,7 +2,7 @@
  * @module lib/components/empty-state/theme
  * @description Theme of the empty state component.
  * @summary Holds the template class slots consumed by {@link DcfEmptyStateComponent}: the
- * spinner container shown while the underlying data refreshes and the action button that must
+ * loading placeholder container shown while the underlying data refreshes and the action button that must
  * grow with its label.
  */
 import type { ButtonSize } from '../button/theme';
@@ -11,7 +11,7 @@ import type { ButtonSize } from '../button/theme';
  * @description Class map describing the visual contract of the empty state component.
  * @summary The remaining visuals of the component come from the card primitives it projects
  * into and from the button size preset the caller selects.
- * @property {string} spinnerContainer - Wrapper of the refresh spinner rendered above the card.
+ * @property {string} spinnerContainer - Wrapper of the loading placeholder (`ngx-decaf-skeleton`) rendered above the card.
  * @property {Readonly<Record<ButtonSize, string>>} actionButton - Applied to the action button
  * after the size preset, one entry per preset. A narrow container (agent history rail, kanban
  * column) wraps the label, and the size presets pin a height from `--dcf-control-height`:

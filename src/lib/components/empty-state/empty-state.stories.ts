@@ -10,9 +10,9 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
  * component as the meta target, no host classes, helper-owned shell).
  * @summary The empty state is a card-backed feedback block: icon (registered Tabler NAME),
  * translatable title/subtitle (the subtitle interpolates `searchValue`), optional action button
- * and a refresh spinner. Coverage: the args-driven `Default` canvas, the `fill`/`color`/`size`
+ * and a loading placeholder (skeleton). Coverage: the args-driven `Default` canvas, the `fill`/`color`/`size`
  * treatments of the action button and the `iconSize` presets as galleries, the `MessageOnly`
- * (no icon, no button), `Loading` (refresh spinner) and `SearchResult` (real
+ * (no icon, no button), `Loading` (loading skeleton) and `SearchResult` (real
  * `component.list.search.*` i18n keys with the `{0}` interpolation) states, and the closing
  * `Dark mode` story — it enters in dark (a story decorator forces `dcf-palette-dark` on mount),
  * carries the in-canvas theme toggle button and shows the `titleColor`/`subtitleColor`/`iconColor`
@@ -106,7 +106,7 @@ const meta: Meta<DcfEmptyStateComponent> = {
       },
       refreshing: {
         control: 'boolean',
-        description: 'Shows the refresh spinner instead of the card',
+        description: 'Shows the loading skeleton instead of the card',
       },
     },
   }),
@@ -201,7 +201,7 @@ export const MessageOnly: Story = {
 };
 
 /**
- * State story: the refresh spinner replaces the card while the underlying data refreshes.
+ * State story: the loading skeleton replaces the card while the underlying data refreshes.
  */
 export const Loading: Story = {
   args: { refreshing: true },
@@ -224,7 +224,7 @@ export const SearchResult: Story = {
 
 /**
  * Dark mode: the default state, the `titleColor`/`subtitleColor`/`iconColor` token treatments,
- * the action button `fill` treatments and the loading spinner under the dark palette. Enters in
+ * the action button `fill` treatments and the loading skeleton under the dark palette. Enters in
  * dark mode — the story decorator applies `dcf-palette-dark` on mount (the same contract the
  * toolbar global uses) — and the in-canvas theme toggle button flips to light and back inside
  * the story.

@@ -53,6 +53,8 @@ export const FOLDER_INPUT_ICON_SIZE = 'calc(var(--dcf-control-height)*1/2)';
  * @property {string} enterButton - Chevron button at the end of a folder row that enters the folder.
  * @property {string} state - Centred loading, empty or error state inside the panel.
  * @property {string} skeletonRow - Decorative placeholder row shown while listing.
+ * @property {string} [skeletonIcon] - Deprecated override applied to the loading icon placeholder.
+ * @property {string} [skeletonBar] - Deprecated override applied to the loading name placeholder.
  * @property {string} notice - Note shown under a truncated folder list.
  * @property {string} footer - Bottom area of the panel: the actions row and the inline create row.
  * @property {string} footerActions - One-line row, aligned to the right, holding "Use this folder" and "New folder".
@@ -96,6 +98,16 @@ export interface IFolderInputTheme {
   readonly enterButton: string;
   readonly state: string;
   readonly skeletonRow: string;
+  /**
+   * @deprecated Override applied to the loading icon placeholder (`ngx-decaf-skeleton`). Prefer
+   * theming `ngx-decaf-skeleton` or this component's `skeletonRow` slot.
+   */
+  readonly skeletonIcon?: string;
+  /**
+   * @deprecated Override applied to the loading name placeholder (`ngx-decaf-skeleton`). Prefer
+   * theming `ngx-decaf-skeleton` or this component's `skeletonRow` slot.
+   */
+  readonly skeletonBar?: string;
   readonly notice: string;
   readonly footer: string;
   readonly footerActions: string;

@@ -390,7 +390,14 @@ describe('DcfListComponent', () => {
     // first change detection, and the flag itself is covered by the directive spec.
     component.refreshing.set(true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-skeleton').length).toBeGreaterThan(0);
+    const placeholders = fixture.nativeElement.querySelectorAll('ngx-decaf-skeleton');
+    expect(placeholders.length).toBeGreaterThan(0);
+    for (const placeholder of Array.from<Element>(placeholders)) {
+      expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+    }
+    const status = fixture.nativeElement.querySelector('[role="status"][aria-busy="true"]');
+    expect(status).toBeTruthy();
+    expect(status.querySelectorAll(':scope > .sr-only').length).toBe(1);
     component.refreshing.set(false);
     fixture.detectChanges();
     await vi.waitFor(() => expect(component.items().length).toBe(10));

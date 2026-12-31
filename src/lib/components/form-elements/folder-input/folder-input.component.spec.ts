@@ -1192,6 +1192,25 @@ describe('DcfFolderInputComponent', () => {
       expectSlot(folderInputTheme.state, 'state');
     });
 
+    it('keeps the deprecated skeletonIcon and skeletonBar slots feeding the skeleton classes', async () => {
+      const pending = deferred<IFolderInputListing>();
+      setHandlers({
+        [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: vi
+          .fn<FolderInputListFoldersHandler>()
+          .mockReturnValueOnce(pending.promise),
+      });
+      fixture.componentRef.setInput('theme', {
+        skeletonIcon: 'deprecated-icon-slot',
+        skeletonBar: 'deprecated-bar-slot',
+      });
+      click(toggle());
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.deprecated-icon-slot')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('.deprecated-bar-slot')).toBeTruthy();
+      pending.resolve({ path: '/home', folders: [] });
+      await flush();
+    });
+
     it('keeps one-level merge semantics and every slot override reaches the DOM', async () => {
       setHandlers({
         [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: listHandler(() => ({

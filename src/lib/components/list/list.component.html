@@ -97,15 +97,31 @@
     }
   } @else {
     @if (refreshing()) {
-      @for (skl of skeletonData(); track $index) {
-        <div class="flex items-center gap-3 px-3 py-2">
-          <ngx-decaf-skeleton shape="circle" />
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <ngx-decaf-skeleton />
-            <ngx-decaf-skeleton width="20%" />
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <span class="sr-only">{{ locale() + '.loading' | translate }}</span>
+        @for (skl of skeletonData(); track $index) {
+          <div
+            class="flex items-center gap-3 px-3 py-2"
+            aria-hidden="true"
+          >
+            <ngx-decaf-skeleton
+              aria-hidden="true"
+              shape="circle"
+            />
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <ngx-decaf-skeleton aria-hidden="true" />
+              <ngx-decaf-skeleton
+                aria-hidden="true"
+                width="20%"
+              />
+            </div>
           </div>
-        </div>
-      }
+        }
+      </div>
     } @else if (searching()) {
       <div
         class="dcf-list-empty"

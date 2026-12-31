@@ -227,10 +227,12 @@
                     shape="circle"
                     width="calc(var(--dcf-control-height)*4/9)"
                     height="calc(var(--dcf-control-height)*4/9)"
+                    [className]="resolvedTheme().skeletonIcon ?? ''"
                   />
                   <ngx-decaf-skeleton
                     width="calc(var(--dcf-control-height)*4)"
                     height="calc(var(--dcf-control-height)*1/3)"
+                    [className]="resolvedTheme().skeletonBar ?? ''"
                   />
                 </div>
               }

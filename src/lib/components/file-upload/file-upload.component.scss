@@ -13,11 +13,6 @@
       top: 0.8rem;
     }
   }
-  ion-skeleton-text {
-    width: 100% !important;
-    height: 1rem !important;
-  }
-
   .dcf-button-select {
     // spacing only: the solid primary surface comes from the ngx-decaf-button inputs
     margin-top: var(--dcf-margin-small) !important;

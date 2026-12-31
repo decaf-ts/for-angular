@@ -35,7 +35,7 @@ import type { FormLayoutGap } from '../../shared/types';
  * @property {string} maxMessageContainer - Wrapper of the max-items message.
  * @property {string} buttonsRow - Right-aligned row of the item action buttons.
  * @property {string} addButton - The add-item button.
- * @property {string} loadingContainer - Loading spinner wrapper of the read branch.
+ * @property {string} loadingContainer - Loading placeholder (`ngx-decaf-skeleton`) wrapper of the read branch.
  * @property {string} readItem - One read-only item block; the `dcf-accordion` state is
  * toggled separately.
  * @interface IFieldsetTheme

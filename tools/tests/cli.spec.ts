@@ -312,6 +312,40 @@ describe('decaf angular icons', () => {
     expect(missingKeep.stderr).toContain('keep file not found');
   });
 
+  it('skips an interpolated ngx-decaf-icon name and still writes the sprite', () => {
+    const f = fixture({
+      'src/app/a.component.html': '<ngx-decaf-icon name="{{ icon }}" />\n<ngx-decaf-icon name="home" />',
+    });
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    expect(ids).toContain('tabler-home');
+    expect(ids).not.toContain('tabler-{{ icon }}');
+  });
+
+  it('ignores ti- inside a hyphenated identifier while keeping a real ti- class', () => {
+    const f = fixture({
+      'src/app/a.component.html': '<div class="ui-ti-panel"></div>\n<div class="ti-home"></div>',
+    });
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    expect(ids).toContain('tabler-home');
+    expect(ids).not.toContain('tabler-panel');
+  });
+
+  it('strips line and inline comments in the keep file', () => {
+    const f = fixture(
+      { 'src/app/a.component.html': '<ngx-decaf-icon name="home" />' },
+      '# zz-unknown-comment-token\ncalendar # zz-inline-comment-token\n'
+    );
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    expect(ids).toContain('tabler-calendar');
+    expect(ids).toContain('tabler-home');
+  });
+
   it('requires --scan', () => {
     const f = fixture({});
     const result = run(['icons', '--out', f.out], f);

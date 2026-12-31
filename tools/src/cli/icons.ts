@@ -87,7 +87,8 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
     }
   };
   // `tabler-icon` and `tabler-icon-*` are the component's CSS classes, not symbol references.
-  for (const match of text.matchAll(/\b(?:tabler|ti)-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)) {
+  // The leading lookbehind keeps a hyphenated identifier such as `ui-ti-panel` from matching.
+  for (const match of text.matchAll(/(?<![A-Za-z0-9-])(?:tabler|ti)-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-])/g)) {
     const token = match[0];
     if (token === 'tabler-icon') {
       continue;
@@ -100,7 +101,8 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
   }
   for (const match of text.matchAll(/<ngx-decaf-icon\b[^>]*>/g)) {
     const name = /\bname="([^"]+)"/.exec(match[0]);
-    if (name) {
+    // Only literal names are icon references; interpolations/bindings are dynamic (`--keep`).
+    if (name && /^(?:tabler-|ti-)?[a-z0-9][a-z0-9-]*$/i.test(name[1]!)) {
       record(name[1]!, true);
     }
   }
@@ -151,7 +153,8 @@ export function scanDirectories(dirs: string[], known: ReadonlySet<string>): ISc
 
 /**
  * Collects the sprite ids the library itself references, from its shipped code files. Follows each
- * release automatically because it reads the installed package.
+ * release automatically because it reads the installed package. It is meant for the installed
+ * package (compiled `.mjs`/`.js`/`.html`); a source tree of `.ts` files would be skipped.
  * @param {string} packageRoot Root of the installed library package.
  * @param {ReadonlySet<string>} known Sprite symbol ids.
  * @returns {Set<string>} Ids referenced by the library.
@@ -182,9 +185,13 @@ export function readKeepFile(file: string, known: ReadonlySet<string>): IScanRes
   }
   const kept = new Set<string>();
   const missing = new Set<string>();
-  for (const raw of readFileSync(path, 'utf-8').split(/[\s,]+/)) {
+  const body = readFileSync(path, 'utf-8')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/#.*$/, ''))
+    .join('\n');
+  for (const raw of body.split(/[\s,]+/)) {
     const token = raw.trim();
-    if (!token || token.startsWith('#')) {
+    if (!token) {
       continue;
     }
     const id = iconId(token);

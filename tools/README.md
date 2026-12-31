@@ -29,7 +29,7 @@ Writes a trimmed copy of the Tabler SVG sprite with only the icons the app uses:
   `<ngx-decaf-icon name="...">` attributes, and quoted tokens matching a sprite icon name (for example `icon: 'edit'`).
 - `--out <file>`: output sprite path, default `src/assets/icons-sprites.svg`. The base name must stay
   `icons-sprites.svg`, the default `spritePath` of `ngx-decaf-icon`.
-- `--keep <file>`: optional whitespace/comma-separated list of icon names built at run time that a text scan cannot see.
+- `--keep <file>`: optional whitespace/comma-separated list of icon names built at run time that a text scan cannot see. `#` starts a comment to the end of the line.
 
 The output always also keeps the icons the library itself references (read from the installed package, so it follows
 each release without the app maintaining a list). The full sprite comes from `@tabler/icons-sprite`, a dependency of
