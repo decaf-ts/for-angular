@@ -10,7 +10,7 @@ import { DecafEnvConfig } from '../lib/engine/types';
 
 export const Environment = LoggedEnvironment.accumulate({
   app: 'for-angular',
-  env: 'localhost',
+  env: 'production',
   api: {
     host: 'localhost:3000',
     protocol: 'http',
