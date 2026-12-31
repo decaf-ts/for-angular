@@ -3,7 +3,6 @@ import { DBKeys, InternalError, OperationKeys, Operations } from '@decaf-ts/db-d
 import { Constructor, Metadata } from '@decaf-ts/decoration';
 import { Model } from '@decaf-ts/decorator-validation';
 import { faker } from '@faker-js/faker/locale/en';
-import { formatDate } from '../shared/helpers';
 import { FunctionLike } from '../shared/types';
 
 type FakerModel<T extends Model> = string | Model | Constructor<T>;
@@ -96,7 +95,7 @@ export class DecafFakerRepository {
       const item: Record<string, unknown> = {};
       for (const [key, generate] of Object.entries(data)) {
         const value = generate();
-        item[key] = value?.constructor === Date ? formatDate(value) : typeof value === 'string' ? value.trim() : value;
+        item[key] = typeof value === 'string' ? value.trim() : value;
       }
       return Model.build(item, model) as T;
     });
