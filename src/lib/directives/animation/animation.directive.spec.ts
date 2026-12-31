@@ -46,6 +46,7 @@ import type { AnimationDirection, AnimationPreset, AnimationSize, AnimationSpeed
         [animationDefault]="fallback()"
         [animationSize]="size()"
         [animationSpeed]="speed()"
+        [animationLeaveSpeed]="leaveSpeed()"
         [animationDirection]="direction()"
         [animationChild]="child()"
       >
@@ -60,6 +61,7 @@ class HostComponent {
   readonly fallback = signal<AnimationPreset>('fade');
   readonly size = signal<AnimationSize>('small');
   readonly speed = signal<AnimationSpeed>('medium');
+  readonly leaveSpeed = signal<AnimationSpeed | ''>('');
   readonly direction = signal<AnimationDirection>('forward');
   readonly child = signal<AnimationPreset | ''>('');
 }
@@ -294,13 +296,14 @@ describe('DcfAnimationDirective', () => {
     fixture.detectChanges();
   });
 
-  it('takes signal inputs for preset, default, size, speed, direction and child preset', () => {
+  it('takes signal inputs for preset, default, size, speed, leave speed, direction and child preset', () => {
     const dir = directive();
     for (const key of [
       'dcfAnimation',
       'animationDefault',
       'animationSize',
       'animationSpeed',
+      'animationLeaveSpeed',
       'animationDirection',
       'animationChild',
     ] as const) {
@@ -308,6 +311,7 @@ describe('DcfAnimationDirective', () => {
     }
     expect(dir.animationSize()).toBe(ANIMATION_DEFAULT_SIZE);
     expect(dir.animationSpeed()).toBe(ANIMATION_DEFAULT_SPEED);
+    expect(dir.animationLeaveSpeed()).toBe('');
     expect(dir.animationDirection()).toBe(ANIMATION_DEFAULT_DIRECTION);
     expect(dir.animationDefault()).toBe(ANIMATION_DEFAULT_PRESET);
   });
@@ -430,6 +434,64 @@ describe('DcfAnimationDirective', () => {
     host.child.set('bogus' as AnimationPreset);
     fixture.detectChanges();
     expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium');
+  });
+
+  it('applies animationLeaveSpeed to the leave classes only and follows animationSpeed when empty or invalid', () => {
+    const dir = directive();
+    host.preset.set('slide-bottom');
+    host.size.set('medium');
+    host.speed.set('fast');
+    host.leaveSpeed.set('slow');
+    fixture.detectChanges();
+    expect(dir.enterAnimation).toBe('dcf-animation-slide-bottom-medium dcf-animation-fast');
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-slide-bottom-medium dcf-animation-slow dcf-animation-reverse'
+    );
+
+    host.leaveSpeed.set('');
+    fixture.detectChanges();
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-slide-bottom-medium dcf-animation-fast dcf-animation-reverse'
+    );
+
+    host.leaveSpeed.set('slowest' as AnimationSpeed);
+    fixture.detectChanges();
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-slide-bottom-medium dcf-animation-fast dcf-animation-reverse'
+    );
+  });
+
+  it('applies animationLeaveSpeed to the child leave classes and ignores it for push/pull', () => {
+    const dir = directive();
+    host.preset.set('fade');
+    host.child.set('scale');
+    host.speed.set('fast');
+    host.leaveSpeed.set('slow');
+    fixture.detectChanges();
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-fast dcf-animation-child-scale');
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-fade dcf-animation-slow dcf-animation-reverse dcf-animation-child-scale'
+    );
+
+    for (const preset of ['push', 'pull'] as const) {
+      host.preset.set(preset);
+      host.child.set('');
+      host.speed.set('fast');
+      host.leaveSpeed.set('slow');
+      fixture.detectChanges();
+      expect(dir.enterAnimation, preset).toBe(`dcf-animation-${preset}-forward dcf-animation-fast`);
+      expect(dir.leaveAnimation, preset).toBe(`dcf-animation-${preset}-forward-leave dcf-animation-fast`);
+    }
+
+    host.preset.set('fade');
+    host.child.set('push');
+    host.speed.set('fast');
+    host.leaveSpeed.set('slow');
+    fixture.detectChanges();
+    expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-fast dcf-animation-child-push-forward');
+    expect(dir.leaveAnimation).toBe(
+      'dcf-animation-fade dcf-animation-fast dcf-animation-reverse dcf-animation-child-push-forward-leave'
+    );
   });
 
   it('still removes and recreates the host element when the browser has no animation support', () => {

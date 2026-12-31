@@ -2,11 +2,11 @@
  * @module stories/animation
  * @description Storybook stories for {@link DcfAnimationDirective} in the standard meta pattern.
  * @summary Covers every preset of `ANIMATION_PRESETS` (a gallery with a Play button per preset),
- * every `slide-*` size, every speed, both directions of `push`/`pull`, the `animationDefault`
+ * every `slide-*` size, every speed, the independent `animationLeaveSpeed`, both directions of `push`/`pull`, the `animationDefault`
  * fallback for an empty preset, a swap of two elements where one leaves while the other enters
  * (`push` / `pull` with `animationDirection`), the fading scrim with an animated child surface
  * (`animationChild`), and the closing `Dark mode` story. The Default story toggles the element
- * with Controls driving the preset, size, speed, direction, fallback and child inputs.
+ * with Controls driving the preset, size, speed, leave speed, direction, fallback and child inputs.
  */
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -32,6 +32,8 @@ interface AnimationStoryArgs {
   size: AnimationSize;
   /** Speed of the animation. */
   speed: AnimationSpeed;
+  /** Leave duration only; empty follows `speed`. */
+  leaveSpeed: AnimationSpeed | '';
   /** Direction of `push` and `pull`. */
   direction: AnimationDirection;
   /** Preset used when `preset` is empty or unknown. */
@@ -71,6 +73,7 @@ const meta: Meta<AnimationStoryArgs> = {
       preset: 'fade' as AnimationPreset,
       size: 'small' as AnimationSize,
       speed: 'medium' as AnimationSpeed,
+      leaveSpeed: '' as AnimationSpeed | '',
       direction: 'forward' as AnimationDirection,
       fallback: 'fade' as AnimationPreset,
       child: '' as AnimationPreset | '',
@@ -79,6 +82,7 @@ const meta: Meta<AnimationStoryArgs> = {
       preset: { control: 'select', options: ['', ...presets] },
       size: { control: 'select', options: sizes },
       speed: { control: 'select', options: speeds },
+      leaveSpeed: { control: 'select', options: ['', ...speeds] },
       direction: { control: 'select', options: directions },
       fallback: { control: 'select', options: presets },
       child: { control: 'select', options: ['', ...presets] },
@@ -94,6 +98,7 @@ const meta: Meta<AnimationStoryArgs> = {
               [dcfAnimation]="preset"
               [animationSize]="size"
               [animationSpeed]="speed"
+              [animationLeaveSpeed]="leaveSpeed"
               [animationDirection]="direction"
               [animationDefault]="fallback"
               [animationChild]="child"
