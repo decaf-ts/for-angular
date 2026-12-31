@@ -1,0 +1,195 @@
+/**
+ * Enter/leave animation presets of `DcfAnimationDirective` (`[dcfAnimation]`).
+ *
+ * Global sheet on purpose: the directive binds these classes on plain consumer elements, which
+ * component style encapsulation cannot reach. `animate.enter` adds the `*-enter` class when the
+ * element enters the DOM and removes it at `animationend`; `animate.leave` adds the `*-leave`
+ * class when Angular removes the element and keeps the element until the animation ends.
+ *
+ * Enter classes use `backwards` fill only: nothing is left behind after the enter ends. Leave
+ * classes use `forwards` fill so the element holds its final state until Angular removes it.
+ * Movement uses the standalone `translate` / `scale` properties, never `transform`.
+ * Each `dcf-anim-child-<preset>-<side>` selector plays the same animation on the host's direct
+ * children (`> *`) inside the host's own window: the host's animation gates removal.
+ * Reduced motion is covered globally by `src/assets/theme/utils/a11y.scss`.
+ */
+
+/* ---------- fade ---------- */
+@keyframes dcf-anim-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dcf-anim-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.dcf-anim-fade-enter,
+.dcf-anim-child-fade-enter > * {
+  animation: dcf-anim-fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-fade-leave,
+.dcf-anim-child-fade-leave > * {
+  animation: dcf-anim-fade-out 0.2s ease-in forwards;
+}
+
+/* ---------- rise: fade with a 10px lift (dialog surface, Flipboard dcf-rise / sheet-rise) ---------- */
+@keyframes dcf-anim-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 0.625rem;
+  }
+}
+@keyframes dcf-anim-rise-out {
+  to {
+    opacity: 0;
+    translate: 0 0.625rem;
+  }
+}
+.dcf-anim-rise-enter,
+.dcf-anim-child-rise-enter > * {
+  animation: dcf-anim-rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-rise-leave,
+.dcf-anim-child-rise-leave > * {
+  animation: dcf-anim-rise-out 0.2s ease-in forwards;
+}
+
+/* ---------- fade-up: soft list entrance (Flipboard flb-fade-up: 6px, 0.8s ease-out) ---------- */
+@keyframes dcf-anim-fade-up-in {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+}
+.dcf-anim-fade-up-enter,
+.dcf-anim-child-fade-up-enter > * {
+  animation: dcf-anim-fade-up-in 0.8s ease-out backwards;
+}
+.dcf-anim-fade-up-leave,
+.dcf-anim-child-fade-up-leave > * {
+  animation: dcf-anim-fade-out 0.2s ease-in forwards;
+}
+
+/* ---------- scale: enters from 1.5 while fading, leaves at 1.5 while fading (Flipboard) ---------- */
+@keyframes dcf-anim-scale-in {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+@keyframes dcf-anim-scale-out {
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+.dcf-anim-scale-enter,
+.dcf-anim-child-scale-enter > * {
+  animation: dcf-anim-scale-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-scale-leave,
+.dcf-anim-child-scale-leave > * {
+  animation: dcf-anim-scale-out 0.2s ease-in forwards;
+}
+
+/* ---------- slide / push / pull: Flipboard two-pane moves along X ----------
+ * Both sides share their enter and leave duration so a pair of swapped elements moves together
+ * (Flipboard section move: 0.7 of the 620ms turn = 434ms, same ease, rounded to 0.45s).
+ * The offset comes from `--dcf-anim-x`, set per direction class on the host and its children.
+ */
+@keyframes dcf-anim-slide-enter {
+  from {
+    translate: var(--dcf-anim-x) 0;
+  }
+}
+@keyframes dcf-anim-slide-leave {
+  to {
+    translate: var(--dcf-anim-x) 0;
+  }
+}
+@keyframes dcf-anim-push-enter {
+  from {
+    translate: var(--dcf-anim-x) 0;
+  }
+}
+@keyframes dcf-anim-push-leave {
+  to {
+    translate: var(--dcf-anim-x) 0;
+  }
+}
+@keyframes dcf-anim-pull-enter {
+  from {
+    translate: var(--dcf-anim-x) 0;
+  }
+}
+@keyframes dcf-anim-pull-leave {
+  to {
+    translate: var(--dcf-anim-x) 0;
+  }
+}
+
+/* slide: forward enters from 100% and leaves to -100%; back reverses. */
+.dcf-anim-slide-forward-enter,
+.dcf-anim-child-slide-forward-enter > * {
+  --dcf-anim-x: 100%;
+  animation: dcf-anim-slide-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-slide-forward-leave,
+.dcf-anim-child-slide-forward-leave > * {
+  --dcf-anim-x: -100%;
+  animation: dcf-anim-slide-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.dcf-anim-slide-back-enter,
+.dcf-anim-child-slide-back-enter > * {
+  --dcf-anim-x: -100%;
+  animation: dcf-anim-slide-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-slide-back-leave,
+.dcf-anim-child-slide-back-leave > * {
+  --dcf-anim-x: 100%;
+  animation: dcf-anim-slide-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* push: the entering element covers from 100%, the leaving one drifts to -30%. */
+.dcf-anim-push-forward-enter,
+.dcf-anim-child-push-forward-enter > * {
+  --dcf-anim-x: 100%;
+  animation: dcf-anim-push-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-push-forward-leave,
+.dcf-anim-child-push-forward-leave > * {
+  --dcf-anim-x: -30%;
+  animation: dcf-anim-push-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.dcf-anim-push-back-enter,
+.dcf-anim-child-push-back-enter > * {
+  --dcf-anim-x: -30%;
+  animation: dcf-anim-push-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-push-back-leave,
+.dcf-anim-child-push-back-leave > * {
+  --dcf-anim-x: 100%;
+  animation: dcf-anim-push-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* pull: the entering element drifts in from 30%, the leaving one leaves to -100%. */
+.dcf-anim-pull-forward-enter,
+.dcf-anim-child-pull-forward-enter > * {
+  --dcf-anim-x: 30%;
+  animation: dcf-anim-pull-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-pull-forward-leave,
+.dcf-anim-child-pull-forward-leave > * {
+  --dcf-anim-x: -100%;
+  animation: dcf-anim-pull-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.dcf-anim-pull-back-enter,
+.dcf-anim-child-pull-back-enter > * {
+  --dcf-anim-x: -100%;
+  animation: dcf-anim-pull-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.dcf-anim-pull-back-leave,
+.dcf-anim-child-pull-back-leave > * {
+  --dcf-anim-x: 30%;
+  animation: dcf-anim-pull-leave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

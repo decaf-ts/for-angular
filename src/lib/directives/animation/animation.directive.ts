@@ -1,0 +1,115 @@
+/**
+ * @module lib/directives/animation/animation.directive
+ * @description Enter and leave animation directive driven by Angular's `animate.enter` and
+ * `animate.leave` host bindings.
+ * @summary Defines `DcfAnimationDirective` (`[dcfAnimation]`): the host element receives the CSS
+ * classes of the resolved preset when Angular adds it to the DOM and when it removes it, so
+ * Angular holds the removed element until its leave animation ends. The animations are plain
+ * CSS keyframes from the global `src/assets/theme/utils/animation.scss` sheet; no Angular
+ * animations package is involved.
+ */
+import { computed, Directive, input } from '@angular/core';
+import {
+  ANIMATION_DEFAULT_DIRECTION,
+  ANIMATION_DEFAULT_PRESET,
+  animationChildClasses,
+  animationClasses,
+  isAnimationDirection,
+  isAnimationPreset,
+} from './config';
+import type { AnimationDirection, AnimationPreset, IAnimationClasses } from './config';
+
+/**
+ * @description Animates the host element as it enters and leaves the DOM.
+ * @summary Binds `animate.enter` and `animate.leave` on the host. An empty or unknown preset
+ * falls back to the `animationDefault` input (itself falling back to `fade`), and an unknown
+ * direction falls back to `forward`. The preset is read when the animation runs, so it can
+ * change while the host stays mounted. Angular removes the host only after its own leave
+ * animation ends; nested elements are removed with it, so a surface child gets its own
+ * `animationChild` preset, whose keyframes run on the host's direct children inside the same
+ * window (a child animation that outlasts the host's is cut).
+ * @example
+ * ```html
+ * @if (open()) {
+ *   <div [dcfAnimation]="'fade'" [animationChild]="'rise'">
+ *     <section>Content</section>
+ *   </div>
+ * }
+ * ```
+ * @class DcfAnimationDirective
+ * @memberOf module:lib/directives/animation
+ */
+@Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector -- selector fixed by the design (input-named attribute)
+  selector: '[dcfAnimation]',
+  standalone: true,
+  host: {
+    '[animate.enter]': 'enterAnimation',
+    '[animate.leave]': 'leaveAnimation',
+  },
+})
+export class DcfAnimationDirective {
+  /**
+   * @description Requested preset. Empty or unknown values fall back to `animationDefault`.
+   */
+  readonly dcfAnimation = input<AnimationPreset | ''>('');
+
+  /**
+   * @description Preset used when `dcfAnimation` is empty or unknown; a component sets its own
+   * default here. Unknown values fall back to `fade`.
+   */
+  readonly animationDefault = input<AnimationPreset>(ANIMATION_DEFAULT_PRESET);
+
+  /**
+   * @description Direction of the directional presets (`slide`, `push`, `pull`); ignored by the
+   * symmetric ones. Unknown values fall back to `forward`.
+   */
+  readonly animationDirection = input<AnimationDirection>(ANIMATION_DEFAULT_DIRECTION);
+
+  /**
+   * @description Preset played by the host's direct children (`> *`) together with the host's
+   * own animation, for a fading scrim with a rising surface. Empty or unknown adds no child
+   * animation; the host's animation still gates removal.
+   */
+  readonly animationChild = input<AnimationPreset | ''>('');
+
+  /**
+   * @description Class names bound to the host's `animate.enter` binding. A getter so the
+   * classes are resolved when Angular starts the enter animation, not only when the host is
+   * created.
+   */
+  get enterAnimation(): string {
+    return this.classes().enter;
+  }
+
+  /**
+   * @description Class names bound to the host's `animate.leave` binding. A getter so the
+   * classes are resolved when Angular starts the leave animation.
+   */
+  get leaveAnimation(): string {
+    return this.classes().leave;
+  }
+
+  private readonly preset = computed<AnimationPreset>(() => {
+    const requested = this.dcfAnimation();
+    if (isAnimationPreset(requested)) return requested;
+    const fallback = this.animationDefault();
+    return isAnimationPreset(fallback) ? fallback : ANIMATION_DEFAULT_PRESET;
+  });
+
+  private readonly direction = computed<AnimationDirection>(() => {
+    const requested = this.animationDirection();
+    return isAnimationDirection(requested) ? requested : ANIMATION_DEFAULT_DIRECTION;
+  });
+
+  private readonly classes = computed<IAnimationClasses>(() => {
+    const host = animationClasses(this.preset(), this.direction());
+    const child = this.animationChild();
+    if (!isAnimationPreset(child)) return host;
+    const childClasses = animationChildClasses(child, this.direction());
+    return {
+      enter: `${host.enter} ${childClasses.enter}`,
+      leave: `${host.leave} ${childClasses.leave}`,
+    };
+  });
+}

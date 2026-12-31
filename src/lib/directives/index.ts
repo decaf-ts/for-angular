@@ -6,6 +6,8 @@
  * which adds props mapping, event routing, dark mode and lifecycle hooks on top of it, plus the
  * `*visibleWhen` structural directive gating elements through app-provided access rules.
  */
+export * from './animation/animation.directive';
+export * from './animation/config';
 export * from './base/base.directive';
 export * from './form/form.directive';
 export * from './form-field/form-field.directive';
