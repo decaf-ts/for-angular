@@ -206,6 +206,18 @@ describe('GraphCodeEditorHostComponent', () => {
     fixture.destroy();
   });
 
+  it('forwards height and minHeight only when set', async () => {
+    const fixture = await mountHost(DcfCodeEditorComponent, { code: 'x' });
+    await editorOf(fixture);
+    expect(fixture.componentInstance.outletInputs()).not.toHaveProperty('height');
+    expect(fixture.componentInstance.outletInputs()).not.toHaveProperty('minHeight');
+
+    fixture.componentRef.setInput('height', '320px');
+    fixture.componentRef.setInput('minHeight', '320px');
+    expect(fixture.componentInstance.outletInputs()).toMatchObject({ height: '320px', minHeight: '320px' });
+    fixture.destroy();
+  });
+
   it('does not emit when the host loads code', async () => {
     const fixture = await mountHost(DcfCodeEditorComponent, { code: 'const a = 1;' });
     await editorOf(fixture);

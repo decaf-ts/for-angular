@@ -48,7 +48,9 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
   cannot update workflows (`canUpdateWorkflow` false) a read-only notice replaces the editor.
 - `app-graph-node-inline-editor` accepts `flat` (default `false`): the node details dialog passes
   `true` for a compact Save/Cancel row without the repeated node title and passes the flat
-  variant on to `app-graph-port-field`; this dock keeps the default look.
+  variant on to `app-graph-port-field`; this dock keeps the default look. Its
+  `codeEditorHeight` / `codeEditorMinHeight` inputs pass CSS heights down to the port fields' code
+  editors: the node dialog passes 320px, the dock leaves them empty for the 160px default.
 - `app-graph-node-inline-editor` renders each manifest property once: a manifest parameter whose id
   matches a rendered input port appears only as the port field (code editor, port conversion,
   value/expression modes); the `Parameters` section lists only parameters without a port field.

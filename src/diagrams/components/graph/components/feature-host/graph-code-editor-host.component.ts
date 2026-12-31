@@ -62,6 +62,10 @@ export class GraphCodeEditorHostComponent implements OnDestroy {
   @Input() code = '';
   @Input() placeholder = '';
   @Input() ariaLabel = 'Code editor';
+  /** CSS height of the code editor in code mode (for example `320px`); empty keeps the editor default. */
+  @Input() height = '';
+  /** CSS minimum height of the code editor in code mode; empty keeps the editor default. */
+  @Input() minHeight = '';
   @Output() codeChange = new EventEmitter<string>();
 
   /**
@@ -83,8 +87,9 @@ export class GraphCodeEditorHostComponent implements OnDestroy {
   /**
    * Inputs forwarded to the registered editor component.
    * @summary Only inputs the registered component declares are forwarded: setting an undeclared
-   * input throws NG0303. A component declaring all four receives `mode`, `code`, `placeholder` and
-   * `ariaLabel`; one declaring only `code` receives only `code`.
+   * input throws NG0303. A component declaring all of them receives `mode`, `code`,
+   * `placeholder`, `ariaLabel`, and `height`/`minHeight` when they are set; one declaring only
+   * `code` receives only `code`.
    * @return Inputs accepted by the registered component.
    */
   outletInputs(): Record<string, unknown> {
@@ -93,6 +98,8 @@ export class GraphCodeEditorHostComponent implements OnDestroy {
       code: this.code,
       placeholder: this.placeholder,
       ariaLabel: this.ariaLabel,
+      ...(this.height ? { height: this.height } : {}),
+      ...(this.minHeight ? { minHeight: this.minHeight } : {}),
     });
   }
 

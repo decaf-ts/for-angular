@@ -77,6 +77,8 @@
           [code]="_value()"
           [placeholder]="fieldLabel()"
           [ariaLabel]="fieldLabel()"
+          [height]="codeEditorHeight"
+          [minHeight]="codeEditorMinHeight"
           (codeChange)="onCodeChange($event)"
         />
       } @else if (isTextarea()) {

@@ -160,6 +160,11 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
    */
   @Input() flat = false;
 
+  /** CSS height passed to the port field's code editors; empty keeps the editor default. */
+  @Input() codeEditorHeight = '';
+  /** CSS minimum height passed to the port field's code editors; empty keeps the editor default. */
+  @Input() codeEditorMinHeight = '';
+
   /** Canonical node patch emitted when the user saves the inline form. */
   readonly savedEvent = output<GraphNodeEditResult>();
   /** Emitted when the user cancels the inline edit. */

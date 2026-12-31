@@ -42,14 +42,16 @@ Builder inputs such as `preview` and `flavour` are not forwarded.
 
 Rendered by `app-graph-code-parameter`, `app-graph-condition-editor` and
 `app-graph-port-field`; not placed by screen authors. Inputs: `mode` (`'code'` default,
-or `'formula'`), `code`, `placeholder`, `ariaLabel` (default `'Code editor'`). Output:
+or `'formula'`), `code`, `placeholder`, `ariaLabel` (default `'Code editor'`), `height` and
+`minHeight` (optional CSS heights forwarded to the registered editor in code mode; empty keeps
+its 160px default). Output:
 `codeChange`. The fallback textarea is one row and auto-growing in formula mode, eight
 rows in code mode, and always carries the `ariaLabel`.
 
 Behaviour: when `GRAPH_CODE_EDITOR_COMPONENT` is provided, its component renders and its
 edits are forwarded through `codeChange`. The host forwards only inputs the registered
-component declares (`mode`, `code`, `placeholder` and `ariaLabel` go to
-`DcfCodeEditorComponent`, which declares all four). It subscribes to a `codeChange` output
+component declares (`mode`, `code`, `placeholder`, `ariaLabel`, and `height`/`minHeight` when
+set, go to `DcfCodeEditorComponent`, which declares them all). It subscribes to a `codeChange` output
 when the component exposes one, or to the `code` model signal when `code` is a `model()`
 whose instance has no `codeChange` property. Typing reaches the host, the value returns
 through `[code]` without another emission, and loading or replacing `code` from outside

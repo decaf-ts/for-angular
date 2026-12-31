@@ -128,6 +128,11 @@ export class GraphPortFieldComponent implements OnInit {
    */
   @Input() flat = false;
 
+  /** CSS height passed to the code editor when this port renders as code; empty keeps the default. */
+  @Input() codeEditorHeight = '';
+  /** CSS minimum height passed to the code editor; empty keeps the default. */
+  @Input() codeEditorMinHeight = '';
+
   readonly _useAsPort = signal(false);
   readonly _value = signal('');
   readonly _valueMode = signal<GraphPortValueMode>('literal');

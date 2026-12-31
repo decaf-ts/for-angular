@@ -24,6 +24,8 @@ screen authors.
 - `field` (`GraphPortFieldConfig`): `port`, `label`, `type`, `value`, `useAsPort`, optional
   `valueMode`, `language` and `valueModes`. Defaults to an empty input text port.
 - `previewContext` (`GraphPreviewContext | null`): sample data for expression/template previews.
+- `codeEditorHeight` / `codeEditorMinHeight` (`string`, default `''`): CSS heights forwarded to the
+  code editor in code mode; empty keeps the `ngx-decaf-code-editor` default (160px).
 - `flat` (`boolean`, default `false`): borderless field-row variant used by the node details
   dialog — no card, label above the control, mode chips revealed on hover/focus while staying
   keyboard reachable. Hidden chips ignore pointer events (a tap cannot fire an invisible chip);
