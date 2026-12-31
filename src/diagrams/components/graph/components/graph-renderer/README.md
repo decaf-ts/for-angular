@@ -125,7 +125,8 @@ still English literals; icons are `aria-hidden` (kit icon default).
 `devModeSnapshot`. Also `graph-sticky-note.stories.ts`.
 
 Specs beside this file: `graph-renderer-add-node.spec.ts`,
-`graph-renderer-annotations.spec.ts`, `graph-renderer-canvas-controls.spec.ts`,
+`graph-renderer-annotations.spec.ts`, `graph-renderer-arrange-on-load.spec.ts`,
+`graph-renderer-canvas-controls.spec.ts`,
 `graph-renderer-capabilities.spec.ts`, `graph-renderer-palette.spec.ts`,
 `graph-renderer-palette-search.spec.ts`, `graph-renderer-palette-trigger-flow.spec.ts`,
 `graph-renderer-side-panels.spec.ts`, `graph-renderer-validity.spec.ts`,

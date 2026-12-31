@@ -20,6 +20,8 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   [(value)]="accepted"          <!-- inherited model; drives checked via effect -->
   [name]="'terms'"
   [label]="'Accept Terms'"      <!-- translated -->
+  [labelPlacement]="'end'"      <!-- 'start' | 'end' (default) | 'floating' | 'stacked' | 'fixed' -->
+  [alignment]="'center'"        <!-- 'start' | 'center' (default) | 'end' -->
   [required]="true"
   [switcher]="true"             <!-- toggle-switch appearance instead of the box -->
   [color]="'gray'"              <!-- switch track palette: 'blue' | 'gray' (switcher only) -->

@@ -159,7 +159,7 @@ Responsive breakpoints: `xs` 480px, `sm` 640px, `md` 992px, `lg` 1024px, `xl` 12
 
 ## Elevation & Depth
 
-Depth comes from tonal surfaces and outlines, not from heavy shadows. Cards sit on the surface color with a 1px outline; only two light shadows exist (`shadow-theme-xs`, `shadow-theme-sm`). In the dark palette, elevation is expressed by lighter gray surfaces (`step` tokens invert their luminance) instead of shadows.
+Depth comes from tonal surfaces and outlines, not from heavy shadows. Cards sit on the surface color with a 1px outline; the theme defines two light shadows (`shadow-theme-xs`, `shadow-theme-sm`), the card's `small` and `default` steps. Surfaces that float over the page use the stock Tailwind shadows: `shadow-lg` for dropdowns, context menus, select panels and the modal, `shadow-xl` for the open offcanvas and `shadow-2xl` for the dialog. In the dark palette, elevation is expressed by lighter gray surfaces (`step` tokens invert their luminance) instead of shadows.
 
 ## Shapes
 

@@ -29,6 +29,10 @@ Registered via `@Dynamic()`.
   [searchbarHeight]="'2.75rem'"         <!-- optional CSS height; default follows --dcf-control-height -->
   [showRefresher]="true"
   [lines]="'full'"                     <!-- 'inset' | 'full' | 'none' -->
+  [scrollPosition]="'bottom'"          <!-- infinite mode: 'bottom' (default) | 'top' -->
+  [scrollThreshold]="'15%'"            <!-- infinite mode: distance that triggers the next page -->
+  [loadingSpinner]="'circular'"        <!-- infinite mode: spinner type -->
+  [loadingText]="'Loading more'"       <!-- infinite mode; unset uses the translated `loading` key -->
   [inset]="false"
   [createButton]="true"                <!-- requires CREATE in operations -->
   [disablePaginationPages]="false"

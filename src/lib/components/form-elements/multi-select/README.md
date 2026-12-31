@@ -52,7 +52,8 @@ for dynamic rendering via `@Dynamic()`.
   value out. Both update `selectedOptions` + `selected` + `value` signals, set the
   form control and mark it dirty, then emit the new array.
 - Dropdown opens via click, Enter or Space on the trigger (`Space` preventDefaults);
-  closes via Escape (trigger, search box and panel rows), by focusout to an element
+  closes via Escape (trigger, search box and panel rows; default-prevented when it closes an
+  open panel, so a hosting `ngx-decaf-dialog` stays open), by focusout to an element
   outside the wrapper (`handleFocusOut` on `dropdownWrap`, the same inherited mechanism
   the single select uses) and emits `openEvent`/`dismissEvent`. Selecting or deselecting
   an option NEVER closes it — multi selection stays open. Disabled/readonly triggers

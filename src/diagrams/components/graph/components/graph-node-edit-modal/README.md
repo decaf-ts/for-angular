@@ -63,9 +63,6 @@ parameters, disabled, metadata? }`, or `cancel` with `null`.
   first render).
 - The kit select is used with `[disableClear]="true"` where the original Ionic select had
   no clear affordance (condition editor, options, credential, resource locator, page size).
-- Deferred to the pending spec round: specs beside this file still select the removed
-  `graph-node-edit-modal__*` hook classes and the removed `graph-node-edit-modal.component.scss`
-  entry in `src/theme/entry-tokens.spec.ts`.
 
 ## Spec and story
 

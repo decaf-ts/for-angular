@@ -9,7 +9,7 @@ The manifest is the same shape the as-graph NestJS server serves at `GET /graph/
 The `GraphEngineCapabilityService` is a root `@Injectable()` that wraps the manifest store and exposes Angular signals:
 
 ```typescript
-import { GraphEngineCapabilityService } from "@decaf-ts/for-angular/graph";
+import { GraphEngineCapabilityService } from "@decaf-ts/for-angular/diagrams";
 
 export class GraphToolbar {
   readonly capabilities = inject(GraphEngineCapabilityService);
@@ -47,7 +47,7 @@ The service reads the manifest through the `GRAPH_ENGINE_CAPABILITY_SOURCE` inje
 import {
   GRAPH_ENGINE_CAPABILITY_SOURCE,
   GraphEngineCapabilityApi,
-} from "@decaf-ts/for-angular/graph";
+} from "@decaf-ts/for-angular/diagrams";
 
 export const AppConfig: ApplicationConfig = {
   providers: [
@@ -66,7 +66,7 @@ Without a provided source, capability calls throw `GraphEngineCapabilityUnavaila
 import {
   GraphEngineWorkflowPickerComponent,
   type GraphEngineWorkflowSelection,
-} from "@decaf-ts/for-angular/graph";
+} from "@decaf-ts/for-angular/diagrams";
 
 @Component({
   standalone: true,

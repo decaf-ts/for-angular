@@ -102,14 +102,10 @@ Public members kept for hosts: `theme`, `store`, `raised`, `filterLabels`, `leve
 
 ## Pending spec round
 
-The owner deferred specs; the following still assert the old hook classes/SCSS and were
-not touched:
+These specs still select the removed hook classes:
 
-- `graph-logs-widget.component.spec.ts` selects `.graph-logs*` hook classes.
 - `tests/playwright/graph/graph-run.spec.ts` and `graph-run-lifecycle.reported.spec.ts`
   and `graph.i18n-screenshots.spec.ts` select `.graph-logs*`.
-- `src/theme/entry-tokens.spec.ts` lists the removed
-  `graph-logs-widget/graph-logs-widget.component.scss` among its SCSS files.
 
 ## Spec and story
 

@@ -27,7 +27,9 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/builders` | `gridstack@^14.0.0` (one bundle with the dashboard and model builders) | [builders/README.md](./builders/README.md) |
-| `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
+| `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](./calendar/README.md) |
+| `@decaf-ts/for-angular/camera` | none | [camera/README.md](./camera/README.md) |
+| `@decaf-ts/for-angular/scanner` | `@zxing/ngx-scanner@^21.0.0`, `@zxing/library@^0.21.3`, `@zxing/browser@^0.1.5` (not declared by this package: install them yourself) | [scanner/README.md](./scanner/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |

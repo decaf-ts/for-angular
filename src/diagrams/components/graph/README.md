@@ -23,14 +23,14 @@ READMEs for `app-graph-renderer` (entry README), `app-graph-toolbar`,
 | Empty-canvas context menu | `app-graph-renderer` template | Right click on the empty canvas wraps `ng-diagram` in `ngx-decaf-context-menu` with the editor's existing actions: Add node, Add sticky note, Search commands, Fit view, Auto-arrange graph, Expand all nodes and Collapse all nodes (editing rows disabled when the document is read-only; Auto-arrange disabled while a run is in flight). The canvas fills `--gx-canvas-bg`, the kit gray-100 in light mode so the dots background stays visible; dark keeps the deeper mix. |
 | `app-graph-node-inspection` | `app-graph-renderer` template | Node split view with parameters, settings, docs and output tabs, shown in the inspector dock for `graphInspection.openNodeId()` (opened by the dock's own intent, no longer by double-click); emits `retryEvent`. |
 | `app-graph-node-view` | `app-graph-renderer` template, inside `ngx-decaf-dialog` | n8n-style three-column node details view (input · node settings · output) shown when `graphInspection.dialogNodeId()` is set (double-click / Enter on a member node or boundary badge); resizable/movable center column, keyboard separators, per-pane-type `localStorage` widths and stacked layout below 900px; shared run-view state lives in `components/graph-node-shared/graph-node-inspection-state.ts`. See [its README](./components/graph-node-view/README.md). |
-| `app-graph-io-viewer` | `app-graph-node-inspection` panes | Read-only JSON, table, schema, raw and binary viewer with cap, search and download. |
+| `app-graph-io-viewer` | `app-graph-node-inspection` and `app-graph-node-view` panes | Read-only JSON, table, schema, raw and binary viewer with cap, search and download. |
 
 ## Node editing
 
 | Selector | Rendered by | Role |
 | --- | --- | --- |
-| `app-graph-node-inline-editor` | `app-graph-node-inspection` | Inline CRUD center pane; emits `savedEvent` with a `GraphNodeEditResult` patch. Its port fields and condition editor are created anew for each node (tracked by node id), and the condition editor exists only for `core.flow.if`, `core.loop.while` and `core.loop.until` nodes: both follow the open node's kind on screen and in what `savedEvent` carries, so changing node in the split view never shows or saves the previous node's state. |
-| `app-graph-workflow-input-editor` | `app-graph-node-inspection` | Boundary CRUD control bound to the renderer's workflow-input `FormGroup`. |
+| `app-graph-node-inline-editor` | `app-graph-node-inspection` and `app-graph-node-view` | Inline CRUD center pane; emits `savedEvent` with a `GraphNodeEditResult` patch. Its port fields and condition editor are created anew for each node (tracked by node id), and the condition editor exists only for `core.flow.if`, `core.loop.while` and `core.loop.until` nodes: both follow the open node's kind on screen and in what `savedEvent` carries, so changing node in the split view never shows or saves the previous node's state. |
+| `app-graph-workflow-input-editor` | `app-graph-node-inspection` and `app-graph-node-view` | Boundary CRUD control bound to the renderer's workflow-input `FormGroup`. |
 | `app-graph-node-edit-modal` | node template via `ModalController` | Modal node editor; dismiss data is the `GraphNodeEditResult`. |
 | `app-graph-switch-edit-modal` | node template via `ModalController` | Switch case editor; dismiss data is the `GraphSwitchEditResult`. |
 | `app-graph-condition-editor` | edit modal, switch modal, inline editor | Graphical or code condition editor; emits `conditionChange` and `portDelegatedChange`. |
@@ -53,7 +53,9 @@ after the layout computes: a run started while the layout is in flight makes
 dispatched, routes cleared) and the renderer apply no routes, node updates or
 fit. An `?autorun` load awaits
 `whenLoadArrangeSettled()` before starting the run, so the graph still opens
-arranged when the canvas measures in time. Undo/redo and replay restores keep
+arranged when the canvas measures in time. The canvas stays visually hidden (still
+measurable) until that load-time arrange settles, whatever its outcome; the
+toolbar Arrange action never hides it. Undo/redo and replay restores keep
 their positions, and the arranged manual edge routes survive the load-time
 reconciles until the next user edit clears them.
 

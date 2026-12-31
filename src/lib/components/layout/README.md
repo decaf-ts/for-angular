@@ -49,7 +49,7 @@ fieldset/list child MUST carry class ui metadata — the empty-tag pattern
   [maxColsLength]="6"                  <!-- caps the CHILD-COUNT branch only (see below) -->
   [borders]="false"                    <!-- dcf-grid-bordered: frames the columns (both modes) -->
   [breakpoint]="'medium'"              <!-- forwarded to cols (dcf-width-*@m/@l...) -->
-  [operation]="'create'"               <!-- CRUD context; drives child hidden props -->
+  [operation]="'create'"               <!-- CRUD context -->
   [session]="renderSession"            <!-- forwarded to the renderer -->
   [parentForm]="formGroup"             <!-- forwarded to the renderer -->
   [wrapItems]="false"                  <!-- wrap each child in ngx-decaf-list-item -->
@@ -102,8 +102,8 @@ contract, byte for byte:
   row container's `className` input (never through component host metadata — owner rule),
   and the frame (border gray-2, radius, card padding) lands on the column hosts from the
   layout stylesheet. Columns keep the card surface: no painted background.
-- **Child hidden props**: `props.hidden` array containing the current `operation()` hides
-  the col (`dcf-hidden`).
+- **Hidden children**: a child with `props.visibility.hidden === true` creates no column; with
+  `includeHidden: true` it is created visually hidden. See [Hidden fields](#hidden-fields).
 - **Optional item wrappers**: `wrapItems` wraps each child renderer in
   `ngx-decaf-list-item` while preserving rows, columns, widths and spacing.
 - **Rendering waits for `initialized()`**; `ngOnInit` runs the base `initialize()`.

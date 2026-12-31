@@ -28,6 +28,8 @@ Registered for dynamic rendering via `@Dynamic()`.
   [hideDaily]="true"          <!-- forwarded to the builder; default false -->
   [hideInterval]="true"       <!-- forwarded to the builder; default false -->
   [hideWeekly]="true"         <!-- forwarded to the builder; default false -->
+  [hideFields]="true"         <!-- forwarded to the builder; default false -->
+  [compact]="true"            <!-- forwarded to the builder; default false -->
   [describeCron]="false"      <!-- human-readable description; default false here -->
   [multiple]="true"           <!-- semicolon-joined expressions; default true (overrides base) -->
 />

@@ -16,6 +16,7 @@ Extends `DcfBaseDirective`; registered for dynamic rendering via `@Dynamic()`.
 ```html
 <ngx-decaf-filter
   [model]="CategoryModel"          <!-- Model instance/class; indexes come from Model.indexes -->
+  [name]="'FilterComponent'"       <!-- instance name; also the locale lookup key -->
   [multiple]="true"                <!-- false: one committed filter, input disables until reset -->
   [conditions]="['Equal','Contains']"  <!-- default: the six FilterCondition entries -->
   [sortOptions]="[{label, value}]" <!-- merged with translated model indexes -->

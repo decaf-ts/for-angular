@@ -19,6 +19,8 @@ READ/DELETE operations. Registered with the Decaf engine via `@Dynamic()`.
   [value]="plan"                       <!-- model: current value -->
   [checked]="isSelected"               <!-- one-way input; reflects the checked state, no checkedChange output -->
   [label]="'plans.basic'"
+  [labelPlacement]="'end'"             <!-- 'start' | 'end' (default) | 'floating' | 'stacked' | 'fixed' -->
+  [alignment]="'center'"               <!-- 'start' | 'center' (default) | 'end' -->
   [size]="'md'"                        <!-- 'md' (default) | 'sm' -->
   [mode]="'default'"                   <!-- 'default' | 'checkbox' | 'switcher' -->
   [disabled]="false"

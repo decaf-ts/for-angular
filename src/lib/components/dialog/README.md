@@ -71,8 +71,9 @@ wraps Ionic's `ion-modal`.
 
 ## Gotchas
 
-- `ngx-decaf-select` closes its list on Escape without `preventDefault`, so a dialog with an open
-  select also closes unless the caller handles the key.
+- `ngx-decaf-select` and `ngx-decaf-multi-select` default-prevent the Escape that closes their open
+  panel, so the dialog stays open and the next Escape closes it. Any other projected control that
+  uses Escape must call `preventDefault` too, or the dialog closes with it.
 - Projected content is created with the caller's view, even while the dialog is closed, and keeps its
   state across a close and reopen. Wrap it in `@if (open)` to start fresh each time.
 - Declare stacked dialogs as siblings. One nested in another's body loses its overlay when the outer

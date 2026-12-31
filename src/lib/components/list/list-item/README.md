@@ -7,6 +7,11 @@ description, info, subinfo, icon, inline/popover actions, responsive swipe actio
 
 - `[content]`: a `TemplateRef` rendered inside the item when a title resolves, replacing description
   and info positions while preserving the Ionic item chrome.
+- `[model]`, `[pk]`: the record and its primary key name; `pk` resolves the uid when the mapped entry
+  carries none. The mapped entry's own `model` is used when the input is unset.
+- `[button]` (default `true`), `[lines]` (`'inset' | 'full' | 'none'`, default `'full'`), `[iconSlot]`
+  (`'start' | 'end'`, default `'start'`), `[translatable]` (default `false`): row presentation.
+- `[emitEvent]`, `[isModalChild]` (default `false`): emit `clickEvent` even when `route` is set.
 
 ## Row click behavior
 

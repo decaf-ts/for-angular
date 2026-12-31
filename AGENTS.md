@@ -17,6 +17,7 @@ Any request ("create a page", "create a component", "create a form"...) starts b
 | Path                | Description                                                                               | Notes                          |
 | ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
 | `src/lib/`          | Library source, published as `@decaf-ts/for-angular`; `public-apis.ts` is the entry point | Primary work area              |
+| `src/<entry>/`      | Secondary entry points (`barcode`, `builders`, `calendar`, `camera`, `charts`, `code-editor`, `cron`, `diagrams`, `gantt`, `kanban`, `math`, `scanner`, `scrum`, `storyboard`, `terminal`), published as `@decaf-ts/for-angular/<entry>` | Primary work area              |
 | `src/app/`          | Ionic sidemenu test/demo app used to exercise the library                                 | Primary work area              |
 | `src/stories/`      | Story helpers and the stories that show no single component; the others sit beside theirs      | Primary work area              |
 | `src/assets/`       | Static app assets                                                                         |                                |
@@ -45,13 +46,13 @@ Never modify the following directories unless the user explicitly asks:
 
 ## Project Instructions
 
-These two files are imported below, so they load with this file at session start — reading them
-is not optional and does not depend on the agent remembering to open them:
+This file is imported below, so it loads with this file at session start — reading it
+is not optional and does not depend on the agent remembering to open it:
 
 @./workdocs/ai/project/instructions.md
 
 `instructions.md` holds human-authored calibration (scope boundaries, vocabulary, decisions,
-gotchas, conventions). `CONTEXT.md` holds the shared-language reference.
+gotchas, conventions).
 Follow the protocols, boundaries and conventions defined there.
 
 If an import above resolves to nothing, say so before proceeding on general knowledge.
@@ -62,14 +63,14 @@ Durable project decisions go in `instructions.md` under Decisions.
 
 - Two Angular workspace projects share one `angular.json`: `lib` (the published library, root `src/lib`) and `app` (the demo application).
 - Library components/services/directives are scaffolded under `src/lib/components`, `src/lib/services`, `src/lib/directives` per `angular.json` schematics defaults; component style is SCSS, standalone.
-- Library build uses `@angular/build:ng-packagr` against `ng-package.json`; app build/serve uses the custom esbuild builder (`@angular-builders/custom-esbuild`, extended by `esbuild.config.js`).
-- Tailwind CSS 4 runs through PostCSS (`.postcssrc.json`); global styles are `src/tailwind.scss`, `src/theme/variables.scss`, `src/global.scss`.
+- Library build uses `@angular/build:ng-packagr` against `ng-package.json`; app build/serve uses the custom esbuild builder (`@angular-builders/custom-esbuild`, extended by `esbuild.config.mjs`).
+- Tailwind CSS 4 runs through PostCSS (`.postcssrc.json`); global styles are the `styles` arrays in `angular.json` (`src/assets/main.scss`, `src/tailwind.css`, `src/app.scss`, `src/assets/theme/variables.scss`, the graph theme and the `src/assets/theme/overrides/` files).
 - Storybook (`npm run storybook`, build with `npm run storybook:build`) documents library components; a story lives beside its component; `src/stories/` keeps the shared helpers, the story models and the stories that show no single component (`configure`, `form-elements-gallery`, `dashboard.page`, `model-builder.page`).
 - Peer dependencies include the `@decaf-ts/*` family (core, decorators, ui-decorators, for-http, etc.) — treat these as the domain/data layer the library integrates with, not code to reimplement.
-- Formatting via Prettier (`npm run format`, limited to ts, css, json and scss under src and tests), linting via `npm run lint` (ESLint 9 + angular-eslint 21).
+- Formatting via Prettier (`npm run format`, limited to ts, json and scss under src and tests), linting via `npm run lint` (ESLint 9 + angular-eslint 21).
 - **Run every check through the `package.json` scripts, never through `ng`/`vitest`/`playwright` directly nor with
   extra env limits or wrappers** (owner rule 2026-12-08): unit tests `npm test` (= `npm run test:all`, Vitest through
-  `ng test for-angular-app`, which covers `src/lib/**`, `src/app/**` and `tests/**`; Playwright excluded), coverage
+  `ng test for-angular-app`, which covers `src/lib/**`, the secondary entry points and `tests/**`; Playwright and `src/app/**` excluded, the latter runs with `npm run test:app`), coverage
   `npm run coverage`, scoped suites `npm run test:components` / `test:services` / `test:graph`,
   e2e `npm run playwright` (dev server up via `npm start`), builds `npm run build:lib` /
   `npm run build:prod`, docs `npm run docs`.
@@ -106,7 +107,7 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 | Local skill (always use)           | Always use it to                                                                                                                                                                                           |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `decaf-angular-component`          | Create, migrate or edit anything under `src/lib/components/**`, `src/lib/directives/**` or a secondary entry point `src/<entry>/**` (layout, mandatory `theme.ts`, `@Dynamic`, README).                  |
-| `decaf-angular-pages`              | Create, edit or wire pages under `src/app/pages/**`, routes in `app.routes.ts`, menu entries and page `providers`.                                                                                         |
+| `decaf-angular-pages`              | Create, edit or wire pages under `src/app/pages/**`, routes in `src/app/AppRoutes.ts`, menu entries and page `providers`.                                                                                         |
 | `decaf-angular-renderer`           | Render models or dynamic components through `ngx-decaf-renderer` (definitions, `RenderSession`, globals, operation renderers).                                                                             |
 | `decaf-angular-styling`            | Make any visual change: Tailwind, SCSS/CSS, dark mode, `ionic.scss` overrides.                                                                                                                             |
 | `decaf-angular-storybook`          | Write or update stories (beside their component), and whenever a component's inputs/outputs/variants change.                                                                                                 |
@@ -116,6 +117,8 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 | `decaf-angular-overrides`         | Change a library default without editing it: `theme` input, function inputs, handlers, extending `NgxTransactionHandler` / `DcfGuard` / `DcfPageComponent`. |
 | `decaf-angular-consumer-migration` | Migrate a consumer application from the legacy upstream library API to the new local API (wiring/symlink, old→new API map, base-page recipe, strictTemplates cleanup, dev-server runtime errors).          |
 | `decaf-angular`           | Teach a consumer application to use the library: bootstrap providers, styles order, model routes, forms, lists, dialogs, component choice map, registration, theming, i18n, known gaps and browser checks. |
+| `decaf-angular-ui`        | Choose and compose components for a screen: ready blocks, one guide per component, generated API tables (`skills/decaf-angular-ui/`). |
+| `decaf-code-smells`       | Review or write templates and `theme.ts` files against the catalog of recurring smells and their preferred fixes. |
 
 | Global skill                         | Use cases in this repo                                                                                                                                                        |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -133,7 +136,9 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 
 - `code-reviewer` agent — review diffs/PRs before merging.
 
-### Imported decaf-company Agents (`.claude/agents/`, `.agents/agents/`)
+### Imported decaf-company Agents (`../with-ai/agents/`)
+
+They live in the umbrella repository; `.claude/agents/` and `.agents/agents/` are empty here.
 
 | Agent                                | Use cases in this repo                                                                                                                                                                               |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

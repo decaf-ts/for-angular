@@ -65,7 +65,9 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |
 | `@decaf-ts/for-angular/barcode` | `@bwip-js/browser@^4.11.4` | [barcode/README.md](./barcode/README.md) |
 | `@decaf-ts/for-angular/builders` | `gridstack@^14.0.0` (one bundle with the dashboard and model builders) | [builders/README.md](./builders/README.md) |
-| `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](../src/calendar/README.md) |
+| `@decaf-ts/for-angular/calendar` | none | [calendar/README.md](./calendar/README.md) |
+| `@decaf-ts/for-angular/camera` | none | [camera/README.md](./camera/README.md) |
+| `@decaf-ts/for-angular/scanner` | `@zxing/ngx-scanner@^21.0.0`, `@zxing/library@^0.21.3`, `@zxing/browser@^0.1.5` (not declared by this package: install them yourself) | [scanner/README.md](./scanner/README.md) |
 | `@decaf-ts/for-angular/terminal` | `@xterm/xterm@^6.0.0`, `@xterm/addon-fit@^0.11.0` (required by consumers of this entry, optional peers at package level) | this README |
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
@@ -266,7 +268,7 @@ mounted, inert, and shows the translated `agent.terminal.emulator.unavailable`
 status message.
 Inputs: `[writable]` (default `true`), `[scrollback]`, `[maxCols]`, `[maxRows]`,
 `[ariaLabel]`, `[fontFamily]`, `[fontSize]`. Full contract:
-[terminal-emulator/README.md](../src/terminal/components/terminal-emulator/README.md).
+[terminal-emulator/README.md](./terminal/components/terminal-emulator/README.md).
 
 Labels resolve `agent.terminal.*` translation keys through the translate-fallback
 pipe (`AgentTranslateFallbackPipe`, exported by the root library) and degrade to
@@ -274,7 +276,7 @@ built-in English fallbacks when the host provides no translations.
 
 ### `<ngx-decaf-calendar>`
 
-Controlled month-grid calendar exported from the [`/calendar`](../src/calendar/README.md)
+Controlled month-grid calendar exported from the [`/calendar`](./calendar/README.md)
 entry point: a fixed six-week grid (leading/trailing days from adjacent months
 stay rendered and selectable), single-date selection, host-owned event markers
 (up to three colour dots per day plus a `+N` overflow counter) and month
@@ -297,7 +299,7 @@ Outputs: `dateSelectedEvent` (`CalendarSelectionEvent`: `{ date, previousDate, y
 with `direction` of `previous`, `next` or `today`). Keyboard navigation (arrows move by day/week,
 `Home`/`End` jump to the week edges) with a roving tabindex is built in. The accessible-label inputs
 (`label`, `previousMonthLabel`, `nextMonthLabel`, `todayLabel`), the `instanceId` prefix and the
-exported pure date helpers are documented in [calendar/README.md](../src/calendar/README.md).
+exported pure date helpers are documented in [calendar/README.md](./calendar/README.md).
 
 ```html
 <ngx-decaf-calendar
@@ -332,17 +334,16 @@ interface: every consumer — the layout, the CRUD field, the rendering engine a
 `NgxFormService` — reads only that boolean and never re-evaluates authored
 metadata. There is no contract version or shared fixture.
 
-Two kinds of authored visibility exist and they have different DOM effects:
+Two kinds of authored visibility exist. They differ in what `includeHidden` can do:
 
 - **Hide gates** (`@hideOn(...)`, `@hideFor(...)`, `@hidden(...)`, or an authored
-  `props.hidden` value): the field stays in the render tree, hidden via
-  `[hidden]`/`dcf-hidden`, but it is excluded from form participation — no
-  control is registered, it contributes no validation, and it submits no payload
-  key. This keeps server-managed columns such as `createdAt` / `updatedAt` out
+  `props.hidden` value): a hidden field creates nothing — no component, no
+  layout column, no form control, no validation and no payload key — unless
+  `includeHidden` is set (below). This keeps server-managed columns such as `createdAt` / `updatedAt` out
   of create and update forms even when they are marked `@required()`.
 - **Render gates** (`@showFor(...)` / `@renderIf(...)`, and a render-kind
   `@visibleIf(...)`): when the gate is not satisfied the host is not rendered at
-  all — there is no field in the DOM to hide.
+  all, and `includeHidden` does not bring it back.
 
 ```ts
 @uimodel('decaf-crud-form')
@@ -359,9 +360,9 @@ class TimestampedModel extends Model {
 ```
 
 Set `includeHidden: true` on the field's `@uielement` props (or on a parent
-subtree) to opt a hidden field back into form participation: the control is
-registered, validated and submitted again. The field itself stays visually
-hidden — `includeHidden` restores participation, not visibility.
+subtree) to opt a hidden field back into form participation: the component is
+created, and its control is registered, validated and submitted. The field stays
+visually hidden — `includeHidden` restores participation, not visibility.
 
 ```ts
 @uielement('ngx-decaf-crud-field', {
@@ -386,7 +387,7 @@ removed; there is no mirror on the definition or its props. Read
 2. It computes the decision **once per render pass** and writes a single
    boolean, `props.visibility.hidden`, onto the emitted field definition.
    Render-gate failure is carried separately as `renderSatisfied: false`, which
-   removes the node instead of hiding it.
+   removes the node even when `includeHidden` is set.
 3. Consumers read only `props.visibility.hidden`; none of them re-invokes an
    authored `props.hidden` mapper or re-evaluates an operation or namespace
    array during change detection.
@@ -397,8 +398,8 @@ removed; there is no mirror on the definition or its props. Read
 
 ## Demo pages
 
-The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
-route per feature entry point, each exercising the public surface without a
+The demo app served by `npm run start` (`http://localhost:8110`) ships a lazy
+route for most feature entry points, each exercising the public surface without a
 backend. The routes in the table below live under the `/features` group and are
 driven by page models in `src/app/models/*PageModel.ts`, except `/features/diagrams`, which is a custom page component:
 
@@ -410,7 +411,11 @@ driven by page models in `src/app/models/*PageModel.ts`, except `/features/diagr
 | `/features/math`             | [`/math`](./math/README.md): `DcfMathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                            |
 | `/features/storyboard`       | [`/storyboard`](./storyboard/README.md): `DcfStoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                    |
 | `/features/diagrams`         | [`/diagrams`](./diagrams/README.md): `GraphRendererComponent` over an in-memory fixture node catalogue (no backend) with a two-node preview workflow and the input/output panels open                                                                                                                                                                  |
-| `/features/calendar`         | [`/calendar`](../src/calendar/README.md): `DcfCalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthNavigateEvent`, event add/remove with colour markers and locale following the app language                                                                                                                    |
+| `/features/calendar`         | [`/calendar`](./calendar/README.md): `DcfCalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthNavigateEvent`, event add/remove with colour markers and locale following the app language                                                                                                                    |
+| `/features/kanban`          | [`/kanban`](./kanban/README.md): `DcfKanbanBoardComponent` over an in-memory task list with a controls section (reset, state filters) |
+| `/features/scrum`           | [`/scrum`](./scrum/README.md): sprint selector, backlog and sprint board over the same in-memory tasks |
+| `/features/gantt`           | [`/gantt`](./gantt/README.md): `DcfGanttComponent` with a view-scale select and a last-event badge |
+| `/features/cron-selector`   | [`/cron`](./cron/README.md): `DcfCronBuilderComponent` with the current expression beside it |
 
 ## Running the graph UI against a backend
 
@@ -474,8 +479,8 @@ with the engine's structured error, anchors the failure on the node the run was 
 engine-level failure never reads as a neutral canvas), and records a `failed` entry in the console.
 See [Run console & failed-run surfacing](./workdocs/graph/run-console.md).
 
-**Editor side panels & typed inputs** — the floating Workflow inputs / Run result panels collapse to
-rails while the canvas re-fits around them; each typed workflow-input field can be dragged onto the
+**Editor side panels & typed inputs** — the workflow inputs and the run result are tabs (Parameters and
+Output) of the inspector dock, and the canvas re-fits when the dock opens, closes or resizes; each typed workflow-input field can be dragged onto the
 canvas (or placed with its `+` button) to move its input boundary, with the control type derived
 from the port's declared value schema. See
 [Editor side panels & typed workflow inputs](./workdocs/graph/editor-side-panels.md).
@@ -491,7 +496,8 @@ cannot overflow the page; a download action fetches the entire untruncated paylo
 detail endpoint (requires the run id and node id). See
 [Node I/O panel](./workdocs/graph/node-io-panel.md).
 
-**Editor chrome, pinning & transfer** — the editor ships a unified inspector dock
+**Editor chrome, pinning & transfer** — double click on a node opens the node details dialog (run
+inputs, node settings and run outputs side by side); the editor also ships a unified inspector dock
 (Parameters/Settings/Docs/Output), a trigger-first node picker, expression/condition editing,
 node disable + status pill, run-data viewer modes (`json|table|schema|raw|binary`), engine-capability
 gating, canvas zoom + expand/collapse-all, sticky notes, run-from-node / retry-from-failed-node,
@@ -604,11 +610,11 @@ If you have bug reports, questions or suggestions please [create a new issue](ht
 
 ## Contributing
 
-I am grateful for any contributions made to this project. Please read [this](./workdocs/98-Contributing.md) to get started.
+I am grateful for any contributions made to this project. Please read [this](./workdocs/tutorials/Contributing.md) to get started.
 
 ## Supporting
 
-The first and easiest way you can support it is by [Contributing](./workdocs/98-Contributing.md). Even just finding a typo in the documentation is important.
+The first and easiest way you can support it is by [Contributing](./workdocs/tutorials/Contributing.md). Even just finding a typo in the documentation is important.
 
 Financial support is always welcome and helps keep both me and the project alive and healthy.
 

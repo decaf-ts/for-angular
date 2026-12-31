@@ -2,7 +2,7 @@
 
 Capped, read-only rendering of a node's run inputs/outputs with a full-payload download.
 
-After a run, the node inspection split view renders each node's inputs (right pane) and outputs or error (left pane) through `GraphIoViewerComponent` (`app-graph-io-viewer`, standalone). The same component backs the workflow-input editor and node inspection surfaces, so every I/O pane shares one cap and one download path.
+After a run, each node's inputs and its outputs or error render through `GraphIoViewerComponent` (`app-graph-io-viewer`, standalone): in the left and right columns of the node details dialog, and together in the Output tab of the inspector dock. Every I/O pane shares one cap and one download path.
 
 ## Rendering cap
 
@@ -13,7 +13,7 @@ In `table` mode the cap also covers each row: both the row key and the cell text
 The cap is the `GRAPH_IO_PANEL_LIMIT` injection token (`{ bytes, lines }`), provided root-wide with the 256 KB / 2000-line default. Hosts override it with their own provider:
 
 ```typescript
-import { GRAPH_IO_PANEL_LIMIT } from "@decaf-ts/for-angular/graph";
+import { GRAPH_IO_PANEL_LIMIT } from "@decaf-ts/for-angular/diagrams";
 
 providers: [
   { provide: GRAPH_IO_PANEL_LIMIT, useValue: { bytes: 512 * 1024, lines: 4000 } },
@@ -37,7 +37,7 @@ The download action fetches the **entire untruncated payload from the server run
 
 ## Representations
 
-Three toggleable representations: `json` (default, pretty-printed), `table` (key/value row grid for records and arrays; array entries keyed `[index]`), and `raw` (pretty-printed text). In `json`/`raw` the cap applies to the single rendered text; in `table` each row's key and cell text are capped individually and the rows share the aggregate byte budget described under [Rendering cap](#rendering-cap).
+Five toggleable representations: `json` (default, pretty-printed), `table` (key/value row grid for records and arrays; array entries keyed `[index]`), `schema` (flattened structure of the value), `raw` (pretty-printed text) and `binary` (file previews). In `json`/`raw` the cap applies to the single rendered text; in `table` each row's key and cell text are capped individually and the rows share the aggregate byte budget described under [Rendering cap](#rendering-cap).
 
 ## Shared editor styles
 

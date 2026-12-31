@@ -93,11 +93,8 @@ split control and calls its save path directly.
   `src/app/pages/graph/README.md`); the Auto-save switch is
   `ngx-decaf-checkbox [switcher]="true"` bound one-way with `(changeEvent)` (never
   `[(checked)]`, which emits on first render).
-- Deferred to the pending spec round: the specs beside this file and
-  `src/theme/entry-tokens.spec.ts` still reference the removed BEM hooks
-  (`.graph-float-btn--*`, `.graph-float-zoom-level`) and the removed
-  `graph-toolbar.component.scss` entry; `src/app/pages/graph/graph.page.spec.ts` still
-  selects `button.graph-float-btn--run`.
+- Playwright specs under `tests/playwright/graph/` still select the removed
+  `.graph-float-btn--*` hooks.
 
 ## Accessibility
 

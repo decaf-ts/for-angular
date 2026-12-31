@@ -89,7 +89,8 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   `role="option"` with `aria-selected`, `aria-disabled` and per-instance ids. Keyboard:
   ArrowUp/Down with wrap (a closed trigger opens on ArrowDown), Home/End, Enter selects the
   active option exactly once through `handleSelect` (the path a click takes), Space toggles,
-  Escape closes and returns focus to the trigger, Tab closes without trapping, and a focus
+  Escape closes and returns focus to the trigger (it is default-prevented only when it closes an
+  open panel, so a hosting `ngx-decaf-dialog` stays open), Tab closes without trapping, and a focus
   move out of the control closes the panel. Disabled/readonly never open (readonly renders the
   plain-text branch). The wrapper raises to `z-30` while open so the panel is not covered by
   following fields.
