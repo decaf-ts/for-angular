@@ -22,4 +22,7 @@ export * from './renderable-component/renderable-component.directive';
 export * from './repository/repository.directive';
 export * from './svg/svg.directive';
 export * from './tooltip/tooltip.directive';
+export * from './virtual-for/config';
+export * from './virtual-for/virtual-for.directive';
+export * from './virtual-for/virtual-list';
 export * from './visible-when/visible-when.directive';
