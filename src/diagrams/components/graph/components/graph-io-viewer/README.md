@@ -36,7 +36,7 @@ Inputs: `title`, `value`, `error` (`{ name?, message?, stack? } | null`), `runId
   `errorMessage()` as message and `error.stack`, when present, as a `<pre>` projected into the
   alert content slot (`data-testid="graph-io-error-stack"`). The `<pre>` keeps line breaks
   (`whitespace-pre-wrap`), wraps (`break-words`), is selectable (`select-text`) and scrolls when
-  long (`max-h-64 overflow-auto`). The alert host carries `data-testid="graph-io-error"`. It binds
+  long (`max-h-96 overflow-auto`). The alert host carries `data-testid="graph-io-error"`. It binds
   the shared `graphIoErrorAlertTheme` (`theme.ts`) through `[theme]`: the icon sits at the top of
   the row (`items-start`), the surface has no border and no shadow, and the content drops the
   vertical divider line; the icon badge, the danger colors and the dark palette stay the alert
