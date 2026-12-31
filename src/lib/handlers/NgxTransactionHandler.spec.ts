@@ -279,7 +279,9 @@ describe('NgxTransactionHandler', () => {
     );
     expect(model).toMatchObject({ name: 'changed' });
 
-    const loggedError = vi.spyOn(getLogger(component).for(component), 'error');
+    const loggedError = vi
+      .spyOn(Object.getPrototypeOf(getLogger(component)), 'error')
+      .mockImplementation(() => undefined);
     const aborted = await component.submit({
       ...event({ name: 'hook failure' }),
       handlers: {

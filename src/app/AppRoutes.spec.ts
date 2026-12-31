@@ -176,6 +176,7 @@ describe('AppRoutes — login variants', () => {
       'user-request',
       'feature-flags',
       'form-elements',
+      'ascii',
     ]);
 
     const cron = nestedByPath('cron-selector')!;
@@ -413,5 +414,18 @@ describe('AppRoutes — login variants', () => {
       expect(routeKey(child, 'roles')).toEqual(['unit.reader']);
       expect(routeKey(child, 'namespaces')).toEqual(['unit']);
     }
+  });
+});
+
+describe('appConfig — unchanged without Sentry', () => {
+  it('imports appConfig and AppRoutes without throwing and transforms routes', async () => {
+    const { appConfig } = await import('./app.config');
+    expect(Array.isArray(appConfig.providers)).toBe(true);
+    expect(appConfig.providers.length).toBeGreaterThan(0);
+    const routes = toAngularRoutes(AppRoutes as never as Parameters<typeof toAngularRoutes>[0], {});
+    expect(routes.map((route) => route.path)).toEqual(expect.arrayContaining(['', 'login', 'features']));
+    const login = routes.find((route) => route.path === 'login');
+    expect(typeof login?.loadComponent).toBe('function');
+    expect(login?.data).toEqual({ showMenu: false, showHeader: false });
   });
 });

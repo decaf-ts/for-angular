@@ -40,7 +40,8 @@
       "featureFlags": "Feature flags",
       "stepsForm": "Formulário em etapas",
       "userRequest": "Pedido de utilizador",
-      "formElements": "Elementos de formulário"
+      "formElements": "Elementos de formulário",
+      "ascii": "Arte ASCII"
     },
     "demos": {
       "label": "Demos",
@@ -140,6 +141,67 @@
     "result_label": "Resultado",
     "error": "Não foi possível calcular esta fórmula.",
     "empty": "Digite uma fórmula para ver o resultado."
+  },
+  "asciiPage": {
+    "title": "Arte ASCII",
+    "intro": "Arte ASCII animada e banners em letras de bloco da entrada secundária ascii.",
+    "sections": {
+      "pieces_title": "Peças",
+      "pieces_note": "Peças estáticas, animadas, movidas por opções e fornecidas diretamente.",
+      "canvas_title": "Canvas e mono",
+      "canvas_note": "As peças coloridas são desenhadas num canvas; mono força a mesma peça num pre de texto.",
+      "width_title": "Largura",
+      "width_note": "Caracteres de largura total ocupam duas células; cellWidth indica a largura de cada caractere.",
+      "playback_title": "Reprodução da animação",
+      "playback_note": "Taxa de quadros, opções e a substituição motion controlam a reprodução.",
+      "themes_title": "Temas",
+      "themes_note": "Entradas parciais de tema são fundidas sobre o tema padrão do componente.",
+      "banner_title": "Banner ASCII",
+      "banner_note": "Banners em letras de bloco com fontes, sombras, efeitos e cores.",
+      "mounting_title": "Montagem direta",
+      "mounting_note": "A função mount() direta controla qualquer elemento com uma peça carregada.",
+      "library_title": "Resumo da biblioteca",
+      "library_note": "Contagens e metadados lidos das exportações públicas ascii."
+    },
+    "labels": {
+      "static_piece": "Peça estática por nome",
+      "animated_piece": "Peça animada por nome com taxa de quadros",
+      "options_piece": "Peça com opções",
+      "direct_piece": "Objeto de peça direto",
+      "canvas_piece": "Peça colorida no canvas",
+      "mono_piece": "Peça colorida forçada a texto",
+      "width_piece": "Caracteres estreitos e de largura total",
+      "custom_ascii_theme": "Tema ascii personalizado",
+      "custom_banner_theme": "Tema de banner personalizado",
+      "banner_default": "Banner padrão",
+      "banner_typed": "Banner digitado com opções individuais",
+      "banner_options": "Banner com objeto de opções",
+      "banner_colored": "Banner colorido no canvas"
+    },
+    "width": {
+      "char": "Caractere",
+      "cells": "Células"
+    },
+    "playback": {
+      "pause": "Pausar animação",
+      "play": "Reproduzir animação",
+      "motion_note": "Reprodução forçada independentemente da preferência de movimento reduzido."
+    },
+    "mount": {
+      "mounted": "Peça montada: {{name}}",
+      "aria": "Molduras montadas diretamente com mount()"
+    },
+    "library": {
+      "version": "Versão original",
+      "pieces": "Peças",
+      "canvas_pieces": "Peças em canvas",
+      "fonts": "Fontes de banner",
+      "shadows": "Sombras de banner",
+      "known_piece": "isPiece('donut')",
+      "banner_name": "Nome de banner('ASCII')",
+      "translatable_note": "Todo o texto da página é traduzido pelos catálogos da aplicação.",
+      "editable_note": "A arte ASCII é gerada a partir da porta original fixada por paridade."
+    }
   },
   "barcodePage": {
     "title": "Código de barras",

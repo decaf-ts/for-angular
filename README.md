@@ -2,8 +2,9 @@
 
 # Decaf's Angular Module
 
-> Release candidate for **v0.11.0** — the clean-break modular entry-point release. See
-> [workdocs/reports/RELEASE_NOTES.md](./workdocs/reports/RELEASE_NOTES.md) for ticket summaries.
+> Current package version: **1.7.2** (see `package.json`). See
+> [workdocs/reports/CHANGELOG.md](./workdocs/reports/CHANGELOG.md) for release history
+> and [workdocs/reports/DEPENDENCIES.md](./workdocs/reports/DEPENDENCIES.md) for the dependency set.
 
 ![Licence](https://img.shields.io/github/license/decaf-ts/for-angular.svg?style=plastic)
 ![GitHub language count](https://img.shields.io/github/languages/count/decaf-ts/for-angular?style=plastic)
@@ -72,6 +73,11 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
+| `@decaf-ts/for-angular/camera` | none | [camera/README.md](./camera/README.md) |
+| `@decaf-ts/for-angular/scanner` | `@zxing/ngx-scanner@^21.0.0`, `@zxing/library@^0.21.3`, `@zxing/browser@^0.1.4` (not declared as package peers; install in apps that import `/scanner`) | [scanner/README.md](./scanner/README.md) |
+| `@decaf-ts/for-angular/ascii` | none | [ascii/README.md](./ascii/README.md) |
+| `@decaf-ts/for-angular/ascii-kit` | none | [ascii-kit/README.md](./ascii-kit/README.md) |
+| `@decaf-ts/for-angular/ascii-core` | none | [ascii-core/README.md](./ascii-core/README.md) |
 
 The model builder lives in the `/builders` entry point together with the dashboard
 builder: import `DcfModelBuilderComponent` from `@decaf-ts/for-angular/builders`
@@ -80,8 +86,20 @@ builder: import `DcfModelBuilderComponent` from `@decaf-ts/for-angular/builders`
 Every entry point can be imported independently from the packed npm artifact.
 Feature-to-feature dependencies are **`/scrum → /kanban`** (the sprint board and
 backlog compose the shared Kanban primitives instead of shipping a second
-drag/drop engine). `/diagrams` receives its code-editor and model-builder
-surfaces through injection tokens, so it does not import those entry points.
+drag/drop engine), and **`/ascii → /ascii-kit → /ascii-core`** (`/ascii` keeps a
+deprecated `kit` namespace re-export from `/ascii-kit` for one minor and
+re-exports `banner()` and the piece types from `/ascii-core` through its
+`src/ascii/banner.ts` and `src/ascii/types.ts` shims; `/ascii-kit` builds on the
+`/ascii-core` piece contract and `banner()` without depending on the piece
+registry or the Angular components). `/diagrams` receives its code-editor and
+model-builder surfaces through injection tokens, so it does not import those
+entry points.
+
+Because `/ascii` statically re-exports the deprecated `kit` alias, importing
+`/ascii` still brings the `/ascii-kit` implementation into the bundle: the demo
+`/features/ascii` route chunk includes the kit code and no separate kit chunk is
+emitted yet. The split only reduces that chunk after the one-minor compatibility
+alias is removed.
 
 ### Compatibility
 
@@ -159,7 +177,11 @@ Four CRD chart layout components backed by Apache ECharts are exported from the
 `ngx-decaf-pie-chart` and `ngx-decaf-scatter-chart` (base:
 `ngx-decaf-chart`). In `READ` operation each renders its dataset; in
 `CREATE`/`UPDATE` it also renders its decorated configuration model through
-`ngx-decaf-renderer`.
+`ngx-decaf-renderer` (`DcfRendererComponent`). The same entry point exports the
+Apex-backed family (`ngx-decaf-apex-chart`, `ngx-decaf-apex-bar-chart`,
+`ngx-decaf-apex-line-chart`, `ngx-decaf-apex-pie-chart`,
+`ngx-decaf-apex-radar-chart`, `ngx-decaf-apex-radial-chart`) with the same
+binding contract, plus `VirtualDataset` for query-backed rows.
 
 | Binding          | Type                                   | Description                                                                    |
 | ---------------- | -------------------------------------- | ------------------------------------------------------------------------------ |

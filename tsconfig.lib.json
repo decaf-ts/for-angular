@@ -28,7 +28,10 @@
     "src/scanner/**/*.ts",
     "src/scrum/**/*.ts",
     "src/storyboard/**/*.ts",
-    "src/terminal/**/*.ts"
+    "src/terminal/**/*.ts",
+    "src/ascii-core/**/*.ts",
+    "src/ascii/**/*.ts",
+    "src/ascii-kit/**/*.ts"
   ],
   "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
 }

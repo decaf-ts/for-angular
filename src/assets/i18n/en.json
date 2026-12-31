@@ -40,7 +40,8 @@
       "featureFlags": "Feature flags",
       "stepsForm": "Stepped form",
       "userRequest": "User request",
-      "formElements": "Form elements"
+      "formElements": "Form elements",
+      "ascii": "ASCII art"
     },
     "demos": {
       "label": "Demos",
@@ -140,6 +141,67 @@
     "result_label": "Result",
     "error": "This formula could not be evaluated.",
     "empty": "Enter a formula to see its result."
+  },
+  "asciiPage": {
+    "title": "ASCII art",
+    "intro": "Animated ASCII art and block-letter banners from the ascii secondary entry.",
+    "sections": {
+      "pieces_title": "Pieces",
+      "pieces_note": "Static, animated, option-driven and directly supplied pieces.",
+      "canvas_title": "Canvas and mono",
+      "canvas_note": "Coloured pieces draw on a canvas; mono forces the same piece into a text pre.",
+      "width_title": "Width handling",
+      "width_note": "Full-width characters take two cells; cellWidth reports the width of each character.",
+      "playback_title": "Animation playback",
+      "playback_note": "Frame rate, options and the motion override control playback.",
+      "themes_title": "Themes",
+      "themes_note": "Partial theme inputs merge over the default component theme.",
+      "banner_title": "ASCII banner",
+      "banner_note": "Block-letter banners with fonts, shadows, effects and colours.",
+      "mounting_title": "Direct mounting",
+      "mounting_note": "The raw mount() function drives any element with a loaded piece.",
+      "library_title": "Library summary",
+      "library_note": "Counts and metadata read from the public ascii exports."
+    },
+    "labels": {
+      "static_piece": "Static piece by name",
+      "animated_piece": "Animated piece by name with fps override",
+      "options_piece": "Piece with options",
+      "direct_piece": "Direct piece object",
+      "canvas_piece": "Coloured piece on canvas",
+      "mono_piece": "Coloured piece forced to text",
+      "width_piece": "Mixed narrow and full-width characters",
+      "custom_ascii_theme": "Custom ascii theme",
+      "custom_banner_theme": "Custom banner theme",
+      "banner_default": "Default banner",
+      "banner_typed": "Typed banner with individual options",
+      "banner_options": "Banner with options object",
+      "banner_colored": "Coloured banner on canvas"
+    },
+    "width": {
+      "char": "Character",
+      "cells": "Cells"
+    },
+    "playback": {
+      "pause": "Pause animation",
+      "play": "Play animation",
+      "motion_note": "Playback forced on regardless of reduced-motion preference."
+    },
+    "mount": {
+      "mounted": "Mounted piece: {{name}}",
+      "aria": "Box frames mounted directly with mount()"
+    },
+    "library": {
+      "version": "Upstream version",
+      "pieces": "Pieces",
+      "canvas_pieces": "Canvas pieces",
+      "fonts": "Banner fonts",
+      "shadows": "Banner shadows",
+      "known_piece": "isPiece('donut')",
+      "banner_name": "banner('ASCII') name",
+      "translatable_note": "All page text is translated through the app catalogs.",
+      "editable_note": "ASCII art is generated from the parity-pinned upstream port."
+    }
   },
   "barcodePage": {
     "title": "Barcode",

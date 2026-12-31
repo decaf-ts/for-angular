@@ -6,16 +6,18 @@ engine pinning routes (`POST`/`DELETE /graph/runs/{runId}/nodes/{nodeId}/pin`,
 design spec §12); the pin is always addressed against the run that produced the
 data.
 
-> The graph subsystem is **in-repo only** (`src/diagrams/components/graph`).
-> It is not exported from the published `@decaf-ts/for-angular` entry point, so
-> the imports below are repository-relative, not package-subpath imports.
+> The graph subsystem lives at `src/diagrams/components/graph` and is published
+> through the `/diagrams` secondary entry point (`@decaf-ts/for-angular/diagrams`),
+> not from the root `@decaf-ts/for-angular` entry point. Import graph classes
+> from `@decaf-ts/for-angular/diagrams`; a helper that is not re-exported there
+> (such as `GraphNodePinningService`) keeps its in-repo relative path.
 
 ## Pin / Unpin
 
 ```typescript
 import { Component, inject } from "@angular/core";
 import { GraphNodePinningService } from "../diagrams/components/graph/components/graph-node-inspection/graph-node-pinning.service";
-import { GraphEngineCapabilityService } from "../diagrams/components/graph/capabilities";
+import { GraphEngineCapabilityService } from "@decaf-ts/for-angular/diagrams";
 
 @Component({
   template: `
@@ -73,7 +75,7 @@ event stream reports `node.pinned` / `node.unpinned` envelopes. Project both
 through the shared state mapper:
 
 ```typescript
-import { GraphExecutionStateMapper } from "../diagrams/components/graph/execution";
+import { GraphExecutionStateMapper } from "@decaf-ts/for-angular/diagrams";
 
 const mapper = new GraphExecutionStateMapper();
 const nodeStates = {};

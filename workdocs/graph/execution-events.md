@@ -4,9 +4,10 @@ The canonical run lifecycle is remote and asynchronous: the editor creates a run
 over HTTP and folds the run-scoped SSE event stream into node/edge UI state. No
 execution engine code runs in the browser.
 
-> The graph subsystem is **in-repo only** (`src/diagrams/components/graph`).
-> It is not exported from the published `@decaf-ts/for-angular` entry point, so
-> the imports below are repository-relative, not package-subpath imports.
+> The graph subsystem lives at `src/diagrams/components/graph` and is published
+> through the `/diagrams` secondary entry point (`@decaf-ts/for-angular/diagrams`),
+> not from the root `@decaf-ts/for-angular` entry point. Import graph classes
+> from `@decaf-ts/for-angular/diagrams`.
 
 ## Clients and stores
 
@@ -24,7 +25,7 @@ execution engine code runs in the browser.
 
 ```typescript
 import { inject } from "@angular/core";
-import { GraphRunClient, GraphRunEventClient, graphRunState } from "../diagrams/components/graph/runs";
+import { GraphRunClient, GraphRunEventClient, graphRunState } from "@decaf-ts/for-angular/diagrams";
 
 export class GraphRunnerComponent {
   private readonly runs = inject(GraphRunClient);
@@ -47,7 +48,7 @@ canonical event envelopes into node and edge UI state maps; this is the same
 mapping used by the state store's DECAF-48 inspection parity:
 
 ```typescript
-import { GraphExecutionStateMapper } from "../diagrams/components/graph/execution";
+import { GraphExecutionStateMapper } from "@decaf-ts/for-angular/diagrams";
 
 const mapper = new GraphExecutionStateMapper();
 const nodeStates = {};

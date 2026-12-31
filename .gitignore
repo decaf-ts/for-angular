@@ -271,8 +271,7 @@ CLAUDE.md
 lefthook-local.yml
 
 /graphify-out
-/graphify-out
-/graphify-out
+/.ui*
 /.harness-eval
 
 # Local files

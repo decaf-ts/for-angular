@@ -590,7 +590,8 @@ describe('DcfCrudWizardComponent', () => {
       fixture.componentRef.setInput('handlers', {
         [CRUD_WIZARD_PAGE_CHANGE_HANDLER]: vi.fn().mockReturnValue(deferred.promise),
       });
-      const logSpy = vi.spyOn(component['log'].for(component.handleNext), 'error').mockImplementation(() => undefined);
+      const logError = vi.fn();
+      const forSpy = vi.spyOn(component['log'], 'for').mockReturnValue({ error: logError } as never);
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       component.handleNext(false);
       expect(component['busy']()).toBe(true);
@@ -598,8 +599,9 @@ describe('DcfCrudWizardComponent', () => {
       await vi.waitFor(() => expect(component['busy']()).toBe(false));
       expect(component['currentPage']()).toBe(1);
       expect(component['busy']()).toBe(false);
-      expect(logSpy).toHaveBeenCalledWith('Page change callback failed', expect.objectContaining({ message: 'save failed' }));
+      expect(logError).toHaveBeenCalledWith('Page change callback failed', expect.objectContaining({ message: 'save failed' }));
       expect(consoleSpy.mock.calls.flat().join(' ')).not.toContain('save failed');
+      forSpy.mockRestore();
       consoleSpy.mockRestore();
     });
 

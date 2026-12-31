@@ -51,7 +51,11 @@ Four CRD chart layout components backed by Apache ECharts are exported from the
 `ngx-decaf-pie-chart` and `ngx-decaf-scatter-chart` (base:
 `ngx-decaf-chart`). In `READ` operation each renders its dataset; in
 `CREATE`/`UPDATE` it also renders its decorated configuration model through
-`ngx-decaf-renderer`.
+`ngx-decaf-renderer` (`DcfRendererComponent`). The same entry point exports the
+Apex-backed family (`ngx-decaf-apex-chart`, `ngx-decaf-apex-bar-chart`,
+`ngx-decaf-apex-line-chart`, `ngx-decaf-apex-pie-chart`,
+`ngx-decaf-apex-radar-chart`, `ngx-decaf-apex-radial-chart`) with the same
+binding contract, plus `VirtualDataset` for query-backed rows.
 
 | Binding          | Type                                   | Description                                                                    |
 | ---------------- | -------------------------------------- | ------------------------------------------------------------------------------ |

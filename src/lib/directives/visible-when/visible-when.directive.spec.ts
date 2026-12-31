@@ -170,7 +170,9 @@ describe('DcfVisibleWhenDirective', () => {
   });
 
   it('default and unknown rule: omitted rule uses default; unknown name hides and warns', async () => {
-    const warn = vi.spyOn(getLogger(DcfVisibleWhenDirective), 'warn').mockImplementation(() => undefined);
+    const warn = vi
+      .spyOn(Object.getPrototypeOf(getLogger(DcfVisibleWhenDirective)), 'warn')
+      .mockImplementation(() => undefined);
     const other = vi.fn(() => false);
     const fixture = await render(NamedRuleHostComponent, { default: () => true, other });
     const root = fixture.nativeElement as HTMLElement;

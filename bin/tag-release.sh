@@ -1,7 +1,13 @@
 #!/bin/bash -e
 
 current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
-if [[ "$current_branch" != "master" && "$current_branch" != "main" ]]; then
+ALLOW_FROM_BRANCH=0
+for arg in "$@"; do
+  if [[ "$arg" == "--allow-from-branch" ]]; then
+    ALLOW_FROM_BRANCH=1
+  fi
+done
+if [[ "$ALLOW_FROM_BRANCH" != "1" && "$current_branch" != "master" && "$current_branch" != "main" ]]; then
   echo "Error: release must be run from 'master' or 'main' branch. Current branch: $current_branch" >&2
   exit 1
 fi
@@ -105,6 +111,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --private)
       PUBLISH_ACCESS_FLAG="private"
+      shift
+      ;;
+    --allow-from-branch)
       shift
       ;;
     --)

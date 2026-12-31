@@ -2,5 +2,6 @@
 
 # Decaf's Angular Module
 
-> Release candidate for **v0.11.0** — the clean-break modular entry-point release. See
-> [workdocs/reports/RELEASE_NOTES.md](./workdocs/reports/RELEASE_NOTES.md) for ticket summaries.
+> Current package version: **1.7.2** (see `package.json`). See
+> [workdocs/reports/CHANGELOG.md](./workdocs/reports/CHANGELOG.md) for release history
+> and [workdocs/reports/DEPENDENCIES.md](./workdocs/reports/DEPENDENCIES.md) for the dependency set.

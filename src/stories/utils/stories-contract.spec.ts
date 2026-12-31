@@ -9,6 +9,7 @@ import { join, posix } from 'node:path';
 
 /** Stories of `src/stories` that show no single component. */
 const STAYS = [
+  'ascii/',
   'configure.stories.ts',
   'dashboard.page.stories.ts',
   'form-elements-gallery.stories.ts',

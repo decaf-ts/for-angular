@@ -15,19 +15,7 @@
  * MIGRATION NOTES — decisions taken while porting from `for-angular`, to revisit as the port advances.
  * Remove each entry once the underlying divergence is resolved; do not let these casts calcify.
  *
- * 1. `child.props as IFormComponentProperties` in `fromFieldDefinition` (addControlFromProps call).
- *    A `FieldDefinition.props` here is `AngularFieldDefinition`, an open record, while
- *    `NgxFormService.addControlFromProps` demands the closed `IFormComponentProperties`
- *    (name, path, type, value). Upstream compiles because its `props` type is narrower.
- *    Consolidate by tightening `AngularFieldDefinition` — or by having the field definition
- *    carry `IFormComponentProperties` directly — rather than by widening the service signature.
- *
- * 2. `asLength(props.pages)` in `render`, where upstream reads `(props.pages ?? 0) >= 1`.
- *    Local `pages` is `number | IPagedComponentProperties[]`; upstream's is a plain number.
- *    `asLength` is the same helper `NgxFormService` already applies to this field, so both
- *    sides agree today. Once `pages` settles on one shape, drop the helper at the comparison.
- *
- * 3. `getModal` returns `modal as unknown as IDecafModal`: `IDecafModal` (`@decaf-ts/ui-decorators`)
+ * 1. `getModal` returns `modal as unknown as IDecafModal`: `IDecafModal` (`@decaf-ts/ui-decorators`)
  *    types the contract around plain `DecafComponent` properties (`isOpen: boolean`), while the
  *    local signal-based `DcfModalComponent` exposes `isOpen()` as a `ModelSignal` and
  *    intentionally does not declare `implements IDecafModal` — declaring it cannot compile
@@ -35,7 +23,7 @@
  *    runtime, so the cast stands for as long as upstream `ui-decorators` types the contract
  *    around plain properties.
  *
- * 4. DECISION (2026-09-23, BUG-22-09-2026-08) — DIVERGES FROM UPSTREAM. `NgxFormService.getFormData`
+ * 2. DECISION (2026-09-23, BUG-22-09-2026-08) — DIVERGES FROM UPSTREAM. `NgxFormService.getFormData`
  *    coerces a checkbox by the model's declared property type (`Metadata.type(...)?.name`, the
  *    model passed in by the submitting form): `String` -> string, `Boolean` -> `true`/`false`.
  *    Upstream keeps a string as is and defaults anything else to `false`; `DemoModel.agree` is
@@ -91,7 +79,6 @@ import type { IListMetadata } from '../components/list/theme';
 import { NgxFormService, NgxRouterService } from '../services';
 import { AngularEngineKeys, BaseComponentProps } from '../shared/constants';
 import {
-  asLength,
   getLogger,
   isDefinitionVisibilityHidden,
   isFormOperation,
@@ -118,6 +105,22 @@ import { resolveEvent, resolveHandler, runRenderHooks, writeRegistry } from './u
 import { uiDecorationOf, uiListModelOf, uiModelOf, uiPropertiesOf } from './uidecorators/readers';
 
 export type { DynamicComponentEntry } from './types';
+
+/**
+ * @description Reads the current decoration metadata revision for cache invalidation.
+ * @summary `Metadata.revision` increments whenever decoration metadata changes, so
+ * caches keyed on this value discard entries built from an earlier revision.
+ * Returns `NaN` when `Metadata.revision` is missing or non-finite, so cached
+ * revisions never compare equal and every entry rebuilds (fail-safe).
+ * @return {number} The current metadata revision, or `NaN` when unavailable or non-finite.
+ * @function metadataRevisionOf
+ * @private
+ * @memberOf module:lib/engine/NgxRenderingEngine
+ */
+function metadataRevisionOf(): number {
+  const revision = (Metadata as unknown as { readonly revision?: unknown }).revision;
+  return typeof revision === 'number' && Number.isFinite(revision) ? revision : NaN;
+}
 
 /**
  * @description Resolves the decorated constructor of a model source.
@@ -335,6 +338,80 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
 
   /** @description Cached immutable-by-convention list item metadata, keyed by decorated model class. */
   private static readonly listItemMetadata = new WeakMap<Constructor<Model>, IListMetadata>();
+
+  /**
+   * @description Cached `@hideOn` operation lists keyed by owning model constructor and property name.
+   * @summary Each entry records the `Metadata.revision` it was read under, so metadata
+   * changes rebuild the operation map instead of serving stale operations.
+   * @private
+   */
+  private static readonly hiddenOperationsCache = new WeakMap<
+    Constructor<Model>,
+    { revision: number; operations: Map<string, string[] | undefined> }
+  >();
+
+  /**
+   * @description Cached `@uichild` property key lists keyed by model constructor.
+   * @summary Each entry records the `Metadata.revision` used to collect the keys, so a
+   * metadata change rebuilds the list instead of reusing stale child properties.
+   * @private
+   */
+  private static readonly childPropertyCache = new WeakMap<Constructor<Model>, { revision: number; keys: string[] }>();
+
+  /**
+   * @description Returns a defensive copy of the cached `@hideOn` operations for a child property.
+   * @summary Reads `Metadata.get(owner, getUIAttributeKey(name, UIKeys.HIDDEN))` and
+   * memoizes an internal copy of the result per owner constructor and property name,
+   * invalidated by `Metadata.revision`. Non-array values normalize to `undefined`;
+   * `undefined` results are cached too so repeated renders do not re-read metadata.
+   * Both the cached array and each returned array are separate copies, so caller
+   * mutations cannot poison later renders.
+   * @param {Constructor<Model>} owner - Owning model constructor.
+   * @param {string} name - Child element property name.
+   * @return {string[]|undefined} A fresh copy of the hidden operations, or `undefined` when none are declared.
+   * @private
+   */
+  private static hiddenOperationsFor(owner: Constructor<Model>, name: string): string[] | undefined {
+    const revision = metadataRevisionOf();
+    let entry = NgxRenderingEngine.hiddenOperationsCache.get(owner);
+    if (!entry || entry.revision !== revision) {
+      entry = { revision, operations: new Map<string, string[] | undefined>() };
+      NgxRenderingEngine.hiddenOperationsCache.set(owner, entry);
+    }
+    if (entry.operations.has(name)) {
+      const cached = entry.operations.get(name);
+      return cached ? [...cached] : undefined;
+    }
+    const value = Metadata.get(owner, getUIAttributeKey(name, UIKeys.HIDDEN));
+    const operations = Array.isArray(value) ? [...(value as string[])] : undefined;
+    entry.operations.set(name, operations);
+    return operations ? [...operations] : undefined;
+  }
+
+  /**
+   * @description Returns a defensive copy of the cached `@uichild` property keys for a model constructor.
+   * @summary Walks `uiPropertiesOf(ctor)` once per constructor and metadata revision and
+   * keeps only properties whose decoration includes `UIKeys.CHILD`, so `definitionModel`
+   * does not re-inspect every property on each render. The cached array is never
+   * exposed; every call returns a fresh copy so caller mutations cannot poison the cache.
+   * @param {Constructor<Model>} ctor - Model constructor to inspect.
+   * @return {string[]} A fresh copy of the cached child property names.
+   * @private
+   */
+  private static childPropertiesFor(ctor: Constructor<Model>): string[] {
+    const revision = metadataRevisionOf();
+    let entry = NgxRenderingEngine.childPropertyCache.get(ctor);
+    if (!entry || entry.revision !== revision) {
+      const keys: string[] = [];
+      for (const key of uiPropertiesOf(ctor)) {
+        const decorations = uiDecorationOf(ctor, key);
+        if (UIKeys.CHILD in decorations) keys.push(key);
+      }
+      entry = { revision, keys };
+      NgxRenderingEngine.childPropertyCache.set(ctor, entry);
+    }
+    return [...entry.keys];
+  }
 
   /** @description Fixed selector used when a model declares list mode. */
   static readonly LIST_CONTAINER_TAG = ENGINE_LIST_CONTAINER_TAG;
@@ -629,7 +706,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * builds a per-tree session, prepares the definition tree (form state when applicable), materializes
    * the root node and returns a structured {@link IDcfRenderResult}. Child definitions are returned
    * unmaterialized so each descendant goes through the same pipeline (recursively, via the public
-   * renderer component or {@link NgxRenderingEngine.renderNode}).
+   * renderer component or {@link NgxRenderingEngine.renderNode}). A root form is array-backed when
+   * `pages` declares at least one page (a positive page count or a non-empty page array) or `multiple`
+   * is true.
    * @param {IDcfRenderRequest} request - The normalized render request.
    * @return {IDcfRenderResult} The materialized root result with pending child definitions.
    * @throws {InternalError} When the request is invalid or rendering fails.
@@ -661,7 +740,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         fieldDef = this.toFieldDefinition(definitionModel, {
           ...(request.globals ?? {}),
           ...(operation !== undefined ? { operation } : {}),
-        }) as AngularFieldDef;
+        });
         for (const [key, value] of Object.entries(collectionChildValues)) {
           const child = fieldDef.children?.find(
             (definition) => definition.props?.['name'] === key || definition.props?.['childOf'] === key
@@ -680,7 +759,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         };
         fieldDef = {
           props,
-          children: source.children as unknown as AngularFieldDef[] | undefined,
+          children: source.children,
         } as unknown as AngularFieldDef;
         fieldDef.tag = '';
         if (typeof source.component === 'string') fieldDef.tag = source.component;
@@ -721,8 +800,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         inheritedIncludeHidden: request.globals?.['includeHidden'] === true,
         operation,
       });
-      const props = fieldDef.props as Partial<IFormComponentProperties>;
-      const isArray = asLength(props.pages) >= 1 || props.multiple === true;
+      const pages = fieldDef.props.pages;
+      const pageCount = typeof pages === 'number' ? pages : (pages?.length ?? 0);
+      const isArray = pageCount >= 1 || fieldDef.props.multiple === true;
       const formGroup =
         request.parentForm ??
         (!rootVisibility.shouldSkip && isFormOperation(operation)
@@ -817,14 +897,14 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * registration for editable children, and `pages` inheritance remain. Returns child definitions
    * ready for materialization.
    * @param {AngularFieldDef} fieldDef - The node definition whose children are prepared.
-   * @param {KeyValue} inputs - The node's final inputs.
+   * @param {IFormComponentProperties} inputs - The node's final inputs (intersected with `KeyValue`).
    * @param {NodeContext} ctx - The node context carrying the session.
    * @return {AngularFieldDef[]} Prepared child definitions.
    * @private
    */
   private prepareChildren(
     fieldDef: AngularFieldDef,
-    inputs: KeyValue,
+    inputs: IFormComponentProperties & KeyValue,
     ctx: NodeContext,
     inheritedHidden: boolean = false,
     inheritedIncludeHidden: boolean = false
@@ -866,8 +946,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
           : (child.props[BaseComponentProps.OPERATION] as OperationKeys | undefined);
       const readonly =
         parentReadonly ||
-        (childOperation === OperationKeys.UPDATE &&
-          NgxRenderingEngine.isLegacyReadonly(child.props as KeyValue, childOperation));
+        (childOperation === OperationKeys.UPDATE && NgxRenderingEngine.isLegacyReadonly(child.props, childOperation));
       if (readonly || !session.formGroup) {
         if (readonly) {
           child.props = {
@@ -882,11 +961,8 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       } else {
         NgxFormService.addControlFromProps(
           session.formGroup,
-          child.props as IFormComponentProperties,
-          {
-            ...inputs,
-            ...(session.parentProps ?? {}),
-          } as IFormComponentProperties,
+          child.props,
+          Object.assign({}, inputs, session.parentProps),
           NgxRenderingEngine.isDisplayOnly(child as AngularFieldDef)
         );
       }
@@ -912,7 +988,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       fieldDef.props[BaseComponentProps.OPERATION] === undefined
         ? session.operation
         : (fieldDef.props[BaseComponentProps.OPERATION] as CrudOperations | string | undefined);
-    const inputs: KeyValue = { ...fieldDef.props };
+    const inputs: IFormComponentProperties & KeyValue = { ...fieldDef.props };
     const result: IDcfRenderResult = {
       componentType: undefined,
       inputs,
@@ -1178,7 +1254,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * legacy AD-024 rule (see `INCLUDE-HIDDEN.md`) reads the `@hideOn` operations from the model
    * metadata (`getUIAttributeKey(prop, UIKeys.HIDDEN)`) while the owning model is still known, and
    * stores them under `props[NgxRenderingEngine.HIDDEN_ON_KEY]`. ui-decorators recurses through this
-   * method for `@uichild` models, so every depth is stamped with its own owner class.
+   * method for `@uichild` models, so every depth is stamped with its own owner class. Hidden metadata
+   * reads are memoized per owner constructor and `Metadata.revision`; the returned definition is
+   * still materialized per render.
    * @param {M} model - Model being converted
    * @param {Record<string, unknown>} [globalProps] - Global props
    * @param {boolean} [generateId] - Whether ui-decorators generates ids
@@ -1196,7 +1274,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     for (const child of definition.children ?? []) {
       const name = (child.props as KeyValue | undefined)?.['name'];
       if (typeof name !== 'string' || !name) continue;
-      const operations = Metadata.get(owner, getUIAttributeKey(name, UIKeys.HIDDEN));
+      const operations = NgxRenderingEngine.hiddenOperationsFor(owner, name);
       if (Array.isArray(operations) && operations.length)
         child.props = { ...child.props, [NgxRenderingEngine.HIDDEN_ON_KEY]: [...operations] };
     }
@@ -1230,15 +1308,16 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @summary Array-valued `@uichild` properties hold fieldset data, not a child schema. The
    * ui-decorators renderer expects a model instance there, so derive the schema from its declared
    * child model while leaving the actual model and its collection untouched for form and persistence.
+   * The `@uichild` property key list is memoized per constructor and metadata revision; array-valued
+   * child data is still cloned away from the derived view.
    * @param {Model} model - Model whose decorated definition is requested.
    * @return {Model} Original model, or a shallow view with collection-valued child data omitted.
    * @private
    */
   private definitionModel(model: Model, collectionChildValues?: KeyValue): Model {
     let definitionModel = model;
-    for (const key of uiPropertiesOf(model.constructor as Constructor<Model>)) {
-      const decorations = uiDecorationOf(model.constructor as Constructor<Model>, key);
-      if (!(UIKeys.CHILD in decorations) || !Array.isArray((model as KeyValue)[key])) continue;
+    for (const key of NgxRenderingEngine.childPropertiesFor(model.constructor as Constructor<Model>)) {
+      if (!Array.isArray((model as KeyValue)[key])) continue;
       if (collectionChildValues) collectionChildValues[key] = (model as KeyValue)[key];
       if (definitionModel === model) {
         definitionModel = Object.assign(Object.create(Object.getPrototypeOf(model)), model) as Model;

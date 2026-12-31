@@ -30,7 +30,10 @@
       "./src/calendar",
       "./src/camera",
       "./src/scanner",
-      "./src/terminal"
+      "./src/terminal",
+      "./src/ascii-core",
+      "./src/ascii",
+      "./src/ascii-kit"
     ],
     "exclude": [
       "cli.(ts|js)"

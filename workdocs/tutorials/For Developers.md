@@ -29,16 +29,13 @@ Changing:
 
 ### Installation
 
-Requirements: Node.js 22 or newer and npm 11.
+Requirements: Node.js 22 or newer and npm 10 or newer.
 
-Run `npm install` (or `npm run do-install` if you have private dependencies and a `.token` file) to install the dependencies:
-
-If this is the first time you are running this command, it will also (according to your choices:
-
-- update this repository's dependencies to their latest version;
-- creates the various token files which you can leave empty unless you have private dependencies or publish to private registries
-- delete the `postinstall` script from `package.json`;
-- try to commit the updated `package.json` and deleted files (having ssh access helps here);
+Run `npm install` (or `npm run do-install` when installing private `@decaf-ts/*` dependencies with an `NPM_TOKEN`
+or `.npmtoken`) to install the dependencies. `postinstall` runs `npm run patch-env`, which renders
+`envs/env.template` into `src/environments/environment.ts` using the selected `ENV_CONTEXT`
+(`.env.local` by default; `patch-env:local|dev|prod` select the context). `do-install` also regenerates the
+icon sprites and the Tailwind library CSS (`build:icons`, `build:lib-css`).
 
 ### Scripts
 
@@ -72,14 +69,16 @@ npx ng build for-angular --configuration development
 
 Other scripts kept from the template:
 
-- `do-install` - sets a `TOKEN` environment variable to the contents of `.token` and runs npm install (useful when you
-  have private dependencies);
+- `do-install` - installs dependencies with `NPM_TOKEN` (falling back to `.npmtoken`), then builds the icon sprites and
+  Tailwind library CSS;
 - `update-scripts`: will pull the GitHub actions, templates, and style configs from the [for-angular](https://github.com/decaf-ts/for-angular) repository, overwriting the existing.
-- `on-first-run`: will run the initial setup script;
+- `on-first-run`: runs `npx update-scripts --boot` for the initial template setup;
 - `set-git-auth` - change git config to include the token (no longer requires manual auth);
-- `postinstall` - will run only on the first installation to trigger the dep update. Will self-delete;
-- `flash-forward` - updates all dependencies. Take care, This may not be desirable is some cases;
-- `reset` - updates all dependencies. Take care, This may not be desirable is some cases;
+- `postinstall` - runs `npm run patch-env` to render `envs/env.template` into `src/environments/environment.ts`;
+- `patch-env` / `patch-env:local` / `patch-env:dev` / `patch-env:prod` - render the environment file for a context;
+- `flash-forward` - updates all dependencies with npm-check-updates and reinstalls. Take care, this may not be desirable in some cases;
+- `reset` - removes the working tree, re-checks out and pulls the repository, then runs `do-install`. Destructive;
+- `build:lib-css` / `check:lib-css` - regenerate or verify the committed Tailwind library assets;
 - `prepare-pr`: same as prepare-release;
 - `prepare-release` - defines the commands to run prior to a new tag (linting, production build, tests and documentation generation);
 - `release` - triggers a new tag being pushed to master (via `./bin/tag-release.sh`);
@@ -127,7 +126,7 @@ Both projects live in a single `angular.json` and share `src/`, following the sa
 
 ```text
 .
-├── angular.json          # projects: "lib" and "app"
+├── angular.json          # projects: "for-angular" (library) and "for-angular-app" (app)
 ├── esbuild.config.mjs    # custom esbuild plugins for the app build
 ├── vitest.config.ts      # Vitest runner config (coverage, reporters)
 ├── bin/                  # build, release and dev scripts (patch-env, build-tools-assets, ...)
@@ -150,17 +149,17 @@ Both projects live in a single `angular.json` and share `src/`, following the sa
     ├── stories/          # story helpers, story models and the stories that show no single component
     ├── assets/           # app assets
     ├── environments/     # app environments (prod replacement in angular.json)
-    ├── theme/variables.scss
-    ├── global.scss       # Ionic global styles
-    ├── tailwind.scss     # Tailwind entry
+    ├── assets/theme/variables.scss
+    ├── global.scss       # app global styles (imports assets/main.scss)
+    ├── tailwind.css      # Tailwind entry (imports tailwind.theme.css)
     ├── index.html
     └── main.ts
 ```
 
 | Project | Type        | Root      | Output     | Selector prefix |
 | ------- | ----------- | --------- | ---------- | --------------- |
-| `lib`   | library     | `src/lib` | `dist/lib` | `ngx-decaf`     |
-| `app`   | application | `src/app` | `www`      | `app`           |
+| `for-angular` | library     | `src/lib` | `dist/lib` | `ngx-decaf` |
+| `for-angular-app` | application | `src` | `www` | `app` |
 
 ## Developing the library
 
@@ -169,12 +168,12 @@ Root library code goes in `src/lib/`; every public symbol must be exported from 
 Generate code with the Angular CLI targeting the `lib` project. Files are created in `src/lib/components`, `src/lib/services` and `src/lib/directives`, with SCSS styles:
 
 ```bash
-npx ng g component my-button --project lib
-npx ng g service my-data --project lib
-npx ng g directive my-focus --project lib
+npx ng g component my-button --project for-angular
+npx ng g service my-data --project for-angular
+npx ng g directive my-focus --project for-angular
 ```
 
-Selectors must use the `ngx-decaf` prefix (`ngx-decaf-my-button`, `[ngxSktMyFocus]`); ESLint enforces it.
+Component selectors must use the `app` or `ngx-decaf` prefix (kebab-case, e.g. `ngx-decaf-my-button`); directive/attribute selectors use `ngx-decaf` kebab-case (e.g. `[ngx-decaf-my-focus]`). ESLint enforces it.
 
 `ng g component` resolves to the Ionic toolkit generator (`cli.schematicCollections`). It adds an empty `ngOnInit`, which triggers the `no-empty-lifecycle-method` lint warning: implement it or remove it.
 
@@ -201,7 +200,7 @@ export class MyButtonComponent {
 export * from './components/my-button/my-button.component';
 ```
 
-Peer dependencies of the published package: `@angular/common`, `@angular/core`, `@angular/forms`, `@angular/router`, `@ionic/angular`, `ionicons`, `rxjs`, plus the decaf-ts runtime libraries below.
+Core peer dependencies of the published package: `@angular/animations`, `@angular/common`, `@angular/compiler`, `@angular/core`, `@angular/forms`, `@angular/platform-browser`, `@angular/platform-browser-dynamic`, `@angular/router`, `@ionic/angular`, `@ngx-translate/core`, `@ngx-translate/http-loader`, `ionicons`, `rxjs`, plus the decaf-ts runtime libraries below. Feature entry points add optional peers (`@angular/cdk` for `/kanban` and `/scrum`, `echarts`, `mathlive`, `cronstrue`, `@decaf-ts/as-graph`, `ng-diagram`, `@ai-sdk/angular`, CodeMirror, etc.) — see the entry-point table in the README.
 
 ### decaf-ts libraries
 
@@ -210,7 +209,8 @@ The same `@decaf-ts` libraries used by `@decaf-ts/for-angular` are installed as 
 | Package                                                                                                                                                                                                                                                                  | Kind                 |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
 | `@decaf-ts/core`, `@decaf-ts/db-decorators`, `@decaf-ts/decoration`, `@decaf-ts/decorator-validation`, `@decaf-ts/for-http`, `@decaf-ts/injectable-decorators`, `@decaf-ts/logging`, `@decaf-ts/styles`, `@decaf-ts/transactional-decorators`, `@decaf-ts/ui-decorators` | runtime (peer + dev) |
-| `@decaf-ts/cli`, `@decaf-ts/utils`                                                                                                                                                                                                                                       | tooling (dev only)   |
+| `@decaf-ts/as-graph` | optional runtime peer (graph UI and `/agent`, `/diagrams`) |
+| `@decaf-ts/cli`, `@decaf-ts/utils`                                                                                                                                                                                                                                       | tooling (dev only; `@decaf-ts/cli` is an optional peer for the CLI entry) |
 
 ```ts
 import { Model, model, required } from '@decaf-ts/decorator-validation';
@@ -240,21 +240,22 @@ export class FolderPage {}
 App pages and components are generated with the Ionic toolkit or the Angular CLI (both default to standalone + SCSS):
 
 ```bash
-npx ng g @ionic/angular-toolkit:page settings --project app
-npx ng g component widgets/card --project app
+npx ng g @ionic/angular-toolkit:page settings --project for-angular-app
+npx ng g component widgets/card --project for-angular-app
 ```
 
-Routes live in `src/app/app.routes.ts`; providers are set in `src/main.ts`.
+Routes live in `src/app/AppRoutes.ts` and are wired through application providers in `src/app/app.config.ts` (bootstrapped from `src/main.ts`).
 
 ## Styling
 
 SCSS is the style language everywhere: component files, inline styles (`inlineStyleLanguage: scss`) and global styles.
 
-Global styles, in load order (`angular.json` → `app` → `styles`):
+Global styles, in load order (`angular.json` → `for-angular-app` → `build.options.styles`):
 
-1. `src/tailwind.scss` – Tailwind theme and utilities
-2. `src/global.scss` – Ionic core CSS
-3. `src/theme/variables.scss` – Ionic theme variables
+1. `src/assets/main.scss` – decaf component styles and `--dcf-*` tokens
+2. `src/tailwind.css` – Tailwind utilities (imports `src/tailwind.theme.css`)
+3. `src/app.scss` – app/global overrides and graph theme tokens
+4. `src/assets/theme/variables.scss` + `src/assets/theme/overrides/*.scss` – theme variables/overrides
 
 ### Tailwind
 
@@ -278,7 +279,7 @@ Use `@apply` inside a component SCSS file by adding `@reference` at the top:
 }
 ```
 
-Customise the theme in `src/tailwind.scss` with an `@theme` block:
+Customise the shared theme in `src/tailwind.theme.css` with an `@theme` block:
 
 ```scss
 @theme {
@@ -407,16 +408,7 @@ There are 3 steps in generating the documentation (automated in CI):
 
 - `npm run drawings` - generates png files from each drawing in the `workdocs/drawings` folder and moves them to the `workdocs/resources` folder (requires Docker);
 - `npm run uml` - generates png files from each PlantUML diagram in the `workdocs/uml` folder and moves them to the `workdocs/resources` folder (requires Docker);
-- `npm run docs` - this has several stages, defined under the `gulp docs` (gulpfile.js):
-  - compiles the Readme file via md compile:
-    - enables keeping separate files for sections that are then joined into a single file;
-    - Allows keeping specific files in the jsdoc tutorial folder so they show up on their own menu;
-  - compiles the documentation from the source code using jsdoc:
-    - uses the better docs template with the category and component plugins
-    - uses the mermaid jsdoc plugin to imbue uml diagrams in the docs
-    - includes a nav link to the test coverage results;
-  - copies the jsdoc and mds to `/docs`;
-  - copies the `./workdocs/{drawings, uml, assets, resources}` to `./docs`;
+- `npm run docs` - runs `node ./bin/build-scripts.cjs --docs`, which compiles the included workdocs into `README.md`, generates JSDoc with the better-docs template, and copies docs/assets into `./docs`.
 
 The produced `docs` folder contains the resulting documentation;
 
@@ -493,12 +485,12 @@ The production build uses partial compilation (`tsconfig.lib.prod.json`), as req
 Unless the `-no-ci` flag is passed in the commit message to the `npm run release` command, publishing will be handled
 automatically by github/gitlab (triggered by the tag).
 
-When the `-no-ci` flag is passed then you can:
+When the `-no-ci` flag is passed, publish manually from the built output folder (`cd dist/lib && npm publish`). This
+assumes:
 
-- run `npm run publish`. This command assumes :
-  - you have previously run the `npm run release`;
-  - you have you publishing properly configured in `npmrc` and `package.json`;
-  - The token for any special access required is stored in the `.token` file;
+- you have previously run `npm run release`;
+- publishing is configured in `.npmrc` and `package.json`;
+- any token for special access is available to npm (`NPM_TOKEN` or `.npmtoken` for `do-install`).
 
 ### Repository Structure
 

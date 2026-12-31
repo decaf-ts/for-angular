@@ -1,0 +1,13 @@
+@if (bannerPiece(); as piece) {
+  <div
+    [ngClass]="elementClass()"
+    [attr.data-uid]="uid()"
+  >
+    <ngx-decaf-ascii
+      [piece]="piece"
+      [options]="mountOptions()"
+      [label]="accessibleLabel()"
+      [mono]="mono()"
+    />
+  </div>
+}
