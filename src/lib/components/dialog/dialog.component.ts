@@ -77,7 +77,7 @@ const FOCUSABLE =
  * {@link closeEvent}; with {@link closeDisabled} set they leave it open. With several dialogs open
  * only the one opened last reacts to Escape and keeps Tab inside. An `ion-modal` presented meanwhile
  * (the library confirmation) is shown above it and gets Tab and Escape until it is dismissed. The overlay
- * animates through `DcfAnimationDirective` (`slow` speed): the scrim fades and the dialog surface follows the
+ * animates through `DcfAnimationDirective` (`medium` speed): the scrim fades and the dialog surface follows the
  * {@link animation} preset. The width follows the {@link size}
  * preset; the user can maximise the dialog ({@link fullscreenToggle}) and drag it to another size
  * or resize it with the arrow keys ({@link resizable}), and both reset when it closes. Every visual class comes from

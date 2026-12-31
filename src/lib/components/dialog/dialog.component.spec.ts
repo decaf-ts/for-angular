@@ -396,30 +396,30 @@ describe('DcfDialogComponent', () => {
       expect(overlayOf(fixture).className).not.toContain('backdrop-blur');
     });
 
-    it('animates the overlay through the dcfAnimation directive: fading scrim, slow speed, surface preset', () => {
+    it('animates the overlay through the dcfAnimation directive: fading scrim, medium speed, surface preset', () => {
       const { fixture } = mount();
       const animationOf = (): DcfAnimationDirective =>
         fixture.debugElement.query(By.directive(DcfAnimationDirective)).injector.get(DcfAnimationDirective);
       const dir = animationOf();
       expect(isSignal(dir.animationSpeed)).toBe(true);
-      expect(dir.animationSpeed()).toBe('slow');
-      expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-slow dcf-animation-child-slide-bottom-small');
+      expect(dir.animationSpeed()).toBe('medium');
+      expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-slide-bottom-small');
       expect(dir.leaveAnimation).toBe(
-        'dcf-animation-fade dcf-animation-slow dcf-animation-reverse dcf-animation-child-slide-bottom-small'
+        'dcf-animation-fade dcf-animation-medium dcf-animation-reverse dcf-animation-child-slide-bottom-small'
       );
 
       fixture.componentRef.setInput('animation', 'fade');
       fixture.detectChanges();
-      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-slow dcf-animation-child-fade');
+      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-fade');
 
       fixture.componentRef.setInput('animation', 'scale');
       fixture.detectChanges();
-      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-slow dcf-animation-child-scale');
+      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-scale');
 
       fixture.componentRef.setInput('animation', 'bogus' as DialogAnimation);
       fixture.detectChanges();
       expect(animationOf().enterAnimation).toBe(
-        'dcf-animation-fade dcf-animation-slow dcf-animation-child-slide-bottom-small'
+        'dcf-animation-fade dcf-animation-medium dcf-animation-child-slide-bottom-small'
       );
     });
 

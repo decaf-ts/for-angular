@@ -137,5 +137,5 @@ export const dialogTheme = {
   body: '-mx-5 -my-1 min-h-0 flex-1 overflow-auto px-5 py-1',
   footer: 'flex shrink-0 flex-wrap items-center justify-end gap-2 [&>div[dcfdialogfooter]:not([class])]:contents',
   resizeHandle:
-    'absolute right-0 bottom-0 flex size-[calc(var(--dcf-control-height)*2/3)] cursor-nwse-resize touch-none items-center justify-center rounded-tl-md rounded-br-xl text-gray-500 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--dcf-color-primary)] dark:text-gray-400 [&>*]:rotate-90',
+    'absolute right-0 bottom-0 flex size-[calc(var(--dcf-control-height)*2/3)] cursor-nwse-resize touch-none items-center justify-center rounded-tl-md rounded-br-xl text-gray-500 select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--dcf-color-primary)] dark:text-gray-400',
 } as const satisfies IDialogTheme;
