@@ -483,6 +483,12 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private loadArrangeVersion = -1;
   /** Pending load-time auto-arrange; resolves when it settles, is skipped or is superseded. */
   private loadArrangePromise: Promise<void> = Promise.resolve();
+  /**
+   * Whether the canvas is kept visually hidden (still measurable) while the load-time
+   * auto-arrange is pending, so the user only sees the final arranged and fitted view.
+   * Always cleared when the arrange settles, is skipped or is superseded.
+   */
+  readonly canvasRevealPending = signal(false);
   private fitTimer?: ReturnType<typeof setTimeout>;
   private readonly duplicateCounts = signal<Record<string, number>>({});
   private readonly workflowInputValues = signal<Record<string, unknown>>({});
@@ -3618,7 +3624,8 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       // Opening a document (initial seed or loaded workflow) auto-arranges it
       // once the canvas has measured every projected node and at least one
       // port; the arrange itself frames the result, so the restored-diagram
-      // fit below is not needed.
+      // fit below is not needed. The canvas stays hidden until that arrange
+      // settles so the saved-position fit never paints before the arranged one.
       this.arrangeOnNextLoad = false;
       this.scheduleArrangeOnLoad(version);
     } else if (restoredOptions?.restore && !restoredOptions.applyViewport) {
@@ -3641,11 +3648,19 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private scheduleArrangeOnLoad(version: number): void {
     const generation = ++this.loadArrangeGeneration;
     this.loadArrangePromise = Promise.resolve();
+    this.canvasRevealPending.set(false);
     if (this.runActiveForArrange()) return;
     this.loadArrangeVersion = version;
-    this.loadArrangePromise = this.arrangeWhenCanvasMeasured(generation).catch((error) => {
-      console.warn('[GraphRendererComponent] load-time arrange failed', error);
-    });
+    this.canvasRevealPending.set(true);
+    this.loadArrangePromise = this.arrangeWhenCanvasMeasured(generation)
+      .catch((error) => {
+        console.warn('[GraphRendererComponent] load-time arrange failed', error);
+      })
+      .finally(() => {
+        // A newer load owns the reveal of its own arrange; every other settle
+        // (arranged, aborted, superseded, failed, unmeasured, no nodes) reveals.
+        if (generation === this.loadArrangeGeneration) this.canvasRevealPending.set(false);
+      });
   }
 
   /**

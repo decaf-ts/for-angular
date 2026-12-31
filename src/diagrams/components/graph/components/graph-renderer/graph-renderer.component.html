@@ -14,6 +14,7 @@
   <div
     #canvasRoot
     class="graph-renderer__canvas"
+    [class.invisible]="canvasRevealPending()"
     [class.graph-renderer__canvas--invalid]="graphInvalid()"
     [class.graph-renderer__canvas--drop-active]="canvasDropActive()"
     [class.graph-renderer__canvas--nodes-collapsed]="!nodesExpanded()"

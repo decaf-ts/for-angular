@@ -34,7 +34,7 @@ import { graphInspection } from '../../execution/GraphInspectionStore';
 /** Minimal stand-in workflow root (the document store owns this canvas). */
 class DummyRoot {}
 
-const CANVAS_TEMPLATE = '<div class="canvas-root" #canvasRoot></div>';
+const CANVAS_TEMPLATE = '<div class="canvas-root" #canvasRoot [class.invisible]="canvasRevealPending()"></div>';
 
 const ARRANGED_NODES = {
   'node-1': { x: 100, y: 200 },
@@ -179,7 +179,12 @@ interface Rendered {
 }
 
 function render(
-  options: { isRunning?: boolean; runResultState?: string; document?: GraphWorkflowDocument } = {}
+  options: {
+    isRunning?: boolean;
+    runResultState?: string;
+    document?: GraphWorkflowDocument;
+    measured?: boolean;
+  } = {}
 ): Rendered {
   const store = new TestGraphWorkflowDocumentStore();
   store.initialize(options.document ?? documentOf());
@@ -221,9 +226,15 @@ function render(
   if (options.isRunning !== undefined) fixture.componentRef.setInput('isRunning', options.isRunning);
   if (options.runResultState !== undefined) fixture.componentRef.setInput('runResultState', options.runResultState);
   fixture.detectChanges();
-  appendMeasuredCanvas(fixture);
+  if (options.measured !== false) appendMeasuredCanvas(fixture);
   reconcileSpy.mockClear();
   return { fixture, component: fixture.componentInstance, store, services };
+}
+
+/** Whether the canvas is kept visually hidden by the `invisible` class. */
+function canvasHidden(fixture: ComponentFixture<GraphRendererComponent>): boolean {
+  fixture.detectChanges();
+  return fixture.nativeElement.querySelector('.canvas-root').classList.contains('invisible');
 }
 
 function positionOf(store: GraphWorkflowDocumentStore, nodeId: string): { x: number; y: number } | undefined {
@@ -348,5 +359,117 @@ describe('GraphRendererComponent — load-time auto-arrange (TICKET-29-12-2026-0
     expect(store.version()).toBe(versionBefore);
     expect(services.model.updateNodes).not.toHaveBeenCalled();
     expect(services.viewport.zoomToFit).not.toHaveBeenCalled();
+  });
+
+  describe('canvas reveal while the load arrange settles', () => {
+    it('hides the canvas while arranging and reveals it once the arranged fit settles', async () => {
+      stubCanvasMeasurements();
+      const layout = deferredLayout();
+      layoutMock.mockReturnValue(layout.promise);
+      const { fixture, component, services } = render();
+
+      await vi.waitFor(() => expect(layoutMock).toHaveBeenCalledTimes(1));
+      expect(canvasHidden(fixture)).toBe(true);
+      expect(services.viewport.zoomToFit).not.toHaveBeenCalled();
+
+      layout.resolve({ nodes: ARRANGED_NODES });
+      await component.whenLoadArrangeSettled();
+      await vi.waitFor(() => expect(services.viewport.zoomToFit).toHaveBeenCalledTimes(1));
+
+      expect(canvasHidden(fixture)).toBe(false);
+    });
+
+    it('reveals the canvas when the arrange is aborted by a run starting', async () => {
+      stubCanvasMeasurements();
+      const layout = deferredLayout();
+      layoutMock.mockReturnValue(layout.promise);
+      const { fixture, component } = render();
+
+      await vi.waitFor(() => expect(layoutMock).toHaveBeenCalledTimes(1));
+      expect(canvasHidden(fixture)).toBe(true);
+      fixture.componentRef.setInput('isRunning', true);
+      fixture.detectChanges();
+      layout.resolve({ nodes: ARRANGED_NODES });
+      await component.whenLoadArrangeSettled();
+
+      expect(canvasHidden(fixture)).toBe(false);
+    });
+
+    it('reveals the canvas when the arrange is superseded by a document edit', async () => {
+      stubCanvasMeasurements();
+      const layout = deferredLayout();
+      layoutMock.mockReturnValue(layout.promise);
+      const { fixture, component, store } = render();
+
+      await vi.waitFor(() => expect(layoutMock).toHaveBeenCalledTimes(1));
+      expect(canvasHidden(fixture)).toBe(true);
+      store.moveNode('node-1', { x: 5, y: 5 });
+      layout.resolve({ nodes: ARRANGED_NODES });
+      await component.whenLoadArrangeSettled();
+
+      expect(canvasHidden(fixture)).toBe(false);
+    });
+
+    it('reveals the canvas when the layout fails', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      stubCanvasMeasurements();
+      layoutMock.mockRejectedValue(new Error('layout failed'));
+      const { fixture, component } = render();
+
+      await component.whenLoadArrangeSettled();
+
+      expect(warn).toHaveBeenCalled();
+      expect(canvasHidden(fixture)).toBe(false);
+    });
+
+    it('keeps the canvas visible when the arrange is skipped for a running workflow', async () => {
+      stubCanvasMeasurements();
+      layoutMock.mockResolvedValue({ nodes: ARRANGED_NODES });
+      const { fixture, component } = render({ isRunning: true });
+
+      expect(canvasHidden(fixture)).toBe(false);
+      await component.whenLoadArrangeSettled();
+      expect(canvasHidden(fixture)).toBe(false);
+      expect(layoutMock).not.toHaveBeenCalled();
+    });
+
+    it('reveals the canvas when the nodes are never measured', async () => {
+      vi.useFakeTimers();
+      try {
+        stubCanvasMeasurements();
+        layoutMock.mockResolvedValue({ nodes: ARRANGED_NODES });
+        const { fixture, component } = render({ measured: false });
+        expect(canvasHidden(fixture)).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(20 * 150 + 100);
+        await component.whenLoadArrangeSettled();
+
+        expect(canvasHidden(fixture)).toBe(false);
+        expect(layoutMock).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('reveals the canvas when the document has no nodes', async () => {
+      vi.useFakeTimers();
+      try {
+        stubCanvasMeasurements();
+        layoutMock.mockResolvedValue({ nodes: ARRANGED_NODES });
+        const { fixture, component } = render({
+          document: { ...documentOf(), nodes: [] },
+          measured: false,
+        });
+        expect(canvasHidden(fixture)).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(20 * 150 + 100);
+        await component.whenLoadArrangeSettled();
+
+        expect(canvasHidden(fixture)).toBe(false);
+        expect(layoutMock).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });

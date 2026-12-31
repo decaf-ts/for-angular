@@ -76,7 +76,11 @@ tokens.
 - The renderer registers its viewport controller with `GraphCanvasControlService` (zoom in/out,
   fit, scale, bounds) and unregisters on destroy; it auto-arranges a loaded document once (see
   the graph parts README), and a run started while the layout computes aborts that arrange
-  before any move, route or fit is applied.
+  before any move, route or fit is applied. The canvas stays visually hidden (still measurable,
+  `canvasRevealPending()` bound as `invisible`) until that load-time arrange settles, so only the
+  final arranged and fitted view paints; it always reveals when the arrange finishes, aborts,
+  is superseded, fails, or has unmeasured/no nodes, and when a run is already active. The
+  toolbar/menu Arrange action never hides the canvas.
 - Edge draws ending on empty canvas open the palette at the drop point; mandatory loop-chain
   edges and ghost nodes are protected by middlewares.
 - Validity projects onto the canvas `data-graph-validity` attribute and a structured issue
