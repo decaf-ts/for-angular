@@ -50,6 +50,15 @@ import {
 The entry is one bundle with the dashboard builder: a consumer of the model builder installs
 `gridstack` too (optional peer of the package).
 
+> **Breaking change — programmatic access (ui-decorators adoption).** The live preview input
+> signal member was renamed from `preview` to `previewEnabled`; the template input name is
+> unchanged (`[preview]` is its alias, and `setInput('preview', false)` still works). Read it
+> programmatically as `builder.previewEnabled()`. The inherited `DecafComponent` base now
+> declares a `preview()` method returning `Promise<void>`, so `builder.preview()` resolves to
+> that base method — a truthy value — instead of the boolean signal; `if (builder.preview())`
+> always takes the true branch. There is no compatibility shim: an `async` override can never
+> return a falsy boolean.
+
 Exported types: `IModelBuilderTheme`, `ModelConfig`, `PropertyConfig`, `ValidatorConfig`,
 `UIElementConfig`, `UILayoutConfig`, `UiChildConfig`, `InnerModelErrors`, `ModelBuilderBlacklistKey`,
 `PropType`, `ComponentTag`, `LayoutCol`, `OrderValue`. `modelBuilderTheme` is the default class

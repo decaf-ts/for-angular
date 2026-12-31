@@ -21,7 +21,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Primitives } from '@decaf-ts/decorator-validation';
 import { InjectablesRegistry } from '@decaf-ts/injectable-decorators';
 import { Logger, Logging } from '@decaf-ts/logging';
-import { LayoutGridGaps, UIFunctionLike } from '@decaf-ts/ui-decorators';
+import { escapeHtml as packageEscapeHtml, LayoutGridGaps, UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { NgxTranslateService } from '../services';
 import { ComponentKeys, FORM_LAYOUT_GAP, FormLayoutGaps, InputComponentErrors } from './constants';
 import type { IDcfMenuItem } from './interfaces';
@@ -925,9 +925,9 @@ export function getLogger(instance: string | UIFunctionLike | unknown): Logger {
 
 /**
  * @description Escapes HTML-significant characters in a plain string.
- * @summary Replaces `&`, `<`, `>`, `"` and `'` with their HTML entities so untrusted text
- * (user search terms, file content) can be embedded in markup or `{0}`-style interpolations
- * destined for `[innerHTML]` bindings without executing. Shared by the list search subtitle,
+ * @summary Delegates to the `@decaf-ts/ui-decorators` `escapeHtml` (replacing `&`, `<`, `>`, `"`
+ * and `'` with their HTML entities) after coercing the value to text, preserving the former
+ * behavior for `null`/`undefined` (`'null'`/`'undefined'`). Shared by the list search subtitle,
  * the empty-state subtitle interpolation and the file-upload preview modal.
  *
  * @param {unknown} value - The value to convert to text and escape.
@@ -936,10 +936,7 @@ export function getLogger(instance: string | UIFunctionLike | unknown): Logger {
  * @memberOf module:lib/shared/helpers
  */
 export function escapeHtml(value: unknown): string {
-  return `${value}`.replace(
-    /[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string
-  );
+  return packageEscapeHtml(`${value}`);
 }
 
 /**

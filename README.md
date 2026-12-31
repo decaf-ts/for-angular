@@ -73,8 +73,6 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/cron` | `cronstrue@^3.24.0` | [cron/README.md](./cron/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
-| `@decaf-ts/for-angular/camera` | none | [camera/README.md](./camera/README.md) |
-| `@decaf-ts/for-angular/scanner` | `@zxing/ngx-scanner@^21.0.0`, `@zxing/library@^0.21.3`, `@zxing/browser@^0.1.4` (not declared as package peers; install in apps that import `/scanner`) | [scanner/README.md](./scanner/README.md) |
 | `@decaf-ts/for-angular/ascii` | none | [ascii/README.md](./ascii/README.md) |
 | `@decaf-ts/for-angular/ascii-kit` | none | [ascii-kit/README.md](./ascii-kit/README.md) |
 | `@decaf-ts/for-angular/ascii-core` | none | [ascii-core/README.md](./ascii-core/README.md) |

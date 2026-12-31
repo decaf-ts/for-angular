@@ -815,7 +815,7 @@ export class DcfFileUploadComponent extends DcfFormFieldDirective implements OnI
       if (decoded === undefined) return;
       // stored XML is shown as ESCAPED TEXT inside a <pre>: parsed XML is never
       // re-serialized into the modal's bypassed innerHTML sink (review fix 1)
-      return await presentNgxInlineModal(`<pre>${this.escapeHtml(decoded)}</pre>`, {}, this.injector);
+      return await presentNgxInlineModal(`<pre>${escapeHtml(decoded)}</pre>`, {}, this.injector);
     }
   };
 
@@ -837,19 +837,6 @@ export class DcfFileUploadComponent extends DcfFormFieldDirective implements OnI
       this.log.error((error as Error)?.message);
       return undefined;
     }
-  }
-
-  /**
-   * @description Escapes HTML-significant characters in a string.
-   * @summary Replaces `&`, `<`, `>`, `"` and `'` with their HTML entities so stored file
-   * content can be embedded in markup without executing.
-   *
-   * @param {string} value - The raw text to escape.
-   * @return {string} The escaped text.
-   * @memberOf DcfFileUploadComponent
-   */
-  private escapeHtml(value: string): string {
-    return escapeHtml(value);
   }
 
   /**

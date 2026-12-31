@@ -38,6 +38,14 @@ Usually engine-rendered for a model child; direct bindings:
 />
 ```
 
+> **Breaking change — programmatic access (ui-decorators adoption).** The bound repository
+> signal member was renamed from `repository` to `boundRepository`; the template input name is
+> unchanged (`[repository]` is its alias, and `setInput('repository', repo)` still works). Read
+> it programmatically as `fieldset.boundRepository()`. The inherited `DecafComponent` base now
+> declares a `repository` accessor, so `fieldset.repository` resolves to that base accessor
+> (`undefined` unless set through the base setter) and `fieldset.repository()` throws
+> `TypeError` instead of returning the bound repository.
+
 - Display mapping is derived when absent: `pk` (input or first value key) -> `title`,
   second distinct key -> `description`, `index` 1-based.
 - Labels translate under the `component.fieldset` namespace (`locale` model).

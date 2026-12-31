@@ -135,3 +135,56 @@ The package base now owns `location` (public), `repository` (accessor), `Operati
 - implementer: not available (harness exposes no token counters for this run)
 
 STATUS: DONE
+
+## Fix round 1 (REVIEW.md)
+
+Review: `workdocs/ai/specs/adopt-uidecorators/REVIEW.md` (CHANGES REQUESTED).
+
+### Release notes
+
+- **Breaking — `DcfFieldsetComponent.repository` (H1)**: the bound repository signal member was
+  renamed `boundRepository`. The template input binding `[repository]` (alias) and
+  `setInput('repository', repo)` are unchanged. Programmatic reads must use
+  `boundRepository()`. The `repository` member now resolves to the `DecafComponent` base
+  accessor (`undefined` unless set through the base setter); `fieldset.repository()` throws
+  `TypeError: fieldset.repository is not a function`. Documented in
+  `src/lib/components/fieldset/README.md`.
+- **Breaking — `DcfModelBuilderComponent.preview` (H1)**: the live preview input signal member
+  was renamed `previewEnabled`. The template input binding `[preview]` (alias) and
+  `setInput('preview', false)` are unchanged. Programmatic reads must use `previewEnabled()`.
+  `builder.preview()` now resolves to the `DecafComponent.preview(...args)` method, which
+  returns `Promise<void>` — a truthy value — so `if (builder.preview())` always takes the true
+  branch instead of returning the boolean signal. No compatibility shim is possible: an `async`
+  override can never return a falsy boolean. Documented in `src/builders/model/README.md`.
+- **Behavior — `parseValueByType` / string validation (L2)**: the package parser now escapes `"`
+  and `'` as well as `&`, `<`, `>` (`&quot;`, `&#39;`), so `minlength`, `maxlength` and pattern
+  validators count the escaped length for strings holding quotes (`it's` validates as
+  `it&#39;s`, 8 characters). Stricter output encoding; no injection path introduced. Improvement:
+  a date-only `yyyy-MM-dd` without `format` now parses as local midnight
+  (`parseLocalDateValue`), fixing the UTC day shift of `new Date(value)`.
+
+### Issues fixed
+
+- **M1**: removed the duplicated `@decaf-ts/for-angular/camera` / `@decaf-ts/for-angular/scanner`
+  rows carrying `@zxing/browser@^0.1.4` from `workdocs/4-Description.md`, keeping the `^0.1.5`
+  pair; regenerated `README.md` with `npm run docs` (diff: the same 2 removed rows).
+- **H1**: both component READMEs (`src/lib/components/fieldset/README.md`,
+  `src/builders/model/README.md`) now document the renamed programmatic members, the unchanged
+  `[repository]`/`[preview]` bindings and the base-member resolution (`repository` accessor;
+  `preview()` method returning a truthy `Promise<void>` / no shim); this report carries the
+  release notes above.
+- **L1**: `src/lib/shared/helpers.ts` `escapeHtml` now delegates to the package `escapeHtml`
+  after `${value}` coercion, keeping the former `null`/`undefined` behavior
+  (`'null'`/`'undefined'`); the `DcfFileUploadComponent` private `escapeHtml` wrapper was
+  removed and its call site uses the imported helper.
+- **L2**: release note above only.
+
+### Gates re-run (fix round 1)
+
+- `rtk proxy npm run lint` -> PASS (`All files pass linting.`)
+- `npm run test:fast` -> PASS (`Test Files 394 passed (394); Tests 7252 passed | 27 skipped | 1 todo (7280)`)
+- `npm run docs` -> PASS (`Scripts built successfully.`; regenerated `README.md`)
+- `npm run build:lib` -> PASS
+- `npm run build:prod` -> PASS (the generated `src/environments/environment.ts` change was reverted, not committed)
+
+FIX1: DONE
