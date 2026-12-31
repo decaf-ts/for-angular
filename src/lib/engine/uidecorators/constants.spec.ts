@@ -1,8 +1,8 @@
 /**
  * @module lib/engine/uidecorators/constants.spec
- * @description Unit specs for the ui-decorators route constants and the local `ActionRoles` copy.
- * @summary Proves that the local `ActionRoles` carries the CRUD and form roles plus `close`, and
- * stays in sync with `@decaf-ts/ui-decorators`' `ActionRoles` for the roles both export.
+ * @description Unit specs for the ui-decorators route constants and the re-exported `ActionRoles`.
+ * @summary Proves that `ActionRoles` carries the CRUD and form roles plus `close`, and stays in
+ * sync with `@decaf-ts/ui-decorators`' `ActionRoles`.
  */
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { ActionRoles as UiDecoratorsActionRoles } from '@decaf-ts/ui-decorators';
@@ -28,6 +28,6 @@ describe('ui-decorators constants', () => {
       expect(Object.prototype.hasOwnProperty.call(local, key)).toBe(true);
       expect(local[key]).toBe(value);
     }
-    expect(Object.keys(ActionRoles).sort()).toEqual([...Object.keys(UiDecoratorsActionRoles), 'close'].sort());
+    expect(Object.keys(ActionRoles).sort()).toEqual([...Object.keys(UiDecoratorsActionRoles)].sort());
   });
 });
