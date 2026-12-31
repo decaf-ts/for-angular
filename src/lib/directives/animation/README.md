@@ -46,6 +46,7 @@ entries) gets both sheets in the right order.
 | `animationDefault` | same presets | `'fade'` | Fallback preset a component chooses; unknown falls back to `fade` |
 | `animationSize` | `small`, `medium`, `full` | `'small'` | Size of the `slide-*` presets; `full` uses the class without a suffix; ignored by the others |
 | `animationSpeed` | `fast`, `medium`, `slow` | `'medium'` | Enter/leave durations: `fast` 0.15s/0.10s, `medium` 0.25s/0.15s, `slow` 0.4s/0.25s; `push`/`pull` use the enter time on leave too |
+| `animationLeaveSpeed` | `fast`, `medium`, `slow` | follows `animationSpeed` | Leave duration only: 0.10s / 0.15s / 0.25s; ignored by `push`/`pull` |
 | `animationDirection` | `forward`, `back` | `'forward'` | Direction of `push` and `pull`; ignored by the others |
 | `animationChild` | same presets | `''` | Preset played by the host's direct children (`> *`) together with the host, respecting size, speed and direction; empty/unknown adds none |
 

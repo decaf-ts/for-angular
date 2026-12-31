@@ -15,6 +15,7 @@ import {
   ANIMATION_DEFAULT_PRESET,
   ANIMATION_DEFAULT_SIZE,
   ANIMATION_DEFAULT_SPEED,
+  ANIMATION_DIRECTIONAL_PRESETS,
   animationChildClasses,
   animationClasses,
   isAnimationDirection,
@@ -78,6 +79,12 @@ export class DcfAnimationDirective {
   readonly animationSpeed = input<AnimationSpeed>(ANIMATION_DEFAULT_SPEED);
 
   /**
+   * @description Speed of the leave animation only. Empty or unknown follows `animationSpeed`;
+   * ignored by `push` and `pull`, whose panes must move together.
+   */
+  readonly animationLeaveSpeed = input<AnimationSpeed | ''>('');
+
+  /**
    * @description Direction of the directional presets (`push`, `pull`); ignored by the others.
    * Unknown values fall back to `forward`.
    */
@@ -131,13 +138,21 @@ export class DcfAnimationDirective {
 
   private readonly classes = computed<IAnimationClasses>(() => {
     const options = { size: this.size(), speed: this.speed(), direction: this.direction() };
-    const host = animationClasses(this.preset(), options);
-    const child = this.animationChild();
-    if (!isAnimationPreset(child)) return host;
-    const childClasses = animationChildClasses(child, options);
+    const preset = this.preset();
+    const requestedChild = this.animationChild();
+    const child = isAnimationPreset(requestedChild) ? requestedChild : null;
+    const directional = [preset, child].some((key) => key && ANIMATION_DIRECTIONAL_PRESETS.includes(key));
+    const leaveSpeed = this.animationLeaveSpeed();
+    const leaveOptions =
+      !directional && isAnimationSpeed(leaveSpeed) ? { ...options, speed: leaveSpeed } : options;
+    const host = {
+      enter: animationClasses(preset, options).enter,
+      leave: animationClasses(preset, leaveOptions).leave,
+    };
+    if (!child) return host;
     return {
-      enter: mergeClasses(host.enter, childClasses.enter),
-      leave: mergeClasses(host.leave, childClasses.leave),
+      enter: mergeClasses(host.enter, animationChildClasses(child, options).enter),
+      leave: mergeClasses(host.leave, animationChildClasses(child, leaveOptions).leave),
     };
   });
 }

@@ -10,8 +10,9 @@
     [ngClass]="[resolvedTheme().overlay, fullscreen() ? '' : resolvedTheme().overlayInset, backdropBlur() ? resolvedTheme().overlayBlur : '']"
     (pointerdown)="handleOverlayPointerdown($event)"
     (click)="handleOverlayClick($event)"
-    [dcfAnimation]="'fade'"
-    [animationSpeed]="'medium'"
+    [dcfAnimation]="'slide-bottom'"
+    [animationSpeed]="'fast'"
+    [animationLeaveSpeed]="'slow'"
     [animationChild]="resolvedAnimation()"
   >
     <section
