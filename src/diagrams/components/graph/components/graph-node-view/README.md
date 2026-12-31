@@ -89,6 +89,14 @@ and `GraphNodeCatalogService`.
 - Output column: `app-graph-io-viewer` for `outputs` (error path keeps the viewer), the same
   empty/failed states and the loop body nodes below (`core.flow.break` derives its payload from
   the enclosing loop result).
+- Error presentation: a debug failure that produced no node result (backend unreachable, HTTP
+  error; `GraphNodeExecutionService.lastError`) renders as the same danger `ngx-decaf-alert` in
+  the Output column (`data-testid="graph-node-view-debug-error"`), only when
+  `lastErrorNodeId` is the open dialog node and the payload carries no error viewer of its own
+  (no duplicate alert). There is no debug-error banner between the header and the columns; the
+  header `errorBar` remains for the pin failure only. A later run clears the attribution (the
+  service resets `lastError`/`lastErrorNodeId` at the start of every run), so the alert never
+  survives a later successful run of the node.
 - Inline saves, disable and delete write the canonical document through
   `GraphWorkflowDocumentStore.updateNode/removeNode`; Delete closes the store/dialog.
 
@@ -139,6 +147,6 @@ nodes, meta, inline-save patch and debug inputs) lives in
 - [`../graph-node-shared/graph-node-inspection-state.spec.ts`](../graph-node-shared/graph-node-inspection-state.spec.ts)
   proves the shared run-view projections.
 - [`graph-node-view.stories.ts`](./graph-node-view.stories.ts) covers a node never run, run data,
-  pending and failed fetches, an error payload, trigger, code, boundary and loop nodes, validation
-  issues, the Docs pane and dark mode.
+  pending and failed fetches, an error payload, a debug failure alert in the Output column,
+  trigger, code, boundary and loop nodes, validation issues, the Docs pane and dark mode.
 - Run with `npm run test:fast -- --include='diagrams/components/graph/components/graph-node-view/**/*.spec.ts' --include='diagrams/components/graph/components/graph-node-shared/**/*.spec.ts'`.

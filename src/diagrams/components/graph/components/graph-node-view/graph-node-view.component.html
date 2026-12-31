@@ -177,18 +177,6 @@
       </div>
     </header>
 
-    @if (debugError()) {
-      <div [class]="theme.errorBar">
-        <ngx-decaf-alert
-          [visible]="true"
-          color="danger"
-          [message]="debugError()!"
-          [translatable]="false"
-          [closable]="false"
-          [animated]="false"
-        />
-      </div>
-    }
     @if (pinError(); as error) {
       <div [class]="theme.errorBar">
         <ngx-decaf-alert
@@ -586,7 +574,18 @@
       >
         <div [class]="theme.sideLabel">{{ labels().outputLabel }}</div>
         <div [class]="theme.columnScroll">
-          @if (payload(); as inspection) {
+          @if (debugError(); as error) {
+            <div [class]="theme.stateAlert" data-testid="graph-node-view-debug-error">
+              <ngx-decaf-alert
+                [visible]="true"
+                color="danger"
+                [message]="error"
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+              />
+            </div>
+          } @else if (payload(); as inspection) {
             @if (inspection.error) {
               <app-graph-io-viewer
                 class="block min-w-0"

@@ -3,7 +3,8 @@
  * @description Storybook stories for {@link GraphNodeViewComponent}.
  * @summary Covers the three-column node view: a node never run (small centered empty states
  * with an action in both side columns), a node with run data, a pending fetch, a failed fetch
- * with the retry action, a failed payload rendered by the output viewer, a trigger node without
+ * with the retry action, a failed payload rendered by the output viewer, a debug failure alert
+ * in the Output column, a trigger node without
  * an input column, the wide code node, a boundary node with the workflow-input form, a loop
  * node with its body nodes, the Settings validation pane, the header Docs link pane, and the
  * closing `Dark mode` story. Every input is bound from args
@@ -11,9 +12,10 @@
  * is wired with `fn()`. The open node and its payload are seeded into the shared `graphInspection`
  * store by each story's render, as the host does.
  */
-import { provideAppInitializer, inject } from '@angular/core';
+import { provideAppInitializer, inject, computed, signal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { applicationConfig } from '@storybook/angular-vite';
 import { fn, fireEvent } from 'storybook/test';
 import { NgDiagramModelService, type Node } from 'ng-diagram';
 import {
@@ -24,6 +26,7 @@ import {
 import {
   GraphEngineCapabilityStore,
   GraphNodeCatalogService,
+  GraphNodeExecutionService,
   GraphNodeViewComponent,
   GraphWorkflowDocumentStore,
   graphInspection,
@@ -251,6 +254,34 @@ export const ErrorPayload: Story = {
       error: { name: 'HttpError', message: 'Request timed out' },
     })
   ),
+};
+
+/** Test double exposing a debug failure attributed to the open node (no network access). */
+function debugFailureMock(nodeId: string) {
+  return {
+    activeNodeId: signal<string | null>(null),
+    mode: signal<string | null>(null),
+    lastResult: signal(null),
+    lastError: signal<string | null>('Graph backend is not running. Start it with `npm run start:backend`.'),
+    lastErrorNodeId: signal<string | null>(nodeId),
+    isRunning: computed(() => false),
+  };
+}
+
+/**
+ * @description Debug failure without a node result.
+ * @summary A transport/HTTP failure from Execute step belongs to the open node and renders the
+ * danger alert in the Output column (never in a header banner); another node's failure stays out.
+ */
+export const DebugFailure: Story = {
+  name: 'Debug failure',
+  args: { runState: 'idle' },
+  decorators: [
+    applicationConfig({
+      providers: [{ provide: GraphNodeExecutionService, useValue: debugFailureMock('log-empty') }],
+    }),
+  ],
+  render: renderFor('log-empty', null),
 };
 
 /**

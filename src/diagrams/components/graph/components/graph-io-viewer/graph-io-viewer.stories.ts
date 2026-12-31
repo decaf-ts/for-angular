@@ -1,7 +1,7 @@
 /**
  * @module for-angular/stories/graph-io-viewer
  * @summary Storybook stories for the node I/O viewer.
- * @description Covers {@link GraphIoViewerComponent} across the json/table/raw representations, the byte/line render cap with its truncation notice (SAA-722) and the full-payload download affordance.
+ * @description Covers {@link GraphIoViewerComponent} across the json/table/raw representations, the byte/line render cap with its truncation notice (SAA-722), the error presentation through the kit danger alert (with and without a stack) and the full-payload download affordance.
  */
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
@@ -86,6 +86,17 @@ export const errorValue: Story = {
       name: 'GraphNodeError',
       message: 'Code node failed: reference $input.value is not defined',
       stack: 'Error: reference $input.value is not defined\n    at CodeGraphNodeExecutor.run (code.executor.ts:42)',
+    },
+  },
+};
+
+export const errorWithoutStack: Story = {
+  name: 'Error without stack',
+  args: {
+    title: 'Run outputs',
+    value: null,
+    error: {
+      message: "Foreach input 'items' must be an array",
     },
   },
 };

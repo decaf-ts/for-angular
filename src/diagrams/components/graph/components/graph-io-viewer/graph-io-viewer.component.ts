@@ -12,6 +12,7 @@
  */
 import { Component, computed, inject, input, signal } from '@angular/core';
 import {
+  DcfAlertComponent,
   DcfButtonComponent,
   DcfIconComponent,
   DcfInputFieldComponent,
@@ -527,7 +528,7 @@ let graphIoViewerCounter = 0;
 @Component({
   selector: 'app-graph-io-viewer',
   standalone: true,
-  imports: [DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent, DcfSelectComponent],
+  imports: [DcfAlertComponent, DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent, DcfSelectComponent],
   templateUrl: './graph-io-viewer.component.html',
 })
 export class GraphIoViewerComponent {

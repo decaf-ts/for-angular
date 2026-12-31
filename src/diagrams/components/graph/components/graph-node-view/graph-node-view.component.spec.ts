@@ -512,8 +512,8 @@ describe('GraphNodeViewComponent', () => {
     });
   });
 
-  describe('header error bars', () => {
-    it('renders the errorBar slot for a pin failure and for a debug failure', () => {
+  describe('error presentation', () => {
+    it('renders the pin failure bar in the header and a debug failure only in the output column', () => {
       const { host, fixture } = mount({ payload: payload('code-1') });
       const pinning = TestBed.inject(GraphNodePinningService);
       pinning.lastError.set('Pin request failed');
@@ -526,10 +526,48 @@ describe('GraphNodeViewComponent', () => {
 
       const execution = TestBed.inject(GraphNodeExecutionService);
       execution.lastError.set('Step execution failed');
+      execution.lastErrorNodeId.set('code-1');
       fixture.detectChanges();
-      expectSlotRendered(host, theme.errorBar);
-      expect(host.textContent).toContain('Step execution failed');
+      expect(host.querySelector('[data-testid="graph-node-view-header"] ngx-decaf-alert')).toBeNull();
+      const output = columnOf(host, 'output')!;
+      expect(output.querySelector('[data-testid="graph-node-view-debug-error"]')).not.toBeNull();
+      expect(output.textContent).toContain('Step execution failed');
+      expect(columnOf(host, 'input')!.textContent).not.toContain('Step execution failed');
+    });
+
+    it('shows the debug failure only for the open node and clears it after a later successful run', () => {
+      const { host, fixture } = mount({ payload: payload('code-1') });
+      const execution = TestBed.inject(GraphNodeExecutionService);
+      execution.lastError.set('Step execution failed');
+      execution.lastErrorNodeId.set('other-node');
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).toBeNull();
+      expect(host.textContent).not.toContain('Step execution failed');
+
+      execution.lastErrorNodeId.set('code-1');
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).not.toBeNull();
+
       execution.lastError.set(null);
+      execution.lastErrorNodeId.set(null);
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).toBeNull();
+      expect(columnOf(host, 'output')!.querySelector('app-graph-io-viewer')).not.toBeNull();
+    });
+
+    it('keeps the payload error viewer instead of a duplicate debug alert', () => {
+      const failed = payload('code-1', {
+        state: GraphVisualState.FAILED,
+        outputs: undefined,
+        error: { name: 'GraphNodeError', message: 'boom' },
+      });
+      const { host, fixture } = mount({ payload: failed });
+      const execution = TestBed.inject(GraphNodeExecutionService);
+      execution.lastError.set('boom');
+      execution.lastErrorNodeId.set('code-1');
+      fixture.detectChanges();
+      expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).toBeNull();
+      expect(columnOf(host, 'output')!.querySelector('app-graph-io-viewer')).not.toBeNull();
     });
   });
 

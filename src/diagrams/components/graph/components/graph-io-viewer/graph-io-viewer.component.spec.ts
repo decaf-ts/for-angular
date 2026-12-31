@@ -1422,6 +1422,54 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
   });
 });
 
+describe('GraphIoViewerComponent — error alert', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('renders the error through the kit danger alert with name, message and preformatted stack', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    const stack = 'GraphNodeError: boom\n    at run (code.executor.ts:42)';
+    fixture.componentRef.setInput('value', { ignored: true });
+    fixture.componentRef.setInput('error', { name: 'GraphNodeError', message: 'boom', stack });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const alert = host.querySelector('ngx-decaf-alert') as HTMLElement;
+    expect(alert).not.toBeNull();
+    expect(alert.getAttribute('data-testid')).toBe('graph-io-error');
+    expect(host.querySelector('[data-testid="graph-io-json"]')).toBeNull();
+    const alertBody = host.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertBody).not.toBeNull();
+    expect(alertBody.textContent).toContain('GraphNodeError');
+    expect(alertBody.textContent).toContain('boom');
+    const pre = host.querySelector('[data-testid="graph-io-error-stack"]') as HTMLElement;
+    expect(pre.tagName).toBe('PRE');
+    expect(pre.textContent).toBe(stack);
+    for (const token of ['whitespace-pre-wrap', 'break-words', 'select-text', 'overflow-auto', 'font-mono']) {
+      expect(pre.classList.contains(token), token).toBe(true);
+    }
+  });
+
+  it('falls back to the Error title and renders no stack block without a stack', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('error', { message: 'only a message' });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Error');
+    expect(host.querySelector('[data-testid="graph-io-error-stack"]')).toBeNull();
+  });
+
+  it('projects the stack inside the alert content slot', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('error', { name: 'E', message: 'm', stack: 'at line 1\nat line 2' });
+    fixture.detectChanges();
+
+    const pre = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="graph-io-error-stack"]')!;
+    expect(pre.closest('ngx-decaf-alert')).not.toBeNull();
+    expect(pre.closest('.alert-content')).not.toBeNull();
+  });
+});
+
 describe('graphIoWithoutBinaries / graphIoBinaryPreviewOf', () => {
   it('collapses inline base64 payloads so the bytes never reach the DOM', () => {
     const payload = { data: 'QUJD', fileName: 'a.txt', mimeType: 'text/plain', byteLength: 3 };

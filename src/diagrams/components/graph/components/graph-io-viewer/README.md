@@ -2,7 +2,9 @@
 
 Read-only node I/O viewer for the inspection split view: JSON (default), table, schema, raw
 and binary views with byte/line cap, search, pagination, full-payload download and binary
-file previews. Built on the kit standard: `ngx-decaf-button`, `ngx-decaf-icon`,
+file previews. When an `error` input is present it replaces the value rendering with the kit
+danger `ngx-decaf-alert`: error name as header, message as body and the full stack projected
+preformatted. Built on the kit standard: `ngx-decaf-alert`, `ngx-decaf-button`, `ngx-decaf-icon`,
 `ngx-decaf-input` and `ngx-decaf-select`, with the Tailwind class map in `theme.ts` and no
 component stylesheet.
 
@@ -29,6 +31,12 @@ Inputs: `title`, `value`, `error` (`{ name?, message?, stack? } | null`), `runId
 
 ## Behaviour contracts
 
+- Error presentation: `error` renders a `color="danger"` `ngx-decaf-alert` (`role="alert"`,
+  non-closable, `translatable=false`, no animation) with `error.name || 'Error'` as header,
+  `errorMessage()` as message and `error.stack`, when present, as a `<pre>` projected into the
+  alert content slot (`data-testid="graph-io-error-stack"`). The `<pre>` keeps line breaks
+  (`whitespace-pre-wrap`), wraps (`break-words`), is selectable (`select-text`) and scrolls when
+  long (`max-h-64 overflow-auto`). The alert host carries `data-testid="graph-io-error"`.
 - Caps (bytes/lines), schema flattening/depth bounds, aggregate table byte budget, binary
   collapse/listing, download fetch/fallback/error classification and pagination math are
   unchanged.
@@ -47,9 +55,11 @@ Inputs: `title`, `value`, `error` (`{ name?, message?, stack? } | null`), `runId
 
 ## Styling
 
-- Class strings live in `theme.ts` (`graphIoViewerTheme`, 52 slots from `root`/`panel`/
-  `header` through table, schema, error, binary files and pagination); every colour utility
-  carries its `dark:` counterpart. No component SCSS.
+- Class strings live in `theme.ts` (`graphIoViewerTheme`, 49 slots from `root`/`panel`/
+  `header` through table, schema, error stack, binary files and pagination); every colour utility
+  carries its `dark:` counterpart. No component SCSS. The error block style slots (`error`,
+  `errorTitle`, `errorCode`) were removed when the block moved into `ngx-decaf-alert`; only
+  `errorStack` remains.
 - The result surface is a bordered rounded panel with a sticky-header table; JSON/raw blocks
   are monospaced; status banners are tinted (error/warning) surfaces.
 
@@ -67,6 +77,7 @@ Inputs: `title`, `value`, `error` (`{ name?, message?, stack? } | null`), `runId
 ## Spec and story
 
 `graph-io-viewer.stories.ts` beside this file: `objectValue`, `arrayValue`, `primitiveValue`,
-`errorValue`, `empty`, `tableMode`, `tableModeArrayOfRecords`, `rawMode`, `emptyObject`,
+`errorValue`, `errorWithoutStack`, `empty`, `tableMode`, `tableModeArrayOfRecords`, `rawMode`, `emptyObject`,
 `emptyArray`, `downloadEnabled`, `truncatedPayload`, `darkMode`. Spec:
-`graph-io-viewer.component.spec.ts`.
+`graph-io-viewer.component.spec.ts` (includes the `error alert` suite: danger alert header/
+message/projected preformatted stack, fallback title and no stack block without a stack).

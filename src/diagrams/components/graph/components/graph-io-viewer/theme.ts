@@ -46,10 +46,7 @@
  * @property {string} schemaType - Schema type cell.
  * @property {string} schemaPreview - Schema preview cell.
  * @property {string} schemaTruncated - Schema truncation marker.
- * @property {string} error - Failed-run error block replacing the value rendering.
- * @property {string} errorTitle - Error name title.
- * @property {string} errorCode - Error message code line.
- * @property {string} errorStack - Error stack block.
+ * @property {string} errorStack - Preformatted error stack block projected into the kit alert that replaces the value rendering.
  * @property {string} files - Binary files list.
  * @property {string} file - One binary file row.
  * @property {string} fileHeader - File name, metadata and action row.
@@ -104,9 +101,6 @@ export interface IGraphIoViewerTheme {
   readonly schemaType: string;
   readonly schemaPreview: string;
   readonly schemaTruncated: string;
-  readonly error: string;
-  readonly errorTitle: string;
-  readonly errorCode: string;
   readonly errorStack: string;
   readonly files: string;
   readonly file: string;
@@ -194,13 +188,9 @@ export const graphIoViewerTheme = {
     'text-xs uppercase tracking-[0.04em] whitespace-nowrap text-gray-500 dark:text-gray-400',
   schemaPreview: 'text-xs text-gray-700 break-words dark:text-gray-300',
   schemaTruncated: 'ml-1 font-semibold text-warning-800 dark:text-warning-300',
-  error:
-    'grid min-h-0 gap-2 overflow-auto rounded-lg border border-error-300 bg-error-50 p-3 ' +
-    'dark:border-error-500/40 dark:bg-error-500/15',
-  errorTitle: 'text-xs font-semibold uppercase tracking-[0.1em] text-error-700 dark:text-error-400',
-  errorCode: 'font-mono text-xs text-error-700 break-words dark:text-error-400',
   errorStack:
-    'm-0 font-mono text-xs text-error-700 break-words whitespace-pre-wrap dark:text-error-400',
+    'm-0 max-h-96 overflow-auto font-mono text-xs break-words whitespace-pre-wrap select-text ' +
+    'text-error-700 dark:text-error-400',
   files: 'm-0 flex list-none flex-col gap-2 overflow-auto p-3',
   file:
     'flex flex-col gap-1 border-b border-dashed border-gray-200 pb-2 text-xs ' +

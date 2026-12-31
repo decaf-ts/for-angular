@@ -245,6 +245,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     expect(graphRunLog.lifecycle().some((line) => line.kind === 'created')).toBe(true);
     expect(service.lastResult()).toEqual(result);
     expect(service.lastError()).toBeNull();
+    expect(service.lastErrorNodeId()).toBeNull();
     expect(service.mode()).toBeNull();
     expect(service.activeNodeId()).toBeNull();
     expect(service.isRunning()).toBe(false);
@@ -391,6 +392,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     await service.testStep(DOCUMENT, 'a');
 
     expect(service.lastError()).toBe('node blew up');
+    expect(service.lastErrorNodeId()).toBe('a');
     expect(graphInspection.inspections()['a'].state).toBe(GraphVisualState.FAILED);
     expect(graphInspection.inspections()['a'].error).toEqual(error);
     expect(graphExecutionState.nodeStates()['a'].status).toBe('failed');
@@ -445,6 +447,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
 
     await expect(rejection).rejects.toThrow(errorType);
     expect(service.lastError()).toContain(String(status));
+    expect(service.lastErrorNodeId()).toBe('a');
   });
 
   it('surfaces an unreachable backend as GraphBackendUnavailableError', async () => {
@@ -453,5 +456,18 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     const service = TestBed.inject(GraphNodeExecutionService);
     await expect(service.testStep(DOCUMENT, 'a')).rejects.toThrow(GraphBackendUnavailableError);
     expect(service.lastError()).toContain('Graph backend is not running');
+    expect(service.lastErrorNodeId()).toBe('a');
+  });
+
+  it('clears the failure attribution when the next run succeeds', async () => {
+    globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('fetch failed'))) as never as typeof globalThis.fetch;
+    const service = TestBed.inject(GraphNodeExecutionService);
+    await expect(service.testStep(DOCUMENT, 'a')).rejects.toThrow(GraphBackendUnavailableError);
+    expect(service.lastErrorNodeId()).toBe('a');
+
+    globalThis.fetch = routedFetch([testStepRoute(testResult())]) as never as typeof globalThis.fetch;
+    await service.testStep(DOCUMENT, 'a');
+    expect(service.lastError()).toBeNull();
+    expect(service.lastErrorNodeId()).toBeNull();
   });
 });

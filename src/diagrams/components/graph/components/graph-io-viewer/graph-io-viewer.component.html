@@ -47,13 +47,20 @@
     tabindex="0"
   >
     @if (hasError()) {
-      <div [class]="theme.error">
-        <strong [class]="theme.errorTitle">{{ error()?.name || 'Error' }}</strong>
-        <code [class]="theme.errorCode">{{ errorMessage() }}</code>
+      <ngx-decaf-alert
+        data-testid="graph-io-error"
+        [visible]="true"
+        color="danger"
+        [header]="error()?.name || 'Error'"
+        [message]="errorMessage()"
+        [translatable]="false"
+        [closable]="false"
+        [animated]="false"
+      >
         @if (error()?.stack) {
-          <pre [class]="theme.errorStack">{{ error()?.stack }}</pre>
+          <pre [class]="theme.errorStack" data-testid="graph-io-error-stack">{{ error()?.stack }}</pre>
         }
-      </div>
+      </ngx-decaf-alert>
     } @else if (mode() === 'binary') {
       @if (!binaries().length) {
         <p [class]="theme.empty" data-testid="graph-io-empty">No binary data.</p>

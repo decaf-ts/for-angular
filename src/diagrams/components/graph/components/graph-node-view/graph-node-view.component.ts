@@ -754,8 +754,17 @@ export class GraphNodeViewComponent implements AfterViewInit {
 
   /** Whether a debug action is in flight. */
   protected readonly debugRunning = this.nodeExecution.isRunning;
-  /** Last debug action failure message, when the latest call failed. */
-  protected readonly debugError = this.nodeExecution.lastError;
+  /**
+   * Last debug action failure message when it belongs to the open node, else `null`.
+   * Transport and HTTP failures leave no node result, so the message is rendered in the
+   * Output column; a failure recorded for another node never shows in this dialog.
+   */
+  protected readonly debugError = computed<string | null>(() => {
+    const error = this.nodeExecution.lastError();
+    const nodeId = this.store.dialogNodeId();
+    if (!error || !nodeId || this.nodeExecution.lastErrorNodeId() !== nodeId) return null;
+    return this.payload()?.error ? null : error;
+  });
 
   /** Localized Execute step label shown on the tab bar action. */
   protected readonly executeStepLabel = computed(() =>

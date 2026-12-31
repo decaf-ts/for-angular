@@ -63,6 +63,8 @@ export class GraphNodeExecutionService {
   readonly lastResult = signal<GraphTestStepResult | null>(null);
   /** Most recent failure message. */
   readonly lastError = signal<string | null>(null);
+  /** Node the most recent failure belongs to, or `null` when there is none or no run started it. */
+  readonly lastErrorNodeId = signal<string | null>(null);
   /** Whether a Test step is currently running. */
   readonly isRunning = computed(() => this.mode() !== null);
 
@@ -157,6 +159,7 @@ export class GraphNodeExecutionService {
     this.mode.set(mode);
     this.activeNodeId.set(nodeId);
     this.lastError.set(null);
+    this.lastErrorNodeId.set(null);
 
     try {
       const request: GraphTestStepRequest = {
@@ -177,6 +180,7 @@ export class GraphNodeExecutionService {
       if (result.status === ('failed' as GraphExecutionStatus)) {
         const message = this.failureMessageOf(result);
         this.lastError.set(message);
+        this.lastErrorNodeId.set(this.failedNodeResultOf(result)?.nodeId ?? nodeId);
         graphRunLog.recordLifecycle('failed', message, {
           runId: result.runId,
           workflowId: result.workflowId,
@@ -185,6 +189,7 @@ export class GraphNodeExecutionService {
       return result;
     } catch (error) {
       this.lastError.set(error instanceof Error ? error.message : String(error));
+      this.lastErrorNodeId.set(nodeId);
       throw error;
     } finally {
       this.mode.set(null);
@@ -310,12 +315,15 @@ export class GraphNodeExecutionService {
     }
   }
 
+  private failedNodeResultOf(result: GraphTestStepResult): GraphTestStepNodeResult | undefined {
+    return Object.values(result.nodeResults ?? {}).find(
+      (nodeResult) => nodeResult.status === ('failed' as GraphExecutionStatus)
+    );
+  }
+
   private failureMessageOf(result: GraphTestStepResult): string {
-    for (const nodeResult of Object.values(result.nodeResults ?? {})) {
-      if (nodeResult.status === ('failed' as GraphExecutionStatus)) {
-        return nodeResult.error?.message ?? `Test step '${nodeResult.nodeId}' failed.`;
-      }
-    }
+    const failed = this.failedNodeResultOf(result);
+    if (failed) return failed.error?.message ?? `Test step '${failed.nodeId}' failed.`;
     return `Test step '${result.workflowId}' failed.`;
   }
 }
