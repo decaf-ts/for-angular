@@ -254,6 +254,11 @@ function hasTestId(fixture: ComponentFixture<unknown>, id: string): boolean {
   return !!fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
 }
 
+/** Zero-height layout rect of a rendered slot at a viewport y. */
+function layoutRect(top: number): DOMRect {
+  return { top, bottom: top, left: 0, right: 400, width: 400, height: 0, x: 0, y: top } as DOMRect;
+}
+
 async function render<T>(
   host: Type<T>,
   initial: (fixture: ComponentFixture<T>) => void = () => undefined
@@ -392,8 +397,7 @@ describe('DcfVirtualForDirective', () => {
     fixture.detectChanges();
     const row20 = scroller.querySelector('[data-testid="item-20"]') as HTMLElement;
     const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
-    spacer.getBoundingClientRect = () =>
-      ({ top: -scroller.scrollTop, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    spacer.getBoundingClientRect = () => layoutRect(-scroller.scrollTop);
     fixture.componentInstance.items.set(makeRows(100).filter((item) => item.id !== 'item-21'));
     fixture.detectChanges();
     expect(scroller.scrollTop).toBe(800);
@@ -510,8 +514,7 @@ describe('DcfVirtualForDirective', () => {
     const fixture = await render(HeaderHostComponent);
     const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
     const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
-    spacer.getBoundingClientRect = () =>
-      ({ top: 200 - scroller.scrollTop, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    spacer.getBoundingClientRect = () => layoutRect(200 - scroller.scrollTop);
     window.dispatchEvent(new Event('resize'));
     scroller.scrollTop = 400;
     scroller.dispatchEvent(new Event('scroll'));
@@ -530,13 +533,34 @@ describe('DcfVirtualForDirective', () => {
     const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
     const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
     // 4px border + 12px padding + 30px heading above the template.
-    spacer.getBoundingClientRect = () =>
-      ({ top: 46 - scroller.scrollTop, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    spacer.getBoundingClientRect = () => layoutRect(46 - scroller.scrollTop);
     window.dispatchEvent(new Event('resize'));
     scroller.scrollTop = 246;
     scroller.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
     expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
+  });
+
+  it('tracks content above the list when its height changes without a resize', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [HeaderHostComponent] }).compileComponents();
+    const fixture = await render(HeaderHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    let headerHeight = 200;
+    spacer.getBoundingClientRect = () => layoutRect(headerHeight - scroller.scrollTop);
+    scroller.scrollTop = 400;
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
+    headerHeight = 400;
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-0', 'item-1', 'item-2']);
+    expect(fixture.componentInstance.virtual?.scrollTo('item-10')).toBe(true);
+    fixture.detectChanges();
+    expect(scroller.scrollTop).toBe(800);
+    expect(renderedIds(fixture)).toEqual(['item-10', 'item-11', 'item-12']);
   });
 
   it('windows against the page scroller without double-counting scrollTop', async () => {
@@ -561,8 +585,7 @@ describe('DcfVirtualForDirective', () => {
       const fixture = await render(DocumentHostComponent);
       const list = fixture.nativeElement.querySelector('[data-testid="list"]') as HTMLElement;
       const spacer = list.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
-      spacer.getBoundingClientRect = () =>
-        ({ top: 500 - scrollY, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+      spacer.getBoundingClientRect = () => layoutRect(500 - scrollY);
       window.dispatchEvent(new Event('resize'));
       root.scrollTop = 800;
       window.dispatchEvent(new Event('scroll'));
@@ -582,6 +605,24 @@ describe('DcfVirtualForDirective', () => {
       root.getBoundingClientRect = rootRect;
       if (innerHeight) Object.defineProperty(window, 'innerHeight', innerHeight);
     }
+  });
+
+  it('ignores a hidden zero rect and recovers once the layout is visible', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({ imports: [HeaderHostComponent] }).compileComponents();
+    const fixture = await render(HeaderHostComponent);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const spacer = scroller.querySelector('[data-dcf-virtual-spacer]') as HTMLElement;
+    // Hidden page: the slot rect reads all zeros; the scroll must not store a bogus offset.
+    spacer.getBoundingClientRect = () =>
+      ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0 }) as DOMRect;
+    scroller.scrollTop = 400;
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    spacer.getBoundingClientRect = () => layoutRect(200 - scroller.scrollTop);
+    scroller.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(renderedIds(fixture)).toEqual(['item-5', 'item-6', 'item-7']);
   });
 
   it('drops measured heights of keys that leave the list', async () => {

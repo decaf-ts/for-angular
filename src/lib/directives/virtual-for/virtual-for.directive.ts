@@ -127,8 +127,6 @@ export class DcfVirtualForDirective<T = unknown> {
   private initialized = false;
   private destroyed = false;
   private slotsOffset = 0;
-  private slotsOffsetKnown = false;
-  private lastKeys: readonly string[] | null = null;
 
   private readonly items = computed<readonly T[]>(() => this.dcfVirtualForOf() ?? []);
 
@@ -204,14 +202,8 @@ export class DcfVirtualForDirective<T = unknown> {
     effect(() => {
       const rows = this.rows();
       const scroller = this.scroller();
-      const keys = this.keys();
-      if (keys !== this.lastKeys) {
-        this.lastKeys = keys;
-        this.slotsOffsetKnown = false;
-      }
       this.reconcile(rows);
       untracked(() => {
-        if (scroller && !this.slotsOffsetKnown) this.updateSlotsOffset(scroller);
         this.syncObserver(scroller);
         this.syncScroll();
       });
@@ -258,6 +250,7 @@ export class DcfVirtualForDirective<T = unknown> {
     const index = keys.indexOf(key);
     const scroller = this.scroller();
     if (index < 0 || !scroller) return false;
+    this.updateSlotsOffset(scroller);
     scroller.scrollTop = this.slotsOffset + rowOffset(keys, this.measured(), this.estimate(), index);
     this.syncScroll();
     return true;
@@ -489,14 +482,8 @@ export class DcfVirtualForDirective<T = unknown> {
     this.scrollTarget = isDocument && view ? view : scroller;
     this.scrollTarget.addEventListener('scroll', this.scrollListener, { passive: true });
     this.resizeTarget = view;
-    this.resizeListener = () => {
-      this.slotsOffsetKnown = false;
-      this.updateSlotsOffset(scroller);
-      this.syncScroll();
-    };
+    this.resizeListener = () => this.syncScroll();
     view?.addEventListener('resize', this.resizeListener, { passive: true });
-    this.slotsOffsetKnown = false;
-    this.updateSlotsOffset(scroller);
     this.syncScroll();
   }
 
@@ -520,6 +507,7 @@ export class DcfVirtualForDirective<T = unknown> {
   private syncScroll(): void {
     const scroller = this.scroller();
     if (!scroller) return;
+    this.updateSlotsOffset(scroller);
     const top = Math.max(0, scroller.scrollTop - this.slotsOffset);
     if (top !== this.scrollTop()) this.scrollTop.set(top);
     this.refreshViewport();
@@ -561,22 +549,23 @@ export class DcfVirtualForDirective<T = unknown> {
   /**
    * Measures where the first row slot starts inside the scroll container content, so content above
    * the template (inside the scroller, inside its wrapper, or the wrapper padding/border) and the
-   * page scroller are all accounted for. Cached; recomputed when the list, scroller or viewport
-   * changes.
+   * page scroller are all accounted for. Measured live on every scroll sync and in `scrollTo`, so
+   * content above that changes height is picked up without a resize. A detached or zero-layout
+   * rect (hidden page) is ignored and the last valid offset is kept.
    * @param {HTMLElement} scroller - Resolved scroll container.
    * @return {void}
    */
   private updateSlotsOffset(scroller: HTMLElement): void {
     const slot = this.spacers[0];
-    if (!slot || !slot.parentNode) return;
+    if (!slot || !slot.parentNode || slot.isConnected === false) return;
     const slotRect = slot.getBoundingClientRect?.();
     if (!slotRect) return;
+    if (!slotRect.width && !slotRect.height && !slotRect.left && !slotRect.top) return;
     const isDocument = this.isDocumentScroller(scroller);
     const scrollerTop = isDocument ? 0 : (scroller.getBoundingClientRect?.().top ?? 0) + this.borderTop(scroller);
     const offset = slotRect.top - scrollerTop + scroller.scrollTop;
     if (!Number.isFinite(offset)) return;
     this.slotsOffset = offset;
-    this.slotsOffsetKnown = true;
   }
 
   /**

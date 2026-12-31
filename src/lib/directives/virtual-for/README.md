@@ -47,10 +47,10 @@ virtual lists: `windowRange`, `rowOffset`, `rowHeight`, `VirtualRowObserver`,
 - **Scroll container resolution**: the `scroller` input when set, else the nearest ancestor that
   is a content scroller (`ion-content`: `getScrollElement()` when present, else its shadow
   `.inner-scroll`) or scrolls vertically (`overflow-y: auto | scroll | overlay`), else the page
-  scroller. The offset of the first row slot is measured from the rendered slot, so content above
-  the list inside the scroller or its wrapper, the wrapper border and padding, and the page
-  scroller all shift the window correctly; the offset is cached and recomputed on resize, scroller
-  change and list change.
+  scroller. The offset of the first row slot is measured live from the rendered slot on every
+  scroll sync and in `scrollTo`, so content above the list inside the scroller or its wrapper, the
+  wrapper border and padding, the page scroller and content above changing height all shift the
+  window correctly. A hidden or zero-layout slot rect is ignored (the last valid offset is kept).
 - **Short lists render everything**: a list whose total height fits the viewport draws every row;
   an empty list draws none.
 - **Focused row is never destroyed**: the row holding keyboard focus stays rendered while the
