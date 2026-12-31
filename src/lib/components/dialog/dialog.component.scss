@@ -7,3 +7,40 @@
 :host {
   display: contents;
 }
+
+/**
+ * Enter/leave transitions, driven by the native `animate.enter`/`animate.leave` bindings of the
+ * overlay (same pattern as the alert): the scrim fades and the surface rises into place. Angular
+ * waits for the overlay's own animation, so it must not end before the surface's. Only
+ * `translate` moves the surface: a scale would change what the resize measures. The leaving
+ * overlay takes no pointer events, because focus is already back on the page.
+ * `prefers-reduced-motion: reduce` is covered globally by `src/assets/theme/utils/a11y.scss`.
+ */
+@keyframes dcf-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dcf-dialog-rise {
+  from {
+    translate: 0 0.625rem;
+  }
+}
+
+.dcf-dialog-enter {
+  animation: dcf-dialog-fade 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+  > section {
+    animation: dcf-dialog-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+.dcf-dialog-leave {
+  pointer-events: none;
+  animation: dcf-dialog-fade 0.2s ease-in reverse forwards;
+
+  > section {
+    animation: dcf-dialog-rise 0.2s ease-in reverse forwards;
+  }
+}

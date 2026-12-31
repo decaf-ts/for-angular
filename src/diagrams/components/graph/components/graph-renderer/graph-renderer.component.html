@@ -1234,6 +1234,7 @@
     @if (inspection.dialogNodeId()) {
       <app-graph-node-view
         class="min-h-0 flex-1"
+        animate.leave="graph-renderer-node-view-hold"
         [runState]="runResultState()"
         [validationIssues]="validationIssues()"
         [workflowInputForm]="workflowInputForm()"

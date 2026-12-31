@@ -10,6 +10,8 @@
     [ngClass]="[resolvedTheme().overlay, fullscreen() ? '' : resolvedTheme().overlayInset, backdropBlur() ? resolvedTheme().overlayBlur : '']"
     (pointerdown)="handleOverlayPointerdown($event)"
     (click)="handleOverlayClick($event)"
+    [animate.enter]="resolvedTheme().animation.enter"
+    [animate.leave]="resolvedTheme().animation.leave"
   >
     <section
       #dialog

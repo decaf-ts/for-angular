@@ -46,6 +46,7 @@ wraps Ionic's `ion-modal`.
 - `role="dialog"`, `aria-modal="true"`, `aria-label` = `title`, `aria-describedby` = the description.
 - The overlay is a `popover="manual"` element shown with `showPopover()` after render, so it sits in
   the top layer. Without the Popover API (jsdom) it stays a fixed overlay.
+- The overlay enters and leaves with `animate.enter`/`animate.leave` (`theme.animation`, keyframes in `dialog.component.scss`): the scrim fades and the surface rises 10px, 0.45s in and 0.2s out. The leaving overlay stays in the DOM until its animation ends and takes no pointer events. Content the caller removes in the same pass as `open = false` leaves at once, so hold it with its own `animate.leave` (analog: the node view in `graph-renderer.component.html`). Reduced motion is covered globally.
 - `dialog-layer-stack.ts` holds the open dialogs. Only the last one opened reacts to Escape and Tab.
   Destroying an open dialog takes it off the stack.
 - An `ion-modal` presented while the dialog is open (`presentModalConfirm`) is made a

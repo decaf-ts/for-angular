@@ -390,6 +390,17 @@ describe('DcfDialogComponent', () => {
       expect(overlayOf(fixture).className).not.toContain('backdrop-blur');
     });
 
+    it('names the enter and leave classes its stylesheet animates and still closes at once without animations', () => {
+      // jsdom has no Element.getAnimations: the browser holds the leaving overlay, this proves the removal.
+      expect(theme.animation).toEqual({ enter: 'dcf-dialog-enter', leave: 'dcf-dialog-leave' });
+      const fixture = render(StackHostComponent);
+      fixture.componentInstance.first.set(true);
+      fixture.detectChanges();
+      fixture.componentInstance.first.set(false);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('[popover="manual"]')).toBeNull();
+    });
+
     it('[C29] leaves the stack when destroyed while open', () => {
       const fixture = render(StackHostComponent);
       fixture.componentInstance.second.set(true);
