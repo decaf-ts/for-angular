@@ -492,13 +492,13 @@ for (const viewport of PHONE_VIEWPORTS) {
       await splitNode.focus();
       await page.keyboard.press('Enter');
 
-      const inspection = page.locator('.graph-node-inspection');
+      const inspection = page.locator('[data-testid="graph-node-view"]');
       await expect(inspection).toBeVisible({ timeout: 10_000 });
 
       for (const selector of [
-        '.graph-node-inspection__close',
-        '.graph-node-inspection__tab',
-        '.graph-node-inspection__debug-run',
+        '[data-testid="graph-node-view-close"]',
+        '[data-testid="graph-node-view"] [role="tab"]',
+        '[data-node-test-step]',
       ]) {
         await expectTouchTargets(page, selector);
       }

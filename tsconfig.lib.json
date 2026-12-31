@@ -14,7 +14,6 @@
   // list the lib program has zero inputs (empty type-check, no lint project).
   "include": [
     "src/lib/**/*.ts",
-    "src/agent/**/*.ts",
     "src/barcode/**/*.ts",
     "src/calendar/**/*.ts",
     "src/camera/**/*.ts",
@@ -25,19 +24,14 @@
     "src/gantt/**/*.ts",
     "src/kanban/**/*.ts",
     "src/builders/**/*.ts",
-    "src/files/**/*.ts",
-    "src/gen-ui/**/*.ts",
-    "src/harness-ui/**/*.ts",
     "src/math/**/*.ts",
-    "src/primitives/**/*.ts",
     "src/scanner/**/*.ts",
     "src/scrum/**/*.ts",
-    "src/slots/**/*.ts",
     "src/storyboard/**/*.ts",
     "src/terminal/**/*.ts",
     "src/ascii-core/**/*.ts",
     "src/ascii/**/*.ts",
     "src/ascii-kit/**/*.ts"
   ],
-  "exclude": ["**/*.spec.ts"]
+  "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
 }

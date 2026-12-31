@@ -107,6 +107,29 @@ describe('GraphInspectionStore', () => {
     expect(graphInspection.openNodeId()).toBe('n2');
   });
 
+  it('open bumps openRevision on every call, including re-opening the same node', () => {
+    const initial = graphInspection.openRevision();
+    graphInspection.open('n1');
+    expect(graphInspection.openRevision()).toBe(initial + 1);
+    graphInspection.open('n1');
+    expect(graphInspection.openRevision()).toBe(initial + 2);
+    graphInspection.open('n2');
+    expect(graphInspection.openRevision()).toBe(initial + 3);
+  });
+
+  it('toggle bumps openRevision when it opens and leaves it untouched when it closes', () => {
+    const initial = graphInspection.openRevision();
+    graphInspection.toggle('n1');
+    expect(graphInspection.openNodeId()).toBe('n1');
+    expect(graphInspection.openRevision()).toBe(initial + 1);
+    graphInspection.toggle('n1');
+    expect(graphInspection.openNodeId()).toBeNull();
+    expect(graphInspection.openRevision()).toBe(initial + 1);
+    graphInspection.toggle('n2');
+    expect(graphInspection.openNodeId()).toBe('n2');
+    expect(graphInspection.openRevision()).toBe(initial + 2);
+  });
+
   it('reset clears stored payloads and the open node id', () => {
     graphInspection.set(payload('n1'));
     graphInspection.open('n1');
@@ -114,6 +137,38 @@ describe('GraphInspectionStore', () => {
     expect(graphInspection.inspections()).toEqual({});
     expect(graphInspection.openNodeId()).toBeNull();
     expect(graphInspection.isOpen()).toBe(false);
+  });
+
+  it('openDialog sets the dialog node and bumps dialogRevision without opening the dock intent', () => {
+    graphInspection.set(payload('n1'));
+    const initial = graphInspection.dialogRevision();
+
+    graphInspection.openDialog('n1');
+
+    expect(graphInspection.dialogNodeId()).toBe('n1');
+    expect(graphInspection.dialogRevision()).toBe(initial + 1);
+    expect(graphInspection.dialogPayload()).toMatchObject({ nodeId: 'n1', inputs: { data: 'Hello' } });
+    expect(graphInspection.openNodeId()).toBeNull();
+    expect(graphInspection.isOpen()).toBe(false);
+  });
+
+  it('closeDialog clears only the dialog node', () => {
+    graphInspection.set(payload('n1'));
+    graphInspection.open('n1');
+    graphInspection.openDialog('n1');
+
+    graphInspection.closeDialog();
+
+    expect(graphInspection.dialogNodeId()).toBeNull();
+    expect(graphInspection.dialogPayload()).toBeNull();
+    expect(graphInspection.openNodeId()).toBe('n1');
+  });
+
+  it('reset clears the dialog intent too', () => {
+    graphInspection.openDialog('n1');
+    graphInspection.reset();
+    expect(graphInspection.dialogNodeId()).toBeNull();
+    expect(graphInspection.dialogPayload()).toBeNull();
   });
 });
 

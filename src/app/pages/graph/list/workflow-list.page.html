@@ -1,56 +1,69 @@
-<ion-content [fullscreen]="true">
-  <div>
+<ion-content
+  [fullscreen]="true"
+  data-testid="workflow-list-page"
+>
+  <div [class]="theme.page">
     <ngx-decaf-container>
-      <app-card-title
-        [locale]="locale"
-        [route]="route"
-        [title]="title | translate"
-        [subtitle]="subtitle | translate"
-        [allowCreate]="true"
-        [hideCreate]="!canCreateWorkflow()"
-        [createTitle]="(canCreateWorkflow() ? locale + '.create' : locale + '.createBlocked') | translate"
-        [createButton]="{ text: 'create', color: 'primary', handle: onCreate }"
-      />
-
-      @if (failure(); as failed) {
-      <div
-        class="workflow-list__failure"
-        role="alert"
-      >
-        <span class="workflow-list__failure-message">
-          {{ (failed.kind === 'backend-down' ? locale + '.failure.backendDown' :
-          locale + '.failure.malformed') | translate }}
-        </span>
-        <button
-          type="button"
-          class="workflow-list__retry"
-          (click)="onRetry()"
-        >
-          {{ locale + '.failure.retry' | translate }}
-        </button>
-      </div>
-      } @if (canSelectEngine()) {
-      <label
-        class="workflow-list__engine"
-        for="workflow-list-engine"
-      >
-        <span>{{ locale + '.engine.label' | translate }}</span>
-        <ion-select
-          id="workflow-list-engine"
-          [value]="selectedEngineId()"
-          interface="popover"
-          (ionChange)="onEngineChange($event)"
-        >
-          @for (engine of engines(); track engine.engineId) {
-          <ion-select-option [value]="engine.engineId">
-            {{ engine.displayName }}
-          </ion-select-option>
+      <ngx-decaf-card>
+        <div [class]="theme.header">
+          <div [class]="theme.headerText">
+            <ngx-decaf-card-title
+              data-testid="workflow-list-title"
+              [content]="title"
+              [translatable]="true"
+            />
+            <ngx-decaf-card-description
+              [content]="subtitle"
+              [translatable]="true"
+            />
+          </div>
+          @if (canCreateWorkflow()) {
+            <ngx-decaf-button
+              [attr.title]="(locale + '.create') | translate"
+              [className]="theme.createButton"
+              (clickEvent)="onCreate()"
+            >
+              {{ locale + '.create' | translate }}
+            </ngx-decaf-button>
           }
-        </ion-select>
-      </label>
-      }
+        </div>
 
-      <div class="dcf-list-container">
+        @if (failure(); as failed) {
+          <div
+            data-testid="workflow-list-failure"
+            role="alert"
+            [class]="theme.failure"
+          >
+            <span [class]="theme.failureMessage">
+              {{ (failed.kind === 'backend-down' ? locale + '.failure.backendDown' :
+              locale + '.failure.malformed') | translate }}
+            </span>
+            <ngx-decaf-button
+              size="small"
+              fill="outline"
+              color="danger"
+              (clickEvent)="onRetry()"
+            >
+              {{ locale + '.failure.retry' | translate }}
+            </ngx-decaf-button>
+          </div>
+        }
+
+        @if (canSelectEngine()) {
+          <div [class]="theme.engineFilter">
+            <ngx-decaf-select
+              data-testid="workflow-list-engine"
+              [class]="theme.engineSelect"
+              [label]="locale + '.engine.label'"
+              [options]="engineOptions()"
+              [value]="selectedEngineId()"
+              [translatable]="false"
+              [disableClear]="true"
+              (changeEvent)="onEngineChange($event)"
+            />
+          </div>
+        }
+
         <ngx-decaf-list
           [model]="listModel"
           [data]="workflows()"
@@ -58,12 +71,13 @@
           [mapper]="mapper"
           [route]="route"
           [locale]="locale"
+          [className]="theme.list"
           [customSource]="true"
           [showSearchbar]="false"
           [loadMoreData]="false"
           [showRefresher]="true"
         />
-      </div>
+      </ngx-decaf-card>
     </ngx-decaf-container>
   </div>
 </ion-content>

@@ -27,6 +27,9 @@
  * while the header stays pinned.
  * @property {string} expandButton - Fullscreen-toggle button in the modal header.
  * @property {string} closeButton - Dismiss button in the modal header.
+ * @property {string} centerBlank - Centering stage without outer padding, used when `blank` is true.
+ * @property {string} panelBlank - Panel shell without surface, border, shadow, rounding or height cap, used when `blank` is true.
+ * @property {string} panelBodyBlank - Scrollable body container without padding, used when `blank` is true.
  * @property {string} body - Section wrapping the projected modal body content.
  * @property {string} loadingContainer - Wrapper of the loading state shown when no content source
  * is set; carries the centering utilities so the future first-party spinner drops into a centered
@@ -45,6 +48,9 @@ export interface IModalTheme {
   readonly panelBody: string;
   readonly expandButton: string;
   readonly closeButton: string;
+  readonly centerBlank: string;
+  readonly panelBlank: string;
+  readonly panelBodyBlank: string;
   readonly body: string;
   readonly loadingContainer: string;
   readonly content: string;
@@ -113,6 +119,9 @@ export const modalTheme = {
   panelBody: 'dcf-modal-panel-body overflow-y-auto flex-1 min-h-0 p-6',
   expandButton: 'dcf-button-expand',
   closeButton: 'dcf-button-close',
+  centerBlank: 'flex h-full w-full items-center justify-center',
+  panelBlank: 'dcf-modal-panel relative flex w-full max-w-lg flex-col',
+  panelBodyBlank: 'dcf-modal-panel-body overflow-y-auto flex-1 min-h-0 flex flex-col',
   body: 'dcf-modal-body',
   loadingContainer: 'dcf-loading-container flex items-center justify-center py-16',
   content: 'dcf-modal-content',
@@ -152,5 +161,5 @@ export const modalConfirmTheme = {
   confirmCodeContainer: 'dcf-confirm-code-container mt-3',
   codeInput: 'dcf-confirm-code-input mt-3 mb-2',
   message: 'dcf-message text-sm text-gray-500 dark:text-gray-400',
-  buttonsGrid: 'dcf-buttons-grid mt-4 flex items-center justify-end gap-2',
+  buttonsGrid: 'dcf-buttons-grid mt-8 flex items-center justify-end gap-2',
 } as const satisfies IModalConfirmTheme;

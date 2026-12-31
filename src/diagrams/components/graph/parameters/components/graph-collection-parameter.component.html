@@ -1,0 +1,30 @@
+<div [class]="theme.collection">
+  @for (item of items; track trackItem; let index = $index) {
+    <div [class]="theme.collectionItem">
+      <div [class]="theme.collectionFields">
+        @for (subParam of parametersOfItem; track subParam.id) {
+          <app-graph-parameter-field
+            [parameter]="subParam"
+            [value]="itemValue(index, subParam)"
+            [disabled]="disabled"
+            [context]="itemContext(index)"
+            (valueChange)="onItemValueChange(index, subParam, $event)"
+            (errorChangeEvent)="onItemErrors(index, subParam, $event)"
+          ></app-graph-parameter-field>
+        }
+      </div>
+      @if (canRemoveItem) {
+        <ngx-decaf-button size="small" color="error" fill="clear" (clickEvent)="onRemoveItemClick(index)">
+          Remove
+        </ngx-decaf-button>
+      }
+    </div>
+  }
+  @if (canAddItem) {
+    <div>
+      <ngx-decaf-button size="small" color="primary" fill="light" (clickEvent)="onAddItemClick()">
+        Add
+      </ngx-decaf-button>
+    </div>
+  }
+</div>

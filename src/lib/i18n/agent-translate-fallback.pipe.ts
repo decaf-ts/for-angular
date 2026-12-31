@@ -1,11 +1,11 @@
 /**
  * @module for-angular/i18n/agent-translate-fallback.pipe
- * @summary Impure translate pipe with mandatory fallback for the agent chat
- * surface (slice U3 of SAA-836).
+ * @summary Impure translate pipe with mandatory fallback for library templates
+ * that resolve `agent.*` keys (the terminal entry).
  * @description Resolves a translation key through the optional
  * `@ngx-translate` {@link TranslateService} and renders the given fallback
  * string whenever the key is missing (or not yet loaded), so
- * `ngx-decaf-agent-chat` templates never render a raw key. Declared
+ * `ngx-decaf-terminal-*` templates never render a raw key. Declared
  * `pure: false` because the translation service's locale can change without
  * the pipe's input changing.
  */
@@ -13,9 +13,9 @@ import { Pipe, PipeTransform, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 /**
- * Usage: `{{ 'agent.chat.title' | translateFallback: 'Agent chat' }}`.
+ * Usage: `{{ 'agent.terminal.surface.title' | translateFallback: 'Terminal' }}`.
  *
- * @param key - Translation key (the `agent.chat.*` subtree); missing/empty keys render the fallback directly.
+ * @param key - Translation key (the `agent.*` subtree); missing/empty keys render the fallback directly.
  * @param fallback - Text rendered when the key is absent or empty, when no `TranslateService` is provided, or when the key has no translation.
  * @returns The translated string, or the fallback.
  */

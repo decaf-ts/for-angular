@@ -12,6 +12,7 @@
   },
   "menu": {
     "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
     "fixed": "Pin sidebar",
     "dashboard": "Dashboard",
     "access": "Access",
@@ -206,6 +207,11 @@
     "processing": "Processing {0}..."
   },
   "component": {
+    "context_menu": {
+      "label": "Options",
+      "search": "Search options",
+      "empty": "No results found"
+    },
     "add_properties": {
       "prop_name": "Prop name",
       "prop_value": "Prop value",
@@ -679,7 +685,10 @@
         "pie": "Pie",
         "scatter": "Scatter",
         "radar": "Radar",
-        "radial": "Radial"
+        "radial": "Radial",
+        "funnel": "Funnel",
+        "heatmap": "Heatmap",
+        "treemap": "Treemap"
       },
       "form": {
         "title": "Title",
@@ -706,6 +715,9 @@
           "scatter": "Scatter chart",
           "radar": "Radar chart",
           "radial": "Radial chart",
+          "funnel": "Funnel chart",
+          "heatmap": "Heatmap chart",
+          "treemap": "Treemap chart",
           "x_field": "x",
           "y_field": "y",
           "series_field": "series",
@@ -760,6 +772,8 @@
       "edit_task": "Edit {title}",
       "edit_task_unselected": "Select a task to edit",
       "keyboard_help": "Focus a task bar. Enter or Space selects, E edits, Escape closes details, Alt+Arrow moves, Alt+Shift+Arrow resizes, and [ or ] changes progress.",
+      "keyboard_help_readonly": "This timeline is read only. Focus a task bar. Enter or Space selects, E opens the details, and Escape closes them.",
+      "keyboard_help_disabled": "This timeline is disabled and cannot be changed. Focus a task bar. Enter or Space selects, E opens the details, and Escape closes them.",
       "view_day": "Day",
       "view_week": "Week",
       "view_month": "Month",
@@ -987,6 +1001,12 @@
       "label": "Panel",
       "empty": "No content yet"
     },
+    "dialog": {
+      "close": "Close",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "resize": "Resize"
+    },
     "pagination": {
       "resume": "Showing page <span class=\"font-bold\">{0} of {1}</span>",
       "next": "Next",
@@ -1095,6 +1115,27 @@
       "select_files": "Select files",
       "drop_area_label": "File upload"
     },
+    "folder_input": {
+      "browse": "Browse folders",
+      "pick": "Choose folder",
+      "field": "Folder path",
+      "path": "Path",
+      "panel": "Folders",
+      "up": "Go up",
+      "enter": "Open {name}",
+      "use": "Use this folder",
+      "new_folder": "New folder",
+      "new_folder_name": "Folder name",
+      "create": "Create",
+      "cancel": "Cancel",
+      "loading": "Loading folders…",
+      "empty": "No folders here",
+      "retry": "Try again",
+      "truncated": "Showing the first {count} folders",
+      "chosen": "Folder chosen: {name}",
+      "created": "Folder created: {name}",
+      "failed": "Could not complete the action"
+    },
     "dashboard": {
       "palette": "Components",
       "emptyPalette": "No dashboard components registered.",
@@ -1141,7 +1182,8 @@
       "next": "Next",
       "submit": "Submit",
       "cancel": "Cancel",
-      "steps": "Wizard steps"
+      "steps": "Wizard steps",
+      "saving": "Saving page…"
     },
     "theme_toggle": {
       "to_light": "Switch to light mode",

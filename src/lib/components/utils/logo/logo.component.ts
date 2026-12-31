@@ -3,27 +3,50 @@
  * @description Standalone brand/logo block component.
  * @summary Renders the brand block used in the lateral menu header (`menuHeader` slot) and
  * potentially the app header, following the app-sidebar reference structure: the icon logo
- * and the full logo are exclusive states, never shown together. While the menu is collapsed
- * only the square icon renders; when the menu is expanded — or while the collapsed rail is
- * hover/focus expanded — the icon is swapped for the full logo image (light/dark source
- * swap) plus the optional title/subtitle text block, mirroring the menu item labels'
- * `group` / `group-hover:` Tailwind pattern.
+ * and the full logo share the same stage, one over the other, and are exclusive in every
+ * settled state. While the menu is collapsed only the square icon is visible; when the menu
+ * expands — or while the collapsed rail is hover/focus expanded — the icon fades out while
+ * the full logo (light/dark source swap) and the optional title/subtitle text fade in and are
+ * revealed left to right (clip-path), in step with the menu width. Hidden layers leave the
+ * accessibility tree through `visibility`.
  */
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, untracked, computed} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  untracked,
+  computed,
+} from '@angular/core';
 import { Dynamic } from '../../../engine/decorators';
 import { NgxMediaService } from '../../../services/media/media.service';
-import { AngularEngineKeys } from '../../../shared/constants';
+import { AngularEngineKeys, DECAF_ENVIRONMENT } from '../../../shared/constants';
 import type { IDecafComponent } from '../../../shared/interfaces';
 import { logoTheme } from './theme';
 import type { ILogoTheme, LogoDimension } from './theme';
 import { mergeTheme } from '../../../shared/helpers';
 
 /**
+ * @description Keeps a value read from the environment only when it is a non-empty string.
+ * @summary `LoggedEnvironment.accumulate` answers a missing key with a proxy that composes ENV
+ * key names (`LOGO__SRC`), not with `undefined`, so `??` alone never falls through.
+ * @param {unknown} value - Value read from the environment.
+ * @return {string | undefined} The string, or `undefined` for anything else.
+ */
+function environmentPath(value: unknown): string | undefined {
+  return typeof value === 'string' && value ? value : undefined;
+}
+
+/**
  * @description Standalone brand/logo block component.
- * @summary Swaps between the square icon logo (collapsed rail) and the full logo with text
- * block (expanded menu, or collapsed rail under group hover/focus), following the
- * app-sidebar reference where the two logos are exclusive states. Optional dimensions override
- * the current size fallbacks, and `alt` can name the images independently from the visible title.
+ * @summary Crossfades between the square icon logo (collapsed rail) and the full logo with
+ * text block (expanded menu, or collapsed rail under group hover/focus), following the
+ * app-sidebar reference where the two logos are exclusive in every settled state. Optional
+ * dimensions override the current size fallbacks, and `alt` can name the images independently
+ * from the visible title. Each image path resolves on its own: input, then the `logo` of the
+ * application environment ({@link DECAF_ENVIRONMENT}), then the built-in Decaf asset.
  * @class DcfLogoComponent
  * @category Decorators
  * @example
@@ -71,10 +94,13 @@ export class DcfLogoComponent implements IDecafComponent {
   /** Media service that owns the active color-scheme signal. */
   private readonly mediaService = inject(NgxMediaService);
 
+  /** Brand assets of the application environment; absent without `provideDecafEnvironment`. */
+  private readonly environmentLogo = inject(DECAF_ENVIRONMENT, { optional: true })?.logo;
+
   /**
    * @description Whether the host menu is collapsed.
    * @summary Shows the square icon logo while true (with group-hover/group-focus-within
-   * swap classes) and the full logo plus text block while false.
+   * reveal classes) and the full logo plus text block while false, crossfading between them.
    */
   collapsed = input<boolean>(false);
 
@@ -97,36 +123,70 @@ export class DcfLogoComponent implements IDecafComponent {
 
   /**
    * @description Source of the square icon logo shown while the menu is collapsed.
+   * @summary When undefined, {@link resolvedIconSrc} takes the environment or built-in path.
    */
-  iconSrc = input<string>('assets/images/decaf-logo-icon.svg');
+  iconSrc = input<string | undefined>(undefined);
 
   /**
    * @description Source of the full logo image shown in light color schemes.
+   * @summary When undefined, {@link resolvedLogoSrc} takes the environment or built-in path.
    */
-  logoSrc = input<string>('assets/images/decaf-logo.svg');
+  logoSrc = input<string | undefined>(undefined);
 
   /**
    * @description Source of the full logo image shown in dark color schemes.
+   * @summary When undefined, {@link resolvedLogoSrcDark} takes the environment or built-in path.
    */
-  logoSrcDark = input<string>('assets/images/decaf-logo-white.svg');
+  logoSrcDark = input<string | undefined>(undefined);
+
+  /**
+   * @description Icon path in force: input, `logo.icon` of the environment, built-in asset.
+   * @type {Signal<string>}
+   */
+  protected readonly resolvedIconSrc = computed<string>(
+    () => this.iconSrc() ?? environmentPath(this.environmentLogo?.icon) ?? 'assets/images/decaf-logo-icon.svg'
+  );
+
+  /**
+   * @description Light logo path in force: input, `logo.src` of the environment, built-in asset.
+   * @type {Signal<string>}
+   */
+  protected readonly resolvedLogoSrc = computed<string>(
+    () => this.logoSrc() ?? environmentPath(this.environmentLogo?.src) ?? 'assets/images/decaf-logo.svg'
+  );
+
+  /**
+   * @description Dark logo path in force: input, `logo.srcDark` then `logo.src` of the
+   * environment, built-in asset.
+   * @summary The `logo.src` step keeps the Decaf brand out of a product that configured only
+   * its light logo.
+   * @type {Signal<string>}
+   */
+  protected readonly resolvedLogoSrcDark = computed<string>(
+    () =>
+      this.logoSrcDark() ??
+      environmentPath(this.environmentLogo?.srcDark) ??
+      environmentPath(this.environmentLogo?.src) ??
+      'assets/images/decaf-logo-white.svg'
+  );
 
   /**
    * @description Optional width for both full-logo images.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `w-28`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `w-[calc(var(--dcf-control-height)*7/3)]`
    * fallback stays in effect when omitted.
    */
   logoWidth = input<LogoDimension | undefined>(undefined);
 
   /**
    * @description Optional height for both full-logo images.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-8`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-[calc(var(--dcf-control-height)*2/3)]`
    * fallback stays in effect when omitted.
    */
   logoHeight = input<LogoDimension | undefined>(undefined);
 
   /**
    * @description Optional square width and height for the collapsed icon.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-8 w-8`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `size-[calc(var(--dcf-control-height)*2/3)]`
    * fallback stays in effect when omitted.
    */
   iconSize = input<LogoDimension | undefined>(undefined);
@@ -159,6 +219,22 @@ export class DcfLogoComponent implements IDecafComponent {
   resolveDimension(dimension: LogoDimension | undefined): string | null {
     if (dimension === undefined) return null;
     return typeof dimension === 'number' ? `${dimension}px` : dimension;
+  }
+
+  /**
+   * @description Resolves the collapsed stage width as a CSS custom property value.
+   * @return {string} Caller-provided icon size, or the icon utility fallback (2/3 of `--dcf-control-height`).
+   */
+  resolveIconWidth(): string {
+    return this.resolveDimension(this.iconSize()) ?? 'calc(var(--dcf-control-height) * 2 / 3)';
+  }
+
+  /**
+   * @description Resolves the expanded stage width as a CSS custom property value.
+   * @return {string} Caller-provided logo width, or the logo utility fallback (7/3 of `--dcf-control-height`).
+   */
+  resolveLogoWidth(): string {
+    return this.resolveDimension(this.logoWidth()) ?? 'calc(var(--dcf-control-height) * 7 / 3)';
   }
 
   /**

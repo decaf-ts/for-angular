@@ -5,6 +5,7 @@
  * box borrows the shared `formFieldTheme` (see `lib/directives/form-field/config`) and the panel,
  * option and chevron slots are reused by {@link DcfMultiSelectComponent}.
  */
+import { DISABLED_TEXT_CLASSES } from '../../../shared/constants';
 
 /**
  * @description Number of options above which the select panel renders its search box.
@@ -117,7 +118,7 @@ export const selectTheme: ISelectTheme = {
   option:
     'min-h-(--dcf-control-height) w-full cursor-pointer px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center justify-between',
   optionActive: 'bg-gray-100 dark:bg-gray-800 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
-  optionDisabled: 'cursor-not-allowed opacity-50',
+  optionDisabled: `cursor-not-allowed ${DISABLED_TEXT_CLASSES}`,
   optionSelected:
     'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-300 forced-colors:text-[HighlightText]',
   optionUnselected: 'text-gray-800 dark:text-white/90',

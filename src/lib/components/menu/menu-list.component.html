@@ -1,5 +1,9 @@
 <ul
-  [class]="resolvedTheme().list"
+  [class]="
+    resolvedTheme().list +
+    (menu().collapsed() ? ' gap-1' : '') +
+    (depth() > 0 && !menu().collapsed() ? ' ' + resolvedTheme().nestedList : '')
+  "
   [class.ml-4]="depth() > 0 && !menu().collapsed()"
 >
   @for (item of items(); track menu().trackByItem($index, item)) {
@@ -8,6 +12,8 @@
     @let groupId = menu().getGroupId(item);
     @let leafActive = menu().isLeafActive(item);
     @let dropdownActive = menu().isDropdownActive(item);
+    <!-- The rail shows icons only: an item without one would be a blank row. -->
+    @let icon = item.icon || (menu().collapsed() ? fallbackIcon : '');
 
     <li>
       @if (item.children && item.children.length > 0) {
@@ -24,7 +30,8 @@
             >
               <ngx-decaf-icon
                 name="ti-dots"
-                [size]="16"
+                [class]="resolvedTheme().railIcon"
+                size="1em"
               />
             </div>
           }
@@ -45,7 +52,7 @@
                 name="chevron-down"
                 [class]="resolvedTheme().separatorChevron"
                 [class.rotate-180]="!expanded"
-                [size]="16"
+                size="1em"
               />
               <span [class]="resolvedTheme().separatorLabel">
                 {{ translatedLabel }}
@@ -54,7 +61,9 @@
           } @else {
             <button
               type="button"
-              [class]="resolvedTheme().dropdownButton"
+              [class]="
+                resolvedTheme().dropdownButton + (menu().collapsed() ? ' ' + resolvedTheme().railItem : '')
+              "
               [class.menu-item-active]="dropdownActive && depth() === 0"
               [class.menu-item-child-active]="dropdownActive && depth() > 0"
               [class.menu-item-inactive]="!dropdownActive && depth() === 0"
@@ -73,10 +82,11 @@
               [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
               (click)="menu().toggleItem(item)"
             >
-              @if (item.icon) {
+              @if (icon) {
                 <ngx-decaf-icon
-                  [name]="item.icon"
-                  [class]="resolvedTheme().itemIcon"
+                  [name]="icon"
+                  [class]="menu().collapsed() ? resolvedTheme().railIcon : resolvedTheme().itemIcon"
+                  size="1em"
                   [ngClass]="
                     dropdownActive
                       ? resolvedTheme().iconState.active
@@ -95,7 +105,7 @@
               <ngx-decaf-icon
                 name="chevron-down"
                 [class]="resolvedTheme().chevron"
-                [size]="20"
+                size="1em"
                 [class.rotate-180]="expanded"
                 [ngClass]="[
                   expanded
@@ -145,7 +155,7 @@
         <!-- Leaf navigation link -->
         <a
           [routerLink]="item.url"
-          [class]="resolvedTheme().leafLink"
+          [class]="resolvedTheme().leafLink + (menu().collapsed() ? ' ' + resolvedTheme().railItem : '')"
           [class.menu-item-active]="leafActive && depth() === 0"
           [class.menu-item-child-active]="leafActive && depth() > 0"
           [class.menu-item-inactive]="!leafActive && depth() === 0"
@@ -158,10 +168,11 @@
           [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
           (click)="menu().onLeafClick(item)"
         >
-          @if (item.icon) {
+          @if (icon) {
             <ngx-decaf-icon
-              [name]="item.icon"
-              [class]="resolvedTheme().itemIcon"
+              [name]="icon"
+              [class]="menu().collapsed() ? resolvedTheme().railIcon : resolvedTheme().itemIcon"
+                  size="1em"
               [ngClass]="
                 leafActive ? resolvedTheme().iconState.active : resolvedTheme().iconState.inactive
               "

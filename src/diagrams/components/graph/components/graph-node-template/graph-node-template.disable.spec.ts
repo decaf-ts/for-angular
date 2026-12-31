@@ -9,6 +9,7 @@
  */
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { ModalController } from '@ionic/angular';
 import { NgDiagramModelService, NgDiagramService } from 'ng-diagram';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
@@ -66,6 +67,7 @@ function render(nodeExtra: Record<string, unknown> = {}): Rendered {
   const store = new GraphWorkflowDocumentStore();
   store.initialize(documentOf(nodeExtra));
   TestBed.configureTestingModule({
+    imports: [TranslateModule.forRoot()],
     providers: [
       { provide: GraphWorkflowDocumentStore, useValue: store },
       {

@@ -20,7 +20,7 @@ class GhostNodeStore {
   /**
    * Viewport (client) coordinates of the pointer that opened the add-node
    * palette from a loop ghost; null when the palette was opened from the
-   * canvas-level button. The popup is anchored here, not under the button.
+   * canvas-level button. The offcanvas-hosted palette no longer positions from it.
    */
   readonly pendingAnchor = signal<{ x: number; y: number } | null>(null);
   /**
@@ -51,8 +51,8 @@ class GhostNodeStore {
   }
 
   /**
-   * Requests an add-node palette open for a loop ghost, anchoring the palette
-   * at the pointer coordinates that opened it when supplied.
+   * Requests an add-node palette open for a loop ghost, recording the pointer
+   * coordinates that opened it as the pending anchor when supplied.
    *
    * @param parentNodeId - The foreach loop the new node should be added to.
    * @param anchor - Optional viewport coordinates of the originating pointer.

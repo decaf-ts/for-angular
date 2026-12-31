@@ -23,7 +23,7 @@
     (retryRequestedEvent)="retryRequestedEvent.emit()"
   >
     <ng-template
-      ngx-decaf-kanban-card
+      [ngx-decaf-kanban-card]="backlogItems()"
       let-task
       let-column="column"
       let-index="index"

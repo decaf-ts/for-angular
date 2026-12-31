@@ -8,72 +8,6 @@
   - `--dcf-control-height` can also be set on any ancestor to resize that subtree. A scoped `--dcf-font-size` does not re-derive the text scale; override `--text-*` on that scope instead. An `@theme` override of `--text-*` has no effect.
 - Breaking: the `ngx-decaf-add-properties` theme no longer has the `label`, `input`, `saveButton` and `removeButton` slots. Its fields and actions are `ngx-decaf-input` and `ngx-decaf-button`, which own their appearance.
 
-## Basic usage
-
-Install the package and the stylesheet, import `ForAngularCommonModule.forRoot()`
-at the app root, and decorate your models with `ui-decorators` metadata:
-
-```ts
-// src/app/app.module.ts (or bootstrapApplication providers)
-import { NgModule } from "@angular/core";
-import { ForAngularCommonModule } from "@decaf-ts/for-angular";
-
-@NgModule({ imports: [ForAngularCommonModule.forRoot()] })
-export class AppModule {}
-```
-
-```scss
-/* src/global.scss */
-@use "@decaf-ts/for-angular/assets/main.scss";
-```
-
-```ts
-import {
-  Model,
-  ModelArg,
-  model,
-  required,
-} from "@decaf-ts/decorator-validation";
-import { uimodel, uielement } from "@decaf-ts/ui-decorators";
-
-@model()
-@uimodel("ngx-decaf-crud-form")
-export class User extends Model {
-  @required()
-  @uielement("ngx-decaf-crud-field", {
-    type: "text",
-    label: "user.name.label",
-    placeholder: "user.name.placeholder",
-  })
-  name!: string;
-
-  constructor(arg?: ModelArg<User>) {
-    super(arg);
-  }
-}
-```
-
-Render it from a standalone component with the unified renderer:
-
-```ts
-import { Component } from "@angular/core";
-import { DcfRendererComponent } from "@decaf-ts/for-angular";
-
-@Component({
-  selector: "app-user-page",
-  imports: [DcfRendererComponent],
-  template: `<ngx-decaf-renderer [model]="user" operation="create" />`,
-})
-export class UserPage {
-  readonly user = new User();
-}
-```
-
-The renderer resolves the model metadata through `NgxRenderingEngine` and
-instantiates the registered `ngx-decaf-*` components. For direct Angular-only
-usage, import `DcfCrudFormComponent` and the other standalone components
-directly.
-
 ## Components
 
 > The curve editor and math input below now live in the `/charts` and `/math`
@@ -94,6 +28,8 @@ Standalone interactive curve editor backed by Apache ECharts: a line series with
 | `[height]`              | `number`                    | Rendered chart height in pixels (default `320`)                             |
 
 Outputs: `pointAddedEvent` (`CurvePoint`), `pointRemovedEvent` (`CurvePoint`), `pointMovedEvent` (`{ index, point, previous }`), `curveChangedEvent` (sampled `CurvePoint[]`), `formulaChangedEvent` (`string`).
+
+`echarts` is an optional peer loaded on demand: install it only when you use the ECharts components. Nothing is drawn until it arrives.
 
 ```html
 <ngx-decaf-curve-editor
@@ -130,11 +66,11 @@ binding contract, plus `VirtualDataset` for query-backed rows.
 | `[data]`         | `readonly unknown[]`                   | Direct rows, taking precedence over `dataset`                                  |
 | `[height]`       | `number \| string`                     | Canvas height (default `320`)                                                  |
 
-Outputs: `configChangedEvent` after a submitted configuration and
-`chartErrorEvent` for dataset/render failures. `VirtualDataset` composes a sub-query over a global
+Outputs: `configChangedEvent` after a submitted configuration and `chartErrorEvent` for
+dataset, render and `echarts` load failures (the library loads on the first render). `VirtualDataset` composes a sub-query over a global
 `@decaf-ts/core` query — AND-combined conditions, the smaller limit and additive
 offsets — and delegates execution to the source loader. See
-[charts/README.md](./src/charts/README.md#chart-components) for the configuration
+[charts/README.md](./charts/README.md#chart-components) for the configuration
 models, option builder and dataset examples.
 
 ```html
@@ -162,224 +98,6 @@ Standalone LaTeX formula input wrapping the MathLive `<math-field>` custom eleme
 ```
 
 Typical pairing: bind both components to the same `formula` string — editing the math field re-samples the curve over the x range, and dragging curve points regenerates the formula.
-
-### `<ngx-decaf-agent-chat>`
-
-Standalone agent conversation UI over a graph workflow run, exported from the
-[`/agent`](./src/agent/README.md) secondary entry point. `/agent` reuses the graph
-I/O viewer from [`/diagrams`](./src/diagrams/README.md) through its public
-specifier, so it needs the same optional peers (`@decaf-ts/as-graph`,
-`ng-diagram`) plus the `@ai-sdk/angular` peer that backs its conversation
-state machine. The entry point ships the shell together with the SDK transport
-seam (`AgentChatSdkTransport`, the `AgentChatUIMessage` envelope) and the
-legacy `AgentChatTransport` contract (`send`/`replay`/`cancel`), the
-`AGENT_CHAT_TRANSPORT`, `AGENT_CHAT_HISTORY_SOURCE` and
-`AGENT_CHAT_KNOWLEDGE_BASE_SOURCE` injection tokens, the composer/message
-models, the envelope fold (`agentChatFoldEnvelope`) and the
-`AgentChatEnvelopeChunkProducer` that converts run envelopes into
-`UIMessageChunk`s, the per-component `AgentChatService` conversation state,
-the markdown transcript builder, the in-memory history/knowledge-base sources,
-the media-URL scheme guard (`safeMediaUrl`), and the translation fallback pipe.
-The shell owns only transient UI state (draft, staged attachments, drawers,
-inline editing, selectors): it projects `AgentChatService` signals into the
-`ngx-decaf-chat-*` component suite below and forwards user actions back to the
-service and transport.
-
-| Binding                 | Type                            | Description                                                                             |
-| ----------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
-| `[workflow]`            | `GraphWorkflowDocument \| null` | Workflow document the chat runs against (namespace chips derive from its auth metadata) |
-| `[workflowId]`          | `string \| null`                | Backend workflow id to run (`null` clears a previously configured value)                |
-| `[sessionId]`           | `string \| null`                | Conversation session id (generated as `agent-chat-<epoch>-<seq>` when unset)            |
-| `[headerTitleKey]`      | `string`                        | Localized header title key (default `agent.chat.title`)                                 |
-| `[headerTitleFallback]` | `string`                        | Header title fallback when the key is missing (default `Agent chat`)                    |
-| `[knowledgeSources]`    | `AgentChatKnowledgeSource[]`    | Knowledge-base options offered in the composer                                          |
-| `[suggestions]`         | `string[]`                      | Starter prompts shown above the composer on an empty transcript                         |
-| `[slashCommands]`       | `AgentChatSlashCommand[]`       | Slash commands offered by the composer popover                                          |
-| `[models]`              | `AgentChatModel[]`              | Models offered by the composer's model selector                                         |
-| `[visibility]`          | `AgentChatVisibility`           | Initial conversation visibility (default `private`)                                     |
-| `[showHistory]`         | `boolean`                       | Whether the history rail is rendered (default `true`)                                   |
-| `[showKnowledgeBase]`   | `boolean`                       | Whether the knowledge-base selector is available (default `true`)                       |
-
-Outputs: `downloadEvent` (`AgentChatTranscriptDownload` — the markdown transcript
-payload built by the conversation toolbar), `historySelectedEvent`
-(`AgentChatHistoryEntry` — a conversation picked in the history rail), and
-`messageActionEvent` (`AgentChatMessageActionEvent` — a per-message action).
-
-```html
-<ngx-decaf-agent-chat
-  [workflow]="document"
-  [workflowId]="id"
-  [suggestions]="suggestions"
-  [slashCommands]="slashCommands"
-  [models]="models"
->
-</ngx-decaf-agent-chat>
-```
-
-The transcript is a `role="log"` live region with per-role styling,
-action/attachment chips and auto-scroll; the composer handles Enter-to-send /
-Shift+Enter newline, metadata-only attachments (file contents are never read),
-and a knowledge-base selector forwarded as `knowledgeBaseIds` run inputs. A
-collapsible telemetry strip shows per-roundtrip rows, the structured-object
-panel reuses the graph I/O viewer for the latest structured output, and
-namespace chips derive from the configured workflow document's auth metadata.
-
-### Agent chat transports and data sources
-
-The conversation runs on the `@ai-sdk/angular` `Chat` state machine (optional
-peer, `^3.0.166`): `Chat` owns the transcript, streaming status and tool parts
-from the transport seam onward, and `AgentChatService` projects `Chat.messages`
-into the `AgentChatMessageView` read model the `ngx-decaf-chat-*` components
-render. Compared with the envelope-fold model this replaces:
-
-- `AgentChatService.messages` is a read-only projection of the SDK message
-  list (a `computed` signal) — mutate the transcript through the service's
-  `editMessage`/`removeMessage`/`setVote`/`reset` helpers instead of writing
-  the signal;
-- message ids are SDK-generated (`<runId>:assistant` for agent messages)
-  rather than the old `user:<n>` / `error:<n>` local counters;
-- the `pending` placeholder flag is retired — the SDK state machine owns the
-  placeholder/streaming bookkeeping (the `streaming` view flag remains);
-- `send`/`replay` schedule the roundtrip through the SDK and return
-  immediately — stream/transport failures surface on the `error` signal (with
-  the `backendAvailable` tri-state for backend unavailability) instead of
-  rejecting the call.
-
-Every run goes through the injectable `AGENT_CHAT_TRANSPORT` token. The
-default `GraphRunAgentChatTransport` implements the SDK `ChatTransport` seam
-(`AgentChatSdkTransport`) on top of the graph backend's `POST /graph/runs` +
-SSE envelope stream, folding each envelope into `UIMessageChunk`s with
-`AgentChatEnvelopeChunkProducer` (replay from sequence zero via
-`reconnectToStream`, idempotent cancel). Decaf-owned domain state (telemetry
-rows, structured-object history, backend availability) travels through the
-`AgentChatSideChannelHandlers` side channel alongside the chunk stream, never
-duplicated into the SDK message model. A transport that still implements the
-legacy envelope-callback `AgentChatTransport` contract is bridged onto the SDK
-seam automatically by `AgentChatLegacyChatTransportAdapter`, so existing
-custom transports keep working unchanged. Override the token at component or
-environment level to plug in an alternative transport (e.g. the scripted fake
-transport below).
-
-The history rail and knowledge-base selector read through the
-`AGENT_CHAT_HISTORY_SOURCE` and `AGENT_CHAT_KNOWLEDGE_BASE_SOURCE` tokens.
-Both default to an empty in-memory store; provide the seedable
-`InMemoryAgentChatHistorySource` / `InMemoryAgentKnowledgeBaseSource` or your
-own `AgentChatHistorySource` / `AgentChatKnowledgeBaseSource` implementation.
-
-### `AgentChatFakeTransport` (scripted demo transport)
-
-`AgentChatFakeTransport` is a deterministic, in-browser `AgentChatTransport`
-used by the demo `/chat` page and the Storybook integration stories — no
-network, no backend, no randomness. `configure({ scenario, speed })` selects
-the scripted scenario (`conversation` or `structured-object`) and the playback
-speed; every `send` replays it through the same envelope contract as the real
-transport, exercising token-by-token streaming, reasoning and code blocks,
-tool calls (orders, tracker, weather), workflow steps, progress, an approval
-prompt, telemetry and a streamed structured object. Component families that
-live outside the transcript (tool result cards, workflow status, progress,
-agent steps, nested agents, approval, notifications) are delivered through the
-demo-only `demoEvents$` side channel so a host page can drive its own panels
-from the same scripted run. `cancel` clears every pending timer and emits a
-single `WORKFLOW_CANCELLED` terminal envelope. It implements the legacy
-envelope-callback contract and is bridged onto the SDK seam automatically, so
-the provider below needs no adapter.
-
-```ts
-providers: [
-  AgentChatFakeTransport,
-  { provide: AGENT_CHAT_TRANSPORT, useExisting: AgentChatFakeTransport },
-];
-```
-
-### Chat component suite
-
-The 44 `ngx-decaf-chat-*` standalone components exported from the same
-[`/agent`](./src/agent/README.md) entry point. The shell composes most of them;
-each is also usable on its own, and every user-facing string resolves through
-the `agent.chat.*` i18n subtree via the `translateFallback` pipe
-(`AgentTranslateFallbackPipe`), which renders a hardcoded English fallback
-when the host provides no translation. Full per-component bindings live in
-the source JSDoc and the Storybook stories (`npm run storybook`).
-
-Image media in the attachment preview/part, artifact panel/document/editor and
-tool-order cards flows through the exported `safeMediaUrl` guard: only
-`https:`, `http:`, `blob:` and `data:image/*` URLs render — anything else
-(including `javascript:`, non-image `data:` URLs and URLs containing control
-characters) renders the component's placeholder/empty fallback instead.
-
-#### Conversation and history
-
-| Component                      | Selector                          | Purpose                                                                                        |
-| ------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ChatHeaderComponent`          | `ngx-decaf-chat-header`           | Chat header bar: title, namespace badges, history/knowledge-base/telemetry toggles             |
-| `ChatIconComponent`            | `ngx-decaf-chat-icon`             | Inline SVG icon renderer with a fixed chat icon-name set                                       |
-| `ChatConversationComponent`    | `ngx-decaf-chat-conversation`     | Scrollable transcript with autoscroll, empty state and markdown download                       |
-| `ChatMessageComponent`         | `ngx-decaf-chat-message`          | Single message: role avatar/label, text and nested parts (attachments, tools, reasoning, code) |
-| `ChatMessageActionsComponent`  | `ngx-decaf-chat-message-actions`  | Per-message copy/vote/edit/delete bar with role-aware defaults                                 |
-| `ChatMessageEditorComponent`   | `ngx-decaf-chat-message-editor`   | Inline message editor (Escape cancels, Ctrl/Cmd+Enter saves)                                   |
-| `ChatThinkingMessageComponent` | `ngx-decaf-chat-thinking-message` | Typing placeholder while the agent composes                                                    |
-| `ChatGreetingComponent`        | `ngx-decaf-chat-greeting`         | Empty-state greeting or info card with optional call-to-action                                 |
-| `ChatHistoryComponent`         | `ngx-decaf-chat-history`          | History sidebar/drawer fed by entries, an observable stream or an injected source              |
-| `ChatHistoryItemComponent`     | `ngx-decaf-chat-history-item`     | Single history row with visibility badge and inline delete confirmation                        |
-
-#### Composer and input
-
-| Component                            | Selector                                 | Purpose                                                                                  |
-| ------------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `ChatComposerComponent`              | `ngx-decaf-chat-composer`                | Auto-growing prompt composer: Enter-to-send, status-aware send/stop, clear-and-refocus   |
-| `ChatAttachmentInputComponent`       | `ngx-decaf-chat-attachment-input`        | Attachment intake: file picker, drag-drop overlay, clipboard paste, MIME/size validation |
-| `ChatAttachmentPreviewComponent`     | `ngx-decaf-chat-attachment-preview`      | Staged-attachment strip with thumbnails and per-item removal                             |
-| `ChatAttachmentPartComponent`        | `ngx-decaf-chat-attachment-part`         | Sent attachment inside a message: image, decoded text or fallback chip                   |
-| `ChatSuggestedActionsComponent`      | `ngx-decaf-chat-suggested-actions`       | Grid of starter prompts shown only in the empty state                                    |
-| `ChatSlashCommandsComponent`         | `ngx-decaf-chat-slash-commands`          | Slash-command popover with prefix filtering and keyboard navigation                      |
-| `ChatSuggestionDialogComponent`      | `ngx-decaf-chat-suggestion-dialog`       | Modal presenting an AI-generated suggestion (Enter applies, Escape ignores)              |
-| `ChatModelSelectorComponent`         | `ngx-decaf-chat-model-selector`          | Searchable model dropdown filtering by name/id/provider/description                      |
-| `ChatVisibilitySelectorComponent`    | `ngx-decaf-chat-visibility-selector`     | Private/shared visibility dropdown with optimistic update and rollback                   |
-| `ChatKnowledgeBaseSelectorComponent` | `ngx-decaf-chat-knowledge-base-selector` | Knowledge-base panel: selectable entries, upload queue, deletion                         |
-
-#### Reasoning, code and structured output
-
-| Component                       | Selector                           | Purpose                                                                              |
-| ------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------ |
-| `ChatReasoningComponent`        | `ngx-decaf-chat-reasoning`         | Collapsible reasoning panel for model thinking content                               |
-| `ChatCodeBlockComponent`        | `ngx-decaf-chat-code-block`        | Syntax-highlighted code block with header and copy button                            |
-| `ChatStructuredObjectComponent` | `ngx-decaf-chat-structured-object` | Structured object rendered as flattened rows, with streaming ghost state and history |
-
-#### Artifacts
-
-| Component                            | Selector                                 | Purpose                                                                              |
-| ------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------ |
-| `ChatArtifactComponent`              | `ngx-decaf-chat-artifact`                | Artifact panel shell: title, kind/visibility badges, streamed text or image media    |
-| `ChatArtifactDocumentComponent`      | `ngx-decaf-chat-artifact-document`       | Loads and displays an artifact document via an optional loader, with reload handling |
-| `ChatArtifactEditorComponent`        | `ngx-decaf-chat-artifact-editor`         | Editable artifact content (code editor, text area or image preview)                  |
-| `ChatArtifactSkeletonComponent`      | `ngx-decaf-chat-artifact-skeleton`       | Loading placeholder for artifact content                                             |
-| `ChatArtifactToolbarComponent`       | `ngx-decaf-chat-artifact-toolbar`        | Toolbar of artifact kind tools emitting the selected kind                            |
-| `ChatArtifactVersionFooterComponent` | `ngx-decaf-chat-artifact-version-footer` | Version navigation footer (older/newer, current version label)                       |
-| `ChatArtifactDiffComponent`          | `ngx-decaf-chat-artifact-diff`           | Line diff between previous and current text with side-by-side/inline modes           |
-| `ChatArtifactConsoleComponent`       | `ngx-decaf-chat-artifact-console`        | Resizable console log panel with level styling and clear action                      |
-
-#### Tools and agent network
-
-| Component                     | Selector                         | Purpose                                                                           |
-| ----------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
-| `ChatToolComponent`           | `ngx-decaf-chat-tool`            | Collapsible tool-call card: name, lifecycle state, input/output/error payloads    |
-| `ChatToolOrdersComponent`     | `ngx-decaf-chat-tool-orders`     | Tool-result renderer for order lists (emits the selected order)                   |
-| `ChatToolTrackerComponent`    | `ngx-decaf-chat-tool-tracker`    | Delivery-tracker tool result: packed / in transit / delivered progress            |
-| `ChatToolWeatherComponent`    | `ngx-decaf-chat-weather`         | Tool-result renderer for the weather tool: location, condition, temperature range |
-| `ChatWorkflowStatusComponent` | `ngx-decaf-chat-workflow-status` | Workflow step list with per-step status icons and optional serialized output      |
-| `ChatAgentStepComponent`      | `ngx-decaf-chat-agent-step`      | One agent-network step: name, lifecycle status, input/output payloads             |
-| `ChatNestedAgentComponent`    | `ngx-decaf-chat-nested-agent`    | Nested sub-agent transcript block with ancestry path and streamed text            |
-| `ChatApprovalComponent`       | `ngx-decaf-chat-approval`        | Approval prompt for a suspended run, emitting resume/deny decisions               |
-| `ChatProgressComponent`       | `ngx-decaf-chat-progress`        | Progress indicator driven by the latest run progress event                        |
-
-#### Feedback
-
-| Component                   | Selector                      | Purpose                                                                      |
-| --------------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
-| `ChatNotificationComponent` | `ngx-decaf-chat-notification` | Toast stack with severity icons, auto-dismiss timers and action forwarding   |
-| `ChatTelemetryComponent`    | `ngx-decaf-chat-telemetry`    | Collapsible telemetry panel listing roundtrip rows with durations and tokens |
-| `ChatReferenceTextComponent` | `ngx-decaf-chat-reference-text` | Renders user text with `@path`, `@folder/` and `/skill` chips (`parseReferenceTokens`); used by `ngx-decaf-chat-message` for user text only |
-| `ChatSkillRowComponent` | `ngx-decaf-chat-skill-row` | Renders a `skill` tool call as a disclosure row (`resolveSkillRowView`) |
 
 ### `<ngx-decaf-terminal-surface>`
 
@@ -446,7 +164,7 @@ mounted, inert, and shows the translated `agent.terminal.emulator.unavailable`
 status message.
 Inputs: `[writable]` (default `true`), `[scrollback]`, `[maxCols]`, `[maxRows]`,
 `[ariaLabel]`, `[fontFamily]`, `[fontSize]`. Full contract:
-[terminal-emulator/README.md](./src/terminal/components/terminal-emulator/README.md).
+[terminal-emulator/README.md](../src/terminal/components/terminal-emulator/README.md).
 
 Labels resolve `agent.terminal.*` translation keys through the translate-fallback
 pipe (`AgentTranslateFallbackPipe`, exported by the root library) and degrade to
@@ -454,37 +172,30 @@ built-in English fallbacks when the host provides no translations.
 
 ### `<ngx-decaf-calendar>`
 
-Controlled month-grid calendar exported from the [`/calendar`](./src/calendar/README.md)
+Controlled month-grid calendar exported from the [`/calendar`](../src/calendar/README.md)
 entry point: a fixed six-week grid (leading/trailing days from adjacent months
-stay rendered and selectable), single-date selection by default with optional
-range selection, host-owned event markers (up to three colour dots per day plus
-a `+N` overflow counter) and month navigation. It is presentation only — the
-host owns the rendered month, the selection and the events, so
-`dateSelectedEvent`, `rangeSelectedEvent` and `monthNavigateEvent` are requests
-the host applies back to the inputs. The entry point adds no runtime dependency
-of its own: only `@angular/*` and the platform `Intl` API.
+stay rendered and selectable), single-date selection, host-owned event markers
+(up to three colour dots per day plus a `+N` overflow counter) and month
+navigation. It is presentation only — the host owns the rendered month, the
+selection and the events, so `dateSelectedEvent` and `monthNavigateEvent` are requests the
+host applies back to the inputs. The entry point adds no runtime dependency of
+its own: only `@angular/*` and the platform `Intl` API.
 
-| Binding              | Type                              | Description                                                                                                              |
-| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `[year]` / `[month]` | `number`                          | Rendered year and month (`month` is `1`-based; out-of-range values roll into adjacent years)                             |
-| `[selectedDate]`     | `string \| null`                  | Selected local date key (`YYYY-MM-DD`), or `null`                                                                        |
-| `[selectionMode]`    | `'single' \| 'range'`             | Selection behavior (default `'single'`); range mode reports completed ranges                                          |
-| `[selectedRange]`    | `{ start, end } \| null`          | Controlled range selection; `end` stays `null` while choosing                                                            |
-| `[calendarEvents]`   | `readonly CalendarEvent[]`        | Host-owned markers (`{ id, date, title, color?, data? }`) projected onto dates in host order; invalid dates are skipped |
-| `[isDateDisabled]`   | `((date: string) => boolean) \| null` | Optional predicate disabling individual date keys                                                                   |
-| `[minDate]` / `[maxDate]` | `string \| null`             | Earliest/latest selectable local date keys                                                                               |
-| `[today]`            | `string \| null`                  | Override for the date marked as today (deterministic hosts/tests)                                                        |
-| `[locale]`           | `string`                          | BCP 47 locale for month, weekday and accessible labels (empty follows the application language)                           |
-| `[firstDayOfWeek]`   | `CalendarWeekday`                 | First grid column (`0` Sunday, `1` Monday; default `1`)                                                                  |
+| Binding              | Type                       | Description                                                                                                             |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `[year]` / `[month]` | `number`                   | Rendered year and month (`month` is `1`-based; out-of-range values roll into adjacent years)                            |
+| `[selectedDate]`     | `string \| null`           | Selected local date key (`YYYY-MM-DD`), or `null`                                                                       |
+| `[calendarEvents]`   | `readonly CalendarEvent[]` | Host-owned markers (`{ id, date, title, color?, data? }`) projected onto dates in host order; invalid dates are skipped |
+| `[today]`            | `string \| null`           | Override for the date marked as today (deterministic hosts/tests)                                                       |
+| `[locale]`           | `string`                   | BCP 47 locale for month, weekday and accessible labels (default app language)                                              |
+| `[firstDayOfWeek]`   | `CalendarWeekday`          | First grid column (`0` Sunday, `1` Monday; default `1`)                                                                 |
 
-Outputs: `dateSelectedEvent` (`CalendarSelectionEvent`: `{ date, previousDate, year, month, day }`),
-`rangeSelectedEvent` (`CalendarRangeSelectionEvent`: `{ start, end }`, emitted when a range end is selected),
-and `monthNavigateEvent` (`CalendarMonthChangeEvent`: `{ year, month, previousYear, previousMonth, direction }`
+Outputs: `dateSelectedEvent` (`CalendarSelectionEvent`: `{ date, previousDate, year, month, day }`) and
+`monthNavigateEvent` (`CalendarMonthChangeEvent`: `{ year, month, previousYear, previousMonth, direction }`
 with `direction` of `previous`, `next` or `today`). Keyboard navigation (arrows move by day/week,
-`Home`/`End` jump to the week edges, disabled dates are skipped) with a roving tabindex is built in.
-The accessible-label inputs (`label`, `previousMonthLabel`, `nextMonthLabel`, `todayLabel`), the
-`instanceId` prefix and the exported pure date helpers are documented in
-[calendar/README.md](./src/calendar/README.md).
+`Home`/`End` jump to the week edges) with a roving tabindex is built in. The accessible-label inputs
+(`label`, `previousMonthLabel`, `nextMonthLabel`, `todayLabel`), the `instanceId` prefix and the
+exported pure date helpers are documented in [calendar/README.md](../src/calendar/README.md).
 
 ```html
 <ngx-decaf-calendar
@@ -492,7 +203,6 @@ The accessible-label inputs (`label`, `previousMonthLabel`, `nextMonthLabel`, `t
   [month]="month()"
   [selectedDate]="selectedDate()"
   [calendarEvents]="events"
-  [selectionMode]="'single'"
   (dateSelectedEvent)="onSelected($event)"
   (monthNavigateEvent)="onMonthChange($event)"
 >
@@ -533,15 +243,15 @@ Two kinds of authored visibility exist and they have different DOM effects:
   all — there is no field in the DOM to hide.
 
 ```ts
-@uimodel('ngx-decaf-crud-form')
+@uimodel('decaf-crud-form')
 @model()
 class TimestampedModel extends Model {
-  @uielement('ngx-decaf-crud-field', { label: 'model.name.label' })
+  @uielement('ngx-decaf-crud-field', { label: 'Name' })
   name!: string;
 
   @required()
   @hideOn(OperationKeys.CREATE, OperationKeys.UPDATE)
-  @uielement('ngx-decaf-crud-field', { label: 'model.createdAt.label', type: 'date' })
+  @uielement('ngx-decaf-crud-field', { label: 'Created at', type: 'date' })
   createdAt!: Date;
 }
 ```
@@ -553,7 +263,7 @@ hidden — `includeHidden` restores participation, not visibility.
 
 ```ts
 @uielement('ngx-decaf-crud-field', {
-  label: 'model.createdAt.label',
+  label: 'Created at',
   type: 'date',
   includeHidden: true,
 })
@@ -588,22 +298,17 @@ removed; there is no mirror on the definition or its props. Read
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
 route per feature entry point, each exercising the public surface without a
 backend. The routes in the table below live under the `/features` group and are
-driven by page models in `src/app/models/*PageModel.ts`, except the custom
-graph, diagrams and chat pages. Additional `/features` model routes cover
-`scrum`, `kanban`, `gantt`, `cron-selector`, `medication-schedule`, `steps-form`,
-`user-request`, `feature-flags`, `form-elements` and `ascii`; `/builders/*` and
-`/harness/*` exercise those entry points.
+driven by page models in `src/app/models/*PageModel.ts`, except `/features/diagrams`, which is a custom page component:
 
 | Route                        | What it exercises                                                                                                                                                                                                                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/features/barcode-model`    | [`/barcode`](./src/barcode/README.md): `renderBarcodeSvg` over an editable payload with symbology (all `BarcodeTypes`) and scale selectors, sanitized SVG output and the error path                                                                                                                                                                        |
-| `/features/charts`           | [`/charts`](./src/charts/README.md): the CRD chart components in `READ` over an editable dataset with smooth/area/stack/legend/tooltip toggles, plus the curve editor's two-way `points`/`formula` binding and interpolation switch                                                                                                                         |
-| `/features/code-editor`      | [`/code-editor`](./src/code-editor/README.md): `DcfCodeEditorComponent` in `code` and `formula` modes with preloaded snippets, live line/character counts and validity feedback                                                                                                                                                                           |
-| `/features/math`             | [`/math`](./src/math/README.md): `DcfMathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                         |
-| `/features/storyboard`       | [`/storyboard`](./src/storyboard/README.md): `DcfStoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                  |
-| `/features/diagrams`         | [`/diagrams`](./src/diagrams/README.md): `GraphRendererComponent` over an in-memory fixture node catalogue (no backend) with a two-node preview workflow and the input/output panels open                                                                                                                                                                  |
-| `/features/calendar`         | [`/calendar`](./src/calendar/README.md): `DcfCalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthNavigateEvent`, event add/remove with colour markers and locale following the app language                                                                                                          |
-| `/features/chat`             | [`/agent`](./src/agent/README.md): `ngx-decaf-agent-chat` in fake mode over the deterministic `AgentChatFakeTransport` (no backend needed), with a conversation/structured-object scenario switcher and live panels for the non-transcript component families (tool results, workflow status, progress, agent step, nested agent, approval, notifications) |
+| `/features/barcode-model`    | [`/barcode`](./barcode/README.md): `renderBarcodeSvg` over an editable payload with symbology (all `BarcodeTypes`) and scale selectors, sanitized SVG output and the error path                                                                                                                                                                        |
+| `/features/charts`           | [`/charts`](./charts/README.md): the four CRD chart components in `READ` over an editable dataset with smooth/area/stack/legend/tooltip toggles, plus the curve editor's two-way `points`/`formula` binding and interpolation switch                                                                                                                   |
+| `/features/code-editor`      | [`/code-editor`](./code-editor/README.md): `DcfCodeEditorComponent` in `code` and `formula` modes with preloaded snippets, live line/character counts and validity feedback                                                                                                                                                                               |
+| `/features/math`             | [`/math`](./math/README.md): `DcfMathInputComponent` with example LaTeX snippets evaluated through `@cortex-js/compute-engine`, a clear action and an inline error state for formulas that cannot be evaluated                                                                                                                                            |
+| `/features/storyboard`       | [`/storyboard`](./storyboard/README.md): `DcfStoryboardTutorialComponent` + `StoryboardTutorialService` running a four-step scenario with a custom non-blocking focus strategy, start/next/previous/abort/end controls and a live status/event readout                                                                                                    |
+| `/features/diagrams`         | [`/diagrams`](./diagrams/README.md): `GraphRendererComponent` over an in-memory fixture node catalogue (no backend) with a two-node preview workflow and the input/output panels open                                                                                                                                                                  |
+| `/features/calendar`         | [`/calendar`](../src/calendar/README.md): `DcfCalendarComponent` with host-owned month/selection signals, month navigation applied back from `monthNavigateEvent`, event add/remove with colour markers and locale following the app language                                                                                                                    |
 
 ## Running the graph UI against a backend
 
@@ -725,126 +430,6 @@ modal, and the workflow/executions lists — including a forced dark-mode pass. 
 **0 axe violations** across 9 desktop and 13 mobile (`@390`/`@320`) surfaces, **≥44×44 touch
 targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet inspector.
 
-## Harness UI (`/harness-ui`)
-
-`@decaf-ts/for-angular/harness-ui` is the Angular surface of the `@decaf-ts/harness` application: standalone, `OnPush` screens plus a typed `HttpClient` client for the harness work-management, AI-plane, Studio, and workflow REST routes. It is an application surface, not a general-purpose widget, so the host must serve the harness API. When the UI and API are on different origins, set `globalThis.HARNESS_API_BASE_URL` (trailing slashes trimmed); otherwise `HARNESS_UI_API_BASE` resolves to same-origin (`""`).
-
-| Export | Selector / role |
-| --- | --- |
-| `HarnessBoardPage` | `ngx-decaf-harness-board-page` — board columns from `GET /board`, `projectId` input, source intake |
-| `HarnessProjectsPage` | `ngx-decaf-harness-projects-page` — project list/create/edit over `/projects`; the create/edit form captures name, key, description, default branch, and visibility |
-| `HarnessProjectSettings` | `ngx-decaf-harness-project-settings` — project settings section |
-| `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection, session attachments, active/archived sessions and the bounded-index tag; **New workspace** dialog (folder path + folder browser/create that defaults to the first allowed root and surfaces `403` policy errors for protected, outside-root, or symlink-escaping paths; title; optional project assignment), explorer with in-harness markdown/code/text/raster-image previews (`GET /workspaces/:id/files/raw` serves raster images only and returns `415` for SVG/other types; SVG is previewed as code/text), and a **New session** link scoped to the selected workspace |
-| `HarnessWorkspaceFilesTab` | `ngx-decaf-harness-workspace-files-tab` — workspace files inspector tab (`workspaceId` input) with an inline file preview using `HarnessFilePreviewComponent` |
-| `HarnessWorkspaceSessionPage` | `ngx-decaf-harness-workspace-session` — workspace session (files, diff, transcript) surface plus a **New session** link when `workspaceId` is set |
-| `HarnessFilePreviewComponent`, `filePreviewKind`, `HarnessFilePreviewKind` | `ngx-decaf-harness-file-preview` — shared in-harness preview for markdown, raster images, code, and plain text; `filePreviewKind(path)` classifies by extension and treats SVG as code rather than an image; markdown links are restricted to `http(s)://`, `mailto:`, `#fragment`, root-relative `/…`, and only `./`/`../` relative paths (protocol-relative and backslash-leading links are rejected) |
-| `HarnessWorkspacePickerComponent` | `ngx-decaf-harness-workspace-picker` — workspace selector control |
-| `HarnessScopedCredentialsComponent` | `ngx-decaf-harness-scoped-credentials` — scoped credential-binding editor |
-| `HarnessScopedIntegrationsComponent` | `ngx-decaf-harness-scoped-integrations` — scoped integration-binding editor |
-| `GraphCanvas` | `ngx-decaf-graph-canvas` — layered task-DAG canvas (`projectId`/`graph`/`height` inputs) |
-| `RunGraphMini` | `ngx-decaf-run-graph-mini` — compact read-only graph summary (`graph`/`projectId`/`label` inputs) |
-| `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`); distinguishes built-in catalog providers (`Catalog · not configured`) from user-configured providers, sets the first configured provider as default when none is selected, and shows a success notice plus inline submit errors |
-| `HarnessProviderManagerComponent` | `ngx-decaf-harness-provider-manager` — presentation-only add/edit/test/set-default/remove surface for custom providers; validates draft fields (id, label, baseUrl, models, defaultModel, credential) and renders inline errors without emitting on invalid input; emits intent outputs with either a raw `apiKey` (accepted once, encrypted server-side; responses expose only `credentialRef` + `hasCredential`) or a credential reference, plus `autoOpen`, `initialDraft`, and `successMessage` inputs |
-| `HarnessRecoveryCardComponent` | `ngx-decaf-harness-recovery-card` — inline auto-resume recovery card: undecided/progress rows, resume/dismiss/acknowledge, policy and crash-loop notes; renders nothing when empty |
-| `HarnessRecoverableGroupComponent` | `ngx-decaf-harness-recoverable-group` — sidebar **Recoverable** group of interrupted sessions; renders nothing when there is nothing to recover |
-| `HarnessSessionActivitiesComponent` | `ngx-decaf-harness-session-activities` — Session panel **Activities** sections from additive `session-activity` contributions; empty/hidden when nothing reports |
-| `HarnessRewindConfirmComponent` | `ngx-decaf-harness-rewind-confirm` — retract-message confirmation dialog for the `rewind` plugin; inert while `open` is `false` |
-| `HarnessMemorySkillsComponent` | `ngx-decaf-harness-memory-skills` — memory-plugin skill list, rename/merge before/after preview, reversible history, and custom-root/evolution settings |
-| `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
-| `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
-| `HarnessCostAttributionPage` | `ngx-decaf-harness-cost-page` — cost attribution rows, provider limits and budget meter (`rows`/`providerLimits`/`guardrails` inputs) |
-| `HarnessProviderLimit`, `HarnessBudgetGuardrails` | usage types — per-provider cap (`id`/`label`/`used`/`limit`/`unit`) and budget guardrails (`perRunCap`/`hardStop`/`askFirst`/`alertAt`/`fallback`) |
-| `HarnessAgentLibrary` | `ngx-decaf-harness-agent-library` — Studio agent library, editor, published versions, and test bench over `/agents` |
-| `HarnessAgentEditor` | `ngx-decaf-harness-agent-editor` — agent profile form (`agent` input, `save`/`publish` outputs) |
-| `HarnessAgentTestBench` | `ngx-decaf-harness-agent-test-bench` — one-shot agent run over `POST /agents/:id/test` (`agent` input) |
-| `HarnessAgenticRunPage` | `ngx-decaf-harness-agentic-run` — live agentic-run transcript and delegation tree |
-| `HarnessAgentHierarchyPage` | `ngx-decaf-harness-agent-hierarchy` — agent hierarchy editor over the hierarchy REST routes |
-| `HarnessWorkflowCanvas` | `ngx-decaf-harness-workflow-canvas` — single mixed-block workflow canvas over `/workflows` (palette, inspector, validate, publish, run, human gate) |
-| `HarnessBlockPalette` | `ngx-decaf-harness-block-palette` — the nine block kinds; emits `add` |
-| `HarnessBlockInspector` | `ngx-decaf-harness-block-inspector` — per-block fields, agent picker, remove (`block`/`agents` inputs, `change`/`remove` outputs) |
-| `BLOCK_KINDS`, `BLOCK_PALETTE`, `deriveBlockMix`, `defaultDocument`, `newBlock`, `blockClassOf`, `isLlmKind` | workflow block taxonomy/constants and the client-side block-mix helpers used by the canvas |
-| `HarnessEvalsPage` | `ngx-decaf-harness-evals-page` — eval suite list/create over `/evals` |
-| `HarnessEvalRunPage` | `ngx-decaf-harness-eval-run-page` — eval run progress and per-case results |
-| `HarnessEvalResultsPage` | `ngx-decaf-harness-eval-results-page` — eval comparison/results |
-| `HarnessPromptEvalPage` | `ngx-decaf-harness-prompt-eval-page` — prompt comparison over `/evals/prompt` |
-| `HarnessIntegrationsPage` | `ngx-decaf-harness-integrations-page` — provider connections, status/field mapping and sync, with scoped credential/integration bindings |
-| `HarnessDecisionsComponent` | `ngx-decaf-harness-decisions` — chat decision cards |
-| `HarnessPlanTableComponent` | `ngx-decaf-harness-plan-table` — plan-step table |
-| `HarnessShellComponent` | `ngx-decaf-harness-shell` — app shell (rail, routed content, command palette) |
-| `HarnessBreadcrumbComponent` | `ngx-decaf-harness-breadcrumb` — destination breadcrumb trail |
-| `HarnessCommandPaletteComponent` | `ngx-decaf-harness-command-palette` — command-palette overlay |
-| `HarnessUiApi`, `HARNESS_UI_API_BASE` | typed REST client and base-URL injection token |
-| `asWorkflowRunEvent` | type guard narrowing an SSE workflow-run frame to `WorkflowRunEvent` |
-| `HarnessSessionGroup`, `HarnessSessionTimestamps` | session-grouping types consumed by `groupSessionsByRecency` (`today`/`yesterday`/`earlier` buckets) |
-| `createHarnessCostClient`, `HarnessCostClientError`, `normalizeCostRow` | typed client for `GET /ai/cost` and `GET /ai/cost/totals`; every returned row is runtime-validated and normalized by `normalizeCostRow` (string `provider`/`model` and valid `createdAt` required, currency→`USD`, non-finite numbers→0, unusable rows dropped) |
-| `normalizeModelProvider` / `normalizeAgentRunner` / `normalizeUsageWidget`, `collectModelProviders` / `collectAgentRunners` / `collectUsageWidgets`, `summarizeCostRows` | AI contribution normalizers, catalog collectors and cost aggregation over the `GET /plugins/ui-contributions` body |
-
-The Providers, Runners and Usage screens are contributed by the `providers`, `runners` and `cost` plugins; enable them on the harness server through the plugin allowlist (`PLUGINS__ENABLED__N`) or the patch overlay. See the `@decaf-ts/harness` README's "AI plane" and "Screens and plugins" sections for provider routing, cost endpoints, and enable/disable semantics.
-
-The Studio and workflow screens are contributed by the harness `studio.agents` and `studio.workflows` plugins. `HarnessUiApi` adds typed methods for both surfaces — `agents`/`agent`/`createAgent`/`updateAgent`/`publishAgent`/`agentVersions`/`testAgent` and `workflows`/`workflow`/`createWorkflow`/`updateWorkflow`/`deleteWorkflow`/`validateWorkflowDocument`/`publishWorkflow`/`workflowVersions`/`runWorkflow`/`workflowRuns`/`workflowRun`/`resumeWorkflowRun`. The canvas re-derives the `deterministic`/`llm`/`mixed` badge locally through `deriveBlockMix` so the header updates before saving. All Studio/workflow strings live under the `harness.studio.*` and `harness.workflow.*` i18n namespaces in both `en` and `pt`; testing helpers (`agentProfileView`, `workflowView`, `workflowRunView`, `blockMix`, `settleFixture`, …) ship from the harness-ui testing module.
-
-`HarnessUiApi` also exposes the workspace onboarding and explorer methods `createWorkspace`, `workspacePickerList`, `workspacePickerCreate`, `workspaceFileMeta`, and `workspaceFileBlob` with the `CreateWorkspaceRequest`, `WorkspaceCreateValue`, `WorkspacePickerEntry`, `WorkspacePickerListing`, and `WorkspaceFileMeta` types; `createFakeHarnessApi` includes their jest mock defaults. `HarnessProviderWriteRequest`, `HarnessProviderUpdateRequest`, and `HarnessProviderDraft` carry the optional raw `apiKey` field alongside `credentialRef`.
-
-## FAQ and known issues
-
-**I imported `ForAngularComponentsModule` and it is not exported.**
-There is no `ForAngularComponentsModule`; components are standalone exports
-from `@decaf-ts/for-angular`, and the shared module is
-`ForAngularCommonModule.forRoot()`.
-
-**Where are `CrudFormComponent`, `NgxSvgDirective`, `DecafTranslatePipe`, etc.?**
-The Angular port renamed the public classes to the `Dcf` prefix:
-`DcfCrudFormComponent`, `DcfCrudFieldComponent`, `DcfSvgDirective`,
-`DcfTooltipDirective`, `DcfTranslatePipe`, `DcfTruncatePipe`,
-`DcfSafeHtmlPipe`. `ModelRendererComponent` and `ComponentRendererComponent`
-were replaced by the single `DcfRendererComponent` (`ngx-decaf-renderer`).
-
-**My `@uielement("input", ...)` field does not render.**
-for-angular renders registered Angular components, not HTML primitives. Use a
-registered selector such as `ngx-decaf-crud-field` (or your own `@Dynamic()`
-component) and always give `ngx-decaf-crud-field` a translated `label` key.
-
-**A hidden field vanished from the form instead of rendering hidden.**
-`@showFor`/`@renderIf` (and render-kind `@visibleIf`) are render gates: when
-unsatisfied, `renderSatisfied` is `false` and the host is removed. `@hideOn`,
-`@hideFor`, and `@hidden` keep the field in the tree with
-`props.visibility.hidden === true`; it is excluded from form participation
-unless `includeHidden: true`.
-
-**Why is `props.hidden` not on the rendered field definition?**
-It is an authored input only. The engine resolves visibility once and exposes
-`props.visibility.hidden`; `hideSatisfied` no longer exists.
-
-**`NgxRenderingEngine.get()` is not typed as an Angular engine.**
-Use `NgxRenderingEngine.instance()` for the shared typed singleton, or cast the
-inherited `RenderingEngine.get()` result.
-
-**Dark mode does nothing.**
-Dark mode is opt-in. Call `provideDecafDarkMode()` in app providers (or
-`NgxMediaService.allowDarkMode()` before service construction); otherwise the
-media service resolves to light unconditionally.
-
-**Why do components render unstyled?**
-The host application must load `@decaf-ts/for-angular/assets/main.scss` from
-its global stylesheet; the common module and components load no CSS.
-
-**Where do I import the model builder component?**
-`DcfModelBuilderComponent` exists at
-`src/lib/components/builders/model/model-builder.component.ts` but is not
-re-exported from the root barrel yet (source gap recorded for CTO). The
-`/builders` secondary entry point exports the dashboard builder
-(`DcfBuilderDashboardComponent`) instead.
-
-**I cannot import graph classes from `@decaf-ts/for-angular/graph`.**
-Graph UI code lives under `src/diagrams/components/graph` and is published
-through the `/diagrams` secondary entry point:
-`@decaf-ts/for-angular/diagrams`.
-
-**Why does the translate pipe show raw keys?**
-`I18nLoader.enabled` is false or the translation resource is missing; call
-`provideDecafI18nConfig({ fallbackLang: "en", lang: "en" }, resources, false, true)`
-(the fourth argument enables library keys) and check the resource path.
-
 ## Coding Principles
 
 - group similar functionality in folders (analog to namespaces but without any namespace declaration)
@@ -877,7 +462,7 @@ Always run checks through these scripts (not `ng`, `vitest` or `playwright` dire
 - `npm run playwright` (`playwright-ui` for the UI): end-to-end tests against `npm start`.
 - `npm run lint` / `npm run lint-fix`: ESLint.
 - `npm run build:lib`: build the library (`dist/lib`); `npm run build:prod`: lint, build the library and build the app for production.
-- `npm run build:lib-css`: regenerate the committed Tailwind assets (`src/assets/core.css`, `tailwind.consumer.css`, `tailwind.theme.css`). `SKIP_LIB_CSS=1 npm run build:lib` (or `npm run build:lib-css -- --skip-lib-css`) skips only this step; icons and the package-root copy still run. Keep the assets fresh before committing: `npm run check:lib-css` fails when they are stale.
+- `npm run build:lib-css`: regenerate the committed Tailwind assets (`src/assets/core.css`, `tailwind.consumer.css`, `tailwind.theme.css`). `SKIP_LIB_CSS=1 npm run build:lib` (or `npm run build:lib-css -- --skip-lib-css`) skips only this step; icons and the package-root copy still run. The pre-commit hook regenerates and stages the assets automatically when the staged files can change the output (`SKIP_LIB_CSS=1` skips it, a generation failure aborts the commit); `npm run check:lib-css` checks them in CI and fails when they are stale.
 - `npm run storybook` / `npm run storybook:build`: component documentation.
 - `npm run docs`: generate the API docs in `./docs`.
 - `npm run prepare-pr` / `npm run prepare-release`: lint-fix, `build:prod`, coverage and docs.
@@ -885,4 +470,4 @@ Always run checks through these scripts (not `ng`, `vitest` or `playwright` dire
 
 ## Release Documentation Hooks
 
-Stay aligned with the automated release pipeline by reviewing [Release Notes](./workdocs/reports/CHANGELOG.md) and [Dependencies](./workdocs/reports/DEPENDENCIES.md) after trying these recipes (updated on 2025-11-26).
+Stay aligned with the automated release pipeline by reviewing [Release Notes](./workdocs/reports/RELEASE_NOTES.md) and [Dependencies](./workdocs/reports/DEPENDENCIES.md) after trying these recipes (updated on 2025-11-26).

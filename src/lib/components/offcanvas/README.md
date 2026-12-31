@@ -12,6 +12,8 @@ Tailwind-only side panel modelled on the UIkit Offcanvas. No Ionic overlay (`ion
 | `mode`            | `'slide' \| 'push' \| 'none'`  | `'slide'` | Presentation mode (see below).                                                       |
 | `overlay`         | `boolean`                      | `false`   | Full-viewport page mask while open. Never rendered in `push`.                        |
 | `width`           | `string`                       | `'290px'` | Panel width (any CSS length), capped at the viewport width.                          |
+| `maxHeight`       | `string \| undefined`          | —         | Panel maximum height (any CSS length); the body scrolls, header and footer stay visible. Ignored while `fullscreen` is on. |
+| `offsetTop`       | `string \| undefined`          | —         | Distance the panel starts below its default top edge (any CSS length); the bottom stays inside the container. Ignored while `fullscreen` is on. |
 | `escClose`        | `boolean`                      | `true`    | Escape closes the open panel. An Escape an inner control already claimed (`defaultPrevented`) is honoured, not closed again. |
 | `bgClose`         | `boolean`                      | `true`    | Outside click closes the panel (armed on `pointerdown`, confirmed on `click`). Ignored in `push`. |
 | `closeButton`      | `'icon' \| 'button' \| 'none'` | `'icon'`  | Header close control: icon-only button (like the modal's), text button with the translated close label, or none. Replaces the removed `showCloseButton` boolean. |
@@ -28,7 +30,7 @@ Tailwind-only side panel modelled on the UIkit Offcanvas. No Ionic overlay (`ion
 | `willOpenEvent`  | Before the open state is applied. Not cancellable.                                              |
 | `openEvent`      | After the open state and the scroll lock are applied; the focus move lands one microtask later. |
 | `willCloseEvent` | Before the close state is applied. Not cancellable.                                             |
-| `closeEvent`     | After the close state and the focus restore are applied.                                        |
+| `closeEvent`     | Once the panel has finished leaving: on the leave `transitionend` (`translate` or `transform` on the panel, `width` on the root in `push`) or after the 320 ms fallback. Emitted once per close; re-opening cancels it; destroy cancels it without emitting. |
 
 Methods: `open()`, `close()`, `toggle()`. All three write `isOpen`; the lifecycle sequence runs
 from the state effect, so a consumer binding `[(isOpen)]` gets the same outputs.
@@ -55,6 +57,32 @@ The header renders when there is a title, a projected header or a close control
   user keeps working on the sibling content. Escape and the close button still close it.
 - `none` — same fixed placement as `slide`, no transition.
 
+## Size limits (`maxHeight`, `offsetTop`)
+
+Both inputs take any CSS length and are `undefined` by default. With neither passed the panel
+renders exactly as without them (no inline margin or max-height is written).
+
+- `maxHeight` caps the panel height (`max-height`). The panel keeps its column layout, so the body
+  (`flex-1 min-h-0 overflow-y-auto`) scrolls and the header and footer stay visible.
+- `offsetTop` is applied as `margin-top` on the panel and caps the height at
+  `calc(100% - offsetTop)`, so the panel starts that far below its today's top edge and its bottom
+  never overflows the area it occupies (the viewport in fixed placement, the flex container in
+  `push`). The body scrolls when the content no longer fits.
+- Both passed: `max-height` becomes `min(maxHeight, calc(100% - offsetTop))`; the offset still
+  applies and the tighter height wins.
+- `fullscreen` on: both inputs are IGNORED (no inline margin or max-height), because the panel is
+  meant to cover the full viewport height. Toggling `fullscreen` while the panel is open applies or
+  removes them reactively (the bindings are computed signals).
+
+| Mode / side            | `maxHeight`                                   | `offsetTop`                                                        |
+| ---------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
+| `slide`, `none` (both sides) | Caps the panel height; top edge unchanged. | Shifts the top edge down; bottom stays at the viewport bottom.  |
+| `push` (both sides)    | Caps the panel inside the flex container.     | Shifts the top edge down inside the flex container; bottom stays at the container bottom. |
+| `fullscreen`           | Ignored.                                      | Ignored.                                                           |
+
+The side (`left`/`right`) does not change either geometry: both are anchored to the same top and
+bottom edges, so the offset is always measured from the top.
+
 ## Fullscreen
 
 With `fullscreen` on, the OPEN panel covers the full viewport height, including the application
@@ -70,8 +98,9 @@ area below the header and paints below it (verified on `/models/gantt-model`, se
   DOM, so CSS custom properties inherited from ancestors (e.g. a Gantt's `--gantt-*`) keep
   resolving.
 - **The exit is deferred:** on close the panel slides out in the top layer first;
-  `hidePopover()` runs on `transitionend` (`transform`) or after a 320 ms fallback (reduced
-  motion and engines without transitions), so the leave animation is never cut.
+  `hidePopover()` runs on `transitionend` (`translate` or `transform`) or after a 320 ms fallback (reduced
+  motion and engines without transitions), so the leave animation is never cut. The same wait
+  emits `closeEvent` after leaving the top layer.
 - **Toggling while open works:** turning `fullscreen` on moves the open panel into the top layer;
   turning it off leaves the layer immediately (panel stays open, returns to the page).
 - **`push` ignores it:** the panel is in flow and never leaves the layout.
@@ -109,7 +138,7 @@ area below the header and paints below it (verified on `/models/gantt-model`, se
   scroll-lock helper; the previous inline value is saved and restored exactly on close and on
   destroy. Nothing else outside the component's subtree is touched.
 - **`push` never renders the mask and never animates twice.** With `overlay` on, `push` is still
-  mask-free; the panel width transition is on the root (`transition-all`), the transform
+  mask-free; the panel width transition is on the root (`transition-all`), the translate
   transition is on the panel. `push` also never closes on an outside click.
 - **The outside close is confirmed on `click`, not `pointerup`.** `pointerdown` only arms the
   check; the bubble-phase `click` confirms it on the same target, after the target's own
@@ -143,7 +172,9 @@ the fullscreen top-layer contract (default stays in the page, `popover="manual"`
 while open, deferred exit on `transitionend`/timer, re-show cancels the pending exit, toggle
 while open, `push` exemption, Escape and destroy cleanup), and the close-button API (each variant
 renders what it says, props override the variant defaults, `none` renders none and hides the
-header when nothing else carries it, the rendered control still closes).
+header when nothing else carries it, the rendered control still closes), and the `maxHeight` /
+`offsetTop` size limits (defaults write nothing, each input applies alone, both combine, both are
+ignored under `fullscreen`, and toggling `fullscreen` while open applies/removes them).
 
 ```bash
 npm run test:fast -- --include='**/offcanvas.component.spec.ts'

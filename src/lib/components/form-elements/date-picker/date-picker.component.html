@@ -62,6 +62,7 @@
           [formControlName]="name()"
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
+          [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-invalid]="error() ? true : null"
           [attr.aria-describedby]="describedBy()"
         />
@@ -119,6 +120,7 @@
           [disabled]="disabled()"
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
+          [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-invalid]="error() ? true : null"
           [attr.aria-describedby]="describedBy()"
         />

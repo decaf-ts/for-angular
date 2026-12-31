@@ -1,8 +1,7 @@
 :host {
   display: block;
-  /* Matches the TailAdmin sidebar panel width (aside w-[290px]); a consumer may override
-     the variable on the host for a wider drawer. */
-  --width: 290px;
+  /* Same token as the panel; override --dcf-sidebar-width-expanded on :root or above the split pane. */
+  --width: var(--dcf-sidebar-width-expanded);
 }
 
 /* The menu header row shares the app header's height token so both rows line up. */
@@ -20,23 +19,84 @@
    element so the overrides can use the supported :host-context descendant form
    (compounding :host-context with :host on one selector does not apply). */
 ion-menu.dcf-imenu-glass {
-  --background: color-mix(in oklab, var(--color-white) 85%, transparent);
+  --background: color-mix(
+    in oklab,
+    var(--dcf-menu-background, var(--dcf-background-color)) 85%,
+    transparent
+  );
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
 }
 
-:host-context(.dcf-palette-dark) ion-menu.dcf-imenu-glass {
-  --background: color-mix(in oklab, var(--color-gray-900) 85%, transparent);
+/* Desktop: the glass exists only for the collapsed menu opened over the page (hover or keyboard
+   focus, neither collapsed nor pinned), where the original clear glass applies. */
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass:not(.dcf-fixed, .dcf-collapsed) {
+  /* Clear when the token is unset; a consumer colour stays see-through, so the glass is seen. One
+     layer only: the host paints nothing. */
+  --background: color-mix(in oklab, var(--dcf-menu-background, transparent) 60%, transparent);
+  background: transparent !important;
 }
 
-/* Desktop side-by-side rail: original clear glass, both palettes (declared last so it
-   wins the tie against the mobile tints above). */
-:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass {
-  --background: transparent;
-  background: transparent !important;
+/* Inset shell (ShellModel.inset): the frame replaces the vertical edge between menu and panel. */
+:host-context(ion-split-pane.dcf-shell-inset.split-pane-visible) .dcf-menu-panel {
+  border-right-color: transparent;
+}
+
+/* Forced colors repaints borders with the text colour: paint the hidden edge with the frame's
+   Canvas colour so the vertical line stays invisible without changing the menu measure. */
+@media (forced-colors: active) {
+  :host-context(ion-split-pane.dcf-shell-inset.split-pane-visible) .dcf-menu-panel {
+    border-right-color: Canvas;
+  }
+}
+
+/* Docked beside the page (pinned, or the rail): flat, opaque, one tone, no filter. */
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass.dcf-fixed,
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass.dcf-collapsed {
+  --background: var(
+    --dcf-menu-background,
+    var(--dcf-menu-default-background, var(--dcf-background-color))
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :host(.dcf-imenu-glass) aside,
 :host(.dcf-imenu-glass) .dcf-menu-header {
   background: transparent !important;
+}
+
+/* Scrollbars of the scrolling menu regions keep their space (size and shape come from the global
+   rules in assets/main.no-core.scss) but stay transparent until the menu is hovered or holds
+   keyboard focus. Hover-capable pointers only: touch devices keep the native scrollbar, and
+   forced-colors mode keeps it always visible. */
+@media (hover: hover) and (forced-colors: none) {
+  aside:not(:hover, :has(:focus-visible)) .dcf-menu-nav::-webkit-scrollbar-thumb,
+  aside:not(:hover, :has(:focus-visible)) .dcf-menu-footer::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+
+  /* Firefox. Setting scrollbar-color elsewhere would bring back the native bar with arrows. */
+  @supports not selector(::-webkit-scrollbar) {
+    aside:not(:hover, :has(:focus-visible)) .dcf-menu-nav,
+    aside:not(:hover, :has(:focus-visible)) .dcf-menu-footer {
+      scrollbar-color: transparent transparent;
+    }
+  }
+}
+
+/* `borders` hides a separator line by colour, never by removing the border width, so the items
+   and the footer keep their position. */
+:host .dcf-menu-header.dcf-imenu-no-top-border {
+  border-bottom-color: transparent;
+}
+
+:host .dcf-menu-footer.dcf-imenu-no-bottom-border {
+  border-top-color: transparent;
+}
+
+/* The rail has no room for the header's inline padding; here, so a `header` theme override keeps
+   replacing the open padding. */
+ion-menu.dcf-collapsed .dcf-menu-header {
+  padding-inline: 0;
 }

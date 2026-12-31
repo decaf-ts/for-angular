@@ -223,15 +223,14 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     const splitNode = getNodeArticle(page, SPLIT_NODE);
     await expect(splitNode).toHaveClass(/graph-node--succeeded/, { timeout: 30_000 });
     await openNodeEditor(page, SPLIT_NODE);
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    await inspection.locator('#node-inspection-tab-parameters').click();
-    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
     // Surface isolation, not exclusion: the underlying canvas/toolbar state is
     // already covered by the full-page editor scan above; this include scopes
     // the analysis to the dock, whose Parameters pane is the inline editor
     // (`app-graph-node-inline-editor`).
-    const result = await scan(page, { include: ['.graph-node-inspection'] });
+    const result = await scan(page, { include: ['[data-testid="graph-node-view"]'] });
     expectNoViolations(result, 'node inspection dock + inline editor');
   });
 
@@ -241,11 +240,10 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     // keeps its dedicated cases modal, scanned by the next test.
     await gotoGraph(page);
     await openNodeEditor(page, 'ResultLogNode');
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
-    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
-    const result = await scan(page, { include: ['.graph-node-inspection'] });
+    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
+    const result = await scan(page, { include: ['[data-testid="graph-node-view"]'] });
     expectNoViolations(result, 'un-ran node inspection dock + inline editor');
   });
 

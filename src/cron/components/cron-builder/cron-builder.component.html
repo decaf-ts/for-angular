@@ -56,7 +56,7 @@
                   type="text"
                   [attr.inputmode]="field === 'hour' ? 'decimal' : 'numeric'"
                   [pattern]="field === 'hour' ? '[0-9.,]+' : '[0-9]+'"
-                  [maxlength]="field === 'hour' ? 4 : 2"
+                  [attr.maxlength]="field === 'hour' ? 4 : 2"
                   [class]="theme.presetInput"
                   [value]="step"
                   [disabled]="disabled()"
@@ -132,7 +132,7 @@
                     [fill]="'clear'"
                     [size]="'small'"
                     [disabled]="disabled()"
-                    [attr.aria-label]="
+                    [ariaLabel]="
                       'component.cron_builder.clear_at' | translate
                     "
                     [attr.title]="'component.cron_builder.clear_at' | translate"

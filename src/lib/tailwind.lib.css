@@ -14,6 +14,10 @@
 @custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));
 
 @source "./**/*.{html,ts}";
+/* Stories are not source, in any folder: the automatic detection scans the whole repository, so
+   a class that only a story (or a story helper) uses would ship in the package. */
+@source not "../**/*.stories.ts";
+@source not "../stories";
 /* Tooling scripts are not source: Tailwind's automatic detection scans tracked files, and
    bin/audit-entry-css.mjs carries class-name fixtures (its --self-check, e.g. bg-primary-500
    and bg-[#013]). Scanning them shipped utilities nobody renders and a :root theme variable

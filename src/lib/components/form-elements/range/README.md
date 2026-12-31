@@ -45,6 +45,8 @@ component model stays numeric.
   keeping a tighter gap to the track and `dark:text-gray-300`.
 - The native input `id` uses `inputId()`, which honors explicit `for`, then `name` plus `uid`, then
   `uid` alone.
+- Disabled sets native disabled semantics and `rangeTheme.disabled` (`cursor-not-allowed
+  bg-gray-100 dark:bg-gray-800`, no opacity); the thumb turns grey in SCSS.
 - Updating `value` updates the input and `aria-valuenow`; native input/change events update the
   model and an attached `FormControl`.
 - With `showValue`, a muted readout (`rangeTheme.feedback`) renders right below the track showing

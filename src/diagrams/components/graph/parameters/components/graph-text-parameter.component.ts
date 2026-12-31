@@ -8,48 +8,30 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonInput, IonTextarea } from '@ionic/angular';
+import { DcfInputFieldComponent, DcfTextAreaComponent } from '@decaf-ts/for-angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import { parameterControlValueOf } from './parameter-control';
 
 /**
  * Schema-driven renderer for `text` parameters: a text input honoring schema constraints.
  * Implements {@link GraphParameterRendererContract}.
  */
 /**
- * Text parameter renderer: single-line input or auto-growing textarea
- * depending on the parameter's declared length.
+ * Text parameter renderer: single-line kit input or kit text area depending on
+ * the parameter's declared length.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-text-parameter',
   standalone: true,
-  imports: [IonInput, IonTextarea],
+  imports: [DcfInputFieldComponent, DcfTextAreaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (isMultiline) {
-      <ion-textarea
-        [value]="textValue"
-        [placeholder]="placeholder"
-        class="graph-parameter-textarea"
-        [autoGrow]="true"
-        (ionInput)="onTextInput($event)"
-      ></ion-textarea>
-    } @else {
-      <ion-input
-        [value]="textValue"
-        [placeholder]="placeholder"
-        class="graph-parameter-input"
-        [type]="'text'"
-        (ionInput)="onTextInput($event)"
-      ></ion-input>
-    }
-  `,
+  templateUrl: './graph-text-parameter.component.html',
 })
 export class GraphTextParameterComponent implements OnChanges, GraphParameterRendererContract {
   @Input({ required: true }) parameter!: GraphParameterDefinition;
@@ -82,9 +64,15 @@ export class GraphTextParameterComponent implements OnChanges, GraphParameterRen
     this.changeDetectorRef.markForCheck();
   }
 
-  onTextInput(event: Event): void {
-    const target = event.target as HTMLInputElement | HTMLTextAreaElement | null;
-    const next = target?.value ?? '';
+  /**
+   * Applies a text edit from either a native event or the kit control's
+   * `valueChange` string.
+   *
+   * @param event - Native event or raw emitted text; empty clears the value.
+   */
+  onTextInput(event: Event | string | undefined): void {
+    const raw = parameterControlValueOf(event);
+    const next = raw === undefined || raw === null ? '' : String(raw);
     this.changeDetectorRef.markForCheck();
     this.valueChange.emit(next === '' ? undefined : next);
   }

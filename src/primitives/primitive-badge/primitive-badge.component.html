@@ -1,9 +1,0 @@
-<span
-  [class]="elementClass() + ' ' + theme.tone[tone()]"
-  [attr.data-tone]="tone()"
->
-  @if (label()) {
-    <span [class]="theme.label">{{ label() }}</span>
-  }
-  <span class="dcf-primitive-badge__value">{{ value() }}</span>
-</span>

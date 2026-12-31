@@ -46,7 +46,7 @@ try {
 
 /**
  * @description Worker-global RamAdapter registered under the `ram` flavour.
- * @summary Mirrors the upstream Storybook `ensureRamAdapter()` (src/stories/seed.ts): the adapter
+ * @summary Mirrors the upstream Storybook `ensureRamAdapter()` (its story seed): the adapter
  * is constructed ONCE per test worker so every spec resolves repositories even without a
  * per-TestBed `provideDecafDbAdapter` — core 0.37 no longer auto-registers a default adapter.
  * An adapter already registered under `ram` is reused, never constructed again.

@@ -34,6 +34,7 @@ The folder also exports the presentation helpers used by callers: `getNgxModalCo
   [fullscreen]="false"
   [expandable]="false"
   [lightBox]="false"
+  [blank]="false"                       <!-- no panel surface/spacing; content over the backdrop -->
   [headerTransparent]="false"
   [headerBackground]="'transparent'"
   [showHeader]="true"
@@ -140,7 +141,7 @@ translation per role, alert layout, confirmation code gate, button colors/visibi
 npm test -- --include="**/modal.component.spec.ts"
 ```
 
-Stories: `src/stories/modal.stories.ts`.
+Stories: `src/lib/components/modal/modal.stories.ts`.
 
 ## Theme override (`theme` input)
 

@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { IonApp } from '@ionic/angular';
 import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
+import { darkModeTemplate, darkStory } from './dark-mode';
+import { storySections } from './story-frame';
 import { getStoryMeta } from './story-meta';
 
 @Component({ standalone: true, template: '' })
@@ -101,5 +103,93 @@ describe('story-meta', () => {
     // story parameters compose instead of being replaced
     const meta = getStoryMeta([], [], { parameters: { docs: {} } });
     expect(meta.parameters).toEqual({ docs: {}, dcfShell: 'component' });
+  });
+
+  describe('story frame', () => {
+    const render = (extra: object, context: object, template = '<x-story></x-story>', shell?: 'page') =>
+      (getStoryMeta([], [], extra, shell).decorators as any[]).reduce<any>(
+        (story, decorator) => decorator(() => story, { title: 'For Angular/Badge', name: 'Colors', ...context }),
+        { template }
+      ).template as string;
+
+    it('draws nothing when no width is given', () => {
+      expect(render({}, {})).not.toContain('data-story-frame');
+    });
+
+    it('frames every story of the file with the component and story names', () => {
+      const html = render({ parameters: { dcfFrame: 'small' } }, {});
+      expect(html).toContain('data-story-frame="small"');
+      expect(html).toMatch(/<h3[^>]*>Badge<\/h3>/);
+      expect(html).toMatch(/<p[^>]*>Colors<\/p>/);
+      expect(html.indexOf('<ion-app')).toBeLessThan(html.indexOf('data-story-frame'));
+    });
+
+    it('lets the parameter of one story win', () => {
+      const html = render({ parameters: { dcfFrame: 'small' } }, { parameters: { dcfFrame: 'full' } });
+      expect(html).toContain('data-story-frame="full"');
+    });
+
+    it('never frames the dark mode template twice and gives it the width of the file', () => {
+      const html = render(
+        { parameters: { dcfFrame: 'default' } },
+        {},
+        darkModeTemplate('<x-story></x-story>', 'Badge').template
+      );
+      expect(html.match(/data-story-frame="/g)).toHaveLength(1);
+      expect(html).toContain('data-story-frame="default"');
+    });
+
+    it('gives the dark story the same frame, its name and the theme button', () => {
+      const story = darkStory('<x-story></x-story>');
+      const html = render(
+        { parameters: { dcfFrame: 'small' } },
+        { name: story.name, parameters: story.parameters },
+        story.render().template
+      );
+      expect(html).toContain('data-story-frame="small"');
+      expect(html).toMatch(/<p[^>]*>Dark mode<\/p>/);
+      expect(html).toContain('<ngx-decaf-theme-toggle-button');
+      expect(story.decorators).toHaveLength(1);
+    });
+
+    it('draws no card around the dark story of a surface', () => {
+      const story = darkStory('<x-story></x-story>', {}, { frame: false });
+      const html = render(
+        { parameters: { dcfFrame: 'full' } },
+        { name: story.name, parameters: story.parameters },
+        story.render().template
+      );
+      expect(html).not.toContain('data-story-frame');
+      expect(html).not.toMatch(/rounded-2xl|\bborder\b|bg-white|\bp-6\b/);
+      expect(html).toMatch(/<h3[^>]*>Badge \/ Dark mode<\/h3>/);
+      expect(html).toContain('<ngx-decaf-theme-toggle-button');
+      expect(story.decorators).toHaveLength(1);
+    });
+
+    it('lets the frame shrink with the window', () => {
+      const html = render({ parameters: { dcfFrame: 'default' } }, {});
+      expect(html).toContain('min-w-0');
+      expect(html).toContain('max-sm:p-4');
+    });
+
+    it('builds the props of the dark story from the args on each render', () => {
+      const story = darkStory('<x-story></x-story>', (args: { a: number }) => ({ doubled: args.a * 2 }));
+      expect(story.render({ a: 2 }).props).toEqual({ doubled: 4 });
+      expect(darkStory('', { b: 1 }).render().props).toEqual({ b: 1 });
+    });
+
+    it('lays the variations out in labelled sections', () => {
+      const html = storySections({ Fill: '<x-a></x-a>', Size: '<x-b></x-b>' });
+      expect(html.match(/<section>/g)).toHaveLength(2);
+      expect(html.indexOf('Fill</h4>')).toBeLessThan(html.indexOf('<x-a>'));
+      expect(html.indexOf('<x-a>')).toBeLessThan(html.indexOf('Size</h4>'));
+    });
+
+    it('keeps the ion-content of a framed page and scrolls the component shell', () => {
+      const page = render({ parameters: { dcfFrame: 'full' } }, {}, '<x-story></x-story>', 'page');
+      expect(page).toContain('<ion-content');
+      expect(page).not.toContain('ngx-decaf-container');
+      expect(render({}, {})).toContain('overflow-y: auto');
+    });
   });
 });

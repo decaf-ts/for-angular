@@ -143,10 +143,10 @@ Both projects live in a single `angular.json` and share `src/`, following the sa
     ├── ng-package.json   # ng-packagr config for the library
     ├── lib/              # the library root entry point
     │   └── public-apis.ts# public API entry point
-    ├── <entry>/          # secondary entry points: agent, barcode, calendar, camera, charts, code-editor,
+    ├── <entry>/          # secondary entry points: barcode, calendar, camera, charts, code-editor,
     │                     # cron, diagrams, gantt, kanban, math, scanner, scrum, storyboard
     ├── app/              # the test application (Ionic sidemenu)
-    ├── stories/          # Storybook stories (*.stories.ts)
+    ├── stories/          # story helpers, story models and the stories that show no single component
     ├── assets/           # app assets
     ├── environments/     # app environments (prod replacement in angular.json)
     ├── assets/theme/variables.scss
@@ -345,17 +345,19 @@ Notes:
 - Global styles (Tailwind, Ionic theme, Ionic core) and Ionic assets/icons are configured on the targets in `angular.json`.
 - `experimentalZoneless` is `false` because the app uses zone.js (Storybook enables zoneless by default on Angular 21).
 
-Write a story next to the others in `src/stories/`:
+A story lives beside its component (`<component folder>/<name>.stories.ts`). `src/stories/` keeps the shared
+helpers (`utils/`), the story models (`models/`), the seed and setup files, and the stories that show no single
+component: `configure`, `form-elements-gallery`, `dashboard.page` and `model-builder.page`.
 
 ```ts
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
-import { MyButtonComponent } from '@decaf-ts/for-angular';
+import { MyButtonComponent } from './my-button.component';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 
 const meta: Meta<MyButtonComponent> = {
   title: 'Components/My Button',
   component: MyButtonComponent,
-  args: { label: 'Save' },
+  ...getStoryMeta([], [], { parameters: { dcfFrame: 'default' }, args: { label: 'Save' } }),
 };
 export default meta;
 
@@ -365,7 +367,7 @@ export const Default: Story = {};
 export const Long: Story = { args: { label: 'Save and continue' } };
 ```
 
-Stories are excluded from the app build (`tsconfig.app.json`). `src/stories/example-button.*` is a reference story that validates Ionic + Tailwind rendering.
+Stories are excluded from the app build (`tsconfig.app.json`).
 
 ## Linting
 

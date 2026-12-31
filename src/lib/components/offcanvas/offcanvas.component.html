@@ -14,6 +14,8 @@
     #panel
     [class]="panelClasses"
     [style.width]="panelWidth()"
+    [style.margin-top]="panelOffsetTop()"
+    [style.max-height]="panelMaxHeight()"
     role="dialog"
     [attr.aria-modal]="hasOverlay() ? 'true' : null"
     [attr.aria-labelledby]="title().length ? uid() + '-title' : null"

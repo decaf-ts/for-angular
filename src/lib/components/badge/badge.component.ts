@@ -48,7 +48,7 @@ interface IconSlotView {
  * @class DcfBadgeComponent
  * @example
  * ```html
- * <ngx-decaf-badge color="success" variant="solid">Active</ngx-decaf-badge>
+ * <ngx-decaf-badge color="success" fill="solid">Active</ngx-decaf-badge>
  * ```
  * @mermaid
  * sequenceDiagram

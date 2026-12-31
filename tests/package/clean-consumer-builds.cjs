@@ -31,7 +31,6 @@ const REPO_NODE_MODULES = path.join(PACKAGE_ROOT, 'node_modules');
 /** Optional feature peers allowed for each consumer under test. */
 const ENTRY_FEATURE_PEERS = {
   '.': [],
-  './agent': ['@decaf-ts/as-graph', 'ng-diagram'],
   './cron': ['cronstrue'],
   './storyboard': [],
 };
@@ -39,7 +38,6 @@ const ENTRY_FEATURE_PEERS = {
 /** Root symbols used to prove the public specifier resolves and compiles. */
 const ENTRY_SYMBOLS = {
   '.': 'ContainerComponent',
-  './agent': 'AgentChatComponent',
   './cron': 'CronBuilderComponent',
   './storyboard': 'StoryboardTutorialComponent',
 };

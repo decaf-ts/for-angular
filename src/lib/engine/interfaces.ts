@@ -215,6 +215,18 @@ export interface IDcfUiRouteConfig extends Omit<IDcfAngularRouteOptions, 'childr
   children?: IDcfUiRouteConfig[] | Constructor<unknown>;
   /** @description Inputs assigned to the generated page component. */
   page?: ComponentProp<DcfPageComponent>;
+  /**
+   * @description CRUD operations the route blocks.
+   * @summary Tolerated here; `@uiguard` is the recommended place for access rules and wins over
+   * this value.
+   */
+  blockOperations?: unknown;
+  /** @description Access requirement read by the app guard; prefer `@uiguard`, which wins. */
+  requires?: unknown;
+  /** @description Roles read by the app guard; prefer `@uiguard`, which wins. */
+  roles?: unknown;
+  /** @description Namespaces read by the app guard; prefer `@uiguard`, which wins. */
+  namespaces?: unknown;
 
   [k: string]: unknown;
 }

@@ -17,7 +17,7 @@ READ/DELETE operations. Registered with the Decaf engine via `@Dynamic()`.
 <ngx-decaf-radio
   name="plan"
   [value]="plan"                       <!-- model: current value -->
-  [(checked)]="isSelected"
+  [checked]="isSelected"               <!-- one-way input; reflects the checked state, no checkedChange output -->
   [label]="'plans.basic'"
   [size]="'md'"                        <!-- 'md' (default) | 'sm' -->
   [mode]="'default'"                   <!-- 'default' | 'checkbox' | 'switcher' -->
@@ -52,6 +52,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on both `role="radiogroup"` elements; the radios inside carry none, and a single radio outside a group gets the binding itself; no native `required` attribute is emitted.
 - **Two rendering branches keyed on `options`**: with `options` present it renders a
   `role="radiogroup"` list of native radio inputs; without, a single radio bound to
   `value`/`checked`.
@@ -134,7 +135,7 @@ option ignored, shared native radio name in every mode, single-box branch). Run:
 npm test -- --include="**/radio.component.spec.ts"
 ```
 
-Story: `src/stories/radio.stories.ts`.
+Story: `src/lib/components/form-elements/radio/radio.stories.ts`.
 
 ## Theme override (`theme` input)
 

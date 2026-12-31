@@ -24,7 +24,7 @@ them only in applications that import `/code-editor`.
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | CodeMirror packages | versions listed above |
-| `@decaf-ts/for-angular` | `1.0.x` |
+| `@decaf-ts/for-angular` | `1.7.x` |
 
 ### Bare-host / non-Angular install
 
@@ -82,11 +82,12 @@ export class ExpressionEditorComponent {
 
 | Member | Type | Purpose |
 | --- | --- | --- |
-| `mode` | `'code' \| 'formula'` input | Full editor or compact expression field. |
+| `mode` | `'code' \| 'formula'` model | Full editor or compact expression field. |
 | `code` | `string` model | Document content and two-way binding. |
 | `codeChange` | `string` model output | Full document after each change. |
 | `placeholder` | `string` input | Placeholder when the document is empty. |
 | `ariaLabel` | `string` input | Accessible name; defaults to the translated editor label. |
+| `height`, `minHeight` | `string` input | CSS sizes of the editor in code mode; ignored in formula mode. |
 | `className` | `string` input | Classes appended to the host theme classes. |
 | `enableDarkMode` | `boolean` input | Gates the host `dcf-palette-dark` class; the surface stays One Dark. |
 

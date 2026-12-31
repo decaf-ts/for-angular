@@ -2,13 +2,18 @@
  * @module for-angular/graph/components/graph-node-inspection/graph-workflow-input-editor
  * @summary Inline CRUD editor for a workflow-boundary node (D3/G3-10).
  * @description Boundary (workflow-input) nodes get double-click CRUD
- * (DECAF-50 §4.22 D3): the split view's CENTER pane renders the editable
- * workflow-input form control the renderer builds and validates, so editing a
- * boundary badge edits the same input the run submits (G3-13). Output boundaries
- * render their run value read-only.
+ * (DECAF-50 §4.22 D3): the node details dialog's split view CENTER pane renders
+ * the editable workflow-input form control the renderer builds and validates,
+ * so editing a boundary badge edits the same input the run submits (G3-13).
+ * Output boundaries render their run value read-only.
  */
 import { Component, Input, computed } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  DcfCheckboxComponent,
+  DcfInputFieldComponent,
+  DcfTextAreaComponent,
+} from '@decaf-ts/for-angular';
 import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
 
 /**
@@ -19,9 +24,8 @@ import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
 @Component({
   selector: 'app-graph-workflow-input-editor',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DcfCheckboxComponent, DcfInputFieldComponent, DcfTextAreaComponent],
   templateUrl: './graph-workflow-input-editor.component.html',
-  styleUrl: './graph-workflow-input-editor.component.scss',
 })
 export class GraphWorkflowInputEditorComponent {
   /** Boundary role: input boundaries are editable, output boundaries read-only. */
@@ -44,6 +48,14 @@ export class GraphWorkflowInputEditorComponent {
 
   /** Placeholder shown by the inline control. */
   readonly placeholder = computed(() => this.field?.placeholder ?? this.field?.label ?? '');
+
+  /**
+   * Reads whether the bound workflow-input checkbox control is currently checked.
+   * @return {boolean} True when the form control holds the boolean `true`.
+   */
+  isChecked(): boolean {
+    return this.form?.get(this.controlName())?.value === true;
+  }
 
   /** Read-only display of an output boundary's run value. */
   readonly readOnlyValue = computed(() => {

@@ -61,6 +61,10 @@ selection, read-only/disabled/loading/error states, scale, date range, toolbar a
 labels, locale, caller classes and `IDecafComponent` members. `readonly` aliases `readOnly`, and
 `viewType` is a two-way model. See [`gantt.component.ts`](gantt.component.ts) for the typed surface.
 
+`autoHeight` (default `false`) sizes the canvas by its visible rows up to the fixed height, `showHelp`
+(default `true`) keeps the keyboard help on screen or only for assistive technology, and `theme` overrides
+single slots of `ganttTheme`.
+
 Date and progress outputs include the previous and requested values, the trigger reason, and a
 machine-readable rejection reason. `modelIssuesChangeEvent` reports malformed task data; `retryRequestedEvent`
 reports activation of the error-state retry button. The three public methods are

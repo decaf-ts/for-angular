@@ -53,6 +53,6 @@ export const passwordFieldTheme = {
   inputWrap: 'relative flex w-full',
   actionsWrap: 'absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1',
   toggleIcon:
-    'text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint disabled:opacity-40',
+    'text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint disabled:cursor-not-allowed disabled:text-gray-600! dark:disabled:text-gray-400!',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies IPasswordFieldTheme;

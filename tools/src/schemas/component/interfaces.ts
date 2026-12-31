@@ -5,6 +5,7 @@ export interface IComponentSchema {
   path?: string;
   prefix?: string;
   spec?: boolean;
+  story?: boolean;
   selector?: string;
   flat?: boolean;
   type?: string;

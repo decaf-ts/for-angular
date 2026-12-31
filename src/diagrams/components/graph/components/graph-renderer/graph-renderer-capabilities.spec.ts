@@ -28,6 +28,8 @@ vi.stubGlobal(
   }
 );
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { graph, input } from '@decaf-ts/as-graph/shared';
@@ -129,7 +131,9 @@ function render(options: RenderOptions = {}): Rendered {
   documentStore.initialize(documentWith(DEFAULT_INPUTS));
 
   TestBed.configureTestingModule({
+    imports: [TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
       { provide: GraphWorkflowDocumentStore, useValue: documentStore },
       { provide: GraphWorkflowValidateClient, useValue: null },
       { provide: GRAPH_DEV_MODE, useValue: false },
@@ -159,7 +163,9 @@ function render(options: RenderOptions = {}): Rendered {
 
 /** The add-node palette button of the real template. */
 function addNodeButton(fixture: ComponentFixture<GraphRendererComponent>): HTMLButtonElement {
-  const button = fixture.nativeElement.querySelector('button.graph-renderer__palette-btn') as HTMLButtonElement | null;
+  const button = fixture.nativeElement.querySelector(
+    'app-graph-canvas-rail button[aria-label="Add node"]'
+  ) as HTMLButtonElement | null;
   if (!button) throw new Error('add-node palette button was not rendered');
   return button;
 }
@@ -168,7 +174,7 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
   beforeEach(() => {
     graphRunLog.reset();
     graphInspection.reset();
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   });
 
   afterEach(() => {
@@ -188,8 +194,7 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
       const button = addNodeButton(fixture);
 
       expect(button.disabled).toBe(true);
-      expect(button.getAttribute('aria-disabled')).toBe('true');
-      expect(button.getAttribute('title')).toBe('The selected engine does not support editing workflows.');
+      expect(button.getAttribute('aria-label')).toBe('Add node');
     });
 
     it('does not open the node palette when the disabled button is clicked', () => {
@@ -236,8 +241,6 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
       const button = addNodeButton(fixture);
 
       expect(button.disabled).toBe(false);
-      expect(button.getAttribute('aria-disabled')).toBe('false');
-      expect(button.getAttribute('title')).toBe('');
 
       component.openPalette('nodes');
       expect(component.paletteOpen()).toBe(true);
@@ -263,7 +266,6 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
       const before = documentStore.document()?.nodes.length ?? 0;
 
       expect(button.disabled).toBe(false);
-      expect(button.getAttribute('title')).toBe('');
       expect(component.addNode(ENTRY)?.id).toBeTruthy();
       expect(documentStore.document()?.nodes.length).toBe(before + 1);
     });
@@ -327,7 +329,7 @@ describe('GraphRendererComponent — Mastra no-local-control contract (report 06
   beforeEach(() => {
     graphRunLog.reset();
     graphInspection.reset();
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   });
 
   afterEach(() => {

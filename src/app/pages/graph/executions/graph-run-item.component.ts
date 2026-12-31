@@ -1,11 +1,16 @@
+import type { BadgeColor } from '../../../../lib/components/badge/theme';
+import { DcfBadgeComponent } from '../../../../lib/components/badge/badge.component';
+import { DcfButtonComponent } from '../../../../lib/components/button/button.component';
+import { DcfCardComponent } from '../../../../lib/components/card/card.component';
 import { DcfIconComponent } from '../../../../lib/components/icon/icon.component';
 import { DcfListItemComponent } from '../../../../lib/components/list/list-item/list-item.component';
 import { Component, computed, input } from '@angular/core';
-import { IonButton } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Dynamic } from 'src/lib/engine';
 import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
 import type { KeyValue } from 'src/lib/shared/types';
+import type { IGraphRunItemTheme } from './theme';
+import { graphRunItemTheme } from './theme';
 
 /**
  * Custom `ngx-decaf-list` item renderer for a workflow execution row
@@ -21,17 +26,55 @@ import type { KeyValue } from 'src/lib/shared/types';
   selector: 'app-graph-run-item',
   templateUrl: './graph-run-item.component.html',
   standalone: true,
-  imports: [TranslatePipe, IonButton, DcfIconComponent],
+  imports: [TranslatePipe, DcfBadgeComponent, DcfButtonComponent, DcfCardComponent, DcfIconComponent],
 })
 export class GraphRunItemComponent extends DcfListItemComponent {
   /** Binds the executions i18n subtree and the served row to the list item. */
   override readonly locale = input('graph.executions');
   readonly row = computed(() => (this.model() ?? this.item()) as KeyValue | undefined);
 
+  /**
+   * Tailwind class map of the row (`theme.ts`).
+   * @description Distinct from the inherited `theme` input of `DcfListItemComponent`, which
+   * configures the default list-item renderer this row replaces.
+   */
+  protected readonly viewTheme: IGraphRunItemTheme = graphRunItemTheme;
+
   /** Whether the row's run has finished, so it can be deleted. */
   readonly deletable = computed(() =>
     ['succeeded', 'failed', 'cancelled'].includes(String(this.row()?.['status'] ?? ''))
   );
+
+  /**
+   * Maps a run status to the semantic colour of its status badge.
+   *
+   * @param {string} status - The run lifecycle status reported by the backend.
+   * @return {BadgeColor} The badge colour for the status (`success` for finished runs,
+   * `error` for failed, `info` for running, `warning` for queued/cancelled, `light` otherwise).
+   */
+  statusColor(status: string): BadgeColor {
+    switch (String(status ?? '').toLowerCase()) {
+      case 'succeeded':
+      case 'completed':
+      case 'success':
+        return 'success';
+      case 'failed':
+      case 'error':
+        return 'error';
+      case 'running':
+      case 'started':
+      case 'in_progress':
+        return 'info';
+      case 'queued':
+      case 'pending':
+      case 'cancelled':
+      case 'canceled':
+      case 'paused':
+        return 'warning';
+      default:
+        return 'light';
+    }
+  }
 
   /**
    * Emits the `delete` action with the row's `runId`; the page deletes the

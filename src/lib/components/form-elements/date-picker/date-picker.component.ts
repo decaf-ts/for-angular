@@ -347,6 +347,7 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     // helper id last (the helper is an independent block and stays visible in error).
     const describedBy = this.describedBy();
     const attributes: Record<string, string | null> = {
+      'aria-required': this.required() ? 'true' : null,
       'aria-invalid': this.error() ? 'true' : null,
       'aria-describedby': describedBy,
       'aria-label': original.getAttribute('aria-label'),

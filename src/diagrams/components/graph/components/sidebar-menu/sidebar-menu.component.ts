@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
+import { DcfIconComponent } from '@decaf-ts/for-angular';
 import { IGraphSidebarItem } from '../../interfaces';
 import { NgxGraphDirective } from '../../NgxGraphDirective';
 
@@ -13,7 +14,7 @@ type GraphSidebarActionId = 'add' | 'search' | 'toggle';
   selector: 'ngx-decaf-graph-sidebar-menu',
   templateUrl: './sidebar-menu.component.html',
   styleUrls: ['./sidebar-menu.component.scss'],
-  imports: [CommonModule],
+  imports: [CommonModule, DcfIconComponent],
   standalone: true,
 })
 export class GraphSidebarMenuComponent extends NgxGraphDirective {
@@ -32,7 +33,7 @@ export class GraphSidebarMenuComponent extends NgxGraphDirective {
   ];
 
   readonly secondaryItems: IGraphSidebarItem[] = [
-    { id: 'templates', label: 'Templates', icon: 'package-open', group: 'secondary' },
+    { id: 'templates', label: 'Templates', icon: 'package', group: 'secondary' },
     { id: 'insights', label: 'Insights', icon: 'chart-line', group: 'secondary' },
     { id: 'help', label: 'Help', icon: 'help-octagon', group: 'secondary' },
     { id: 'settings', label: 'Settings', icon: 'settings', group: 'secondary' },

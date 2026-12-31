@@ -27,6 +27,22 @@
     }
   }
 
+  // confirm: the close button sits inside the panel, over the dialog body, which brings its
+  // own padding; the alert variant keeps the transparent header
+  &.dcf-modal-confirm:not(.dcf-modal-alert) {
+    .dcf-modal-panel-header {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 10;
+      padding: 0;
+    }
+
+    .dcf-modal-panel-body {
+      padding: 0;
+    }
+  }
+
   &.dcf-modal-select-interface .dcf-modal-panel {
     min-width: 300px;
     max-width: 500px;

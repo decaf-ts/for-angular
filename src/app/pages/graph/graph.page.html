@@ -1,22 +1,101 @@
-<ion-content fullscreen="true">
-  <div class="graph-page">
+<ion-content
+  [fullscreen]="true"
+  data-testid="graph-page"
+>
+  <div [class]="theme.root">
     @if (backendAvailable() === false) {
-      <div class="graph-page__backend-warning">
-        <strong>Graph backend not running.</strong>
-        Start it with <code>npm run start:backend</code> or run <code>npm run start:dev</code> to start both.
-      </div>
-    }
-
-    @if (operation !== 'demo') {
-      <app-graph-breadcrumbs
-        [steps]="breadcrumbSteps()"
-        [workflowName]="workflowName()"
-        [renamable]="renamable()"
-        (renameEvent)="onRenameWorkflow($event)"
+      <ngx-decaf-alert
+        class="shrink-0"
+        header="Graph backend not running."
+        message="Start it with npm run start:backend or run npm run start:dev to start both."
+        color="warning"
+        [translatable]="false"
+        [closable]="false"
+        [animated]="false"
       />
     }
 
+    <div [class]="theme.topRow">
+      @if (operation !== 'demo') {
+        <app-graph-breadcrumbs
+          [class]="theme.breadcrumbs"
+          [steps]="breadcrumbSteps()"
+          [workflowName]="workflowName()"
+          [renamable]="renamable()"
+          (renameEvent)="onRenameWorkflow($event)"
+        />
+      }
+
+      <div
+        #saveControl
+        [class]="theme.menuWrap"
+      >
+        <div [class]="theme.actions">
+          <ngx-decaf-button
+            size="small"
+            [className]="theme.button"
+            [disabled]="saveDisabled()"
+            [title]="saveTitle()"
+            (clickEvent)="onSave()"
+          >
+            @if (isSaving()) {
+              <ngx-decaf-spinner size="small" />
+              <span>Saving…</span>
+            } @else {
+              <span>Save</span>
+            }
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            shape="round"
+            fill="clear"
+            color="light"
+            [ariaExpanded]="saveMenuOpen()"
+            ariaHasPopup="menu"
+            ariaLabel="Save options"
+            title="Save options"
+            (clickEvent)="toggleSaveMenu()"
+          >
+            <ngx-decaf-icon
+              name="chevron-down"
+              [size]="theme.iconSize"
+            />
+          </ngx-decaf-button>
+        </div>
+
+        @if (saveMenuOpen()) {
+          <div
+            [class]="theme.menu"
+            role="menu"
+          >
+            <button
+              type="button"
+              [class]="theme.menuItem"
+              role="menuitem"
+              [disabled]="saveDisabled()"
+              (click)="onSave()"
+            >
+              Save now
+            </button>
+            <div
+              [class]="theme.menuRow"
+              role="menuitemcheckbox"
+              [attr.aria-checked]="autoSaveEnabled()"
+            >
+              <ngx-decaf-checkbox
+                [switcher]="true"
+                name="autoSave"
+                label="Auto-save"
+                [checked]="autoSaveEnabled()"
+                (changeEvent)="onAutoSaveToggle($event)"
+              />
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
     <app-graph-renderer
+      [class]="theme.renderer"
       [graphRoot]="workflowRoot"
       [outputs]="lastResult()"
       [availableNodes]="availableNodes()"
@@ -24,10 +103,13 @@
       [runFailed]="runStatus() === 'workflow.failed'"
       [runError]="runError()"
       [validationIssues]="runValidationIssues()"
+      [canRun]="canRun()"
+      [isRunning]="isRunning()"
       (nodeDragEndedEvent)="onNodeDragEnded()"
       (edgeDrawnEvent)="onEdgeDrawn()"
       (elementsRemovedEvent)="onElementsRemoved()"
       (retryRunResultEvent)="retryRunResult()"
+      (runWorkflowEvent)="runWorkflow()"
     >
       <app-graph-toolbar
         graphFloatingControls
@@ -40,10 +122,9 @@
         [hasRun]="hasRun()"
         (runWorkflowEvent)="runWorkflow()"
         (cancelWorkflowEvent)="onCancelWorkflow()"
-        (saveWorkflowEvent)="onSaveWorkflow()"
         (editWorkflowEvent)="onEditWorkflow()"
-        (arrangeWorkflowEvent)="onArrangeWorkflow()"
         (restoreSnapshotEvent)="onRestoreSnapshot($event)"
+        (arrangeWorkflowEvent)="onArrangeWorkflow()"
       />
     </app-graph-renderer>
 

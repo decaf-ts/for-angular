@@ -26,6 +26,15 @@ Persist an accepted output and update the `items` input. The component never mut
 pretends the host change has been saved. A refused date or progress request emits its rejection
 output and no accepted-change output.
 
+## Dates
+
+Task `start`/`end` values accept `Date`, epoch seconds or milliseconds, `yyyy-MM-dd` and other
+parseable strings, normalized to local dates. Every instant handed to `@worktile/gantt` — the
+timeline `start`/`end` bounds and each task item's `start`/`end` — goes as an ISO 8601 string: the
+vendor `GanttDate` reads numbers with fewer than 13 characters as epoch seconds, which misplaces
+instants before 2001-09-09 (and negative values whose text has fewer than 13 characters), while the
+string branch keeps the exact instant and the configured vendor time zone for any date.
+
 ## Inputs
 
 The component retains the upstream inputs: `items`, required `config`, `selectedId`, `readonly`
@@ -55,6 +64,17 @@ and narrower viewports mount it once the timeline is scrolled into view; `.gantt
 remains the horizontal scroller. Between `641` and `672` px the side table stays visible and the
 first bar mounts after a small horizontal scroll. Task titles stay visible in the bars and the
 detail panel.
+
+`autoHeight` defaults to `false` (fixed 32rem canvas, 24rem at or below 640 px). When `true` the canvas
+is as tall as its content: the 36 px header, 32 px per visible row (group rows included, collapsed
+branches excluded), the horizontal scrollbar and the border. The fixed heights become the maximum and
+taller content scrolls inside the canvas. The row count comes from the vendor view, never from `items`.
+
+`showHelp` defaults to `true`. When `false` the keyboard help uses the `srOnly` slot: off screen, still
+the target of `aria-describedby`.
+
+`theme` is a `Partial<IGanttTheme>` merged over `ganttTheme`: a given slot replaces its class string, the
+others keep theirs. The `dcf-gantt` hooks that the stylesheet needs are static in the template.
 
 An empty label input uses its translated `component.gantt.*` value. A non-empty value overrides
 that value. Scale labels may be overridden individually through `viewTypeLabels`.
@@ -127,8 +147,9 @@ five gantt source files carry no literal color (enforced by the contract gate's 
 
 The axis today marker is a 3 px primary underline under the today tick, switchable with
 `showTodayMarker`; the now line is 1 px primary with a 6 px round dot and a 2 px surface ring, and
-neither renders when the current time falls outside the visible range. The horizontal scrollbar is
-a 6 px thin track with a rounded thumb.
+neither renders when the current time falls outside the visible range. The horizontal scrollbar
+uses the shared global scrollbar look (6 px track, rounded thumb) from `src/assets/main.no-core.scss`;
+the gantt defines no scrollbar styles of its own.
 
 ## States and locale
 
@@ -145,7 +166,11 @@ fall back to `en-US`. A set `locale` takes precedence.
 
 ## Keyboard and accessibility
 
-The region name comes from `label`; its description points to the visible keyboard help. The scale
+The region name comes from `label`; its description points to the keyboard help. The default help and
+the `aria-keyshortcuts` of each bar name only what works: `disabled` uses
+`keyboard_help_disabled`; `readonly`, `draggable` off or a board where no task is editable uses
+`keyboard_help_readonly`; and a bar that cannot be edited lists
+`Enter Space E` alone. A non-empty `keyboardHelp` replaces the text in every state. The scale
 picker is a named `toolbar`; its buttons expose `aria-pressed`. Loading and errors use status and
 alert semantics. Warnings have a translated accessible name. There is one polite live region for
 announcements.

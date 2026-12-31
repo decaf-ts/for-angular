@@ -24,6 +24,38 @@ describe('DcfRadioComponent', () => {
 
   it('creates', () => expect(fixture.componentInstance).toBeTruthy());
 
+  it('announces required on the radiogroup and on the single radio outside a group', () => {
+    const single = () => fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement;
+    expect(single().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    expect(single().getAttribute('aria-required')).toBe('true');
+    expect(single().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(single().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.componentRef.setInput('options', [
+      { text: 'A', value: 'a' },
+      { text: 'B', value: 'b' },
+    ]);
+    fixture.detectChanges();
+    const group = () => fixture.nativeElement.querySelector('[role="radiogroup"]') as HTMLElement;
+    expect(group().getAttribute('aria-required')).toBe('true');
+    for (const radio of Array.from(
+      fixture.nativeElement.querySelectorAll('input[type="radio"]')
+    ) as HTMLInputElement[]) {
+      expect(radio.hasAttribute('aria-required')).toBe(false);
+    }
+    fixture.componentRef.setInput('formGroup', new FormGroup({ plan: new FormControl('') }));
+    fixture.detectChanges();
+    expect(group().getAttribute('aria-required')).toBe('true');
+    expect(group().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(group().hasAttribute('aria-required')).toBe(false);
+  });
+
   it('renders label', () => {
     fixture.componentRef.setInput('label', 'Basic Plan');
     fixture.detectChanges();

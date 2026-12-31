@@ -1,43 +1,39 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-button (click)="cancel()">{{ label('cancel') }}</ion-button>
-    </ion-buttons>
-    <ion-title>{{ nodeTitle }}</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="save()" strong>{{ label('save') }}</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
+<ion-header class="ion-no-border">
+  <header [class]="theme.header">
+    <ngx-decaf-button fill="clear" color="medium" (clickEvent)="cancel()">{{ label('cancel') }}</ngx-decaf-button>
+    <h2 [class]="theme.title">{{ nodeTitle }}</h2>
+    <ngx-decaf-button color="primary" fill="solid" strong (clickEvent)="save()">{{ label('save') }}</ngx-decaf-button>
+  </header>
 </ion-header>
 
-<ion-content class="graph-node-edit-modal__content">
-  <div class="graph-node-edit-modal__body">
+<ion-content [class]="theme.content">
+  <div [class]="theme.body">
     @if (degraded) {
-      <div class="graph-node-edit-modal__degraded" role="status">
-        <strong>{{ label('catalogue_degraded') }}</strong>
-        <p>
+      <div [class]="theme.degraded" role="status">
+        <strong [class]="theme.degradedTitle">{{ label('catalogue_degraded') }}</strong>
+        <p [class]="theme.degradedBody">
           {{ degradedReason || label('catalogue_degraded_fallback') }}
         </p>
       </div>
     }
-    <section class="graph-node-edit-modal__section graph-node-edit-modal__section--settings">
-      <h3>{{ label('settings') }}</h3>
-      <div class="graph-node-edit-modal__toggle-row">
-        <label for="graph-node-disabled">{{ label('disable') }}</label>
-        <ion-toggle
-          id="graph-node-disabled"
-          data-node-disable-toggle="true"
-          [attr.aria-label]="label('disable')"
+    <section [class]="theme.section">
+      <h3 [class]="theme.heading">{{ label('settings') }}</h3>
+      <div [class]="theme.settingsRow">
+        <ngx-decaf-checkbox
+          [switcher]="true"
+          [for]="'graph-node-disabled'"
+          [label]="label('disable')"
           [checked]="disabled()"
-          (ionChange)="onDisabledChange($any($event.detail.checked))"
-        ></ion-toggle>
+          data-node-disable-toggle="true"
+          (changeEvent)="onDisabledChange($any($event).value === 'true')"
+        />
       </div>
-      <p class="graph-node-edit-modal__hint">{{ label('disable_hint') }}</p>
+      <p [class]="theme.hint">{{ label('disable_hint') }}</p>
     </section>
 
     @if (isConditionNode()) {
-      <section class="graph-node-edit-modal__section">
-        <h3>{{ label('condition') }}</h3>
+      <section [class]="theme.section">
+        <h3 [class]="theme.heading">{{ label('condition') }}</h3>
         <app-graph-condition-editor
           [condition]="condition()"
           [inputProperties]="conditionInputProperties()"
@@ -50,15 +46,15 @@
       </section>
     }
     @if (inputPorts().length) {
-      <section class="graph-node-edit-modal__section">
+      <section [class]="theme.section">
         @if (isCodeNode()) {
-          <h3>{{ label('code') }}</h3>
-          <p class="graph-node-edit-modal__hint">
+          <h3 [class]="theme.heading">{{ label('code') }}</h3>
+          <p [class]="theme.hint">
             {{ label('code_hint') }}
           </p>
         } @else {
-          <h3>{{ label('inputs') }}</h3>
-          <p class="graph-node-edit-modal__hint">
+          <h3 [class]="theme.heading">{{ label('inputs') }}</h3>
+          <p [class]="theme.hint">
             {{ label('inputs_hint') }}
           </p>
         }
@@ -74,72 +70,79 @@
         }
         @if (isCodeNode()) {
           @if (codeValidationErrors().length) {
-            <div class="graph-node-edit-modal__errors">
+            <div [class]="theme.errors" role="alert">
               @for (err of codeValidationErrors(); track err) {
-                <span class="graph-node-edit-modal__error">{{ err }}</span>
+                <span [class]="theme.error">{{ err }}</span>
               }
             </div>
           }
           @if (codeValidationWarnings().length) {
-            <div class="graph-node-edit-modal__warnings">
+            <div [class]="theme.warnings" role="status">
               @for (warn of codeValidationWarnings(); track warn) {
-                <span class="graph-node-edit-modal__warning">{{ warn }}</span>
+                <span [class]="theme.warning">{{ warn }}</span>
               }
             </div>
           }
-          <div class="graph-node-edit-modal__field-row">
-            <label for="graph-node-timeout">{{ label('timeout') }}</label>
-            <ion-input
-              id="graph-node-timeout"
+          <div [class]="theme.timeoutField">
+            <ngx-decaf-input
               type="number"
+              [for]="'graph-node-timeout'"
+              [label]="label('timeout')"
               [value]="codeTimeoutMs()"
-              (ionInput)="onTimeoutChange($any($event.target).value)"
-              placeholder="1000"
-            ></ion-input>
+              [placeholder]="'1000'"
+              (valueChange)="onTimeoutChange($any($event))"
+            />
           </div>
         }
       </section>
     }
 
     @if (hasEditableParameters()) {
-      <section class="graph-node-edit-modal__section">
-        <h3>{{ label('parameters') }}</h3>
-        <p class="graph-node-edit-modal__hint">
+      <section [class]="theme.section">
+        <h3 [class]="theme.heading">{{ label('parameters') }}</h3>
+        <p [class]="theme.hint">
           {{ label('parameters_hint') }}
         </p>
-        @for (field of parameterFields(); track field.id) {
-          <div class="graph-node-edit-modal__param-row">
-            <label [for]="'graph-node-param-' + field.id">{{ field.label }}</label>
+        <div [class]="theme.fields">
+          @for (field of parameterFields(); track field.id) {
             @if (field.parameterType === 'boolean') {
-              <ion-checkbox
-                [id]="'graph-node-param-' + field.id"
+              <ngx-decaf-checkbox
+                [for]="'graph-node-param-' + field.id"
+                [label]="field.label"
                 [checked]="field.value === true"
-                (ionChange)="onParameterChange(field.id, parameterById(field.id), $any($event.detail.checked) ? 'true' : 'false')"
-              ></ion-checkbox>
+                (changeEvent)="
+                  onParameterChange(
+                    field.id,
+                    parameterById(field.id),
+                    $any($event).value === 'true' ? 'true' : 'false'
+                  )
+                "
+              />
             } @else if (field.parameterType === 'textinput') {
-              <ion-input
-                [id]="'graph-node-param-' + field.id"
+              <ngx-decaf-input
+                [for]="'graph-node-param-' + field.id"
+                [label]="field.label"
                 [value]="field.value"
-                (ionInput)="onParameterChange(field.id, parameterById(field.id), $any($event.target).value)"
-              ></ion-input>
+                (valueChange)="onParameterValueChange(field.id, $any($event))"
+              />
             } @else {
-              <ion-textarea
-                [id]="'graph-node-param-' + field.id"
+              <ngx-decaf-text-area
+                [for]="'graph-node-param-' + field.id"
+                [label]="field.label"
                 [value]="field.value"
-                (ionInput)="onParameterChange(field.id, parameterById(field.id), $any($event.target).value)"
                 [rows]="2"
-                [autoGrow]="true"
-              ></ion-textarea>
+                (valueChange)="onParameterValueChange(field.id, $any($event))"
+              />
             }
-          </div>
-        }
+          }
+        </div>
       </section>
     }
 
     @if (hasEditableOutputs()) {
-      <section class="graph-node-edit-modal__section">
-        <h3>{{ label('outputs') }}</h3>
-        <p class="graph-node-edit-modal__hint">
+      <section [class]="theme.section">
+        <h3 [class]="theme.heading">{{ label('outputs') }}</h3>
+        <p [class]="theme.hint">
           {{ label('outputs_hint') }}
         </p>
         @for (config of fieldConfigs(); track config.port.property) {

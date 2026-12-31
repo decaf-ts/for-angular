@@ -8,7 +8,10 @@
  * {@link ShellModel} — from the `model` input (instance or registered name), from the
  * repository when a `modelId` is present (through the inherited {@link DcfModelDirective.load}
  * / `handleRead` chain), or from class defaults when neither is supplied — and maps 1:1 onto
- * the hosted components' inputs. Sidebar presentation state
+ * the hosted components' inputs. {@link ShellModel.inset} (off by default) switches the desktop
+ * split pane to the inset panel mode: the split pane carries `dcf-shell-inset`, the frame paints
+ * `--dcf-shell-inset-frame-color`, and the content column becomes the inset page panel (see the
+ * component README `## Inset mode`). Sidebar presentation state
  * (`collapsed`/`fixed`) and menu visibility stay in {@link NgxMenuService}; the shell only
  * bridges them. No `ion-app` lives here: the application root keeps the single Ionic root and
  * hosts overlays. In the demo app the shell is rendered by `src/app/shell/app.component`, outside
@@ -16,7 +19,17 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { OperationKeys, type PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { IonRouterOutlet, IonSplitPane } from '@ionic/angular';
 import { DcfModelDirective } from '../../../directives/model/model.directive';
@@ -42,12 +55,18 @@ import { mergeTheme } from '../../../shared/helpers';
  * input accepts a {@link ShellModel} instance or registered name, a `modelId` triggers a
  * repository read through the inherited `load`/`handleRead` chain, and without either the
  * class defaults apply — every default equals the application shell this component mirrors.
+ * Inset mode (`ShellModel.inset: true`, desktop split pane only) binds `dcf-shell-inset` on the
+ * split pane and lets `shell.component.scss` draw the frame and panel over the same DOM.
+ * Content places: an element with `menuTop` renders above the hosted menu item list; an element
+ * with `menuMain` replaces the hosted menu item list; an element with
+ * `main` replaces the content outlet (the application brings its own `ion-router-outlet`).
  * @component DcfShellComponent
  * @example
  * ```html
  * <ngx-decaf-shell />
  * <ngx-decaf-shell [model]="shellModel" />
  * <ngx-decaf-shell modelName="ShellModel" [modelId]="'main'" />
+ * <ngx-decaf-shell><div menuMain>Panel</div></ngx-decaf-shell>
  * ```
  * @memberOf module:lib/components/structure/shell/shell.component
  */
@@ -92,7 +111,11 @@ export class DcfShellComponent extends DcfModelDirective<ShellModel> {
    * @type {Signal<string>}
    */
   override get elementClass() {
-    return [this.resolvedTheme().shell, this.menuService.visible() ? '' : this.resolvedTheme().shellFull, this.className()]
+    return [
+      this.resolvedTheme().shell,
+      this.menuService.visible() ? '' : this.resolvedTheme().shellFull,
+      this.className(),
+    ]
       .filter(Boolean)
       .join(' ');
   }
@@ -110,6 +133,25 @@ export class DcfShellComponent extends DcfModelDirective<ShellModel> {
    * @type {NgxMenuService}
    */
   protected readonly menuService = inject(NgxMenuService);
+
+  /**
+   * @description Whether the shared header renders the back button.
+   * @summary Mirrors the active route operation: any CRUD operation shows back; a page without
+   * one (the list view) hides it.
+   * @type {ComputedSignal<boolean>}
+   */
+  protected readonly headerShowBackButton = computed<boolean>(() => !!this.menuService.operation());
+
+  /**
+   * @description Whether the shared header renders the mobile menu button.
+   * @summary Matches the former app header rule: shown on a page without an operation and on a
+   * `read` route without an id; hidden on every other active operation.
+   * @type {ComputedSignal<boolean>}
+   */
+  protected readonly headerShowMenuButton = computed<boolean>(() => {
+    const operation = this.menuService.operation();
+    return !operation || (operation === OperationKeys.READ && !this.menuService.modelId());
+  });
 
   protected readonly menuConfig = inject<IDecafMenuConfig | null>(DECAF_MENU_CONFIG, { optional: true });
 

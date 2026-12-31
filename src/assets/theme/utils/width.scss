@@ -227,6 +227,15 @@
 .dcf-width-1-6 {
   width: calc(100% / 6);
 }
+.dcf-width-2-6 {
+  width: calc(200% / 6);
+}
+.dcf-width-3-6 {
+  width: 50%;
+}
+.dcf-width-4-6 {
+  width: calc(400% / 6);
+}
 .dcf-width-5-6 {
   width: calc(500% / 6);
 }
@@ -296,6 +305,15 @@
   .dcf-width-1-6\@s {
     width: calc(100% / 6);
   }
+  .dcf-width-2-6\@s {
+    width: calc(200% / 6);
+  }
+  .dcf-width-3-6\@s {
+    width: 50%;
+  }
+  .dcf-width-4-6\@s {
+    width: calc(400% / 6);
+  }
   .dcf-width-5-6\@s {
     width: calc(500% / 6);
   }
@@ -330,12 +348,16 @@
   .dcf-width-1-3\@s,
   .dcf-width-2-3\@s,
   .dcf-width-1-4\@s,
+  .dcf-width-2-4\@s,
   .dcf-width-3-4\@s,
   .dcf-width-1-5\@s,
   .dcf-width-2-5\@s,
   .dcf-width-3-5\@s,
   .dcf-width-4-5\@s,
   .dcf-width-1-6\@s,
+  .dcf-width-2-6\@s,
+  .dcf-width-3-6\@s,
+  .dcf-width-4-6\@s,
   .dcf-width-5-6\@s,
   .dcf-width-small\@s,
   .dcf-width-medium\@s,
@@ -389,6 +411,15 @@
   .dcf-width-1-6\@m {
     width: calc(100% / 6);
   }
+  .dcf-width-2-6\@m {
+    width: calc(200% / 6);
+  }
+  .dcf-width-3-6\@m {
+    width: 50%;
+  }
+  .dcf-width-4-6\@m {
+    width: calc(400% / 6);
+  }
   .dcf-width-5-6\@m {
     width: calc(500% / 6);
   }
@@ -423,12 +454,16 @@
   .dcf-width-1-3\@m,
   .dcf-width-2-3\@m,
   .dcf-width-1-4\@m,
+  .dcf-width-2-4\@m,
   .dcf-width-3-4\@m,
   .dcf-width-1-5\@m,
   .dcf-width-2-5\@m,
   .dcf-width-3-5\@m,
   .dcf-width-4-5\@m,
   .dcf-width-1-6\@m,
+  .dcf-width-2-6\@m,
+  .dcf-width-3-6\@m,
+  .dcf-width-4-6\@m,
   .dcf-width-5-6\@m,
   .dcf-width-small\@m,
   .dcf-width-medium\@m,
@@ -482,6 +517,15 @@
   .dcf-width-1-6\@l {
     width: calc(100% / 6);
   }
+  .dcf-width-2-6\@l {
+    width: calc(200% / 6);
+  }
+  .dcf-width-3-6\@l {
+    width: 50%;
+  }
+  .dcf-width-4-6\@l {
+    width: calc(400% / 6);
+  }
   .dcf-width-5-6\@l {
     width: calc(500% / 6);
   }
@@ -516,12 +560,16 @@
   .dcf-width-1-3\@l,
   .dcf-width-2-3\@l,
   .dcf-width-1-4\@l,
+  .dcf-width-2-4\@l,
   .dcf-width-3-4\@l,
   .dcf-width-1-5\@l,
   .dcf-width-2-5\@l,
   .dcf-width-3-5\@l,
   .dcf-width-4-5\@l,
   .dcf-width-1-6\@l,
+  .dcf-width-2-6\@l,
+  .dcf-width-3-6\@l,
+  .dcf-width-4-6\@l,
   .dcf-width-5-6\@l,
   .dcf-width-small\@l,
   .dcf-width-medium\@l,
@@ -575,6 +623,15 @@
   .dcf-width-1-6\@xl {
     width: calc(100% / 6);
   }
+  .dcf-width-2-6\@xl {
+    width: calc(200% / 6);
+  }
+  .dcf-width-3-6\@xl {
+    width: 50%;
+  }
+  .dcf-width-4-6\@xl {
+    width: calc(400% / 6);
+  }
   .dcf-width-5-6\@xl {
     width: calc(500% / 6);
   }
@@ -609,12 +666,16 @@
   .dcf-width-1-3\@xl,
   .dcf-width-2-3\@xl,
   .dcf-width-1-4\@xl,
+  .dcf-width-2-4\@xl,
   .dcf-width-3-4\@xl,
   .dcf-width-1-5\@xl,
   .dcf-width-2-5\@xl,
   .dcf-width-3-5\@xl,
   .dcf-width-4-5\@xl,
   .dcf-width-1-6\@xl,
+  .dcf-width-2-6\@xl,
+  .dcf-width-3-6\@xl,
+  .dcf-width-4-6\@xl,
   .dcf-width-5-6\@xl,
   .dcf-width-small\@xl,
   .dcf-width-medium\@xl,

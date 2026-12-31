@@ -1,12 +1,15 @@
+import { DcfButtonComponent } from '../../../../lib/components/button/button.component';
+import { DcfCardComponent } from '../../../../lib/components/card/card.component';
 import { DcfIconComponent } from '../../../../lib/components/icon/icon.component';
 import { DcfListItemComponent } from '../../../../lib/components/list/list-item/list-item.component';
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonButton } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 import { Dynamic } from 'src/lib/engine';
 import type { KeyValue } from 'src/lib/shared/types';
+import type { IGraphWorkflowItemTheme } from './theme';
+import { graphWorkflowItemTheme } from './theme';
 
 /**
  * Custom `ngx-decaf-list` item renderer for a workflow summary (SAA-68 D1,
@@ -26,7 +29,7 @@ import type { KeyValue } from 'src/lib/shared/types';
   selector: 'app-graph-workflow-item',
   templateUrl: './graph-workflow-item.component.html',
   standalone: true,
-  imports: [TranslatePipe, DcfIconComponent, IonButton],
+  imports: [TranslatePipe, DcfCardComponent, DcfButtonComponent, DcfIconComponent],
 })
 export class GraphWorkflowItemComponent extends DcfListItemComponent {
   /** Capability facade driving the run gate for the selected engine. */
@@ -34,6 +37,13 @@ export class GraphWorkflowItemComponent extends DcfListItemComponent {
   override readonly locale = input('graph.workflows');
   readonly row = computed(() => (this.model() ?? this.item()) as KeyValue | undefined);
   readonly pageRouter = inject(Router);
+
+  /**
+   * Tailwind class map of the row (`theme.ts`).
+   * @description Distinct from the inherited `theme` input of `DcfListItemComponent`, which
+   * configures the default list-item renderer this row replaces.
+   */
+  protected readonly viewTheme: IGraphWorkflowItemTheme = graphWorkflowItemTheme;
 
   /** Whether the selected engine allows running a workflow scenario. */
   readonly canRunWorkflow = this.capabilities.canRunWorkflow;

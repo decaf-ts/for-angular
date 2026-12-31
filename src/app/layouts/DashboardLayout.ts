@@ -32,7 +32,7 @@ export class DashboardLayout extends Model {
   @uichild(EmployeeModel.name, 'ngx-decaf-crud-form', { card: 'default', flexMode: true })
   employee!: EmployeeModel;
 
-  @uielement('ngx-decaf-empty-state', { match: true })
+  @uielement('ngx-decaf-empty-state', {})
   @uilayoutprop(1, 3)
   employeeRight!: string;
 

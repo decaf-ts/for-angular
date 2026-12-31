@@ -74,8 +74,10 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
-  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
-  are exempt and keep their own muted color.
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls use the
+  shared `DISABLED_FIELD_CLASSES` palette (`gray-600` on `gray-100` light, `gray-400` on
+  `gray-800` dark, no opacity, 4.5:1) and disabled option rows use `optionDisabled`
+  (`cursor-not-allowed` + `DISABLED_TEXT_CLASSES`).
 - **Icon roles**: trailing chevron and clear X are 18px (`size="small"`); the clear X is centred in the start strip.
 - **Clear button position (do not regress): a full-height strip at the START of the control, separated from the value by a 1px divider (field border color, light and dark); width `max(2rem, T*8/9)` with T = `--dcf-control-height`, and the control reserves `pl-[strip + 0.75rem]` only while it shows. The end side (the chevron stays at the end) carries no clear reservation. `disableClear` (boolean, default `false`, inherited from `DcfFormFieldDirective`) never renders it and wins over `clearInput`, the value and the required state. The ion-select branch gets `dcf-select-clearable` (start padding in `ionic.scss`) while it shows; its end padding is the chevron only.**
 
@@ -259,10 +261,10 @@ The host width contract lives in the shared global rule spec,
 Run:
 
 ```bash
-npx ng test for-angular-app --watch=false --include="**/select.component.spec.ts" --include="**/multi-select.component.spec.ts"
+npm run test:fast -- --include='**/select.component.spec.ts' --include='**/multi-select.component.spec.ts'
 ```
 
-Story: `src/stories/select.stories.ts` — `Default` (args-driven), `Open`, `Searchable`,
+Story: `src/lib/components/form-elements/select/select.stories.ts` — `Default` (args-driven), `Open`, `Searchable`,
 `Scroll`, `States`, `Controlled select`, `Edge cases`, `Ionic (native=false)`, `Ionic
 interfaces`, `Dark mode` and `Dark mode (open)`.
 

@@ -15,6 +15,7 @@ export default tseslint.config(
       'src/tests/**',
       'src/app/**',
       'src/stories/**/*.ts',
+      '**/*.stories.ts',
       'src/polyfills.ts',
       'src/zone-flags.ts',
     ],

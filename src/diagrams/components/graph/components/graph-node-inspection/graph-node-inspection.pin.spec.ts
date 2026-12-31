@@ -16,6 +16,8 @@
  */
 import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
@@ -146,7 +148,9 @@ function render(options: RenderOptions = {}): Rendered {
   const modelNode = options.boundary ? boundaryNode(nodeId) : memberNode(nodeId);
 
   TestBed.configureTestingModule({
+    imports: [TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
       { provide: NgDiagramModelService, useValue: { nodes: () => [modelNode] } },
       { provide: GRAPH_BACKEND_URL, useValue: BACKEND_URL },
     ],
@@ -193,6 +197,11 @@ function elementOf(host: HTMLElement, attribute: string): HTMLElement | null {
   return host.querySelector(`[${attribute}]`);
 }
 
+/** The native button rendered inside the kit pin-toggle host. */
+function pinToggle(host: HTMLElement): HTMLButtonElement | null {
+  return host.querySelector('[data-node-pin-toggle] button');
+}
+
 describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
   let originalFetch: typeof globalThis.fetch;
 
@@ -213,7 +222,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     const { host } = render();
 
     expect(elementOf(host, 'data-node-pin-actions')).toBeNull();
-    expect(elementOf(host, 'data-node-pin-toggle')).toBeNull();
+    expect(pinToggle(host)).toBeNull();
   });
 
   it('is hidden for a boundary node with a run payload', () => {
@@ -223,7 +232,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
       payload: succeededPayload(BOUNDARY_ID),
     });
 
-    expect(elementOf(host, 'data-node-pin-toggle')).toBeNull();
+    expect(pinToggle(host)).toBeNull();
   });
 
   it('is hidden when the selected engine declares pinning NOT_SUPPORTED', () => {
@@ -232,12 +241,12 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
       pinning: 'NOT_SUPPORTED',
     });
 
-    expect(elementOf(host, 'data-node-pin-toggle')).toBeNull();
+    expect(pinToggle(host)).toBeNull();
   });
 
   it('is shown for a member node with a run payload and allowed pinning', () => {
     const { host } = render({ payload: succeededPayload(MEMBER_ID) });
-    const toggle = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement | null;
+    const toggle = pinToggle(host) as HTMLButtonElement | null;
 
     expect(toggle).not.toBeNull();
     expect(toggle?.getAttribute('aria-pressed')).toBe('false');
@@ -253,7 +262,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
       payload: succeededPayload(MEMBER_ID),
     });
     const pinSpy = vi.spyOn(pinning, 'pin');
-    const toggle = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
+    const toggle = pinToggle(host) as HTMLButtonElement;
 
     toggle.click();
     await flush(fixture);
@@ -265,7 +274,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     expect(init.method).toBe('POST');
     expect(init.credentials).toBe('include');
 
-    const pinned = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
+    const pinned = pinToggle(host) as HTMLButtonElement;
     expect(pinned.getAttribute('aria-pressed')).toBe('true');
     expect(pinned.textContent).toContain('Unpin');
     const state = elementOf(host, 'data-node-pin-state');
@@ -284,17 +293,17 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     });
     const unpinSpy = vi.spyOn(pinning, 'unpin');
 
-    (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
+    (pinToggle(host) as HTMLButtonElement).click();
     await flush(fixture);
     expect(elementOf(host, 'data-node-pin-state')).not.toBeNull();
 
-    (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
+    (pinToggle(host) as HTMLButtonElement).click();
     await flush(fixture);
 
     expect(unpinSpy).toHaveBeenCalledWith(RUN_ID, MEMBER_ID);
     const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
     expect(init.method).toBe('DELETE');
-    const toggle = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
+    const toggle = pinToggle(host) as HTMLButtonElement;
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     expect(toggle.textContent).toContain('Pin');
     expect(elementOf(host, 'data-node-pin-state')).toBeNull();
@@ -304,7 +313,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     graphExecutionState.setNodeState(MEMBER_ID, { pinned: true });
     const { host } = render({ payload: succeededPayload(MEMBER_ID) });
 
-    const toggle = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
+    const toggle = pinToggle(host) as HTMLButtonElement;
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(toggle.textContent).toContain('Unpin');
     expect(elementOf(host, 'data-node-pin-state')).not.toBeNull();
@@ -315,16 +324,16 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     globalThis.fetch = vi.fn().mockReturnValue(gate.promise) as unknown as typeof globalThis.fetch;
 
     const { fixture, host } = render({ payload: succeededPayload(MEMBER_ID) });
-    (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
+    (pinToggle(host) as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    const pending = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
+    const pending = pinToggle(host) as HTMLButtonElement;
     expect(pending.disabled).toBe(true);
 
     gate.resolve(httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }));
     await flush(fixture);
 
-    const settled = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
+    const settled = pinToggle(host) as HTMLButtonElement;
     expect(settled.disabled).toBe(false);
   });
 
@@ -334,7 +343,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
       .mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof globalThis.fetch;
 
     const { fixture, host } = render({ payload: succeededPayload(MEMBER_ID) });
-    (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
+    (pinToggle(host) as HTMLButtonElement).click();
     await flush(fixture);
 
     const alert = host.querySelector('.graph-node-inspection__pin-error') as HTMLElement | null;

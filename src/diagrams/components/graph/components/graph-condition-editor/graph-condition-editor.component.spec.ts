@@ -7,10 +7,25 @@
  * `ConditionExpression`, the code mode builds a `CodeCondition` with a
  * `javascript` language, and loading an existing condition restores its mode.
  */
+import { Component, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { By } from '@angular/platform-browser';
 import type { CodeCondition, ConditionExpression, SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
 
+import { GRAPH_CODE_EDITOR_COMPONENT } from '../feature-host/graph-feature-components';
 import { GraphConditionEditorComponent, type GraphConditionEditorChange } from './graph-condition-editor.component';
+
+/** Registered stub exposing a `code` input and a `codeChange` signal output. */
+@Component({ selector: 'spec-condition-code-editor', standalone: true, template: '' })
+class SpecConditionCodeEditorComponent {
+  readonly code = input<string>('');
+  readonly codeChange = output<string>();
+  type(value: string): void {
+    this.codeChange.emit(value);
+  }
+}
 
 /**
  * Mounts the condition editor, optionally seeded with an existing condition.
@@ -21,7 +36,7 @@ function render(
   condition: GraphConditionEditorChange['condition'] | null = null,
   inputProperties: string[] = []
 ): ComponentFixture<GraphConditionEditorComponent> {
-  TestBed.configureTestingModule({});
+  TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(GraphConditionEditorComponent);
   if (condition) {
     fixture.componentInstance.condition = condition;
@@ -148,15 +163,16 @@ describe('GraphConditionEditorComponent â€” graphical|code condition (DECAF-50 Â
       const fixture = render();
 
       expect(fixture.componentInstance.hasPropertyChoices()).toBe(false);
-      expect(fixture.nativeElement.querySelector('.condition-editor__input--path')).not.toBeNull();
+      expect(fixture.nativeElement.querySelectorAll('[role="tabpanel"] ngx-decaf-input')).toHaveLength(2);
+      expect(fixture.nativeElement.querySelectorAll('[role="tabpanel"] ngx-decaf-select')).toHaveLength(1);
     });
 
     it('renders a property select when choices are supplied', () => {
       const fixture = render(null, ['value', 'status']);
 
       expect(fixture.componentInstance.hasPropertyChoices()).toBe(true);
-      expect(fixture.nativeElement.querySelector('.condition-editor__input--path')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.condition-editor__select')).not.toBeNull();
+      expect(fixture.nativeElement.querySelectorAll('[role="tabpanel"] ngx-decaf-input')).toHaveLength(1);
+      expect(fixture.nativeElement.querySelectorAll('[role="tabpanel"] ngx-decaf-select')).toHaveLength(2);
     });
 
     it('seeds code from the graphical form when switching Graphical -> Code', () => {
@@ -233,9 +249,10 @@ describe('GraphConditionEditorComponent â€” graphical|code condition (DECAF-50 Â
       fixture.detectChanges();
 
       expect(fixture.componentInstance.isValid()).toBe(true);
-      expect(fixture.nativeElement.querySelector('.condition-editor__port-text')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.condition-editor__graphical')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.condition-editor__code')).toBeNull();
+      expect(fixture.nativeElement.querySelector('[role="tabpanel"] p')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('[role="tabpanel"] ngx-decaf-input')).toBeNull();
+      expect(fixture.nativeElement.querySelector('[role="tabpanel"] ngx-decaf-select')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-code-editor')).toBeNull();
     });
 
     it('previews a code condition against sample input and reports errors without throwing', () => {
@@ -251,5 +268,29 @@ describe('GraphConditionEditorComponent â€” graphical|code condition (DECAF-50 Â
       expect(() => fixture.componentInstance.refreshPreview()).not.toThrow();
       expect(fixture.componentInstance.preview()?.ok).toBe(false);
     });
+  });
+
+  it('stores and emits text typed in the registered code editor', async () => {
+    TestBed.configureTestingModule({
+      imports: [GraphConditionEditorComponent, TranslateModule.forRoot()],
+      providers: [{ provide: GRAPH_CODE_EDITOR_COMPONENT, useValue: SpecConditionCodeEditorComponent }, provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(GraphConditionEditorComponent);
+    fixture.componentInstance.condition = { type: 'code', code: 'return true;', language: 'javascript' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const editor = fixture.debugElement.query(By.directive(SpecConditionCodeEditorComponent))
+      .componentInstance as SpecConditionCodeEditorComponent;
+    const emitted: GraphConditionEditorChange[] = [];
+    fixture.componentInstance.conditionChange.subscribe((change) => emitted.push(change));
+
+    expect(editor.code()).toBe('return true;');
+    editor.type('return false;');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.code()).toBe('return false;');
+    expect(emitted.at(-1)?.condition).toEqual({ type: 'code', code: 'return false;', language: 'javascript' });
+    fixture.destroy();
   });
 });

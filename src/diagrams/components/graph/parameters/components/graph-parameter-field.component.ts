@@ -15,7 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { IonLabel, IonItem, IonNote } from '@ionic/angular';
+import { DcfFieldErrorComponent, DcfLabelComponent } from '@decaf-ts/for-angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import { GraphParameterRendererRegistry, graphRegisterParameterRenderers } from '../GraphParameterRendererRegistry';
 import type {
@@ -23,6 +23,8 @@ import type {
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import type { GraphParameterNoticeTone, IGraphParameterTheme } from './theme';
+import { graphParameterTheme } from './theme';
 
 /**
  * Host field for schema-driven parameter rendering: picks the renderer component for a parameter type and wires value/error emitters.
@@ -31,36 +33,22 @@ import type {
 /**
  * Parameter field dispatcher: resolves the registered renderer for a
  * parameter's schema type and delegates value editing to it, normalizing the
- * emitted value back into the form.
+ * emitted value back into the form. Built on the kit standard: kit label and
+ * field-error around the mounted renderer, Tailwind class map in `theme.ts`
+ * and no component stylesheet.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-parameter-field',
   standalone: true,
-  imports: [IonLabel, IonItem, IonNote],
+  imports: [DcfLabelComponent, DcfFieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (!isNotice() && !isHidden()) {
-      <ion-item lines="none">
-        <div class="graph-parameter-field-body">
-          <ion-label class="graph-parameter-field-label">{{ label }}</ion-label>
-          <ng-container #anchor></ng-container>
-          @if (description) {
-            <ion-note class="graph-parameter-field-description">{{ description }}</ion-note>
-          }
-          @if (errors.length) {
-            <ion-note class="graph-parameter-field-error" color="danger">{{ firstError }}</ion-note>
-          }
-        </div>
-      </ion-item>
-    }
-    @if (isNotice()) {
-      <div class="graph-parameter-field-notice">{{ label }}</div>
-    }
-  `,
+  templateUrl: './graph-parameter-field.component.html',
 })
 export class GraphParameterFieldComponent implements OnChanges, OnDestroy {
+  /** Tailwind class map of the parameter renderers (`theme.ts`). */
+  protected readonly theme: IGraphParameterTheme = graphParameterTheme;
+
   @Input({ required: true }) parameter!: GraphParameterDefinition;
   @Input() value: GraphJsonValue | undefined;
   @Input() disabled = false;
@@ -107,6 +95,21 @@ export class GraphParameterFieldComponent implements OnChanges, OnDestroy {
 
   isNotice(): boolean {
     return this.parameter?.type === 'notice';
+  }
+
+  /** Notice tone keying the tinted banner palette for a notice-only parameter. */
+  get noticeTone(): GraphParameterNoticeTone {
+    const variant = (this.parameter as { noticeVariant?: string } | undefined)?.noticeVariant;
+    switch (variant) {
+      case 'warning':
+        return 'warning';
+      case 'error':
+        return 'error';
+      case 'success':
+        return 'success';
+      default:
+        return 'info';
+    }
   }
 
   isHidden(): boolean {

@@ -17,7 +17,11 @@
         title="Add a node (N)"
         aria-label="Add a node"
       >
-        <i class="ti ti-location-plus"></i>
+        <ngx-decaf-icon
+          name="location-plus"
+          [size]="16"
+          [stroke]="2"
+        />
         @if (expanded()) {
           <span class="dcf-sidebar-button-label">Add</span>
         }
@@ -31,7 +35,11 @@
         title="Open command palette (Ctrl/Cmd+K)"
         aria-label="Open command palette"
       >
-        <i class="ti ti-search"></i>
+        <ngx-decaf-icon
+          name="search"
+          [size]="16"
+          [stroke]="2"
+        />
         @if (expanded()) {
           <span class="dcf-sidebar-button-label">Search</span>
         }
@@ -46,10 +54,18 @@
         aria-label="Toggle sidebar"
       >
         @if (expanded()) {
-          <i class="ti ti-layout-sidebar-right-expand"></i>
+          <ngx-decaf-icon
+            name="layout-sidebar-right-expand"
+            [size]="16"
+            [stroke]="2"
+          />
           <span class="dcf-sidebar-button-label">Collapse</span>
         } @else {
-          <i class="ti ti-layout-sidebar-left-expand"></i>
+          <ngx-decaf-icon
+            name="layout-sidebar-left-expand"
+            [size]="16"
+            [stroke]="2"
+          />
         }
       </button>
     </div>
@@ -69,7 +85,11 @@
             [attr.aria-label]="item.label"
           >
             <span class="dcf-sidebar-nav-icon">
-              <span class="ti ti-{{ item.icon }}"></span>
+              <ngx-decaf-icon
+                [name]="item.icon"
+                [size]="16"
+                [stroke]="2"
+              />
             </span>
             @if (expanded()) {
               <span class="dcf-sidebar-nav-label">{{ item.label }}</span>
@@ -94,7 +114,11 @@
             [attr.aria-label]="item.label"
           >
             <span class="dcf-sidebar-nav-icon">
-              <span class="ti ti-{{ item.icon }}"></span>
+              <ngx-decaf-icon
+                [name]="item.icon"
+                [size]="16"
+                [stroke]="2"
+              />
             </span>
             @if (expanded()) {
               <span class="dcf-sidebar-nav-label">{{ item.label }}</span>

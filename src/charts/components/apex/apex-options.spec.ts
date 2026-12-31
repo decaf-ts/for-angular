@@ -192,6 +192,90 @@ describe('buildApexLineOptions', () => {
   });
 });
 
+describe('line lone point markers (BUG-25-12-2026-02)', () => {
+  const loneRows = [
+    { month: 'Jan', value: 42, kind: 'Sales' },
+    { month: 'Jan', value: 18, kind: 'Revenue' },
+    { month: 'Feb', value: 24, kind: 'Revenue' },
+    { month: 'Mar', value: 68, kind: 'Sales' },
+    { month: 'Apr', value: 45, kind: 'Revenue' },
+    { month: 'May', value: 35, kind: 'Sales' },
+    { month: 'Jun', value: 52, kind: 'Revenue' },
+  ];
+
+  it('gives only isolated points a visible discrete marker in their series color and keeps markers.size 0', () => {
+    const options = buildApexLineOptions(
+      { xField: 'month', yField: 'value', seriesField: 'kind' },
+      loneRows,
+      palette,
+      300
+    );
+    expect(options.markers).toMatchObject({ size: 0 });
+    expect(options.markers?.discrete).toEqual([
+      { seriesIndex: 0, dataPointIndex: 0, size: 4, fillColor: palette.colors[0], strokeColor: palette.colors[0] },
+      { seriesIndex: 0, dataPointIndex: 2, size: 4, fillColor: palette.colors[0], strokeColor: palette.colors[0] },
+      { seriesIndex: 0, dataPointIndex: 4, size: 4, fillColor: palette.colors[0], strokeColor: palette.colors[0] },
+      { seriesIndex: 1, dataPointIndex: 3, size: 4, fillColor: palette.colors[1], strokeColor: palette.colors[1] },
+      { seriesIndex: 1, dataPointIndex: 5, size: 4, fillColor: palette.colors[1], strokeColor: palette.colors[1] },
+    ]);
+  });
+
+  it('marks a single point of the whole series and keeps the same markers on a plain line', () => {
+    const rowsSingle = [{ month: 'Jan', value: 40 }];
+    for (const area of [true, false]) {
+      const options = buildApexLineOptions({ xField: 'month', yField: 'value', area }, rowsSingle, palette, 300);
+      expect(options.series).toEqual([{ name: 'value', data: [40] }]);
+      expect(options.markers?.discrete).toEqual([
+        { seriesIndex: 0, dataPointIndex: 0, size: 4, fillColor: palette.colors[0], strokeColor: palette.colors[0] },
+      ]);
+    }
+  });
+
+  it('adds no discrete marker when every point touches a non-null neighbor', () => {
+    const connected = [
+      { month: 'Jan', value: 10 },
+      { month: 'Feb', value: 20 },
+      { month: 'Mar', value: 30 },
+    ];
+    expect(
+      buildApexLineOptions({ xField: 'month', yField: 'value' }, connected, palette, 300).markers?.discrete
+    ).toEqual([]);
+  });
+
+  it('treats leading, trailing and multi-null gaps as isolated and cycles colors for several series', () => {
+    const several = [
+      { x: 'A', y: 1, s: 'one' },
+      { x: 'B', y: 2, s: 'two' },
+      { x: 'C', y: 3, s: 'three' },
+    ];
+    const options = buildApexLineOptions({ xField: 'x', yField: 'y', seriesField: 's' }, several, palette, 300);
+    expect(options.markers?.discrete).toEqual([
+      { seriesIndex: 0, dataPointIndex: 0, size: 4, fillColor: palette.colors[0], strokeColor: palette.colors[0] },
+      { seriesIndex: 1, dataPointIndex: 1, size: 4, fillColor: palette.colors[1], strokeColor: palette.colors[1] },
+      { seriesIndex: 2, dataPointIndex: 2, size: 4, fillColor: palette.colors[0], strokeColor: palette.colors[0] },
+    ]);
+
+    const doubleGap = [
+      { x: 'A', y: 1, s: 'g' },
+      { x: 'B', y: 2, s: 'other' },
+      { x: 'C', y: 3, s: 'other' },
+      { x: 'D', y: 4, s: 'g' },
+    ];
+    // two consecutive nulls between the two g points: both are isolated (first and last next to a gap)
+    expect(
+      buildApexLineOptions(
+        { xField: 'x', yField: 'y', seriesField: 's' },
+        doubleGap,
+        palette,
+        300
+      ).markers?.discrete?.map((m) => [m.seriesIndex, m.dataPointIndex])
+    ).toEqual([
+      [0, 0],
+      [0, 3],
+    ]);
+  });
+});
+
 describe('apexCompact and apexCycleColors', () => {
   it('compacts ticks to 0, plain numbers and thousands', () => {
     expect([0, 5, 2.5, 999, 1000, 20000, -3000].map(apexCompact)).toEqual(['0', '5', '2.5', '999', '1K', '20K', '-3K']);

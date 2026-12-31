@@ -101,6 +101,19 @@ describe('DcfPinComponent', () => {
     expect(NgxRenderingEngine.components('ngx-decaf-pin').constructor).toBe(DcfPinComponent);
   });
 
+  it('announces required on every box input without a native required attribute', () => {
+    expect(boxes().every((box) => !box.hasAttribute('aria-required'))).toBe(true);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    for (const box of boxes()) {
+      expect(box.getAttribute('aria-required')).toBe('true');
+      expect(box.hasAttribute('required')).toBe(false);
+    }
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    expect(boxes().every((box) => !box.hasAttribute('aria-required'))).toBe(true);
+  });
+
   it('renders four one-digit boxes by default with sr-only labels and numeric attributes', () => {
     const inputs = boxes();
     expect(inputs.length).toBe(4);

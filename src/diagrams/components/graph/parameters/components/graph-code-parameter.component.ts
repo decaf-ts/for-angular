@@ -33,14 +33,7 @@ import type {
   standalone: true,
   imports: [GraphCodeEditorHostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-code-editor
-      [mode]="mode"
-      [code]="codeValue"
-      [placeholder]="placeholder"
-      (codeChange)="onCodeChange($event)"
-    ></app-code-editor>
-  `,
+  templateUrl: './graph-code-parameter.component.html',
 })
 export class GraphCodeParameterComponent implements OnChanges, GraphParameterRendererContract {
   @Input({ required: true }) parameter!: GraphParameterDefinition;

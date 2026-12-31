@@ -490,6 +490,60 @@ describe('DcfModalComponent (modal checks)', () => {
     expect(body?.querySelector('.dcf-modal-content')).toBeTruthy();
   });
 
+  it('C12b: blank drops the panel surface, padding and body background and keeps the close button inside the viewport', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('lightBox', true);
+    modalRef.setInput('fullscreen', true);
+    modalRef.setInput('blank', true);
+    modalRef.setInput('inlineContent', '<img src="assets/icons/icon-512.webp" alt="" />');
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = getIonModalElement();
+    expect(el?.classList.contains('dcf-modal-blank')).toBe(true);
+    const panel = el?.querySelector('section[role="dialog"]') as HTMLElement;
+    expect(panel.classList.contains('bg-white')).toBe(false);
+    expect(panel.classList.contains('shadow-lg')).toBe(false);
+    expect(panel.classList.contains('rounded-lg')).toBe(false);
+    expect(panel.classList.contains('border')).toBe(false);
+    expect(panel.classList.contains('max-h-[85vh]')).toBe(false);
+    expect(panel.classList.contains('dcf-modal-panel-transparent')).toBe(false);
+    const center = panel.parentElement as HTMLElement;
+    expect(center.classList.contains('p-4')).toBe(false);
+    const panelBody = panel.querySelector('.dcf-modal-panel-body') as HTMLElement;
+    expect(panelBody.classList.contains('p-6')).toBe(false);
+    const header = panel.querySelector('.dcf-modal-panel-header') as HTMLElement;
+    expect(header.classList.contains('top-2')).toBe(true);
+    expect(header.classList.contains('right-2')).toBe(true);
+    expect(header.classList.contains('-top-[21px]')).toBe(false);
+    const close = header.querySelector('ngx-decaf-button.dcf-button-close button') as HTMLButtonElement | null;
+    expect(close).toBeTruthy();
+    expect(close?.classList.contains('bg-gray-200!')).toBe(true);
+    const body = panel.querySelector('.dcf-modal-body') as HTMLElement;
+    expect(body.classList.contains('dcf-modal-body-center')).toBe(true);
+    // in fullscreen the body fills the panel body so the centered content sits vertically centered
+    expect(panelBody.classList.contains('flex')).toBe(true);
+    expect(body.classList.contains('flex-1')).toBe(true);
+  });
+
+  it('C12c: blank false keeps the standard panel surface and the lightbox header placement', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('lightBox', true);
+    fixture.detectChanges();
+    const el = getIonModalElement();
+    expect(el?.classList.contains('dcf-modal-blank')).toBe(false);
+    const panel = el?.querySelector('section[role="dialog"]') as HTMLElement;
+    expect(panel.classList.contains('bg-white')).toBe(true);
+    expect(panel.classList.contains('rounded-lg')).toBe(true);
+    expect(panel.classList.contains('dcf-modal-panel-transparent')).toBe(true);
+    const header = panel.querySelector('.dcf-modal-panel-header') as HTMLElement;
+    expect(header.classList.contains('-top-[21px]')).toBe(true);
+    const body = panel.querySelector('.dcf-modal-body') as HTMLElement;
+    expect(body.classList.contains('flex-1')).toBe(false);
+  });
+
   it('C10: sizes the lightbox close button from --dcf-control-height instead of fixed pins', async () => {
     await renderAndMountBody();
     modalRef.setInput('lightBox', true);
@@ -787,6 +841,18 @@ describe('DcfModalComponent (modal checks)', () => {
       await fixture.whenStable();
       fixture.detectChanges();
       expectSlotRendered(modalTheme.content);
+    });
+
+    it('renders the blank panel slots when blank is true', async () => {
+      await createModal();
+      modalRef.setInput('blank', true);
+      fixture.detectChanges();
+      getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expectSlotRendered(modalTheme.centerBlank);
+      expectSlotRendered(modalTheme.panelBlank);
+      expectSlotRendered(modalTheme.panelBodyBlank);
     });
 
     it('renders the Flowbite panel slots: panel, header row, title, actions and scrollable body', async () => {

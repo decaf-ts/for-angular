@@ -4,7 +4,8 @@
  * @summary Standalone Angular component that renders an Apache ECharts line series
  * with draggable control points, supporting linear and monotone cubic
  * (Fritsch-Carlson) interpolation and a bidirectional formula/points flow. The
- * component talks to ECharts directly (no `ngx-echarts`), running chart work
+ * component talks to ECharts directly (no `ngx-echarts`), loading it on demand,
+ * running chart work
  * outside the Angular zone, resizing with a `ResizeObserver` and disposing the
  * chart on destroy. No MathLive or ECharts types are exposed through the public
  * component API.
@@ -13,7 +14,6 @@
  */
 
 import { CommonModule } from '@angular/common';
-import * as echarts from 'echarts';
 import type { ECharts, EChartsOption } from 'echarts';
 import {
   AfterViewInit,
@@ -370,6 +370,8 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
 
   /** The live ECharts instance, or `null` before init / after dispose. */
   private chart: ECharts | null = null;
+  /** The `echarts` module, set once loaded and before {@link createChart} runs. */
+  private echarts?: typeof import('echarts');
   /** Observer that resizes the chart when its host changes size. */
   private resizeObserver: ResizeObserver | null = null;
   /** Cached promise for the lazily imported and constructed compute engine. */
@@ -432,29 +434,64 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
   }
 
   /**
-   * @description Initializes the ECharts canvas, resize observation and first render.
-   * @summary Chart creation and the `ResizeObserver` setup run outside the
-   * Angular zone; a failed chart init leaves the component inert.
+   * @description Starts resize observation and the on-demand chart creation.
+   * @summary The chart is created and first rendered once `echarts` has loaded.
    * @return {void} Nothing.
    */
   ngAfterViewInit(): void {
-    const host = this.chartHost()?.nativeElement;
-    if (host) {
-      this.zone.runOutsideAngular(() => {
-        try {
-          this.chart = this.createChart(host);
-        } catch {
-          this.chart = null;
-        }
-      });
-    }
-
     if (typeof ResizeObserver !== 'undefined' && this.host()?.nativeElement) {
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(this.host()!.nativeElement);
     }
 
+    const host = this.chartHost()?.nativeElement;
+    if (host) {
+      void this.loadChart(host);
+    }
+  }
+
+  /**
+   * @description Loads `echarts`, creates the chart and renders the points current at that moment.
+   * @summary Chart creation runs outside the Angular zone and Angular stability waits for the load.
+   * A component destroyed meanwhile creates nothing; a failed load or chart init leaves the
+   * component inert.
+   * @param {HTMLElement} host - Element the canvas is mounted on.
+   * @return {Promise<void>} Resolves after the first render or the failure.
+   */
+  private async loadChart(host: HTMLElement): Promise<void> {
+    const done = this.pendingTasks.add();
+    try {
+      this.echarts = await this.importEcharts();
+      if (this.destroyed) {
+        return;
+      }
+      this.zone.runOutsideAngular(() => {
+        this.chart = this.createChart(host);
+      });
+    } catch {
+      this.chart = null;
+      return;
+    } finally {
+      done();
+    }
     this.renderCurve(this.points());
+  }
+
+  /**
+   * @description Imports the ECharts module on demand.
+   * @summary `echarts` is an optional peer, so it is never imported statically: an application that
+   * only uses the Apex components builds without it. The `import()` stays inside a `try` so a
+   * consumer's bundler tolerates the missing package. Kept in its own method so test doubles can
+   * control the load without module-level mocking.
+   * @return {Promise<object>} The loaded module namespace.
+   * @throws {Error} When the module cannot be loaded; the loader failure is the `cause`.
+   */
+  protected async importEcharts(): Promise<typeof import('echarts')> {
+    try {
+      return await import('echarts');
+    } catch (error: unknown) {
+      throw new Error('ECharts could not be loaded', { cause: error });
+    }
   }
 
   /**
@@ -465,7 +502,7 @@ export class DcfCurveEditorComponent implements IDecafComponent, AfterViewInit, 
    * @return {ECharts} The fresh ECharts instance.
    */
   protected createChart(host: HTMLElement): ECharts {
-    return echarts.init(host, undefined, { renderer: 'canvas' });
+    return this.echarts!.init(host, undefined, { renderer: 'canvas' });
   }
 
   /**

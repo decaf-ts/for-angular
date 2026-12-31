@@ -1,0 +1,9 @@
+/**
+ * Dialog component styles.
+ *
+ * The host takes no layout box: the overlay is a top-layer `popover="manual"` element placed by
+ * its own theme classes, so the host must not create a formatting context around it.
+ */
+:host {
+  display: contents;
+}

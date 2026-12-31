@@ -51,7 +51,7 @@ export const rangeTheme = {
     default: 'h-[calc(var(--dcf-control-height)*2/9)]',
     large: 'h-[calc(var(--dcf-control-height)/3)]',
   },
-  disabled: 'cursor-not-allowed bg-gray-100 opacity-60 dark:bg-gray-800',
+  disabled: 'cursor-not-allowed bg-gray-100 dark:bg-gray-800',
   focus:
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   feedback: 'mt-1 text-[length:calc(var(--dcf-control-height)*7/18)] tabular-nums text-gray-500 dark:text-gray-400',

@@ -1,4 +1,5 @@
 import type { Decorator } from '@storybook/angular-vite';
+import { bareFrame, storyFrame, THEME_BUTTON } from './story-frame';
 
 /** Full-bleed layout options for `darkModeTemplate`. */
 export interface DarkModeTemplateOptions {
@@ -8,6 +9,8 @@ export interface DarkModeTemplateOptions {
    * slim header row, so the component is never wrapped in a second card.
    */
   frame?: boolean;
+  /** Line under the title of the framed card. */
+  subtitle?: string;
 }
 
 /**
@@ -30,32 +33,13 @@ export function darkModeTemplate(
   title = 'Theme Colors',
   options: DarkModeTemplateOptions = {}
 ): { template: string } {
-  if (options.frame === false) {
-    return {
-      template: `
-        <div class="w-full h-full flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-gray-900 dark:text-white">${title}</h3>
-            <ngx-decaf-theme-toggle-button [borders]="true"></ngx-decaf-theme-toggle-button>
-          </div>
-          ${template}
-        </div>
-      `,
-    };
-  }
+  if (options.frame === false) return { template: bareFrame(template, title) };
   return {
-    template: `
-      <div class="w-full p-6 space-y-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 transition-colors duration-200">
-        <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
-          <div>
-            <h3 class="text-base font-bold text-gray-900 dark:text-white">${title}</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Toggle dark mode to observe palette adjustments across all variants</p>
-          </div>
-          <ngx-decaf-theme-toggle-button [borders]="true"></ngx-decaf-theme-toggle-button>
-        </div>
-        ${template}
-      </div>
-    `,
+    template: storyFrame(template, {
+      title,
+      subtitle: options.subtitle ?? 'Toggle dark mode to observe palette adjustments across all variants',
+      action: THEME_BUTTON,
+    }),
   };
 }
 
@@ -73,5 +57,26 @@ export function enterDarkMode(): Decorator {
     root.style.colorScheme = 'dark';
     localStorage.setItem('dcf-color-scheme', 'dark');
     return Story();
+  };
+}
+
+/**
+ * Builds the closing `Dark mode` story: the common frame (or none for a surface), entered in dark, with the theme button.
+ *
+ * @param template - Story markup, usually the one of `storySections`.
+ * @param props - Values the markup reads, or a function that builds them on each render from the story args.
+ * @param options - `frame: false` for a surface component: no card, only the slim header with name and theme button.
+ * @returns The story object.
+ */
+export function darkStory(
+  template: string,
+  props: Record<string, unknown> | ((args: any) => Record<string, unknown>) = {},
+  options: Pick<DarkModeTemplateOptions, 'frame'> = {}
+) {
+  return {
+    name: 'Dark mode',
+    parameters: { dcfDark: true, ...(options.frame === false && { dcfBare: true }) },
+    decorators: [enterDarkMode()],
+    render: (args?: any) => ({ props: typeof props === 'function' ? props(args) : props, template }),
   };
 }

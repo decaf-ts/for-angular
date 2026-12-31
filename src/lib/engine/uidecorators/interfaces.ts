@@ -14,8 +14,8 @@ import type { ModelLoader, UiPageProps } from './types';
 
 /**
  * @description Configuration accepted by the `@uipage` decorator.
- * @summary Describes route metadata consumed by the library and permits other keys that are
- * forwarded unchanged to Angular's router configuration.
+ * @summary Describes route metadata consumed by the library. The Angular `Route` keys and the
+ * access keys are copied to the route; any other unknown key is accepted by the type but dropped.
  * @template P - Page component shape used to type the page input map.
  * @interface IUiPageConfig
  * @memberOf module:lib/engine/uidecorators/interfaces
@@ -54,7 +54,19 @@ export interface IUiPageConfig<P = Record<string, unknown>> {
   children?: IUiPageConfig[] | Constructor<unknown>;
   /** @description Optional lazy component loader forwarded to the host router. */
   loadComponent?: () => unknown;
-  /** @description Additional router configuration keys forwarded without interpretation. */
+  /**
+   * @description CRUD operations the route blocks.
+   * @summary Tolerated here; `@uiguard` is the recommended place for access rules and wins over
+   * this value.
+   */
+  blockOperations?: unknown;
+  /** @description Access requirement read by the app guard; prefer `@uiguard`, which wins. */
+  requires?: unknown;
+  /** @description Roles read by the app guard; prefer `@uiguard`, which wins. */
+  roles?: unknown;
+  /** @description Namespaces read by the app guard; prefer `@uiguard`, which wins. */
+  namespaces?: unknown;
+  /** @description Additional keys; only the Angular `Route` ones are copied to the route. */
   [key: string]: unknown;
 }
 

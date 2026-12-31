@@ -1,0 +1,757 @@
+@if (store.dialogNodeId(); as openNodeId) {
+  <section
+    [class]="theme.root"
+    [attr.data-open-node-id]="openNodeId"
+    data-testid="graph-node-view"
+  >
+    <header
+      [class]="theme.header"
+      data-testid="graph-node-view-header"
+    >
+      <ngx-decaf-icon
+        [name]="headerIconName()"
+        color="primary"
+        fill="light"
+        shape="rounded"
+        [size]="18"
+        ariaLabel=""
+      />
+      <div [class]="theme.identity">
+        <strong [class]="theme.title" [title]="nodeTitle()">{{ nodeTitle() }}</strong>
+      </div>
+      <ngx-decaf-badge
+        role="status"
+        [color]="statusBadgeColor()"
+        fill="light"
+        size="small"
+        [startIcon]="statusBadgeIcon()"
+        ariaLive="polite"
+        [attr.data-status]="statusPill().state"
+      >
+        {{ statusPill().label }}
+      </ngx-decaf-badge>
+      <div [class]="theme.headerActions" data-testid="graph-node-view-actions">
+        @if (nodeDescription()) {
+          <ngx-decaf-button
+            size="small"
+            color="light"
+            fill="clear"
+            [ariaPressed]="activeTab() === 'docs'"
+            [ariaLabel]="labels().docs"
+            [title]="labels().docs"
+            data-node-view-docs="true"
+            (clickEvent)="toggleDocs()"
+          >
+            {{ labels().docs }}
+          </ngx-decaf-button>
+        }
+        @if (canPinNode()) {
+          <span data-node-pin-actions="true">
+            <ngx-decaf-button
+              shape="round"
+              color="light"
+              fill="clear"
+              [ariaPressed]="isEnginePinned()"
+              [disabled]="pinPending()"
+              [ariaLabel]="pinLabel()"
+              [title]="pinLabel()"
+              [attr.data-pinned]="isEnginePinned()"
+              data-node-pin-toggle="true"
+              (clickEvent)="togglePin()"
+            >
+              <ngx-decaf-icon
+                name="pin"
+                [color]="isEnginePinned() ? 'primary' : 'medium'"
+                [size]="iconSize"
+                aria-hidden="true"
+              />
+            </ngx-decaf-button>
+            @if (isEnginePinned()) {
+              <ngx-decaf-badge
+                color="primary"
+                fill="light"
+                size="small"
+                role="status"
+                data-node-pin-state="pinned"
+              >
+                {{ pinnedLabel() }}
+              </ngx-decaf-badge>
+            }
+          </span>
+        }
+        @if (canDebugNode()) {
+          <span
+            [class]="theme.headerActions"
+            data-node-debug-actions="true"
+          >
+            <ngx-decaf-button
+              shape="round"
+              color="light"
+              fill="clear"
+              [disabled]="debugRunning()"
+              [ariaLabel]="runFromNodeLabel()"
+              [title]="runFromNodeLabel()"
+              data-node-run-from="true"
+              (clickEvent)="runFromNode()"
+            >
+              <ngx-decaf-icon
+                name="player-skip-forward"
+                [size]="iconSize"
+                aria-hidden="true"
+              />
+            </ngx-decaf-button>
+            @if (isFailedNode()) {
+              <ngx-decaf-button
+                shape="round"
+                color="light"
+                fill="clear"
+                [disabled]="debugRunning()"
+                [ariaLabel]="retryFromFailedLabel()"
+                [title]="retryFromFailedLabel()"
+                data-node-retry-failed="true"
+                (clickEvent)="retryFromFailedNode()"
+              >
+                <ngx-decaf-icon
+                  name="refresh"
+                  [size]="iconSize"
+                  aria-hidden="true"
+                />
+              </ngx-decaf-button>
+            }
+          </span>
+        }
+        @if (canDelete()) {
+          <span
+            [class]="theme.headerActions"
+            data-node-view-actions="true"
+          >
+            <ngx-decaf-button
+              shape="round"
+              color="light"
+              fill="clear"
+              [ariaPressed]="isDisabled()"
+              [ariaLabel]="disableLabel()"
+              [title]="disableLabel()"
+              data-node-disable-toggle="true"
+              (clickEvent)="toggleDisabled()"
+            >
+              <ngx-decaf-icon
+                name="ban"
+                [size]="iconSize"
+                aria-hidden="true"
+              />
+            </ngx-decaf-button>
+            <ngx-decaf-button
+              shape="round"
+              color="light"
+              fill="clear"
+              [ariaLabel]="deleteLabel()"
+              [title]="deleteLabel()"
+              data-node-delete="true"
+              (clickEvent)="deleteNode()"
+            >
+              <ngx-decaf-icon
+                name="trash"
+                color="danger"
+                [size]="iconSize"
+                aria-hidden="true"
+              />
+            </ngx-decaf-button>
+          </span>
+        }
+        <ngx-decaf-button
+          shape="round"
+          color="light"
+          fill="clear"
+          [ariaLabel]="labels().close"
+          [title]="labels().close"
+          data-testid="graph-node-view-close"
+          (clickEvent)="closeDialog()"
+        >
+          <ngx-decaf-icon
+            name="x"
+            [size]="iconSize"
+            aria-hidden="true"
+          />
+        </ngx-decaf-button>
+      </div>
+    </header>
+
+    @if (debugError()) {
+      <div [class]="theme.errorBar">
+        <ngx-decaf-alert
+          [visible]="true"
+          color="danger"
+          [message]="debugError()!"
+          [translatable]="false"
+          [closable]="false"
+          [animated]="false"
+        />
+      </div>
+    }
+    @if (pinError(); as error) {
+      <div [class]="theme.errorBar">
+        <ngx-decaf-alert
+          [visible]="true"
+          color="danger"
+          [message]="error"
+          [translatable]="false"
+          [closable]="false"
+          [animated]="false"
+        />
+      </div>
+    }
+
+    <div
+      [class]="theme.columns + (stacked() ? ' ' + theme.columnsStacked : '')"
+      data-testid="graph-node-view-columns"
+    >
+      @if (hasInputColumn()) {
+        <section
+          data-column="input"
+          [class]="
+            theme.column +
+            ' ' +
+            theme.sideColumn +
+            ' ' +
+            (stacked() ? theme.columnStacked + ' ' + theme.columnBorderBottom : '')
+          "
+          [style.width.%]="stacked() ? null : panelSize().left"
+        >
+          <div [class]="theme.sideLabel">{{ labels().inputLabel }}</div>
+          <div [class]="theme.columnScroll">
+            @if (payload(); as inspection) {
+              <app-graph-io-viewer
+                class="block min-w-0"
+                [value]="inspection.inputs"
+                [runId]="inspection.runId"
+                [nodeId]="inspection.nodeId"
+                field="inputs"
+              />
+            } @else if (runFailed()) {
+              <div [class]="theme.stateAlert">
+                <ngx-decaf-alert
+                  [visible]="true"
+                  color="danger"
+                  [header]="labels().fetchFailed"
+                  [message]="emptyReason()"
+                  [translatable]="false"
+                  [closable]="false"
+                  [animated]="false"
+                />
+                <ngx-decaf-button
+                  color="primary"
+                  fill="outline"
+                  size="small"
+                  className="normal-case!"
+                  (clickEvent)="requestRetry()"
+                >
+                  {{ labels().retry }}
+                </ngx-decaf-button>
+              </div>
+            } @else {
+              <div [class]="theme.stateWrap">
+                <ngx-decaf-icon
+                  name="arrow-right"
+                  [size]="iconSize"
+                  [className]="theme.stateIcon"
+                  aria-hidden="true"
+                />
+                <p [class]="theme.stateTitle">{{ labels().inputEmptyTitle }}</p>
+                @if (canDebugNode()) {
+                  <ngx-decaf-button
+                    color="light"
+                    fill="outline"
+                    size="small"
+                    className="normal-case!"
+                    [disabled]="debugRunning()"
+                    (clickEvent)="runFromNode()"
+                  >
+                    {{ runFromNodeLabel() }}
+                  </ngx-decaf-button>
+                }
+                <p [class]="theme.stateHint">{{ emptyReason() }}</p>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <section
+        data-column="settings"
+        [class]="
+          theme.column +
+          ' ' +
+          (stacked()
+            ? theme.columnStacked + ' ' + theme.columnBorderBottom
+            : theme.centerColumn + ' ' + theme.centerBorder + ' ' + theme.centerOffset)
+        "
+        [style.width.%]="stacked() ? null : panelSize().main"
+      >
+        @if (!stacked()) {
+          @if (hasInputColumn()) {
+            <div
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              [attr.aria-label]="labels().resizeLeft"
+              [attr.title]="labels().resizeLeft + ' · ' + labels().resizeReset"
+              [attr.aria-valuenow]="mainWidthPx()"
+              [attr.aria-valuemin]="minMainPx"
+              [attr.aria-valuemax]="maxMainPx()"
+              [class]="theme.resizeHandle + ' ' + theme.resizeHandleLeft"
+              data-testid="graph-node-view-resize-left"
+              (pointerdown)="handleResizePointerDown('left', $event)"
+              (pointermove)="handleResizePointerMove($event)"
+              (pointerup)="handleResizePointerUp($event)"
+              (pointercancel)="handleResizePointerUp($event)"
+              (keydown)="handleResizeKeydown('left', $event)"
+              (dblclick)="resetPanelSize()"
+            ></div>
+            <div
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              [attr.aria-label]="labels().moveCenter"
+              [attr.title]="labels().moveCenter + ' · ' + labels().resizeReset"
+              [attr.aria-valuenow]="leftWidthPx()"
+              [attr.aria-valuemin]="minLeftPx()"
+              [attr.aria-valuemax]="maxLeftPx()"
+              [class]="theme.dragHandle"
+              data-testid="graph-node-view-move-handle"
+              (pointerdown)="handleMovePointerDown($event)"
+              (pointermove)="handleMovePointerMove($event)"
+              (pointerup)="handleMovePointerUp($event)"
+              (pointercancel)="handleMovePointerUp($event)"
+              (keydown)="handleMoveKeydown($event)"
+              (dblclick)="resetPanelSize()"
+            >
+              <span [class]="theme.dragGrip"></span>
+              <span [class]="theme.dragGrip"></span>
+              <span [class]="theme.dragGrip"></span>
+            </div>
+          }
+          <div
+            role="separator"
+            tabindex="0"
+            aria-orientation="vertical"
+            [attr.aria-label]="labels().resizeRight"
+            [attr.title]="labels().resizeRight + ' · ' + labels().resizeReset"
+            [attr.aria-valuenow]="mainWidthPx()"
+            [attr.aria-valuemin]="minMainPx"
+            [attr.aria-valuemax]="maxMainPx()"
+            [class]="theme.resizeHandle + ' ' + theme.resizeHandleRight"
+            data-testid="graph-node-view-resize-right"
+            (pointerdown)="handleResizePointerDown('right', $event)"
+            (pointermove)="handleResizePointerMove($event)"
+            (pointerup)="handleResizePointerUp($event)"
+            (pointercancel)="handleResizePointerUp($event)"
+            (keydown)="handleResizeKeydown('right', $event)"
+            (dblclick)="resetPanelSize()"
+          ></div>
+        }
+
+        <div [class]="theme.centerScroll">
+          <div [class]="theme.tabBar">
+            <div
+              [class]="theme.tabList"
+              role="tablist"
+              [attr.aria-label]="labels().tabs"
+            >
+              @for (tab of tabs(); track tab.value) {
+                <button
+                  type="button"
+                  role="tab"
+                  [id]="tabId(tab.value)"
+                  [attr.aria-controls]="panelId(tab.value)"
+                  [attr.aria-selected]="activeTab() === tab.value"
+                  [attr.tabindex]="rovingTab() === tab.value ? 0 : -1"
+                  [class]="tabClass(tab.value)"
+                  (click)="setActiveTab(tab.value)"
+                  (focus)="handleTabFocus(tab.value)"
+                  (keydown)="handleTabKeydown($event, tab.value)"
+                >
+                  {{ tab.title }}
+                </button>
+              }
+            </div>
+            <div [class]="theme.tabActions">
+              @if (debugRunning()) {
+                <span
+                  [class]="theme.description"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {{ labels().running }}
+                </span>
+              }
+              @if (canDebugNode()) {
+                <ngx-decaf-button
+                  size="small"
+                  color="primary"
+                  fill="light"
+                  className="normal-case!"
+                  [disabled]="debugRunning()"
+                  [ariaLabel]="executeStepLabel()"
+                  [title]="executeStepLabel()"
+                  data-node-test-step="true"
+                  (clickEvent)="runTestStep()"
+                >
+                  <ngx-decaf-icon
+                    name="player-play"
+                    [size]="iconSize"
+                    aria-hidden="true"
+                  />
+                  {{ executeStepLabel() }}
+                </ngx-decaf-button>
+              }
+            </div>
+          </div>
+          <div [class]="theme.centerBody">
+            @switch (activeTab()) {
+              @case ('parameters') {
+                <section
+                  role="tabpanel"
+                  [id]="panelId('parameters')"
+                  [attr.aria-labelledby]="tabId('parameters')"
+                  tabindex="0"
+                  [class]="theme.pane"
+                  data-pane="parameters"
+                >
+                  @if (!canEditWorkflow()) {
+                    <ngx-decaf-alert
+                      [visible]="true"
+                      color="info"
+                      role="status"
+                      [header]="readonlyTitle()"
+                      [message]="readonlyBody()"
+                      [translatable]="false"
+                      [closable]="false"
+                      [animated]="false"
+                      data-node-readonly="true"
+                    />
+                  } @else if (isBoundary()) {
+                    <app-graph-workflow-input-editor
+                      [role]="boundaryRole() ?? 'input'"
+                      [field]="boundaryField()"
+                      [form]="workflowInputForm()"
+                      [value]="boundaryValue()"
+                    />
+                  } @else if (openNode(); as node) {
+                    <app-graph-node-inline-editor
+                      [nodeId]="openNodeId"
+                      [nodeData]="$any(node.data)"
+                      [nodeInstance]="nodeInstance()"
+                      [parameterDefs]="parameterDefs()"
+                      [flat]="true"
+                      (savedEvent)="onInlineSave($event)"
+                    />
+                  }
+                </section>
+              }
+              @case ('settings') {
+                <section
+                  role="tabpanel"
+                  [id]="panelId('settings')"
+                  [attr.aria-labelledby]="tabId('settings')"
+                  tabindex="0"
+                  [class]="theme.pane"
+                  data-pane="settings"
+                >
+                  <dl [class]="theme.facts">
+                    <div [class]="theme.factRow">
+                      <dt [class]="theme.factTerm">
+                        {{ labels().nodeId }}
+                      </dt>
+                      <dd [class]="theme.factValue">{{ openNodeId }}</dd>
+                    </div>
+                    <div [class]="theme.factRow">
+                      <dt [class]="theme.factTerm">{{ labels().kind }}</dt>
+                      <dd [class]="theme.factValue">
+                        {{ meta()?.kind || 'node' }}
+                      </dd>
+                    </div>
+                    <div [class]="theme.factRow">
+                      <dt [class]="theme.factTerm">
+                        {{ labels().sourceClass }}
+                      </dt>
+                      <dd [class]="theme.factValue">
+                        {{ meta()?.sourceClass || '—' }}
+                      </dd>
+                    </div>
+                    <div [class]="theme.factRow">
+                      <dt [class]="theme.factTerm">{{ labels().state }}</dt>
+                      <dd [class]="theme.factValue">
+                        {{ nodeState() || 'idle' }}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <h2 [class]="theme.sectionTitle">
+                    {{ labels().validation }}
+                  </h2>
+                  @if (validationIssues().length) {
+                    <div [class]="theme.issues">
+                      @for (issue of validationIssues(); track $index) {
+                        <ngx-decaf-alert
+                          [visible]="true"
+                          color="danger"
+                          [header]="issue.path || labels().validationIssue"
+                          [message]="issue.message"
+                          [translatable]="false"
+                          [closable]="false"
+                          [animated]="false"
+                        />
+                      }
+                    </div>
+                  } @else {
+                    <ngx-decaf-alert
+                      [visible]="true"
+                      color="success"
+                      [message]="labels().noIssues"
+                      [translatable]="false"
+                      [closable]="false"
+                      [animated]="false"
+                    />
+                  }
+                </section>
+              }
+              @case ('docs') {
+                <section
+                  [class]="theme.pane"
+                  data-pane="docs"
+                >
+                  <div [class]="theme.issues">
+                    <h3 [class]="theme.sectionTitle">
+                      {{ nodeTitle() }}
+                    </h3>
+                    <p [class]="theme.description">
+                      {{ nodeDescription() || labels().noDescription }}
+                    </p>
+                  </div>
+                  <dl [class]="theme.facts">
+                    <div [class]="theme.factRow">
+                      <dt [class]="theme.factTerm">
+                        {{ labels().kind }}
+                      </dt>
+                      <dd [class]="theme.factValue">
+                        {{ meta()?.kind || 'node' }}
+                      </dd>
+                    </div>
+                    <div [class]="theme.factRow">
+                      <dt [class]="theme.factTerm">
+                        {{ labels().sourceClass }}
+                      </dt>
+                      <dd [class]="theme.factValue">
+                        {{ meta()?.sourceClass || '—' }}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              }
+            }
+            @for (tab of tabs(); track tab.value) {
+              @if (activeTab() !== tab.value) {
+                <section
+                  role="tabpanel"
+                  [id]="panelId(tab.value)"
+                  [attr.aria-labelledby]="tabId(tab.value)"
+                  tabindex="-1"
+                  hidden
+                ></section>
+              }
+            }
+          </div>
+        </div>
+      </section>
+
+      <section
+        data-column="output"
+        [class]="
+          theme.column +
+          ' ' +
+          theme.sideColumn +
+          ' ' +
+          (stacked() ? theme.columnStacked + ' ' + theme.columnBorderBottom : '')
+        "
+        [style.width.%]="stacked() ? null : panelSize().right"
+      >
+        <div [class]="theme.sideLabel">{{ labels().outputLabel }}</div>
+        <div [class]="theme.columnScroll">
+          @if (payload(); as inspection) {
+            @if (inspection.error) {
+              <app-graph-io-viewer
+                class="block min-w-0"
+                [value]="null"
+                [error]="inspection.error"
+              />
+            } @else {
+              <app-graph-io-viewer
+                class="block min-w-0"
+                [value]="inspection.outputs"
+                [runId]="inspection.runId"
+                [nodeId]="inspection.nodeId"
+                field="outputs"
+              />
+            }
+          } @else if (runFailed()) {
+            <div [class]="theme.stateAlert">
+              <ngx-decaf-alert
+                [visible]="true"
+                color="danger"
+                [header]="labels().fetchFailed"
+                [message]="emptyReason()"
+                [translatable]="false"
+                [closable]="false"
+                [animated]="false"
+              />
+              <ngx-decaf-button
+                color="primary"
+                fill="outline"
+                size="small"
+                className="normal-case!"
+                (clickEvent)="requestRetry()"
+              >
+                {{ labels().retry }}
+              </ngx-decaf-button>
+            </div>
+          } @else {
+            <div [class]="theme.stateWrap">
+              <ngx-decaf-icon
+                name="arrow-right"
+                [size]="iconSize"
+                [className]="theme.stateIcon"
+                aria-hidden="true"
+              />
+              <p [class]="theme.stateTitle">{{ labels().outputEmptyTitle }}</p>
+              @if (canDebugNode()) {
+                <ngx-decaf-button
+                  color="light"
+                  fill="outline"
+                  size="small"
+                  className="normal-case!"
+                  [disabled]="debugRunning()"
+                  (clickEvent)="runTestStep()"
+                >
+                  {{ labels().executeStep }}
+                </ngx-decaf-button>
+              }
+              <p [class]="theme.stateHint">{{ emptyReason() }}</p>
+            </div>
+          }
+
+          @if (nestedBodyNodes().length) {
+            <section
+              [class]="theme.nested"
+              data-nested-body="true"
+            >
+              <div [class]="theme.issues">
+                <h3 [class]="theme.sectionTitle">
+                  {{ labels().loopBodyNodes }}
+                </h3>
+                <p [class]="theme.description">{{ labels().loopBodyHint }}</p>
+              </div>
+              <div [class]="theme.nestedList">
+                @for (entry of nestedBodyNodes(); track entry.node.id) {
+                  <article
+                    [class]="theme.nestedNode"
+                    [attr.data-node-id]="entry.node.id"
+                    [attr.data-node-kind]="entry.node.kind"
+                    [attr.data-nested-derived]="entry.derived ? 'true' : null"
+                  >
+                    <ngx-decaf-button
+                      color="light"
+                      fill="clear"
+                      [expand]="'block'"
+                      [ariaExpanded]="isNestedExpanded(entry.node.id)"
+                      [className]="theme.nestedToggle"
+                      (clickEvent)="toggleNestedNode(entry.node.id)"
+                    >
+                      <span [class]="theme.nestedIdentity">
+                        <strong [class]="theme.nestedTitle">
+                          {{ nestedNodeTitle(entry.node) }}
+                        </strong>
+                        <small [class]="theme.subtitle">
+                          {{ entry.node.id }} · {{ entry.node.kind }}
+                        </small>
+                      </span>
+                      <ngx-decaf-badge
+                        [color]="nestedBadgeColor(entry.state)"
+                        fill="light"
+                        size="small"
+                      >
+                        {{ entry.state }}
+                      </ngx-decaf-badge>
+                      <ngx-decaf-icon
+                        [name]="
+                          isNestedExpanded(entry.node.id)
+                            ? 'chevron-down'
+                            : 'chevron-right'
+                        "
+                        [size]="iconSize"
+                        ariaLabel=""
+                      />
+                    </ngx-decaf-button>
+
+                    @if (isNestedExpanded(entry.node.id)) {
+                      <div [class]="theme.nestedIo">
+                        @if (entry.payload; as nestedPayload) {
+                          <app-graph-io-viewer
+                            class="block min-w-0"
+                            [title]="labels().inputTitle"
+                            [value]="nestedPayload.inputs"
+                            [runId]="nestedPayload.runId"
+                            [nodeId]="nestedPayload.nodeId"
+                            field="inputs"
+                          />
+                          @if (nestedPayload.error) {
+                            <app-graph-io-viewer
+                              class="block min-w-0"
+                              [title]="labels().outputTitle"
+                              [value]="null"
+                              [error]="nestedPayload.error"
+                            />
+                          } @else if (nestedPayload.outputs !== undefined) {
+                            <app-graph-io-viewer
+                              class="block min-w-0"
+                              [title]="labels().outputTitle"
+                              [value]="nestedPayload.outputs"
+                              [runId]="nestedPayload.runId"
+                              [nodeId]="nestedPayload.nodeId"
+                              field="outputs"
+                            />
+                          } @else {
+                            <div [class]="theme.stateWrap">
+                              <p [class]="theme.stateTitle">{{ labels().noRunOutputs }}</p>
+                              <p [class]="theme.stateHint">
+                                {{
+                                  entry.node.kind === 'core.flow.break'
+                                    ? labels().breakNoOutput
+                                    : labels().nestedNoOutput
+                                }}
+                              </p>
+                            </div>
+                          }
+                          @if (entry.derived) {
+                            <p [class]="theme.nestedNote">
+                              {{ labels().derivedNote }}
+                            </p>
+                          }
+                        } @else {
+                          <div [class]="theme.stateWrap">
+                            <p [class]="theme.stateTitle">{{ labels().noPerNodeData }}</p>
+                            <p [class]="theme.stateHint">{{ labels().noPerNodeHint }}</p>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      </section>
+    </div>
+  </section>
+}

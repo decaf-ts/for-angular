@@ -1,15 +1,28 @@
-# col
+# DcfColComponent (`ngx-decaf-col`)
 
-Component folder `layout/col`.
+Layout column cell for `ngx-decaf-grid` / `ngx-decaf-flex` containers. Extends no base
+directive; implements `IDecafComponent` and registers via `@Dynamic()`. Classes bind to the
+host element because the grid/flex CSS contracts select direct children.
 
-## Theme override (`theme` input)
-
-`[theme]` accepts a partial of the component theme map; it is merged one level deep over the
-default theme constant by the `resolvedTheme` computed, so only the given slots change.
+## Consumer API
 
 ```html
-<ngx-decaf-col [theme]="{ base: 'custom-class' }">…</ngx-decaf-col>
+<ngx-decaf-col
+  [width]="'1-3'"              <!-- raw fraction; 'half' -> 1-2, 'full' -> 1-1 -->
+  [breakpoint]="'medium'"      <!-- small | medium | large | xlarge (or raw suffix) -->
+  [first]="false"              <!-- adds dcf-first-column -->
+  [hidden]="false"             <!-- adds dcf-hidden -->
+  [className]="'extra'"
+/>
 ```
 
-Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
-`undefined` restores the defaults.
+- `width` is a passthrough: the layout hands over already-resolved fractions, so only
+  `half`/`full` are mapped here (for standalone use).
+- `breakpoint` maps `small`/`medium`/`large`/`xlarge` to `s`/`m`/`l`/`xl`; any other value
+  is used verbatim, producing `dcf-width-<width>@<suffix>`.
+- `hidden` adds `dcf-hidden`; `first` adds `dcf-first-column`.
+- `theme` merges one level into `colTheme` (`base` slot; default empty).
+
+## Testing
+
+Spec: `col.component.spec.ts`. Story: `src/lib/components/layout/layout.stories.ts`.

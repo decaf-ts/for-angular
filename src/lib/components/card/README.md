@@ -129,7 +129,7 @@ navigation, disabled gating, engine registration C8–C15, theme sweeps, compani
 npm run test:fast -- --include='**/card.component.spec.ts' --include='**/card-base-directive.contract.spec.ts'
 ```
 
-Stories: `src/stories/card.stories.ts` (provides a router; covers title translation and borders).
+Stories: `src/lib/components/card/card.stories.ts` (provides a router; covers title translation and borders).
 
 ## Theme override (`theme` input)
 

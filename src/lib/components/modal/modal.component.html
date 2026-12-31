@@ -12,6 +12,7 @@
   [class.dcf-modal-no-borders]="!borders()"
   [class.dcf-fullscreen-expanded]="expanded"
   [class.dcf-modal-lightbox]="lightBox()"
+  [class.dcf-modal-blank]="blank()"
   [class.dcf-modal-expand]="expandable()"
   [class.dcf-modal-no-header]="!showHeader()"
   [class.dcf-modal-header-transparent]="headerTransparent()"
@@ -19,13 +20,13 @@
   #component
 >
   <ng-template>
-    <div [class]="resolvedTheme().center">
+    <div [class]="blank() ? resolvedTheme().centerBlank : resolvedTheme().center">
       <section
-        [class]="resolvedTheme().panel"
+        [class]="blank() ? resolvedTheme().panelBlank : resolvedTheme().panel"
         role="dialog"
         aria-modal="true"
         [attr.aria-labelledby]="title().length ? uid() + '-title' : null"
-        [class.dcf-modal-panel-transparent]="lightBox()"
+        [class.dcf-modal-panel-transparent]="lightBox() && !blank()"
         [ngClass]="
           lightBox() || headerTransparent() ? 'border-0! overflow-visible!' : ''
         "
@@ -34,12 +35,14 @@
           <div
             [class]="resolvedTheme().panelHeader"
             [class.dcf-modal-header-borderless]="
-              !title().length || !borders() || headerTransparent() || lightBox()
+              !title().length || !borders() || headerTransparent() || lightBox() || blank()
             "
             [class.dcf-modal-header-solid]="lightBox()"
             [ngClass]="
-              lightBox() || headerTransparent()
-                ? 'absolute -top-[21px] left-0 right-[-15px] z-10 flex justify-between border-0! bg-transparent! p-0!'
+              lightBox() || headerTransparent() || blank()
+                ? blank()
+                  ? 'absolute top-2 right-2 z-10 flex justify-between border-0! bg-transparent! p-0!'
+                  : 'absolute -top-[21px] left-0 right-[-15px] z-10 flex justify-between border-0! bg-transparent! p-0!'
                 : ''
             "
             [style.background-color]="lightboxHeaderBackground()"
@@ -49,7 +52,7 @@
                 [id]="uid() + '-title'"
                 [class]="resolvedTheme().panelTitle"
                 [ngClass]="
-                  lightBox() || headerTransparent()
+                  lightBox() || headerTransparent() || blank()
                     ? 'rounded-lg bg-gray-200 px-3 py-1.5 text-gray-900! dark:bg-gray-800 dark:text-white!'
                     : ''
                 "
@@ -85,7 +88,7 @@
                   size="small"
                   [class]="resolvedTheme().closeButton"
                   [className]="
-                    lightBox() || headerTransparent()
+                    lightBox() || headerTransparent() || blank()
                       ? 'bg-gray-200! dark:bg-gray-700! dark:text-gray-100! h-(--dcf-control-height)! w-(--dcf-control-height)! p-0! rounded-lg! shadow-theme-xs!'
                       : ''
                   "
@@ -103,19 +106,22 @@
         }
 
         <div
-          [class]="resolvedTheme().panelBody"
+          [class]="blank() ? resolvedTheme().panelBodyBlank : resolvedTheme().panelBody"
           [ngClass]="
-            lightBox() || (headerTransparent() && !title().length)
-              ? 'p-0!'
-              : headerTransparent()
-                ? 'pt-10!'
-                : ''
+            blank()
+              ? ''
+              : lightBox() || (headerTransparent() && !title().length)
+                ? 'p-0!'
+                : headerTransparent()
+                  ? 'pt-10!'
+                  : ''
           "
         >
           <section
             [class]="resolvedTheme().body"
             [class.dcf-has-title]="finalTile?.length"
-            [class.dcf-modal-body-center]="lightBox()"
+            [class.dcf-modal-body-center]="lightBox() || blank()"
+            [class.flex-1]="blank()"
           >
             @if (!tag() && !model() && !inlineContent()) {
               <div [class]="resolvedTheme().loadingContainer">

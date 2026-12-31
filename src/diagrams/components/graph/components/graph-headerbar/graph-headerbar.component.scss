@@ -130,8 +130,7 @@ a {
 .dcf-project-chip-icon svg,
 .dcf-workflow-name-input + svg,
 .dcf-btn svg,
-.dcf-tag-pill-remove svg,
-.dcf-actions-dropdown-icon svg {
+.dcf-tag-pill-remove svg {
   width: 14px;
   height: 14px;
   fill: none;
@@ -286,8 +285,7 @@ a {
 }
 
 .dcf-btn-ghost:hover,
-.dcf-btn-icon:hover,
-.dcf-actions-dropdown-item:hover {
+.dcf-btn-icon:hover {
   background: dcf.$dcf-color-surface-shade;
 }
 
@@ -296,52 +294,6 @@ a {
   cursor: not-allowed;
 }
 
-.dcf-actions-menu {
-  position: relative;
-}
-
-.dcf-actions-dropdown {
-  position: absolute;
-  top: calc(100% + #{dcf.$dcf-space-2});
-  right: 0;
-  z-index: 20;
-  display: grid;
-  min-width: 220px;
-  padding: dcf.$dcf-space-2;
-  border: dcf.$dcf-border-alt;
-  border-radius: dcf.$dcf-radius-md;
-  background: dcf.$dcf-color-surface;
-  box-shadow: dcf.$dcf-shadow-popover;
-}
-
-.dcf-actions-dropdown-item {
-  @include dcf.dcf-focusable();
-  display: flex;
-  align-items: center;
-  gap: dcf.$dcf-space-2;
-  width: 100%;
-  padding: dcf.$dcf-space-2 dcf.$dcf-space-3;
-  border: 0;
-  border-radius: dcf.$dcf-radius-sm;
-  background: transparent;
-  color: dcf.$dcf-color-text-secondary;
-  text-align: left;
-  cursor: pointer;
-}
-
-.dcf-actions-dropdown-item:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.dcf-actions-dropdown-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  color: dcf.$dcf-color-text-tertiary;
-}
 
 .dcf-header-tabs {
   display: inline-flex;
@@ -475,10 +427,6 @@ a {
   .dcf-tag-pill-remove {
     width: max(var(--gx-touch-target, 44px), var(--gx-control-height));
     height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
-  }
-
-  .dcf-actions-dropdown-item {
-    min-height: max(var(--gx-touch-target, 44px), var(--gx-control-height));
   }
 }
 

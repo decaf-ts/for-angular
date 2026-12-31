@@ -7,6 +7,7 @@
  * toggle button, not as the select's absolutely positioned overlay.
  */
 import { selectTheme } from '../select/theme';
+import { DISABLED_FIELD_CLASSES, DISABLED_TEXT_CLASSES } from '../../../shared/constants';
 
 /**
  * @description Class map describing the visual contract of the multi-select component.
@@ -35,6 +36,8 @@ import { selectTheme } from '../select/theme';
  * proven 4.5:1 contrast over the chip background.
  * @property {string} chipRemoveIcon - Icon of the chip remove affordance.
  * @property {string} placeholder - Placeholder text shown when nothing is selected.
+ * @property {string} placeholderDisabled - Text classes appended to the placeholder while the
+ * control is disabled (the shared disabled text palette at 4.5:1).
  * @property {string} chevronWrap - Wrapper of the chevron toggle button.
  * @property {string} chevronButton - Chevron toggle button.
  * @property {string} chevron - Chevron icon classes; `chevronOpen` is appended when open.
@@ -70,6 +73,7 @@ export interface IMultiSelectTheme {
   readonly chipRemove: string;
   readonly chipRemoveIcon: string;
   readonly placeholder: string;
+  readonly placeholderDisabled: string;
   readonly chevronWrap: string;
   readonly chevronButton: string;
   readonly chevron: string;
@@ -105,8 +109,7 @@ export const multiSelectTheme: IMultiSelectTheme = {
   triggerWrap: 'w-full',
   trigger: {
     base: 'mb-1 flex min-h-(--dcf-control-height) rounded-lg border py-0.5 pl-3 pr-3 text-sm shadow-theme-xs transition',
-    disabled:
-      'bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700',
+    disabled: DISABLED_FIELD_CLASSES,
     error:
       'border-error-500 focus:outline-hidden focus:border-error-500 focus:ring-3 focus:ring-error-500/20 dark:bg-gray-900 dark:border-error-500 dark:focus:border-error-400',
     default:
@@ -120,6 +123,7 @@ export const multiSelectTheme: IMultiSelectTheme = {
     'inline-flex items-center justify-center pl-1.5 text-primary-500 cursor-pointer hover:text-primary-600 dark:text-primary-300 dark:hover:text-primary-200 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   chipRemoveIcon: 'text-xs leading-none',
   placeholder: 'flex items-center text-sm text-gray-500 dark:text-white/50 select-none',
+  placeholderDisabled: DISABLED_TEXT_CLASSES,
   chevronWrap: 'flex items-center pl-1 w-[calc(var(--dcf-control-height)*7/9)]',
   chevronButton:
     'flex h-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] w-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] items-center justify-center rounded-md text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',

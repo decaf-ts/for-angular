@@ -38,6 +38,7 @@ class DummyRoot {}
 
 interface StoreStub {
   document: Mock;
+  version: Mock;
   addNodeFromManifest: Mock;
   addNode: Mock;
   addEdge: Mock;
@@ -84,6 +85,7 @@ function render(store: StoreStub, template = ''): ComponentFixture<GraphRenderer
 function storeStub(nodes: { id: string; position?: { x: number; y: number } }[] = []): StoreStub {
   return {
     document: vi.fn(() => ({ nodes, edges: [], inputs: [], outputs: [] })),
+    version: vi.fn(() => 0),
     addNodeFromManifest: vi.fn(() => ({ id: 'new-node' })),
     addNode: vi.fn(() => ({ id: 'ghost-new-node' })),
     addEdge: vi.fn(),
@@ -246,15 +248,13 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
   });
 
   /**
-   * R2-3(5) round-2 add-node popup dismissal: a pointerdown inside the
-   * palette root (button + popup) keeps it open; a pointerdown elsewhere in
-   * the document closes it and clears the pending add-node source plus the
-   * palette query; a pointerdown while already closed is a no-op; and the
-   * toggle button still toggles open/closed.
+   * The palette is now an offcanvas whose `closeEvent` calls `closePalette()`.
+   * Closing clears the pending add-node source, the search query and the view
+   * state; `togglePalette()` opens on the node surface and closes when open.
    */
-  describe('outside-click dismissal (R2-3(5))', () => {
+  describe('palette dismissal (offcanvas close contract)', () => {
     const PALETTE_TEMPLATE = `
-      <div #paletteRoot class="graph-renderer__palette">
+      <div class="graph-renderer__palette">
         <button
           type="button"
           class="graph-renderer__palette-btn"
@@ -262,53 +262,23 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
         >
           + Add node
         </button>
-        <div class="graph-renderer__palette-popup">popup</div>
       </div>
-      <div class="graph-renderer__canvas">canvas</div>
     `;
 
-    function pointerDown(element: Element): void {
-      element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    }
-
-    it('keeps the palette open on a pointerdown inside the palette root', () => {
-      const fixture = render(storeStub(), PALETTE_TEMPLATE);
+    it('clears the pending add-node source, query and view state on closePalette', () => {
+      const fixture = render(storeStub());
       const component = fixture.componentInstance;
       ghostNodeStore.requestAddNodeFrom('node-a', 'result', { x: 1, y: 2 });
+      component.openPalette('nodes');
       component.paletteQuery.set('log');
-      component.paletteOpen.set(true);
 
-      pointerDown(fixture.nativeElement.querySelector('.graph-renderer__palette-popup'));
-
-      expect(component.paletteOpen()).toBe(true);
-      expect(ghostNodeStore.pendingAddSource()).not.toBeNull();
-      expect(component.paletteQuery()).toBe('log');
-    });
-
-    it('closes the palette and clears the pending add-node source on an outside pointerdown', () => {
-      const fixture = render(storeStub(), PALETTE_TEMPLATE);
-      const component = fixture.componentInstance;
-      ghostNodeStore.requestAddNodeFrom('node-a', 'result', { x: 1, y: 2 });
-      component.paletteQuery.set('log');
-      component.paletteOpen.set(true);
-
-      pointerDown(fixture.nativeElement.querySelector('.graph-renderer__canvas'));
+      component.closePalette();
 
       expect(component.paletteOpen()).toBe(false);
       expect(ghostNodeStore.pendingAddSource()).toBeNull();
       expect(component.paletteQuery()).toBe('');
-    });
-
-    it('is a no-op when the palette is already closed', () => {
-      const fixture = render(storeStub(), PALETTE_TEMPLATE);
-      const component = fixture.componentInstance;
-      component.paletteQuery.set('keep');
-      component.paletteOpen.set(false);
-
-      pointerDown(fixture.nativeElement.querySelector('.graph-renderer__canvas'));
-
-      expect(component.paletteOpen()).toBe(false);
-      expect(component.paletteQuery()).toBe('keep');
+      expect(component.paletteSurface()).toBe('next');
+      expect(component.paletteView().firstRun).toBe(false);
     });
 
     it('toggles the palette open and closed through the toggle button', () => {
@@ -553,22 +523,18 @@ describe('GraphRendererComponent — loop chain (SAA-1363 reqs 10-12)', () => {
     expect(store.version()).toBeGreaterThan(1);
   });
 
-  it('anchors the add-node popup at the pointer offset, clamped/flipped to the viewport', () => {
-    const fixture = render(storeStub(), '<div #paletteRoot class="palette-root"></div>');
+  it('skips the first-run trigger step for a pending drag-to-canvas add request', () => {
+    const fixture = render(storeStub());
     const component = fixture.componentInstance;
 
+    // An empty workflow would normally open on the first-run trigger step; a
+    // pending add request from a canvas drag opens the regular node list instead.
     ghostNodeStore.requestAddNode('loop-1', { x: 640, y: 320 });
-    fixture.detectChanges();
+    component.openPalette('nodes');
 
-    expect(component.paletteAnchor()).toEqual({ x: 640, y: 328 });
-    expect(component.palettePopupStyle()).toEqual({ left: '640px', top: '328px' });
-
-    // Near the bottom-right corner the popup flips above the pointer and clamps
-    // its left edge inside the 1024x768 test viewport.
-    ghostNodeStore.requestAddNode('loop-1', { x: 1000, y: 700 });
-    fixture.detectChanges();
-
-    expect(component.paletteAnchor()).toEqual({ x: 732, y: 272 });
+    expect(component.paletteOpen()).toBe(true);
+    expect(component.paletteSurface()).toBe('next');
+    expect(component.paletteView().firstRun).toBe(false);
   });
 
   it('opts out of loop ghosts while execution state is active', () => {

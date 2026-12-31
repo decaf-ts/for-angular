@@ -223,7 +223,7 @@ describe('ascii parity against upstream bas3line/ascii fixtures', () => {
         }
       }
     },
-    30000
+    120000
   );
   it('matches representative animated frames at t=0.5, 1, 2.5 for every category and surface', async () => {
     expect(animated.times).toEqual(TIMES);

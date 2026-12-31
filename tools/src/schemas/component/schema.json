@@ -44,6 +44,11 @@
       "type": "boolean",
       "description": "Specifies if a spec file is generated",
       "default": true
+    },
+    "story": {
+      "type": "boolean",
+      "description": "Specifies if a Storybook story is generated beside the spec",
+      "default": true
     }
   },
   "required": ["name"]

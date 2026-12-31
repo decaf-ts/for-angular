@@ -157,7 +157,7 @@ describe('DcfMenuComponent', () => {
     expect((iconDebugEl.componentInstance as DcfIconComponent).name()).toBe('home');
   });
 
-  it('C12: A separator renders a <button> whose label element has the classes uppercase and text-xs. It starts with aria-expanded="true" and its children visible. One click sets aria-expanded="false" and hides its children group', async () => {
+  it('C12: A separator renders a <button> whose button reads at text-xs, not uppercase. It starts with aria-expanded="true" and its children visible. One click sets aria-expanded="false" and hides its children group', async () => {
     const fixture = TestBed.createComponent(DcfMenuComponent);
     fixture.componentRef.setInput('items', [
       {
@@ -172,8 +172,8 @@ describe('DcfMenuComponent', () => {
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.dcf-menu-separator-button');
     expect(button).toBeTruthy();
     const labelEl = button.querySelector('.dcf-menu-separator-label');
-    expect(labelEl?.className).toContain('uppercase');
-    expect(labelEl?.className).toContain('text-xs');
+    expect(labelEl?.className).not.toContain('uppercase');
+    expect(button.className).toContain('text-xs');
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const childGroup = fixture.nativeElement.querySelector('.dcf-menu-child-group');
@@ -807,9 +807,9 @@ describe('DcfMenuComponent', () => {
 
     const iconEl = fixture.debugElement.query(By.css('.dcf-menu-collapse-button ngx-decaf-icon'));
     expect((iconEl.componentInstance as DcfIconComponent).name()).toBe('ti-layout-sidebar-left-collapse');
-    // TailAdmin fidelity (2026-09-24): the toggle icon renders at the default 24px,
-    // matching its size-6 host — the former 'large' (32px) overflowed the host.
-    expect((iconEl.componentInstance as DcfIconComponent).size()).toBeUndefined();
+    // The glyph follows the font size of its host, a fraction of --dcf-control-height (16px).
+    expect((iconEl.componentInstance as DcfIconComponent).size()).toBe('1em');
+    expect(iconEl.nativeElement.className).toContain('text-[length:calc(var(--dcf-control-height)*4/9)]');
 
     expect(btn.getAttribute('aria-pressed')).toBe('false');
     expect(btn.textContent).toContain('Fixar');
@@ -879,8 +879,8 @@ describe('DcfMenuComponent', () => {
 
     const panel: HTMLElement = fixture.nativeElement.querySelector('.dcf-menu-panel');
     expect(panel.className).toContain('w-[90px]');
-    expect(panel.className).toContain('group-hover:w-[290px]');
-    expect(panel.className).toContain('group-focus-within:w-[290px]');
+    expect(panel.className).toContain('group-hover:w-[var(--dcf-sidebar-width-expanded)]');
+    expect(panel.className).toContain('group-focus-within:w-[var(--dcf-sidebar-width-expanded)]');
     // the 1s base delay made click-driven collapse sluggish; only the hover reveal is delayed
     expect(panel.className).not.toContain('delay-1000');
     expect(panel.className).toContain('group-hover:delay-200');
@@ -1248,17 +1248,17 @@ describe('DcfMenuComponent', () => {
       expectSlotRendered(menuTheme.headerBrand, menuFixture.nativeElement);
     });
 
-    it('renders the leaf slots with the 24px TailAdmin item icon and the inactive palette', () => {
+    it('renders the leaf slots with the token-sized item icon and the inactive palette', () => {
       const menuFixture = renderItems([{ label: 'Leaf', icon: 'home', url: '/theme-leaf-icon' }]);
       expectSlotRendered(menuTheme.leafLink, menuFixture.nativeElement);
       expectSlotRendered(menuTheme.leafLabel, menuFixture.nativeElement);
       const icon = menuFixture.nativeElement.querySelector('nav ngx-decaf-icon');
       const svg = icon?.querySelector('svg');
-      expect(svg?.getAttribute('width')).toBe('24');
+      expect(svg?.getAttribute('width')).toBe('1em');
       expectSlotRendered(`${menuTheme.itemIcon} ${menuTheme.iconState.inactive}`, menuFixture.nativeElement);
     });
 
-    it('renders the dropdown slots with the 20px chevron flipping to the active palette when expanded', () => {
+    it('renders the dropdown slots with the token-sized chevron flipping to the active palette when expanded', () => {
       const menuFixture = renderItems([
         { label: 'Group', icon: 'settings', children: [{ label: 'Sub', url: '/theme-sub' }] },
       ]);
@@ -1268,7 +1268,7 @@ describe('DcfMenuComponent', () => {
       expectSlotRendered(menuTheme.childGroup, menuFixture.nativeElement);
 
       const chevron = menuFixture.nativeElement.querySelector('.dcf-menu-chevron');
-      expect(chevron.querySelector('svg')?.getAttribute('width')).toBe('20');
+      expect(chevron.querySelector('svg')?.getAttribute('width')).toBe('1em');
       for (const token of menuTheme.chevronState.inactive.split(' ')) {
         expect(chevron.classList.contains(token)).toBe(true);
       }
@@ -1287,7 +1287,7 @@ describe('DcfMenuComponent', () => {
       expect(childLeaf.classList.contains('menu-item-inactive')).toBe(false);
     });
 
-    it('renders the separator with the 16px chevron before the label', () => {
+    it('renders the separator with the token-sized chevron before the label', () => {
       const menuFixture = renderItems([
         { label: 'Section', separator: true, children: [{ label: 'Sub', url: '/theme-sep-sub' }] },
       ]);
@@ -1297,7 +1297,7 @@ describe('DcfMenuComponent', () => {
       const button = menuFixture.nativeElement.querySelector('.dcf-menu-separator-button');
       const children = [...button.children].map((child) => child.tagName.toLowerCase());
       expect(children[0]).toBe('ngx-decaf-icon');
-      expect(button.querySelector('svg')?.getAttribute('width')).toBe('16');
+      expect(button.querySelector('svg')?.getAttribute('width')).toBe('1em');
     });
 
     it('applies the text-only child hover only inside child menus, not on top-level leaves', () => {
@@ -1312,6 +1312,104 @@ describe('DcfMenuComponent', () => {
       const childLeaf = menuFixture.nativeElement.querySelector('ul ul .dcf-menu-leaf-link');
       expect(childLeaf.classList.contains('menu-item-child-inactive')).toBe(true);
       expect(childLeaf.classList.contains('menu-item-inactive')).toBe(false);
+    });
+
+    it('gives every separator group title except the first entry of its list a top margin, for both group kinds', () => {
+      const marginToken = '[li:not(:first-child)>div>&]:mt-3';
+      expect(menuTheme.separatorButton.split(' ')).toContain(marginToken);
+      expect(menuTheme.separatorHeading.split(' ')).toContain(marginToken);
+      expect(menuTheme.separatorSection.split(' ')).not.toContain('mt-2');
+      expect(menuTheme.separatorSection.split(' ')).not.toContain('first:mt-0');
+
+      const marginSelector = 'li:not(:first-child) > div > *';
+      const withChildren = renderItems([
+        { label: 'First group', separator: true, children: [{ label: 'A', url: '/space-a' }] },
+        { label: 'Second group', separator: true, children: [{ label: 'B', url: '/space-b' }] },
+      ]);
+      const buttons = Array.from(
+        (withChildren.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '.dcf-menu-separator-button'
+        )
+      );
+      expect(buttons).toHaveLength(2);
+      const headings = renderItems([
+        { label: 'First heading', separator: true },
+        { label: 'Second heading', separator: true },
+      ]);
+      const headingEls = Array.from(
+        (headings.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '.dcf-menu-separator-heading'
+        )
+      );
+      expect(headingEls).toHaveLength(2);
+
+      const pairs: Array<[HTMLElement, HTMLElement]> = [
+        [buttons[0], buttons[1]],
+        [headingEls[0], headingEls[1]],
+      ];
+      for (const [first, second] of pairs) {
+        expect(first.classList.contains(marginToken)).toBe(true);
+        expect(second.classList.contains(marginToken)).toBe(true);
+        // The wrapper is always the first child of its li, so the old first:mt-0 always won.
+        expect(first.closest('li')?.matches(':first-child')).toBe(true);
+        expect(second.closest('li')?.matches(':first-child')).toBe(false);
+        expect(first.matches(marginSelector)).toBe(false);
+        expect(second.matches(marginSelector)).toBe(true);
+      }
+    });
+
+    it('steps both separator group titles one type size down from the item labels and keeps their geometry', () => {
+      const menuFixture = renderItems([
+        { label: 'Group', separator: true, children: [{ label: 'Sub', url: '/size-sub' }] },
+        { label: 'Heading', separator: true },
+      ]);
+      const button = menuFixture.nativeElement.querySelector(
+        '.dcf-menu-separator-button'
+      ) as HTMLElement;
+      const heading = menuFixture.nativeElement.querySelector(
+        '.dcf-menu-separator-heading'
+      ) as HTMLElement;
+      for (const el of [button, heading]) {
+        expect(el.classList.contains('text-xs')).toBe(true);
+        expect(el.classList.contains('text-sm')).toBe(false);
+        expect(el.classList.contains('font-medium')).toBe(true);
+        expect(el.classList.contains('text-menu-muted')).toBe(true);
+        expect(el.classList.contains('px-2.5')).toBe(true);
+      }
+      expect(button.classList.contains('h-[calc(var(--dcf-control-height)*8/9)]')).toBe(true);
+      expect(button.classList.contains('gap-2')).toBe(true);
+      expect(heading.classList.contains('leading-[calc(var(--dcf-control-height)*8/9)]')).toBe(
+        true
+      );
+      expect(menuTheme.separatorChevron).toBe(
+        'shrink-0 text-[length:calc(var(--dcf-control-height)*7/18)] transition-transform duration-200 motion-reduce:transition-none'
+      );
+    });
+
+    it('keeps the collapsed rail separator marker and its wrapper unchanged', () => {
+      const menuFixture = renderItems([
+        { label: 'Leaf', url: '/rail-leaf' },
+        { label: 'Section', separator: true, children: [{ label: 'Sub', url: '/rail-sub' }] },
+      ]);
+      menuFixture.componentInstance.collapsed.set(true);
+      menuFixture.detectChanges();
+      const marker = menuFixture.nativeElement.querySelector(
+        '.dcf-menu-separator-collapsed'
+      ) as HTMLElement;
+      expect(marker).toBeTruthy();
+      for (const token of menuTheme.separatorCollapsedMarker.split(' ')) {
+        expect(marker.classList.contains(token)).toBe(true);
+      }
+      expect(marker.classList.contains('mt-3')).toBe(false);
+      const wrapper = marker.closest('.dcf-menu-separator-section') as HTMLElement;
+      expect(wrapper).toBeTruthy();
+      for (const token of menuTheme.separatorSection.split(' ')) {
+        expect(wrapper.classList.contains(token)).toBe(true);
+      }
+      expect(wrapper.classList.contains('mt-3')).toBe(false);
+      expect(wrapper.classList.contains('mt-2')).toBe(false);
+      const button = wrapper.querySelector('.dcf-menu-separator-button') as HTMLElement;
+      expect(button.classList.contains('hidden')).toBe(true);
     });
 
     it('renders the active icon palette on the active leaf icon, plus the non-interactive heading and the collapsed divider separators', async () => {
@@ -1362,7 +1460,7 @@ describe('DcfMenuComponent', () => {
         menuTheme.leafLink,
       ]) {
         expect(slot).toContain('focus-visible:ring-2');
-        expect(slot).toContain('focus-visible:ring-primary-500');
+        expect(slot).toContain('focus-visible:ring-menu-text');
       }
     });
   });
@@ -1372,5 +1470,145 @@ describe('DcfMenuComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expectThemeOverrideRendered(fixture);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [DcfMenuComponent],
+  template: `
+    <ngx-decaf-menu [items]="items">
+      <div menuHeader class="header-slot">Brand</div>
+      <div menuMain class="app-menu"><button type="button">Panel</button></div>
+    </ngx-decaf-menu>
+  `,
+})
+class MenuMainHostComponent {
+  items: IDcfMenuItem[] = [
+    { label: 'Dashboard', url: '/dashboard' },
+    { label: 'Help', url: '/help', footer: true },
+  ];
+}
+
+describe('DcfMenuComponent menuMain', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideZonelessChangeDetection(), provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('replaces the item list, keeps header and footer items, and leaves the given controls their keys', async () => {
+    const fixture = TestBed.createComponent(MenuMainHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    expect(el.querySelector('nav .app-menu')).toBeTruthy();
+    expect(el.querySelector('.dcf-menu-main-items')).toBeNull();
+    expect(el.querySelector('.header-slot')).toBeTruthy();
+    expect(el.querySelector('.dcf-menu-footer-items')).toBeTruthy();
+
+    const button = el.querySelector('.app-menu button') as HTMLButtonElement;
+    button.focus();
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    button.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(button);
+    fixture.destroy();
+    el.remove();
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [DcfMenuComponent],
+  template: `
+    <ngx-decaf-menu [items]="items">
+      <div menuTop class="app-menu-top"><input type="text" /></div>
+      @if (showMain()) {
+        <div menuMain class="app-menu"><button type="button">Panel</button></div>
+      }
+    </ngx-decaf-menu>
+  `,
+})
+class MenuTopHostComponent {
+  readonly showMain = signal(false);
+  items: IDcfMenuItem[] = [
+    { label: 'Dashboard', url: '/dashboard' },
+    { label: 'Help', url: '/help' },
+  ];
+}
+
+@Component({
+  standalone: true,
+  imports: [DcfMenuComponent],
+  template: `
+    <ngx-decaf-menu [items]="items">
+      <div menuTop class="app-menu-top">Top</div>
+      <div menuMain class="dcf-menu-main-items"><button type="button">Panel</button></div>
+    </ngx-decaf-menu>
+  `,
+})
+class MenuTopFallbackClassHostComponent {
+  items: IDcfMenuItem[] = [{ label: 'Dashboard', url: '/dashboard' }];
+}
+
+describe('DcfMenuComponent menuTop', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideZonelessChangeDetection(), provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('renders menuTop content above the item list, which stays, and leaves typing keys unprevented', async () => {
+    const fixture = TestBed.createComponent(MenuTopHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const nav = el.querySelector('nav') as HTMLElement;
+    const top = nav.querySelector('[data-menu-top] .app-menu-top') as HTMLElement;
+    expect(top).toBeTruthy();
+    expect(nav.querySelector('.dcf-menu-main-items ngx-decaf-menu-list')).toBeTruthy();
+    expect(nav.children[0]).toBe(nav.querySelector('[data-menu-top]'));
+
+    const input = top.querySelector('input') as HTMLInputElement;
+    input.focus();
+    for (const key of ['Home', 'End', 'ArrowDown']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented, key).toBe(false);
+    }
+    fixture.destroy();
+    el.remove();
+  });
+
+  it('renders menuTop and menuMain together, menuTop first, and hides the item list', async () => {
+    const fixture = TestBed.createComponent(MenuTopHostComponent);
+    fixture.componentInstance.showMain.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const nav = el.querySelector('nav') as HTMLElement;
+    const top = nav.querySelector('[data-menu-top] .app-menu-top');
+    const main = nav.querySelector('.app-menu');
+    expect(top).toBeTruthy();
+    expect(main).toBeTruthy();
+    expect(top!.compareDocumentPosition(main!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(nav.querySelector('.dcf-menu-main-items')).toBeNull();
+    expect(nav.querySelector('ngx-decaf-menu-list')).toBeNull();
+  });
+
+  it('keeps the item list when the projected menuMain carries the dcf-menu-main-items class', async () => {
+    const fixture = TestBed.createComponent(MenuTopFallbackClassHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nav [data-menu-top] .app-menu-top')).toBeTruthy();
+    expect(el.querySelector('nav .dcf-menu-main-items ngx-decaf-menu-list')).toBeTruthy();
   });
 });

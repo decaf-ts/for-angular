@@ -12,6 +12,7 @@
   },
   "menu": {
     "collapse": "Reduzir barra lateral",
+    "expand": "Expandir barra lateral",
     "fixed": "Fixar barra lateral",
     "dashboard": "Painel",
     "access": "Acesso",
@@ -206,6 +207,11 @@
     "processing": "A processar {0}..."
   },
   "component": {
+    "context_menu": {
+      "label": "Opções",
+      "search": "Pesquisar opções",
+      "empty": "Nenhum resultado encontrado"
+    },
     "add_properties": {
       "prop_name": "Nome da propriedade",
       "prop_value": "Valor da propriedade",
@@ -679,7 +685,10 @@
         "pie": "pizza",
         "scatter": "dispersão",
         "radar": "radar",
-        "radial": "radial"
+        "radial": "radial",
+        "funnel": "funil",
+        "heatmap": "mapa de calor",
+        "treemap": "mapa de árvore"
       },
       "form": {
         "title": "Título",
@@ -706,6 +715,9 @@
           "scatter": "Gráfico de dispersão",
           "radar": "Gráfico de radar",
           "radial": "Gráfico radial",
+          "funnel": "Gráfico de funil",
+          "heatmap": "Mapa de calor",
+          "treemap": "Mapa de árvore",
           "x_field": "x",
           "y_field": "y",
           "series_field": "série",
@@ -760,6 +772,8 @@
       "edit_task": "Editar {title}",
       "edit_task_unselected": "Selecione uma tarefa para editar",
       "keyboard_help": "Foque uma barra de tarefa. Enter ou Espaço seleciona, E edita, Escape fecha os detalhes, Alt+Seta move, Alt+Shift+Seta redimensiona, e [ ou ] altera o progresso.",
+      "keyboard_help_readonly": "Este cronograma é somente leitura. Foque uma barra de tarefa. Enter ou Espaço seleciona, E abre os detalhes e Escape fecha.",
+      "keyboard_help_disabled": "Este cronograma está desativado e não pode ser alterado. Foque uma barra de tarefa. Enter ou Espaço seleciona, E abre os detalhes e Escape fecha.",
       "view_day": "Dia",
       "view_week": "Semana",
       "view_month": "Mês",
@@ -987,6 +1001,12 @@
       "label": "Painel",
       "empty": "Ainda sem conteúdo"
     },
+    "dialog": {
+      "close": "Fechar",
+      "expand": "Expandir",
+      "collapse": "Reduzir",
+      "resize": "Redimensionar"
+    },
     "pagination": {
       "resume": "A mostrar página <span class=\"font-bold\">{0} de {1}</span>",
       "next": "Seguinte",
@@ -1095,6 +1115,27 @@
       "select_files": "Selecionar arquivos",
       "drop_area_label": "Carregamento de ficheiros"
     },
+    "folder_input": {
+      "browse": "Explorar pastas",
+      "pick": "Escolher pasta",
+      "field": "Caminho da pasta",
+      "path": "Caminho",
+      "panel": "Pastas",
+      "up": "Subir",
+      "enter": "Abrir {name}",
+      "use": "Usar esta pasta",
+      "new_folder": "Nova pasta",
+      "new_folder_name": "Nome da pasta",
+      "create": "Criar",
+      "cancel": "Cancelar",
+      "loading": "Carregando pastas…",
+      "empty": "Nenhuma pasta aqui",
+      "retry": "Tentar novamente",
+      "truncated": "Mostrando as primeiras {count} pastas",
+      "chosen": "Pasta escolhida: {name}",
+      "created": "Pasta criada: {name}",
+      "failed": "Não foi possível concluir a ação"
+    },
     "dashboard": {
       "palette": "Componentes",
       "emptyPalette": "Nenhum componente de dashboard registado.",
@@ -1141,7 +1182,8 @@
       "next": "Próximo",
       "submit": "Submeter",
       "cancel": "Cancelar",
-      "steps": "Passos do assistente"
+      "steps": "Passos do assistente",
+      "saving": "A guardar a página…"
     },
     "theme_toggle": {
       "to_light": "Mudar para modo claro",

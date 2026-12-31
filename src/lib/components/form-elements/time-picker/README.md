@@ -42,6 +42,7 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
 
 ### Behavior contracts
 
+- **Required announcement**: `required` renders `aria-required="true"` on the native `<input>` of both branches (form and standalone); no native `required` attribute is emitted.
 - **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
   `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
   measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
@@ -88,7 +89,7 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
 - **The spec does not exercise Flatpickr interaction** (jsdom has no real layout); it
   covers creation, label, input presence, `defaultTime` reflection and the `timePickerTheme`
   slot contract. Changes to the Flatpickr wiring need manual verification (Storybook:
-  `src/stories/time-picker.stories.ts`).
+  `src/lib/components/form-elements/time-picker/time-picker.stories.ts`).
 - **Readonly is enforced via `[attr.readonly]` only** — Flatpickr can still open the
   panel on a readonly input in some modes; the READ/DELETE template branch is what truly
   removes interactivity.
@@ -108,7 +109,7 @@ standalone and form-group branches with clear button, icons and hint). Run:
 npm test -- --include="**/time-picker.component.spec.ts"
 ```
 
-Story: `src/stories/time-picker.stories.ts`.
+Story: `src/lib/components/form-elements/time-picker/time-picker.stories.ts`.
 
 ## Theme override (`theme` input)
 

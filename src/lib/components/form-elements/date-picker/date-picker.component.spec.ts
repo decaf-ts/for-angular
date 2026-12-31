@@ -55,6 +55,26 @@ describe('DcfDatePickerComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('announces required on the native input of both branches without a native required attribute', async () => {
+    expect(visibleInput().hasAttribute('aria-required')).toBe(false);
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    await settlePicker();
+    expect(visibleInput().getAttribute('aria-required')).toBe('true');
+    expect(visibleInput().hasAttribute('required')).toBe(true);
+    fixture.componentRef.setInput('formGroup', new FormGroup({ dob: new FormControl('') }));
+    fixture.componentRef.setInput('name', 'dob');
+    fixture.detectChanges();
+    await settlePicker();
+    expect(visibleInput().getAttribute('aria-required')).toBe('true');
+    expect(visibleInput().hasAttribute('required')).toBe(false);
+    fixture.componentRef.setInput('required', false);
+    fixture.detectChanges();
+    await settlePicker();
+    expect(visibleInput().hasAttribute('aria-required')).toBe(false);
+    expect(visibleInput().hasAttribute('required')).toBe(false);
+  });
+
   it('renders ngx-decaf-label when label is provided', () => {
     fixture.componentRef.setInput('label', 'Date of Birth');
     fixture.detectChanges();

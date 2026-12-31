@@ -17,11 +17,16 @@ import type { MenuFilterHandler } from '../../../shared/types';
 
 /**
  * @description Menu/split-pane configuration of the shell.
- * @summary Drives `ion-split-pane [when]`, `ngx-decaf-imenu [glassEffect]` and its optional
- * runtime route filter, which requires a `ShellModel` instance supplied through `[model]`.
+ * @summary Drives `ion-split-pane [when]`, the hosted `ngx-decaf-imenu` options (`glassEffect`,
+ * `fixedOnly`, `hoverable`, `collapseButtonPosition`, `borders`) and its optional runtime route
+ * filter, which requires a `ShellModel` instance supplied through `[model]`.
  * @class ShellMenu
  * @property {string} when - Media query guarding the split-pane desktop pane; below it the menu renders as an overlay drawer.
  * @property {boolean} glassEffect - Whether the imenu panel uses the frosted-glass treatment.
+ * @property {boolean} fixedOnly - Whether the menu stays open on large screens with no pin button.
+ * @property {'inline' | 'below'} collapseButtonPosition - Placement of the desktop collapse button.
+ * @property {boolean} hoverable - Whether hovering or focusing the collapsed rail expands the menu.
+ * @property {'none' | 'top' | 'bottom' | 'all'} borders - Which horizontal separator lines the menu renders.
  * @property {MenuFilterHandler} [filterHandler] - Runtime route filter; serialized repository records cannot carry functions.
  * @memberOf module:lib/components/structure/shell/ShellModel
  */
@@ -42,6 +47,24 @@ export class ShellMenu extends Model {
   /** @description Keeps the menu always open on large screens and hides its pin button. */
   @prop()
   fixedOnly: boolean = false;
+
+  /**
+   * @description Placement of the desktop collapse button: `inline` (default) on the logo row,
+   * `below` stacked under the logo.
+   */
+  @prop()
+  collapseButtonPosition: 'inline' | 'below' = 'inline';
+
+  /** @description Whether hovering the collapsed rail expands the menu; `false` leaves only open and closed. */
+  @prop()
+  hoverable: boolean = true;
+
+  /**
+   * @description Horizontal separator lines rendered by the menu: `top` (under the logo), `bottom`
+   * (above the footer), `all` (default; with inline collapse button resolves to `bottom`), `none`.
+   */
+  @prop()
+  borders: 'none' | 'top' | 'bottom' | 'all' = 'all';
 
   /**
    * @description Optional route filter forwarded to the shell's menu.
@@ -117,9 +140,9 @@ export class ShellHeader extends Model {
  * @class ShellLogo
  * @property {string} title - Brand title rendered beside the icon.
  * @property {string} subtitle - Small text under the title.
- * @property {string} iconSrc - Collapsed-rail icon asset path.
- * @property {string} logoSrc - Light-theme logo asset path.
- * @property {string} logoSrcDark - Dark-theme logo asset path.
+ * @property {string} [iconSrc] - Collapsed-rail icon asset path.
+ * @property {string} [logoSrc] - Light-theme logo asset path.
+ * @property {string} [logoSrcDark] - Dark-theme logo asset path.
  * @property {string | number} [logoWidth] - Optional full-logo width; numbers are pixels.
  * @property {string | number} [logoHeight] - Optional full-logo height; numbers are pixels.
  * @property {string | number} [iconSize] - Optional square icon size; numbers are pixels.
@@ -142,21 +165,24 @@ export class ShellLogo extends Model {
 
   /**
    * @description Icon asset path shown in the collapsed rail.
+   * @summary When absent, `ngx-decaf-logo` uses the environment or built-in path.
    */
   @prop()
-  iconSrc: string = 'assets/images/decaf-logo-icon.svg';
+  iconSrc?: string;
 
   /**
    * @description Light-theme logo asset path.
+   * @summary When absent, `ngx-decaf-logo` uses the environment or built-in path.
    */
   @prop()
-  logoSrc: string = 'assets/images/decaf-logo.svg';
+  logoSrc?: string;
 
   /**
    * @description Dark-theme logo asset path.
+   * @summary When absent, `ngx-decaf-logo` uses the environment or built-in path.
    */
   @prop()
-  logoSrcDark: string = 'assets/images/decaf-logo-white.svg';
+  logoSrcDark?: string;
 
   /**
    * @description Optional width shared by the light and dark full-logo images.
@@ -199,6 +225,7 @@ export class ShellLogo extends Model {
  * filter on model instances; it never carries the menu item list.
  * @class ShellModel
  * @property {string} id - Primary key; record identity when read from a repository.
+ * @property {boolean} inset - Whether the desktop split pane draws the page as an inset panel.
  * @property {ShellMenu} menu - Split-pane and imenu configuration.
  * @property {ShellHeader} header - Shared header configuration.
  * @property {ShellLogo} logo - Brand block projected into the menu header slot.
@@ -212,6 +239,18 @@ export class ShellModel extends Model {
    */
   @pk()
   id: string = 'main';
+
+  /**
+   * @description Whether the desktop split pane draws the page as an inset panel.
+   * @summary `false` (default) keeps the page full-bleed. When `true`, at the split-pane
+   * breakpoint (`ShellMenu.when`) the frame paints `--dcf-shell-inset-frame-color`, the menu
+   * takes the frame colour (a consumer `--dcf-menu-background` still wins) with no vertical
+   * edge, and the page column becomes an inset panel (gap `--dcf-shell-inset-gap`, radius
+   * `--dcf-shell-inset-radius`, page background, 1px ring, light shadow) clipped around the
+   * header. Below the breakpoint the mode does not exist. Repository records round-trip it.
+   */
+  @prop()
+  inset: boolean = false;
 
   /**
    * @description Split-pane and imenu configuration.

@@ -149,7 +149,6 @@ export class ChartsEChartsModel extends Model {
     color: 'danger',
     size: 'small',
     content: '',
-    translatable: false,
     className: 'dcf-charts-model-echarts-error',
   })
   @uionrender(() => ChartsHandler)

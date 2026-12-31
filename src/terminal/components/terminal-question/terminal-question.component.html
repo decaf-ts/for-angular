@@ -20,9 +20,16 @@
       <div [class]="resolvedTheme().header">
         @if (question.header) {
           <ngx-decaf-badge
-            color="medium"
+            color="light"
             fill="outline"
             shape="rounded"
+            [theme]="{
+              size: {
+                small: resolvedTheme().badge,
+                default: resolvedTheme().badge,
+                large: resolvedTheme().badge,
+              },
+            }"
           >
             {{ question.header }}
           </ngx-decaf-badge>
@@ -31,82 +38,100 @@
       </div>
 
       <div
-        [class]="resolvedTheme().options"
+        [class]="resolvedTheme().optionsPanel"
         role="group"
         tabindex="-1"
         [attr.aria-label]="question.question"
         (keydown.arrowdown)="handleArrow($event, 1)"
         (keydown.arrowup)="handleArrow($event, -1)"
       >
-        @for (
-          option of question.options ?? [];
-          track option.label;
-          let n = $index
-        ) {
-          @if (isMulti(question)) {
-            <div
-              [ngClass]="[
-                resolvedTheme().option,
-                isSelected(index, option.label)
-                  ? resolvedTheme().optionSelected
-                  : '',
-              ]"
-              role="presentation"
-              data-terminal-question-option
-              (click)="handleRowClick($event, index, option.label)"
-            >
-              <span
-                [class]="resolvedTheme().number"
-                aria-hidden="true"
+        <div
+          [class]="resolvedTheme().options"
+          data-terminal-question-options
+        >
+          @for (
+            option of question.options ?? [];
+            track option.label;
+            let n = $index
+          ) {
+            @if (isMulti(question)) {
+              <div
+                [ngClass]="[
+                  resolvedTheme().option,
+                  isSelected(index, option.label)
+                    ? resolvedTheme().optionSelected
+                    : '',
+                ]"
+                role="presentation"
+                data-terminal-question-option
+                (click)="handleRowClick($event, index, option.label)"
               >
-                {{ n + 1 }}.
-              </span>
-              <ngx-decaf-checkbox
-                [name]="questionName(index) + '-' + n"
-                [label]="option.label"
-                [checked]="isSelected(index, option.label)"
+                <span
+                  [class]="resolvedTheme().number"
+                  aria-hidden="true"
+                >
+                  {{ n + 1 }}.
+                </span>
+                <span [class]="resolvedTheme().optionBody">
+                  <ngx-decaf-checkbox
+                    class="block min-w-0"
+                    [theme]="{ optionText: resolvedTheme().optionCheckboxText }"
+                    [className]="resolvedTheme().optionCheckbox"
+                    [name]="questionName(index) + '-' + n"
+                    [label]="option.label"
+                    [checked]="isSelected(index, option.label)"
+                    [disabled]="disabled()"
+                    (changeEvent)="toggle(index, option.label, true)"
+                  />
+                  @if (option.description) {
+                    <span
+                      [class]="
+                        resolvedTheme().optionDescription +
+                        ' ' +
+                        resolvedTheme().optionDescriptionIndented
+                      "
+                    >
+                      {{ option.description }}
+                    </span>
+                  }
+                </span>
+              </div>
+            } @else {
+              <ngx-decaf-button
+                class="block w-full min-w-0"
+                [unstyled]="true"
+                [className]="
+                  resolvedTheme().option +
+                  ' ' +
+                  (isSelected(index, option.label)
+                    ? resolvedTheme().optionSelected
+                    : '')
+                "
+                [ariaPressed]="isSelected(index, option.label)"
                 [disabled]="disabled()"
-                (changeEvent)="toggle(index, option.label, true)"
-              />
-              @if (option.description) {
-                <span [class]="resolvedTheme().optionDescription">
-                  {{ option.description }}
-                </span>
-              }
-            </div>
-          } @else {
-            <ngx-decaf-button
-              class="block"
-              [unstyled]="true"
-              [className]="
-                resolvedTheme().option +
-                ' ' +
-                (isSelected(index, option.label)
-                  ? resolvedTheme().optionSelected
-                  : '')
-              "
-              [ariaPressed]="isSelected(index, option.label)"
-              [disabled]="disabled()"
-              data-terminal-question-option
-              (clickEvent)="handleSingleClick(index, option.label)"
-            >
-              <span
-                [class]="resolvedTheme().number"
-                aria-hidden="true"
+                data-terminal-question-option
+                (clickEvent)="handleSingleClick(index, option.label)"
               >
-                {{ n + 1 }}.
-              </span>
-              <span [class]="resolvedTheme().optionLabel">
-                {{ option.label }}
-              </span>
-              @if (option.description) {
-                <span [class]="resolvedTheme().optionDescription">
-                  {{ option.description }}
+                <span
+                  [class]="resolvedTheme().number"
+                  aria-hidden="true"
+                >
+                  {{ n + 1 }}.
                 </span>
-              }
-            </ngx-decaf-button>
+                <span [class]="resolvedTheme().optionBody">
+                  <span [class]="resolvedTheme().optionLabel">
+                    {{ option.label }}
+                  </span>
+                  @if (option.description) {
+                    <span [class]="resolvedTheme().optionDescription">
+                      {{ option.description }}
+                    </span>
+                  }
+                </span>
+              </ngx-decaf-button>
+            }
           }
-        }
+        </div>
 
         <div
           [class]="resolvedTheme().option"
@@ -116,7 +141,7 @@
           (keydown.enter)="handleEnter($event)"
         >
           <span
-            [class]="resolvedTheme().number"
+            [class]="resolvedTheme().number + ' ' + resolvedTheme().numberAnswer"
             aria-hidden="true"
           >
             {{ (question.options?.length ?? 0) + 1 }}.

@@ -865,20 +865,23 @@ ion-popover.dcf-select-popover {
     /* --width stays constant: custom properties do not transition, and changing it desyncs
        the panel background from the menu content. The host animates its own width while
        clipping the inner panel, so background and content reveal together. */
-    --width: 290px;
-    width: 290px;
+    --width: var(--dcf-sidebar-width-expanded);
+    width: var(--dcf-sidebar-width-expanded);
     height: 100%;
     overflow: hidden;
-    /* Same animation contract as the reference sidebar: transition-all duration-300
-       ease-in-out on the fixed element itself. */
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* The reference sidebar's 300ms ease-in-out, only on what moves when the menu opens and
+       closes: colours change at once with the theme, as the page does. */
+    transition:
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      margin 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /* Collapsed rail: the component binds dcf-collapsed on the ion-menu itself while
      collapsed() && !fixed(), so the width follows component state, never a consumer-side
      class or a CSS :hover (the hover expansion is a real state write). */
   ion-split-pane ngx-decaf-imenu > ion-menu.dcf-collapsed {
-    width: 64px;
+    width: var(--dcf-sidebar-width);
     min-width: 0;
   }
 
@@ -889,25 +892,25 @@ ion-popover.dcf-select-popover {
     inset: auto;
   }
 
-  /* The collapsed rail is a fixed overlay: without this the rail covers the first 64px of
+  /* The collapsed rail is a fixed overlay: without this the rail covers the rail width of
      the split-pane main page. The margin clears it and keeps the rail easing, so the
      content slides with the pane. :has keys on the class the COMPONENT binds on the
      ion-menu — no consumer-side split-pane class. Only the collapsed state clears: pinned
      rejoins the flow (the menu pushes the content) and the expanded unpinned pane is an
      intentional overlay, so neither reserves a margin. */
   ion-split-pane:has(ngx-decaf-imenu > ion-menu.dcf-collapsed) > .split-pane-main {
-    margin-left: 64px;
+    margin-left: var(--dcf-sidebar-width);
     transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
 /* Mobile drawer (< 1200px): the desktop block does not apply here, so Ionic's own default
-   --width (304px) would win on the ion-menu host and the 290px sidebar panel leaves a strip
-   of menu background on the right. Pin the drawer to the sidebar width and let the inner
+   --width (304px) would win on the ion-menu host and a narrower sidebar panel leaves a strip
+   of menu background on the right. Pin the drawer to --dcf-sidebar-width-mobile and let the inner
    panel fill it. */
 @media (max-width: 1199.98px) {
   ion-split-pane ngx-decaf-imenu > ion-menu {
-    --width: 290px;
+    --width: var(--dcf-sidebar-width-mobile);
   }
 
   ion-split-pane ngx-decaf-imenu > ion-menu aside {
@@ -920,12 +923,41 @@ ion-popover.dcf-select-popover {
    centering. Labels and chevrons come back while the expanded pane is hovered — the pane
    widens because the component writes real state, never because of a CSS :hover. */
 @media (min-width: 1200px) {
-  /* The imenu header keeps the brand stacked above the pin button in every desktop state
+  /* Below position: the brand stays stacked above the pin button in every desktop state
      (rail, hover-expanded, pinned). */
   ion-split-pane ngx-decaf-imenu ion-menu .dcf-menu-header {
     flex-direction: column;
     justify-content: center;
     gap: 0.5rem;
+  }
+
+  /* Inline position (default): brand and icon-only control share one row in every desktop
+     state; the header height is the same row height in the rail and in the open menu. */
+  ion-split-pane ngx-decaf-imenu ion-menu .dcf-menu-header.dcf-menu-header-inline {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    .dcf-menu-header-brand {
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    .dcf-menu-collapse-label {
+      display: none !important;
+    }
+
+    .dcf-menu-collapse-button {
+      min-width: var(--dcf-control-height);
+      min-height: var(--dcf-control-height);
+      justify-content: center;
+      /* Same easing as the pane, so the button fades in while the menu opens. */
+      transition:
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 150ms ease-in-out,
+        color 150ms ease-in-out;
+    }
   }
 
   /* Collapsed rail: every item group renders (no inert) so all icons stay clickable, while
@@ -946,7 +978,7 @@ ion-popover.dcf-select-popover {
       grid-template-rows: 1fr !important;
     }
 
-    /* Nested lists lose the depth indent so every icon centers in the 64px rail. */
+    /* Nested lists lose the depth indent so every icon centers in the rail. */
     ul.ml-4 {
       margin-left: 0 !important;
     }
@@ -955,6 +987,19 @@ ion-popover.dcf-select-popover {
        icons; deeper items have no icon and would render as blank rows. */
     ul.ml-4 ul.ml-4 {
       display: none !important;
+    }
+
+    /* The scrollbar would take its width from the right side only and push the rail items off the
+       logo axis: reserve the same space on both sides, with a thinner bar so the items still fit.
+       Firefox has no thinner-bar control: it scrolls without a bar. */
+    .dcf-menu-nav,
+    .dcf-menu-footer {
+      --dcf-scrollbar-size: 0.25rem;
+      scrollbar-gutter: stable both-edges;
+
+      @supports not selector(::-webkit-scrollbar) {
+        scrollbar-width: none;
+      }
     }
 
     .dcf-menu-leaf-label,
@@ -994,16 +1039,85 @@ ion-popover.dcf-select-popover {
   ion-split-pane ngx-decaf-imenu ion-menu.dcf-fixed .dcf-menu-collapse-button ngx-decaf-icon {
     transform: rotate(-90deg);
   }
-}
 
-ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed:hover [menuHeader] .logo-icon {
-  display: none !important;
-}
+  /* Inline rail: the button sits over the logo's place, hidden behind it. The pointer never
+     reveals it there: the menu opens on hover and the button fades in with it. Keyboard focus
+     does. The button stays in the DOM (Tab reachable) because only opacity changes. */
+  ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline {
+    position: relative;
 
-ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed:hover [menuHeader] .logo-full {
-  display: block !important;
-}
+    .dcf-menu-header-brand {
+      width: 100%;
+      justify-content: center;
+      transition: opacity 150ms ease-in-out;
+    }
 
-ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed:hover [menuHeader] .brand-text {
-  display: block !important;
+    .dcf-menu-collapse-button {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: auto;
+      opacity: 0;
+      z-index: 1;
+      transition:
+        opacity 150ms ease-in-out,
+        background-color 150ms ease-in-out,
+        color 150ms ease-in-out;
+    }
+
+    .dcf-menu-collapse-button:focus-visible {
+      opacity: 1;
+    }
+
+    &:has(.dcf-menu-collapse-button:focus-visible) .dcf-menu-header-brand {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* ShellMenu.hoverable false: the menu never opens over the page, so the rail stays in the flow
+     (no margin to clear) and the pointer over the logo reveals the button, the only way to open. */
+  ion-split-pane ngx-decaf-imenu > ion-menu.dcf-imenu.dcf-imenu-no-hover {
+    position: relative;
+    inset: auto;
+
+    /* Two-state menu: the open button points left (base icon), the closed rail points right. */
+    .dcf-menu-collapse-button ngx-decaf-icon {
+      transform: none;
+    }
+
+    &.dcf-collapsed .dcf-menu-collapse-button ngx-decaf-icon {
+      transform: rotate(180deg);
+    }
+
+    &.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline {
+      .dcf-menu-collapse-button:hover {
+        opacity: 1;
+      }
+
+      &:has(.dcf-menu-collapse-button:hover) .dcf-menu-header-brand {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+
+  ion-split-pane:has(ngx-decaf-imenu > ion-menu.dcf-imenu.dcf-imenu-no-hover) > .split-pane-main {
+    margin-left: 0;
+  }
+
+  /* Without hover the rail cannot reveal the button behind the logo: show the button. */
+  @media (hover: none) {
+    ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline {
+      .dcf-menu-collapse-button {
+        opacity: 1;
+      }
+
+      .dcf-menu-header-brand {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
 }

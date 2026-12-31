@@ -8,6 +8,8 @@
  * inline edit save forwards `disabled`.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
@@ -62,7 +64,8 @@ function render(
   nodeExtra: Record<string, unknown> = {}
 ): Rendered {
   TestBed.configureTestingModule({
-    providers: [{ provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
+    imports: [TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
   });
   const store = TestBed.inject(GraphWorkflowDocumentStore);
   store.initialize(documentOf(nodeExtra));
@@ -95,7 +98,6 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
     graphInspection.open(NODE_ID);
     const { fixture } = render('idle');
 
-    expect(statusOf(fixture, '.graph-node-inspection__badge')).toBe('idle');
     expect(statusOf(fixture, '.graph-node-inspection__status')).toBe('idle');
   });
 
@@ -103,7 +105,6 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
     graphInspection.open(NODE_ID);
     const { fixture } = render('ready');
 
-    expect(statusOf(fixture, '.graph-node-inspection__badge')).toBe('success');
     expect(statusOf(fixture, '.graph-node-inspection__status')).toBe('success');
   });
 
@@ -113,7 +114,6 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
       pinned: { parameters: {}, pinnedAt: '2026-12-05T00:00:00.000Z' },
     });
 
-    expect(statusOf(fixture, '.graph-node-inspection__badge')).toBe('pinned');
     expect(statusOf(fixture, '.graph-node-inspection__status')).toBe('pinned');
   });
 
@@ -121,7 +121,6 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
     graphInspection.open(NODE_ID);
     const { fixture } = render('failed');
 
-    expect(statusOf(fixture, '.graph-node-inspection__badge')).toBe('error');
     expect(statusOf(fixture, '.graph-node-inspection__status')).toBe('error');
   });
 
@@ -137,7 +136,6 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
     graphInspection.open(NODE_ID);
     const { fixture } = render('ready');
 
-    expect(statusOf(fixture, '.graph-node-inspection__badge')).toBe('skipped');
     expect(statusOf(fixture, '.graph-node-inspection__status')).toBe('skipped');
   });
 
@@ -145,7 +143,7 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
     graphInspection.open(NODE_ID);
     const { fixture, store } = render('idle');
     const button = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-node-disable-toggle]'
+      '[data-node-disable-toggle] button'
     ) as HTMLButtonElement | null;
 
     expect(button).not.toBeNull();
@@ -166,7 +164,7 @@ describe('GraphNodeInspectionComponent — status pill & disable toggle (UI2/P1-
     graphInspection.open(NODE_ID);
     const { fixture } = render('idle', { disabled: true });
     const button = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-node-disable-toggle]'
+      '[data-node-disable-toggle] button'
     ) as HTMLButtonElement | null;
 
     expect(button?.getAttribute('aria-pressed')).toBe('true');

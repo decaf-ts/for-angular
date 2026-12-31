@@ -80,10 +80,10 @@
   --gx-label-text-transform: uppercase;
 
   /* ---- Accent: the single non-semantic colour -------------------------- */
-  --gx-accent: #5b2ecc; /* decaf primary */
-  --gx-accent-strong: #4c25b8;
+  --gx-accent: var(--dcf-color-primary, #5b2ecc); /* decaf primary */
+  --gx-accent-strong: var(--dcf-color-primary-shade, #4c25b8);
   --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 14%, transparent);
-  --gx-accent-contrast: #ffffff;
+  --gx-accent-contrast: var(--dcf-color-primary-contrast, #ffffff);
   /* Lifted accent for always-dark surfaces (e.g. the palette popup) in both
      palettes; the dark palette already resolves --gx-accent to this value. */
   --gx-accent-lifted: #a78bfa;
@@ -105,10 +105,10 @@
   --gx-border-color-strong: color-mix(in srgb, var(--gx-border-soft) 70%, var(--gx-text-muted));
   --gx-border-surface: var(--gx-border-width) solid var(--gx-border-color);
 
-  --gx-radius-sm: 8px;
-  --gx-radius-md: 12px;
-  --gx-radius-lg: 16px;
-  --gx-radius-xl: 20px;
+  --gx-radius-sm: var(--dcf-radius-sm, 0.5rem);
+  --gx-radius-md: var(--dcf-radius-md, 0.75rem);
+  --gx-radius-lg: calc(var(--dcf-radius-md, 0.75rem) + 0.25rem);
+  --gx-radius-xl: calc(var(--dcf-radius-md, 0.75rem) + 0.5rem);
   --gx-radius-pill: 999px;
 
   --gx-shadow-panel: 0 18px 42px rgba(15, 23, 42, 0.14);
@@ -141,24 +141,22 @@
   --gx-control-padding-y: var(--gx-space-3);
 }
 
-/* Dark accent: the primary hue needs lifting on dark editor surfaces. */
+/* Dark accent: the kit primary hue needs lifting on dark editor surfaces. */
 html.dcf-palette-dark,
 [data-gx-theme="dark"] {
-  --gx-accent: #a78bfa;
-  --gx-accent-strong: #c4b5fd;
+  --gx-accent: color-mix(
+    in srgb,
+    var(--dcf-color-primary, #5b2ecc) 55%,
+    var(--dcf-color-contrast-white, #ffffff)
+  );
+  --gx-accent-strong: color-mix(
+    in srgb,
+    var(--dcf-color-primary, #5b2ecc) 40%,
+    var(--dcf-color-contrast-white, #ffffff)
+  );
   --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 20%, transparent);
-  --gx-accent-contrast: #1b1035;
+  --gx-accent-contrast: var(--dcf-color-contrast-black, #000000);
   --gx-focus-ring-color: var(--gx-accent);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --gx-accent: #a78bfa;
-    --gx-accent-strong: #c4b5fd;
-    --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 20%, transparent);
-    --gx-accent-contrast: #1b1035;
-    --gx-focus-ring-color: var(--gx-accent);
-  }
 }
 
 /* ---- Focus primitive --------------------------------------------------- */

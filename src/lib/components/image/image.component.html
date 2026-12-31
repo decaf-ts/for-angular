@@ -5,6 +5,7 @@
         [src]="src()"
         [alt]="alt()"
         [width]="width()"
+        [attr.loading]="loading()"
         [class]="
           (!width() ? resolvedTheme().imageFluid : '') +
           ' ' +
@@ -22,6 +23,7 @@
       [src]="src()"
       [alt]="alt()"
       [width]="width()"
+      [attr.loading]="loading()"
       [class]="
         (!width() ? resolvedTheme().imageFluid : '') +
         ' ' +

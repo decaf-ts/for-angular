@@ -34,7 +34,7 @@ via `@Dynamic()`.
   [label]="labelKey"       <!-- translated visible text; replaces projected content and names control by default -->
   [startIcon]="icon"       <!-- trusted HTML (safeHtml) -->
   [endIcon]="icon"
-  [attr.aria-label]        <!-- bind via the ariaLabel input: aria-label="..." -->
+  [ariaLabel]="label"      <!-- aria-label / [aria-label] also work; [attr.aria-label] does not reach the inner control -->
   [ariaDescribedBy]="descriptionIds" <!-- forwarded to the native control -->
   [ariaControls]="controlledIds" <!-- forwarded to the native control -->
   [ariaHasPopup]="'menu'"  <!-- boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog'; forwarded to the native control -->
@@ -111,10 +111,10 @@ theme contract sweeps (color x fill, size, expand, shape, weight, interaction). 
 text contrast ratios are proven in `src/lib/tokens.spec.ts`. Run:
 
 ```bash
-npm test -- --include="**/button.component.spec.ts"
+npm run test:fast -- --include="**/button.component.spec.ts"
 ```
 
-Stories: `src/stories/button.stories.ts`.
+Stories: `src/lib/components/button/button.stories.ts`.
 
 ## Theme override (`theme` input)
 

@@ -38,6 +38,16 @@ shares with the anchor and (placement only) the gap.
 - No light dismiss: outside click and Escape stay with the owner of the panel.
 - Without `HTMLElement.prototype.showPopover` the directive does nothing.
 
+## Shared helper
+
+The positioning logic lives in `overlay-panel.helpers.ts` (`openOverlayPanel(panel, anchor,
+options)`), shared with `DcfTooltipDirective` so there is no second copy of flip/clamp/listeners.
+Options: `align` (`start` / `end` / `center` / `auto`), `placement` (`top` / `bottom` / `auto`),
+`matchWidth`, `gap`, `inheritColor` (default `true`, sets `color: inherit`), `constrain` (default
+`true`: max-height plus overflow-y; `false` uses `panel.offsetHeight` and sets neither) and
+`onPlace(side, left, anchorRect)` called after every placement. It returns the cleanup, or a
+no-op cleanup without `showPopover`.
+
 ## Gotchas
 
 1. **The panel keeps its CSS classes and its absolute positioning.** They are the fallback and the

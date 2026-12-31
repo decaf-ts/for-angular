@@ -8,6 +8,8 @@
  * Parameters when idle, and switches tabs without losing the run panes.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { By } from '@angular/platform-browser';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
@@ -47,12 +49,22 @@ function render(
   runState: 'idle' | 'pending' | 'ready' | 'failed' = 'ready'
 ): ComponentFixture<GraphNodeInspectionComponent> {
   TestBed.configureTestingModule({
-    providers: [{ provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
+    imports: [TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
   });
   const fixture = TestBed.createComponent(GraphNodeInspectionComponent);
   fixture.componentRef.setInput('runState', runState);
   fixture.detectChanges();
   return fixture;
+}
+
+/** Finds a rendered kit tab button by its visible title. */
+function tabNamed(host: HTMLElement, title: string): HTMLButtonElement {
+  const tab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
+    (candidate) => candidate.textContent?.trim() === title
+  );
+  if (!tab) throw new Error(`tab '${title}' was not rendered`);
+  return tab;
 }
 
 describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
@@ -126,8 +138,8 @@ describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
 
     const fixture = render('ready');
     const host = fixture.nativeElement as HTMLElement;
-    const outputTab = host.querySelector('#node-inspection-tab-output') as HTMLButtonElement;
-    const parametersTab = host.querySelector('#node-inspection-tab-parameters') as HTMLButtonElement;
+    const outputTab = tabNamed(host, 'Output');
+    const parametersTab = tabNamed(host, 'Parameters');
 
     expect(outputTab.getAttribute('aria-selected')).toBe('true');
     expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(2);
@@ -150,8 +162,8 @@ describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
 
     const fixture = render('idle');
     const host = fixture.nativeElement as HTMLElement;
-    const parametersTab = host.querySelector('#node-inspection-tab-parameters') as HTMLButtonElement;
-    const outputTab = host.querySelector('#node-inspection-tab-output') as HTMLButtonElement;
+    const parametersTab = tabNamed(host, 'Parameters');
+    const outputTab = tabNamed(host, 'Output');
 
     expect(parametersTab.getAttribute('aria-selected')).toBe('true');
     expect(host.querySelector('.graph-node-inspection__pane--crud')).not.toBeNull();

@@ -1,0 +1,33 @@
+/**
+ * @module <%= modulePath %>/<%= name %>.stories
+ * @description Stories of `<%= componentClassName %>`.
+ * @summary `Default` is driven by the Controls; `Dark mode` closes the file. The frame comes from `getStoryMeta`:
+ * no outer container, padding or title here. Keep this comment away from `meta`, or it takes the place of the
+ * component description in the docs page.
+ */
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { darkStory } from '<%= helpers %>/dark-mode';
+<% if (hasSections) { %>import { storySections } from '<%= helpers %>/story-frame';
+<% } %>import { getStoryMeta } from '<%= helpers %>/story-meta';
+import { <%= componentClassName %> } from './<%= name %>.component';
+
+const meta: Meta<<%= componentClassName %>> = {
+  title: '<%= title %>',
+  component: <%= componentClassName %>,
+  ...getStoryMeta([], [], {
+    // small (form fields), default or full (tables, charts, boards)
+    parameters: { dcfFrame: 'default' },
+<% if (argTypes) { %>    argTypes: {
+<%= argTypes %>    },
+<% } %><% if (args) { %>    args: {
+<%= args %>    },
+<% } %>  }),
+};
+export default meta;
+type Story = StoryObj<<%= componentClassName %>>;
+
+<%= defaultStory %><% blocks.forEach((block) => { %>
+
+<%= block %><% }); %>
+
+export const DarkMode: Story = darkStory(<%= dark %>);

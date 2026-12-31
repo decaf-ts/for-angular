@@ -2,10 +2,10 @@
  * @module for-angular/graph/execution/GraphInspectionStore
  * @summary Singleton signal store for node I/O inspection (DECAF-48 §4.6).
  * @description Holds the per-run node inspection payloads surfaced by
- * `GET /graph/results/:runId` and the currently-opened inspection node id.
- * The node template disambiguates double-clicks with `has(nodeId)`, and the
- * inspection panel renders the split view (right = inputs, left = outputs or
- * error) from the payload.
+ * `GET /graph/results/:runId` and two independent open intents over them: the
+ * inspector dock (`openNodeId`, the renderer auto-opens the dock on it) and
+ * the node-view dialog (`dialogNodeId`, opened by double-click / Enter on a
+ * canvas node). Both render their view from the shared payloads.
  */
 import { computed, signal } from '@angular/core';
 
@@ -166,21 +166,33 @@ export function graphInspectionPayloadsFromRunEvents(
 
 /**
  * Angular-signal store for node I/O inspection. Holds the per-node inspection
- * payloads for the current run (keyed by node id) plus the currently-opened
- * node, exposing derived `openPayload`/`isOpen` signals. The node template
- * disambiguates double-clicks with {@link has}, and the inspection panel
- * renders the split view (right = inputs, left = outputs or error) from the
- * open payload.
+ * payloads for the current run (keyed by node id) plus the two open intents
+ * over them: the inspector dock (`openNodeId`/`openPayload`/`isOpen`) and the
+ * node-view dialog (`dialogNodeId`/`dialogPayload`). The node template
+ * disambiguates double-clicks with {@link has}.
  */
 class GraphInspectionStore {
   /** Per-node inspection payloads keyed by node id for the current run. */
   readonly inspections = signal<Record<string, GraphNodeInspectionPayload>>({});
-  /** Id of the node currently shown in the inspection panel, or `null`. */
+  /** Id of the node currently shown in the inspector dock, or `null`. */
   readonly openNodeId = signal<string | null>(null);
+  /**
+   * Monotonic counter bumped on every {@link open} call. Listeners that react
+   * to a node being opened (the renderer auto-opening its inspector dock) track
+   * this signal so re-opening the same node still notifies them.
+   */
+  readonly openRevision = signal(0);
+  /** Id of the node currently shown in the node-view dialog, or `null`. */
+  readonly dialogNodeId = signal<string | null>(null);
+  /**
+   * Monotonic counter bumped on every {@link openDialog} call, so hosts can
+   * react to the same node being opened in the dialog again.
+   */
+  readonly dialogRevision = signal(0);
 
   /**
-   * Inspection payload of the currently-open node, or `null` when nothing is
-   * open or the node has no payload yet.
+   * Inspection payload of the node shown in the inspector dock, or `null` when
+   * nothing is open or the node has no payload yet.
    */
   readonly openPayload = computed<GraphNodeInspectionPayload | null>(() => {
     const nodeId = this.openNodeId();
@@ -188,8 +200,18 @@ class GraphInspectionStore {
     return this.inspections()[nodeId] ?? null;
   });
 
-  /** Whether the inspection panel is currently shown. */
+  /** Whether the inspector dock shows a node. */
   readonly isOpen = computed(() => this.openNodeId() !== null);
+
+  /**
+   * Inspection payload of the node shown in the node-view dialog, or `null`
+   * when no dialog node is open or the node has no payload yet.
+   */
+  readonly dialogPayload = computed<GraphNodeInspectionPayload | null>(() => {
+    const nodeId = this.dialogNodeId();
+    if (!nodeId) return null;
+    return this.inspections()[nodeId] ?? null;
+  });
 
   /**
    * Records (or replaces) the inspection payload for a single node.
@@ -217,35 +239,61 @@ class GraphInspectionStore {
 
   /**
    * Whether a node has already executed (and therefore has a payload to show
-   * on double-click). Nodes without payloads fall back to the edit modal.
+   * in the inspector dock or the node-view dialog).
    */
   has(nodeId: string): boolean {
     return this.inspections()[nodeId] != null;
   }
 
-  /** Opens the inspection panel for the given node. */
+  /**
+   * Opens the inspection panel in the inspector dock for the given node and
+   * bumps {@link openRevision}.
+   * @param nodeId Node whose panel should open.
+   */
   open(nodeId: string): void {
     this.openNodeId.set(nodeId);
+    this.openRevision.update((revision) => revision + 1);
   }
 
-  /** Closes the inspection panel. */
+  /** Closes the inspection panel in the inspector dock. */
   close(): void {
     this.openNodeId.set(null);
   }
 
   /**
+   * Opens the node-view dialog for the given node and bumps
+   * {@link dialogRevision}. Does not open the inspector dock.
+   * @param nodeId Node whose view the dialog should show.
+   */
+  openDialog(nodeId: string): void {
+    this.dialogNodeId.set(nodeId);
+    this.dialogRevision.update((revision) => revision + 1);
+  }
+
+  /** Closes the node-view dialog and clears its node. */
+  closeDialog(): void {
+    this.dialogNodeId.set(null);
+  }
+
+  /**
    * Toggles the panel for a node: opens it when closed or showing another
-   * node, closes it when already showing this node.
+   * node, closes it when already showing this node. Opening goes through
+   * {@link open}, so it also bumps {@link openRevision}; closing does not.
    * @param nodeId Node whose panel should be flipped.
    */
   toggle(nodeId: string): void {
-    this.openNodeId.update((current) => (current === nodeId ? null : nodeId));
+    if (this.openNodeId() === nodeId) {
+      this.close();
+    } else {
+      this.open(nodeId);
+    }
   }
 
-  /** Clears all payloads and closes the panel for the next run. */
+  /** Clears all payloads and closes the dock panel and the node-view dialog. */
   reset(): void {
     this.inspections.set({});
     this.openNodeId.set(null);
+    this.dialogNodeId.set(null);
   }
 }
 

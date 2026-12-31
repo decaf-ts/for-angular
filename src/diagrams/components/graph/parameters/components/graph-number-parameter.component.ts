@@ -8,38 +8,30 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonInput } from '@ionic/angular';
+import { DcfInputFieldComponent } from '@decaf-ts/for-angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
   GraphParameterValueIssue,
 } from '../GraphParameterRendererContract';
+import { parameterControlValueOf } from './parameter-control';
 
 /**
  * Schema-driven renderer for `number` parameters: a numeric input honoring schema min/max/step.
  * Implements {@link GraphParameterRendererContract}.
  */
 /**
- * Number parameter renderer: numeric input with the parameter's declared
- * min/max/step constraints.
+ * Number parameter renderer: kit input honoring the parameter's declared
+ * integer flag.
  * @category Graph
  */
-
 @Component({
   selector: 'app-graph-number-parameter',
   standalone: true,
-  imports: [IonInput],
+  imports: [DcfInputFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <ion-input
-      [value]="numberValue"
-      [placeholder]="placeholder"
-      [type]="integer ? 'number' : 'text'"
-      [class.graph-number-parameter]="true"
-      (ionInput)="onNumberInput($event)"
-    ></ion-input>
-  `,
+  templateUrl: './graph-number-parameter.component.html',
 })
 export class GraphNumberParameterComponent implements OnChanges, GraphParameterRendererContract {
   @Input({ required: true }) parameter!: GraphParameterDefinition;
@@ -68,14 +60,20 @@ export class GraphNumberParameterComponent implements OnChanges, GraphParameterR
     this.changeDetectorRef.markForCheck();
   }
 
-  onNumberInput(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    const raw = (target?.value ?? '').trim();
-    if (!raw) {
+  /**
+   * Applies a numeric edit from either a native event or the kit control's
+   * `valueChange` (string for text inputs, number or null for number inputs).
+   *
+   * @param event - Native event or raw emitted value; empty/invalid clears the value.
+   */
+  onNumberInput(event: Event | string | number | null | undefined): void {
+    const raw = parameterControlValueOf(event);
+    const text = raw === undefined || raw === null ? '' : String(raw).trim();
+    if (!text) {
       this.valueChange.emit(undefined);
       return;
     }
-    const parsed = Number(raw);
+    const parsed = Number(text);
     this.changeDetectorRef.markForCheck();
     this.valueChange.emit(Number.isFinite(parsed) ? parsed : undefined);
   }

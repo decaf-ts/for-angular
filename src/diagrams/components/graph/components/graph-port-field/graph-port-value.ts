@@ -165,23 +165,25 @@ export function isGraphPlainParameterValue(value: unknown): boolean {
 
 /**
  * Resolves the value mode for one port from its current binding / parameter. The
- * persisted `GraphValueTemplate` in `parameters[portId]` wins over the binding; a
- * literal/expression binding resolves to its own mode; a plain configured value
- * in `parameters[portId]` is a literal; otherwise the port default applies.
+ * input binding wins because it is what the executor reads for an input port
+ * (`applyGraphInputBindings` applies literal/expression bindings on top of routed
+ * values); a persisted `GraphValueTemplate` in `parameters[portId]` is the
+ * fallback when no binding exists, a plain configured value there is a literal,
+ * and otherwise the port default applies.
  */
 export function graphPortValueModeOf(
   port: GraphPortDefinition | undefined,
   binding: GraphInputBinding | undefined,
   parameterValue: unknown
 ): GraphPortValueMode {
+  if (binding?.mode === 'edge') return 'port';
+  if (binding?.mode === 'expression') return 'expression';
+  if (binding?.mode === 'literal') return 'literal';
   if (isGraphValueTemplateValue(parameterValue)) {
     const templateMode = parameterValue.mode;
     if (templateMode === 'template') return 'template';
     return parameterValue.metadata?.['formula'] === 'true' ? 'formula' : 'expression';
   }
-  if (binding?.mode === 'edge') return 'port';
-  if (binding?.mode === 'expression') return 'expression';
-  if (binding?.mode === 'literal') return 'literal';
   if (isGraphPlainParameterValue(parameterValue)) return 'literal';
   return graphPortDefaultValueMode(port);
 }
@@ -194,12 +196,12 @@ function graphPortValueText(value: unknown): string {
 
 /**
  * Reads the editable body for one port from its current binding / parameter.
- * Expression/template parameters win; literal bindings fall back to their value;
- * without a binding, a plain configured `parameters[portId]` value is shown
- * (strings as-is, numbers/booleans/objects as JSON).
+ * Literal and expression bindings come first (the value the executor reads for an
+ * input port); a persisted `GraphValueTemplate` parameter is the fallback when no
+ * binding exists; without a binding, a plain configured `parameters[portId]` value
+ * is shown (strings as-is, numbers/booleans/objects as JSON).
  */
 export function graphPortValueBodyOf(binding: GraphInputBinding | undefined, parameterValue: unknown): string {
-  if (isGraphValueTemplateValue(parameterValue)) return parameterValue.expression;
   if (binding?.mode === 'literal') {
     const value = (binding as unknown as { value?: unknown }).value;
     return graphPortValueText(value);
@@ -208,6 +210,7 @@ export function graphPortValueBodyOf(binding: GraphInputBinding | undefined, par
     const expression = (binding as unknown as { expression?: unknown }).expression;
     return expression === undefined ? '' : String(expression);
   }
+  if (!binding && isGraphValueTemplateValue(parameterValue)) return parameterValue.expression;
   if (!binding && isGraphPlainParameterValue(parameterValue)) {
     return graphPortValueText(parameterValue);
   }

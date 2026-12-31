@@ -58,7 +58,7 @@ border-driven default. Run:
 npm test -- --include="**/theme-toggle-button.component.spec.ts"
 ```
 
-Story: `src/stories/theme-toggle.stories.ts`.
+Story: `src/lib/components/utils/theme-toggle/theme-toggle.stories.ts`.
 
 ## Theme override (`theme` input)
 

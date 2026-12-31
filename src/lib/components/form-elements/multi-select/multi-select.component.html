@@ -50,6 +50,7 @@
           [attr.aria-controls]="inputId() + '-listbox'"
           [attr.aria-labelledby]="inputId() + '-label'"
           [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-describedby]="resolvedAriaDescribedBy()"
           [attr.aria-activedescendant]="
             isOpen() && !searchable()
@@ -60,7 +61,7 @@
           (click)="toggleDropdown()"
           (keydown.enter)="handleTriggerEnter($event)"
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
-          (keydown.escape)="handleEscape()"
+          (keydown.escape)="handleEscape($event)"
           (keydown.arrowdown)="$event.preventDefault(); moveActive(1)"
           (keydown.arrowup)="$event.preventDefault(); moveActive(-1)"
           (keydown.home)="$event.preventDefault(); setActive(0)"
@@ -114,7 +115,12 @@
                 </div>
               }
             } @else {
-              <span [class]="resolvedTheme().placeholder">
+              <span
+                [class]="
+                  resolvedTheme().placeholder +
+                  (disabled() ? ' ' + resolvedTheme().placeholderDisabled : '')
+                "
+              >
                 {{
                   placeholder()
                     ? (placeholder() | translate)
@@ -168,7 +174,7 @@
                   (keydown.arrowdown)="handleTriggerArrow($event, 1)"
                   (keydown.arrowup)="handleTriggerArrow($event, -1)"
                   (keydown.enter)="handleTriggerEnter($event)"
-                  (keydown.escape)="handleEscape()"
+                  (keydown.escape)="handleEscape($event)"
                   (keydown.tab)="handleTab()"
                 />
               </div>
@@ -179,7 +185,7 @@
               aria-multiselectable="true"
               [attr.aria-labelledby]="inputId() + '-label'"
               tabindex="0"
-              (keydown.escape)="handleEscape()"
+              (keydown.escape)="handleEscape($event)"
               [class]="resolvedTheme().dropdownInner"
             >
               @for (option of visibleOptions(); track $index) {
@@ -195,7 +201,7 @@
                   (keydown.space)="
                     $event.preventDefault(); handleSelect(option.value)
                   "
-                  (keydown.escape)="handleEscape()"
+                  (keydown.escape)="handleEscape($event)"
                   [class]="resolvedTheme().option"
                   [ngClass]="optionStateClasses(option.value)"
                 >

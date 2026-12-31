@@ -86,20 +86,20 @@ test.describe('GraphForeachLoopNode (core.loop.foreach)', () => {
 
   test('double-click opens the unified split-view editor (R4-8)', async ({ page }) => {
     await openNodeEditor(page, 'GraphForeachLoopNode');
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Foreach');
+    await expect(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('Foreach');
     await expect(page.locator('ion-modal')).toBeHidden();
-    await inspection.locator('.graph-node-inspection__close').click();
+    await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 
   test('un-ran foreach split view has a CRUD center with port fields (R4-8)', async ({ page }) => {
     await openNodeEditor(page, 'GraphForeachLoopNode');
-    const inspection = page.locator('.graph-node-inspection');
+    const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
     expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
-    await inspection.locator('.graph-node-inspection__close').click();
+    await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 });
 

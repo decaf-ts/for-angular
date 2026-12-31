@@ -1,5 +1,0 @@
-# Planner report: BUG-21-12-2026-12
-
-Route: bug (open artifact BUG-21-12-2026-12 is source, no duplicate). Playbook: small-fix (planner fixed: test commit 58cbdfb2, fix commit c17c6022). Cause: `MathOutputModel.result` badge lacked `ariaLive: 'polite'`; badge component binds `[attr.aria-live]="ariaLive()"` and the barcode/code-editor route models set it. Decision: add `ariaLive: 'polite'` to the result badge `@uielement` props in `src/app/models/MathPageModel.ts` (one obvious shape, no proposals subagent) plus new `src/app/models/MathPageModel.spec.ts` guard. Files: 2 (src/app/models/MathPageModel.ts, src/app/models/MathPageModel.spec.ts). Score: 1/10. Regression test: required — new spec fails at 58cbdfb2 (`expected undefined to be 'polite'`), passes at c17c6022 (67 files / 390 tests); lint passes. Documented symbols: no new public symbol. Flow folder: `workdocs/ai/tasks/BUG-21-12-2026-12-math-model-route-result-badge-has-no-ari/`. Tokens: not available (planner input/output not exposed).
-
-STATUS: DONE

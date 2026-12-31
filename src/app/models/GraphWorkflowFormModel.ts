@@ -6,15 +6,18 @@ import { uielement, uimodel } from '@decaf-ts/ui-decorators';
  * (design spec §13 "Saving & validation" + §0.4 namespace decomposition).
  * The private scope is the user's own namespace; the remaining scopes widen the
  * decomposition to the department, project and company levels.
+ * Option texts are full locale keys under `graph.workflow.namespace.options.*`:
+ * the crud field derives that context from the `graph.workflow.namespace.label`
+ * label and translates keys containing `options` as-is.
  */
 export const GRAPH_WORKFLOW_NAMESPACE_SCOPES: {
   value: string;
   text: string;
 }[] = [
-  { value: 'private', text: 'graph.workflow.namespace.scope.private' },
-  { value: 'department', text: 'graph.workflow.namespace.scope.department' },
-  { value: 'project', text: 'graph.workflow.namespace.scope.project' },
-  { value: 'company', text: 'graph.workflow.namespace.scope.company' },
+  { value: 'private', text: 'graph.workflow.namespace.options.private' },
+  { value: 'department', text: 'graph.workflow.namespace.options.department' },
+  { value: 'project', text: 'graph.workflow.namespace.options.project' },
+  { value: 'company', text: 'graph.workflow.namespace.options.company' },
 ];
 
 /**

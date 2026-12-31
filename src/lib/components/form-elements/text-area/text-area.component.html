@@ -63,6 +63,7 @@
     (change)="handleChange($event)"
     (blur)="handleBlur($event)"
     (focus)="handleFocus($event)"
+    [attr.aria-required]="required() ? 'true' : null"
     [attr.aria-invalid]="error() ? true : null"
     [attr.aria-describedby]="describedBy()"
   ></textarea>

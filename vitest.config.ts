@@ -21,6 +21,8 @@ export default defineConfig({
   },
   test: {
     environment: './vitest.environment.ts',
+    testTimeout: 30000,
+    hookTimeout: 30000,
     maxWorkers: 2,
     isolate: true,
     reporters: ['default', ['junit', { outputFile: 'workdocs/reports/junit/junit.xml' }]],

@@ -1,55 +1,86 @@
-<ion-breadcrumbs class="graph-breadcrumbs" [maxItems]="4">
-  @for (step of steps(); track step.id) {
-    @if (step.route) {
-      <ion-breadcrumb class="graph-breadcrumbs__step" [routerLink]="step.route">
-        {{ step.labelKey | translate }}
-      </ion-breadcrumb>
-    } @else {
-      <ion-breadcrumb class="graph-breadcrumbs__step">
-        {{ step.labelKey | translate }}
-      </ion-breadcrumb>
+<nav [class]="theme.root">
+  <ol [class]="theme.list">
+    @for (step of steps(); track step.id) {
+      <li [class]="theme.item">
+        @if (step.route) {
+          <a
+            [routerLink]="step.route"
+            [class]="theme.link"
+          >{{ step.labelKey | translate }}</a>
+        } @else {
+          <span [class]="theme.step">{{ step.labelKey | translate }}</span>
+        }
+        <ngx-decaf-icon
+          name="chevron-right"
+          [size]="theme.separatorSize"
+          [class]="theme.separator"
+        />
+      </li>
     }
-  }
 
-  <ion-breadcrumb class="graph-breadcrumbs__current graph-breadcrumbs__rename">
-    @if (editing) {
-      <ion-input
-        #renameInput
-        class="graph-breadcrumbs__rename-input"
-        [value]="draftName"
-        (input)="draftName = $any($event.target).value"
-        (keydown.enter)="commitRename()"
-        (keydown.escape)="cancelRename()"
-        [attr.aria-label]="'graph.breadcrumbs.rename.aria' | translate"
-      ></ion-input>
-      <button
-        type="button"
-        class="graph-breadcrumbs__rename-action"
-        (click)="commitRename()"
-        [attr.aria-label]="'graph.breadcrumbs.rename.confirm' | translate"
-      >
-        <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
-      </button>
-      <button
-        type="button"
-        class="graph-breadcrumbs__rename-action"
-        (click)="cancelRename()"
-        [attr.aria-label]="'graph.breadcrumbs.rename.cancel' | translate"
-      >
-        <ion-icon name="close" aria-hidden="true"></ion-icon>
-      </button>
-    } @else {
-      <span class="graph-breadcrumbs__name">{{ workflowName() || ('graph.breadcrumbs.untitled' | translate) }}</span>
-      @if (renamable()) {
-        <button
-          type="button"
-          class="graph-breadcrumbs__rename-trigger"
-          (click)="startRename()"
-          [attr.aria-label]="'graph.breadcrumbs.rename.trigger' | translate"
-        >
-          <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
-        </button>
+    <li
+      #renameRoot
+      [class]="theme.item"
+    >
+      @if (editing) {
+        <div [class]="theme.renameGroup">
+          <label
+            class="sr-only"
+            [attr.for]="renameInputId"
+          >{{ 'graph.breadcrumbs.rename.aria' | translate }}</label>
+          <div [class]="theme.renameInput">
+            <ngx-decaf-input
+              #renameInput
+              [for]="renameInputId"
+              name="workflowName"
+              [value]="draftName"
+              (inputEvent)="handleRenameInput($event.value)"
+              (keydown.enter)="commitRename()"
+              (keydown.escape)="cancelRename()"
+            />
+          </div>
+          <ngx-decaf-button
+            shape="round"
+            fill="clear"
+            color="light"
+            [ariaLabel]="'graph.breadcrumbs.rename.confirm' | translate"
+            (clickEvent)="commitRename()"
+          >
+            <ngx-decaf-icon
+              name="check"
+              [size]="theme.actionIconSize"
+            />
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            shape="round"
+            fill="clear"
+            color="light"
+            [ariaLabel]="'graph.breadcrumbs.rename.cancel' | translate"
+            (clickEvent)="cancelRename()"
+          >
+            <ngx-decaf-icon
+              name="x"
+              [size]="theme.actionIconSize"
+            />
+          </ngx-decaf-button>
+        </div>
+      } @else {
+        <span [class]="theme.current">{{ workflowName() || ('graph.breadcrumbs.untitled' | translate) }}</span>
+        @if (renamable()) {
+          <ngx-decaf-button
+            shape="round"
+            fill="clear"
+            color="light"
+            [ariaLabel]="'graph.breadcrumbs.rename.trigger' | translate"
+            (clickEvent)="startRename()"
+          >
+            <ngx-decaf-icon
+              name="pencil"
+              [size]="theme.actionIconSize"
+            />
+          </ngx-decaf-button>
+        }
       }
-    }
-  </ion-breadcrumb>
-</ion-breadcrumbs>
+    </li>
+  </ol>
+</nav>

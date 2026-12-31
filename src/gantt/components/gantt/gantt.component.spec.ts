@@ -1,12 +1,13 @@
-import { Component, ElementRef, isSignal, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, input, isSignal, output, signal } from '@angular/core';
 import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { GanttConfigService } from '@worktile/gantt';
+import { GanttConfigService, GanttDate, NgxGanttModule, setDefaultTimeZone } from '@worktile/gantt';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import axe from 'axe-core';
 import { Subject, of } from 'rxjs';
 import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import type { GanttConfig, GanttTaskDateChangeEvent } from './theme';
@@ -817,7 +818,11 @@ describe('DcfGanttComponent', () => {
       close.click();
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      // The offcanvas emits closeEvent once the leave transition settled (320 ms fallback in jsdom).
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      });
       expect(dialog.hasAttribute('inert')).toBe(true);
       expect(document.activeElement).toBe(bar);
     });
@@ -1859,6 +1864,187 @@ describe('DcfGanttComponent', () => {
     expect(activeColors).not.toEqual(inactiveColors);
   });
 
+  describe('height by rows, read-only help and theme', () => {
+    const canvasOf = (fixture: ComponentFixture<unknown>): HTMLElement =>
+      fixture.nativeElement.querySelector('.dcf-gantt-canvas');
+    const contentHeight = (fixture: ComponentFixture<unknown>): string =>
+      canvasOf(fixture).style.getPropertyValue('--dcf-gantt-content-height');
+    const helpOf = (fixture: ComponentFixture<unknown>): HTMLElement =>
+      fixture.nativeElement.querySelector('.dcf-gantt-help');
+
+    it('keeps the classes, the help and the shortcuts of an editable gantt when no new input is set', () => {
+      const fixture = render();
+      expect(canvasOf(fixture).className.split(/\s+/).sort()).toEqual(ganttTheme.canvas.split(' ').sort());
+      expect(canvasOf(fixture).hasAttribute('data-auto-height')).toBe(false);
+      expect(contentHeight(fixture)).toBe('');
+      expect(helpOf(fixture).className.split(/\s+/).sort()).toEqual(ganttTheme.help.split(' ').sort());
+      expect(helpOf(fixture).textContent?.trim()).toBe('translated:component.gantt.keyboard_help');
+      expect(appendBar(fixture).getAttribute('aria-keyshortcuts')).toBe(
+        'Enter Space E Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight [ ]'
+      );
+    });
+
+    it('autoHeight follows the visible rows and drops the rows of a collapsed group, keeping the focus', async () => {
+      const fixture = render({ items: GROUPED_TASKS.slice(0, 3), config: GROUPED_CONFIG });
+      fixture.componentRef.setInput('autoHeight', true);
+      await renderVendorBars(fixture);
+      // 36 header + 5 rows of 32 (3 tasks, 2 groups) + 2 border
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(contentHeight(fixture)).toBe('198px');
+      });
+      const toggleOf = (): HTMLElement =>
+        fixture.nativeElement.querySelector('.gantt-table-group .gantt-table-group-title');
+      const toggle = toggleOf();
+      // the vendor toggle is a plain element: the spec makes it focusable to follow the focus
+      toggle.tabIndex = 0;
+      toggle.focus();
+      toggle.click();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(contentHeight(fixture)).toBe('134px');
+      });
+      expect(toggleOf().classList.contains('expanded')).toBe(false);
+      expect(document.activeElement).toBe(toggleOf());
+      expect(fixture.nativeElement.querySelector('[aria-live="polite"]').textContent.trim()).toBe('');
+    });
+
+    it('autoHeight adds the height of the horizontal scrollbar', async () => {
+      const fixture = render();
+      await renderVendorBars(fixture);
+      const main = fixture.nativeElement.querySelector('.gantt-main-container') as HTMLElement;
+      Object.defineProperties(main, {
+        offsetHeight: { configurable: true, value: 215 },
+        clientHeight: { configurable: true, value: 200 },
+      });
+      fixture.componentRef.setInput('autoHeight', true);
+      // 36 header + 4 rows of 32 + 15 scrollbar + 2 border
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(contentHeight(fixture)).toBe('181px');
+      });
+    });
+
+    it('autoHeight stops at the fixed height of the canvas', async () => {
+      const items = Array.from({ length: 40 }, (_, index) => ({ ...TASKS[0], id: `t${index}` }));
+      const fixture = render({ items });
+      fixture.componentRef.setInput('autoHeight', true);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(contentHeight(fixture)).toBe('1318px');
+      });
+      const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+      expect(stylesheet).toContain('height: min(var(--dcf-gantt-content-height), 32rem);');
+      expect(stylesheet).toMatch(
+        /@media \(max-width: \$dcf-media-sm\) \{\s*\.dcf-gantt \.dcf-gantt-canvas\[data-auto-height\] \{\s*height: min\(var\(--dcf-gantt-content-height\), 24rem\);/
+      );
+    });
+
+    it.each([
+      ['readonly', 'keyboard_help_readonly'],
+      ['disabled', 'keyboard_help_disabled'],
+    ])('names no edit action when %s', (input, key) => {
+      const fixture = render();
+      fixture.componentRef.setInput(input, true);
+      fixture.detectChanges();
+      expect(helpOf(fixture).textContent?.trim()).toBe(`translated:component.gantt.${key}`);
+      expect(appendBar(fixture).getAttribute('aria-keyshortcuts')).toBe('Enter Space E');
+      for (const lang of ['en', 'pt']) {
+        const catalog = JSON.parse(readFileSync(join(process.cwd(), `src/lib/i18n/data/${lang}.json`), 'utf-8'));
+        expect(catalog.component.gantt[key]).toBeTruthy();
+        expect(catalog.component.gantt[key]).not.toMatch(/Alt\+|\[|\]|progress/i);
+      }
+      fixture.componentRef.setInput('keyboardHelp', 'Own help');
+      fixture.detectChanges();
+      expect(helpOf(fixture).textContent?.trim()).toBe('Own help');
+    });
+
+    it('follows the bars when dragging is off or no task is editable, and ignores loading', () => {
+      const help = (fixture: ComponentFixture<unknown>): string | undefined => helpOf(fixture).textContent?.trim();
+      const fixture = render();
+      fixture.componentRef.setInput('draggable', false);
+      fixture.detectChanges();
+      expect(appendBar(fixture).getAttribute('aria-keyshortcuts')).toBe('Enter Space E');
+      expect(help(fixture)).toBe('translated:component.gantt.keyboard_help_readonly');
+      fixture.componentRef.setInput('draggable', true);
+      fixture.componentRef.setInput('loading', true);
+      fixture.detectChanges();
+      expect(help(fixture)).toBe('translated:component.gantt.keyboard_help');
+      fixture.componentRef.setInput('loading', false);
+      fixture.componentRef.setInput('items', [TASKS[3]]);
+      fixture.detectChanges();
+      expect(help(fixture)).toBe('translated:component.gantt.keyboard_help_readonly');
+    });
+
+    it('names no edit shortcut on the locked bar of an editable gantt', () => {
+      expect(appendBar(render(), 'locked').getAttribute('aria-keyshortcuts')).toBe('Enter Space E');
+    });
+
+    it('read-only still selects, opens the detail and returns the focus to the bar', async () => {
+      const fixture = render({ translations: { Alpha: 'Alpha' } });
+      fixture.componentRef.setInput('readonly', true);
+      fixture.detectChanges();
+      const bar = appendBar(fixture);
+      const selected = vi.fn();
+      const edit = vi.fn();
+      fixture.componentInstance.taskSelectedEvent.subscribe(selected);
+      fixture.componentInstance.taskEditRequestedEvent.subscribe(edit);
+      const press = (key: string): boolean => bar.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      expect(bar.getAttribute('tabindex')).toBe('0');
+      press('Enter');
+      press(' ');
+      expect(selected).toHaveBeenCalledTimes(2);
+      press('e');
+      expect(edit).toHaveBeenCalledTimes(1);
+      fixture.detectChanges();
+      press('Escape');
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(bar);
+      });
+    });
+
+    it('showHelp false hides the help on screen and keeps it as the description', () => {
+      const fixture = render();
+      fixture.componentRef.setInput('showHelp', false);
+      fixture.detectChanges();
+      const region = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+      expect(helpOf(fixture).classList.contains('sr-only')).toBe(true);
+      expect(helpOf(fixture).classList.contains('text-sm')).toBe(false);
+      expect(region.getAttribute('aria-describedby')).toBe(helpOf(fixture).id);
+    });
+
+    it('theme replaces the given slot only and undefined restores the defaults', () => {
+      const fixture = render();
+      const title = (): string => fixture.nativeElement.querySelector('.dcf-gantt-title').className;
+      const toolbar = (): string => fixture.nativeElement.querySelector('.dcf-gantt-toolbar').className;
+      const [defaultTitle, defaultToolbar] = [title(), toolbar()];
+      fixture.componentRef.setInput('theme', { title: 'text-lg' });
+      fixture.detectChanges();
+      expect(title()).toContain('text-lg');
+      expect(title()).not.toContain('text-base');
+      expect(toolbar()).toBe(defaultToolbar);
+      fixture.componentRef.setInput('theme', undefined);
+      fixture.detectChanges();
+      expect(title().split(' ').sort()).toEqual(defaultTitle.split(' ').sort());
+    });
+
+    it.each([false, true])('has no serious or critical axe finding with the new inputs (dark: %s)', async (dark) => {
+      const fixture = render();
+      (TestBed.inject(NgxMediaService).isDarkModeSignal as unknown as { set(value: boolean): void }).set(dark);
+      fixture.componentRef.setInput('readonly', true);
+      fixture.componentRef.setInput('autoHeight', true);
+      fixture.componentRef.setInput('showHelp', false);
+      await renderVendorBars(fixture);
+      const results = await axe.run(fixture.nativeElement, { rules: { 'color-contrast': { enabled: false } } });
+      expect(
+        results.violations
+          .filter(({ impact }) => impact === 'serious' || impact === 'critical')
+          .map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.target) }))
+      ).toEqual([]);
+    });
+  });
+
   describe('accessibility contract', () => {
     it('names the region with the label and describes it by the keyboard help without a dangling id', () => {
       const fixture = render();
@@ -1987,4 +2173,95 @@ describe('DcfGanttComponent', () => {
       expect(getComputedStyle(bar).minWidth).toBe('24px');
     });
   });
+});
+
+@Component({
+  selector: 'ngx-gantt',
+  standalone: true,
+  template: '',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+class FakeGanttComponent {
+  readonly items = input<unknown>();
+  readonly groups = input<unknown>();
+  readonly viewType = input<unknown>();
+  readonly start = input<unknown>();
+  readonly end = input<unknown>();
+  readonly draggable = input<boolean>();
+  readonly selectable = input<boolean>();
+  readonly showToolbar = input<boolean>();
+  readonly showTodayLine = input<boolean>();
+  readonly viewTypeChange = output<unknown>();
+  readonly selectedChange = output<unknown>();
+  readonly barClick = output<unknown>();
+  readonly dragStarted = output<unknown>();
+  readonly expandChange = output<unknown>();
+  readonly dragEnded = output<unknown>();
+}
+
+describe('DcfGanttComponent vendor instants', () => {
+  const cases = [
+    {
+      name: 'before 1970',
+      task: { id: 'pre', title: 'Before 1970', start: '1968-05-01', end: '1968-05-02' },
+      item: [new Date(1968, 4, 1), new Date(1968, 4, 2)],
+      range: [new Date(1968, 3, 30), new Date(1968, 4, 3)],
+    },
+    {
+      name: 'before 2001-09-09',
+      task: { id: 'old', title: 'Year 2000', start: '2000-01-01', end: '2000-01-02' },
+      item: [new Date(2000, 0, 1), new Date(2000, 0, 2)],
+      range: [new Date(1999, 11, 31), new Date(2000, 0, 3)],
+    },
+    {
+      name: 'across the 2001-09-09 limit',
+      task: { id: 'edge', title: 'Crossing', start: '2001-09-08', end: '2001-09-11' },
+      item: [new Date(2001, 8, 8), new Date(2001, 8, 11)],
+      range: [new Date(2001, 8, 7), new Date(2001, 8, 12)],
+    },
+    {
+      name: 'after 2001-09-09',
+      task: { id: 'newer', title: 'Recent', start: '2024-03-01', end: '2024-03-03' },
+      item: [new Date(2024, 2, 1), new Date(2024, 2, 3)],
+      range: [new Date(2024, 1, 29), new Date(2024, 2, 4)],
+    },
+  ];
+
+  afterEach(() => {
+    setDefaultTimeZone(undefined as unknown as string);
+  });
+
+  for (const entry of cases) {
+    it(`hands the vendor instants the vendor reads correctly for ${entry.name}`, () => {
+      configure();
+      TestBed.overrideComponent(DcfGanttComponent, {
+        remove: { imports: [NgxGanttModule] },
+        add: { imports: [FakeGanttComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      });
+      const fixture = TestBed.createComponent(DcfGanttComponent<Task>);
+      fixture.componentRef.setInput('items', [entry.task]);
+      fixture.componentRef.setInput('config', CONFIG);
+      fixture.detectChanges();
+      const vendor = fixture.debugElement.query(By.directive(FakeGanttComponent))
+        .componentInstance as FakeGanttComponent;
+      const item = (vendor.items() as { start?: unknown; end?: unknown }[])[0];
+
+      setDefaultTimeZone('Asia/Kolkata');
+      const handed = [
+        ['timeline start', vendor.start(), entry.range[0]],
+        ['timeline end', vendor.end(), entry.range[1]],
+        ['task start', item.start, entry.item[0]],
+        ['task end', item.end, entry.item[1]],
+      ] as const;
+      for (const [label, value, expected] of handed) {
+        expect(value, `${entry.name} ${label} handed`).toBeDefined();
+        const converted = new GanttDate(value as Date);
+        expect(converted.getTime(), `${entry.name} ${label} instant`).toBe(expected.getTime());
+        expect((converted.value as unknown as { timeZone?: string }).timeZone, `${entry.name} ${label} zone`).toBe(
+          'Asia/Kolkata'
+        );
+      }
+      fixture.destroy();
+    });
+  }
 });
