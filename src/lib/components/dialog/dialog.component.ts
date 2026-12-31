@@ -79,7 +79,9 @@ const FOCUSABLE =
  * (the library confirmation) is shown above it and gets Tab and Escape until it is dismissed. The overlay
  * animates through `DcfAnimationDirective` (`medium` speed): the scrim fades and the dialog surface follows the
  * {@link animation} preset. The width follows the {@link size}
- * preset; the user can maximise the dialog ({@link fullscreenToggle}) and drag it to another size
+ * preset; {@link bodySize} `blank` drops the body padding so content reaches the dialog edges and
+ * {@link maxHeight} `inherit` caps the height by the {@link size} preset while `auto` grows up to
+ * the screen. The user can maximise the dialog ({@link fullscreenToggle}) and drag it to another size
  * or resize it with the arrow keys ({@link resizable}), and both reset when it closes. Every visual class comes from
  * {@link dialogTheme} through the merged {@link resolvedTheme}; the host palette follows {@link NgxMediaService}.
  * @class DcfDialogComponent
@@ -156,6 +158,17 @@ export class DcfDialogComponent implements IDecafComponent, OnInit, AfterContent
   readonly headless = input(false);
   /** @description Width preset of the dialog. */
   readonly size = input<DialogSize>('default');
+  /**
+   * @description Padding of the body, like the body size of the decaf card: `blank` lets the
+   * content reach the dialog edges, with the header and footer keeping their own padding.
+   */
+  readonly bodySize = input<'default' | 'blank'>('default');
+  /**
+   * @description How tall the dialog may grow with its content: `inherit` stops at the limit that
+   * follows the {@link size} preset (its width × 1.2), `auto` goes on up to the screen.
+   * Fullscreen and a resize go past the limit.
+   */
+  readonly maxHeight = input<'inherit' | 'auto'>('inherit');
   /** @description Whether the header offers the fullscreen toggle. */
   readonly fullscreenToggle = input(false);
   /** @description Whether the user can resize the dialog, by dragging its handle or with the arrow keys on it. */
@@ -235,6 +248,12 @@ export class DcfDialogComponent implements IDecafComponent, OnInit, AfterContent
     if (this.fullscreen()) return this.resolvedTheme().fullscreen;
     return this.activeSize() ? this.resolvedTheme().resized : this.resolvedTheme().size[this.size()];
   });
+  /** @description The one theme class string that limits the height of the dialog now. */
+  readonly heightClass = computed(() =>
+    this.maxHeight() === 'auto' || this.fullscreen() || this.activeSize()
+      ? this.resolvedTheme().uncapped
+      : this.resolvedTheme().heightCap[this.size()]
+  );
   /** @description Caller label of the fullscreen toggle in its current state. */
   readonly fullscreenLabel = computed(() => (this.fullscreen() ? this.collapseLabel() : this.expandLabel()));
   /** @description Translation key of the fullscreen toggle in its current state. */

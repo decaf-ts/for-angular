@@ -20,8 +20,9 @@
       [ngClass]="[
         resolvedTheme().dialog,
         sizeClass(),
+        heightClass(),
         fullscreen() ? '' : resolvedTheme().windowed,
-        headless() ? resolvedTheme().headless : resolvedTheme().framed,
+        headless() ? resolvedTheme().headless : bodySize() === 'blank' ? resolvedTheme().framedBlank : resolvedTheme().framed,
         className(),
       ]"
       [style.width.px]="activeSize()?.width"
@@ -91,7 +92,7 @@
           </div>
         </header>
         @if (hasBody()) {
-          <div [ngClass]="[resolvedTheme().body, contentClassName()]" data-dialog-scroll data-testid="dialog-body">
+          <div [ngClass]="[bodySize() === 'blank' ? resolvedTheme().bodyBlank : resolvedTheme().body, contentClassName()]" data-dialog-scroll data-testid="dialog-body">
             <ng-container [ngTemplateOutlet]="bodySlot" />
           </div>
         }

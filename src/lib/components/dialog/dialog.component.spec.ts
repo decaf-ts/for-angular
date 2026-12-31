@@ -21,6 +21,7 @@ import { DcfDialogComponent } from './dialog.component';
 import { dialogLayerCount, resetDialogLayers } from './dialog-layer-stack';
 import type { DialogAnimation, DialogSize, IDialogTheme } from './theme';
 import { dialogTheme as theme } from './theme';
+import { dialogSectionTheme } from '../dialog-section/theme';
 
 type PopoverElement = { showPopover?: () => void };
 
@@ -64,6 +65,8 @@ class StackHostComponent {
       contentClassName="caller-body"
       titleClassName="caller-title"
       [headless]="headless()"
+      [bodySize]="bodySize()"
+      [maxHeight]="maxHeight()"
       [theme]="theme()"
       [fullscreenToggle]="true"
       [resizable]="true"
@@ -85,6 +88,8 @@ class StackHostComponent {
 class SlotsHostComponent {
   readonly open = signal(true);
   readonly size = signal<DialogSize>('default');
+  readonly bodySize = signal<'default' | 'blank'>('default');
+  readonly maxHeight = signal<'inherit' | 'auto'>('inherit');
   readonly headless = signal(false);
   readonly body = signal(true);
   readonly nested = signal(true);
@@ -396,30 +401,38 @@ describe('DcfDialogComponent', () => {
       expect(overlayOf(fixture).className).not.toContain('backdrop-blur');
     });
 
-    it('animates the overlay through the dcfAnimation directive: fading scrim, medium speed, surface preset', () => {
+    it('animates the overlay through the dcfAnimation directive: slide-bottom scrim, fast in, slow out, surface preset', () => {
       const { fixture } = mount();
       const animationOf = (): DcfAnimationDirective =>
         fixture.debugElement.query(By.directive(DcfAnimationDirective)).injector.get(DcfAnimationDirective);
       const dir = animationOf();
       expect(isSignal(dir.animationSpeed)).toBe(true);
-      expect(dir.animationSpeed()).toBe('medium');
-      expect(dir.enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-slide-bottom-small');
+      expect(isSignal(dir.animationLeaveSpeed)).toBe(true);
+      expect(dir.animationSpeed()).toBe('fast');
+      expect(dir.animationLeaveSpeed()).toBe('slow');
+      expect(dir.enterAnimation).toBe(
+        'dcf-animation-slide-bottom-small dcf-animation-fast dcf-animation-child-slide-bottom-small'
+      );
       expect(dir.leaveAnimation).toBe(
-        'dcf-animation-fade dcf-animation-medium dcf-animation-reverse dcf-animation-child-slide-bottom-small'
+        'dcf-animation-slide-bottom-small dcf-animation-slow dcf-animation-reverse dcf-animation-child-slide-bottom-small'
       );
 
       fixture.componentRef.setInput('animation', 'fade');
       fixture.detectChanges();
-      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-fade');
+      expect(animationOf().enterAnimation).toBe(
+        'dcf-animation-slide-bottom-small dcf-animation-fast dcf-animation-child-fade'
+      );
 
       fixture.componentRef.setInput('animation', 'scale');
       fixture.detectChanges();
-      expect(animationOf().enterAnimation).toBe('dcf-animation-fade dcf-animation-medium dcf-animation-child-scale');
+      expect(animationOf().enterAnimation).toBe(
+        'dcf-animation-slide-bottom-small dcf-animation-fast dcf-animation-child-scale'
+      );
 
       fixture.componentRef.setInput('animation', 'bogus' as DialogAnimation);
       fixture.detectChanges();
       expect(animationOf().enterAnimation).toBe(
-        'dcf-animation-fade dcf-animation-medium dcf-animation-child-slide-bottom-small'
+        'dcf-animation-slide-bottom-small dcf-animation-fast dcf-animation-child-slide-bottom-small'
       );
     });
 
@@ -991,6 +1004,7 @@ describe('DcfDialogComponent', () => {
         theme.dialog,
         theme.windowed,
         theme.size.default,
+        theme.heightCap.default,
         theme.framed,
         theme.header,
         theme.heading,
@@ -1003,7 +1017,10 @@ describe('DcfDialogComponent', () => {
       ]) {
         expectSlotRendered(slot);
       }
-      expectClasses(dialogOf(fixture), `${theme.dialog} ${theme.windowed} ${theme.size.default} ${theme.framed}`);
+      expectClasses(
+        dialogOf(fixture),
+        `${theme.dialog} ${theme.windowed} ${theme.size.default} ${theme.heightCap.default} ${theme.framed}`
+      );
       expectClasses(byTestId(fixture, 'dialog-header'), theme.header);
       expectClasses(byTestId(fixture, 'dialog-header')!.firstElementChild, theme.heading);
       expectClasses(byTestId(fixture, 'dialog-header')!.querySelector('h2')!.parentElement, theme.titleRow);
@@ -1013,6 +1030,74 @@ describe('DcfDialogComponent', () => {
       expectClasses(byTestId(fixture, 'dialog-body'), theme.body);
       expectClasses(byTestId(fixture, 'dialog-footer'), theme.footer);
       expectClasses(byTestId(fixture, 'dialog-resize-handle'), theme.resizeHandle);
+    });
+
+    it('renders the blank body and height cap slots', () => {
+      const fixture = render(SlotsHostComponent);
+      fixture.componentInstance.bodySize.set('blank');
+      fixture.detectChanges();
+      expectSlotRendered(theme.framedBlank);
+      expectSlotRendered(theme.bodyBlank);
+      expectClasses(dialogOf(fixture), theme.framedBlank);
+      expectClasses(dialogOf(fixture), 'gap-4 p-5', false);
+      expectClasses(byTestId(fixture, 'dialog-body'), theme.bodyBlank);
+      expectClasses(byTestId(fixture, 'dialog-body'), '-mx-5 px-5', false);
+
+      fixture.componentInstance.maxHeight.set('auto');
+      fixture.detectChanges();
+      expectSlotRendered(theme.uncapped);
+      expectClasses(dialogOf(fixture), theme.uncapped);
+      expectClasses(dialogOf(fixture), theme.heightCap.default, false);
+
+      fixture.componentInstance.maxHeight.set('inherit');
+      fixture.componentInstance.bodySize.set('default');
+      fixture.detectChanges();
+      expectClasses(dialogOf(fixture), theme.heightCap.default);
+      expectClasses(dialogOf(fixture), theme.framed);
+      expectClasses(byTestId(fixture, 'dialog-body'), theme.body);
+    });
+
+    it('caps the height by the preset, and uncaps it with maxHeight auto, fullscreen and a resize', () => {
+      const { fixture } = mount({ resizable: true, fullscreenToggle: true });
+      for (const preset of Object.keys(theme.heightCap) as DialogSize[]) {
+        fixture.componentRef.setInput('size', preset);
+        fixture.detectChanges();
+        expectClasses(dialogOf(fixture), theme.heightCap[preset]);
+        expectClasses(dialogOf(fixture), theme.uncapped, preset === 'full');
+      }
+      fixture.componentRef.setInput('size', 'large');
+      fixture.componentRef.setInput('maxHeight', 'auto');
+      fixture.detectChanges();
+      expectClasses(dialogOf(fixture), theme.uncapped);
+      expectClasses(dialogOf(fixture), theme.heightCap.large, false);
+
+      fixture.componentRef.setInput('maxHeight', 'inherit');
+      fixture.detectChanges();
+      expectClasses(dialogOf(fixture), theme.heightCap.large);
+      innerButton(fixture, 'dialog-fullscreen').click();
+      fixture.detectChanges();
+      expectClasses(dialogOf(fixture), theme.uncapped);
+      innerButton(fixture, 'dialog-fullscreen').click();
+      fixture.detectChanges();
+      expectClasses(dialogOf(fixture), theme.heightCap.large);
+
+      const mask = overlayOf(fixture);
+      vi.spyOn(dialogOf(fixture)!, 'getBoundingClientRect').mockReturnValue({ width: 500, height: 400 } as DOMRect);
+      Object.defineProperty(mask, 'clientWidth', { configurable: true, value: 1032 });
+      Object.defineProperty(mask, 'clientHeight', { configurable: true, value: 732 });
+      mask.style.padding = '16px';
+      const event = (type: string, x: number, y: number): MouseEvent => {
+        const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+        Object.defineProperty(e, 'pointerId', { value: 1 });
+        return e;
+      };
+      const handle = byTestId(fixture, 'dialog-resize-handle')!;
+      handle.dispatchEvent(event('pointerdown', 10, 10));
+      handle.dispatchEvent(event('pointermove', 60, 40));
+      handle.dispatchEvent(event('pointerup', 60, 40));
+      fixture.detectChanges();
+      expectClasses(dialogOf(fixture), theme.uncapped);
+      expectClasses(dialogOf(fixture), theme.heightCap.large, false);
     });
 
     it('renders the description, headless and fullscreen slots', () => {
@@ -1097,8 +1182,10 @@ describe('DcfDialogComponent', () => {
     });
 
     it('[C28] pairs every colour utility with its dark variant or a palette token', () => {
-      const slots = Object.values(theme).flatMap((slot) =>
-        typeof slot === 'string' ? [slot] : typeof slot === 'object' ? Object.values(slot) : []
+      const slots = [theme, dialogSectionTheme].flatMap((map) =>
+        Object.values(map).flatMap((slot) =>
+          typeof slot === 'string' ? [slot] : typeof slot === 'object' ? Object.values(slot) : []
+        )
       );
       const colour =
         /^(bg|text|border|ring|outline|shadow|fill|stroke|from|via|to|divide|decoration|caret|accent|placeholder)-(\[.+\]|\(.+\)|white|black|(?:[a-z]+-)*[a-z]+-\d{2,3})(?:\/.+)?$/;

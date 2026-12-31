@@ -46,6 +46,10 @@ export const DIALOG_DEFAULT_ANIMATION: DialogAnimation = 'slide-bottom';
  * @property {string} dialog - Dialog surface: column layout and elevated colours.
  * @property {string} windowed - Corners, border and shadow, dropped in fullscreen.
  * @property {Readonly<Record<DialogSize, string>>} size - Width cap of each `size` preset.
+ * @property {Readonly<Record<DialogSize, string>>} heightCap - Height limit of each `size`
+ * preset (its width × 1.2), used by `maxHeight="inherit"`.
+ * @property {string} uncapped - Height limit of the screen: `maxHeight="auto"`, fullscreen and a
+ * resized dialog.
  * @property {string} fullscreen - Dialog size in fullscreen; replaces the preset.
  * @property {string} resized - Dialog limits after a resize; replaces the preset, whose width
  * cap would hold the new width back.
@@ -53,6 +57,10 @@ export const DIALOG_DEFAULT_ANIMATION: DialogAnimation = 'slide-bottom';
  * @property {number} resizeStep - Pixels an arrow key on the resize handle changes the size by.
  * @property {number} resizeLargeStep - The same with Shift.
  * @property {string} framed - Dialog padding and rhythm when it renders header, body and footer.
+ * @property {string} framedBlank - Framed dialog with `bodySize="blank"`: no padding of its own;
+ * header and footer keep theirs.
+ * @property {string} bodyBlank - Body with `bodySize="blank"`: no padding or margins; hands its
+ * height limit to the content.
  * @property {string} headless - Dialog scrolling when the caller's content is alone in it.
  * @property {string} header - Header row: heading on the start side, controls on the end side.
  * @property {string} heading - Growing cell that holds the title.
@@ -76,12 +84,16 @@ export interface IDialogTheme {
   readonly dialog: string;
   readonly windowed: string;
   readonly size: Readonly<Record<DialogSize, string>>;
+  readonly heightCap: Readonly<Record<DialogSize, string>>;
+  readonly uncapped: string;
   readonly fullscreen: string;
   readonly resized: string;
   readonly minSize: IDialogSize;
   readonly resizeStep: number;
   readonly resizeLargeStep: number;
   readonly framed: string;
+  readonly framedBlank: string;
+  readonly bodyBlank: string;
   readonly headless: string;
   readonly header: string;
   readonly heading: string;
@@ -110,7 +122,7 @@ export const dialogTheme = {
   overlayInset: 'p-4',
   overlayBlur: 'backdrop-blur-sm',
   dialog:
-    'relative flex max-h-full w-full flex-col bg-white text-gray-900 outline-none dark:bg-gray-800 dark:text-gray-100',
+    'relative flex w-full flex-col bg-white text-gray-900 outline-none dark:bg-gray-800 dark:text-gray-100',
   windowed: 'rounded-xl border border-gray-200 shadow-2xl dark:border-gray-700',
   size: {
     small: 'max-w-sm',
@@ -120,12 +132,23 @@ export const dialogTheme = {
     expand: 'max-w-6xl',
     full: 'h-full max-w-full',
   },
+  heightCap: {
+    small: 'max-h-[min(100%,28.8rem)]',
+    default: 'max-h-[min(100%,38.4rem)]',
+    large: 'max-h-[min(100%,50.4rem)]',
+    xlarge: 'max-h-[min(100%,67.2rem)]',
+    expand: 'max-h-[min(100%,86.4rem)]',
+    full: 'max-h-full',
+  },
+  uncapped: 'max-h-full',
   fullscreen: 'h-dvh max-w-none',
   resized: 'max-w-full shrink-0',
   minSize: { width: 320, height: 200 },
   resizeStep: 16,
   resizeLargeStep: 64,
   framed: 'gap-4 overflow-hidden p-5',
+  framedBlank: 'overflow-hidden [&>header]:p-5 [&>footer]:p-5',
+  bodyBlank: 'flex min-h-0 flex-1 flex-col overflow-auto rounded-b-xl [&>*]:min-h-0',
   headless: 'overflow-auto',
   header: 'flex shrink-0 items-start justify-between gap-3',
   heading: 'min-w-0 flex-1',

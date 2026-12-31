@@ -2,11 +2,12 @@
  * @module stories/dialog
  * @description Storybook stories for {@link DcfDialogComponent}.
  * @summary Covers the dialog frame driven by Controls: every input (title, description,
- * classes, headless, the six size presets, fullscreen toggle, resize, backdrop blur, shortcut
- * scope, close/expand/collapse labels, escape and close-disabled switches, the animation preset,
- * `theme` override and the `IDecafComponent` surface), the projected title-icon/actions/body/footer
- * slots, the closed state with its reopen trigger, an empty dialog without projected regions, a
- * story per animation preset, and the closing `Dark mode` story. The dialog is a top-layer overlay, so it opens over the page (`NO_FRAME`)
+ * classes, headless, the six size presets, `bodySize` blank, `maxHeight` inherit/auto, fullscreen
+ * toggle, resize, backdrop blur, shortcut scope, close/expand/collapse labels, escape and
+ * close-disabled switches, the animation preset, `theme` override and the `IDecafComponent`
+ * surface), the projected title-icon/actions/body/footer slots, the closed state with its reopen
+ * trigger, an empty dialog without projected regions, a story per animation preset, and the
+ * closing `Dark mode` story. The dialog is a top-layer overlay, so it opens over the page (`NO_FRAME`)
  * and each story renders the real component open with a trigger behind it. Deliberate
  * omissions: none — the six presets each have a story because a top-layer overlay cannot show
  * them side by side.
@@ -68,6 +69,8 @@ function dialogTemplate(content: string = BODY + FOOTER): string {
       [contentClassName]="contentClassName"
       [headless]="headless"
       [size]="size"
+      [bodySize]="bodySize"
+      [maxHeight]="maxHeight"
       [fullscreenToggle]="fullscreenToggle"
       [resizable]="resizable"
       [backdropBlur]="backdropBlur"
@@ -100,6 +103,8 @@ const baselineArgs = {
   contentClassName: '',
   headless: false,
   size: 'default' as DialogSize,
+  bodySize: 'default' as 'default' | 'blank',
+  maxHeight: 'inherit' as 'inherit' | 'auto',
   fullscreenToggle: false,
   resizable: false,
   backdropBlur: true,
@@ -126,6 +131,14 @@ const meta: Meta<DcfDialogComponent> = {
       animation: {
         control: 'select',
         options: ['slide-bottom', 'fade', 'scale'],
+      },
+      bodySize: {
+        control: 'inline-radio',
+        options: ['default', 'blank'],
+      },
+      maxHeight: {
+        control: 'inline-radio',
+        options: ['inherit', 'auto'],
       },
     },
     render: (args) => ({
@@ -255,6 +268,26 @@ export const CloseDisabled: Story = {
 export const CloseOnEscapeOff: Story = {
   name: 'Close on escape off',
   args: { closeOnEscape: false, title: 'Close on escape off' },
+};
+
+/**
+ * @description Blank body padding.
+ * @summary `bodySize="blank"` drops the dialog and body padding so the content reaches the dialog
+ * edges, while the header and footer keep their padding.
+ */
+export const BlankBody: Story = {
+  name: 'Body size — blank',
+  args: { bodySize: 'blank', title: 'Blank body' },
+};
+
+/**
+ * @description Height cap up to the screen.
+ * @summary `maxHeight="auto"` lets the dialog grow with its content up to the screen instead of
+ * the `size` preset cap.
+ */
+export const AutoHeight: Story = {
+  name: 'Max height — auto',
+  args: { maxHeight: 'auto', size: 'large', title: 'Auto height' },
 };
 
 /**
