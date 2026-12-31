@@ -2,8 +2,9 @@
 
 Shared dialog frame: top-layer overlay (`popover="manual"`), focus handling, Escape and Tab
 order between stacked dialogs, header/body/footer regions, width presets, fullscreen and resize.
-The caller owns the content and the `open` state. Do not confuse it with `ngx-decaf-modal`, which
-wraps Ionic's `ion-modal`.
+The caller owns the content and the `open` state. `ngx-decaf-dialog-section` is the companion
+content block for the body (wraps long lines and scrolls only vertically). Do not confuse it with
+`ngx-decaf-modal`, which wraps Ionic's `ion-modal`.
 
 ## Consumer API
 
@@ -30,6 +31,8 @@ wraps Ionic's `ion-modal`.
 | `size` | input, `"default"` | `small`, `default`, `large`, `xlarge`, `expand` or `full`. |
 | `headless` | input, `false` | Default content alone in the dialog: no header, close button, body region, footer or handle. |
 | `fullscreenToggle`, `resizable` | input, `false` | Header toggle and corner resize handle (drag, or arrow keys on it). No handle when headless, fullscreen or `size="full"`. |
+| `maxHeight` | input, `"inherit"` | `"inherit"` limits the height by the `size` preset (its width × 1.2, never past the screen); `"auto"` grows with the content up to the screen. Fullscreen and a resize go past the limit (theme slots `heightCap`, `uncapped`). |
+| `bodySize` | input, `"default"` | `"blank"` drops the body and side padding, so the content reaches the dialog edges (as the decaf card `blank` size); header and footer keep theirs (theme slots `framedBlank`, `bodyBlank`). The content may shrink to the dialog, so one with its own scroll area scrolls inside itself; otherwise the body scrolls. |
 | `backdropBlur` | input, `true` | Blur of the page behind the mask. |
 | `animation` | input, `"slide-bottom"` | Surface preset through `DcfAnimationDirective`'s `animationChild`: `slide-bottom` (rises 10px while fading), `fade` or `scale`. The scrim always fades; an unknown value falls back to `slide-bottom`. |
 | `shortcutModal` | input | Shortcut scope, written to `data-shortcut-modal`. |
@@ -47,7 +50,7 @@ wraps Ionic's `ion-modal`.
 - `role="dialog"`, `aria-modal="true"`, `aria-label` = `title`, `aria-describedby` = the description.
 - The overlay is a `popover="manual"` element shown with `showPopover()` after render, so it sits in
   the top layer. Without the Popover API (jsdom) it stays a fixed overlay.
-- The overlay enters and leaves through `DcfAnimationDirective` (`[dcfAnimation]="'fade'"`, `[animationSpeed]="'fast'"`, `[animationLeaveSpeed]="'medium'"`, `[animationChild]="resolvedAnimation()"`): the scrim fades and the surface follows the `animation` preset (`slide-bottom` rises 10px while fading, `fade` or `scale`), 0.15s in and 0.15s out. The leaving overlay stays in the DOM until its animation ends and takes no pointer events. Content the caller removes in the same pass as `open = false` leaves at once, so hold it with its own `animate.leave` of at least the 0.15s leave (analog: the node view in `graph-renderer.component.html`, held 0.15s). Reduced motion is covered globally.
+- The overlay enters and leaves through `DcfAnimationDirective` (`[dcfAnimation]="'slide-bottom'"`, `[animationSpeed]="'fast'"`, `[animationLeaveSpeed]="'slow'"`, `[animationChild]="resolvedAnimation()"`): the scrim fades and the surface follows the `animation` preset (`slide-bottom` rises 10px while fading, `fade` or `scale`); `fast` enters in 0.15s and `slow` leaves in 0.25s. The leaving overlay stays in the DOM until its animation ends and takes no pointer events. Content the caller removes in the same pass as `open = false` leaves at once, so hold it with its own `animate.leave` of at least the 0.25s leave (analog: the node view in `graph-renderer.component.html`, held 0.2s; raise it if the dialog leave is longer). Reduced motion is covered globally.
 - `dialog-layer-stack.ts` holds the open dialogs. Only the last one opened reacts to Escape and Tab.
   Destroying an open dialog takes it off the stack.
 - An `ion-modal` presented while the dialog is open (`presentModalConfirm`) is made a
