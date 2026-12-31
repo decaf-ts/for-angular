@@ -326,7 +326,7 @@
     "@decaf-ts/for-testing": "^1.4.1-0",
     "@decaf-ts/for-typeorm": "^1.1.3-0",
     "@decaf-ts/injectable-decorators": "^1.23.1-0",
-    "@decaf-ts/integrations": "^1.8.2-2",
+    "@decaf-ts/integrations": "^1.8.2-5",
     "@decaf-ts/logging": "^1.0.1-0",
     "@decaf-ts/styles": "^1.1.1-0",
     "@decaf-ts/transactional-decorators": "^1.0.1-0",
