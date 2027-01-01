@@ -25,6 +25,10 @@ function hashDirectoryNonTools(dir: string): Record<string, string> {
       if (rel === 'tools' || rel.startsWith('tools' + path.sep)) {
         continue;
       }
+      // packaging metadata rewritten by build-tools-assets so `tools/package.json` ships
+      if (rel === '.npmignore') {
+        continue;
+      }
       if (entry.isDirectory()) {
         walk(full);
       } else {
@@ -60,6 +64,15 @@ describe('schematics build and publish', () => {
     }
     checkJs(path.join(distToolsDir, 'src'));
     expect(hasCompiledJs).toBe(true);
+  });
+
+  it('npm pack ships tools/package.json so the CLI stays commonjs', () => {
+    const out = execSync('npm pack --dry-run --json --ignore-scripts', { cwd: distDir, encoding: 'utf-8' });
+    const files: string[] = JSON.parse(out)[0].files.map((f: { path: string }) => f.path);
+    expect(files).toContain('package.json');
+    expect(files).toContain('tools/package.json');
+    expect(files).toContain('tools/src/cli/icons.js');
+    expect(files).toContain('tools/src/cli/cli-module.cjs');
   });
 
   it('published package.json points at the collection', () => {

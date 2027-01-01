@@ -48,3 +48,14 @@ const cliModule = path.join(destDir, 'src/cli/cli-module.js');
 if (fs.existsSync(cliModule)) {
   fs.renameSync(cliModule, cliModule.replace(/\.js$/, '.cjs'));
 }
+
+// ng-packagr ignores every nested package.json (`**/package.json`); re-include the tools one so its `"type": "commonjs"` ships
+const npmignore = path.join(destDir, '..', '.npmignore');
+if (fs.existsSync(npmignore)) {
+  const content = fs.readFileSync(npmignore, 'utf8');
+  const line = '!tools/package.json';
+  if (!content.split(/\r?\n/).includes(line)) {
+    const separator = content.length && !content.endsWith('\n') ? '\n' : '';
+    fs.writeFileSync(npmignore, `${content}${separator}${line}\n`);
+  }
+}
