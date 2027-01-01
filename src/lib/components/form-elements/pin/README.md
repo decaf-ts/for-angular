@@ -78,7 +78,7 @@ const code = await presentModalPin({ length: 4, mustConfirmCode: false }, true, 
   `resetOnMismatch=true` the boxes are cleared and the first box is focused for a fresh retry. A
   partial (short) code never emits `codeCompleteEvent`.
 - `codeCompleteEvent` carries `data: code` so a pin rendered inside `ngx-decaf-modal` confirms and
-  dismisses with the code; `codeChangeEvent` is in `MODAL_FIELD_EVENTS` so partial typing never
+  dismisses with the code; `codeChangeEvent` is in `MODAL_NON_DISMISS_EVENTS` so partial typing never
   dismisses the modal.
 - Disabled boxes use the shared `DISABLED_FIELD_CLASSES` palette (`gray-600` text on
   `gray-100` light, `gray-400` on `gray-800` dark, no opacity, 4.5:1).
