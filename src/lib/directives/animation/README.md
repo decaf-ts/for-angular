@@ -10,7 +10,7 @@ involved.
 The classes follow the `@decaf-ts/styles` animation vocabulary. `src/assets/main.no-core.scss`
 loads the styles animations sheet (`@decaf-ts/styles/dist/components/animations.css`) **before**
 the local `src/assets/theme/utils/animation.scss` sheet — only the animations sheet, never
-`dist/main.css`. `@decaf-ts/styles` is a peer dependency of the library, so a consumer that
+`dist/main.css`. `@decaf-ts/styles` is a runtime dependency of the library, so a consumer that
 registers the library's `assets/main.scss` or `assets/main.no-core.scss` (the documented styles
 entries) gets both sheets in the right order.
 

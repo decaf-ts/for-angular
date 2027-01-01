@@ -134,7 +134,6 @@
     "@decaf-ts/for-http": "^1.2.1-0",
     "@decaf-ts/injectable-decorators": "^1.23.1-0",
     "@decaf-ts/logging": "^1.0.1-0",
-    "@decaf-ts/styles": "^1.1.1-0",
     "@decaf-ts/transactional-decorators": "^1.0.1-0",
     "@decaf-ts/ui-decorators": "^1.8.3-2",
     "@inquirer/prompts": "^7.10.1",
@@ -272,6 +271,7 @@
   },
   "dependencies": {
     "@angular-devkit/architect": "^0.2102.31",
+    "@decaf-ts/styles": "^1.1.1-0",
     "@tabler/icons-sprite": "^3.47.0",
     "flatpickr": "^4.6.13",
     "tslib": "^2.3.0"
@@ -328,7 +328,6 @@
     "@decaf-ts/injectable-decorators": "^1.23.1-0",
     "@decaf-ts/integrations": "^1.8.2-5",
     "@decaf-ts/logging": "^1.0.1-0",
-    "@decaf-ts/styles": "^1.1.1-0",
     "@decaf-ts/transactional-decorators": "^1.0.1-0",
     "@decaf-ts/ui-decorators": "^1.8.3-2",
     "@decaf-ts/utils": "^2.3.1-0",
