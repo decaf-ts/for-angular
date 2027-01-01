@@ -149,6 +149,30 @@ async function login(page: Page): Promise<void> {
     })
     .toBe(true);
   await page.waitForURL('**/dashboard', { timeout: 20000 });
+  await dismissLoginToast(page);
+}
+
+// The login handler shows a 3s success toast that would otherwise linger over
+// the captured page. Wait for it to be presented (it is created asynchronously
+// after login) and close it explicitly, then wait until its exit animation has
+// removed it from the DOM.
+async function dismissLoginToast(page: Page): Promise<void> {
+  const toast = page.locator('.dcf-toast-container').filter({ hasText: 'Login successful!' });
+  const appeared = await toast
+    .locator('.dcf-toast-wrapper')
+    .first()
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (appeared) {
+    const close = toast.locator('button').first();
+    await close.evaluate((el) => (el as HTMLButtonElement).click()).catch(() => undefined);
+  }
+  await expect
+    .poll(() => page.locator('.dcf-toast-container').filter({ hasText: 'Login successful!' }).count(), {
+      timeout: 15000,
+    })
+    .toBe(0);
 }
 
 // Navigate from the authenticated shell through the app menu; direct route hits
@@ -200,9 +224,118 @@ async function navigateToFeatureFlags(page: Page): Promise<void> {
   await expect(menuLink).toBeAttached({ timeout: 20000 });
   await menuLink.dispatchEvent('click');
   await page.waitForURL('**/features/feature-flags', { timeout: 20000 });
-  await expect(page.locator('.dcf-ff-badge-class')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.dcf-ff-badge-field')).toBeVisible({ timeout: 15000 });
   await closeMenu(page);
+  await waitForFeatureFlagsSettled(page);
+  await expect(page.locator('.dcf-ff-badge-field')).toBeVisible({ timeout: 15000 });
+}
+
+// Waits until the Ionic route transition to /features/feature-flags has fully
+// finished: exactly one routed page is still visible (the Feature Flags page,
+// with the Ionic enter animation complete), its title is the topmost element
+// at its own center, and the previous Dashboard page is hidden. Without this,
+// the badge selectors are already in the DOM while the old Dashboard page is
+// still topmost or cross-fading out, and screenshots capture the wrong page.
+async function waitForFeatureFlagsSettled(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const outlet = document.querySelector('ion-router-outlet');
+          if (!outlet) return false;
+          const visiblePages = Array.from(outlet.children).filter((el) => {
+            const style = getComputedStyle(el);
+            return (
+              !el.classList.contains('ion-page-hidden') && style.display !== 'none' && style.visibility !== 'hidden'
+            );
+          });
+          if (visiblePages.length !== 1) return false;
+          const active = visiblePages[0] as HTMLElement;
+          if (!active.classList.contains('ion-page') || active.classList.contains('ion-page-invisible')) {
+            return false;
+          }
+          const style = getComputedStyle(active);
+          if (style.opacity !== '1' || style.transform !== 'none' || style.pointerEvents === 'none') {
+            return false;
+          }
+          if (!active.querySelector('.dcf-ff-badge-class') || !active.querySelector('.dcf-ff-badge-field')) {
+            return false;
+          }
+          const title = Array.from(active.querySelectorAll('*')).find((el) => {
+            const text = (el.textContent ?? '').trim();
+            return (text === 'Feature Flags' || text === 'featureFlags.title') && el.children.length === 0;
+          }) as HTMLElement | undefined;
+          if (!title) return false;
+          const rect = title.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return false;
+          const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          return Boolean(top && (top === title || title.contains(top) || top.contains(title)));
+        }),
+      { timeout: 20000 }
+    )
+    .toBe(true);
+}
+
+// Some scenarios scroll an element into view to assert it. Reset both the
+// window and the active ion-content scroll container so every screenshot is
+// captured at the top of the Feature Flags page.
+async function scrollToTop(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    const scrollingElement = document.scrollingElement as HTMLElement | null;
+    if (scrollingElement) scrollingElement.scrollTop = 0;
+    const contents = Array.from(document.querySelectorAll('ion-content')) as Array<
+      HTMLElement & {
+        scrollToTop?: (duration?: number) => Promise<void>;
+        getScrollElement?: () => Promise<HTMLElement>;
+      }
+    >;
+    for (const content of contents) {
+      if (content.classList.contains('ion-page-hidden')) continue;
+      try {
+        if (typeof content.scrollToTop === 'function') await content.scrollToTop(0);
+        const scrollElement = typeof content.getScrollElement === 'function' ? await content.getScrollElement() : null;
+        if (scrollElement) scrollElement.scrollTop = 0;
+      } catch {
+        // Ignore content hosts that do not expose Ionic scroll helpers.
+      }
+    }
+  });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const contents = Array.from(document.querySelectorAll('ion-content')) as Array<
+            HTMLElement & { getScrollElement?: () => Promise<HTMLElement> }
+          >;
+          let max = window.scrollY;
+          for (const content of contents) {
+            if (content.classList.contains('ion-page-hidden')) continue;
+            const scrollElement =
+              typeof content.getScrollElement === 'function'
+                ? await content.getScrollElement()
+                : (content.shadowRoot?.querySelector('.inner-scroll') as HTMLElement | null);
+            if (scrollElement) max = Math.max(max, scrollElement.scrollTop);
+          }
+          return max;
+        }),
+      { timeout: 5000 }
+    )
+    .toBe(0);
+}
+
+// Deterministic capture preconditions shared by every scenario: the active
+// Feature Flags page is settled and topmost, the login toast is gone, and the
+// page is scrolled to the top in every viewport and mode.
+async function prepareForCapture(page: Page): Promise<void> {
+  await expect(page.locator('.dcf-toast-container').filter({ hasText: 'Login successful!' })).toHaveCount(0);
+  await scrollToTop(page);
+  await waitForFeatureFlagsSettled(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      })
+  );
 }
 
 async function openPage(page: Page): Promise<void> {
@@ -293,7 +426,9 @@ const SCENARIOS: PageScenario[] = [
       await expect(baseline).not.toContainText('hiddenRequired');
       await expect(baseline).not.toContainText('renderRequired');
       await expect(baseline).toContainText('skipped: 1');
-      await page.getByRole('button', { name: /submit demo form/i }).click();
+      await page
+        .getByRole('button', { name: /featureFlags\.form\.submit|submit demo form/i })
+        .click();
       await expect(page.locator('.dcf-ff-badge-form-submit')).toContainText('valid=true');
     },
   },
@@ -411,6 +546,7 @@ test.describe('UI i18n screenshots -- feature-flags', () => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
         await scenario.setup(page);
+        await prepareForCapture(page);
 
         let numbering: Array<{ number: number; key: string }> | undefined;
         if (isReportMode) {

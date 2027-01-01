@@ -58,9 +58,10 @@ Then add only the optional peers required by the entry points you import:
 | Entry point | Extra optional peers | Documentation |
 | --- | --- | --- |
 | `@decaf-ts/for-angular` (root) | none — uses the required Angular/Ionic/Decaf peers | this README |
+| `@decaf-ts/for-angular/feature-flags` | none (frontend-safe `FeatureFlagAdapter`; host app wires `@decaf-ts/integrations/feature-flags` at the app layer) | this README |
 | `@decaf-ts/for-angular/kanban` | `@angular/cdk@^21.2.14` | [kanban/README.md](./kanban/README.md) |
 | `@decaf-ts/for-angular/scrum` | `@angular/cdk@^21.2.14` (through `/kanban`) | [scrum/README.md](./scrum/README.md) |
-| `@decaf-ts/for-angular/gantt` | `@worktile/gantt@^21.0.0`, `html2canvas@^1.4.1`, `date-fns@^4`, `@date-fns/tz@^1` | [gantt/README.md](./gantt/README.md) |
+| `@decaf-ts/for-angular/gantt` | `@worktile/gantt@^21.0.0`, `html2canvas@^1.4.1`; `date-fns@^4` and `@date-fns/tz@^1` are used by the gantt locale and are not declared as peers — install them in apps importing `/gantt` | [gantt/README.md](./gantt/README.md) |
 | `@decaf-ts/for-angular/charts` | `echarts@^6.1.0`, `apexcharts@^8.9.1`, `@cortex-js/compute-engine@^0.147.0` (each installed only for the chart family used; `echarts` and `apexcharts` load on demand) | [charts/README.md](./charts/README.md) |
 | `@decaf-ts/for-angular/math` | `mathlive@^0.111.1` | [math/README.md](./math/README.md) |
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |
@@ -415,6 +416,74 @@ removed; there is no mirror on the definition or its props. Read
    recursively `ResolvedFieldDefinition`s, so the boolean is guaranteed by the
    types at every depth. There is no runtime contract assertion and no
    development/production branch.
+
+## Feature flags (`@decaf-ts/for-angular/feature-flags`)
+
+Feature-flag UI reactivity lives in a **separate Angular entry**
+(`@decaf-ts/for-angular/feature-flags`, not re-exported from the main entry).
+It provides Angular DI/signals on top of a frontend-safe `FeatureFlagAdapter`
+contract and never imports `@decaf-ts/integrations` from `src/lib/**` (the
+bundle wall stays intact). The application wires its engine/client from
+`@decaf-ts/integrations/feature-flags` at the app layer:
+
+```ts
+import { bootstrapApplication } from "@angular/platform-browser";
+import { FeatureFlagRuntime } from "@decaf-ts/integrations/feature-flags";
+import {
+  featureFlagAdapterFromClient,
+  provideFeatureFlags,
+} from "@decaf-ts/for-angular/feature-flags";
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideFeatureFlags({
+      adapter: featureFlagAdapterFromClient(FeatureFlagRuntime.client()),
+      loading: {
+        text: "Checking feature flag access...",
+        ariaLabel: "Checking feature flag access",
+      },
+      // optional: context, keys, loading: { template | component | text | ariaLabel | hideWhileLoading }
+    }),
+  ],
+});
+```
+
+Gate templates with the standalone `[dcfFeatureFlag]` directive (selector
+`[dcfFeatureFlag]`):
+
+```html
+<ng-template
+  [dcfFeatureFlag]="['billing.v2', 'billing.beta']"
+  [dcfFeatureFlagMatch]="'all'"
+  [dcfFeatureFlagElse]="elseTpl"
+>
+  <div>Billing v2</div>
+</ng-template>
+<ng-template #elseTpl><div>Unavailable</div></ng-template>
+```
+
+Inputs: `dcfFeatureFlag` (key, key array, or gate config), `dcfFeatureFlagMatch`
+(`"any"` default, `"all"`), `dcfFeatureFlagDefault`, `dcfFeatureFlagContext`
+(per-render/SSR context isolation), `dcfFeatureFlagLoading` (custom template or
+component), `dcfFeatureFlagElse`/`dcfFeatureFlagDenied`, and
+`dcfFeatureFlagHideWhileLoading`.
+
+`FeatureFlagsService` exposes `status`, `ready`, `revision`, `error`, and
+`lastEvent` signals plus `evaluate`, `evaluateKeys`, `isEnabled`, `forContext`
+(scoped per-render evaluator), `refresh`, `register`, and `subscribe`. Additional
+providers: `provideFeatureFlagLoading(config)`, `provideFeatureFlagContext(ctx)`.
+
+Behavior (Q5): while a flag is not warm, gated content renders an explicit
+loading/unknown/error state by default (built-in
+`ngx-decaf-feature-flag-loading`, `role="status"`/`aria-live`) — it never
+silently renders gated content. `hideWhileLoading: true` (input or loading
+config) is the explicit default-hidden opt-in. Evaluation is fail-closed
+(`enabled` only when ready and true). Refresh/change/error events from the
+runtime re-render gates automatically with no manual toggle.
+
+`@featureFlag`/`@featureRender`/`@featureHide` also apply to existing
+`for-angular` UI decorators through the import-time Decoration extension
+(tested in the `/features/feature-flags` demo and library harness).
 
 ## Demo pages
 

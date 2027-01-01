@@ -1,7 +1,7 @@
 {
   "name": "@decaf-ts/for-angular",
   "sideEffects": true,
-  "version": "1.7.3-8",
+  "version": "1.7.3-13",
   "description": "Web components library with Angular and Ionic",
   "license": "MPL-2.0",
   "repository": {
@@ -239,7 +239,11 @@
     "./cli": {
       "default": "./tools/src/cli/cli-module.cjs"
     },
-    "./diagrams/assets/*": "./diagrams/assets/*"
+    "./diagrams/assets/*": "./diagrams/assets/*",
+    "./feature-flags": {
+      "types": "./types/decaf-ts-for-angular-lib-feature-flags.d.ts",
+      "default": "./fesm2022/decaf-ts-for-angular-lib-feature-flags.mjs"
+    }
   },
   "overrides": {
     "webpack-dev-middleware@<7.4.5": "^7.4.5",

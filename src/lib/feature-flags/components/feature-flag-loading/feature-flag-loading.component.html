@@ -1,0 +1,6 @@
+<span [ngClass]="elementClass()">
+  <ngx-decaf-spinner [color]="color()" [label]="label()" />
+  @if (message()) {
+    <span [ngClass]="resolvedTheme().message">{{ message() }}</span>
+  }
+</span>

@@ -19,9 +19,10 @@ Then add only the optional peers required by the entry points you import:
 | Entry point | Extra optional peers | Documentation |
 | --- | --- | --- |
 | `@decaf-ts/for-angular` (root) | none — uses the required Angular/Ionic/Decaf peers | this README |
+| `@decaf-ts/for-angular/feature-flags` | none (frontend-safe `FeatureFlagAdapter`; host app wires `@decaf-ts/integrations/feature-flags` at the app layer) | this README |
 | `@decaf-ts/for-angular/kanban` | `@angular/cdk@^21.2.14` | [kanban/README.md](./kanban/README.md) |
 | `@decaf-ts/for-angular/scrum` | `@angular/cdk@^21.2.14` (through `/kanban`) | [scrum/README.md](./scrum/README.md) |
-| `@decaf-ts/for-angular/gantt` | `@worktile/gantt@^21.0.0`, `html2canvas@^1.4.1`, `date-fns@^4`, `@date-fns/tz@^1` | [gantt/README.md](./gantt/README.md) |
+| `@decaf-ts/for-angular/gantt` | `@worktile/gantt@^21.0.0`, `html2canvas@^1.4.1`; `date-fns@^4` and `@date-fns/tz@^1` are used by the gantt locale and are not declared as peers — install them in apps importing `/gantt` | [gantt/README.md](./gantt/README.md) |
 | `@decaf-ts/for-angular/charts` | `echarts@^6.1.0`, `apexcharts@^8.9.1`, `@cortex-js/compute-engine@^0.147.0` (each installed only for the chart family used; `echarts` and `apexcharts` load on demand) | [charts/README.md](./charts/README.md) |
 | `@decaf-ts/for-angular/math` | `mathlive@^0.111.1` | [math/README.md](./math/README.md) |
 | `@decaf-ts/for-angular/code-editor` | the CodeMirror 6 family | [code-editor/README.md](./code-editor/README.md) |

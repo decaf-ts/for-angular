@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Feature Flags Library Harness</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 16px;
+      }
+      section {
+        border-bottom: 1px solid #e2e8f0;
+        padding: 8px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <ff-harness-root></ff-harness-root>
+    <script>
+      globalThis.process = globalThis.process || {
+        env: { NODE_ENV: 'development' },
+        version: '',
+      };
+      globalThis.process.env = globalThis.process.env || {
+        NODE_ENV: 'development',
+      };
+      globalThis.global = globalThis.global || globalThis;
+      globalThis.Buffer = globalThis.Buffer || [];
+    </script>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
