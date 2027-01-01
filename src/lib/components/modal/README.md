@@ -74,11 +74,13 @@ confirmed code or `undefined` on cancel. A partial (short) code never dismisses 
   spinner only. Child emissions are routed by event name first (field events, below) and then
   by payload: carrying `data` confirms the modal with that payload (the pin's complete emission
   arrives as `{ name, data: code }`); empty emissions cancel it.
-- **Modal field events**: field-interaction emissions (`focusEvent`, `blurEvent`,
-  `inputEvent`, `changeEvent`, `clickEvent`, `codeChangeEvent`) never dismiss the modal — they
-  are matched by event name first, so a payload that happens to carry a `data` key still cannot
-  dismiss. `codeChangeEvent` is the partial-code event of `ngx-decaf-pin`: without this
-  allowlist entry the first keystroke's partial code would cancel a pin modal.
+- **Modal field events**: child notification emissions (`focusEvent`, `blurEvent`,
+  `inputEvent`, `changeEvent`, `clickEvent`, `codeChangeEvent`, and the wizard's `pageEvent`)
+  never dismiss the modal — they are matched by event name first, so a payload that happens to
+  carry a `data` key still cannot dismiss. `codeChangeEvent` is the partial-code event of
+  `ngx-decaf-pin`: without this allowlist entry the first keystroke's partial code would cancel
+  a pin modal. `pageEvent` carries the wizard's page data on every Next/Back move: without it
+  the first Next inside a modal confirmed and closed the modal (BUG-01-01-2027-01).
 - **Modal form submit**: a `submit` handler owns persistence and must call `this.submit(event)`.
   `NgxTransactionHandler` then emits one final outcome through the model directive's
   `listenEvent`: success carries the persisted record as `data` and confirms; persistence failure
@@ -111,7 +113,7 @@ confirmed code or `undefined` on cancel. A partial (short) code never dismisses 
   compilation semantics.
 - **`handleEvent` receives renderer emissions spread over `{ component, name }`** (see
   `DcfRendererComponent.attachSink`), not upstream `CustomEvent`s; the `instanceof Event`
-  guard is only for real DOM events. `focusEvent`/`blurEvent`/`inputEvent`/`changeEvent`/`clickEvent`/`codeChangeEvent` from a field are
+  guard is only for real DOM events. `focusEvent`/`blurEvent`/`inputEvent`/`changeEvent`/`clickEvent`/`codeChangeEvent`/`pageEvent` are
   ignored BY NAME (even when the payload carries `data`); any other data-less event cancels,
   so a click into an input used to close the modal.
 - **`handleDidDismiss` calls `NgxRenderingEngine.destroyHostComponent`** — without it,

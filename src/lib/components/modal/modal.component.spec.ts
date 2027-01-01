@@ -24,7 +24,15 @@ import type { CrudOperations } from '@decaf-ts/db-decorators';
 import type { Constructor } from '@decaf-ts/decoration';
 import { Metadata } from '@decaf-ts/decoration';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
-import { ComponentEventNames, type DecafComponent, uielement, UIKeys, uimodel } from '@decaf-ts/ui-decorators';
+import {
+  ComponentEventNames,
+  type DecafComponent,
+  uielement,
+  uipageprop,
+  uisteppedmodel,
+  UIKeys,
+  uimodel,
+} from '@decaf-ts/ui-decorators';
 import { IonModal } from '@ionic/angular';
 import type { IBaseCustomEvent, KeyValue } from '../../shared';
 import { ActionRoles } from '../../shared/constants';
@@ -34,6 +42,7 @@ import { getModelAndRepository } from '../../engine/helpers';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { DcfCrudFormComponent } from '../crud-form/crud-form.component';
+import { DcfCrudWizardComponent } from '../crud-wizard/crud-wizard.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { FixtureModel } from '../renderer/testing/fixture-components';
 import { DcfModalComponent } from './modal.component';
@@ -61,6 +70,34 @@ class ModalSubmitRecord extends Model {
   @required()
   @uielement('ngx-decaf-crud-field', { label: 'Name', type: 'text' })
   name!: string;
+
+  constructor(args: Record<string, unknown> = {}) {
+    super(args);
+  }
+}
+
+/** @description Two-page wizard model used by the pageEvent modal regression check. */
+@uisteppedmodel(
+  'ngx-decaf-crud-wizard',
+  [
+    { title: 'Step 1', description: 'Name' },
+    { title: 'Step 2', description: 'Email' },
+  ],
+  true
+)
+@model()
+class ModalWizardRecord extends Model {
+  /** @description First-page required field. */
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Name', type: 'text' })
+  @uipageprop(1)
+  name!: string;
+
+  /** @description Second-page required field. */
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Email', type: 'text' })
+  @uipageprop(2)
+  email!: string;
 
   constructor(args: Record<string, unknown> = {}) {
     super(args);
@@ -344,6 +381,48 @@ describe('DcfModalComponent (modal checks)', () => {
     await component.handleEvent({ name: 'codeChangeEvent', data: '1234' } as unknown as CustomEvent & IBaseCustomEvent);
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(cancelSpy).not.toHaveBeenCalled();
+  });
+
+  it('C6d: a wizard pageEvent carrying page data neither confirms nor cancels the modal (BUG-01-01-2027-01)', async () => {
+    await renderAndMountBody();
+    const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    await component.handleEvent({
+      name: 'pageEvent',
+      data: { name: 'Ada Lovelace' },
+      page: 1,
+      total: 2,
+      completed: true,
+      direction: 'next',
+    } as unknown as CustomEvent & IBaseCustomEvent);
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(cancelSpy).not.toHaveBeenCalled();
+  });
+
+  it('C6e: a modal-hosted wizard Next emits pageEvent and advances instead of confirming the modal (BUG-01-01-2027-01)', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('model', new ModalWizardRecord({ name: 'Ada Lovelace' }));
+    await component.prepare();
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const wizard = fixture.debugElement.query(By.directive(DcfCrudWizardComponent))
+      ?.componentInstance as DcfCrudWizardComponent | undefined;
+    expect(wizard).toBeTruthy();
+    const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    wizard!.handleNext(false);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(cancelSpy).not.toHaveBeenCalled();
+    const activeStep = (modalRef.location.nativeElement as HTMLElement).querySelector('[aria-current="step"]');
+    expect(activeStep?.textContent?.trim()).toBe('2');
   });
 
   it('C7: handleWillDismiss emits willDismissEvent once with detail.data when present, otherwise with the event itself', async () => {

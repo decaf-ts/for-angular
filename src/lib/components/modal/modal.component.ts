@@ -69,14 +69,19 @@ import type { IModalTheme, ModalOverlayElement } from './theme';
 import { modalTheme } from './theme';
 import { mergeTheme } from '../../shared/helpers';
 
-/** Data-less events a field emits while the user interacts with it; the modal must not dismiss on them. */
-const MODAL_FIELD_EVENTS: readonly string[] = [
+/**
+ * Child component events that are notifications, never a dismissal request: field interaction
+ * events and the wizard's per-page navigation event. The modal routes them by name first, so a
+ * payload carrying `data` cannot confirm it.
+ */
+const MODAL_NON_DISMISS_EVENTS: readonly string[] = [
   'focusEvent',
   'blurEvent',
   'inputEvent',
   'changeEvent',
   'clickEvent',
   'codeChangeEvent',
+  'pageEvent',
 ];
 
 /**
@@ -642,11 +647,12 @@ export class DcfModalComponent extends DcfParentComponentDirective implements On
     if (event instanceof Event) {
       event.stopImmediatePropagation();
     }
-    // Field interaction events are routed by event name first: a MODAL_FIELD_EVENTS emission is
-    // never a dismissal, even when its payload happens to carry a `data` key. Any other event
-    // confirms when it carries data (the pin's `{ name, data: code }` complete emission) and
-    // cancels otherwise.
-    if (MODAL_FIELD_EVENTS.includes((event as KeyValue)?.['name'] as string)) return;
+    // Child notification events are routed by event name first: a MODAL_NON_DISMISS_EVENTS
+    // emission is never a dismissal, even when its payload happens to carry a `data` key (the
+    // wizard's pageEvent carries the page data and is not a confirm). Any other event confirms
+    // when it carries data (the pin's `{ name, data: code }` complete emission) and cancels
+    // otherwise.
+    if (MODAL_NON_DISMISS_EVENTS.includes((event as KeyValue)?.['name'] as string)) return;
     if ((event as KeyValue)?.['data']) return this.confirm(event);
     await this.cancel();
   }

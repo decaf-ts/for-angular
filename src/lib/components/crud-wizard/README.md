@@ -176,6 +176,9 @@ the layouts stay in grid mode (`false`). An explicit value wins in both directio
 6. **The busy guard lives in `handleNext`/`handleBack`, not only in the template** — a second
    click or programmatic call never runs the gate twice, and Back is off while a gate promise is
    pending.
+7. **`pageEvent` is ignored by the modal's dismissal rule** — its payload carries `data` (the
+   page values), so the modal allowlists the event name; without it the first Next of a
+   modal-hosted wizard confirmed and closed the modal (BUG-01-01-2027-01).
 
 ## Testing
 
