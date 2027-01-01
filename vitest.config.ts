@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -20,6 +20,8 @@ export default defineConfig({
     ],
   },
   test: {
+    // Harness worktrees under .claude/worktrees carry their own copies of the specs; never discover them.
+    exclude: [...configDefaults.exclude, '.claude/**'],
     environment: './vitest.environment.ts',
     testTimeout: 30000,
     hookTimeout: 30000,
