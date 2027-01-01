@@ -130,3 +130,27 @@ Reviewed the staged incremental diff after `a8a8b70b` (`tools/src/cli/icons.ts`,
   the binding pattern (prefix/suffix) would be clearer.
 
 CHANGES REQUESTED
+
+## ROUND3
+
+Reviewed commit `d1ece1b6` (`tools/src/cli/icons.ts`, `tools/tests/cli.spec.ts`, `tools/README.md`). Round 2
+findings verified with the rebuilt `dist/lib/tools/src/cli/icons.js`:
+
+- High (call arguments and index keys taken for fixed parts): fixed. `resolveIcon('nope')` and
+  `icons[row['type']]` exit 0; `resolveIcon('home')` and `iconFor(open ? 'folder' : 'closed')` add no
+  `*-home`/`*-closed` suffix icons; `getRow().icon`, `pick([cond ? 'home' : 'x'])` and arrow callbacks
+  stay opaque.
+- Low (unknown ternary literal): fixed. `open ? 'chevron-up' : 'nope-nope'` exits 1 with
+  `tabler-nope-nope`; concatenated literals (`'alarm-' + 'fill'`) still only add icons that exist.
+- Low (missing pattern message): fixed. `'chevorn-' + side` reports
+  `prefix pattern "tabler-chevorn-*" from a [name] binding`.
+- Round 1 behaviours re-checked: comparison operands, escaped apostrophe, `>` binding, ternary and
+  parenthesized concat, plain `name="home-"`, escaped compiled names all behave as before.
+
+Gates: `npm run test:tools` 7 files / 98 tests pass; `rtk proxy npm run lint` clean. Library baseline
+334 symbols with all eight hand-listed names; 77 distinct literal/binding names from the built
+`fesm2022` files, 0 missing.
+
+No remaining findings. Ticket may move to `.history/` in the closing commit.
+
+APPROVED
