@@ -81,11 +81,331 @@ export interface IScanResult {
 
 // A whole icon name: no trailing hyphen, so a fixed part such as `chevron-` (or `ti-`) is not one.
 const LITERAL_NAME = /^(?:(?:tabler|ti)-)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
-const ATTRIBUTE_VALUE = '(?:"([^"]*)"|\'([^\']*)\')';
+// A plain `name="..."` attribute is unambiguous, so a trailing hyphen (`home-`) is still reported.
+const PLAIN_NAME = /^(?:tabler-|ti-)?[a-z0-9][a-z0-9-]*$/i;
+
+interface IToken {
+  kind: 'string' | 'template' | 'punct' | 'other';
+  value: string;
+}
+
+type IBindingPart = { lit: string } | { variable: true };
+type IBindingAlternatives = IBindingPart[][];
+
+const COMPARISON = new Set(['===', '!==', '==', '!=', '<', '>', '<=', '>=']);
+const BINDING_STOP = new Set([':', ')', ']', ',', '?', '&&', '||', '??']);
+
+function tokenizeExpression(expr: string): IToken[] {
+  const tokens: IToken[] = [];
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i]!;
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    // compiled templates carry newlines/tabs as escapes (`\n`, `\t`, `\r`) outside the strings
+    if (ch === '\\' && /[ntr]/.test(expr[i + 1] ?? '')) {
+      i += 2;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      let value = '';
+      i++;
+      while (i < expr.length && expr[i] !== ch) {
+        if (expr[i] === '\\' && i + 1 < expr.length) {
+          value += expr[i + 1];
+          i += 2;
+        } else {
+          value += expr[i++];
+        }
+      }
+      i++;
+      tokens.push({ kind: 'string', value });
+      continue;
+    }
+    if (ch === '`') {
+      let value = '';
+      i++;
+      while (i < expr.length && expr[i] !== '`') {
+        if (expr[i] === '\\' && i + 1 < expr.length) {
+          value += expr[i]! + expr[i + 1]!;
+          i += 2;
+        } else {
+          value += expr[i++];
+        }
+      }
+      i++;
+      tokens.push({ kind: 'template', value });
+      continue;
+    }
+    if (/[A-Za-z0-9_$]/.test(ch)) {
+      let value = '';
+      while (i < expr.length && /[A-Za-z0-9_$.]/.test(expr[i]!)) {
+        value += expr[i++];
+      }
+      tokens.push({ kind: 'other', value });
+      continue;
+    }
+    const three = expr.slice(i, i + 3);
+    if (three === '===' || three === '!==') {
+      tokens.push({ kind: 'punct', value: three });
+      i += 3;
+      continue;
+    }
+    const two = expr.slice(i, i + 2);
+    if (['==', '!=', '>=', '<=', '&&', '||', '??', '?.', '=>'].includes(two)) {
+      tokens.push({ kind: 'punct', value: two });
+      i += 2;
+      continue;
+    }
+    tokens.push({ kind: 'punct', value: ch });
+    i++;
+  }
+  return tokens;
+}
+
+/**
+ * Reads the possible icon-name values of a `[name]` binding. Conditions and comparison operands
+ * are ignored (never taken for icon names); ternaries, `&&`/`||`/`??`, real `+` concatenations,
+ * template `${}` and parentheses are expanded. A call's arguments and an index key are opaque,
+ * and a non-literal operand stays a variable, so only literals joined by `+` (or `${}`) are the
+ * fixed part of a name.
+ * @param {string} expr Binding expression.
+ * @returns {IBindingAlternatives} Each alternative is a list of literal and variable parts.
+ */
+function parseBindingAlternatives(expr: string): IBindingAlternatives {
+  const tokens = tokenizeExpression(expr);
+  let pos = 0;
+  // ponytail: at most 64 alternatives; a larger fan-out is truncated, which only keeps fewer icons.
+  const combine = (a: IBindingAlternatives, b: IBindingAlternatives): IBindingAlternatives => {
+    const out: IBindingAlternatives = [];
+    for (const left of a) {
+      for (const right of b) {
+        out.push([...left, ...right]);
+        if (out.length >= 64) {
+          return out;
+        }
+      }
+    }
+    return out;
+  };
+  const union = (a: IBindingAlternatives, b: IBindingAlternatives): IBindingAlternatives => [...a, ...b].slice(0, 64);
+  const templateAlternatives = (raw: string): IBindingAlternatives => {
+    if (!raw.includes('${')) {
+      return [[{ lit: raw }]];
+    }
+    const parts: IBindingPart[] = [];
+    const prefix = raw.slice(0, raw.indexOf('${'));
+    const suffix = raw.slice(raw.lastIndexOf('}') + 1);
+    if (prefix) {
+      parts.push({ lit: prefix });
+    }
+    parts.push({ variable: true });
+    if (suffix) {
+      parts.push({ lit: suffix });
+    }
+    return [parts];
+  };
+  const skipBalanced = (open: string, close: string): void => {
+    let depth = 0;
+    while (pos < tokens.length) {
+      const token = tokens[pos]!;
+      if (token.kind === 'punct' && token.value === open) {
+        depth++;
+      } else if (token.kind === 'punct' && token.value === close) {
+        depth--;
+        if (!depth) {
+          pos++;
+          return;
+        }
+      }
+      pos++;
+    }
+  };
+  const parseAtom = (): IBindingAlternatives => {
+    const token = tokens[pos];
+    if (
+      !token ||
+      (token.kind === 'punct' && (BINDING_STOP.has(token.value) || COMPARISON.has(token.value) || token.value === '+'))
+    ) {
+      return [[]];
+    }
+    if (token.kind === 'string') {
+      pos++;
+      return [[{ lit: token.value }]];
+    }
+    if (token.kind === 'template') {
+      pos++;
+      return templateAlternatives(token.value);
+    }
+    if (token.kind === 'punct' && token.value === '(') {
+      pos++;
+      const inner = parseTernary();
+      if (tokens[pos]?.kind === 'punct' && tokens[pos]!.value === ')') {
+        pos++;
+      }
+      return inner;
+    }
+    if (token.kind === 'punct' && token.value === '[') {
+      skipBalanced('[', ']');
+      return [[{ variable: true }]];
+    }
+    if (token.kind === 'punct' && token.value === '!') {
+      pos++;
+      parseAtom();
+      return [[{ variable: true }]];
+    }
+    // variable expression: call arguments and index keys are opaque and skipped whole
+    pos++;
+    while (pos < tokens.length) {
+      const next = tokens[pos]!;
+      if (next.kind !== 'punct') {
+        break;
+      }
+      if (next.value === '(') {
+        skipBalanced('(', ')');
+        continue;
+      }
+      if (next.value === '[') {
+        skipBalanced('[', ']');
+        continue;
+      }
+      if ((next.value === '.' || next.value === '?.') && tokens[pos + 1]?.kind === 'other') {
+        pos += 2;
+        continue;
+      }
+      if (next.value === '!') {
+        pos++;
+        continue;
+      }
+      break;
+    }
+    return [[{ variable: true }]];
+  };
+  const parseConcat = (): IBindingAlternatives => {
+    let alts = parseAtom();
+    let comparison = false;
+    while (pos < tokens.length) {
+      const token = tokens[pos]!;
+      if (token.kind === 'punct' && BINDING_STOP.has(token.value)) {
+        break;
+      }
+      if (token.kind === 'punct' && COMPARISON.has(token.value)) {
+        // a comparison operand is not an icon name
+        comparison = true;
+        pos++;
+        parseAtom();
+        continue;
+      }
+      if (token.kind === 'punct' && token.value === '+') {
+        pos++;
+        alts = combine(alts, parseAtom());
+        continue;
+      }
+      break;
+    }
+    return comparison ? [[{ variable: true }]] : alts;
+  };
+  const parseUnion = (): IBindingAlternatives => {
+    let alts = parseConcat();
+    while (pos < tokens.length) {
+      const token = tokens[pos]!;
+      if (token.kind === 'punct' && ['&&', '||', '??'].includes(token.value)) {
+        pos++;
+        alts = union(alts, parseConcat());
+      } else {
+        break;
+      }
+    }
+    return alts;
+  };
+  const parseTernary = (): IBindingAlternatives => {
+    const cond = parseUnion();
+    const token = tokens[pos];
+    if (token?.kind === 'punct' && token.value === '?') {
+      pos++;
+      const whenTrue = parseTernary();
+      if (tokens[pos]?.kind === 'punct' && tokens[pos]!.value === ':') {
+        pos++;
+      }
+      const whenFalse = parseTernary();
+      return union(whenTrue, whenFalse);
+    }
+    return cond;
+  };
+  return parseTernary();
+}
+
+/** Attributes of one `<ngx-decaf-icon ...>` tag, read with quote awareness (a `>` inside a quoted value does not end the tag). */
+function readTagAttributes(text: string, start: number): { attrs: Map<string, string>; end: number } {
+  const attrs = new Map<string, string>();
+  let i = start;
+  while (i < text.length) {
+    while (i < text.length && /\s/.test(text[i]!)) {
+      i++;
+    }
+    if (i >= text.length) {
+      break;
+    }
+    if (text[i] === '>') {
+      i++;
+      break;
+    }
+    if (text[i] === '/' && text[i + 1] === '>') {
+      i += 2;
+      break;
+    }
+    let name = '';
+    while (i < text.length && !/[\s=/>]/.test(text[i]!)) {
+      name += text[i++];
+    }
+    if (!name) {
+      i++;
+      continue;
+    }
+    while (i < text.length && /\s/.test(text[i]!)) {
+      i++;
+    }
+    if (text[i] !== '=') {
+      attrs.set(name, '');
+      continue;
+    }
+    i++;
+    while (i < text.length && /\s/.test(text[i]!)) {
+      i++;
+    }
+    const quote = text[i];
+    let value = '';
+    if (quote === '\\' && (text[i + 1] === '"' || text[i + 1] === "'")) {
+      // compiled template: an escaped quote delimits the attribute (`name=\"home\"`)
+      const sequence = text.slice(i, i + 2);
+      i += 2;
+      const close = text.indexOf(sequence, i);
+      const stop = close < 0 ? text.length : close;
+      value = text.slice(i, stop);
+      i = stop + sequence.length;
+    } else if (quote === '"' || quote === "'") {
+      i++;
+      const begin = i;
+      while (i < text.length && text[i] !== quote) {
+        i++;
+      }
+      value = text.slice(begin, i);
+      i++;
+    } else {
+      const begin = i;
+      while (i < text.length && !/[\s>]/.test(text[i]!)) {
+        i++;
+      }
+      value = text.slice(begin, i);
+    }
+    attrs.set(name, value);
+  }
+  return { attrs, end: i };
+}
 
 function scanText(text: string, known: ReadonlySet<string>, reportMissing: boolean): IScanResult {
-  // Compiled templates hold their quotes escaped (`name=\"home\"`); read them as plain quotes.
-  text = text.replace(/\\(["'])/g, '$1');
   const kept = new Set<string>();
   const missing = new Set<string>();
   const record = (raw: string, strict: boolean): void => {
@@ -104,6 +424,7 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
       return;
     }
     const start = fixedPrefix ? `${TABLER_PREFIX}${fixedPrefix}` : '';
+    let matched = 0;
     for (const id of known) {
       if (start && !id.startsWith(start)) {
         continue;
@@ -112,30 +433,48 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
         continue;
       }
       kept.add(id);
+      matched++;
+    }
+    if (!matched && reportMissing) {
+      const pattern = fixedPrefix ? `${start}*${suffix}` : `${TABLER_PREFIX}*${suffix}`;
+      const kind = fixedPrefix && suffix ? 'prefix/suffix' : fixedPrefix ? 'prefix' : 'suffix';
+      missing.add(`${kind} pattern "${pattern}" from a [name] binding`);
     }
   };
   const recordBinding = (expr: string): void => {
-    for (const literal of expr.matchAll(/'([^']*)'|"([^"]*)"/g)) {
-      const value = literal[1] ?? literal[2] ?? '';
-      if (LITERAL_NAME.test(value)) {
-        record(value, true);
+    for (const raw of parseBindingAlternatives(expr)) {
+      const literals = raw.filter((part): part is { lit: string } => 'lit' in part && part.lit !== '');
+      if (!literals.length) {
+        continue;
       }
-    }
-    for (const template of expr.matchAll(/`([^`]*)`/g)) {
-      const value = template[1] ?? '';
-      if (value.includes('${')) {
-        recordVariants(value.slice(0, value.indexOf('${')), value.slice(value.lastIndexOf('}') + 1));
-      } else if (LITERAL_NAME.test(value)) {
-        record(value, true);
+      if (!raw.some((part) => !('lit' in part))) {
+        const name = literals.map((part) => part.lit).join('');
+        // a single literal alternative (e.g. a ternary branch) is a whole name and reported missing;
+        // a name built from concatenated literals only adds icons that exist
+        if (LITERAL_NAME.test(name)) {
+          record(name, literals.length === 1);
+        }
+        continue;
       }
-    }
-    const leading = /^\s*(?:'([^']*)'|"([^"]*)")\s*\+/.exec(expr);
-    if (leading) {
-      recordVariants(leading[1] ?? leading[2] ?? '', '');
-    }
-    const trailing = /\+\s*(?:'([^']*)'|"([^"]*)")\s*$/.exec(expr);
-    if (trailing) {
-      recordVariants('', trailing[1] ?? trailing[2] ?? '');
+      const parts: IBindingPart[] = [];
+      for (const part of raw) {
+        if ('lit' in part) {
+          if (!part.lit) {
+            continue;
+          }
+          const last = parts[parts.length - 1];
+          if (last && 'lit' in last) {
+            last.lit += part.lit;
+          } else {
+            parts.push({ lit: part.lit });
+          }
+        } else if (!parts.length || 'lit' in parts[parts.length - 1]!) {
+          parts.push({ variable: true });
+        }
+      }
+      const first = parts[0]!;
+      const last = parts[parts.length - 1]!;
+      recordVariants('lit' in first ? first.lit : '', 'lit' in last ? last.lit : '');
     }
   };
   // `tabler-icon` and `tabler-icon-*` are the component's CSS classes, not symbol references.
@@ -151,18 +490,23 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
     }
     record(token, true);
   }
-  for (const match of text.matchAll(/<ngx-decaf-icon\b[^>]*>/g)) {
-    const tag = match[0];
-    const plain = new RegExp(`(?:^|\\s)name\\s*=\\s*${ATTRIBUTE_VALUE}`).exec(tag);
-    const plainName = plain?.[1] ?? plain?.[2] ?? '';
-    // Only literal names are icon references; interpolations are dynamic.
-    if (plain && LITERAL_NAME.test(plainName)) {
+  for (let index = text.indexOf('<ngx-decaf-icon'); index >= 0; index = text.indexOf('<ngx-decaf-icon', index)) {
+    const next = text[index + '<ngx-decaf-icon'.length] ?? '';
+    if (next && /[A-Za-z0-9-]/.test(next)) {
+      index += '<ngx-decaf-icon'.length;
+      continue;
+    }
+    const { attrs, end } = readTagAttributes(text, index + '<ngx-decaf-icon'.length);
+    const plainName = attrs.get('name') ?? '';
+    // Only literal names are icon references; interpolations (`{{ icon }}`) are dynamic.
+    if (PLAIN_NAME.test(plainName)) {
       record(plainName, true);
     }
-    const bound = new RegExp(`(?:^|\\s)\\[name\\]\\s*=\\s*${ATTRIBUTE_VALUE}`).exec(tag);
-    if (bound) {
-      recordBinding(bound[1] ?? bound[2] ?? '');
+    const bound = attrs.get('[name]');
+    if (bound !== undefined) {
+      recordBinding(bound);
     }
+    index = Math.max(end, index + '<ngx-decaf-icon'.length);
   }
   // Any quoted token that happens to match a sprite id (e.g. `icon: 'edit'` or a compiled `name` attribute).
   for (const match of text.matchAll(/['"`]([a-z0-9][a-z0-9-]*)['"`]/g)) {

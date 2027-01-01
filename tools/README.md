@@ -26,11 +26,19 @@ Runs the matching `ng generate @decaf-ts/for-angular:<type>` schematic of this p
 Writes a trimmed copy of the Tabler SVG sprite with only the icons the app uses:
 
 - `--scan <dirs...>` (required): folders scanned recursively for icon references: `tabler-*` and `ti-*` tokens,
-  `<ngx-decaf-icon name="...">` attributes (escaped quotes from compiled templates read as plain ones), every literal
-  name inside a `[name]` binding (`[name]="open ? 'chevron-up' : 'chevron-down'"`), and quoted tokens matching a
-  sprite icon name (for example `icon: 'edit'`). A fixed part plus a variable used as an icon name
-  (`'chevron-' + side` or `` `chevron-${side}` ``) brings every icon that matches the fixed part; a bare `ti-` or
-  `tabler-` prefix is not a fixed part.
+  `<ngx-decaf-icon name="...">` attributes (escaped quotes from compiled templates read as plain ones), the icon
+  names of a `[name]` binding, and quoted tokens matching a sprite icon name (for example `icon: 'edit'`).
+  In a `[name]` binding the command reads ternaries, `&&`/`||`/`??`, parentheses and real `+` concatenation or
+  template `${}` (`[name]="open ? 'chevron-up' : 'chevron-down'"`, `[name]="'ti-' + (cond ? 'trash' : 'eye-off')"`).
+  Conditions and comparison operands are ignored (`mode === 'dark' ? 'moon' : 'sun'` reads `moon` and `sun`, never
+  `dark`), escaped characters inside a string (`'don\'t'`) are kept in that string, and a call's arguments and an
+  index key (`resolveIcon('nope')`, `icons[row['type']]`) are opaque: they are never icon names nor fixed parts.
+  A fixed part plus a variable (`'chevron-' + side` or `` `chevron-${side}` ``, also inside a ternary or
+  parentheses) brings every icon that matches the fixed part; a bare `ti-` or `tabler-` prefix is not a fixed part,
+  and a fixed part that matches no Tabler icon is reported as missing as a prefix/suffix pattern from a `[name]`
+  binding. A plain `name="..."` attribute (with or without escaped quotes) and a complete literal name in a binding
+  (a single literal or a ternary branch, no variable part) report a missing icon; a name built from concatenated
+  literals only adds the icons that exist.
 - `--out <file>`: output sprite path, default `src/assets/icons-sprites.svg`. The base name must stay
   `icons-sprites.svg`, the default `spritePath` of `ngx-decaf-icon`.
 

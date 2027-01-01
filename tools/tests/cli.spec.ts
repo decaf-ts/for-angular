@@ -290,11 +290,129 @@ describe('decaf angular icons', () => {
     }
   });
 
-  it('reports a missing literal name inside a [name] binding', () => {
+  it('reports a missing single literal name in a [name] binding', () => {
+    const f = fixture({ 'src/app/a.component.html': '<ngx-decaf-icon [name]="\'nope-nope\'" />' });
+    const result = run(iconArgs(f), f);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('tabler-nope-nope');
+  });
+
+  it('reports a missing literal name inside a ternary [name] binding', () => {
     const f = fixture({ 'src/app/a.component.html': '<ngx-decaf-icon [name]="open ? \'chevron-up\' : \'nope-nope\'" />' });
     const result = run(iconArgs(f), f);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('tabler-nope-nope');
+    expect(fs.existsSync(f.out)).toBe(false);
+  });
+
+  it('treats call arguments and index keys as opaque, not as fixed parts or literals', () => {
+    const missingLiteral = fixture({
+      'src/app/a.component.html': `<ngx-decaf-icon [name]="resolveIcon('nope')" />`,
+    });
+    const missingResult = run(iconArgs(missingLiteral), missingLiteral);
+    expect(missingResult.status, missingResult.stderr).toBe(0);
+    expect(symbolIds(missingLiteral.out)).not.toContain('tabler-nope');
+
+    const index = fixture({ 'src/app/a.component.html': `<ngx-decaf-icon [name]="icons[row['type']]" />` });
+    const indexResult = run(iconArgs(index), index);
+    expect(indexResult.status, indexResult.stderr).toBe(0);
+
+    const home = fixture({
+      'src/app/a.component.html': [
+        `<ngx-decaf-icon [name]="resolveIcon('home')" />`,
+        `<ngx-decaf-icon [name]="iconFor(open ? 'folder' : 'closed')" />`,
+        `<ngx-decaf-icon [name]="iconFor('home' + suffix)" />`,
+      ].join('\n'),
+    });
+    const homeResult = run(iconArgs(home), home);
+    expect(homeResult.status, homeResult.stderr).toBe(0);
+    const ids = symbolIds(home.out);
+    expect(ids).toContain('tabler-home');
+    expect(ids).toContain('tabler-folder');
+    // `home` inside a call argument must not bring every *-home icon, nor `closed` every *-closed
+    expect(ids).not.toContain('tabler-smart-home');
+    expect(ids).not.toContain('tabler-brand-google-home');
+    expect(ids).not.toContain('tabler-umbrella-closed');
+    expect(ids).not.toContain('tabler-circuit-switch-closed');
+  });
+
+  it('does not take a comparison operand inside [name] for an icon name', () => {
+    const f = fixture({
+      'src/app/a.component.html': [
+        `<ngx-decaf-icon [name]="mode === 'dark' ? 'moon' : 'sun'" />`,
+        `<ngx-decaf-icon [name]="'alarm-' + (kind === 'solid' ? 'fill' : 'off')" />`,
+      ].join('\n'),
+    });
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    expect(ids).toContain('tabler-moon');
+    expect(ids).toContain('tabler-sun');
+    expect(ids).toContain('tabler-alarm-off');
+    for (const wrong of ['tabler-dark', 'tabler-solid', 'tabler-fill', 'tabler-off']) {
+      expect(ids, wrong).not.toContain(wrong);
+    }
+  });
+
+  it('keeps an escaped apostrophe inside a [name] binding from splitting the literal', () => {
+    const f = fixture({
+      'src/app/a.component.html': `<ngx-decaf-icon [name]="label === 'don\\'t' ? 'home' : 'x'" />`,
+    });
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    expect(ids).toContain('tabler-home');
+    expect(ids).not.toContain('tabler-don');
+  });
+
+  it('reads a [name] binding that contains a > comparison', () => {
+    const f = fixture({
+      'src/app/a.component.html': [
+        `<ngx-decaf-icon [name]="'alarm-' + (items.length > 0 ? 'plus' : 'minus')" />`,
+        `<ngx-decaf-icon [name]="items.length >= 1 ? 'home' : 'x'" />`,
+      ].join('\n'),
+    });
+    const result = run(iconArgs(f), f);
+    expect(result.status, result.stderr).toBe(0);
+    const ids = symbolIds(f.out);
+    expect(ids).toContain('tabler-alarm-plus');
+    expect(ids).toContain('tabler-alarm-minus');
+  });
+
+  it('keeps variants of a fixed part inside a ternary and inside parentheses', () => {
+    const ternary = fixture({
+      'src/app/a.component.html': `<ngx-decaf-icon [name]="open ? 'alarm-' + side : 'home'" />`,
+    });
+    const ternaryResult = run(iconArgs(ternary), ternary);
+    expect(ternaryResult.status, ternaryResult.stderr).toBe(0);
+    const ternaryIds = symbolIds(ternary.out);
+    expect(ternaryIds).toContain('tabler-alarm-plus');
+    expect(ternaryIds).toContain('tabler-alarm-minus');
+    expect(ternaryIds).toContain('tabler-home');
+
+    const parenthesized = fixture({
+      'src/app/a.component.html': `<ngx-decaf-icon [name]="('alarm-' + side)" />`,
+    });
+    const parenResult = run(iconArgs(parenthesized), parenthesized);
+    expect(parenResult.status, parenResult.stderr).toBe(0);
+    expect(symbolIds(parenthesized.out)).toContain('tabler-alarm-plus');
+  });
+
+  it('reports a fixed part that matches no sprite icon', () => {
+    const f = fixture({ 'src/app/a.component.html': `<ngx-decaf-icon [name]="'chevorn-' + side" />` });
+    const result = run(iconArgs(f), f);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('prefix pattern');
+    expect(result.stderr).toContain('tabler-chevorn-*');
+    expect(result.stderr).toContain('from a [name] binding');
+    expect(fs.existsSync(f.out)).toBe(false);
+  });
+
+  it('reports a plain name with a trailing hyphen as missing', () => {
+    const f = fixture({ 'src/app/a.component.html': '<ngx-decaf-icon name="home-" />' });
+    const result = run(iconArgs(f), f);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('tabler-home-');
   });
 
   it('keeps every variant of a fixed part plus a variable, in both forms', () => {
