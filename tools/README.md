@@ -10,7 +10,7 @@ that has both packages installed, the module registers under `angular`:
 
 ```bash
 decaf angular generate <type> <name> [--project <project>] [--path <path>] [--dry-run]
-decaf angular icons --scan <dirs...> --out <file> [--keep <file>]
+decaf angular icons --scan <dirs...> --out <file>
 ```
 
 `@decaf-ts/cli` is an optional peer dependency: it provides the `decaf` binary and is only needed to run these
@@ -26,10 +26,13 @@ Runs the matching `ng generate @decaf-ts/for-angular:<type>` schematic of this p
 Writes a trimmed copy of the Tabler SVG sprite with only the icons the app uses:
 
 - `--scan <dirs...>` (required): folders scanned recursively for icon references: `tabler-*` and `ti-*` tokens,
-  `<ngx-decaf-icon name="...">` attributes, and quoted tokens matching a sprite icon name (for example `icon: 'edit'`).
+  `<ngx-decaf-icon name="...">` attributes (escaped quotes from compiled templates read as plain ones), every literal
+  name inside a `[name]` binding (`[name]="open ? 'chevron-up' : 'chevron-down'"`), and quoted tokens matching a
+  sprite icon name (for example `icon: 'edit'`). A fixed part plus a variable used as an icon name
+  (`'chevron-' + side` or `` `chevron-${side}` ``) brings every icon that matches the fixed part; a bare `ti-` or
+  `tabler-` prefix is not a fixed part.
 - `--out <file>`: output sprite path, default `src/assets/icons-sprites.svg`. The base name must stay
   `icons-sprites.svg`, the default `spritePath` of `ngx-decaf-icon`.
-- `--keep <file>`: optional whitespace/comma-separated list of icon names built at run time that a text scan cannot see. `#` starts a comment to the end of the line.
 
 The output always also keeps the icons the library itself references (read from the installed package, so it follows
 each release without the app maintaining a list). The full sprite comes from `@tabler/icons-sprite`, a dependency of

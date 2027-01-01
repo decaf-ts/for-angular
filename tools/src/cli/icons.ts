@@ -10,9 +10,13 @@ export interface IIconsOptions {
   scan: string[];
   /** Output file; its base name must be {@link SPRITE_FILE_NAME}. */
   out: string;
-  /** File listing icon names generated at run time. */
-  keep?: string;
 }
+
+/**
+ * Icon names no scan can derive, each entry commented with where it comes from and why the scan
+ * cannot see it. Empty today: the scan reads every literal and fixed-part name it has met.
+ */
+export const EXTRA_ICON_NAMES: readonly string[] = [];
 
 /** Result of `decaf angular icons`. */
 export interface IIconsResult {
@@ -62,7 +66,7 @@ export function parseSprite(sprite: string): ISpriteParts {
 
 /**
  * Normalizes an icon name (`home`, `ti-home` or `tabler-home`) to its sprite symbol id.
- * @param {string} name Icon name as written in source or the `--keep` file.
+ * @param {string} name Icon name as written in source.
  * @returns {string} Symbol id (`tabler-home`).
  */
 export function iconId(name: string): string {
@@ -75,7 +79,13 @@ export interface IScanResult {
   missing: Set<string>;
 }
 
+// A whole icon name: no trailing hyphen, so a fixed part such as `chevron-` (or `ti-`) is not one.
+const LITERAL_NAME = /^(?:(?:tabler|ti)-)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
+const ATTRIBUTE_VALUE = '(?:"([^"]*)"|\'([^\']*)\')';
+
 function scanText(text: string, known: ReadonlySet<string>, reportMissing: boolean): IScanResult {
+  // Compiled templates hold their quotes escaped (`name=\"home\"`); read them as plain quotes.
+  text = text.replace(/\\(["'])/g, '$1');
   const kept = new Set<string>();
   const missing = new Set<string>();
   const record = (raw: string, strict: boolean): void => {
@@ -84,6 +94,48 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
       kept.add(id);
     } else if (strict && reportMissing) {
       missing.add(id);
+    }
+  };
+  // Fixed part plus a variable (`'chevron-' + side` or `` `chevron-${side}` ``) brings every variant.
+  // `ti-`/`tabler-` alone is not a fixed part: it would bring the whole sprite.
+  const recordVariants = (prefix: string, suffix: string): void => {
+    const fixedPrefix = prefix.replace(/^(?:tabler|ti)-/, '');
+    if (!fixedPrefix && !suffix) {
+      return;
+    }
+    const start = fixedPrefix ? `${TABLER_PREFIX}${fixedPrefix}` : '';
+    for (const id of known) {
+      if (start && !id.startsWith(start)) {
+        continue;
+      }
+      if (suffix && !id.endsWith(suffix)) {
+        continue;
+      }
+      kept.add(id);
+    }
+  };
+  const recordBinding = (expr: string): void => {
+    for (const literal of expr.matchAll(/'([^']*)'|"([^"]*)"/g)) {
+      const value = literal[1] ?? literal[2] ?? '';
+      if (LITERAL_NAME.test(value)) {
+        record(value, true);
+      }
+    }
+    for (const template of expr.matchAll(/`([^`]*)`/g)) {
+      const value = template[1] ?? '';
+      if (value.includes('${')) {
+        recordVariants(value.slice(0, value.indexOf('${')), value.slice(value.lastIndexOf('}') + 1));
+      } else if (LITERAL_NAME.test(value)) {
+        record(value, true);
+      }
+    }
+    const leading = /^\s*(?:'([^']*)'|"([^"]*)")\s*\+/.exec(expr);
+    if (leading) {
+      recordVariants(leading[1] ?? leading[2] ?? '', '');
+    }
+    const trailing = /\+\s*(?:'([^']*)'|"([^"]*)")\s*$/.exec(expr);
+    if (trailing) {
+      recordVariants('', trailing[1] ?? trailing[2] ?? '');
     }
   };
   // `tabler-icon` and `tabler-icon-*` are the component's CSS classes, not symbol references.
@@ -100,10 +152,16 @@ function scanText(text: string, known: ReadonlySet<string>, reportMissing: boole
     record(token, true);
   }
   for (const match of text.matchAll(/<ngx-decaf-icon\b[^>]*>/g)) {
-    const name = /\bname="([^"]+)"/.exec(match[0]);
-    // Only literal names are icon references; interpolations/bindings are dynamic (`--keep`).
-    if (name && /^(?:tabler-|ti-)?[a-z0-9][a-z0-9-]*$/i.test(name[1]!)) {
-      record(name[1]!, true);
+    const tag = match[0];
+    const plain = new RegExp(`(?:^|\\s)name\\s*=\\s*${ATTRIBUTE_VALUE}`).exec(tag);
+    const plainName = plain?.[1] ?? plain?.[2] ?? '';
+    // Only literal names are icon references; interpolations are dynamic.
+    if (plain && LITERAL_NAME.test(plainName)) {
+      record(plainName, true);
+    }
+    const bound = new RegExp(`(?:^|\\s)\\[name\\]\\s*=\\s*${ATTRIBUTE_VALUE}`).exec(tag);
+    if (bound) {
+      recordBinding(bound[1] ?? bound[2] ?? '');
     }
   }
   // Any quoted token that happens to match a sprite id (e.g. `icon: 'edit'` or a compiled `name` attribute).
@@ -171,39 +229,6 @@ export function scanLibrary(packageRoot: string, known: ReadonlySet<string>): Se
   return kept;
 }
 
-/**
- * Reads the icon names listed in a `--keep` file (whitespace or comma separated).
- * @param {string} file Path of the keep file.
- * @param {ReadonlySet<string>} known Sprite symbol ids.
- * @returns {IScanResult} Known ids and names absent from the sprite.
- * @throws {Error} When the file does not exist.
- */
-export function readKeepFile(file: string, known: ReadonlySet<string>): IScanResult {
-  const path = resolve(file);
-  if (!existsSync(path)) {
-    throw new Error(`keep file not found: ${file}`);
-  }
-  const kept = new Set<string>();
-  const missing = new Set<string>();
-  const body = readFileSync(path, 'utf-8')
-    .split(/\r?\n/)
-    .map((line) => line.replace(/#.*$/, ''))
-    .join('\n');
-  for (const raw of body.split(/[\s,]+/)) {
-    const token = raw.trim();
-    if (!token) {
-      continue;
-    }
-    const id = iconId(token);
-    if (known.has(id)) {
-      kept.add(id);
-    } else {
-      missing.add(id);
-    }
-  }
-  return { kept, missing };
-}
-
 function findPackageRoot(startDir: string): string | undefined {
   let current = resolve(startDir);
   while (true) {
@@ -232,9 +257,9 @@ function resolveSpriteSource(packageRoot: string | undefined): string {
 }
 
 /**
- * Writes the trimmed sprite holding the scanned app names, the library's own names and the
- * `--keep` names.
- * @param {IIconsOptions} options Scan folders, output file and optional keep file.
+ * Writes the trimmed sprite holding the scanned app names, the library's own names and
+ * {@link EXTRA_ICON_NAMES}.
+ * @param {IIconsOptions} options Scan folders and output file.
  * @returns {IIconsResult} Output path and kept/total symbol counts.
  * @throws {Error} On an invalid output name, missing input, or names absent from the sprite.
  */
@@ -261,10 +286,13 @@ export function generateIconSprite(options: IIconsOptions): IIconsResult {
     scanLibrary(packageRoot, known).forEach((id) => kept.add(id));
   }
 
-  if (options.keep) {
-    const extra = readKeepFile(options.keep, known);
-    extra.kept.forEach((id) => kept.add(id));
-    extra.missing.forEach((id) => missing.add(id));
+  for (const name of EXTRA_ICON_NAMES) {
+    const id = iconId(name);
+    if (known.has(id)) {
+      kept.add(id);
+    } else {
+      missing.add(id);
+    }
   }
 
   if (missing.size) {
