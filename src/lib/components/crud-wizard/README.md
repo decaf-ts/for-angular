@@ -144,7 +144,9 @@ the layouts stay in grid mode (`false`). An explicit value wins in both directio
   title; Next validates the active group (`NgxFormService.validateFields`) and only
   advances when valid; Back is disabled on page 1 and never validates.
 - **Final page + valid**: extracts form data from the wizard's root `FormArray` and merges all page groups into one flat payload (`Object.assign({}, ...Object.values(...))`, matching upstream `SteppedFormComponent`) before emitting via
-  `submitEventEmit` (event name: `action()` or `ComponentEventNames.Submit`).
+  `submitEventEmit` (event name resolved by the inherited `DcfFormDirective.resolveSubmitEventName`:
+  `action()`, a declared `login` handler, a lone custom handler key such as `save`, else
+  `ComponentEventNames.Submit`; known non-submit keys such as `beforeCreate` or `render` are ignored).
 - **Invalid + modal child + `notifyOnInvalidSubmit`**: on the final page (or the sectioned Submit),
   emits a `ValidationError` under `ComponentEventNames.ValidationError` instead of submitting. An
   invalid earlier page only shows its field errors.

@@ -334,6 +334,52 @@ describe('DcfCrudFormComponent', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
+  describe('submit event name resolution', () => {
+    /**
+     * @description Submits the form with the given handlers and optional action input.
+     * @param {Record<string, unknown>} handlers - Handler registry bound to the form.
+     * @param {string} [action] - Optional action input.
+     * @return {Promise<Record<string, unknown>>} The emitted submit event.
+     */
+    async function submitWith(handlers: Record<string, unknown>, action?: string): Promise<Record<string, unknown>> {
+      component.formGroup = new FormGroup({ username: new FormControl('User', Validators.required) });
+      fixture.componentRef.setInput('handlers', handlers);
+      fixture.componentRef.setInput('action', action);
+      const events: Array<Record<string, unknown>> = [];
+      component.submitEvent.subscribe((e) => events.push(e as unknown as Record<string, unknown>));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await component.submit();
+      expect(events).toHaveLength(1);
+      return events[0];
+    }
+
+    it('does not use a lone beforeCreate hook as the submit event name', async () => {
+      const emitted = await submitWith({ beforeCreate: vi.fn() });
+      expect(emitted['name']).toBe('SubmitEvent');
+      expect(emitted['handler']).toBeUndefined();
+    });
+
+    it('does not use a lone render handler as the submit event name', async () => {
+      const emitted = await submitWith({ render: vi.fn() });
+      expect(emitted['name']).toBe('SubmitEvent');
+      expect(emitted['handler']).toBeUndefined();
+    });
+
+    it('keeps a lone custom handler key as the submit event name', async () => {
+      const save = vi.fn();
+      const emitted = await submitWith({ save });
+      expect(emitted['name']).toBe('save');
+      expect(emitted['handler']).toBe(save);
+    });
+
+    it('uses action and login ahead of a lone custom key', async () => {
+      const login = vi.fn();
+      expect((await submitWith({ save: vi.fn() }, 'export'))['name']).toBe('export');
+      expect((await submitWith({ login }))['name']).toBe('login');
+    });
+  });
+
   it('calls a matching handler with the component as this and does not re-emit the handled event', async () => {
     const data = { id: 7 };
     const role = OperationKeys.UPDATE;

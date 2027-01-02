@@ -532,6 +532,31 @@ describe('DcfCrudWizardComponent', () => {
       expect(submit).toHaveBeenCalledWith(expect.objectContaining({ data: { field1: 'value1', field2: 'value2' } }));
     });
 
+    it('uses a lone custom handler key as the submit event name', async () => {
+      await setupWizard(2);
+      component.handleNext(false);
+      const save = vi.fn();
+      fixture.componentRef.setInput('handlers', { save });
+      const events: Array<Record<string, unknown>> = [];
+      component.submitEvent.subscribe((e) => events.push(e as unknown as Record<string, unknown>));
+      component.handleNext(true);
+      expect(events).toHaveLength(1);
+      expect(events[0]['name']).toBe('save');
+      expect(events[0]['handler']).toBe(save);
+    });
+
+    it('submits under ComponentEventNames.Submit when the only handler key is a known non-submit event', async () => {
+      await setupWizard(2);
+      component.handleNext(false);
+      fixture.componentRef.setInput('handlers', { beforeCreate: vi.fn() });
+      const events: Array<Record<string, unknown>> = [];
+      component.submitEvent.subscribe((e) => events.push(e as unknown as Record<string, unknown>));
+      component.handleNext(true);
+      expect(events).toHaveLength(1);
+      expect(events[0]['name']).toBe(ComponentEventNames.Submit);
+      expect(events[0]['handler']).toBeUndefined();
+    });
+
     it('keeps the page and typed data when the page gate returns false', async () => {
       const root = await setupWizard(2);
       const gate = vi.fn().mockReturnValue(false);

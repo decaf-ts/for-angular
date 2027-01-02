@@ -469,6 +469,6 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
       : this.formGroup?.root || this.formGroup;
     const raw = NgxFormService.getFormData(root as never, this.model() as Model);
     const data = root instanceof FormArray ? Object.assign({}, ...Object.values(raw)) : raw;
-    this.submitEventEmit(data, 'CrudWizardComponent', this.action() || ComponentEventNames.Submit, this.handlers());
+    this.submitEventEmit(data, 'CrudWizardComponent', undefined, this.handlers());
   }
 }

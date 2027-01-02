@@ -146,6 +146,44 @@ class DefaultPersistModel extends Model {
   }
 }
 
+/** @description Form model whose only handlers are transaction hooks (no submit handler). */
+@model()
+@uimodel('ngx-decaf-crud-form')
+@uihandlers({ [TransactionHooks.BeforeCreate]: ModelTransactionHandler })
+class BeforeCreateOnlyHandlerModel extends Model {
+  /** @description Generated primary key. */
+  @pk({ type: Number })
+  id!: number;
+
+  /** @description Required form field. */
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Name', type: 'text' })
+  name!: string;
+
+  constructor(args: ModelArg<BeforeCreateOnlyHandlerModel> = {}) {
+    super(args);
+  }
+}
+
+/** @description Form model whose only handler is render (no submit handler). */
+@model()
+@uimodel('ngx-decaf-crud-form')
+@uihandlers({ render: ModelRenderHandler })
+class RenderOnlyHandlerModel extends Model {
+  /** @description Generated primary key. */
+  @pk({ type: Number })
+  id!: number;
+
+  /** @description Required form field. */
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Name', type: 'text' })
+  name!: string;
+
+  constructor(args: ModelArg<RenderOnlyHandlerModel> = {}) {
+    super(args);
+  }
+}
+
 /** @description Tag-rendered component that emits a handled output and an unhandled one. */
 @Component({
   selector: 'route-handler-probe',
@@ -187,6 +225,14 @@ const routes: IDcfUiRouteConfig[] = [
   {
     path: 'default-persist',
     model: DefaultPersistModel,
+  },
+  {
+    path: 'before-create-only',
+    model: BeforeCreateOnlyHandlerModel,
+  },
+  {
+    path: 'render-only',
+    model: RenderOnlyHandlerModel,
   },
   {
     path: 'component-route-handlers',
@@ -307,6 +353,24 @@ describe('route handlers contract — route data to page to renderer to engine',
     expect((await Repository.forModel(DefaultPersistModel).select().execute()).map((record) => record.name)).toContain(
       'Route handler test'
     );
+  });
+
+  it('a model whose only handler is beforeCreate persists and runs the hook', async () => {
+    await go('/before-create-only');
+    await submitForm();
+    expect(transactionHooks).toEqual(['beforeCreate']);
+    expect(
+      (await Repository.forModel(BeforeCreateOnlyHandlerModel).select().execute()).map((record) => record.name)
+    ).toContain('Route handler test');
+  });
+
+  it('a model whose only handler is render still persists', async () => {
+    await go('/render-only');
+    expect(modelRenderCalls.length).toBeGreaterThan(0);
+    await submitForm();
+    expect(
+      (await Repository.forModel(RenderOnlyHandlerModel).select().execute()).map((record) => record.name)
+    ).toContain('Route handler test');
   });
 
   it('route handlers do not leak when the same model is rendered on another route without handlers', async () => {

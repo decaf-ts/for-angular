@@ -603,17 +603,7 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
       this.formGroup = fg;
     }
 
-    const handlerKeys = Object.keys(this.handlers() || {});
-    const resolvedEventName =
-      eventName ||
-      this.action() ||
-      (handlerKeys.includes('login')
-        ? 'login'
-        : handlerKeys.length === 1
-          ? handlerKeys[0]
-          : ComponentEventNames.Submit);
-
-    const result = await super.submit(event, resolvedEventName, componentName || 'DcfCrudFormComponent');
+    const result = await super.submit(event, eventName, componentName || 'DcfCrudFormComponent');
     // Submit completed (valid or invalid): release the runtime disabled registry so the
     // handler re-gates with fresh state.
     this.disabledRegistry.set({});

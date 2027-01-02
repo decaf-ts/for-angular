@@ -69,8 +69,11 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
   `component.crud_form`). A `buttons.submit.label` that already carries the `locale.` prefix is
   stripped before the key is composed, so `locale: 'login'` + `label: 'login.button'` resolves the
   `login.button` catalog key. Missing translation keys render the raw label.
-- Event name resolution on submit: explicit `action` -> `login` handler key -> single
-  handler key -> `ComponentEventNames.Submit`.
+- Event name resolution on submit (shared `DcfFormDirective.resolveSubmitEventName`): explicit event
+  name -> `action` -> declared `login` handler key -> lone handler key when it is not a known
+  non-submit event (`ComponentEventNames`/`TransactionHooks` values other than
+  `ComponentEventNames.Submit`) -> `ComponentEventNames.Submit`. A model declaring only `beforeCreate`
+  or `render` therefore still submits under `ComponentEventNames.Submit`.
 - Back/clear button: `showCancelButton` `true` or a truthy `buttons.clear` shows it, each on its
   own. It is hidden only when one is `false` and the other does not ask for it; with neither set
   it renders. `buttons.clear.text`

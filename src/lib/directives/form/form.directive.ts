@@ -9,7 +9,13 @@ import { AfterViewInit, computed, Directive, inject, input, OnDestroy, output } 
 import { FormArray, FormGroup } from '@angular/forms';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
-import { ComponentEventNames, FieldDefinition, UIFunctionLike, UIModelMetadata } from '@decaf-ts/ui-decorators';
+import {
+  ComponentEventNames,
+  FieldDefinition,
+  TransactionHooks,
+  UIFunctionLike,
+  UIModelMetadata,
+} from '@decaf-ts/ui-decorators';
 import { timer } from 'rxjs';
 import type { CardSize } from '../../components/card/theme';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
@@ -18,6 +24,17 @@ import { ActionRoles } from '../../shared/constants';
 import { ICrudFormButtons, ICrudFormEvent, IFormElement, IRenderedModel } from '../../shared/interfaces';
 import { FieldUpdateMode, FormParent, HTMLFormTarget, KeyValue } from '../../shared/types';
 import { DcfParentComponentDirective } from '../parent-component/parent-component.directive';
+
+/**
+ * @description Event keys never used as an implicit submit event name.
+ * @summary Every `ComponentEventNames` and `TransactionHooks` value except
+ * `ComponentEventNames.Submit`, derived from the ui-decorators constants so new ones stay covered.
+ */
+const NON_SUBMIT_EVENT_NAMES: ReadonlySet<string> = new Set<string>(
+  [...Object.values(ComponentEventNames), ...Object.values(TransactionHooks)].filter(
+    (name) => name !== ComponentEventNames.Submit
+  )
+);
 
 /**
  * @description Abstract base directive for reactive CRUD and multi-step forms.
@@ -290,8 +307,25 @@ export abstract class DcfFormDirective
     this.changeDetectorRef.detectChanges();
     const data = NgxFormService.getFormData(formGroup, this.model() as Model);
     if (Object.keys(data).length > 0 || NgxFormService.hasEmptyDisplay(formGroup)) {
-      return this.submitEventEmit(data, componentName, eventName, this.handlers());
+      return this.submitEventEmit(data, componentName, this.resolveSubmitEventName(eventName), this.handlers());
     }
+  }
+
+  /**
+   * @description Resolves the event name a form submit dispatches under.
+   * @summary Explicit event name first, then `action()`, then a declared `login` handler, then the
+   * only declared handler key when it is not a known non-submit event (`ComponentEventNames` and
+   * `TransactionHooks` values except `ComponentEventNames.Submit`), else `ComponentEventNames.Submit`.
+   * @param {string} [eventName] - Explicit event name override.
+   * @return {string} Resolved submit event name.
+   */
+  protected resolveSubmitEventName(eventName?: string): string {
+    if (eventName) return eventName;
+    if (this.action()) return this.action() as string;
+    const handlerKeys = Object.keys(this.handlers() || {});
+    if (handlerKeys.includes('login')) return 'login';
+    if (handlerKeys.length === 1 && !NON_SUBMIT_EVENT_NAMES.has(handlerKeys[0])) return handlerKeys[0];
+    return ComponentEventNames.Submit;
   }
 
   /** @description Emits a normalized CRUD form event with the selected handler and role.
@@ -309,7 +343,7 @@ export abstract class DcfFormDirective
     handlers?: Record<string, UIFunctionLike>,
     role?: CrudOperations
   ): void {
-    const name = eventName || this.action() || ComponentEventNames.Submit;
+    const name = this.resolveSubmitEventName(eventName);
     const currentHandlers = handlers || this.handlers() || {};
     const handler = currentHandlers[name] || undefined;
     const compName = componentName || (this as KeyValue)['componentName'] || this.constructor.name;
@@ -317,7 +351,7 @@ export abstract class DcfFormDirective
     this.submitEvent.emit({
       data,
       component: compName,
-      name: eventName || this.action() || ComponentEventNames.Submit,
+      name,
       role: resolvedRole,
       handler: handler,
       handlers: currentHandlers,

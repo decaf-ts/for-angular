@@ -79,7 +79,7 @@ import { Component, HostListener, OnInit, computed, input, model } from '@angula
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
-import { ComponentEventNames, CrudOperationKeys, UIModelMetadata } from '@decaf-ts/ui-decorators';
+import { CrudOperationKeys, UIModelMetadata } from '@decaf-ts/ui-decorators';
 import { IonList, IonReorder, IonReorderGroup, ItemReorderEventDetail } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
@@ -1066,11 +1066,12 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
    */
   handleEmitEvent(value: KeyValue, operation: CrudOperations): void {
     if (this.boundRepository() && this.operation() === OperationKeys.UPDATE && this.isPersisted(value)) {
+      const name = this.resolveSubmitEventName();
       this.listenEvent.emit({
-        name: ComponentEventNames.Submit,
+        name,
         role: operation,
         component: this.name(),
-        handler: this.handlers()[ComponentEventNames.Submit] || undefined,
+        handler: this.handlers()[name] || undefined,
         data: value,
         context: {
           repository: this.boundRepository() as DecafRepository<Model>,

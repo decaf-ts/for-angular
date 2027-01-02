@@ -91,7 +91,8 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
 - Remove: persisted items (explicit `pk` input + non-empty pk value + repository
   bound) confirm via modal (role `confirm`); everything else removes silently. A
   repository-backed removal during UPDATE additionally emits the Submit event with
-  role DELETE and the repository in `context`. Removing the last entry calls
+  role DELETE and the repository in `context`; its event name and handler follow the
+  shared `DcfFormDirective.resolveSubmitEventName` rule, not a fixed `ComponentEventNames.Submit`. Removing the last entry calls
   `handleClear`; while entries remain, removal activates an empty trailing group when
   `max` permits.
 - Reorder (`ionItemReorder`): moves both the visual item and the `FormArray` control,

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { ComponentEventNames, TransactionHooks } from '@decaf-ts/ui-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import { DcfFormDirective } from './form.directive';
 import { DcfParentComponentDirective } from '../parent-component/parent-component.directive';
@@ -168,5 +169,63 @@ describe('DcfFormDirective', () => {
   it.each([OperationKeys.CREATE, OperationKeys.UPDATE])('%s is a form operation', (operation) => {
     fixture.componentRef.setInput('operation', operation);
     expect((component as unknown as { isFormOperation: boolean }).isFormOperation).toBe(true);
+  });
+
+  describe('submit event name resolution', () => {
+    /**
+     * @description Submits a one-field valid form with the given handlers, action and explicit event name.
+     * @param {Record<string, unknown>} handlers - Handler registry bound to the form.
+     * @param {{ action?: string; eventName?: string }} [options] - Optional action input and explicit event name.
+     * @return {Promise<{ name?: string; handler?: unknown } | undefined>} The emitted submit event.
+     */
+    async function submitWith(
+      handlers: Record<string, unknown>,
+      options: { action?: string; eventName?: string } = {}
+    ): Promise<{ name?: string; handler?: unknown } | undefined> {
+      component.setTestFormGroup(new FormGroup({ name: new FormControl('Ada') }));
+      fixture.componentRef.setInput('handlers', handlers);
+      if (options.action !== undefined) fixture.componentRef.setInput('action', options.action);
+      let emitted: { name?: string; handler?: unknown } | undefined;
+      component.submitEvent.subscribe((e) => (emitted = e as { name?: string; handler?: unknown }));
+      await component.submit(undefined, options.eventName);
+      return emitted;
+    }
+
+    it.each([...Object.values(TransactionHooks), ...Object.values(ComponentEventNames).filter((n) => n !== ComponentEventNames.Submit)])(
+      'a lone known non-submit handler key %s still submits under ComponentEventNames.Submit',
+      async (key) => {
+        const handler = vi.fn();
+        const emitted = await submitWith({ [key]: handler });
+        expect(emitted?.name).toBe(ComponentEventNames.Submit);
+        expect(emitted?.handler).toBeUndefined();
+      }
+    );
+
+    it('uses a single custom handler key as the submit event name', async () => {
+      const save = vi.fn();
+      const emitted = await submitWith({ save });
+      expect(emitted?.name).toBe('save');
+      expect(emitted?.handler).toBe(save);
+    });
+
+    it('uses ComponentEventNames.Submit when several non-login keys are declared', async () => {
+      const emitted = await submitWith({ save: vi.fn(), approve: vi.fn() });
+      expect(emitted?.name).toBe(ComponentEventNames.Submit);
+      expect(emitted?.handler).toBeUndefined();
+    });
+
+    it('uses login when declared, alone or among other keys', async () => {
+      const login = vi.fn();
+      expect((await submitWith({ login }))?.name).toBe('login');
+      expect((await submitWith({ login, [TransactionHooks.AfterCreate]: vi.fn() }))?.name).toBe('login');
+    });
+
+    it('prefers action over login and single custom keys, and explicit eventName over action', async () => {
+      expect((await submitWith({ login: vi.fn() }, { action: 'export' }))?.name).toBe('export');
+      expect((await submitWith({ save: vi.fn() }, { action: 'export' }))?.name).toBe('export');
+      expect((await submitWith({ login: vi.fn() }, { action: 'export', eventName: 'explicit' }))?.name).toBe(
+        'explicit'
+      );
+    });
   });
 });
