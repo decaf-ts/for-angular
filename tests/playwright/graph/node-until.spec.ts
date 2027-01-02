@@ -83,8 +83,8 @@ test.describe('GraphUntilLoopNode (core.loop.until), palette-added', () => {
     await openNodeEditor(page, UNTIL);
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
-    expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
+    await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible();
+    expect(await inspection.locator('ngx-decaf-graph-port-field').count()).toBeGreaterThan(0);
     await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 });

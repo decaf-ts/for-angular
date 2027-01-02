@@ -422,7 +422,7 @@ describe('decaf-angular-ui generator', () => {
   });
 
   it('an accessor input is part of the api', () => {
-    expect(realExtracted.get('app-graph-condition-editor').inputs.portDelegated).toBeTruthy();
+    expect(realExtracted.get('ngx-decaf-graph-condition-editor').inputs.portDelegated).toBeTruthy();
   });
 
   it('writes one compilable host per guide example, on the guide line', async () => {

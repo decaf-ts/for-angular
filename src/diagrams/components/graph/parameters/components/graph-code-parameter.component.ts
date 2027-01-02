@@ -29,7 +29,7 @@ import type {
  */
 
 @Component({
-  selector: 'app-graph-code-parameter',
+  selector: 'ngx-decaf-graph-code-parameter',
   standalone: true,
   imports: [GraphCodeEditorHostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

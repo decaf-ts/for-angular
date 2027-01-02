@@ -60,8 +60,8 @@ test.describe('LogFlowNode — ResultLogNode (core.flow.log)', () => {
     await openNodeEditor(page, LOG);
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
-    await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
+    await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('ngx-decaf-graph-io-viewer')).toHaveCount(0);
     await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 });

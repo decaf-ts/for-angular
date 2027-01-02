@@ -210,24 +210,24 @@ describe('GraphParameterFieldComponent (conditional renderer anchor)', () => {
     fixture.componentRef.setInput('parameter', parameter);
 
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-text-parameter')).not.toBeNull();
 
     fixture.componentRef.setInput('parameter', { ...parameter, type: 'hidden' });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-text-parameter')).toBeNull();
 
     fixture.componentRef.setInput('parameter', parameter);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-text-parameter')).not.toBeNull();
 
     fixture.componentRef.setInput('parameter', { ...parameter, type: 'notice', label: 'Read only notice' });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-text-parameter')).toBeNull();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Read only notice');
 
     fixture.componentRef.setInput('parameter', parameter);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-text-parameter')).not.toBeNull();
   });
 });
 

@@ -7,7 +7,7 @@ application registers through an injection token, or degrade to an Ionic fallbac
 | Selector | Token | Fallback |
 | --- | --- | --- |
 | `ngx-decaf-model-builder` | `GRAPH_MODEL_BUILDER_COMPONENT` | `ion-textarea` with JSON definition text |
-| `app-code-editor` | `GRAPH_CODE_EDITOR_COMPONENT` | labelled `ion-textarea` |
+| `ngx-decaf-graph-code-editor` | `GRAPH_CODE_EDITOR_COMPONENT` | labelled `ion-textarea` |
 
 ## `ngx-decaf-model-builder` (public)
 
@@ -38,10 +38,10 @@ model builder now declares both, so it receives the saved definition and structu
 mode and its `structuredOutputChangeEvent` (carrying the rebuilt definition) is forwarded.
 Builder inputs such as `preview` and `flavour` are not forwarded.
 
-## `app-code-editor` (internal)
+## `ngx-decaf-graph-code-editor` (internal)
 
-Rendered by `app-graph-code-parameter`, `app-graph-condition-editor` and
-`app-graph-port-field`; not placed by screen authors. Inputs: `mode` (`'code'` default,
+Rendered by `ngx-decaf-graph-code-parameter`, `ngx-decaf-graph-condition-editor` and
+`ngx-decaf-graph-port-field`; not placed by screen authors. Inputs: `mode` (`'code'` default,
 or `'formula'`), `code`, `placeholder`, `ariaLabel` (default `'Code editor'`), `height` and
 `minHeight` (optional CSS heights forwarded to the registered editor in code mode; empty keeps
 its 160px default). Output:

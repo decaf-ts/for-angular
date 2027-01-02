@@ -72,7 +72,7 @@
           (structuredOutputChangeEvent)="onDefinitionChange($event)"
         />
       } @else if (showValueCodeEditor()) {
-        <app-code-editor
+        <ngx-decaf-graph-code-editor
           [mode]="valueCodeEditorMode()"
           [code]="_value()"
           [placeholder]="fieldLabel()"

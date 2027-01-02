@@ -13,7 +13,7 @@ import { graphCanvasRailTheme } from './theme';
  * `ngx-decaf-tooltip` directive, and the Tailwind class map in `theme.ts`.
  */
 @Component({
-  selector: 'app-graph-canvas-rail',
+  selector: 'ngx-decaf-graph-canvas-rail',
   standalone: true,
   imports: [DcfButtonComponent, DcfIconComponent, DcfTooltipDirective],
   templateUrl: './graph-canvas-rail.component.html',

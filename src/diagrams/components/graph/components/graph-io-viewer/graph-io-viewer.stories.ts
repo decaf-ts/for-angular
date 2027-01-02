@@ -16,7 +16,7 @@ import { getStoryMeta } from 'src/stories/utils/story-meta';
   imports: [CommonModule, GraphIoViewerComponent],
   template: `
     <div style="height: 360px">
-      <app-graph-io-viewer
+      <ngx-decaf-graph-io-viewer
         [title]="title"
         [value]="value"
         [error]="error"

@@ -343,7 +343,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       expect(component.dockOpen()).toBe(false);
       expect(host.querySelector('[data-testid="graph-dock"]')).toBeNull();
       expect(host.querySelector('[data-testid="dialog-dialog"]')).not.toBeNull();
-      expect(host.querySelector('app-graph-node-view')).not.toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-view')).not.toBeNull();
 
       component.closeNodeViewDialog();
       fixture.detectChanges();
@@ -507,9 +507,9 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
   standalone: true,
   imports: [GraphRendererComponent, GraphToolbarComponent],
   template: `
-    <app-graph-renderer [graphRoot]="root">
-      <app-graph-toolbar graphFloatingControls [workflowId]="workflowId" />
-    </app-graph-renderer>
+    <ngx-decaf-graph-renderer [graphRoot]="root">
+      <ngx-decaf-graph-toolbar graphFloatingControls [workflowId]="workflowId" />
+    </ngx-decaf-graph-renderer>
   `,
 })
 class RendererWithToolbarHost {

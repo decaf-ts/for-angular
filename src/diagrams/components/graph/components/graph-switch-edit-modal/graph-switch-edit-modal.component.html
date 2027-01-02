@@ -67,7 +67,7 @@
               </div>
               <span [class]="theme.portBadge" data-testid="graph-switch-case-port">{{ caseItem.outputPort }}</span>
             </div>
-            <app-graph-condition-editor
+            <ngx-decaf-graph-condition-editor
               [inputProperties]="inputProperties"
               [condition]="caseItem.condition"
               (conditionChange)="onConditionChange(caseItem.id, $event)"

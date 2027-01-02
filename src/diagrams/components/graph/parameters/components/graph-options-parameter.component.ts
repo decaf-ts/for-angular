@@ -41,7 +41,7 @@ let optionsParameterCounter = 0;
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-options-parameter',
+  selector: 'ngx-decaf-graph-options-parameter',
   standalone: true,
   imports: [DcfSelectComponent, DcfMultiSelectComponent, DcfInputFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

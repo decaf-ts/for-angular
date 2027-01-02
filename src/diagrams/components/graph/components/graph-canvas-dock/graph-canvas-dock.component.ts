@@ -12,7 +12,7 @@ import { graphCanvasDockTheme } from './theme';
  * `ngx-decaf-tooltip` directive, and the Tailwind class map in `theme.ts`.
  */
 @Component({
-  selector: 'app-graph-canvas-dock',
+  selector: 'ngx-decaf-graph-canvas-dock',
   standalone: true,
   imports: [DcfButtonComponent, DcfIconComponent, DcfTooltipDirective],
   templateUrl: './graph-canvas-dock.component.html',

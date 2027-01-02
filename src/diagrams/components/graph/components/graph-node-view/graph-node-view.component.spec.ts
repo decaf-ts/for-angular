@@ -259,7 +259,7 @@ describe('GraphNodeViewComponent', () => {
       expect(columnOf(host, 'settings')!.style.width).toBe(`${(420 / HOST_WIDTH) * 100}%`);
       expect(columnOf(host, 'input')!.style.width).toBe(`${((100 - (420 / HOST_WIDTH) * 100) / 2)}%`);
 
-      const viewers = host.querySelectorAll('app-graph-io-viewer');
+      const viewers = host.querySelectorAll('ngx-decaf-graph-io-viewer');
       expect(viewers.length).toBe(2);
       expect(columnOf(host, 'input')!.contains(viewers[0])).toBe(true);
       expect(columnOf(host, 'output')!.contains(viewers[1])).toBe(true);
@@ -323,7 +323,7 @@ describe('GraphNodeViewComponent', () => {
   describe('run states', () => {
     it('renders small centered empty states with an action in both side columns while the node has not run', () => {
       const { host } = mount();
-      expect(host.querySelectorAll('app-graph-io-viewer').length).toBe(0);
+      expect(host.querySelectorAll('ngx-decaf-graph-io-viewer').length).toBe(0);
       expect(host.querySelector('ngx-decaf-empty-state')).toBeNull();
       for (const column of ['input', 'output'] as const) {
         const section = columnOf(host, column)!;
@@ -342,7 +342,7 @@ describe('GraphNodeViewComponent', () => {
 
     it('renders the failed alert and emits retryEvent from both columns', () => {
       const { host, retries } = mount({ runState: 'failed' });
-      expect(host.querySelectorAll('app-graph-io-viewer').length).toBe(0);
+      expect(host.querySelectorAll('ngx-decaf-graph-io-viewer').length).toBe(0);
       for (const column of ['input', 'output'] as const) {
         const section = columnOf(host, column)!;
         expect(section.querySelector('ngx-decaf-alert')).not.toBeNull();
@@ -397,7 +397,7 @@ describe('GraphNodeViewComponent', () => {
       ]);
       expect(tabNamed(host, 'Parameters').getAttribute('aria-selected')).toBe('true');
       expect(host.querySelector('[data-pane="parameters"]')).not.toBeNull();
-      expect(host.querySelector('app-graph-node-inline-editor')).not.toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-inline-editor')).not.toBeNull();
 
       tabNamed(host, 'Settings').click();
       fixture.detectChanges();
@@ -496,7 +496,7 @@ describe('GraphNodeViewComponent', () => {
     it('shows the read-only notice instead of the editor when the engine blocks editing', () => {
       const { host } = mount({ features: { update: 'NOT_SUPPORTED' } });
       expect(host.querySelector('[data-node-readonly="true"]')).not.toBeNull();
-      expect(host.querySelector('app-graph-node-inline-editor')).toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-inline-editor')).toBeNull();
       expect(host.querySelector('[data-node-disable-toggle]')).toBeNull();
       expect(host.querySelector('[data-node-view-actions]')).toBeNull();
     });
@@ -507,8 +507,8 @@ describe('GraphNodeViewComponent', () => {
         nodeId: 'bound-1',
         document: documentOf([{ id: 'bound-1', kind: 'core.boundary.input', parameters: {} } as never]),
       });
-      expect(host.querySelector('app-graph-workflow-input-editor')).not.toBeNull();
-      expect(host.querySelector('app-graph-node-inline-editor')).toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-workflow-input-editor')).not.toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-inline-editor')).toBeNull();
       expect(host.querySelector('[data-node-view-actions]')).toBeNull();
     });
   });
@@ -567,7 +567,7 @@ describe('GraphNodeViewComponent', () => {
       execution.lastErrorNodeId.set(null);
       fixture.detectChanges();
       expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).toBeNull();
-      expect(columnOf(host, 'output')!.querySelector('app-graph-io-viewer')).not.toBeNull();
+      expect(columnOf(host, 'output')!.querySelector('ngx-decaf-graph-io-viewer')).not.toBeNull();
     });
 
     it('keeps the payload error viewer instead of a duplicate debug alert', () => {
@@ -582,7 +582,7 @@ describe('GraphNodeViewComponent', () => {
       execution.lastErrorNodeId.set('code-1');
       fixture.detectChanges();
       expect(host.querySelector('[data-testid="graph-node-view-debug-error"]')).toBeNull();
-      expect(columnOf(host, 'output')!.querySelector('app-graph-io-viewer')).not.toBeNull();
+      expect(columnOf(host, 'output')!.querySelector('ngx-decaf-graph-io-viewer')).not.toBeNull();
     });
 
     it('shows a new transport failure even when the payload carries an older error', () => {
@@ -863,7 +863,7 @@ describe('GraphNodeViewComponent', () => {
       fixture.detectChanges();
       const expanded = host.querySelector('[data-nested-body="true"] article[data-node-id="break-1"]')!;
       expect(expanded.querySelector('button')!.getAttribute('aria-expanded')).toBe('true');
-      expect(expanded.querySelector('app-graph-io-viewer')).not.toBeNull();
+      expect(expanded.querySelector('ngx-decaf-graph-io-viewer')).not.toBeNull();
       expect(expanded.textContent).toContain('Derived from the loop');
       expanded.querySelector('button')!.click();
       fixture.detectChanges();

@@ -1,7 +1,7 @@
 /**
  * @module for-angular/graph/components/graph-port-field/graph-port-field.component.spec
  * @summary IDE-like code input routing contract (DECAF-50 round 2).
- * @description Proves the port field selects the `app-code-editor` only for an input
+ * @description Proves the port field selects the `ngx-decaf-graph-code-editor` only for an input
  * port whose manifest declares `element.tag === 'code-editor'`, falls back to the
  * textarea/input fields otherwise, and emits the edited code with the correct
  * `useAsPort` state.
@@ -107,7 +107,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     expect(fixture.componentInstance.useCodeEditor()).toBe(true);
     expect(fixture.componentInstance.codeEditorMode()).toBe('code');
-    expect(fixture.nativeElement.querySelector('app-code-editor')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-code-editor')).not.toBeNull();
   });
 
   it('does not route a plain input port to the code editor', () => {
@@ -115,7 +115,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     expect(fixture.componentInstance.elementTag()).toBe('');
     expect(fixture.componentInstance.useCodeEditor()).toBe(false);
-    expect(fixture.nativeElement.querySelector('app-code-editor')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-code-editor')).toBeNull();
   });
 
   it('never routes an output port to the code editor, even with the tag', () => {
@@ -135,7 +135,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     // routing is direction-gated, so the tag alone never renders an editor
     expect(fixture.componentInstance.useCodeEditor()).toBe(false);
-    expect(fixture.nativeElement.querySelector('app-code-editor')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-graph-code-editor')).toBeNull();
   });
 
   it('reports a formula code-editor tag as formula mode', () => {
@@ -277,7 +277,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
       expect(fixture.componentInstance.fxActive()).toBe(true);
       expect(fixture.componentInstance.showValueCodeEditor()).toBe(true);
       expect(fixture.componentInstance.valueCodeEditorMode()).toBe('code');
-      expect(fixture.nativeElement.querySelector('app-code-editor')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('ngx-decaf-graph-code-editor')).not.toBeNull();
 
       fixture.componentInstance.toggleFx();
       fixture.detectChanges();

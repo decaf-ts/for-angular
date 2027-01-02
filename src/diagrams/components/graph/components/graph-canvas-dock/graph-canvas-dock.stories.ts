@@ -56,7 +56,7 @@ function dockStory(state: { canZoomIn?: boolean; canZoomOut?: boolean } = {}): S
       return {
         props: args,
         template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-          <app-graph-canvas-dock></app-graph-canvas-dock>
+          <ngx-decaf-graph-canvas-dock></ngx-decaf-graph-canvas-dock>
         </div>`,
       };
     },
@@ -73,7 +73,7 @@ export const zoomAtMin: Story = {
     return {
       props: args,
       template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-canvas-dock></app-graph-canvas-dock>
+        <ngx-decaf-graph-canvas-dock></ngx-decaf-graph-canvas-dock>
       </div>`,
     };
   },
@@ -87,7 +87,7 @@ export const zoomAtMax: Story = {
     return {
       props: args,
       template: `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-canvas-dock></app-graph-canvas-dock>
+        <ngx-decaf-graph-canvas-dock></ngx-decaf-graph-canvas-dock>
       </div>`,
     };
   },
@@ -96,7 +96,7 @@ export const zoomAtMax: Story = {
 /** Closing dark-palette story: the pill on a dark canvas. */
 export const DarkMode: Story = darkStory(
   `<div class="relative h-48 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-    <app-graph-canvas-dock></app-graph-canvas-dock>
+    <ngx-decaf-graph-canvas-dock></ngx-decaf-graph-canvas-dock>
   </div>`,
   (args) => {
     withZoomBounds({});

@@ -46,7 +46,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const codeField = inspection.locator('app-graph-port-field').filter({ hasText: 'Code' }).first();
+    const codeField = inspection.locator('ngx-decaf-graph-port-field').filter({ hasText: 'Code' }).first();
 
     // the manifest `element.tag: 'code-editor'` routes this input to the
     // CodeMirror editor, not a bare ion-input/ion-textarea
@@ -61,7 +61,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const codeField = inspection.locator('app-graph-port-field').filter({ hasText: 'Code' }).first();
+    const codeField = inspection.locator('ngx-decaf-graph-port-field').filter({ hasText: 'Code' }).first();
     const value = (await codeField.locator('.cm-content').textContent()) ?? '';
     expect(value).toContain('$input.text');
     expect(value).toContain('$input.count');
@@ -73,7 +73,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const ball = inspection.locator('app-graph-port-field button').first();
+    const ball = inspection.locator('ngx-decaf-graph-port-field button').first();
     // The kit button ball carries the active (value-selected) styling as a native disabled control.
     await expect(ball).toBeDisabled();
     await expect(ball).toHaveClass(/bg-primary-500/);
@@ -94,9 +94,9 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
-    expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
-    await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
+    await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible();
+    expect(await inspection.locator('ngx-decaf-graph-port-field').count()).toBeGreaterThan(0);
+    await expect(inspection.locator('ngx-decaf-graph-io-viewer')).toHaveCount(0);
     await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 });

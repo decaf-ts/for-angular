@@ -123,8 +123,8 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelector('[data-node-readonly]')).not.toBeNull();
-      expect(host.querySelector('app-graph-node-inline-editor')).toBeNull();
-      expect(host.querySelector('app-graph-workflow-input-editor')).toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-inline-editor')).toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-workflow-input-editor')).toBeNull();
     });
 
     it('hides the footer Delete/Disable actions', () => {
@@ -166,7 +166,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelector('[data-node-readonly]')).toBeNull();
-      expect(host.querySelector('app-graph-node-inline-editor')).not.toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-inline-editor')).not.toBeNull();
     });
 
     it('renders the footer Delete/Disable actions', () => {
@@ -205,7 +205,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelector('[data-node-readonly]')).toBeNull();
-      expect(host.querySelector('app-graph-node-inline-editor')).not.toBeNull();
+      expect(host.querySelector('ngx-decaf-graph-node-inline-editor')).not.toBeNull();
       expect(host.querySelector('.graph-node-inspection__footer-actions')).not.toBeNull();
     });
   });

@@ -1,6 +1,6 @@
 /**
  * @module for-angular/graph/components/feature-host/graph-code-editor-host.component.spec
- * @summary Contract spec of the `app-code-editor` host (BUG-26-12-2026-05).
+ * @summary Contract spec of the `ngx-decaf-graph-code-editor` host (BUG-26-12-2026-05).
  * @description Proves the host subscribes to the registered editor after the first render, forwards
  * only declared inputs, supports both `codeChange` outputs and `code` model signals, emits without
  * looping when the value returns through `[code]`, keeps the editor cursor, and unsubscribes on

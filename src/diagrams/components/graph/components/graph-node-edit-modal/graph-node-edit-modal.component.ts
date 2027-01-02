@@ -193,7 +193,7 @@ function graphParameterValueOf(
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-node-edit-modal',
+  selector: 'ngx-decaf-graph-node-edit-modal',
   standalone: true,
   imports: [
     IonContent,

@@ -28,7 +28,7 @@ import { graphParameterTheme } from './theme';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-notice-parameter',
+  selector: 'ngx-decaf-graph-notice-parameter',
   standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,

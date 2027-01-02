@@ -461,12 +461,12 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     const addedInspection = page.locator('[data-testid="graph-node-view"]');
     await expect(addedInspection).toBeVisible({ timeout: 10_000 });
     const levelField = addedInspection
-      .locator('app-graph-node-inline-editor app-graph-port-field')
+      .locator('ngx-decaf-graph-node-inline-editor ngx-decaf-graph-port-field')
       .filter({ hasText: 'Log level' })
       .first();
     await expect(levelField).toBeVisible();
     await levelField.locator('input').fill(EDITED_LITERAL);
-    await addedInspection.locator('app-graph-node-inline-editor button').filter({ hasText: 'Save' }).click();
+    await addedInspection.locator('ngx-decaf-graph-node-inline-editor button').filter({ hasText: 'Save' }).click();
     await addedInspection.locator('[data-testid="graph-node-view-close"]').click();
     await expect(addedInspection).toBeHidden({ timeout: 10_000 });
 
@@ -532,7 +532,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     const restoredInspection = page.locator('[data-testid="graph-node-view"]');
     await expect(restoredInspection).toBeVisible({ timeout: 10_000 });
     const restoredLevel = restoredInspection
-      .locator('app-graph-node-inline-editor app-graph-port-field')
+      .locator('ngx-decaf-graph-node-inline-editor ngx-decaf-graph-port-field')
       .filter({ hasText: 'Log level' })
       .first();
     await expect(restoredLevel.locator('input')).toHaveValue(EDITED_LITERAL);
@@ -617,12 +617,12 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     // Post-run node dialog: the input column viewer carries the edited literal.
-    const inputsViewer = inspection.locator('[data-column="input"] app-graph-io-viewer').nth(0);
+    const inputsViewer = inspection.locator('[data-column="input"] ngx-decaf-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.getByTestId('graph-io-json')).toContainText(EDITED_LITERAL);
-    await expect(inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0)).toBeVisible();
+    await expect(inspection.locator('[data-column="output"] ngx-decaf-graph-io-viewer').nth(0)).toBeVisible();
     // Parameters still carries the editable CRUD form.
-    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible();
 
     // ── Definition-of-done proof (PM-approved): the document the SERVER
     // persisted at save time equals the document the run consumed —

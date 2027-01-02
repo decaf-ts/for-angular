@@ -176,8 +176,8 @@ function panes(page: Page) {
     crud: inspection.locator('[data-pane="parameters"]'),
     inputPane: inspection.locator('[data-column="input"]'),
     output: inspection.locator('[data-column="output"]'),
-    inputs: inspection.locator('[data-column="input"] app-graph-io-viewer').nth(0),
-    outputs: inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0),
+    inputs: inspection.locator('[data-column="input"] ngx-decaf-graph-io-viewer').nth(0),
+    outputs: inspection.locator('[data-column="output"] ngx-decaf-graph-io-viewer').nth(0),
     close: inspection.locator('[data-testid="graph-node-view-close"]'),
   };
 }
@@ -204,7 +204,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     // The old pre-run Ionic edit modal is gone (R4-8).
     await expect(page.locator('ion-modal')).toBeHidden();
     // CENTER pane carries the editable inline CRUD form.
-    await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
+    await expect(crud.locator('ngx-decaf-graph-node-inline-editor')).toBeVisible();
     // The run input/output viewers are omitted for an un-ran node.
     await expect(inputs).toHaveCount(0);
     await expect(outputs).toHaveCount(0);
@@ -225,7 +225,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(inputs).toBeVisible();
     await expect(outputs).toBeVisible();
     // Parameters still carries the editable CRUD form.
-    await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
+    await expect(crud.locator('ngx-decaf-graph-node-inline-editor')).toBeVisible();
   });
 
   test('ran node dock populates the Output viewers and keeps the CRUD tab (NOTHING APPEARS pin)', async ({ page }) => {
@@ -263,7 +263,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(inspection.locator('[data-column="output"]')).not.toContainText('No output data');
 
     // Parameters keeps the editable CRUD form.
-    await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
+    await expect(crud.locator('ngx-decaf-graph-node-inline-editor')).toBeVisible();
   });
 
   test('failed run-result fetch renders an explicit state with retry and recovers', async ({ page }) => {
@@ -291,7 +291,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(inspection.locator('[data-column="output"]')).toContainText('The run result could not be fetched.');
 
     // The CRUD pane survives the failed fetch.
-    await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
+    await expect(crud.locator('ngx-decaf-graph-node-inline-editor')).toBeVisible();
 
     // The backend now serves the stored result; retry populates the viewers.
     backend.serveResult = true;
@@ -315,7 +315,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     const { inspection, crud, close } = panes(page);
     await expect(inspection).toBeVisible();
 
-    const editor = crud.locator('app-graph-workflow-input-editor');
+    const editor = crud.locator('ngx-decaf-graph-workflow-input-editor');
     await expect(editor).toBeVisible();
     const control = editor.locator('input').first();
     await expect(control).toBeVisible();
@@ -348,7 +348,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('result');
 
     // Output boundaries render the read-only run value, never an editable form.
-    const readOnlyEditor = crud.locator('app-graph-workflow-input-editor');
+    const readOnlyEditor = crud.locator('ngx-decaf-graph-workflow-input-editor');
     await expect(readOnlyEditor).toBeVisible();
     await expect(readOnlyEditor.locator('input, textarea, select')).toHaveCount(0);
     await expect(readOnlyEditor).toContainText('No value yet');
@@ -356,10 +356,10 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     // The other demo input boundary stays editable.
     await panes(page).close.click();
     await openNodeEditor(page, INPUT_TEXT);
-    await expect(panes(page).crud.locator('app-graph-workflow-input-editor')).toBeVisible();
+    await expect(panes(page).crud.locator('ngx-decaf-graph-workflow-input-editor')).toBeVisible();
     await expect(
       panes(page)
-        .crud.locator('app-graph-workflow-input-editor input, app-graph-workflow-input-editor textarea')
+        .crud.locator('ngx-decaf-graph-workflow-input-editor input, ngx-decaf-graph-workflow-input-editor textarea')
         .first()
     ).toBeEditable();
   });

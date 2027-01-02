@@ -110,7 +110,7 @@ function debugServiceMock() {
 }
 
 @Component({
-  selector: 'app-graph-node-debug-story-host',
+  selector: 'ngx-decaf-graph-node-debug-story-host',
   standalone: true,
   imports: [CommonModule, GraphNodeInspectionComponent],
   providers: [
@@ -127,7 +127,7 @@ function debugServiceMock() {
   ],
   template: `
     <div style="height: 520px; display: flex; flex-direction: column">
-      <app-graph-node-inspection [runState]="runState" />
+      <ngx-decaf-graph-node-inspection [runState]="runState" />
     </div>
   `,
 })

@@ -99,7 +99,7 @@ function lifecycleToneFn(kind: GraphRunLogLifecycleEntry['kind']): GraphLogsLife
  * it exposes, so the store remains the single source of truth.
  */
 @Component({
-  selector: 'app-graph-logs-widget',
+  selector: 'ngx-decaf-graph-logs-widget',
   standalone: true,
   imports: [CommonModule, DcfButtonComponent, DcfIconComponent],
   templateUrl: './graph-logs-widget.component.html',

@@ -246,12 +246,12 @@ async function openPaletteSearch(page: Page): Promise<void> {
 
 async function openNodeEditModal(page: Page): Promise<void> {
   // F3: an un-ran member node opens the unified split view (CRUD-only), never
-  // the retired `app-graph-node-edit-modal`. Capture that edit surface.
+  // the retired `ngx-decaf-graph-node-edit-modal`. Capture that edit surface.
   await openEditor(page);
   await openNodeEditor(page, 'ResultLogNode');
   const inspection = page.locator('[data-testid="graph-node-view"]');
   await expect(inspection).toBeVisible({ timeout: 15_000 });
-  await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible({
+  await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible({
     timeout: 15_000,
   });
 }
@@ -299,10 +299,10 @@ async function openNodeInspection(page: Page): Promise<void> {
   // Wait for the run result fold to populate the node dialog before the
   // screenshot, so the captured state shows the run inputs/outputs, never empty
   // side panes.
-  await expect(inspection.locator('[data-column="input"] app-graph-io-viewer').first()).toBeVisible({
+  await expect(inspection.locator('[data-column="input"] ngx-decaf-graph-io-viewer').first()).toBeVisible({
     timeout: 20_000,
   });
-  await expect(outputPane.locator('app-graph-io-viewer').first()).toBeVisible({
+  await expect(outputPane.locator('ngx-decaf-graph-io-viewer').first()).toBeVisible({
     timeout: 20_000,
   });
 }

@@ -94,7 +94,7 @@
       </div>
     </div>
 
-    <app-graph-renderer
+    <ngx-decaf-graph-renderer
       [class]="theme.renderer"
       [graphRoot]="workflowRoot"
       [outputs]="lastResult()"
@@ -111,7 +111,7 @@
       (retryRunResultEvent)="retryRunResult()"
       (runWorkflowEvent)="runWorkflow()"
     >
-      <app-graph-toolbar
+      <ngx-decaf-graph-toolbar
         graphFloatingControls
         [workflowId]="workflowId"
         [canRun]="canRun()"
@@ -126,7 +126,7 @@
         (restoreSnapshotEvent)="onRestoreSnapshot($event)"
         (arrangeWorkflowEvent)="onArrangeWorkflow()"
       />
-    </app-graph-renderer>
+    </ngx-decaf-graph-renderer>
 
     @if (operation === 'create') {
       <app-graph-workflow-create-modal

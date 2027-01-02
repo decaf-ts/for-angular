@@ -251,7 +251,7 @@ for (const viewport of PHONE_VIEWPORTS) {
       await gotoGraph(page);
 
       // Overlay chrome outside the canvas transform: screen-box measurement.
-      for (const selector of ['.graph-float-controls button', 'app-graph-canvas-rail button']) {
+      for (const selector of ['.graph-float-controls button', 'ngx-decaf-graph-canvas-rail button']) {
         await expectTouchTargets(page, selector);
       }
 
@@ -381,7 +381,7 @@ for (const viewport of PHONE_VIEWPORTS) {
       // fixed floating chrome even when its centre hits itself. Record every
       // positive intersection so a 320-only overlap is visible in the log.
       const chromeBoxes: { selector: string; box: Box }[] = [];
-      for (const selector of ['.graph-float-controls button', 'app-graph-canvas-rail button']) {
+      for (const selector of ['.graph-float-controls button', 'ngx-decaf-graph-canvas-rail button']) {
         const locator = page.locator(selector);
         for (let index = 0; index < (await locator.count()); index += 1) {
           if (!(await locator.nth(index).isVisible())) continue;

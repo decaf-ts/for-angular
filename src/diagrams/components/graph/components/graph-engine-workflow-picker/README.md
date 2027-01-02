@@ -1,4 +1,4 @@
-# `app-graph-engine-workflow-picker`
+# `ngx-decaf-graph-engine-workflow-picker`
 
 Modal picker over the served engine capability manifest: lists engines, lists the
 selected engine's workflows and emits the picked workflow with its canonical document.
@@ -6,7 +6,7 @@ selected engine's workflows and emits the picked workflow with its canonical doc
 ## Consumer API
 
 ```html
-<app-graph-engine-workflow-picker
+<ngx-decaf-graph-engine-workflow-picker
   [open]="pickerOpen()"
   (workflowSelectedEvent)="loadWorkflow($event)"
   (dismissEvent)="pickerOpen.set(false)"

@@ -252,7 +252,7 @@ describe('GraphConditionEditorComponent â€” graphical|code condition (DECAF-50 Â
       expect(fixture.nativeElement.querySelector('[role="tabpanel"] p')).not.toBeNull();
       expect(fixture.nativeElement.querySelector('[role="tabpanel"] ngx-decaf-input')).toBeNull();
       expect(fixture.nativeElement.querySelector('[role="tabpanel"] ngx-decaf-select')).toBeNull();
-      expect(fixture.nativeElement.querySelector('app-code-editor')).toBeNull();
+      expect(fixture.nativeElement.querySelector('ngx-decaf-graph-code-editor')).toBeNull();
     });
 
     it('previews a code condition against sample input and reports errors without throwing', () => {

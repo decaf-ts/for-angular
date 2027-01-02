@@ -2,7 +2,7 @@
 
 Capped, read-only rendering of a node's run inputs/outputs with a full-payload download.
 
-After a run, each node's inputs and its outputs or error render through `GraphIoViewerComponent` (`app-graph-io-viewer`, standalone): in the left and right columns of the node details dialog, and together in the Output tab of the inspector dock. Every I/O pane shares one cap and one download path.
+After a run, each node's inputs and its outputs or error render through `GraphIoViewerComponent` (`ngx-decaf-graph-io-viewer`, standalone): in the left and right columns of the node details dialog, and together in the Output tab of the inspector dock. Every I/O pane shares one cap and one download path.
 
 ## Rendering cap
 

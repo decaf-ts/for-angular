@@ -1,4 +1,4 @@
-# `app-graph-port-field`
+# `ngx-decaf-graph-port-field`
 
 Editor for one node port, built on the kit standard: kit buttons and form fields, a Tailwind
 class map in `theme.ts` and no component stylesheet. It edits a value through a text input,
@@ -9,11 +9,11 @@ preview block.
 
 ## Consumer API
 
-Mounted by `app-graph-node-edit-modal` and `app-graph-node-inline-editor`; not placed by
+Mounted by `ngx-decaf-graph-node-edit-modal` and `ngx-decaf-graph-node-inline-editor`; not placed by
 screen authors.
 
 ```html
-<app-graph-port-field
+<ngx-decaf-graph-port-field
   [field]="config()"
   [previewContext]="sample()"
   (fieldChange)="onFieldChange($event)"

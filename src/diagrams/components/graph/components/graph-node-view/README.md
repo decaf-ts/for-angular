@@ -1,16 +1,16 @@
-# `app-graph-node-view`
+# `ngx-decaf-graph-node-view`
 
 Three-column node details view for the graph editor (n8n's node details view layout): the run
 inputs on the left, the node settings in the raised center column (`Parameters` and `Settings`
 tabs, with the Docs link in the header) and the run outputs on the right, with the loop body
 nodes under the output viewer. It fills its host and is projected inside a headless
-`ngx-decaf-dialog` by `app-graph-renderer`, which opens it when `graphInspection.dialogNodeId()`
+`ngx-decaf-dialog` by `ngx-decaf-graph-renderer`, which opens it when `graphInspection.dialogNodeId()`
 is set (double-click / Enter on a member node or boundary badge); the switch node keeps its cases
 modal before it has run. The component never imports the dialog and leaves the inspector dock
-(`app-graph-node-inspection`) working from its own `graphInspection.openNodeId()` intent. Built
+(`ngx-decaf-graph-node-inspection`) working from its own `graphInspection.openNodeId()` intent. Built
 on the kit standard (`ngx-decaf-badge`, `ngx-decaf-alert`, `ngx-decaf-button`,
-`ngx-decaf-icon`) and reuses `app-graph-io-viewer`, `app-graph-node-inline-editor` (flat variant)
-and `app-graph-workflow-input-editor`.
+`ngx-decaf-icon`) and reuses `ngx-decaf-graph-io-viewer`, `ngx-decaf-graph-node-inline-editor` (flat variant)
+and `ngx-decaf-graph-workflow-input-editor`.
 
 ## Single header
 
@@ -25,7 +25,7 @@ Save/Cancel row is compact and carries no repeated node title.
 ## Consumer API
 
 ```html
-<app-graph-node-view
+<ngx-decaf-graph-node-view
   [runState]="runResultState()"
   [validationIssues]="validationIssues()"
   [workflowInputForm]="workflowInputForm()"
@@ -39,7 +39,7 @@ Inputs mirror the inspector dock: `runState` (`'idle' | 'pending' | 'ready' | 'f
 (`FormGroup | null`) and `workflowInputFields` (`WorkflowInputFieldDefinition[]`). Output:
 `retryEvent` (re-fetch the failed run result). The open node and payload come from the dialog
 intent of the shared `graphInspection` store (`dialogNodeId`/`dialogPayload`/`inspections`).
-`app-graph-renderer` projects it inside a `size="full"` `[headless]="true"` `ngx-decaf-dialog`
+`ngx-decaf-graph-renderer` projects it inside a `size="full"` `[headless]="true"` `ngx-decaf-dialog`
 with a generic accessible name (`graph.editor.node.view.dialog_title`); closing the dialog (X,
 Escape, mask) calls `graphInspection.closeDialog()`.
 
@@ -78,7 +78,7 @@ and `GraphNodeCatalogService`.
 
 ## Content and actions
 
-- Input column: `app-graph-io-viewer` for `inputs` (no inner title; the pane label names it);
+- Input column: `ngx-decaf-graph-io-viewer` for `inputs` (no inner title; the pane label names it);
   the small empty state when no run data; `ngx-decaf-alert` plus `Retry result fetch` when the
   fetch failed (`retryEvent`).
 - Center: Parameters carries the flat inline editor for member nodes (label above the control,
@@ -86,7 +86,7 @@ and `GraphNodeCatalogService`.
   workflow-input editor for boundary nodes and the read-only notice when the engine blocks
   editing; Settings carries the facts plus validation issues; Docs carries the description, kind
   and source class.
-- Output column: `app-graph-io-viewer` for `outputs` (error path keeps the viewer), the same
+- Output column: `ngx-decaf-graph-io-viewer` for `outputs` (error path keeps the viewer), the same
   empty/failed states and the loop body nodes below (`core.flow.break` derives its payload from
   the enclosing loop result).
 - Error presentation: a debug failure that produced no node result (backend unreachable, HTTP
@@ -108,7 +108,7 @@ and `GraphNodeCatalogService`.
 The run-view logic (payload, empty reason, retry/failed state, status pill colour/icon, loop body
 nodes, meta, inline-save patch and debug inputs) lives in
 `../graph-node-shared/graph-node-inspection-state.ts` and is used by both this view and
-`app-graph-node-inspection`.
+`ngx-decaf-graph-node-inspection`.
 
 ## Styling
 
@@ -134,7 +134,7 @@ nodes, meta, inline-save patch and debug inputs) lives in
   `dialogNodeId`), so a missed pointer release never carries over to the next node.
 - The dialog is `headless` on purpose: the view owns the single header, so the dialog must not
   render its own title row above it.
-- Flat port-field styling is gated by the `flat` input: `app-graph-node-inspection` keeps the
+- Flat port-field styling is gated by the `flat` input: `ngx-decaf-graph-node-inspection` keeps the
   default field-card look.
 - Do not drop the hidden `tabpanel` placeholders for the inactive tab: `aria-controls` must
   always resolve, and the tab list is keyboard-operated (never bind a tab list without the

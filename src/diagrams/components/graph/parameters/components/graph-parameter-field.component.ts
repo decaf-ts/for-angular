@@ -39,7 +39,7 @@ import { graphParameterTheme } from './theme';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-parameter-field',
+  selector: 'ngx-decaf-graph-parameter-field',
   standalone: true,
   imports: [DcfLabelComponent, DcfFieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

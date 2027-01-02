@@ -10,9 +10,9 @@
  * follow the kit tab contract (ARIA tablist/tab/tabpanel with `aria-controls` and
  * `aria-labelledby`, roving `tabindex`, ArrowLeft/ArrowRight, Home/End and Enter/Space). Widths persist in `localStorage`
  * per pane type and never persist before the container is measured. Below 900px the columns stack.
- * The component fills its host and never imports the dialog host: `app-graph-renderer` projects it
+ * The component fills its host and never imports the dialog host: `ngx-decaf-graph-renderer` projects it
  * inside `ngx-decaf-dialog` when `graphInspection.dialogNodeId()` is set (double-click or Enter on a
- * member node or boundary badge), while the existing sidebar (`app-graph-node-inspection`) keeps
+ * member node or boundary badge), while the existing sidebar (`ngx-decaf-graph-node-inspection`) keeps
  * working from its own `graphInspection.openNodeId()` intent.
  */
 import {
@@ -113,7 +113,7 @@ interface IGraphNodeViewMoveDrag {
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-node-view',
+  selector: 'ngx-decaf-graph-node-view',
   standalone: true,
   imports: [
     DcfAlertComponent,

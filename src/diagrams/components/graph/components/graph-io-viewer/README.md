@@ -1,4 +1,4 @@
-# `app-graph-io-viewer`
+# `ngx-decaf-graph-io-viewer`
 
 Read-only node I/O viewer for the inspection split view: JSON (default), table, schema, raw
 and binary views with byte/line cap, search, pagination, full-payload download and binary
@@ -11,7 +11,7 @@ component stylesheet.
 ## Consumer API
 
 ```html
-<app-graph-io-viewer
+<ngx-decaf-graph-io-viewer
   [title]="'Run inputs'"
   [value]="value()"
   [error]="error()"

@@ -79,7 +79,7 @@ type GraphInspectionTab = 'parameters' | 'settings' | 'docs' | 'output';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-node-inspection',
+  selector: 'ngx-decaf-graph-node-inspection',
   standalone: true,
   imports: [
     DcfAlertComponent,

@@ -236,11 +236,11 @@ html.dcf-palette-dark {
 
 @mixin gx-editor-dark-scope {
   .gx-editor,
-  app-graph-node-edit-modal,
-  app-graph-switch-edit-modal,
-  app-graph-condition-editor,
-  app-graph-port-field,
-  app-graph-engine-workflow-picker,
+  ngx-decaf-graph-node-edit-modal,
+  ngx-decaf-graph-switch-edit-modal,
+  ngx-decaf-graph-condition-editor,
+  ngx-decaf-graph-port-field,
+  ngx-decaf-graph-engine-workflow-picker,
   ngx-decaf-model-builder {
     @include gx-editor-dark-vars;
   }

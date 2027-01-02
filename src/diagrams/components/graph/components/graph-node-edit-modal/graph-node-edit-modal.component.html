@@ -34,7 +34,7 @@
     @if (isConditionNode()) {
       <section [class]="theme.section">
         <h3 [class]="theme.heading">{{ label('condition') }}</h3>
-        <app-graph-condition-editor
+        <ngx-decaf-graph-condition-editor
           [condition]="condition()"
           [inputProperties]="conditionInputProperties()"
           [previewContext]="previewContext()"
@@ -60,7 +60,7 @@
         }
         @for (config of fieldConfigs(); track config.port.property) {
           @if (config.port.direction === 'input') {
-            <app-graph-port-field
+            <ngx-decaf-graph-port-field
               [field]="config"
               [previewContext]="previewContext()"
               (fieldChange)="onFieldChange($event)"
@@ -147,7 +147,7 @@
         </p>
         @for (config of fieldConfigs(); track config.port.property) {
           @if (config.port.direction === 'output' && config.port.property !== 'result') {
-            <app-graph-port-field
+            <ngx-decaf-graph-port-field
               [field]="config"
               (fieldChange)="onFieldChange($event)"
             />

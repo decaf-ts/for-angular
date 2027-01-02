@@ -71,7 +71,7 @@ const STATUS_CATALOG = {
 };
 
 @Component({
-  selector: 'app-graph-node-status-story-host',
+  selector: 'ngx-decaf-graph-node-status-story-host',
   standalone: true,
   imports: [CommonModule, NgDiagramComponent],
   providers: [provideNgDiagram(), { provide: GraphNodeCatalogService, useValue: STATUS_CATALOG }],

@@ -27,7 +27,7 @@ import { parameterControlValueOf } from './parameter-control';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-number-parameter',
+  selector: 'ngx-decaf-graph-number-parameter',
   standalone: true,
   imports: [DcfInputFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
