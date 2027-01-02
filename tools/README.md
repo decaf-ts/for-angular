@@ -10,7 +10,7 @@ that has both packages installed, the module registers under `angular`:
 
 ```bash
 decaf angular generate <type> <name> [--project <project>] [--path <path>] [--dry-run]
-decaf angular icons --scan <dirs...> --out <file>
+decaf angular icons --scan <dirs...> --out <file> [--keep <file>]
 ```
 
 `@decaf-ts/cli` is an optional peer dependency: it provides the `decaf` binary and is only needed to run these
@@ -41,6 +41,7 @@ Writes a trimmed copy of the Tabler SVG sprite with only the icons the app uses:
   literals only adds the icons that exist.
 - `--out <file>`: output sprite path, default `src/assets/icons-sprites.svg`. The base name must stay
   `icons-sprites.svg`, the default `spritePath` of `ngx-decaf-icon`.
+- `--keep <file>`: optional whitespace/comma-separated list of icon names built at run time that a text scan cannot see. `#` starts a comment to the end of the line.
 
 The output always also keeps the icons the library itself references (read from the installed package, so it follows
 each release without the app maintaining a list). The full sprite comes from `@tabler/icons-sprite`, a dependency of

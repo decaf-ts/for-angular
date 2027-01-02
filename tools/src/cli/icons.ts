@@ -10,6 +10,8 @@ export interface IIconsOptions {
   scan: string[];
   /** Output file; its base name must be {@link SPRITE_FILE_NAME}. */
   out: string;
+  /** File listing icon names generated at run time. */
+  keep?: string;
 }
 
 /**
@@ -66,7 +68,7 @@ export function parseSprite(sprite: string): ISpriteParts {
 
 /**
  * Normalizes an icon name (`home`, `ti-home` or `tabler-home`) to its sprite symbol id.
- * @param {string} name Icon name as written in source.
+ * @param {string} name Icon name as written in source or in the `--keep` file.
  * @returns {string} Symbol id (`tabler-home`).
  */
 export function iconId(name: string): string {
@@ -573,6 +575,39 @@ export function scanLibrary(packageRoot: string, known: ReadonlySet<string>): Se
   return kept;
 }
 
+/**
+ * Reads the icon names listed in a `--keep` file (whitespace or comma separated).
+ * @param {string} file Path of the keep file.
+ * @param {ReadonlySet<string>} known Sprite symbol ids.
+ * @returns {IScanResult} Known ids and names absent from the sprite.
+ * @throws {Error} When the file does not exist.
+ */
+export function readKeepFile(file: string, known: ReadonlySet<string>): IScanResult {
+  const path = resolve(file);
+  if (!existsSync(path)) {
+    throw new Error(`keep file not found: ${file}`);
+  }
+  const kept = new Set<string>();
+  const missing = new Set<string>();
+  const body = readFileSync(path, 'utf-8')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/#.*$/, ''))
+    .join('\n');
+  for (const raw of body.split(/[\s,]+/)) {
+    const token = raw.trim();
+    if (!token) {
+      continue;
+    }
+    const id = iconId(token);
+    if (known.has(id)) {
+      kept.add(id);
+    } else {
+      missing.add(id);
+    }
+  }
+  return { kept, missing };
+}
+
 function findPackageRoot(startDir: string): string | undefined {
   let current = resolve(startDir);
   while (true) {
@@ -601,9 +636,9 @@ function resolveSpriteSource(packageRoot: string | undefined): string {
 }
 
 /**
- * Writes the trimmed sprite holding the scanned app names, the library's own names and
- * {@link EXTRA_ICON_NAMES}.
- * @param {IIconsOptions} options Scan folders and output file.
+ * Writes the trimmed sprite holding the scanned app names, the library's own names, the
+ * `--keep` names and {@link EXTRA_ICON_NAMES}.
+ * @param {IIconsOptions} options Scan folders, output file and optional keep file.
  * @returns {IIconsResult} Output path and kept/total symbol counts.
  * @throws {Error} On an invalid output name, missing input, or names absent from the sprite.
  */
@@ -628,6 +663,12 @@ export function generateIconSprite(options: IIconsOptions): IIconsResult {
 
   if (packageRoot) {
     scanLibrary(packageRoot, known).forEach((id) => kept.add(id));
+  }
+
+  if (options.keep) {
+    const extra = readKeepFile(options.keep, known);
+    extra.kept.forEach((id) => kept.add(id));
+    extra.missing.forEach((id) => missing.add(id));
   }
 
   for (const name of EXTRA_ICON_NAMES) {
