@@ -126,7 +126,7 @@ function render(): Rendered {
 
 function noteButton(fixture: ComponentFixture<GraphRendererComponent>): HTMLButtonElement {
   const button = fixture.nativeElement.querySelector(
-    'app-graph-canvas-rail button[aria-label="Add sticky note"]'
+    'ngx-decaf-graph-canvas-rail button[aria-label="Add sticky note"]'
   ) as HTMLButtonElement | null;
   if (!button) throw new Error('sticky-note button was not rendered');
   return button;

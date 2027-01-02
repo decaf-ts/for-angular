@@ -110,7 +110,7 @@ function catalogMock() {
   ],
   template: `
     <div style="height: 560px; width: 100%; background: #0b1220">
-      <app-graph-renderer
+      <ngx-decaf-graph-renderer
         [graphRoot]="graphRoot"
         [availableNodes]="manifests"
         [runResultState]="runResultState"

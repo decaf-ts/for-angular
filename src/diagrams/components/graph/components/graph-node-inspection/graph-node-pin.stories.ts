@@ -122,7 +122,7 @@ function manifestOf(pinning: GraphEngineFeatureVerdict): GraphEngineCapabilityMa
 }
 
 @Component({
-  selector: 'app-graph-node-pin-story-host',
+  selector: 'ngx-decaf-graph-node-pin-story-host',
   standalone: true,
   imports: [CommonModule, GraphNodeInspectionComponent],
   providers: [
@@ -139,7 +139,7 @@ function manifestOf(pinning: GraphEngineFeatureVerdict): GraphEngineCapabilityMa
   ],
   template: `
     <div style="height: 520px; display: flex; flex-direction: column">
-      <app-graph-node-inspection [runState]="runState" />
+      <ngx-decaf-graph-node-inspection [runState]="runState" />
     </div>
   `,
 })

@@ -1,4 +1,4 @@
-# `app-graph-canvas-rail`
+# `ngx-decaf-graph-canvas-rail`
 
 Floating right-side vertical control bar for the graph canvas, n8n style, with the kit
 surface radius (`rounded-lg`): five round icon buttons in order — add node, search, sticky
@@ -10,11 +10,11 @@ the Tailwind class map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
-Rendered by `app-graph-renderer` inside the canvas; consumers normally do not place
+Rendered by `ngx-decaf-graph-renderer` inside the canvas; consumers normally do not place
 it themselves.
 
 ```html
-<app-graph-canvas-rail
+<ngx-decaf-graph-canvas-rail
   [canEdit]="canEditWorkflow()"
   [panelOpen]="dockOpen()"
   [paletteOpen]="paletteOpen()"

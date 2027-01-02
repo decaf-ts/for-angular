@@ -30,7 +30,7 @@ import { parameterControlValueOf } from './parameter-control';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-resource-locator-parameter',
+  selector: 'ngx-decaf-graph-resource-locator-parameter',
   standalone: true,
   imports: [DcfSelectComponent, DcfInputFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

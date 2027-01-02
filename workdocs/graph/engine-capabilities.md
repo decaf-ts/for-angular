@@ -60,7 +60,7 @@ Without a provided source, capability calls throw `GraphEngineCapabilityUnavaila
 
 ## Workflow browse/select flow
 
-`GraphEngineWorkflowPickerComponent` (selector `app-graph-engine-workflow-picker`, standalone) owns the workflow-catalogue UX: an engine selector (shown when more than one engine is advertised), a workflow list, and a Run action per workflow. It only lists workflows when the selected engine declares `workflowList` `SUPPORTED`, and it resolves each document through `workflowLookup`:
+`GraphEngineWorkflowPickerComponent` (selector `ngx-decaf-graph-engine-workflow-picker`, standalone) owns the workflow-catalogue UX: an engine selector (shown when more than one engine is advertised), a workflow list, and a Run action per workflow. It only lists workflows when the selected engine declares `workflowList` `SUPPORTED`, and it resolves each document through `workflowLookup`:
 
 ```typescript
 import {
@@ -72,7 +72,7 @@ import {
   standalone: true,
   imports: [GraphEngineWorkflowPickerComponent],
   template: `
-    <app-graph-engine-workflow-picker
+    <ngx-decaf-graph-engine-workflow-picker
       #picker
       [open]="open()"
       (workflowSelected)="onSelected($event)"

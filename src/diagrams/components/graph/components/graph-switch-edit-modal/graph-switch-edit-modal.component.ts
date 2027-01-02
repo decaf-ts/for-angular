@@ -87,7 +87,7 @@ function controlValueOf(event: Event | { value?: unknown } | string | undefined)
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-switch-edit-modal',
+  selector: 'ngx-decaf-graph-switch-edit-modal',
   standalone: true,
   imports: [
     IonContent,

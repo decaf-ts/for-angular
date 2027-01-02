@@ -83,7 +83,7 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
   test('switch edit modal shows condition editor', async ({ page }) => {
     await openNodeEditor(page, SWITCH);
     await expect(page.locator('ion-modal')).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('ion-modal app-graph-switch-edit-modal')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('ion-modal ngx-decaf-graph-switch-edit-modal')).toBeVisible({ timeout: 10_000 });
     await closeModal(page, 'cancel');
   });
 

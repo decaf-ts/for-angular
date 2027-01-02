@@ -1,15 +1,15 @@
-# `app-graph-node-edit-modal`
+# `ngx-decaf-graph-node-edit-modal`
 
 Modal node editor for the graph canvas: Cancel/Save top bar, Settings (disable switch),
-optional `if`/`while`/`until` condition section (`app-graph-condition-editor`), input port
-rows (`app-graph-port-field`), code validation and timeout for code nodes, manifest
+optional `if`/`while`/`until` condition section (`ngx-decaf-graph-condition-editor`), input port
+rows (`ngx-decaf-graph-port-field`), code validation and timeout for code nodes, manifest
 parameter rows and output port rows. Built on the kit standard: `ngx-decaf-button`,
 `ngx-decaf-checkbox`, `ngx-decaf-input` and `ngx-decaf-text-area`, with the Tailwind class
 map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
-Opened by `app-graph-node-template` through `ModalController` with component props; the
+Opened by `ngx-decaf-graph-node-template` through `ModalController` with component props; the
 dismiss role/data carries the `GraphNodeEditResult` patch.
 
 Inputs: `nodeTitle`, `nodeId`, `nodeData` (`GraphDemoNodeData | GraphRendererNodeData`),

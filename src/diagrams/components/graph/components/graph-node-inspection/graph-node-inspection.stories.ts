@@ -107,7 +107,7 @@ const CATALOG = {
   ],
   template: `
     <div style="height: 420px; display: flex; flex-direction: column">
-      <app-graph-node-inspection
+      <ngx-decaf-graph-node-inspection
         [runState]="runState"
         [validationIssues]="validationIssues"
         [workflowInputForm]="workflowInputForm"

@@ -29,7 +29,7 @@ import { graphParameterTheme } from './theme';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-collection-parameter',
+  selector: 'ngx-decaf-graph-collection-parameter',
   standalone: true,
   imports: [DcfButtonComponent, GraphParameterFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

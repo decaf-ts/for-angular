@@ -1,14 +1,14 @@
-# `app-graph-switch-edit-modal`
+# `ngx-decaf-graph-switch-edit-modal`
 
 Modal editor for `core.flow.switch` nodes: add/remove/reorder cases, per-case label and
-output-port derivation, per-case condition editor (`app-graph-condition-editor`) and the
+output-port derivation, per-case condition editor (`ngx-decaf-graph-condition-editor`) and the
 default-port switch. Built on the kit standard: `ngx-decaf-button`, `ngx-decaf-icon`,
 `ngx-decaf-checkbox` (switch appearance) and `ngx-decaf-input`, with the Tailwind class map
 in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
-Opened by `app-graph-node-template` through `ModalController` with component props.
+Opened by `ngx-decaf-graph-node-template` through `ModalController` with component props.
 
 Inputs: `nodeTitle`, `nodeId`, `inputProperties`, `initialSwitchMetadata` (`cases`,
 `defaultPort`, `hasDefault`). Dismiss: `confirm` with `GraphSwitchEditResult`

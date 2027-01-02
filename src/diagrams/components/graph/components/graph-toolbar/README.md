@@ -1,18 +1,18 @@
-# `app-graph-toolbar`
+# `ngx-decaf-graph-toolbar`
 
 Floating control bar for the graph canvas: undo/redo, Arrange, node expand/collapse,
 the centered Start/Cancel run affordance, engine label, invalid badge, Edit,
 retry-failed-node and the debug error chip. Save and its Auto-save switch moved to
 the far right of the graph page's breadcrumb top row (`app-graph-page`). Fit, Zoom in
-and Zoom out live in the bottom-left canvas control dock (`app-graph-canvas-dock`).
+and Zoom out live in the bottom-left canvas control dock (`ngx-decaf-graph-canvas-dock`).
 Built on the kit standard: `ngx-decaf-button` and `ngx-decaf-icon`, with the Tailwind
 class map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
 ```html
-<app-graph-renderer [graphRoot]="workflow()">
-  <app-graph-toolbar
+<ngx-decaf-graph-renderer [graphRoot]="workflow()">
+  <ngx-decaf-graph-toolbar
     graphFloatingControls
     [workflowId]="workflowId()"
     [canRun]="canRun()"
@@ -25,7 +25,7 @@ class map in `theme.ts` and no component stylesheet.
     (editWorkflowEvent)="edit()"
     (arrangeWorkflowEvent)="onArrangeWorkflow()"
   />
-</app-graph-renderer>
+</ngx-decaf-graph-renderer>
 ```
 
 Inputs: `workflowId` (required), `canRun`, `workflowRunnable`, `isRunning`, `invalid`,
@@ -79,7 +79,7 @@ split control and calls its save path directly.
   and every cluster and chip `shrink-0`, so labels never wrap or clip inside a control; a narrow
   canvas (about 920 px with the dock open) makes the clusters wrap as units instead.
 - The root element keeps the `.graph-float-controls` class as the toolbar hook; the
-  add-node palette is now a right-side offcanvas, so `app-graph-renderer` no longer
+  add-node palette is now a right-side offcanvas, so `ngx-decaf-graph-renderer` no longer
   observes or measures the toolbar.
 - The toolbar only emits intents; persistence, run clients and snapshot restore live in
   the page.
@@ -88,7 +88,7 @@ split control and calls its save path directly.
   `GraphCanvasControlService`, `GraphWorkflowDocumentStore` and
   `GraphNodeExecutionService`; provide them (and the active renderer for node
   expansion) or expand/collapse controls stay neutral.
-- Place it inside `<app-graph-renderer>` so the `graphFloatingControls` slot projects it.
+- Place it inside `<ngx-decaf-graph-renderer>` so the `graphFloatingControls` slot projects it.
 - Save and Auto-save live in `app-graph` (see
   `src/app/pages/graph/README.md`); the Auto-save switch is
   `ngx-decaf-checkbox [switcher]="true"` bound one-way with `(changeEvent)` (never

@@ -1,4 +1,4 @@
-# GraphBoundaryNodeTemplateComponent (`app-graph-boundary-node-template`)
+# GraphBoundaryNodeTemplateComponent (`ngx-decaf-graph-boundary-node-template`)
 
 LLM-facing guide for the canvas input/output boundary badge template. Read this before changing the component.
 
@@ -15,7 +15,7 @@ the host token aliases and the touch reveal rules.
 
 ## Consumer API
 
-Mounted through `app-graph-renderer`'s `NgDiagramNodeTemplateMap` (`core.boundary.input` /
+Mounted through `ngx-decaf-graph-renderer`'s `NgDiagramNodeTemplateMap` (`core.boundary.input` /
 `core.boundary.output`); never placed by a screen author. Input: `node` (required
 `Node<GraphBoundaryNodeData>`). Outputs: none — double-click or Enter/Space opens the node details
 dialog (`graphInspection.openDialog`, projected inside `ngx-decaf-dialog` by the renderer), the

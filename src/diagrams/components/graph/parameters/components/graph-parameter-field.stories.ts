@@ -40,7 +40,7 @@ function def(definition: GraphParameterDefinition): GraphParameterDefinition {
   imports: [CommonModule, GraphParameterFieldComponent],
   template: `
     <div style="max-width: 420px">
-      <app-graph-parameter-field [parameter]="parameter" [value]="value" [disabled]="disabled" [context]="context" />
+      <ngx-decaf-graph-parameter-field [parameter]="parameter" [value]="value" [disabled]="disabled" [context]="context" />
     </div>
   `,
 })

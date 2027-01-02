@@ -338,12 +338,12 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     await expect(outputPane).toBeVisible();
 
     // Left column viewer is the populated "Run inputs" pane (JSON default).
-    const inputsViewer = inputPane.locator('app-graph-io-viewer').nth(0);
+    const inputsViewer = inputPane.locator('ngx-decaf-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.getByTestId('graph-io-json')).toContainText('Hello');
 
     // Right column viewer is the populated "Run outputs" pane (JSON/table/raw modes).
-    const outputsViewer = outputPane.locator('app-graph-io-viewer').nth(0);
+    const outputsViewer = outputPane.locator('ngx-decaf-graph-io-viewer').nth(0);
     await expect(outputsViewer).toBeVisible();
     await expect(outputsViewer.getByTestId('graph-io-json')).toContainText('5');
 
@@ -357,7 +357,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     await expect(outputsViewer.getByTestId('graph-io-raw')).toContainText('"result"');
 
     // The Parameters pane keeps the editable CRUD form (never removed by a run).
-    await expect(crudPane.locator('app-graph-node-inline-editor')).toBeVisible();
+    await expect(crudPane.locator('ngx-decaf-graph-node-inline-editor')).toBeVisible();
   });
 });
 
@@ -402,7 +402,7 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
     const outputPane = inspection.locator('[data-column="output"]');
     await expect(outputPane).toBeVisible();
     // The skipped node's output payload lives in the output column viewer.
-    await expect(outputPane.locator('app-graph-io-viewer').nth(0)).toContainText('value');
+    await expect(outputPane.locator('ngx-decaf-graph-io-viewer').nth(0)).toContainText('value');
     await inspection.locator('[data-testid="graph-node-view-close"]').click();
     await expect(inspection).toBeHidden();
 
@@ -501,7 +501,7 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible();
     await expect(
-      inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0).getByTestId('graph-io-json')
+      inspection.locator('[data-column="output"] ngx-decaf-graph-io-viewer').nth(0).getByTestId('graph-io-json')
     ).toContainText('5');
   });
 

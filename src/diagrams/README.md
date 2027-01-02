@@ -122,7 +122,7 @@ import { GraphRendererComponent } from '@decaf-ts/for-angular/diagrams';
   standalone: true,
   imports: [GraphRendererComponent],
   template: `
-    <app-graph-renderer
+    <ngx-decaf-graph-renderer
       [graphRoot]="workflow()"
       [availableNodes]="nodes()"
       [outputs]="runOutputs()"
@@ -146,7 +146,7 @@ export class WorkflowEditorComponent {
 }
 ```
 
-### `<app-graph-renderer>` inputs and outputs
+### `<ngx-decaf-graph-renderer>` inputs and outputs
 
 | Input | Purpose |
 | --- | --- |
@@ -160,7 +160,7 @@ export class WorkflowEditorComponent {
 
 Outputs: `nodeDragEndedEvent`, `edgeDrawnEvent`, `elementsRemovedEvent` and `retryRunResultEvent`.
 All are notifications; the host decides whether to persist. Content marked
-`graphFloatingControls` (for example `app-graph-toolbar`) is projected into the canvas'
+`graphFloatingControls` (for example `ngx-decaf-graph-toolbar`) is projected into the canvas'
 floating-controls slot.
 
 ### Public API surface

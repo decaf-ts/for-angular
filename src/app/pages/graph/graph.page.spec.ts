@@ -455,7 +455,7 @@ async function mountGraphRoute(url: string): Promise<{
 
   const page = harness.routeDebugElement?.componentInstance as GraphPage;
   const runButton = Array.from(
-    harness.fixture.nativeElement.querySelectorAll('app-graph-toolbar button') as NodeListOf<HTMLButtonElement>
+    harness.fixture.nativeElement.querySelectorAll('ngx-decaf-graph-toolbar button') as NodeListOf<HTMLButtonElement>
   ).find((button) => button.textContent?.trim() === 'Start');
   if (!runButton) {
     throw new Error(`Run control not rendered for ${url}`);

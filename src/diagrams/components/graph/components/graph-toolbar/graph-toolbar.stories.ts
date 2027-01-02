@@ -159,12 +159,12 @@ export const narrowCanvas: Story = {
     return {
       props: args,
       template: `<div class="relative h-64 w-[920px] max-w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-toolbar
+        <ngx-decaf-graph-toolbar
           [workflowId]="workflowId"
           [canRun]="canRun"
           [invalid]="invalid"
           [validationIssues]="validationIssues"
-        ></app-graph-toolbar>
+        ></ngx-decaf-graph-toolbar>
       </div>`,
     };
   },
@@ -173,7 +173,7 @@ export const narrowCanvas: Story = {
 /** Closing dark-palette story: the floating pills on a dark canvas. */
 export const DarkMode: Story = darkStory(
   `<div class="relative h-64 rounded-xl bg-gray-100 dark:bg-gray-950">
-    <app-graph-toolbar [workflowId]="workflowId" [canRun]="canRun"></app-graph-toolbar>
+    <ngx-decaf-graph-toolbar [workflowId]="workflowId" [canRun]="canRun"></ngx-decaf-graph-toolbar>
   </div>`,
   (args) => {
     withToolbarState({});

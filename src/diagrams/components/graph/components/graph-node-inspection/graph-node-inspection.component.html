@@ -96,14 +96,14 @@
                 data-node-readonly="true"
               />
             } @else if (isBoundary()) {
-              <app-graph-workflow-input-editor
+              <ngx-decaf-graph-workflow-input-editor
                 [role]="boundaryRole() ?? 'input'"
                 [field]="boundaryField()"
                 [form]="workflowInputForm()"
                 [value]="boundaryValue()"
               />
             } @else if (openNode(); as node) {
-              <app-graph-node-inline-editor
+              <ngx-decaf-graph-node-inline-editor
                 [nodeId]="openNodeId"
                 [nodeData]="$any(node.data)"
                 [nodeInstance]="nodeInstance()"
@@ -195,7 +195,7 @@
           <div [class]="theme.pane + ' graph-node-inspection__output'">
             @if (payload(); as inspection) {
               <div [class]="theme.ioSplit + ' graph-node-inspection__io-split'">
-                <app-graph-io-viewer
+                <ngx-decaf-graph-io-viewer
                   class="block min-w-0"
                   title="Run inputs"
                   [value]="inspection.inputs"
@@ -204,14 +204,14 @@
                   field="inputs"
                 />
                 @if (inspection.error) {
-                  <app-graph-io-viewer
+                  <ngx-decaf-graph-io-viewer
                     class="block min-w-0"
                     title="Run outputs"
                     [value]="null"
                     [error]="inspection.error"
                   />
                 } @else {
-                  <app-graph-io-viewer
+                  <ngx-decaf-graph-io-viewer
                     class="block min-w-0"
                     title="Run outputs"
                     [value]="inspection.outputs"
@@ -292,7 +292,7 @@
                         @if (isNestedExpanded(entry.node.id)) {
                           <div [class]="theme.nestedIo + ' graph-node-inspection__nested-io'">
                             @if (entry.payload; as nestedPayload) {
-                              <app-graph-io-viewer
+                              <ngx-decaf-graph-io-viewer
                                 class="block min-w-0"
                                 title="Run inputs"
                                 [value]="nestedPayload.inputs"
@@ -301,14 +301,14 @@
                                 field="inputs"
                               />
                               @if (nestedPayload.error) {
-                                <app-graph-io-viewer
+                                <ngx-decaf-graph-io-viewer
                                   class="block min-w-0"
                                   title="Run outputs"
                                   [value]="null"
                                   [error]="nestedPayload.error"
                                 />
                               } @else if (nestedPayload.outputs !== undefined) {
-                                <app-graph-io-viewer
+                                <ngx-decaf-graph-io-viewer
                                   class="block min-w-0"
                                   title="Run outputs"
                                   [value]="nestedPayload.outputs"

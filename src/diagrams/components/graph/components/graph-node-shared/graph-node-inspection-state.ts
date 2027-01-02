@@ -6,8 +6,8 @@
  * state (`hasPayload`, `showRunPanes`, `runFailed`, resolved run state and empty
  * reason), the status pill badge colour and icon, the loop body nodes with their
  * payloads, inline-save patches and debug workflow inputs. Keeping one copy here stops
- * the sidebar (`app-graph-node-inspection`) and the three-column view
- * (`app-graph-node-view`) from drifting apart.
+ * the sidebar (`ngx-decaf-graph-node-inspection`) and the three-column view
+ * (`ngx-decaf-graph-node-view`) from drifting apart.
  */
 import type { FormGroup } from '@angular/forms';
 import type { Node } from 'ng-diagram';

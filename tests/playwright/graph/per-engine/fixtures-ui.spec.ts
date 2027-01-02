@@ -578,11 +578,11 @@ async function inspectionExposesRunPanes(page: Page): Promise<boolean> {
   const deadline = Date.now() + 10_000;
   while (Date.now() < deadline) {
     const inputs = await page
-      .locator('[data-testid="graph-node-view"] [data-column="input"] app-graph-io-viewer')
+      .locator('[data-testid="graph-node-view"] [data-column="input"] ngx-decaf-graph-io-viewer')
       .count()
       .catch(() => 0);
     const outputs = await page
-      .locator('[data-testid="graph-node-view"] [data-column="output"] app-graph-io-viewer')
+      .locator('[data-testid="graph-node-view"] [data-column="output"] ngx-decaf-graph-io-viewer')
       .count()
       .catch(() => 0);
     if (inputs > 0 && outputs > 0) return true;

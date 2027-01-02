@@ -31,7 +31,7 @@ import { declaredComponentInputs, subscribeComponentReference } from './graph-fe
  */
 
 @Component({
-  selector: 'app-code-editor',
+  selector: 'ngx-decaf-graph-code-editor',
   standalone: true,
   imports: [NgComponentOutlet, IonTextarea],
   template: `

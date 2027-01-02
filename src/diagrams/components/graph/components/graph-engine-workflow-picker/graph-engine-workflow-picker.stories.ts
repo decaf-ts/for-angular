@@ -140,7 +140,7 @@ function fakeSource(scenario: Scenario): GraphEngineCapabilitySource {
   ],
   template: `
     <div style="height: 420px; width: 100%; background: #0b1220">
-      <app-graph-engine-workflow-picker [open]="open" />
+      <ngx-decaf-graph-engine-workflow-picker [open]="open" />
     </div>
   `,
 })

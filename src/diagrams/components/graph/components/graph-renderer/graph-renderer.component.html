@@ -733,7 +733,7 @@
       <ng-content select="[graphFloatingControls]"></ng-content>
     </div>
 
-    <app-graph-canvas-rail
+    <ngx-decaf-graph-canvas-rail
       [canEdit]="canEditWorkflow()"
       [panelOpen]="dockOpen()"
       [paletteOpen]="paletteOpen()"
@@ -744,10 +744,10 @@
       (panelToggleEvent)="handleDockPanelToggle()"
     />
 
-    <app-graph-canvas-dock />
+    <ngx-decaf-graph-canvas-dock />
   </div>
 
-  <app-graph-logs-widget />
+  <ngx-decaf-graph-logs-widget />
   </div>
 
   @if (dockOpen()) {
@@ -775,7 +775,7 @@
     ></button>
 
     @if (inspection.openNodeId()) {
-      <app-graph-node-inspection
+      <ngx-decaf-graph-node-inspection
         class="flex min-h-0 flex-1 flex-col"
         [runState]="runResultState()"
         [validationIssues]="validationIssues()"
@@ -1232,7 +1232,7 @@
     (closeEvent)="closeNodeViewDialog()"
   >
     @if (inspection.dialogNodeId()) {
-      <app-graph-node-view
+      <ngx-decaf-graph-node-view
         class="min-h-0 flex-1"
         animate.leave="graph-renderer-node-view-hold"
         [runState]="runResultState()"

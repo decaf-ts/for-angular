@@ -4,7 +4,7 @@
  * @description Proves the full-height tabbed node inspector (Parameters /
  * Settings / Docs / Output) forwards the open node's run payload identity
  * (`runId`, `nodeId`) and the pane field (`inputs` / `outputs`) to each reused
- * `app-graph-io-viewer`, defaults to Output when a payload exists and to
+ * `ngx-decaf-graph-io-viewer`, defaults to Output when a payload exists and to
  * Parameters when idle, and switches tabs without losing the run panes.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';

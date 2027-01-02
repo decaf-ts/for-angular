@@ -93,8 +93,8 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
     await expect(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('count');
     // CENTER pane: the editable workflow-input form (never the edit modal).
     const crud = inspection.locator('[data-pane="parameters"]');
-    await expect(crud.locator('app-graph-workflow-input-editor')).toBeVisible();
-    await expect(crud.locator('app-graph-workflow-input-editor input').first()).toBeVisible();
+    await expect(crud.locator('ngx-decaf-graph-workflow-input-editor')).toBeVisible();
+    await expect(crud.locator('ngx-decaf-graph-workflow-input-editor input').first()).toBeVisible();
     await expect(page.locator('ion-modal')).toBeHidden();
   });
 
@@ -103,7 +103,7 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     const crud = inspection.locator('[data-pane="parameters"]');
-    const readOnlyEditor = crud.locator('app-graph-workflow-input-editor');
+    const readOnlyEditor = crud.locator('ngx-decaf-graph-workflow-input-editor');
     await expect(readOnlyEditor).toBeVisible();
     // Output boundaries render a read-only value (no form control), never an editable input.
     await expect(readOnlyEditor.locator('input, textarea, select')).toHaveCount(0);

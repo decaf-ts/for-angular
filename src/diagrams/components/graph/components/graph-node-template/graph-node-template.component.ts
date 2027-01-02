@@ -548,7 +548,7 @@ function computeSwitchMetadataChange(
  * asset references and the touch reveal rules.
  */
 @Component({
-  selector: 'app-graph-node-template',
+  selector: 'ngx-decaf-graph-node-template',
   standalone: true,
   imports: [
     CommonModule,
@@ -928,7 +928,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
 
   /**
    * Whether this node has already executed. It never removes the CRUD form:
-   * double-clicking always opens the node details dialog (`app-graph-node-view`
+   * double-clicking always opens the node details dialog (`ngx-decaf-graph-node-view`
    * projected inside `ngx-decaf-dialog`) whose CENTER pane is that same CRUD
    * form (DECAF-50 §4.22 D3/G3-10).
    *
@@ -1135,7 +1135,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     event.stopPropagation();
 
     // D3 (DECAF-50 §4.22): double-click ALWAYS opens the CRUD form in the node
-    // details dialog (`app-graph-node-view` in `ngx-decaf-dialog`), whose CENTER
+    // details dialog (`ngx-decaf-graph-node-view` in `ngx-decaf-dialog`), whose CENTER
     // pane is that CRUD form (run inputs LEFT / CRUD CENTER / run outputs RIGHT)
     // — the `hasRan` state never removes CRUD (G3-10, supersedes DECAF-48 §4.6 /
     // DECAF-32 §21.11). The dialog intent does not open the inspector dock.

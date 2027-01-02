@@ -22,7 +22,7 @@ import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
  * form, so a boundary edit and a Run share one input source.
  */
 @Component({
-  selector: 'app-graph-workflow-input-editor',
+  selector: 'ngx-decaf-graph-workflow-input-editor',
   standalone: true,
   imports: [ReactiveFormsModule, DcfCheckboxComponent, DcfInputFieldComponent, DcfTextAreaComponent],
   templateUrl: './graph-workflow-input-editor.component.html',

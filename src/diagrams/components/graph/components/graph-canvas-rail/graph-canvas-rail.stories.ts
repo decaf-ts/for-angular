@@ -38,7 +38,7 @@ function railStory(args: RailArgs = {}): Story {
     render: (storyArgs) => ({
       props: storyArgs,
       template: `<div class="relative h-64 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-        <app-graph-canvas-rail
+        <ngx-decaf-graph-canvas-rail
           [canEdit]="canEdit"
           [panelOpen]="panelOpen"
           [paletteOpen]="paletteOpen"
@@ -46,7 +46,7 @@ function railStory(args: RailArgs = {}): Story {
           (searchEvent)="searchEvent()"
           (addNoteEvent)="addNoteEvent()"
           (panelToggleEvent)="panelToggleEvent()"
-        ></app-graph-canvas-rail>
+        ></ngx-decaf-graph-canvas-rail>
       </div>`,
     }),
   };
@@ -61,7 +61,7 @@ export const readOnly: Story = {
   render: (storyArgs) => ({
     props: storyArgs,
     template: `<div class="relative h-64 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-      <app-graph-canvas-rail
+      <ngx-decaf-graph-canvas-rail
         [canEdit]="canEdit"
         [panelOpen]="panelOpen"
         [paletteOpen]="paletteOpen"
@@ -69,7 +69,7 @@ export const readOnly: Story = {
         (searchEvent)="searchEvent()"
         (addNoteEvent)="addNoteEvent()"
         (panelToggleEvent)="panelToggleEvent()"
-      ></app-graph-canvas-rail>
+      ></ngx-decaf-graph-canvas-rail>
     </div>`,
   }),
 };
@@ -81,7 +81,7 @@ export const panelOpen: Story = {
   render: (storyArgs) => ({
     props: storyArgs,
     template: `<div class="relative h-64 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-      <app-graph-canvas-rail
+      <ngx-decaf-graph-canvas-rail
         [canEdit]="canEdit"
         [panelOpen]="panelOpen"
         [paletteOpen]="paletteOpen"
@@ -89,7 +89,7 @@ export const panelOpen: Story = {
         (searchEvent)="searchEvent()"
         (addNoteEvent)="addNoteEvent()"
         (panelToggleEvent)="panelToggleEvent()"
-      ></app-graph-canvas-rail>
+      ></ngx-decaf-graph-canvas-rail>
     </div>`,
   }),
 };
@@ -101,7 +101,7 @@ export const paletteOpen: Story = {
   render: (storyArgs) => ({
     props: storyArgs,
     template: `<div class="relative h-64 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-      <app-graph-canvas-rail
+      <ngx-decaf-graph-canvas-rail
         [canEdit]="canEdit"
         [panelOpen]="panelOpen"
         [paletteOpen]="paletteOpen"
@@ -109,7 +109,7 @@ export const paletteOpen: Story = {
         (searchEvent)="searchEvent()"
         (addNoteEvent)="addNoteEvent()"
         (panelToggleEvent)="panelToggleEvent()"
-      ></app-graph-canvas-rail>
+      ></ngx-decaf-graph-canvas-rail>
     </div>`,
   }),
 };
@@ -117,7 +117,7 @@ export const paletteOpen: Story = {
 /** Closing dark-palette story: the pill on a dark canvas. */
 export const DarkMode: Story = darkStory(
   `<div class="relative h-64 w-full rounded-xl bg-gray-100 dark:bg-gray-950">
-    <app-graph-canvas-rail></app-graph-canvas-rail>
+    <ngx-decaf-graph-canvas-rail></ngx-decaf-graph-canvas-rail>
   </div>`,
   (args) => args
 );

@@ -131,7 +131,7 @@ const payloadOf = (nodeId: string, extra: Partial<GraphNodeInspectionPayload> = 
 
 const VIEW = `
   <div class="h-[560px] w-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-    <app-graph-node-view
+    <ngx-decaf-graph-node-view
       [runState]="runState"
       [validationIssues]="validationIssues"
       [workflowInputForm]="workflowInputForm"

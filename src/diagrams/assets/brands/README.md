@@ -1,6 +1,6 @@
 # Graph node brand icons
 
-Brand logos rendered by the graph canvas node template (`app-graph-node-template`) in place of the
+Brand logos rendered by the graph canvas node template (`ngx-decaf-graph-node-template`) in place of the
 kit Tabler icon for catalogue nodes whose manifest declares a brand icon (`ti-brand-*`). Nodes
 without a brand keep the kit icon.
 

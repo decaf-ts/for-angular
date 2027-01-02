@@ -183,7 +183,7 @@ function controlValueOf(event: Event | string | undefined): string {
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-condition-editor',
+  selector: 'ngx-decaf-graph-condition-editor',
   standalone: true,
   imports: [DcfButtonComponent, DcfInputFieldComponent, DcfSelectComponent, GraphCodeEditorHostComponent],
   templateUrl: './graph-condition-editor.component.html',

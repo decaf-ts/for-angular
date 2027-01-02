@@ -1,22 +1,22 @@
-# `app-graph-node-inspection`
+# `ngx-decaf-graph-node-inspection`
 
 Node inspector rendered inside the graph renderer's right-hand dock. It shows the node driven by
 the shared `graphInspection` store: header with the node icon, title, source class/kind and dock
 actions, then the `Parameters`, `Settings`, `Output` and `Docs` tabs; the status pill and the
 Pin, debug and disable/delete actions live in the footer. Member nodes
-edit through `app-graph-node-inline-editor`; workflow boundary nodes edit the renderer's
-workflow-input form through `app-graph-workflow-input-editor`; run panes render through
-`app-graph-io-viewer`. Built on the kit standard: `ngx-decaf-card`, `ngx-decaf-badge`,
+edit through `ngx-decaf-graph-node-inline-editor`; workflow boundary nodes edit the renderer's
+workflow-input form through `ngx-decaf-graph-workflow-input-editor`; run panes render through
+`ngx-decaf-graph-io-viewer`. Built on the kit standard: `ngx-decaf-card`, `ngx-decaf-badge`,
 `ngx-decaf-alert`, `ngx-decaf-empty-state`, `ngx-decaf-button`, `ngx-decaf-tab` and
 `ngx-decaf-icon`, with the Tailwind class map in `theme.ts` and no component stylesheet.
 
 ## Consumer API
 
-Mounted by `app-graph-renderer` inside its inspector dock when `graphInspection.openNodeId()` is
+Mounted by `ngx-decaf-graph-renderer` inside its inspector dock when `graphInspection.openNodeId()` is
 set; consumers normally do not place it themselves.
 
 ```html
-<app-graph-node-inspection
+<ngx-decaf-graph-node-inspection
   [runState]="runResultState()"
   [validationIssues]="validationIssues()"
   [workflowInputForm]="workflowInputForm()"
@@ -46,12 +46,12 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
 - Parameters renders the inline editor for member nodes and the workflow-input editor for
   boundary nodes (input boundaries editable, output boundaries read-only). When the engine
   cannot update workflows (`canUpdateWorkflow` false) a read-only notice replaces the editor.
-- `app-graph-node-inline-editor` accepts `flat` (default `false`): the node details dialog passes
+- `ngx-decaf-graph-node-inline-editor` accepts `flat` (default `false`): the node details dialog passes
   `true` for a compact Save/Cancel row without the repeated node title and passes the flat
-  variant on to `app-graph-port-field`; this dock keeps the default look. Its
+  variant on to `ngx-decaf-graph-port-field`; this dock keeps the default look. Its
   `codeEditorHeight` / `codeEditorMinHeight` inputs pass CSS heights down to the port fields' code
   editors: the node dialog passes 320px, the dock leaves them empty for the 160px default.
-- `app-graph-node-inline-editor` renders each manifest property once: a manifest parameter whose id
+- `ngx-decaf-graph-node-inline-editor` renders each manifest property once: a manifest parameter whose id
   matches a rendered input port appears only as the port field (code editor, port conversion,
   value/expression modes); the `Parameters` section lists only parameters without a port field.
   The hidden parameter copy of a shared id is never committed: a port edit writes both
@@ -71,7 +71,7 @@ Injects `NgDiagramModelService`, `GraphTranslateService`, `GraphEngineCapability
   Module: `graph-node-inline-editor.component.ts` (`configurableParameterDefs`, `save`, `seed`).
 - Settings lists the node facts and the run's structured validation issues. Docs shows the node
   description (node data, then catalogue manifest) plus kind and source class.
-- Output renders the run inputs and outputs through `app-graph-io-viewer` when a payload exists
+- Output renders the run inputs and outputs through `ngx-decaf-graph-io-viewer` when a payload exists
   (the error path keeps the outputs viewer without a download identity). A node with run state
   but no payload renders explicit pending/failed/empty copy; a failed fetch shows the
   `Retry result fetch` button emitting `retryEvent`. The panel never renders nothing.

@@ -38,7 +38,7 @@
     <section class="grid min-w-0 gap-2">
       <h3 class="m-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ label('condition') }}</h3>
       @for (nodeKey of [nodeId]; track nodeKey) {
-        <app-graph-condition-editor
+        <ngx-decaf-graph-condition-editor
           [condition]="condition()"
           (conditionChange)="onConditionChange($event)"
         />
@@ -51,7 +51,7 @@
       <h3 class="m-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ label('inputs') }}</h3>
       @for (nodeKey of [nodeId]; track nodeKey) {
         @for (config of inputFieldConfigs(); track config.port.property) {
-          <app-graph-port-field
+          <ngx-decaf-graph-port-field
             [field]="config"
             [flat]="flat"
             [codeEditorHeight]="codeEditorHeight"

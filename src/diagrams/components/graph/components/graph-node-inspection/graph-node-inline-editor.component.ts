@@ -132,7 +132,7 @@ function graphParameterValueOf(param: GraphParameterDefinition | undefined, raw:
  * removed by a run.
  */
 @Component({
-  selector: 'app-graph-node-inline-editor',
+  selector: 'ngx-decaf-graph-node-inline-editor',
   standalone: true,
   imports: [
     DcfButtonComponent,

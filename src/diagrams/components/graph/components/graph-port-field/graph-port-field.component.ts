@@ -95,7 +95,7 @@ export interface GraphPortFieldModeChange {
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-port-field',
+  selector: 'ngx-decaf-graph-port-field',
   standalone: true,
   imports: [
     DcfButtonComponent,

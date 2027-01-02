@@ -1,9 +1,9 @@
-# `app-graph-renderer`
+# `ngx-decaf-graph-renderer`
 
 Canvas editor for workflow documents. It hosts `ng-diagram`, binds it to the workflow document
 store through the diagram adapter and mutation translator, and owns the editor chrome: the
 add-node palette offcanvas, the sticky-note annotation overlay, the empty-canvas context menu,
-the right-hand inspector dock (workflow tabs or `app-graph-node-inspection`), the floating canvas
+the right-hand inspector dock (workflow tabs or `ngx-decaf-graph-node-inspection`), the floating canvas
 rail/dock, the run logs widget, the validity projection and global shortcuts. Built on the kit
 standard: `ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-offcanvas`, `ngx-decaf-context-menu`,
 `ngx-decaf-dropdown`, `ngx-decaf-alert`, `ngx-decaf-empty-state`, `ngx-decaf-card`,
@@ -14,7 +14,7 @@ and the sticky-note tint variables.
 ## Consumer API
 
 ```html
-<app-graph-renderer
+<ngx-decaf-graph-renderer
   [graphRoot]="workflow()"
   [availableNodes]="nodes()"
   [outputs]="lastResult()"
@@ -30,8 +30,8 @@ and the sticky-note tint variables.
   (retryRunResultEvent)="reloadRun()"
   (runWorkflowEvent)="run()"
 >
-  <app-graph-toolbar graphFloatingControls [workflowId]="workflowId()" (runWorkflowEvent)="run()" />
-</app-graph-renderer>
+  <ngx-decaf-graph-toolbar graphFloatingControls [workflowId]="workflowId()" (runWorkflowEvent)="run()" />
+</ngx-decaf-graph-renderer>
 ```
 
 Inputs: `graphRoot` (required), `outputs`, `availableNodes` (`GraphNodeManifest[]`),
@@ -62,9 +62,9 @@ tokens.
   note's surface, ink and hairline edge tint derive from the stored `annotation.color` (light ink
   on dark fills; the dark palette deepens the fill).
 - The inspector dock is a single full-height resizable dock that starts collapsed: workflow tabs
-  (Parameters, Settings, Output, Docs) when no node is open, `app-graph-node-inspection` when
+  (Parameters, Settings, Output, Docs) when no node is open, `ngx-decaf-graph-node-inspection` when
   one is. Double-clicking a node (or Enter/Space on it) opens the node details dialog (a
-  headless `ngx-decaf-dialog` with `app-graph-node-view`, which owns the single header) without
+  headless `ngx-decaf-dialog` with `ngx-decaf-graph-node-view`, which owns the single header) without
   opening the dock; the dock still opens
   automatically for `graphInspection.open` (e.g. the toolbar retry-from-failed action, whose open
   revision re-opens it), and the rail toggle stays manual. Canvas shortcuts are blocked while the

@@ -383,7 +383,7 @@ const GRAPH_RUN_PAYLOAD_TRIGGER_KINDS: ReadonlySet<string> = new Set([
 type GraphDockTab = 'parameters' | 'settings' | 'docs' | 'output';
 
 @Component({
-  selector: 'app-graph-renderer',
+  selector: 'ngx-decaf-graph-renderer',
   standalone: true,
   imports: [
     NgTemplateOutlet,
@@ -664,7 +664,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   readonly inspection = graphInspection;
   /**
    * Localized accessible name of the node-view dialog. The dialog renders
-   * headless, so the projected `app-graph-node-view` owns the single visible
+   * headless, so the projected `ngx-decaf-graph-node-view` owns the single visible
    * header; this title only names the dialog for assistive technology.
    */
   protected readonly nodeViewTitle = computed(() =>

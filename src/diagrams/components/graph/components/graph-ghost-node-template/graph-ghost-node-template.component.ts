@@ -22,7 +22,7 @@ import { graphGhostNodeTheme } from './theme';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-ghost-node-template',
+  selector: 'ngx-decaf-graph-ghost-node-template',
   standalone: true,
   imports: [CommonModule, DcfIconComponent, NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
   templateUrl: './graph-ghost-node-template.component.html',

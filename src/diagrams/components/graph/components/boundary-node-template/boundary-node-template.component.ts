@@ -28,7 +28,7 @@ import { GRAPH_BOUNDARY_RUN_STATUSES, graphBoundaryNodeTheme } from './theme';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-boundary-node-template',
+  selector: 'ngx-decaf-graph-boundary-node-template',
   standalone: true,
   imports: [CommonModule, DcfButtonComponent, DcfIconComponent, NgDiagramBaseNodeTemplateComponent, NgDiagramPortComponent],
   templateUrl: './boundary-node-template.component.html',

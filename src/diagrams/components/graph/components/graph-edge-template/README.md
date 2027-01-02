@@ -7,7 +7,7 @@ deletion) is out of scope — the template only mirrors run state onto the line.
 
 ## Consumer API
 
-Mounted by `app-graph-renderer` through its edge template map under the `graph-edge` key
+Mounted by `ngx-decaf-graph-renderer` through its edge template map under the `graph-edge` key
 (`src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.ts`).
 Not placed by screen authors.
 

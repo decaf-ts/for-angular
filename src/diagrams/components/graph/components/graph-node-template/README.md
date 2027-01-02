@@ -1,4 +1,4 @@
-# GraphNodeTemplateComponent (`app-graph-node-template`)
+# GraphNodeTemplateComponent (`ngx-decaf-graph-node-template`)
 
 LLM-facing guide for the canvas member node template. Read this before changing the component.
 
@@ -20,7 +20,7 @@ and the touch reveal rules.
 
 ## Consumer API
 
-Mounted through `app-graph-renderer`'s `NgDiagramNodeTemplateMap` (never placed by a screen
+Mounted through `ngx-decaf-graph-renderer`'s `NgDiagramNodeTemplateMap` (never placed by a screen
 author). Input: `node` (required `Node<GraphDemoNodeData>`). Outputs: none — actions write the
 canonical `GraphWorkflowDocumentStore` (pin, disable, delete) and double-click / Enter opens the
 node details dialog (`graphInspection.openDialog`, projected inside `ngx-decaf-dialog` by the

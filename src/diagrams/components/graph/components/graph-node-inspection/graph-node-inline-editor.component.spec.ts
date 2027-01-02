@@ -329,7 +329,7 @@ describe('GraphNodeInlineEditorComponent — per-node editor state', () => {
       openWithParameters(fixture, nodeInstance('code-a', kind));
 
       expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual(['language']);
-      expect(fixture.nativeElement.querySelectorAll('app-graph-port-field')).toHaveLength(2);
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-graph-port-field')).toHaveLength(2);
       const parameterLabels = [...fixture.nativeElement.querySelectorAll('label')].map((label) =>
         String(label.textContent).trim()
       );

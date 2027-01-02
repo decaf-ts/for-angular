@@ -27,7 +27,7 @@ import {
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-engine-workflow-picker',
+  selector: 'ngx-decaf-graph-engine-workflow-picker',
   standalone: true,
   imports: [TranslatePipe, IonButton, IonItem, IonList, IonSelect, IonSelectOption, IonSpinner],
   templateUrl: './graph-engine-workflow-picker.component.html',

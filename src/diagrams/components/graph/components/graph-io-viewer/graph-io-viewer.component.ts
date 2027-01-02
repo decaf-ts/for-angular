@@ -526,7 +526,7 @@ let graphIoViewerCounter = 0;
  * endpoint (`GET /graph/runs/:runId`).
  */
 @Component({
-  selector: 'app-graph-io-viewer',
+  selector: 'ngx-decaf-graph-io-viewer',
   standalone: true,
   imports: [DcfAlertComponent, DcfButtonComponent, DcfIconComponent, DcfInputFieldComponent, DcfSelectComponent],
   templateUrl: './graph-io-viewer.component.html',
@@ -618,7 +618,7 @@ export class GraphIoViewerComponent {
 
   /**
    * Case-insensitive query filtering table/schema rows (SAA-2601). Independent
-   * per pane, since each `app-graph-io-viewer` owns its own instance.
+   * per pane, since each `ngx-decaf-graph-io-viewer` owns its own instance.
    */
   readonly searchQuery = signal('');
   /** Current 1-based page of table/schema rows (SAA-2601). */

@@ -1,4 +1,4 @@
-# `app-graph-canvas-dock`
+# `ngx-decaf-graph-canvas-dock`
 
 Floating bottom-left canvas control group, n8n style, with the kit surface radius
 (`rounded-lg`): three icon buttons for Fit, Zoom in and Zoom out. Built on the kit standard:
@@ -8,14 +8,14 @@ no component stylesheet.
 
 ## Consumer API
 
-Rendered by `app-graph-renderer` inside the canvas; consumers normally do not place
+Rendered by `ngx-decaf-graph-renderer` inside the canvas; consumers normally do not place
 it themselves.
 
 ```html
-<app-graph-canvas-dock />
+<ngx-decaf-graph-canvas-dock />
 ```
 
-No inputs or outputs. Arrange lives in `app-graph-toolbar` (left history cluster).
+No inputs or outputs. Arrange lives in `ngx-decaf-graph-toolbar` (left history cluster).
 
 ## Behaviour contracts
 

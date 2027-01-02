@@ -164,7 +164,7 @@ function render(options: RenderOptions = {}): Rendered {
 /** The add-node palette button of the real template. */
 function addNodeButton(fixture: ComponentFixture<GraphRendererComponent>): HTMLButtonElement {
   const button = fixture.nativeElement.querySelector(
-    'app-graph-canvas-rail button[aria-label="Add node"]'
+    'ngx-decaf-graph-canvas-rail button[aria-label="Add node"]'
   ) as HTMLButtonElement | null;
   if (!button) throw new Error('add-node palette button was not rendered');
   return button;

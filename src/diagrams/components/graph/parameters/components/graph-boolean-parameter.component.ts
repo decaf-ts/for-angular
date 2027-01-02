@@ -26,7 +26,7 @@ import type {
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-boolean-parameter',
+  selector: 'ngx-decaf-graph-boolean-parameter',
   standalone: true,
   imports: [DcfCheckboxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

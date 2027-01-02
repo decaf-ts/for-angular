@@ -64,7 +64,7 @@ const INSPECTION_CATALOG = {
 };
 
 @Component({
-  selector: 'app-graph-node-inspection-status-story-host',
+  selector: 'ngx-decaf-graph-node-inspection-status-story-host',
   standalone: true,
   imports: [CommonModule, GraphNodeInspectionComponent],
   providers: [
@@ -80,7 +80,7 @@ const INSPECTION_CATALOG = {
   ],
   template: `
     <div style="height: 460px; display: flex; flex-direction: column">
-      <app-graph-node-inspection [runState]="runState" />
+      <ngx-decaf-graph-node-inspection [runState]="runState" />
     </div>
   `,
 })

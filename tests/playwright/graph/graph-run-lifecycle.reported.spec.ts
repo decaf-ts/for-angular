@@ -344,8 +344,8 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
     const inputPane = inspection.locator('[data-column="input"]');
     await expectReport(outputPane).toBeVisible();
     await expectReport(inputPane).toBeVisible();
-    const inputs = inputPane.locator('app-graph-io-viewer').nth(0);
-    const outputs = outputPane.locator('app-graph-io-viewer').nth(0);
+    const inputs = inputPane.locator('ngx-decaf-graph-io-viewer').nth(0);
+    const outputs = outputPane.locator('ngx-decaf-graph-io-viewer').nth(0);
     await expectReport(inputs.getByTestId('graph-io-json')).toContainText('Hello');
     await expectReport(outputs.getByTestId('graph-io-json')).toContainText('5');
   });

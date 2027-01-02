@@ -1,4 +1,4 @@
-# `app-graph-condition-editor`
+# `ngx-decaf-graph-condition-editor`
 
 Condition editor shared by the node edit modal, the switch edit modal and the node inline
 editor: an underline tab strip switches between the graphical property/operator/value form
@@ -10,7 +10,7 @@ Tailwind class map in `theme.ts` and no component stylesheet.
 ## Consumer API
 
 ```html
-<app-graph-condition-editor
+<ngx-decaf-graph-condition-editor
   [inputProperties]="['value', 'status']"
   [condition]="condition()"
   [previewContext]="previewContext()"

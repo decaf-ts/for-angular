@@ -233,24 +233,24 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     await openNodeEditor(page, SPLIT_NODE);
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible();
     // Surface isolation, not exclusion: the underlying canvas/toolbar state is
     // already covered by the full-page editor scan above; this include scopes
     // the analysis to the dock, whose Parameters pane is the inline editor
-    // (`app-graph-node-inline-editor`).
+    // (`ngx-decaf-graph-node-inline-editor`).
     const result = await scan(page, { include: ['[data-testid="graph-node-view"]'] });
     expectNoViolations(result, 'node inspection dock + inline editor');
   });
 
   test('un-ran member node edit surface (split-view CRUD inspection dock)', async ({ page }) => {
     // F3: double-clicking an un-ran member node opens the unified split view
-    // (CRUD-only), never the retired `app-graph-node-edit-modal`. The switch
+    // (CRUD-only), never the retired `ngx-decaf-graph-node-edit-modal`. The switch
     // keeps its dedicated cases modal, scanned by the next test.
     await gotoGraph(page);
     await openNodeEditor(page, 'ResultLogNode');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
+    await expect(inspection.locator('[data-pane="parameters"] ngx-decaf-graph-node-inline-editor')).toBeVisible();
     const result = await scan(page, { include: ['[data-testid="graph-node-view"]'] });
     expectNoViolations(result, 'un-ran node inspection dock + inline editor');
   });
@@ -265,7 +265,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     const article = page.locator('[data-node-id="core-flow-switch-Switch"] article.graph-node');
     await expect(article).toBeVisible({ timeout: 10_000 });
     await openNodeEditor(page, 'core-flow-switch-Switch');
-    const modal = page.locator('ion-modal app-graph-switch-edit-modal');
+    const modal = page.locator('ion-modal ngx-decaf-graph-switch-edit-modal');
     await expect(modal).toBeVisible({ timeout: 10_000 });
     const result = await withCanvasExclusions(new AxeBuilder({ page }).withTags(WCAG_TAGS)).analyze();
     expectNoViolations(result, 'switch edit modal (graph-switch-edit-modal)');

@@ -25,7 +25,7 @@ import type {
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-hidden-parameter',
+  selector: 'ngx-decaf-graph-hidden-parameter',
   standalone: true,
   template: '',
 })

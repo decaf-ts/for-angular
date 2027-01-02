@@ -1,4 +1,4 @@
-# GraphGhostNodeTemplateComponent (`app-graph-ghost-node-template`)
+# GraphGhostNodeTemplateComponent (`ngx-decaf-graph-ghost-node-template`)
 
 LLM-facing guide for the canvas ghost node template. Read this before changing the component.
 
@@ -13,7 +13,7 @@ port-dot surface fallback and the host token aliases.
 
 ## Consumer API
 
-Mounted through `app-graph-renderer`'s `NgDiagramNodeTemplateMap` (`graph.ghost`); never placed by
+Mounted through `ngx-decaf-graph-renderer`'s `NgDiagramNodeTemplateMap` (`graph.ghost`); never placed by
 a screen author. Input: `node` (required `Node<GraphRendererNodeData>`). Outputs: none — click or
 Enter/Space requests the add-node palette (`ghostNodeStore.requestAddNode(parentId, anchor)`),
 recording the pointer coordinates or the ghost centre as the pending anchor; the offcanvas-hosted

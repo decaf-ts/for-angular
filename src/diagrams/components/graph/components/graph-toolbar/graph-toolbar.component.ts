@@ -35,7 +35,7 @@ export type GraphToolbarRestoreSnapshot = GraphWorkflowSnapshot;
  * class map in `theme.ts` and no component stylesheet.
  */
 @Component({
-  selector: 'app-graph-toolbar',
+  selector: 'ngx-decaf-graph-toolbar',
   standalone: true,
   imports: [DcfButtonComponent, DcfIconComponent],
   templateUrl: './graph-toolbar.component.html',

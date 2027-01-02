@@ -28,7 +28,7 @@ import { parameterControlValueOf } from './parameter-control';
  * @category Graph
  */
 @Component({
-  selector: 'app-graph-credential-parameter',
+  selector: 'ngx-decaf-graph-credential-parameter',
   standalone: true,
   imports: [DcfSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
