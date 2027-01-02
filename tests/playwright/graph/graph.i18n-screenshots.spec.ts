@@ -499,7 +499,7 @@ test.describe('UI i18n screenshots — graph', () => {
 
         // No-loading-placeholder gate: a screenshot must never capture a
         // spinner/skeleton/aria-busy placeholder.
-        await expect(page.locator('ion-spinner:visible, ion-skeleton-text:visible')).toHaveCount(0);
+        await expect(page.locator('ion-spinner, ion-skeleton-text').filter({ visible: true })).toHaveCount(0);
         await page.waitForTimeout(300);
 
         let numbering: OverlayResult[] | undefined;

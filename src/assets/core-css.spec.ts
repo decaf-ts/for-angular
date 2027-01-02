@@ -20,4 +20,9 @@ describe('src/assets/core.css', () => {
     expect(CORE_CSS).not.toMatch(/#\.\.\./);
     expect(CORE_CSS).not.toMatch(/:\s*#[^0-9a-fA-F;{},)\s]/);
   });
+
+  it('contains no class candidate leaked from Playwright selector literals', () => {
+    expect(CORE_CSS).not.toContain(':is(){');
+    expect(CORE_CSS).not.toMatch(/\\\[role=/);
+  });
 });

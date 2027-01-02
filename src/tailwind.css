@@ -9,3 +9,6 @@
 @source "./**/*.{html,ts}";
 @source "../src/**/*.{html,ts}";
 @source ".";
+/* Playwright specs are not source: the automatic scan reaches tests/ and a Playwright
+   selector literal with a colon pseudo-class compiles into invalid CSS. */
+@source not "../tests";

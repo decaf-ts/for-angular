@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import {
   gotoGraph,
   getNodePorts,
@@ -17,7 +17,7 @@ import {
  */
 const UNTIL = 'core-loop-until-Until-loop';
 
-async function addUntilNode(page: import('@playwright/test').Page): Promise<void> {
+async function addUntilNode(page: Page): Promise<void> {
   await addPaletteNode(page, 'Until loop');
   await expect(getNodeArticle(page, UNTIL)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);

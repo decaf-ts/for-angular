@@ -8,7 +8,11 @@ import { isRelevant } from './pre-commit-lib-css.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOOK = path.join(__dirname, 'pre-commit-lib-css.mjs');
-const GENERATED = ['src/assets/core.css', 'src/assets/tailwind.consumer.css', 'src/assets/tailwind.theme.css'];
+const GENERATED = [
+  'src/assets/core.css',
+  'src/assets/tailwind.consumer.css',
+  'src/assets/tailwind.theme.css',
+];
 const tempDirs = [];
 
 afterEach(() => {
@@ -45,7 +49,7 @@ function makeRepo() {
   writeFile(
     root,
     'bin/build-lib-css.mjs',
-    `import fs from 'node:fs';\nfs.writeFileSync('build-ran', '1');\nfor (const file of ${JSON.stringify(GENERATED)}) {\n  fs.mkdirSync('src/assets', { recursive: true });\n  fs.writeFileSync(file, '/* built */');\n}\n`,
+    `import fs from 'node:fs';\nfs.writeFileSync('build-ran', '1');\nfor (const file of ${JSON.stringify(GENERATED)}) {\n  fs.mkdirSync('src/assets', { recursive: true });\n  fs.writeFileSync(file, '/* built */');\n}\n`
   );
   for (const file of GENERATED) {
     writeFile(root, file, '/* initial */');
@@ -69,24 +73,30 @@ describe('pre-commit-lib-css relevance filter', () => {
     expect(isRelevant('bin/build-lib-css.mjs')).toBe(true);
   });
 
-  it('excludes only stories under src, documents and tooling paths', () => {
+  it('excludes stories under src, tests, documents and tooling paths', () => {
     expect(isRelevant('src/lib/components/foo/foo.stories.ts')).toBe(false);
-    expect(isRelevant('tests/foo.stories.ts')).toBe(true);
+    expect(isRelevant('tests/playwright/graph/canvas-run.spec.ts')).toBe(false);
+    expect(isRelevant('tests/foo.stories.ts')).toBe(false);
     expect(isRelevant('workdocs/note.md')).toBe(false);
   });
 
-  it('the script runs the build when a tests/ story is staged', () => {
+  it('the script skips a tests/ story because Tailwind does not scan tests/', () => {
     const root = makeRepo();
     writeFile(root, 'tests/foo.stories.ts', 'export const t = "bg-[#123123]";\n');
     git(root, ['add', 'tests/foo.stories.ts']);
     const result = runHook(root);
     expect(result.status).toBe(0);
-    expect(result.built).toBe(true);
+    expect(result.built).toBe(false);
+    expect(result.stdout).toContain('skip: no staged file can change the library CSS');
   });
 
   it('the script skips a src/ story and a workdocs document', () => {
     const srcStory = makeRepo();
-    writeFile(srcStory, 'src/lib/components/foo/foo.stories.ts', 'export const t = "bg-[#123123]";\n');
+    writeFile(
+      srcStory,
+      'src/lib/components/foo/foo.stories.ts',
+      'export const t = "bg-[#123123]";\n'
+    );
     git(srcStory, ['add', 'src/lib/components/foo/foo.stories.ts']);
     expect(runHook(srcStory)).toMatchObject({ status: 0, built: false });
 

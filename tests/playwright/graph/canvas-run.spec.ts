@@ -607,7 +607,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await openInspectorDock(page);
     const outputsDock = dockPanel(page);
     await outputsDock.getByRole('tab', { name: 'Output' }).click();
-    const outputs = outputsDock.locator('[role="tabpanel"]:visible');
+    const outputs = outputsDock.getByRole('tabpanel');
     await expect(outputs).toBeVisible({ timeout: 20_000 });
     await expect(outputs.locator('.graph-renderer__port-card--output').filter({ hasText: 'result' })).toContainText(
       'Hello'

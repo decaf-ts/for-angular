@@ -28,3 +28,8 @@
    automatic scan compiled into invalid CSS and broke the app Sass pipeline. Keep the
    whole docs tree out of the scan. */
 @source not "../../workdocs";
+/* Playwright specs are not source: Tailwind's automatic detection scans tracked files,
+   and a Playwright selector literal using a colon pseudo-class was compiled as an
+   invalid selector into this asset and broke the app Sass pipeline. Keep the whole
+   tests tree out of the scan. */
+@source not "../../tests";

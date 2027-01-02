@@ -10,7 +10,7 @@
  *
  * RUN REQUIREMENTS: `npm run start` (dev server on :8110); backend mocked.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import {
   gotoGraph,
   getNodePorts,
@@ -26,7 +26,7 @@ import {
 const SWITCH = 'core-flow-switch-Switch';
 
 /** Adds a Switch node through the manifest-driven palette (no constructors). */
-async function addSwitchNode(page: import('@playwright/test').Page): Promise<void> {
+async function addSwitchNode(page: Page): Promise<void> {
   await addPaletteNode(page, 'Switch');
   await expect(getNodeArticle(page, SWITCH)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);

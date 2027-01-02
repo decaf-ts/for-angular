@@ -31,7 +31,11 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Generated assets committed to the package and staged after a build. */
-const GENERATED = ['src/assets/core.css', 'src/assets/tailwind.consumer.css', 'src/assets/tailwind.theme.css'];
+const GENERATED = [
+  'src/assets/core.css',
+  'src/assets/tailwind.consumer.css',
+  'src/assets/tailwind.theme.css',
+];
 
 /** Scripts that produce the assets; a change to them changes the output. */
 const BUILD_SCRIPTS = new Set([
@@ -40,10 +44,11 @@ const BUILD_SCRIPTS = new Set([
   'bin/tailwind-consumer-entry.mjs',
 ]);
 
-/** Directories Tailwind's automatic scan never reads (the `@source not` rules plus git-ignored trees). */
+/** Directories Tailwind's automatic scan never reads (the `@source not` rules plus git-ignored trees; `tests/` is excluded in both Tailwind entries). */
 const SCAN_EXCLUDED_PREFIXES = [
   'workdocs/',
   'bin/',
+  'tests/',
   'src/stories/',
   'node_modules/',
   'dist/',
@@ -65,7 +70,8 @@ const SCAN_EXCLUDED_SUFFIXES = ['.stories.ts'];
 export function isRelevant(file) {
   if (BUILD_SCRIPTS.has(file)) return true;
   if (SCAN_EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix))) return false;
-  if (file.startsWith('src/') && SCAN_EXCLUDED_SUFFIXES.some((suffix) => file.endsWith(suffix))) return false;
+  if (file.startsWith('src/') && SCAN_EXCLUDED_SUFFIXES.some((suffix) => file.endsWith(suffix)))
+    return false;
   return true;
 }
 
@@ -105,7 +111,9 @@ function runHook() {
 
   let staged = [];
   try {
-    staged = execFileSync('git', ['diff', '--cached', '--name-only', '--no-renames', '-z'], { encoding: 'utf8' })
+    staged = execFileSync('git', ['diff', '--cached', '--name-only', '--no-renames', '-z'], {
+      encoding: 'utf8',
+    })
       .split('\0')
       .filter(Boolean);
   } catch {
