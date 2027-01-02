@@ -216,9 +216,9 @@ describe('DcfLogoComponent', () => {
 
   it('keeps current dimensions as defaults and applies optional CSS lengths and pixel sizes', () => {
     const [light, dark] = fullLogo().queryAll(By.css('img'));
-    expect(light.nativeElement.classList.contains('h-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
+    expect(light.nativeElement.classList.contains('h-[calc(var(--dcf-control-height)*7/9)]')).toBe(true);
     expect(light.nativeElement.classList.contains('w-[calc(var(--dcf-control-height)*7/3)]')).toBe(true);
-    expect(dark.nativeElement.classList.contains('h-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
+    expect(dark.nativeElement.classList.contains('h-[calc(var(--dcf-control-height)*7/9)]')).toBe(true);
     expect(dark.nativeElement.classList.contains('w-[calc(var(--dcf-control-height)*7/3)]')).toBe(true);
     expect(icon().nativeElement.classList.contains('size-[calc(var(--dcf-control-height)*2/3)]')).toBe(true);
 

@@ -179,7 +179,7 @@ export class DcfLogoComponent implements IDecafComponent {
 
   /**
    * @description Optional height for both full-logo images.
-   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-[calc(var(--dcf-control-height)*2/3)]`
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-[calc(var(--dcf-control-height)*7/9)]`
    * fallback stays in effect when omitted.
    */
   logoHeight = input<LogoDimension | undefined>(undefined);

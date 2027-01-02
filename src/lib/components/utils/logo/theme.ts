@@ -74,13 +74,13 @@ export const logoTheme = {
     'dcf-logo-full flex w-max shrink-0 items-center invisible opacity-0 [clip-path:inset(0_100%_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out group-hover:visible group-hover:opacity-100 group-hover:[clip-path:inset(0_0_0_0)] group-hover:delay-200 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:[clip-path:inset(0_0_0_0)] group-focus-within:delay-200',
   fullExpanded:
     'dcf-logo-full flex w-max shrink-0 items-center visible opacity-100 [clip-path:inset(0_0_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out',
-  logoLight: 'h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-full dark:hidden',
+  logoLight: 'h-[calc(var(--dcf-control-height)*7/9)] w-[calc(var(--dcf-control-height)*7/3)] max-w-full dark:hidden',
   logoDark:
-    'hidden h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-full dark:block',
+    'hidden h-[calc(var(--dcf-control-height)*7/9)] w-[calc(var(--dcf-control-height)*7/3)] max-w-full dark:block',
   logoLightSized:
-    'h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-none shrink-0 dark:hidden',
+    'h-[calc(var(--dcf-control-height)*7/9)] w-[calc(var(--dcf-control-height)*7/3)] max-w-none shrink-0 dark:hidden',
   logoDarkSized:
-    'hidden h-[calc(var(--dcf-control-height)*2/3)] w-[calc(var(--dcf-control-height)*7/3)] max-w-none shrink-0 dark:block',
+    'hidden h-[calc(var(--dcf-control-height)*7/9)] w-[calc(var(--dcf-control-height)*7/3)] max-w-none shrink-0 dark:block',
   textCollapsed:
     'dcf-logo-text flex flex-col min-w-0 shrink-0 ml-[calc(var(--dcf-logo-logo-w)_-_var(--dcf-logo-icon-w)_+_0.75rem)] invisible opacity-0 [clip-path:inset(0_100%_0_0)] transition-[opacity,visibility,clip-path] duration-150 ease-in-out group-hover:visible group-hover:opacity-100 group-hover:shrink group-hover:ml-3 group-hover:[clip-path:inset(0_0_0_0)] group-hover:delay-200 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:shrink group-focus-within:ml-3 group-focus-within:[clip-path:inset(0_0_0_0)] group-focus-within:delay-200',
   textExpanded:

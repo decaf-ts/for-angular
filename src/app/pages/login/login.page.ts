@@ -10,6 +10,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { IonContent } from '@ionic/angular';
 import { DcfCrudFormComponent } from '../../../lib/components/crud-form/crud-form.component';
 import { DcfRendererComponent } from '../../../lib/components/renderer/renderer.component';
+import { DcfLogoComponent } from '../../../lib/components/utils/logo/logo.component';
 import type { KeyValue } from '../../../lib/shared/types';
 import { LoginForm } from '../../forms/LoginForm';
 
@@ -38,7 +39,7 @@ import { LoginForm } from '../../forms/LoginForm';
   styleUrl: './login.page.scss',
   standalone: true,
   providers: [DcfCrudFormComponent],
-  imports: [IonContent, DcfRendererComponent],
+  imports: [IonContent, DcfRendererComponent, DcfLogoComponent],
 })
 export class LoginPage implements OnInit {
   /**
