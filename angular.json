@@ -165,6 +165,11 @@
                 "output": "assets"
               },
               {
+                "glob": "favicon.ico",
+                "input": "src",
+                "output": "/"
+              },
+              {
                 "glob": "*.json",
                 "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
                 "output": "assets/i18n/as-graph"
