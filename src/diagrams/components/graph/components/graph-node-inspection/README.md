@@ -133,3 +133,5 @@ Specs beside this file: `graph-node-inspection.component.spec.ts`,
 `graph-node-inspection.status.spec.ts`, `graph-node-run-from-node.spec.ts`,
 `graph-node-inline-editor.component.spec.ts` and `graph-node-pinning.service.spec.ts`. Run with
 `npm run test:fast -- --include='diagrams/components/graph/components/graph-node-inspection/**/*.spec.ts'`.
+
+- Debug footer actions (`graph-node-inspection__debug-run`) carry the touch-target floor (`max-[640px]:min-h/min-w-(--gx-touch-target)` and `pointer-coarse:`) so the kit `small` size stays at least 42px on narrow/touch viewports.

@@ -21,11 +21,11 @@ export class GraphTranslateService {
 
   /**
    * Resolves one graph-editor locale key. When the translation service is absent
-   * or the key is not loaded, the supplied fallback is returned.
+   * or the key resolves to a missing or empty value, the supplied fallback is returned.
    */
   key(key: string, fallback: string): string {
     if (!this.translate) return fallback;
     const translated = this.translate.instant(key);
-    return translated === key ? fallback : translated;
+    return translated && translated !== key ? translated : fallback;
   }
 }

@@ -30,6 +30,12 @@ interface ICalendarTitleInput {
   label: () => string;
   inputEvent: IOutput<{ value: unknown; event: Event }>;
   value: IWritable<unknown>;
+  /**
+   * Public write path of the field: updates the bound form control and the value model. The
+   * engine binds fields to reactive controls, so the control is the single writer of the
+   * rendered input; a bare `value.set` would not clear the visible value.
+   */
+  setValue?(value: unknown): void;
 }
 
 /** @description Color select members the handler uses. */
@@ -170,7 +176,11 @@ export class CalendarHandler extends NgxEventHandler {
       return;
     }
 
-    if (target.inputEvent && typeof target.label === 'function' && target.label() === 'calendarPage.event_title_label') {
+    if (
+      target.inputEvent &&
+      typeof target.label === 'function' &&
+      target.label() === 'calendarPage.event_title_label'
+    ) {
       CalendarHandler.titleInput = target as ICalendarTitleInput;
       CalendarHandler.wire(target, target.inputEvent, (detail) => {
         const value = typeof detail.value === 'string' ? detail.value : '';
@@ -220,7 +230,7 @@ export class CalendarHandler extends NgxEventHandler {
       { id, date: CalendarHandler.selectedDate, title, color: CalendarHandler.color },
     ]);
     CalendarHandler.title = '';
-    CalendarHandler.titleInput?.value.set('');
+    CalendarHandler.clearTitleInput();
     CalendarHandler.syncCount();
     CalendarHandler.setStatus(`Added "${title}"`);
   }
@@ -266,12 +276,25 @@ export class CalendarHandler extends NgxEventHandler {
     }
     CalendarHandler.selectedDate = todayKey;
     CalendarHandler.title = '';
-    CalendarHandler.titleInput?.value.set('');
+    CalendarHandler.clearTitleInput();
     CalendarHandler.color = DEFAULT_COLOR;
     CalendarHandler.colorSelect?.handleSelect?.(DEFAULT_COLOR);
     CalendarHandler.nextEventId = SEED_EVENTS.length + 1;
     CalendarHandler.setDateBadge();
     CalendarHandler.syncCount();
+  }
+
+  /**
+   * @description Clears the captured title input: writes the bound form control through the
+   * field `setValue` when available (a bare value-model write does not reach the rendered
+   * input), falling back to the value model for value-only inputs.
+   * @return {void}
+   */
+  private static clearTitleInput(): void {
+    const input = CalendarHandler.titleInput;
+    if (!input) return;
+    if (typeof input.setValue === 'function') input.setValue('');
+    else input.value.set('');
   }
 
   /**

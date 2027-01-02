@@ -185,6 +185,29 @@ describe('CalendarHandler', () => {
     expect((host['calendarEvents'] as () => CalendarEvent[])().length).toBe(events.length);
   });
 
+  it('clears the title through the field setValue write path when the input exposes it', () => {
+    void handler.handleClick.call(host, host, new Event('click'), 'reset');
+    (host['dateSelectedEvent'] as Subject<{ date: string }>).next({ date: '2026-11-25' });
+    const value = writable<unknown>('Field run');
+    const setValue = vi.fn((next: unknown) => value.set(next));
+    const field = {
+      label: () => 'calendarPage.event_title_label',
+      inputEvent: new Subject<{ value: unknown; event: Event }>(),
+      value,
+      setValue,
+    };
+    void handler.render.call(field, field);
+    (field.inputEvent as Subject<{ value: unknown; event: Event }>).next({
+      value: 'Field run',
+      event: new Event('input'),
+    });
+
+    void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
+    // The engine binds fields to reactive controls: clearing must go through setValue.
+    expect(setValue).toHaveBeenCalledWith('');
+    expect(value()).toBe('');
+  });
+
   it('clears every event of the selected date on clearDateEvents', () => {
     void handler.handleClick.call(host, host, new Event('click'), 'reset');
     const selection = { date: '2026-11-25', previousDate: null, year: 2026, month: 11, day: 25 };

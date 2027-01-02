@@ -73,6 +73,9 @@ tokens.
 - Dropping a workflow input on the canvas or pressing its `+` button moves the matching input
   boundary and persists `ui.boundaryPositions`; required validators from the generated model
   surface in the field panel and numeric inputs submit as numbers.
+- The canvas fit padding is `[88, 24, 88, 24]` (top, right, bottom, left): the 88px top reserves the
+  floating toolbar row so top-row nodes (and their hover action cluster above the tile) never sit
+  under the centered Start/Cancel button; it stays constant while the run console opens/collapses.
 - The renderer registers its viewport controller with `GraphCanvasControlService` (zoom in/out,
   fit, scale, bounds) and unregisters on destroy; it auto-arranges a loaded document once (see
   the graph parts README), and a run started while the layout computes aborts that arrange

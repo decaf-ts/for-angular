@@ -73,11 +73,11 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const ball = inspection.locator('app-graph-port-field .graph-port-field__ball').first();
-    await expect(ball).toHaveClass(/graph-port-field__ball--disabled/);
-    await expect(ball).toHaveClass(/graph-port-field__ball--active/);
-    await expect(ball).toHaveAttribute('aria-disabled', 'true');
-    await expect(ball).toHaveAttribute('title', 'Value provided directly — clear it to connect from upstream');
+    const ball = inspection.locator('app-graph-port-field button').first();
+    // The kit button ball carries the active (value-selected) styling as a native disabled control.
+    await expect(ball).toBeDisabled();
+    await expect(ball).toHaveClass(/bg-primary-500/);
+    await expect(ball).toHaveAttribute('aria-label', 'Value provided directly — clear it to connect from upstream');
     await inspection.locator('[data-testid="graph-node-view-close"]').click();
   });
 

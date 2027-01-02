@@ -411,7 +411,7 @@
               [disabled]="debugRunning()"
               [ariaLabel]="testStepLabel()"
               [title]="testStepLabel()"
-              className="graph-node-inspection__debug-run"
+              className="graph-node-inspection__debug-run max-[640px]:min-h-(--gx-touch-target) max-[640px]:min-w-(--gx-touch-target) pointer-coarse:min-h-(--gx-touch-target) pointer-coarse:min-w-(--gx-touch-target)"
               data-node-test-step="true"
               (clickEvent)="runTestStep()"
             >
@@ -424,7 +424,7 @@
               [disabled]="debugRunning()"
               [ariaLabel]="runFromNodeLabel()"
               [title]="runFromNodeLabel()"
-              className="graph-node-inspection__debug-run"
+              className="graph-node-inspection__debug-run max-[640px]:min-h-(--gx-touch-target) max-[640px]:min-w-(--gx-touch-target) pointer-coarse:min-h-(--gx-touch-target) pointer-coarse:min-w-(--gx-touch-target)"
               data-node-run-from="true"
               (clickEvent)="runFromNode()"
             >
@@ -438,7 +438,7 @@
                 [disabled]="debugRunning()"
                 [ariaLabel]="retryFromFailedLabel()"
                 [title]="retryFromFailedLabel()"
-                className="graph-node-inspection__debug-run"
+                className="graph-node-inspection__debug-run max-[640px]:min-h-(--gx-touch-target) max-[640px]:min-w-(--gx-touch-target) pointer-coarse:min-h-(--gx-touch-target) pointer-coarse:min-w-(--gx-touch-target)"
                 data-node-retry-failed="true"
                 (clickEvent)="retryFromFailedNode()"
               >

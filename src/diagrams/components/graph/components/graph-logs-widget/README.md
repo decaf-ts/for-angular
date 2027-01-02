@@ -72,7 +72,9 @@ Public members kept for hosts: `theme`, `store`, `raised`, `filterLabels`, `leve
   hover wash).
 - Controls are `ngx-decaf-button` (`shape="round"` icon actions, `size="small"` filters
   and text actions) with `ngx-decaf-icon` glyphs sized at
-  `calc(var(--dcf-control-height)*4/9)`.
+  `calc(var(--dcf-control-height)*4/9)`. The small text controls carry the
+  `max-[640px]:min-h/min-w-(--gx-touch-target)` and `pointer-coarse:` floors so
+  narrow and touch viewports keep the 42px minimum hit box.
 - Light and dark are Tailwind utilities with `dark:` counterparts (driven by
   `html.dcf-palette-dark`); no component SCSS.
 

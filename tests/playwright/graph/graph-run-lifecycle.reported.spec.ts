@@ -26,7 +26,7 @@
  * assertions are deterministic; no live engine execution is claimed.
  */
 import type { Page, Route } from '@playwright/test';
-import { gotoGraph, getNodeArticle } from './helpers';
+import { gotoGraph, getNodeArticle, runButton, cancelButton, editButton, logsWidget } from './helpers';
 import { frontendTest, backendTest } from './graph-reported-harness';
 
 const WORKFLOW_ID = 'text-pipeline-workflow';
@@ -36,10 +36,6 @@ const SPLIT = 'SplitTextCodeNode';
 const FOREACH = 'GraphForeachLoopNode';
 const RESULT_LOG = 'ResultLogNode';
 
-const RUN_BUTTON = 'button.graph-float-btn--run';
-const CANCEL_BUTTON = 'button.graph-float-btn--cancel';
-const EDIT_BUTTON = 'button.graph-float-btn--edit';
-const CONSOLE = '.graph-logs';
 const RUN_FAILURE = '.graph-renderer__run-failure';
 
 interface RunWire {
@@ -247,7 +243,7 @@ async function openGraph(page: Page, options: MockOptions = {}): Promise<RunWire
 }
 
 async function startRun(page: Page): Promise<void> {
-  const run = page.locator(RUN_BUTTON);
+  const run = runButton(page);
   await run.waitFor({ state: 'visible' });
   await run.click();
 }
@@ -276,8 +272,8 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
     const wire = await openGraph(page, { body: runningRunBody() });
     await startRun(page);
 
-    await expectReport(page.locator(CANCEL_BUTTON)).toBeVisible();
-    await expectReport(page.locator(RUN_BUTTON)).toHaveCount(0);
+    await expectReport(cancelButton(page)).toBeVisible();
+    await expectReport(runButton(page)).toHaveCount(0);
     await expectReport(getNodeArticle(page, SPLIT)).toHaveClass(/graph-node--running/);
 
     // The run consumed the editor's canonical document, not a client copy. The
@@ -296,16 +292,16 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
     await openGraph(page);
     await startRun(page);
 
-    const consoleDock = page.locator(CONSOLE);
+    const consoleDock = logsWidget(page);
     await expectReport(consoleDock).toBeVisible();
-    const entries = consoleDock.locator('.graph-logs__entry');
+    const entries = consoleDock.getByTestId('graph-logs-entry');
     await expectReport(entries).toHaveCount(4);
     await expectReport(entries.nth(0)).toContainText('parsing input text');
     await expectReport(entries.nth(1)).toContainText('split complete');
     await expectReport(entries.nth(2)).toContainText('line too long, truncated');
     await expectReport(entries.nth(3)).toContainText('failed to parse input');
-    await expectReport(page.locator('.graph-logs__count')).toContainText('2 W');
-    await expectReport(page.locator('.graph-logs__count')).toContainText('1 E');
+    await expectReport(page.getByTestId('graph-logs-count')).toContainText('2 W');
+    await expectReport(page.getByTestId('graph-logs-count')).toContainText('1 E');
   });
 
   frontendTest('STEP 4 - terminal success closes the run and offers Edit', async ({ page, expectReport }) => {
@@ -315,66 +311,60 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
     const split = getNodeArticle(page, SPLIT);
     await split.waitFor({ state: 'visible' });
     await expectReport(split).toHaveClass(/graph-node--succeeded/);
-    await expectReport(page.locator(CANCEL_BUTTON)).toHaveCount(0);
-    await expectReport(page.locator(EDIT_BUTTON)).toBeVisible();
+    await expectReport(cancelButton(page)).toHaveCount(0);
+    await expectReport(editButton(page)).toBeVisible();
     await expectReport(page.locator(RUN_FAILURE)).toHaveCount(0);
-    await expectReport(page.locator('.graph-logs')).toBeVisible();
+    await expectReport(logsWidget(page)).toBeVisible();
   });
 
-  frontendTest(
-    'STEP 5 - a completed node opens the inspection dock with run I/O',
-    async ({ page, expectReport }) => {
-      await openGraph(page);
-      await startRun(page);
+  frontendTest('STEP 5 - a completed node opens the inspection dock with run I/O', async ({ page, expectReport }) => {
+    await openGraph(page);
+    await startRun(page);
 
-      const split = getNodeArticle(page, SPLIT);
-      await split.waitFor({ state: 'visible' });
-      await expectReport(split).toHaveClass(/graph-node--succeeded/);
-      // Retry the double-click (bounded) — a shared dev server under load can
-      // drop a single open gesture.
-      const inspection = page.locator('[data-testid="graph-node-view"]');
-      for (let attempt = 0; attempt < 6; attempt += 1) {
-        await split.scrollIntoViewIfNeeded().catch(() => {});
-        await split.dblclick({ force: true }).catch(() => {});
-        try {
-          await inspection.waitFor({ state: 'visible', timeout: 5_000 });
-          break;
-        } catch (error) {
-          if (attempt === 5) throw error;
-          await page.waitForTimeout(400);
-        }
+    const split = getNodeArticle(page, SPLIT);
+    await split.waitFor({ state: 'visible' });
+    await expectReport(split).toHaveClass(/graph-node--succeeded/);
+    // Retry the double-click (bounded) — a shared dev server under load can
+    // drop a single open gesture.
+    const inspection = page.locator('[data-testid="graph-node-view"]');
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      await split.scrollIntoViewIfNeeded().catch(() => {});
+      await split.dblclick({ force: true }).catch(() => {});
+      try {
+        await inspection.waitFor({ state: 'visible', timeout: 5_000 });
+        break;
+      } catch (error) {
+        if (attempt === 5) throw error;
+        await page.waitForTimeout(400);
       }
-      await expectReport(inspection).toBeVisible();
-      await expectReport(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('Split');
-      const outputPane = inspection.locator('[data-column="output"]');
-      const inputPane = inspection.locator('[data-column="input"]');
-      await expectReport(outputPane).toBeVisible();
-      await expectReport(inputPane).toBeVisible();
-      const inputs = inputPane.locator('app-graph-io-viewer').nth(0);
-      const outputs = outputPane.locator('app-graph-io-viewer').nth(0);
-      await expectReport(inputs.locator('.graph-io__json')).toContainText('Hello');
-      await expectReport(outputs.locator('.graph-io__json')).toContainText('5');
     }
-  );
+    await expectReport(inspection).toBeVisible();
+    await expectReport(inspection.locator('[data-testid="graph-node-view-header"]')).toContainText('Split');
+    const outputPane = inspection.locator('[data-column="output"]');
+    const inputPane = inspection.locator('[data-column="input"]');
+    await expectReport(outputPane).toBeVisible();
+    await expectReport(inputPane).toBeVisible();
+    const inputs = inputPane.locator('app-graph-io-viewer').nth(0);
+    const outputs = outputPane.locator('app-graph-io-viewer').nth(0);
+    await expectReport(inputs.getByTestId('graph-io-json')).toContainText('Hello');
+    await expectReport(outputs.getByTestId('graph-io-json')).toContainText('5');
+  });
 
-  frontendTest(
-    'STEP 6 - Edit returns to edit mode and clears the run visual state',
-    async ({ page, expectReport }) => {
-      await openGraph(page, { withDocument: true });
-      await startRun(page);
+  frontendTest('STEP 6 - Edit returns to edit mode and clears the run visual state', async ({ page, expectReport }) => {
+    await openGraph(page, { withDocument: true });
+    await startRun(page);
 
-      const split = getNodeArticle(page, SPLIT);
-      await split.waitFor({ state: 'visible' });
-      await expectReport(split).toHaveClass(/graph-node--succeeded/);
+    const split = getNodeArticle(page, SPLIT);
+    await split.waitFor({ state: 'visible' });
+    await expectReport(split).toHaveClass(/graph-node--succeeded/);
 
-      const edit = page.locator(EDIT_BUTTON);
-      await expectReport(edit).toBeVisible();
-      await edit.click();
-      await expectReport(edit).toHaveCount(0);
-      await expectReport(page.locator('.graph-node--succeeded')).toHaveCount(0);
-      await expectReport(split).not.toHaveClass(/graph-node--succeeded/);
-    }
-  );
+    const edit = editButton(page);
+    await expectReport(edit).toBeVisible();
+    await edit.click();
+    await expectReport(edit).toHaveCount(0);
+    await expectReport(page.locator('.graph-node--succeeded')).toHaveCount(0);
+    await expectReport(split).not.toHaveClass(/graph-node--succeeded/);
+  });
 
   frontendTest('STEP 7 - a failed run surfaces the structured error banner', async ({ page, expectReport }) => {
     await openGraph(page, { body: failedRunBody(), resultStatus: 'failed' });
@@ -386,7 +376,7 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
     await expectReport(banner).toContainText('Workflow run failed');
     await expectReport(banner).toContainText('Code node failed: value is not a number');
     await expectReport(getNodeArticle(page, SPLIT)).toHaveClass(/graph-node--failed/);
-    await expectReport(page.locator(CANCEL_BUTTON)).toHaveCount(0);
+    await expectReport(cancelButton(page)).toHaveCount(0);
   });
 
   frontendTest('STEP 8 - an invalid graph gates Start and never submits a run', async ({ page, expectReport }) => {
@@ -409,10 +399,12 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
     const banner = page.locator('.graph-renderer__validation-banner');
     await expectReport(banner).toBeVisible();
     await expectReport(banner).toContainText('Edge target is missing');
-    const run = page.locator(RUN_BUTTON);
+    const run = runButton(page);
     await expectReport(run).toBeDisabled();
-    await expectReport(run).toHaveAttribute('title', /Fix 1 graph validation issue\(s\) before running/);
-    await expectReport(page.locator('.graph-float-btn--invalid')).toHaveText(/Invalid \(1\)/);
+    await expectReport(run).toHaveAttribute('aria-label', /Fix 1 graph validation issue\(s\) before running/);
+    await expectReport(page.locator('.graph-float-controls [role="status"]').filter({ hasText: /Invalid/ })).toHaveText(
+      /Invalid \(1\)/
+    );
 
     await run.click({ force: true });
     await page.waitForTimeout(750);
@@ -428,14 +420,11 @@ frontendTest.describe.serial('SAA-2893 - Graph run lifecycle (UI E2E)', () => {
 backendTest.describe('SAA-2893 - Graph run lifecycle wire contract', () => {
   backendTest.setTimeout(180_000);
 
-  backendTest(
-    'STEP 9 - run creation advertises run-scoped events and result URLs',
-    async ({ page, expectReport }) => {
-      const wire = await openGraph(page, { body: runningRunBody() });
-      await startRun(page);
-      await page.waitForTimeout(750);
-      await expectReport(wire.runCreateBodies.length).toBe(1);
-      await expectReport(wire.eventStreamUrls[0]).toContain(`/graph/runs/${RUN_ID}/events`);
-    }
-  );
+  backendTest('STEP 9 - run creation advertises run-scoped events and result URLs', async ({ page, expectReport }) => {
+    const wire = await openGraph(page, { body: runningRunBody() });
+    await startRun(page);
+    await page.waitForTimeout(750);
+    await expectReport(wire.runCreateBodies.length).toBe(1);
+    await expectReport(wire.eventStreamUrls[0]).toContain(`/graph/runs/${RUN_ID}/events`);
+  });
 });

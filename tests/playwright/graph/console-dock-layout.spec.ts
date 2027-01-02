@@ -16,6 +16,7 @@
  * interception is the defect under test.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { runButton } from './helpers';
 
 const GRAPH_URL = 'http://localhost:8110/features/workflows/graph-workflow-root';
 
@@ -24,11 +25,11 @@ const VIEWPORTS = [
   { width: 1440, height: 1000 },
 ] as const;
 
-const HANDLE = '.graph-logs__handle';
-const DOCK = '.graph-logs-dock';
-const DOCK_OPEN = 'graph-logs-dock--open';
-const FILTERS = '.graph-logs__filter';
-const ENTRY = '.graph-logs__entry';
+const HANDLE = '[data-testid="graph-logs-handle"]';
+const DOCK = '[data-testid="graph-logs-widget"]';
+const DRAWER = '[data-testid="graph-logs-drawer"]';
+const FILTERS = '[data-testid^="graph-logs-filter-"] button';
+const ENTRY = '[data-testid="graph-logs-entry"]';
 
 interface HitReport {
   cx: number;
@@ -113,7 +114,7 @@ async function expectControlHittable(locator: Locator, label: string): Promise<v
 
 /** Clicks the run control and waits for the streamed console entries. */
 async function runWorkflow(page: Page): Promise<void> {
-  const run = page.locator('button.graph-float-btn--run');
+  const run = runButton(page);
   await expect(run).toBeVisible({ timeout: 30_000 });
   await expect(run).toBeEnabled({ timeout: 60_000 });
   await run.click();
@@ -127,17 +128,17 @@ async function runWorkflow(page: Page): Promise<void> {
 
 /** Raises the console through its real affordance (handle when lowered). */
 async function raiseConsole(page: Page): Promise<void> {
-  const dock = page.locator(DOCK);
-  const open = await dock.evaluate((el) => el.classList.contains('graph-logs-dock--open'));
-  if (!open) {
+  const drawer = page.locator(DRAWER);
+  const raised = (await drawer.getAttribute('aria-hidden')) !== 'true';
+  if (!raised) {
     const handle = page.locator(HANDLE);
     if (await handle.count()) {
       await handle.click();
     } else {
-      await page.locator('.graph-logs__toggle').click();
+      await page.getByTestId('graph-logs-toggle').click();
     }
   }
-  await expect(dock).toHaveClass(new RegExp(DOCK_OPEN));
+  await expect(drawer).not.toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator(FILTERS)).toHaveCount(4, { timeout: 15_000 });
   // Let the drawer's 280ms grid/opacity transition settle before hit-testing:
   // capturing a control box mid-animation makes elementFromPoint land on the
@@ -185,8 +186,8 @@ for (const viewport of VIEWPORTS) {
         const filter = filters.nth(i);
         await expectControlHittable(filter, `filter ${i}`);
       }
-      const clear = page.locator('[title="Clear log"]');
-      const dismiss = page.locator('[title="Dismiss console"]');
+      const clear = page.locator('[data-testid="graph-logs-clear"] button');
+      const dismiss = page.locator('[data-testid="graph-logs-dismiss"] button');
       await expectControlHittable(clear, 'Clear log');
       await expectControlHittable(dismiss, 'Dismiss console');
 
@@ -194,13 +195,13 @@ for (const viewport of VIEWPORTS) {
         const filter = filters.nth(i);
         const label = (await filter.innerText()).trim();
         await filter.click();
-        await expect(filter, `clicked filter ${label} becomes active`).toHaveClass(/graph-logs__filter--active/);
+        await expect(filter, `clicked filter ${label} becomes active`).toHaveAttribute('aria-pressed', 'true');
         await expect
-          .poll(() => page.locator(`${FILTERS}.graph-logs__filter--active`).count(), {
+          .poll(() => page.locator(`${FILTERS}[aria-pressed="true"]`).count(), {
             message: `exactly one active filter after clicking ${label}`,
           })
           .toBe(1);
-        expect(await filters.nth(i).evaluate((el) => el.classList.contains('graph-logs__filter--active'))).toBe(true);
+        expect(await filters.nth(i).getAttribute('aria-pressed')).toBe('true');
       }
 
       await clear.click();
@@ -209,7 +210,7 @@ for (const viewport of VIEWPORTS) {
       });
 
       await dismiss.click();
-      await expect(page.locator(DOCK)).not.toHaveClass(new RegExp(DOCK_OPEN), {
+      await expect(page.locator(DRAWER)).toHaveAttribute('aria-hidden', 'true', {
         timeout: 15_000,
       });
       await expect(handle, 'dismiss restores the lowered handle').toBeVisible({ timeout: 15_000 });

@@ -86,9 +86,7 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
     }
   });
 
-  test('double-click opens the editable workflow-input CRUD in the split-view center (D3/G3-10)', async ({
-    page,
-  }) => {
+  test('double-click opens the editable workflow-input CRUD in the split-view center (D3/G3-10)', async ({ page }) => {
     await openNodeEditor(page, 'input-count');
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
@@ -105,7 +103,10 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     const crud = inspection.locator('[data-pane="parameters"]');
-    await expect(crud.locator('app-graph-workflow-input-editor')).toBeVisible();
-    await expect(crud.locator('app-graph-workflow-input-editor input').first()).not.toBeEditable();
+    const readOnlyEditor = crud.locator('app-graph-workflow-input-editor');
+    await expect(readOnlyEditor).toBeVisible();
+    // Output boundaries render a read-only value (no form control), never an editable input.
+    await expect(readOnlyEditor.locator('input, textarea, select')).toHaveCount(0);
+    await expect(readOnlyEditor).toContainText('No value yet');
   });
 });

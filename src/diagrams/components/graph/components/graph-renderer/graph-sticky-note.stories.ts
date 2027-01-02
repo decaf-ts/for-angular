@@ -266,10 +266,19 @@ export const stickyNote: Story = {
     // The host seeds one note through the document store on init.
     await waitFor(() => expect(annotations().length).toBeGreaterThanOrEqual(1), { timeout: 5000 });
 
-    const addNote = within(canvasElement).getByRole('button', {
-      name: /add note/i,
-    });
-    await userEvent.click(addNote);
+    // The canvas stays hidden until its first reveal pass finishes; wait until
+    // the rail control is in the accessibility tree before clicking it.
+    let addNote: HTMLElement | undefined;
+    await waitFor(
+      () => {
+        addNote = within(canvasElement).getByRole('button', {
+          name: /add sticky note/i,
+        });
+        expect(addNote).toBeTruthy();
+      },
+      { timeout: 5000 }
+    );
+    await userEvent.click(addNote!);
 
     await waitFor(() => expect(annotations().length).toBe(2), {
       timeout: 5000,

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import {
   gotoGraph,
   getNodePorts,
@@ -6,6 +6,7 @@ import {
   openNodeEditor,
   getNodeArticle,
   isPortConnected,
+  addPaletteNode,
 } from './helpers';
 
 /**
@@ -16,11 +17,8 @@ import {
  */
 const UNTIL = 'core-loop-until-Until-loop';
 
-async function addUntilNode(page: Page): Promise<void> {
-  await page.locator('button.graph-renderer__palette-btn').click();
-  const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Until loop' }).first();
-  await expect(entry).toBeVisible();
-  await entry.click();
+async function addUntilNode(page: import('@playwright/test').Page): Promise<void> {
+  await addPaletteNode(page, 'Until loop');
   await expect(getNodeArticle(page, UNTIL)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);
 }

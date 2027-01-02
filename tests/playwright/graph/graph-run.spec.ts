@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { gotoGraph, getNodeArticle } from './helpers';
+import {
+  gotoGraph,
+  getNodeArticle,
+  runButton,
+  editButton,
+  logsWidget,
+  successColor,
+  EDGE_SUCCEEDED,
+  EDGE_BLOCKED,
+} from './helpers';
 
 const RUN_ID = 'run-1234';
 const WORKFLOW_ID = 'text-pipeline-workflow';
@@ -213,7 +222,7 @@ async function mockBackend(page: Page, options: MockBackendOptions = {}): Promis
 }
 
 async function startRun(page: Page): Promise<void> {
-  const run = page.locator('button.graph-float-btn--run');
+  const run = runButton(page);
   await expect(run).toBeVisible();
   await expect(run).toBeEnabled();
   await run.click();
@@ -225,12 +234,12 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     await gotoGraph(page);
     await startRun(page);
 
-    // `.graph-logs` is the drawer body only (open-state class); the header
-    // (warnings/errors count + filters) lives on the `.graph-logs-dock` host.
-    const logs = page.locator('.graph-logs-dock');
+    // The run console widget hosts the header (counts + filters) and the drawer body.
+    const logs = logsWidget(page);
     await expect(logs).toBeVisible();
+    await expect(logs.getByTestId('graph-logs-drawer')).not.toHaveAttribute('aria-hidden', 'true');
 
-    const entries = logs.locator('.graph-logs__entry');
+    const entries = logs.getByTestId('graph-logs-entry');
     await expect(entries).toHaveCount(4);
     await expect(entries.nth(0)).toContainText('DEBUG');
     await expect(entries.nth(0)).toContainText('parsing input text');
@@ -242,30 +251,30 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     await expect(entries.nth(3)).toContainText('failed to parse input');
     await expect(entries.nth(3)).toContainText('ResultLogNode');
     // Warnings count includes warn(5)+ and above (Chrome-console semantics).
-    await expect(logs.locator('.graph-logs__count')).toContainText('2 W');
-    await expect(logs.locator('.graph-logs__count')).toContainText('1 E');
+    await expect(logs.getByTestId('graph-logs-count')).toContainText('2 W');
+    await expect(logs.getByTestId('graph-logs-count')).toContainText('1 E');
 
     // Wait for the async inspection fetch to settle before perfiltering counts
     // (only the log widget is asserted here, so no explicit wait is required).
 
     async function clickFilter(label: string) {
-      const filter = logs.locator('.graph-logs__filter').filter({ hasText: label });
+      const filter = logs.locator('[data-testid^="graph-logs-filter-"] button').filter({ hasText: label });
       // The output pane overlays the widget header, so force the click in JS.
       await filter.evaluate((el) => (el as HTMLElement).click());
-      await expect(filter).toHaveClass(/graph-logs__filter--active/);
+      await expect(filter).toHaveAttribute('aria-pressed', 'true');
     }
 
     await clickFilter('Warnings');
-    await expect(logs.locator('.graph-logs__entry')).toHaveCount(2);
-    await expect(logs.locator('.graph-logs__entry').nth(0)).toContainText('line too long, truncated');
-    await expect(logs.locator('.graph-logs__entry').nth(1)).toContainText('failed to parse input');
+    await expect(logs.getByTestId('graph-logs-entry')).toHaveCount(2);
+    await expect(logs.getByTestId('graph-logs-entry').nth(0)).toContainText('line too long, truncated');
+    await expect(logs.getByTestId('graph-logs-entry').nth(1)).toContainText('failed to parse input');
 
     await clickFilter('Errors');
-    await expect(logs.locator('.graph-logs__entry')).toHaveCount(1);
-    await expect(logs.locator('.graph-logs__entry').first()).toContainText('ERROR');
+    await expect(logs.getByTestId('graph-logs-entry')).toHaveCount(1);
+    await expect(logs.getByTestId('graph-logs-entry').first()).toContainText('ERROR');
 
     await clickFilter('Verbose');
-    await expect(logs.locator('.graph-logs__entry')).toHaveCount(4);
+    await expect(logs.getByTestId('graph-logs-entry')).toHaveCount(4);
   });
 
   test('applies run visual state to nodes and edges (running green, blocked neighbours, succeeded edge)', async ({
@@ -278,7 +287,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     // The executing node turns green (DECAF-48 §4.5).
     const split = getNodeArticle(page, 'SplitTextCodeNode');
     await expect(split).toHaveClass(/graph-node--running/);
-    await expect(split).toHaveCSS('border-color', 'rgb(34, 197, 94)');
+    await expect(split).toHaveCSS('border-color', await successColor(page));
 
     // Nodes awaiting upstream completion are yellow (marked blocked at run start).
     await expect(getNodeArticle(page, 'GraphForeachLoopNode')).toHaveClass(/graph-node--blocked/);
@@ -286,7 +295,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
 
     // An edge carrying its value is highlighted (edge.stateChanged → succeeded).
     const routedEdge = page.locator('ngx-decaf-graph-edge-template').first().locator('ng-diagram-base-edge');
-    await expect(routedEdge).toHaveClass(/graph-edge--succeeded/);
+    await expect(routedEdge).toHaveClass(/--dcf-color-success/);
   });
 
   test('seeds every canvas edge as blocked at run start', async ({ page }) => {
@@ -305,7 +314,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     // engine plan edges on this canvas and the workflow-output boundary edge is
     // excluded from the blocked seed.) Poll so the settled post-event state is
     // asserted instead of the transient pre-SSE count.
-    await expect.poll(() => page.locator('ng-diagram-base-edge.graph-edge--blocked').count()).toBe(3);
+    await expect.poll(() => page.locator(EDGE_BLOCKED).count()).toBe(3);
   });
 
   test('opens the node I/O dialog for a completed node (three-column view)', async ({ page }) => {
@@ -331,21 +340,21 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     // Left column viewer is the populated "Run inputs" pane (JSON default).
     const inputsViewer = inputPane.locator('app-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
-    await expect(inputsViewer.locator('.graph-io__json')).toContainText('Hello');
+    await expect(inputsViewer.getByTestId('graph-io-json')).toContainText('Hello');
 
     // Right column viewer is the populated "Run outputs" pane (JSON/table/raw modes).
     const outputsViewer = outputPane.locator('app-graph-io-viewer').nth(0);
     await expect(outputsViewer).toBeVisible();
-    await expect(outputsViewer.locator('.graph-io__json')).toContainText('5');
+    await expect(outputsViewer.getByTestId('graph-io-json')).toContainText('5');
 
-    const modes = outputsViewer.locator('.graph-io__modes button.graph-io__mode');
-    await expect(modes.nth(0)).toHaveText('json');
-    await modes.filter({ hasText: 'table' }).click({ force: true });
-    await expect(outputsViewer.locator('.graph-io__table tbody tr')).toHaveCount(1);
-    await expect(outputsViewer.locator('.graph-io__table')).toContainText('5');
+    const modes = outputsViewer.locator('[role="tab"][data-mode]');
+    await expect(modes.nth(0)).toHaveAttribute('data-mode', 'json');
+    await outputsViewer.locator('[role="tab"][data-mode="table"]').click({ force: true });
+    await expect(outputsViewer.locator('table tbody tr')).toHaveCount(1);
+    await expect(outputsViewer.locator('table')).toContainText('5');
 
-    await modes.filter({ hasText: 'raw' }).click({ force: true });
-    await expect(outputsViewer.locator('.graph-io__raw')).toContainText('"result"');
+    await outputsViewer.locator('[role="tab"][data-mode="raw"]').click({ force: true });
+    await expect(outputsViewer.getByTestId('graph-io-raw')).toContainText('"result"');
 
     // The Parameters pane keeps the editable CRUD form (never removed by a run).
     await expect(crudPane.locator('app-graph-node-inline-editor')).toBeVisible();
@@ -353,9 +362,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
 });
 
 test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))', () => {
-  test('R2-3(9) Edit returns to edit mode: the Edit affordance disappears and the canvas unfades', async ({
-    page,
-  }) => {
+  test('R2-3(9) Edit returns to edit mode: the Edit affordance disappears and the canvas unfades', async ({ page }) => {
     await mockBackend(page, { withDocument: true });
     await gotoGraph(page);
     await startRun(page);
@@ -363,7 +370,7 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
     const split = getNodeArticle(page, 'SplitTextCodeNode');
     await expect(split).toHaveClass(/graph-node--succeeded/);
 
-    const edit = page.locator('button.graph-float-btn--edit');
+    const edit = editButton(page);
     await expect(edit).toBeVisible();
     await edit.click();
 
@@ -376,7 +383,7 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
   test('R4-5 a skipped (executed) node gets a green outline without fading and keeps its actions usable', async ({
     page,
   }) => {
-    await mockBackend(page, { body: skippedRunBody() });
+    await mockBackend(page, { body: skippedRunBody(), withDocument: true });
     await gotoGraph(page);
     await startRun(page);
 
@@ -386,7 +393,7 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
     const skipped = getNodeArticle(page, 'ResultLogNode');
     await expect(skipped).toHaveClass(/graph-node--skipped/);
     await expect(skipped).toHaveCSS('opacity', '1');
-    await expect(skipped).toHaveCSS('border-color', 'rgb(34, 197, 94)');
+    await expect(skipped).toHaveCSS('border-color', await successColor(page));
 
     // Double-clicking an executed node still routes to the node dialog with I/O.
     await skipped.dblclick({ force: true });
@@ -483,10 +490,10 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
     // dropped by the stream stopping at the terminal event (seq 9).
     await expect(getNodeArticle(page, SPLIT)).toHaveClass(/graph-node--succeeded/);
     const routedEdge = page.locator('ngx-decaf-graph-edge-template').first().locator('ng-diagram-base-edge');
-    await expect(routedEdge).toHaveClass(/graph-edge--succeeded/);
+    await expect(routedEdge).toHaveClass(/--dcf-color-success/);
 
-    const logs = page.locator('.graph-logs');
-    await expect(logs.locator('.graph-logs__entry')).toHaveCount(4);
+    const logs = logsWidget(page);
+    await expect(logs.getByTestId('graph-logs-entry')).toHaveCount(4);
 
     // Terminal fold ran strictly after the live events: the stored result is
     // reachable through the completed node's Output tab ("Run outputs" viewer).
@@ -494,7 +501,7 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
     const inspection = page.locator('[data-testid="graph-node-view"]');
     await expect(inspection).toBeVisible();
     await expect(
-      inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0).locator('.graph-io__json')
+      inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0).getByTestId('graph-io-json')
     ).toContainText('5');
   });
 

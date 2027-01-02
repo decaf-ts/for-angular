@@ -41,6 +41,14 @@ import {
   isPortConnected,
   pinNode,
   isNodePinned,
+  choosePaletteNode,
+  runButton as toolbarRunButton,
+  saveButton,
+  logsWidget,
+  openInspectorDock,
+  dockPanel,
+  EDGE_SUCCEEDED,
+  EDGE_BLOCKED,
 } from './helpers';
 
 /** Demo canvas ids (src/app/pages/graph/workflow-root.ts). */
@@ -48,8 +56,8 @@ const SPLIT = 'SplitTextCodeNode';
 const FOREACH = 'GraphForeachLoopNode';
 const RESULT_LOG = 'ResultLogNode';
 
-/** Palette-added node id: seed `core-utility-log` + label infix (GraphNodePaletteFactory). */
-const ADDED = 'core-utility-log-Utility-Log';
+/** Palette-added node id: seed `core-flow-log` + label infix (GraphNodePaletteFactory). */
+const ADDED = 'core-flow-log-Flow-Log';
 
 /** Engine plan-edge ids (`${source}:${port}->${target}:${port}`, utils.ts engineEdgeId). */
 const REMOVED_EDGE = `${FOREACH}:completed->${RESULT_LOG}:value`;
@@ -440,10 +448,8 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await expect(page.locator('.graph-renderer__validation-banner')).toHaveCount(0);
 
     // ── Step 2: add a node through the manifest-driven palette ────────────
-    await page.locator('button.graph-renderer__palette-btn').click();
-    const utilityLogEntry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first();
-    await expect(utilityLogEntry).toBeVisible();
-    await utilityLogEntry.click();
+    await page.getByRole('button', { name: 'Add node', exact: true }).click();
+    await choosePaletteNode(page, 'Flow Log');
     await expect(getNodeArticle(page, ADDED)).toBeVisible({ timeout: 10_000 });
     // Adding a node creates exactly one new canvas node — no auto edges.
     expect(await documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES);
@@ -455,11 +461,11 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     const addedInspection = page.locator('[data-testid="graph-node-view"]');
     await expect(addedInspection).toBeVisible({ timeout: 10_000 });
     const levelField = addedInspection
-      .locator('app-graph-node-inline-editor label')
+      .locator('app-graph-node-inline-editor app-graph-port-field')
       .filter({ hasText: 'Log level' })
       .first();
     await expect(levelField).toBeVisible();
-    await levelField.locator('xpath=following-sibling::ngx-decaf-input//input').fill(EDITED_LITERAL);
+    await levelField.locator('input').fill(EDITED_LITERAL);
     await addedInspection.locator('app-graph-node-inline-editor button').filter({ hasText: 'Save' }).click();
     await addedInspection.locator('[data-testid="graph-node-view-close"]').click();
     await expect(addedInspection).toBeHidden({ timeout: 10_000 });
@@ -506,7 +512,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await expect.poll(async () => isPortConnected(page, ADDED, 'value__out')).toBe(true);
 
     // ── Step 6: save and reload ───────────────────────────────────────────
-    await page.locator('button.graph-float-btn--save').click();
+    await saveButton(page).click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(1);
     expect(server.savedWrapper, 'the save PUT must carry a canonical document').toBeDefined();
     await gotoGraph(page);
@@ -526,10 +532,10 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     const restoredInspection = page.locator('[data-testid="graph-node-view"]');
     await expect(restoredInspection).toBeVisible({ timeout: 10_000 });
     const restoredLevel = restoredInspection
-      .locator('app-graph-node-inline-editor label')
+      .locator('app-graph-node-inline-editor app-graph-port-field')
       .filter({ hasText: 'Log level' })
       .first();
-    await expect(restoredLevel.locator('xpath=following-sibling::ngx-decaf-input//input')).toHaveValue(EDITED_LITERAL);
+    await expect(restoredLevel.locator('input')).toHaveValue(EDITED_LITERAL);
     await restoredInspection.locator('[data-testid="graph-node-view-close"]').click();
 
     // The persisted wrapper itself carries the edited literal + new edges.
@@ -549,9 +555,9 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     expect(nodeOf(savedDocument, ADDED).pinned?.parameters?.['level']).toBe(EDITED_LITERAL);
 
     // ── Step 8: run the workflow ──────────────────────────────────────────
-    const runButton = page.locator('button.graph-float-btn--run');
+    const runButton = toolbarRunButton(page);
     await expect(runButton).toBeEnabled();
-    await expect(runButton).toHaveAttribute('title', 'Start workflow');
+    await expect(runButton).toHaveAttribute('aria-label', 'Start workflow');
     await runButton.click();
     await expect.poll(() => (server.runCreateRequest ? 1 : 0)).toBe(1);
 
@@ -560,16 +566,16 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await expect(getNodeArticle(page, ADDED)).toHaveClass(/graph-node--succeeded/, {
       timeout: 20_000,
     });
-    const logs = page.locator('.graph-logs');
+    const logs = logsWidget(page);
     await expect(logs).toBeVisible();
-    await expect(logs.locator('.graph-logs__entry').filter({ hasText: `level=${EDITED_LITERAL}` })).toHaveCount(1);
+    await expect(logs.getByTestId('graph-logs-entry').filter({ hasText: `level=${EDITED_LITERAL}` })).toHaveCount(1);
 
     // Step 10: removed edge unused, new edge routes data.
     // Canvas: every surviving edge ended succeeded; nothing left blocked.
-    await expect(page.locator('ng-diagram-base-edge.graph-edge--succeeded')).toHaveCount(INITIAL_EDGES.length + 1, {
+    await expect(page.locator(EDGE_SUCCEEDED)).toHaveCount(INITIAL_EDGES.length + 1, {
       timeout: 20_000,
     });
-    expect(await page.locator('ng-diagram-base-edge.graph-edge--blocked').count()).toBe(0);
+    expect(await page.locator(EDGE_BLOCKED).count()).toBe(0);
     // Run document: the removed edge is absent, the new edges are present.
     const runDocument = server.runCreateRequest!.workflow;
     const runEdgeIds = (runDocument.edges ?? []).map(
@@ -592,15 +598,16 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     // the pre-terminal log lines are folded into the run console, and the
     // terminal-triggered result fold did not flag a document round-trip
     // drift (the page's own semantic-hash assertion, §4.14).
-    await expect(logs.locator('.graph-logs__entry').filter({ hasText: 'logged routed results' })).toHaveCount(1);
+    await expect(logs.getByTestId('graph-logs-entry').filter({ hasText: 'logged routed results' })).toHaveCount(1);
     await expect(page.locator('.graph-page__backend-warning')).toBeHidden();
 
     // Step 12: the final output reflects the edited canvas. The page-level
     // "Execution outputs" duplicate is gone (R4-1); the renderer's own dock
     // Output tab is the single workflow-outputs surface.
-    const outputsDock = page.locator('.graph-renderer__dock');
-    await outputsDock.locator('#graph-dock-tab-output').click();
-    const outputs = outputsDock.locator('#graph-dock-panel');
+    await openInspectorDock(page);
+    const outputsDock = dockPanel(page);
+    await outputsDock.getByRole('tab', { name: 'Output' }).click();
+    const outputs = outputsDock.locator('[role="tabpanel"]:visible');
     await expect(outputs).toBeVisible({ timeout: 20_000 });
     await expect(outputs.locator('.graph-renderer__port-card--output').filter({ hasText: 'result' })).toContainText(
       'Hello'
@@ -612,7 +619,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     // Post-run node dialog: the input column viewer carries the edited literal.
     const inputsViewer = inspection.locator('[data-column="input"] app-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
-    await expect(inputsViewer.locator('.graph-io__json')).toContainText(EDITED_LITERAL);
+    await expect(inputsViewer.getByTestId('graph-io-json')).toContainText(EDITED_LITERAL);
     await expect(inspection.locator('[data-column="output"] app-graph-io-viewer').nth(0)).toBeVisible();
     // Parameters still carries the editable CRUD form.
     await expect(inspection.locator('[data-pane="parameters"] app-graph-node-inline-editor')).toBeVisible();
@@ -643,19 +650,19 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await installMockBackend(page, server);
 
     await gotoGraph(page);
-    const runButton = page.locator('button.graph-float-btn--run');
+    const runButton = toolbarRunButton(page);
     await expect(runButton).toBeEnabled();
     await runButton.click();
     await expect.poll(() => (server.runCreateRequest ? 1 : 0)).toBe(1);
 
-    const logs = page.locator('.graph-logs');
+    const logs = logsWidget(page);
     await expect(logs).toBeVisible({ timeout: 20_000 });
     // The two records baked into the base stream plus every extra record.
-    await expect(logs.locator('.graph-logs__entry')).toHaveCount(server.logRecords.length + 2, {
+    await expect(logs.getByTestId('graph-logs-entry')).toHaveCount(server.logRecords.length + 2, {
       timeout: 20_000,
     });
     for (const record of server.logRecords) {
-      await expect(logs.locator('.graph-logs__entry').filter({ hasText: record.message })).toHaveCount(1);
+      await expect(logs.getByTestId('graph-logs-entry').filter({ hasText: record.message })).toHaveCount(1);
     }
   });
 
@@ -693,10 +700,12 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
 
     // The toolbar Run control is disabled and titled with the issue count, and
     // the "Invalid (n)" badge renders.
-    const runButton = page.locator('button.graph-float-btn--run');
+    const runButton = toolbarRunButton(page);
     await expect(runButton).toBeDisabled();
-    await expect(runButton).toHaveAttribute('title', /Fix 1 graph validation issue\(s\) before running/);
-    await expect(page.locator('.graph-float-btn--invalid')).toHaveText(/Invalid \(1\)/);
+    await expect(runButton).toHaveAttribute('aria-label', /Fix 1 graph validation issue\(s\) before running/);
+    await expect(page.locator('.graph-float-controls [role="status"]').filter({ hasText: /Invalid/ })).toHaveText(
+      /Invalid \(1\)/
+    );
 
     // Force past the disabled actionability gate; the toolbar's own onRun()
     // guard must still refuse, so no POST /graph/runs is ever issued.

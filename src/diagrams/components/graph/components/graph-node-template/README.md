@@ -73,7 +73,7 @@ renderer) or the switch case modal. The dialog intent does not open the inspecto
 - Arrange measures every descendant box of `ng-diagram-node` (`measureNodeBoxes`); the absolute
   name below the tile and the port labels stay inside the measured union.
 - Touch: the action cluster is counter-scaled by `--graph-canvas-inverse-scale` and its inner
-  buttons carry the 44px touch utility classes so the rendered target stays >= 42px.
+  buttons carry `max-sm:size-11 pointer-coarse:size-11` so the rendered target stays >= 42px.
 - `:host ::ng-deep .node` and the hidden `port-left`/`port-right` neutralise ng-diagram's base
   template wrapper; keep them while the package ships that template.
 - `graph-node__icon-brand[data-brand]` rules in the SCSS reference

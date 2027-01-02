@@ -10,7 +10,9 @@
       [attr.download]="download()"
       [attr.aria-disabled]="disabled() || null"
       [attr.aria-label]="
-        (resolvedAriaLabel() | translate) ?? (label() | translate) ?? null
+        ((resolvedAriaLabel() | translate) || resolvedAriaLabel()) ??
+        ((label() | translate) || label()) ??
+        null
       "
       [attr.aria-describedby]="ariaDescribedBy() ?? null"
       [attr.aria-expanded]="
@@ -49,7 +51,9 @@
       [disabled]="disabled()"
       [attr.form]="form()"
       [attr.aria-label]="
-        (resolvedAriaLabel() | translate) ?? (label() | translate) ?? null
+        ((resolvedAriaLabel() | translate) || resolvedAriaLabel()) ??
+        ((label() | translate) || label()) ??
+        null
       "
       [attr.aria-describedby]="ariaDescribedBy() ?? null"
       [attr.aria-expanded]="

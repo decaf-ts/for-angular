@@ -203,9 +203,7 @@ test.describe('Math feature page', () => {
     await expect(result).toHaveText('0.875');
 
     await page.getByRole('button', { name: /definite integral/i }).click();
-    await expect
-      .poll(async () => Number(await result.innerText()), { timeout: 10_000 })
-      .toBeCloseTo(1 / 3, 6);
+    await expect.poll(async () => Number(await result.innerText()), { timeout: 10_000 }).toBeCloseTo(1 / 3, 6);
 
     await page.locator('math-field').evaluate((element) => {
       const field = element as HTMLElement & { value: string };
@@ -301,6 +299,8 @@ test.describe('Diagrams feature page', () => {
     const errors = collectPageErrors(page);
     const mutations: string[] = [];
     page.on('request', (request) => {
+      // Only API traffic counts: the app's own lazy script chunks may carry "Workflow" in their file name.
+      if (request.resourceType() !== 'fetch' && request.resourceType() !== 'xhr') return;
       const url = request.url();
       if (request.method() !== 'GET' || /workflow|document/i.test(new URL(url).pathname)) {
         mutations.push(`${request.method()} ${url}`);

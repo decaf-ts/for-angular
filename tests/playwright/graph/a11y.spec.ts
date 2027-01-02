@@ -27,7 +27,15 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { getNodeArticle, gotoGraph, openNodeEditor } from './helpers';
+import {
+  getNodeArticle,
+  gotoGraph,
+  openNodeEditor,
+  openPalette,
+  runButton,
+  saveButton,
+  addPaletteNode,
+} from './helpers';
 
 /** Demo workflow identity used by the run-mock below (mirrors graph-node-inspection.spec). */
 const WORKFLOW_ID = 'text-pipeline-workflow';
@@ -199,8 +207,8 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     await gotoGraph(page);
     // Open the palette side panel so its popup (search input, palette items,
     // status region) is part of the scanned state.
-    await page.locator('button.graph-renderer__palette-btn').click();
-    await expect(page.locator('.graph-renderer__palette-popup')).toBeVisible();
+    await openPalette(page);
+    await expect(page.locator('.graph-renderer__palette-body')).toBeVisible();
     await page.waitForTimeout(500);
     const result = await scan(page);
     expectNoViolations(result, 'graph editor page (canvas + toolbar + palette)');
@@ -212,7 +220,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     // viewers are populated. Parameters carries the inline editor scanned here.
     await mockRanNodeBackend(page);
     await gotoGraph(page);
-    const run = page.locator('button.graph-float-btn--run');
+    const run = runButton(page);
     await expect(run).toBeVisible();
     await expect(run).toBeEnabled();
     await run.click();
@@ -253,10 +261,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
     await page.route('**/graph/workflows/**', (route) => route.fulfill({ status: 404, body: '' }));
     await gotoGraph(page);
-    await page.locator('button.graph-renderer__palette-btn').click();
-    const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Switch' }).first();
-    await expect(entry).toBeVisible();
-    await entry.click();
+    await addPaletteNode(page, 'Switch');
     const article = page.locator('[data-node-id="core-flow-switch-Switch"] article.graph-node');
     await expect(article).toBeVisible({ timeout: 10_000 });
     await openNodeEditor(page, 'core-flow-switch-Switch');
@@ -282,7 +287,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     await page.waitForTimeout(2000);
     // First save on an unsaved draft opens the controller-presented create
     // modal (graph.page.ts §13); nothing is persisted on cancel.
-    await page.locator('.graph-float-btn--save').click();
+    await saveButton(page).click();
     const modal = page.locator('ion-modal.graph-workflow-create-modal');
     await expect(modal).toBeVisible({ timeout: 10_000 });
     const result = await withCanvasExclusions(new AxeBuilder({ page }).withTags(WCAG_TAGS)).analyze();
@@ -345,8 +350,8 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
 
     test('graph editor page under prefers-color-scheme: dark', async ({ page }) => {
       await gotoGraph(page);
-      await page.locator('button.graph-renderer__palette-btn').click();
-      await expect(page.locator('.graph-renderer__palette-popup')).toBeVisible();
+      await openPalette(page);
+      await expect(page.locator('.graph-renderer__palette-body')).toBeVisible();
       await page.waitForTimeout(500);
       const result = await scan(page);
       expectNoViolations(result, 'graph editor page (forced dark mode)');

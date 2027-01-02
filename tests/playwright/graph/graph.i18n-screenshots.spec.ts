@@ -29,7 +29,16 @@
 import { expect, test, type APIRequestContext, type Page, type Route } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { gotoGraph, openNodeEditor, getNodeArticle } from './helpers';
+import {
+  gotoGraph,
+  openNodeEditor,
+  getNodeArticle,
+  openPalette as openGraphPalette,
+  paletteSearchInput,
+  runButton,
+  cancelButton,
+  logsWidget,
+} from './helpers';
 
 const isReportMode = process.env['UI_REPORT_MODE'] === 'true';
 
@@ -220,15 +229,19 @@ async function openEditor(page: Page): Promise<void> {
 
 async function openPalette(page: Page): Promise<void> {
   await openEditor(page);
-  await page.locator('button.graph-renderer__palette-btn').click();
-  await expect(page.locator('.graph-renderer__palette-popup')).toBeVisible();
+  await openGraphPalette(page);
+  await expect(page.locator('.graph-renderer__palette-body')).toBeVisible();
   await expect(page.locator('.graph-renderer__palette-item').first()).toBeVisible();
 }
 
 async function openPaletteSearch(page: Page): Promise<void> {
   await openPalette(page);
-  await page.locator('.graph-renderer__palette-search-input').fill('foreach');
+  await paletteSearchInput(page).fill('foreach');
+  // The query narrows the category step to Flow; opening it shows the Foreach loop node row.
   await expect(page.locator('.graph-renderer__palette-item')).toHaveCount(1);
+  await page.locator('.graph-renderer__palette-item').first().click();
+  await expect(page.locator('.graph-renderer__palette-item')).toHaveCount(1);
+  await expect(page.locator('.graph-renderer__palette-item').first()).toContainText('Foreach loop');
 }
 
 async function openNodeEditModal(page: Page): Promise<void> {
@@ -246,21 +259,21 @@ async function openNodeEditModal(page: Page): Promise<void> {
 async function startMockedRun(page: Page, body: string): Promise<void> {
   await mockRunBackend(page, body);
   await openEditor(page);
-  const run = page.locator('button.graph-float-btn--run');
+  const run = runButton(page);
   await expect(run).toBeEnabled();
   await run.click();
 }
 
 async function openRunningRun(page: Page): Promise<void> {
   await startMockedRun(page, runningRunBody());
-  await expect(page.locator('button.graph-float-btn--cancel')).toBeVisible({ timeout: 20_000 });
+  await expect(cancelButton(page)).toBeVisible({ timeout: 20_000 });
   await expect(getNodeArticle(page, SPLIT)).toHaveClass(/graph-node--running/, { timeout: 20_000 });
 }
 
 async function openRunLog(page: Page): Promise<void> {
   await startMockedRun(page, completedRunBody());
-  await expect(page.locator('.graph-logs')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.graph-logs__entry')).toHaveCount(3, { timeout: 20_000 });
+  await expect(logsWidget(page)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('graph-logs-entry')).toHaveCount(3, { timeout: 20_000 });
 }
 
 async function openNodeInspection(page: Page): Promise<void> {

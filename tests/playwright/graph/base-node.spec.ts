@@ -29,6 +29,8 @@ import {
   getNodeIdByTitle,
   isBoundaryNode,
   addPaletteNode,
+  runButton,
+  saveButton,
 } from './helpers';
 
 test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
@@ -264,9 +266,7 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     await gotoGraph(page);
   });
 
-  test('pin writes the canonical document, survives save/load and freezes downstream run values', async ({
-    page,
-  }) => {
+  test('pin writes the canonical document, survives save/load and freezes downstream run values', async ({ page }) => {
     const nodeId = 'ResultLogNode';
     expect(await isNodePinned(page, nodeId)).toBe(false);
 
@@ -274,7 +274,7 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     expect(await isNodePinned(page, nodeId)).toBe(true);
 
     // The pin is a document write: the save PUT body carries `node.pinned`.
-    await page.locator('button.graph-float-btn--save').click();
+    await saveButton(page).click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(1);
     const savedNode = server.saved!.document.nodes.find((node) => node.id === nodeId)!;
     expect(savedNode.pinned, 'save body should carry the pin state').toBeDefined();
@@ -283,15 +283,15 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     // The pin survives a save/load round-trip (reload restores the document).
     await gotoGraph(page);
     expect(await isNodePinned(page, nodeId)).toBe(true);
-    await page.locator('button.graph-float-btn--save').click();
+    await saveButton(page).click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(2);
     const reloadedNode = server.saved!.document.nodes.find((node) => node.id === nodeId)!;
     expect(reloadedNode.pinned).toEqual(savedNode.pinned);
 
     // A downstream run consumes the frozen pinned document.
-    const runButton = page.locator('button.graph-float-btn--run');
-    await expect(runButton).toBeEnabled();
-    await runButton.click();
+    const run = runButton(page);
+    await expect(run).toBeEnabled();
+    await run.click();
     await expect.poll(() => (server.runRequest ? 1 : 0)).toBe(1);
     const runNode = server.runRequest!.workflow.nodes.find((node) => node.id === nodeId)!;
     expect(runNode.pinned).toEqual(savedNode.pinned);
@@ -305,7 +305,7 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     await pinNode(page, nodeId);
     expect(await isNodePinned(page, nodeId)).toBe(false);
 
-    await page.locator('button.graph-float-btn--save').click();
+    await saveButton(page).click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(1);
     const savedNode = server.saved!.document.nodes.find((node) => node.id === nodeId)!;
     expect(savedNode.pinned).toBeUndefined();

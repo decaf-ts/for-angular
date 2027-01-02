@@ -16,7 +16,13 @@ import {
   splitFrontMatter,
   writeExamples,
 } from './build-ui-skill.mjs';
-import { REQUIRED_BLOCKS, checkPaths, scanHtml, scanTs, validateSkill } from '../skills/decaf-angular-ui/scripts/check.mjs';
+import {
+  REQUIRED_BLOCKS,
+  checkPaths,
+  scanHtml,
+  scanTs,
+  validateSkill,
+} from '../skills/decaf-angular-ui/scripts/check.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -68,7 +74,7 @@ function fakeExtracted() {
         label: { type: 'string', default: "''", required: false },
         disabled: { type: 'boolean', default: 'false', required: false },
       },
-      { clickEvent: { type: 'MouseEvent' }, disabledChange: { type: 'boolean' } },
+      { clickEvent: { type: 'MouseEvent' }, disabledChange: { type: 'boolean' } }
     ),
     component(
       'ngx-decaf-alpha-part',
@@ -76,7 +82,7 @@ function fakeExtracted() {
       'lib',
       'src/lib/components/alpha/alpha-part.component.ts',
       { value: { type: 'string', default: "''", required: false } },
-      {},
+      {}
     ),
     component(
       'ngx-decaf-beta',
@@ -84,7 +90,7 @@ function fakeExtracted() {
       'lib',
       'src/lib/components/beta/beta.component.ts',
       { value: { type: 'string', default: "''", required: false } },
-      { valueChange: { type: 'string' } },
+      { valueChange: { type: 'string' } }
     ),
     component(
       'ngx-decaf-gamma',
@@ -92,7 +98,7 @@ function fakeExtracted() {
       'charts',
       'src/charts/components/gamma/gamma.component.ts',
       { theme: { type: 'Partial<IGammaTheme>', default: 'undefined', required: false } },
-      { drawnEvent: { type: 'void' } },
+      { drawnEvent: { type: 'void' } }
     ),
   ]);
 }
@@ -101,7 +107,11 @@ function writeValidSkillFixture() {
   const root = makeTempDir('ui-skill-fixture-');
   const skillDir = path.join(root, 'skills/decaf-angular-ui');
   const extracted = fakeExtracted();
-  writeFile(root, 'src/lib/components/alpha/README.md', '# alpha\n\n`ngx-decaf-alpha` and `ngx-decaf-alpha-part`.\n');
+  writeFile(
+    root,
+    'src/lib/components/alpha/README.md',
+    '# alpha\n\n`ngx-decaf-alpha` and `ngx-decaf-alpha-part`.\n'
+  );
   writeFile(root, 'src/lib/components/beta/README.md', '# beta\n\n`ngx-decaf-beta`.\n');
   writeFile(root, 'src/charts/components/gamma/README.md', '# gamma\n\n`ngx-decaf-gamma`.\n');
 
@@ -145,7 +155,7 @@ components:
 
 # alpha
 
-${guideFooter}`,
+${guideFooter}`
   );
   writeFile(
     skillDir,
@@ -162,7 +172,7 @@ components:
 
 # beta
 
-${guideFooter}`,
+${guideFooter}`
   );
   writeFile(
     skillDir,
@@ -176,7 +186,7 @@ components:
 
 # gamma
 
-${guideFooter}`,
+${guideFooter}`
   );
   for (const slug of REQUIRED_BLOCKS) {
     writeFile(
@@ -194,7 +204,7 @@ leaveAlone: [clickEvent]
 # ${slug}
 
 Fixture block.
-`,
+`
     );
     writeFile(skillDir, `blocks/${slug}/index.ts`, `export const blockName = '${slug}';\n`);
   }
@@ -211,7 +221,7 @@ description: Fixture skill.
 1. Look for a block first in \`INDEX.md\` (\`blocks/\`), then open a guide in \`components/\`.
 2. Pages, models, forms and routes belong to the \`decaf-angular\` skill.
 3. Creating or editing a library component belongs to \`decaf-angular-component\`.
-`,
+`
   );
   writeFile(
     skillDir,
@@ -238,9 +248,14 @@ Use --dcf-control-height and derived text sizes.
 
 ## Spacing
 Use the shared spacing scale.
-`,
+`
   );
-  const expectedValues = ['ngx-decaf-alpha', 'ngx-decaf-beta', 'ngx-decaf-gamma', 'list-with-filters'];
+  const expectedValues = [
+    'ngx-decaf-alpha',
+    'ngx-decaf-beta',
+    'ngx-decaf-gamma',
+    'list-with-filters',
+  ];
   const prompts = [];
   for (let i = 0; i < 60; i += 1) {
     prompts.push({
@@ -257,7 +272,11 @@ Use the shared spacing scale.
   writeFile(skillDir, 'api.json', rendered.apiText);
   writeFile(skillDir, 'INDEX.md', rendered.indexText);
   for (const guide of rendered.guides) {
-    fs.writeFileSync(guide.file, replaceGuideApi(guide.text, rendered.guideSections.get(guide.file)), 'utf8');
+    fs.writeFileSync(
+      guide.file,
+      replaceGuideApi(guide.text, rendered.guideSections.get(guide.file)),
+      'utf8'
+    );
   }
   return { root, skillDir, extracted };
 }
@@ -274,29 +293,55 @@ beforeAll(() => {
 describe('decaf-angular-ui generator', () => {
   it('api.json holds every exported component once', () => {
     const entries = entryFiles(ROOT);
-    expect(entries).toHaveLength(16);
-    expect(realExtracted.size).toBe(145);
+    expect(entries).toHaveLength(19);
+    expect(realExtracted.size).toBe(155);
     const classes = new Set([...realExtracted.values()].map((record) => record.class));
-    expect(classes.size).toBe(145);
+    expect(classes.size).toBe(155);
 
     // A class exported by two entries keeps one record; directives and pipes stay out.
     const fixture = makeTempDir('ui-skill-extract-');
     writeFile(
       fixture,
       'tsconfig.json',
-      JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'preserve', experimentalDecorators: true } }),
+      JSON.stringify({
+        compilerOptions: { target: 'ES2022', module: 'preserve', experimentalDecorators: true },
+      })
     );
     writeFile(
       fixture,
       'src/lib/public-apis.ts',
-      `export { AComponent } from './a.component';\nexport { DupComponent } from './dup.component';\nexport { SomeDirective } from './dir.directive';\nexport { SomePipe } from './pipe.pipe';\n`,
+      `export { AComponent } from './a.component';\nexport { DupComponent } from './dup.component';\nexport { SomeDirective } from './dir.directive';\nexport { SomePipe } from './pipe.pipe';\n`
     );
-    writeFile(fixture, 'src/charts/public-api.ts', `export { DupComponent } from './dup.component';\n`);
-    writeFile(fixture, 'src/lib/a.component.ts', `@Component({ selector: 'ngx-decaf-a', template: '' }) export class AComponent {}\n`);
-    writeFile(fixture, 'src/lib/dup.component.ts', `@Component({ selector: 'ngx-decaf-dup', template: '' }) export class DupComponent {}\n`);
-    writeFile(fixture, 'src/lib/dir.directive.ts', `@Directive({ selector: 'ngx-decaf-dir' }) export class SomeDirective {}\n`);
-    writeFile(fixture, 'src/lib/pipe.pipe.ts', `@Pipe({ name: 'somePipe' }) export class SomePipe {}\n`);
-    writeFile(fixture, 'src/charts/dup.component.ts', `@Component({ selector: 'ngx-decaf-dup', template: '' }) export class DupComponent {}\n`);
+    writeFile(
+      fixture,
+      'src/charts/public-api.ts',
+      `export { DupComponent } from './dup.component';\n`
+    );
+    writeFile(
+      fixture,
+      'src/lib/a.component.ts',
+      `@Component({ selector: 'ngx-decaf-a', template: '' }) export class AComponent {}\n`
+    );
+    writeFile(
+      fixture,
+      'src/lib/dup.component.ts',
+      `@Component({ selector: 'ngx-decaf-dup', template: '' }) export class DupComponent {}\n`
+    );
+    writeFile(
+      fixture,
+      'src/lib/dir.directive.ts',
+      `@Directive({ selector: 'ngx-decaf-dir' }) export class SomeDirective {}\n`
+    );
+    writeFile(
+      fixture,
+      'src/lib/pipe.pipe.ts',
+      `@Pipe({ name: 'somePipe' }) export class SomePipe {}\n`
+    );
+    writeFile(
+      fixture,
+      'src/charts/dup.component.ts',
+      `@Component({ selector: 'ngx-decaf-dup', template: '' }) export class DupComponent {}\n`
+    );
     const fixtureExtracted = extractComponents(fixture);
     expect([...fixtureExtracted.keys()].sort()).toEqual(['ngx-decaf-a', 'ngx-decaf-dup']);
     expect(fixtureExtracted.get('ngx-decaf-dup').entry).toBe('lib');
@@ -304,9 +349,11 @@ describe('decaf-angular-ui generator', () => {
     const skillDir = path.join(makeTempDir('ui-skill-gen-'), 'skills/decaf-angular-ui');
     writeFile(skillDir, 'components/.keep', '');
     const rendered = renderSkill({ rootDir: ROOT, skillDir, extracted: realExtracted });
-    expect(Object.keys(JSON.parse(rendered.apiText))).toHaveLength(145);
+    expect(Object.keys(JSON.parse(rendered.apiText))).toHaveLength(155);
     expect(rendered.api.has('ngx-decaf-button')).toBe(true);
-    expect([...rendered.api.values()].every((record) => typeof record.class === 'string')).toBe(true);
+    expect([...rendered.api.values()].every((record) => typeof record.class === 'string')).toBe(
+      true
+    );
   });
 
   it('api lists inherited, model and aliased members', () => {
@@ -333,7 +380,13 @@ describe('decaf-angular-ui generator', () => {
     const { root, skillDir, extracted } = writeValidSkillFixture();
     const first = buildSkill({ rootDir: root, skillDir, extracted, logger: null });
     const snapshot = new Map();
-    for (const file of ['api.json', 'INDEX.md', 'components/alpha.md', 'components/beta.md', 'components/gamma.md']) {
+    for (const file of [
+      'api.json',
+      'INDEX.md',
+      'components/alpha.md',
+      'components/beta.md',
+      'components/gamma.md',
+    ]) {
       snapshot.set(file, fs.readFileSync(path.join(skillDir, file), 'utf8'));
     }
     const second = buildSkill({ rootDir: root, skillDir, extracted, logger: null });
@@ -347,11 +400,20 @@ describe('decaf-angular-ui generator', () => {
   it('hand-written text survives a build', () => {
     const { root, skillDir, extracted } = writeValidSkillFixture();
     const file = path.join(skillDir, 'components/alpha.md');
-    const outside = (text) => [text.slice(0, text.indexOf('<!-- api:start -->')), text.slice(text.indexOf('<!-- api:end -->'))];
+    const outside = (text) => [
+      text.slice(0, text.indexOf('<!-- api:start -->')),
+      text.slice(text.indexOf('<!-- api:end -->')),
+    ];
     // Text a generator could be tempted to normalise: trailing blanks and repeated empty lines.
-    const before = fs.readFileSync(file, 'utf8').replace('# alpha\n', '# alpha  \n\n\n\n').replace('| `label` |', '| `stale` |') + '\n\n';
+    const before =
+      fs
+        .readFileSync(file, 'utf8')
+        .replace('# alpha\n', '# alpha  \n\n\n\n')
+        .replace('| `label` |', '| `stale` |') + '\n\n';
     fs.writeFileSync(file, before, 'utf8');
-    expect(buildSkill({ rootDir: root, skillDir, extracted, logger: null }).changed).toContain(file);
+    expect(buildSkill({ rootDir: root, skillDir, extracted, logger: null }).changed).toContain(
+      file
+    );
     const after = fs.readFileSync(file, 'utf8');
     expect(after).not.toContain('`stale`');
     expect(outside(after)).toEqual(outside(before));
@@ -369,7 +431,9 @@ describe('decaf-angular-ui generator', () => {
     const guide = fs.readFileSync(path.join(skillDir, 'components/alpha.md'), 'utf8').split('\n');
     const line = guide.findIndex((text) => text.startsWith('<ngx-decaf-alpha ')) + 1;
     const html = fs.readdirSync(out).find((name) => name.startsWith('alpha-'));
-    expect(fs.readFileSync(path.join(out, html), 'utf8').split('\n')[line - 1]).toContain('<ngx-decaf-alpha ');
+    expect(fs.readFileSync(path.join(out, html), 'utf8').split('\n')[line - 1]).toContain(
+      '<ngx-decaf-alpha '
+    );
     const host = fs.readFileSync(path.join(out, 'examples.ts'), 'utf8');
     expect(host).toContain("import { DcfAlphaComponent } from '@decaf-ts/for-angular';");
     expect(host).toContain('  save: any;');
@@ -380,42 +444,96 @@ describe('decaf-angular-ui skill validation', () => {
   it('check rejects an uncovered and a duplicated component', () => {
     const uncovered = writeValidSkillFixture();
     const alphaFile = path.join(uncovered.skillDir, 'components/alpha.md');
-    fs.writeFileSync(alphaFile, fs.readFileSync(alphaFile, 'utf8').replace('  - selector: ngx-decaf-alpha\n', ''), 'utf8');
+    fs.writeFileSync(
+      alphaFile,
+      fs.readFileSync(alphaFile, 'utf8').replace('  - selector: ngx-decaf-alpha\n', ''),
+      'utf8'
+    );
     const uncoveredResult = validateSkill(skillOptions(uncovered));
-    expect(uncoveredResult.errors.some((entry) => entry.selector === 'ngx-decaf-alpha' && /in no guide/.test(entry.message))).toBe(true);
+    expect(
+      uncoveredResult.errors.some(
+        (entry) => entry.selector === 'ngx-decaf-alpha' && /in no guide/.test(entry.message)
+      )
+    ).toBe(true);
 
     const duplicated = writeValidSkillFixture();
     const gammaFile = path.join(duplicated.skillDir, 'components/gamma.md');
     fs.writeFileSync(
       gammaFile,
-      fs.readFileSync(gammaFile, 'utf8').replace('  - selector: ngx-decaf-gamma\n', '  - selector: ngx-decaf-gamma\n  - selector: ngx-decaf-beta\n'),
-      'utf8',
+      fs
+        .readFileSync(gammaFile, 'utf8')
+        .replace(
+          '  - selector: ngx-decaf-gamma\n',
+          '  - selector: ngx-decaf-gamma\n  - selector: ngx-decaf-beta\n'
+        ),
+      'utf8'
     );
     const duplicatedResult = validateSkill(skillOptions(duplicated));
-    expect(duplicatedResult.errors.some((entry) => entry.selector === 'ngx-decaf-beta' && /in 2 guides/.test(entry.message))).toBe(true);
+    expect(
+      duplicatedResult.errors.some(
+        (entry) => entry.selector === 'ngx-decaf-beta' && /in 2 guides/.test(entry.message)
+      )
+    ).toBe(true);
   });
 
   it('check rejects an unknown selector in each place', () => {
     const guideUnknown = writeValidSkillFixture();
     const alphaFile = path.join(guideUnknown.skillDir, 'components/alpha.md');
-    fs.writeFileSync(alphaFile, fs.readFileSync(alphaFile, 'utf8').replace('    intent: First fixture widget.', '    intent: First fixture widget.\n  - selector: ngx-decaf-ghost'), 'utf8');
+    fs.writeFileSync(
+      alphaFile,
+      fs
+        .readFileSync(alphaFile, 'utf8')
+        .replace(
+          '    intent: First fixture widget.',
+          '    intent: First fixture widget.\n  - selector: ngx-decaf-ghost'
+        ),
+      'utf8'
+    );
     const guideResult = validateSkill(skillOptions(guideUnknown));
-    expect(guideResult.errors.some((entry) => /unknown selector 'ngx-decaf-ghost' in guide front matter/.test(entry.message))).toBe(true);
-    expect(guideResult.errors.some((entry) => entry.file.endsWith('components/alpha.md'))).toBe(true);
+    expect(
+      guideResult.errors.some((entry) =>
+        /unknown selector 'ngx-decaf-ghost' in guide front matter/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(guideResult.errors.some((entry) => entry.file.endsWith('components/alpha.md'))).toBe(
+      true
+    );
 
     const notForUnknown = writeValidSkillFixture();
     const notForFile = path.join(notForUnknown.skillDir, 'components/beta.md');
-    fs.writeFileSync(notForFile, fs.readFileSync(notForFile, 'utf8').replace('use: ngx-decaf-alpha', 'use: ngx-decaf-missing'), 'utf8');
+    fs.writeFileSync(
+      notForFile,
+      fs.readFileSync(notForFile, 'utf8').replace('use: ngx-decaf-alpha', 'use: ngx-decaf-missing'),
+      'utf8'
+    );
     const notForResult = validateSkill(skillOptions(notForUnknown));
-    expect(notForResult.errors.some((entry) => /unknown selector 'ngx-decaf-missing' in notFor\.use/.test(entry.message))).toBe(true);
-    expect(notForResult.errors.some((entry) => entry.file.endsWith('components/beta.md'))).toBe(true);
+    expect(
+      notForResult.errors.some((entry) =>
+        /unknown selector 'ngx-decaf-missing' in notFor\.use/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(notForResult.errors.some((entry) => entry.file.endsWith('components/beta.md'))).toBe(
+      true
+    );
 
     const blockUnknown = writeValidSkillFixture();
     const blockFile = path.join(blockUnknown.skillDir, 'blocks/dashboard/block.md');
-    fs.writeFileSync(blockFile, fs.readFileSync(blockFile, 'utf8').replace('uses: [ngx-decaf-alpha]', 'uses: [ngx-decaf-nowhere]'), 'utf8');
+    fs.writeFileSync(
+      blockFile,
+      fs
+        .readFileSync(blockFile, 'utf8')
+        .replace('uses: [ngx-decaf-alpha]', 'uses: [ngx-decaf-nowhere]'),
+      'utf8'
+    );
     const blockResult = validateSkill(skillOptions(blockUnknown));
-    expect(blockResult.errors.some((entry) => /unknown selector 'ngx-decaf-nowhere' in uses of block/.test(entry.message))).toBe(true);
-    expect(blockResult.errors.some((entry) => entry.file.endsWith('blocks/dashboard/block.md'))).toBe(true);
+    expect(
+      blockResult.errors.some((entry) =>
+        /unknown selector 'ngx-decaf-nowhere' in uses of block/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(
+      blockResult.errors.some((entry) => entry.file.endsWith('blocks/dashboard/block.md'))
+    ).toBe(true);
   });
 
   it('check rejects each stale file and writes nothing', () => {
@@ -423,7 +541,10 @@ describe('decaf-angular-ui skill validation', () => {
     const targets = [
       { file: 'api.json', mutate: (text) => text + '\n' },
       { file: 'INDEX.md', mutate: (text) => text + '\nstale\n' },
-      { file: 'components/alpha.md', mutate: (text) => text.replace('| `label` |', '| `labell` |') },
+      {
+        file: 'components/alpha.md',
+        mutate: (text) => text.replace('| `label` |', '| `labell` |'),
+      },
     ];
     for (const target of targets) {
       const file = path.join(skillDir, target.file);
@@ -434,7 +555,11 @@ describe('decaf-angular-ui skill validation', () => {
         before.set(candidate, fs.readFileSync(path.join(skillDir, candidate), 'utf8'));
       }
       const result = validateSkill({ rootDir: root, skillDir, extracted });
-      expect(result.errors.some((entry) => entry.file.endsWith(target.file) && /stale/.test(entry.message))).toBe(true);
+      expect(
+        result.errors.some(
+          (entry) => entry.file.endsWith(target.file) && /stale/.test(entry.message)
+        )
+      ).toBe(true);
       for (const [candidate, content] of before) {
         expect(fs.readFileSync(path.join(skillDir, candidate), 'utf8')).toBe(content);
       }
@@ -451,7 +576,8 @@ describe('decaf-angular-ui skill validation', () => {
       },
       {
         name: 'one trigger',
-        edit: (text) => text.replace('triggers: [first widget, primeiro widget]', 'triggers: [first widget]'),
+        edit: (text) =>
+          text.replace('triggers: [first widget, primeiro widget]', 'triggers: [first widget]'),
         pattern: /'ngx-decaf-alpha' has fewer than 2 triggers/,
       },
       {
@@ -504,38 +630,66 @@ describe('decaf-angular-ui skill validation', () => {
       betaFile,
       fs
         .readFileSync(betaFile, 'utf8')
-        .replace('triggers: [second widget, segundo widget]', 'triggers: [first widget, segundo widget]')
+        .replace(
+          'triggers: [second widget, segundo widget]',
+          'triggers: [first widget, segundo widget]'
+        )
         .replace('use: ngx-decaf-alpha', 'use: ngx-decaf-gamma'),
-      'utf8',
+      'utf8'
     );
     const result = validateSkill({ rootDir: root, skillDir, extracted });
-    expect(result.errors.some((entry) => /trigger 'first widget' is shared by 'ngx-decaf-alpha' and 'ngx-decaf-beta'/.test(entry.message))).toBe(true);
+    expect(
+      result.errors.some((entry) =>
+        /trigger 'first widget' is shared by 'ngx-decaf-alpha' and 'ngx-decaf-beta'/.test(
+          entry.message
+        )
+      )
+    ).toBe(true);
 
     // With mutual notFor the same shared trigger is allowed.
     const allowed = writeValidSkillFixture();
     const allowedBeta = path.join(allowed.skillDir, 'components/beta.md');
     fs.writeFileSync(
       allowedBeta,
-      fs.readFileSync(allowedBeta, 'utf8').replace('triggers: [second widget, segundo widget]', 'triggers: [first widget, segundo widget]'),
-      'utf8',
+      fs
+        .readFileSync(allowedBeta, 'utf8')
+        .replace(
+          'triggers: [second widget, segundo widget]',
+          'triggers: [first widget, segundo widget]'
+        ),
+      'utf8'
     );
     expect(
-      validateSkill({ rootDir: allowed.root, skillDir: allowed.skillDir, extracted: allowed.extracted }).errors.some((entry) =>
-        /is shared/.test(entry.message),
-      ),
+      validateSkill({
+        rootDir: allowed.root,
+        skillDir: allowed.skillDir,
+        extracted: allowed.extracted,
+      }).errors.some((entry) => /is shared/.test(entry.message))
     ).toBe(false);
   });
 
   it('check rejects an internal alternative and a missing skill link', () => {
     const internal = writeValidSkillFixture();
     const beta = path.join(internal.skillDir, 'components/beta.md');
-    fs.writeFileSync(beta, fs.readFileSync(beta, 'utf8').replace('use: ngx-decaf-alpha', 'use: ngx-decaf-alpha-part'), 'utf8');
-    expect(validateSkill(skillOptions(internal)).errors.some((entry) => /internal component 'ngx-decaf-alpha-part'/.test(entry.message))).toBe(true);
+    fs.writeFileSync(
+      beta,
+      fs.readFileSync(beta, 'utf8').replace('use: ngx-decaf-alpha', 'use: ngx-decaf-alpha-part'),
+      'utf8'
+    );
+    expect(
+      validateSkill(skillOptions(internal)).errors.some((entry) =>
+        /internal component 'ngx-decaf-alpha-part'/.test(entry.message)
+      )
+    ).toBe(true);
 
     const linked = writeValidSkillFixture();
     const skills = path.join(linked.root, 'workdocs/ai/skills');
     fs.mkdirSync(skills, { recursive: true });
-    expect(validateSkill(skillOptions(linked)).errors.some((entry) => /link to the skill folder is missing/.test(entry.message))).toBe(true);
+    expect(
+      validateSkill(skillOptions(linked)).errors.some((entry) =>
+        /link to the skill folder is missing/.test(entry.message)
+      )
+    ).toBe(true);
     fs.symlinkSync('../../../skills/decaf-angular-ui', path.join(skills, 'decaf-angular-ui'));
     expect(validateSkill(skillOptions(linked)).errors).toEqual([]);
   });
@@ -547,24 +701,50 @@ describe('decaf-angular-ui skill validation', () => {
     const tooLong = writeValidSkillFixture();
     const skillFile = path.join(tooLong.skillDir, 'SKILL.md');
     fs.writeFileSync(skillFile, fs.readFileSync(skillFile, 'utf8') + '\n'.repeat(130), 'utf8');
-    expect(validateSkill(skillOptions(tooLong)).errors.some((entry) => /SKILL\.md has \d+ lines/.test(entry.message))).toBe(true);
+    expect(
+      validateSkill(skillOptions(tooLong)).errors.some((entry) =>
+        /SKILL\.md has \d+ lines/.test(entry.message)
+      )
+    ).toBe(true);
 
     const noHandoff = writeValidSkillFixture();
     const handoffFile = path.join(noHandoff.skillDir, 'SKILL.md');
-    fs.writeFileSync(handoffFile, fs.readFileSync(handoffFile, 'utf8').replace('decaf-angular-component', 'other-skill'), 'utf8');
-    expect(validateSkill(skillOptions(noHandoff)).errors.some((entry) => /decaf-angular-component/.test(entry.message))).toBe(true);
+    fs.writeFileSync(
+      handoffFile,
+      fs.readFileSync(handoffFile, 'utf8').replace('decaf-angular-component', 'other-skill'),
+      'utf8'
+    );
+    expect(
+      validateSkill(skillOptions(noHandoff)).errors.some((entry) =>
+        /decaf-angular-component/.test(entry.message)
+      )
+    ).toBe(true);
 
     const wrongName = writeValidSkillFixture();
     const nameFile = path.join(wrongName.skillDir, 'SKILL.md');
-    fs.writeFileSync(nameFile, fs.readFileSync(nameFile, 'utf8').replace('name: decaf-angular-ui', 'name: another-skill'), 'utf8');
-    expect(validateSkill(skillOptions(wrongName)).errors.some((entry) => /does not match folder/.test(entry.message))).toBe(true);
+    fs.writeFileSync(
+      nameFile,
+      fs.readFileSync(nameFile, 'utf8').replace('name: decaf-angular-ui', 'name: another-skill'),
+      'utf8'
+    );
+    expect(
+      validateSkill(skillOptions(wrongName)).errors.some((entry) =>
+        /does not match folder/.test(entry.message)
+      )
+    ).toBe(true);
   });
 
   it('guidelines cover the seven topics', () => {
     const { root, skillDir, extracted } = writeValidSkillFixture();
     expect(validateSkill({ rootDir: root, skillDir, extracted }).errors).toEqual([]);
     const guidelinesFile = path.join(skillDir, 'guidelines.md');
-    fs.writeFileSync(guidelinesFile, fs.readFileSync(guidelinesFile, 'utf8').replace('## Contrast\nText must meet WCAG AA contrast.\n', ''), 'utf8');
+    fs.writeFileSync(
+      guidelinesFile,
+      fs
+        .readFileSync(guidelinesFile, 'utf8')
+        .replace('## Contrast\nText must meet WCAG AA contrast.\n', ''),
+      'utf8'
+    );
     const result = validateSkill({ rootDir: root, skillDir, extracted });
     expect(result.errors.some((entry) => /no section for contrast/.test(entry.message))).toBe(true);
   });
@@ -575,7 +755,9 @@ describe('decaf-angular-ui skill validation', () => {
     expect(validateSkill({ rootDir: root, skillDir, extracted }).errors).toEqual([]);
     fs.rmSync(path.join(skillDir, 'blocks/dashboard/index.ts'));
     const result = validateSkill({ rootDir: root, skillDir, extracted });
-    expect(result.errors.some((entry) => /block 'dashboard' has no TypeScript file/.test(entry.message))).toBe(true);
+    expect(
+      result.errors.some((entry) => /block 'dashboard' has no TypeScript file/.test(entry.message))
+    ).toBe(true);
   });
 
   it('every component is documented by a README', () => {
@@ -583,18 +765,29 @@ describe('decaf-angular-ui skill validation', () => {
     expect(validateSkill({ rootDir: root, skillDir, extracted }).errors).toEqual([]);
     fs.rmSync(path.join(root, 'src/charts/components/gamma/README.md'));
     const result = validateSkill({ rootDir: root, skillDir, extracted });
-    expect(result.errors.some((entry) => entry.selector === 'ngx-decaf-gamma' && /no README/.test(entry.message))).toBe(true);
+    expect(
+      result.errors.some(
+        (entry) => entry.selector === 'ngx-decaf-gamma' && /no README/.test(entry.message)
+      )
+    ).toBe(true);
   });
 
   it('check rejects a README binding that does not exist', () => {
     const { root, skillDir, extracted } = writeValidSkillFixture();
     const readme = path.join(root, 'src/lib/components/beta/README.md');
-    fs.writeFileSync(readme, '# beta\n\n```html\n<ngx-decaf-beta [ghostInput]="x" (valueChange)="onValue($event)"></ngx-decaf-beta>\n```\n', 'utf8');
+    fs.writeFileSync(
+      readme,
+      '# beta\n\n```html\n<ngx-decaf-beta [ghostInput]="x" (valueChange)="onValue($event)"></ngx-decaf-beta>\n```\n',
+      'utf8'
+    );
     const result = validateSkill({ rootDir: root, skillDir, extracted });
     expect(
       result.errors.some(
-        (entry) => entry.file.endsWith('src/lib/components/beta/README.md') && entry.line === 4 && /unknown input 'ghostInput'/.test(entry.message),
-      ),
+        (entry) =>
+          entry.file.endsWith('src/lib/components/beta/README.md') &&
+          entry.line === 4 &&
+          /unknown input 'ghostInput'/.test(entry.message)
+      )
     ).toBe(true);
   });
 
@@ -638,7 +831,11 @@ describe('decaf-angular-ui skill validation', () => {
     prompts[0].expected = 'ngx-decaf-not-in-index';
     fs.writeFileSync(promptsFile, JSON.stringify(prompts, null, 2), 'utf8');
     const result = validateSkill({ rootDir: root, skillDir, extracted });
-    expect(result.errors.some((entry) => /expects 'ngx-decaf-not-in-index', which is not in INDEX\.md/.test(entry.message))).toBe(true);
+    expect(
+      result.errors.some((entry) =>
+        /expects 'ngx-decaf-not-in-index', which is not in INDEX\.md/.test(entry.message)
+      )
+    ).toBe(true);
 
     const copied = writeValidSkillFixture();
     const copiedFile = path.join(copied.skillDir, 'evals/prompts.json');
@@ -652,8 +849,16 @@ describe('decaf-angular-ui skill validation', () => {
 
     const fewer = writeValidSkillFixture();
     const fewerFile = path.join(fewer.skillDir, 'evals/prompts.json');
-    fs.writeFileSync(fewerFile, JSON.stringify(JSON.parse(fs.readFileSync(fewerFile, 'utf8')).slice(0, 20)), 'utf8');
-    expect(validateSkill(skillOptions(fewer)).errors.some((entry) => /at least 60 are required/.test(entry.message))).toBe(true);
+    fs.writeFileSync(
+      fewerFile,
+      JSON.stringify(JSON.parse(fs.readFileSync(fewerFile, 'utf8')).slice(0, 20)),
+      'utf8'
+    );
+    expect(
+      validateSkill(skillOptions(fewer)).errors.some((entry) =>
+        /at least 60 are required/.test(entry.message)
+      )
+    ).toBe(true);
   });
 });
 
@@ -666,10 +871,29 @@ describe('decaf-angular-ui checker', () => {
 <ngx-decaf-ghost></ngx-decaf-ghost>
 `;
     const htmlErrors = scanHtml(badHtml, { file: 'bad.html', api });
-    expect(htmlErrors.some((entry) => entry.line === 1 && /unknown output 'tabChange' on 'ngx-decaf-tab'/.test(entry.message))).toBe(true);
-    expect(htmlErrors.some((entry) => entry.line === 2 && /unknown input 'ghostInput' on 'ngx-decaf-tab'/.test(entry.message))).toBe(true);
-    expect(htmlErrors.some((entry) => entry.line === 3 && /unknown output 'ghostOutput' on 'ngx-decaf-tab'/.test(entry.message))).toBe(true);
-    expect(htmlErrors.some((entry) => entry.line === 4 && /unknown tag 'ngx-decaf-ghost'/.test(entry.message))).toBe(true);
+    expect(
+      htmlErrors.some(
+        (entry) =>
+          entry.line === 1 && /unknown output 'tabChange' on 'ngx-decaf-tab'/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(
+      htmlErrors.some(
+        (entry) =>
+          entry.line === 2 && /unknown input 'ghostInput' on 'ngx-decaf-tab'/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(
+      htmlErrors.some(
+        (entry) =>
+          entry.line === 3 && /unknown output 'ghostOutput' on 'ngx-decaf-tab'/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(
+      htmlErrors.some(
+        (entry) => entry.line === 4 && /unknown tag 'ngx-decaf-ghost'/.test(entry.message)
+      )
+    ).toBe(true);
 
     const goodHtml = `<ngx-decaf-tab [attr.id]="'x'" [class.x]="true" [style.width.px]="1" (click)="go()" *ngIf="ok" id="x" #tab></ngx-decaf-tab>
 <ngx-decaf-tab [ngClass]="c" [ngStyle]="s" (keydown.enter)="go()" (window:resize)="go()" (@fade.done)="go()" [@fade]="state"></ngx-decaf-tab>
@@ -680,28 +904,50 @@ describe('decaf-angular-ui checker', () => {
     expect(scanHtml(goodHtml, { file: 'good.html', api })).toEqual([]);
 
     // Native form attributes mean nothing on a component that has no such input.
-    const native = scanHtml(`<ngx-decaf-badge [value]="1" placeholder="x"></ngx-decaf-badge>\n`, { file: 'n.html', api });
+    const native = scanHtml(`<ngx-decaf-badge [value]="1" placeholder="x"></ngx-decaf-badge>\n`, {
+      file: 'n.html',
+      api,
+    });
     expect(native.map((entry) => entry.message)).toEqual([
       "unknown input 'placeholder' on 'ngx-decaf-badge'",
       "unknown input 'value' on 'ngx-decaf-badge'",
     ]);
-    const blocks = scanHtml(`@if (ok) {\n  <ngx-decaf-ghost />\n}\n<ng-template><ngx-decaf-tab [nope]="1" /></ng-template>\n`, { file: 'c.html', api });
+    const blocks = scanHtml(
+      `@if (ok) {\n  <ngx-decaf-ghost />\n}\n<ng-template><ngx-decaf-tab [nope]="1" /></ng-template>\n`,
+      { file: 'c.html', api }
+    );
     expect(blocks.map((entry) => entry.line)).toEqual([2, 4]);
 
     const inline = `@Component({\n  template: \`\n    <ngx-decaf-tab (tabChange)="x()">\n      \${['a'].map((v) => { return v; })}\n    </ngx-decaf-tab>\n    <ngx-decaf-ghost/>\`,\n})\nclass C {}\n`;
     expect(scanTs(inline, { file: 'i.ts', api }).map((entry) => entry.line)).toEqual([3, 6]);
-    const child = scanTs(`class C {\n  @uichild(Other.name, 'ngx-decaf-ghost', {})\n  other;\n}\n`, { file: 'u.ts', api });
+    const child = scanTs(
+      `class C {\n  @uichild(Other.name, 'ngx-decaf-ghost', {})\n  other;\n}\n`,
+      { file: 'u.ts', api }
+    );
     expect(child.map((entry) => entry.message)).toEqual(["unknown tag 'ngx-decaf-ghost'"]);
 
     const badTs = `@uielement('ngx-decaf-tab', { ghostInput: 1 })\n@uimodel('ngx-decaf-ghost', {})\nclass Example {}\n`;
     const tsErrors = scanTs(badTs, { file: 'bad.ts', api });
-    expect(tsErrors.some((entry) => entry.line === 1 && /unknown input 'ghostInput' on 'ngx-decaf-tab'/.test(entry.message))).toBe(true);
-    expect(tsErrors.some((entry) => entry.line === 2 && /unknown tag 'ngx-decaf-ghost'/.test(entry.message))).toBe(true);
+    expect(
+      tsErrors.some(
+        (entry) =>
+          entry.line === 1 && /unknown input 'ghostInput' on 'ngx-decaf-tab'/.test(entry.message)
+      )
+    ).toBe(true);
+    expect(
+      tsErrors.some(
+        (entry) => entry.line === 2 && /unknown tag 'ngx-decaf-ghost'/.test(entry.message)
+      )
+    ).toBe(true);
 
     const dir = makeTempDir('ui-skill-paths-');
     writeFile(dir, 'bad.html', `<ngx-decaf-tab (tabChange)="x()"></ngx-decaf-tab>\n`);
     writeFile(dir, 'good.html', goodHtml);
-    writeFile(dir, 'good.ts', `@uielement('ngx-decaf-tab', { activeIndex: 0 })\nclass Example {}\n`);
+    writeFile(
+      dir,
+      'good.ts',
+      `@uielement('ngx-decaf-tab', { activeIndex: 0 })\nclass Example {}\n`
+    );
     const pathErrors = checkPaths(['bad.html'], { api, rootDir: dir });
     expect(pathErrors.some((entry) => entry.file === 'bad.html' && entry.line === 1)).toBe(true);
     expect(checkPaths(['good.html', 'good.ts'], { api, rootDir: dir })).toEqual([]);
@@ -709,20 +955,48 @@ describe('decaf-angular-ui checker', () => {
 
   it('checker reports an unnamed icon button', () => {
     const api = Object.fromEntries(realExtracted);
-    const unnamed = scanHtml(`<ngx-decaf-button startIcon="ti ti-x"></ngx-decaf-button>\n`, { file: 'a.html', api });
-    expect(unnamed.some((entry) => /icon-only 'ngx-decaf-button' has no ariaLabel/.test(entry.message))).toBe(true);
-
-    const iconChild = scanHtml(`<ngx-decaf-button><ngx-decaf-icon name="ti ti-x"></ngx-decaf-icon></ngx-decaf-button>\n`, {
+    const unnamed = scanHtml(`<ngx-decaf-button startIcon="ti ti-x"></ngx-decaf-button>\n`, {
       file: 'a.html',
       api,
     });
-    expect(iconChild.some((entry) => /icon-only 'ngx-decaf-button' has no ariaLabel/.test(entry.message))).toBe(true);
+    expect(
+      unnamed.some((entry) => /icon-only 'ngx-decaf-button' has no ariaLabel/.test(entry.message))
+    ).toBe(true);
 
-    expect(scanHtml(`<ngx-decaf-button startIcon="ti ti-x" ariaLabel="Close"></ngx-decaf-button>\n`, { file: 'a.html', api })).toEqual([]);
-    expect(scanHtml(`<ngx-decaf-button startIcon="ti ti-x">Close</ngx-decaf-button>\n`, { file: 'a.html', api })).toEqual([]);
-    expect(scanHtml(`<ngx-decaf-button startIcon="ti ti-x" label="actions.save" />\n`, { file: 'a.html', api })).toEqual([]);
+    const iconChild = scanHtml(
+      `<ngx-decaf-button><ngx-decaf-icon name="ti ti-x"></ngx-decaf-icon></ngx-decaf-button>\n`,
+      {
+        file: 'a.html',
+        api,
+      }
+    );
+    expect(
+      iconChild.some((entry) => /icon-only 'ngx-decaf-button' has no ariaLabel/.test(entry.message))
+    ).toBe(true);
+
+    expect(
+      scanHtml(`<ngx-decaf-button startIcon="ti ti-x" ariaLabel="Close"></ngx-decaf-button>\n`, {
+        file: 'a.html',
+        api,
+      })
+    ).toEqual([]);
+    expect(
+      scanHtml(`<ngx-decaf-button startIcon="ti ti-x">Close</ngx-decaf-button>\n`, {
+        file: 'a.html',
+        api,
+      })
+    ).toEqual([]);
+    expect(
+      scanHtml(`<ngx-decaf-button startIcon="ti ti-x" label="actions.save" />\n`, {
+        file: 'a.html',
+        api,
+      })
+    ).toEqual([]);
     // The host attribute never reaches the native button.
-    const host = scanHtml(`<ngx-decaf-button [attr.aria-label]="'Close'" startIcon="ti ti-x"></ngx-decaf-button>\n`, { file: 'a.html', api });
+    const host = scanHtml(
+      `<ngx-decaf-button [attr.aria-label]="'Close'" startIcon="ti ti-x"></ngx-decaf-button>\n`,
+      { file: 'a.html', api }
+    );
     expect(host).toHaveLength(1);
   });
 
@@ -746,7 +1020,10 @@ describe('decaf-angular-ui checker', () => {
 
     // The real lefthook runner skips the job and lets the hook succeed in a repo without the folder.
     const gitRepo = makeTempDir('ui-skill-hook-repo-');
-    fs.writeFileSync(path.join(gitRepo, 'lefthook.yml'), 'pre-commit:\n  jobs:\n    - name: ui-skill\n      skip:\n        - run: \'[ ! -d skills/decaf-angular-ui ]\'\n      run: exit 1\n');
+    fs.writeFileSync(
+      path.join(gitRepo, 'lefthook.yml'),
+      "pre-commit:\n  jobs:\n    - name: ui-skill\n      skip:\n        - run: '[ ! -d skills/decaf-angular-ui ]'\n      run: exit 1\n"
+    );
     spawnSync('git', ['init', '-q'], { cwd: gitRepo });
     const lefthookBin = path.join(ROOT, 'node_modules/.bin/lefthook');
     if (fs.existsSync(lefthookBin)) {

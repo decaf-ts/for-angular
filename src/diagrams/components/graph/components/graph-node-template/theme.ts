@@ -207,7 +207,8 @@ export const graphNodeTemplateTheme = {
   actionsHidden: 'pointer-events-none opacity-0',
   actionsVisible: 'pointer-events-auto opacity-100',
   actionButton:
-    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] cursor-pointer items-center ' +
+    'inline-flex size-[max(1.5rem,calc(var(--dcf-control-height)*2/3))] ' +
+    'max-sm:size-11 pointer-coarse:size-11 cursor-pointer items-center ' +
     'justify-center rounded-md border-0 bg-transparent p-0 leading-none transition-colors ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ' +
     'dark:focus-visible:outline-primary-300',
@@ -216,13 +217,11 @@ export const graphNodeTemplateTheme = {
     idle:
       'text-gray-700 hover:bg-gray-100 hover:text-gray-900 ' +
       'dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white',
-    disabled:
-      'text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10',
+    disabled: 'text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10',
     pin:
       'text-gray-700 hover:bg-gray-100 hover:text-gray-900 ' +
       'dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white',
-    pinned:
-      'text-primary-600 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-500/10',
+    pinned: 'text-primary-600 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-500/10',
     delete:
       'text-gray-700 hover:bg-error-50 hover:text-error-600 ' +
       'dark:text-gray-200 dark:hover:bg-error-500/10 dark:hover:text-error-400',

@@ -269,7 +269,14 @@ function parseGraphCssColorChannels(color: string): [number, number, number, num
   const [red, green, blue] = parts.slice(0, 3).map((part) => graphCssColorUnitOf(part, 255 / 100));
   const alphaPart = slashAlpha ?? (parts.length > 3 ? parts[3] : undefined);
   const alpha = alphaPart === undefined ? 1 : graphCssColorUnitOf(alphaPart, 1 / 100);
-  if (red === null || red === undefined || green === null || green === undefined || blue === null || blue === undefined) {
+  if (
+    red === null ||
+    red === undefined ||
+    green === null ||
+    green === undefined ||
+    blue === null ||
+    blue === undefined
+  ) {
     return null;
   }
   if (alpha === null) return null;
@@ -288,8 +295,7 @@ function graphAnnotationFillLuminance(color: string, background = '#ffffff'): nu
   let [red, green, blue] = parsed;
   const alpha = parsed[3];
   if (alpha < 1) {
-    const [backdropRed = 255, backdropGreen = 255, backdropBlue = 255] =
-      parseGraphCssColorChannels(background) ?? [];
+    const [backdropRed = 255, backdropGreen = 255, backdropBlue = 255] = parseGraphCssColorChannels(background) ?? [];
     red = red * alpha + backdropRed * (1 - alpha);
     green = green * alpha + backdropGreen * (1 - alpha);
     blue = blue * alpha + backdropBlue * (1 - alpha);
@@ -677,9 +683,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   /** Whether the inspector dock is expanded to its maximum width. */
   readonly dockExpanded = signal(false);
   /** Effective dock width: the maximum while expanded, otherwise the resizable width. */
-  protected readonly effectiveDockWidth = computed(() =>
-    this.dockExpanded() ? DOCK_MAX_WIDTH : this.dockWidth()
-  );
+  protected readonly effectiveDockWidth = computed(() => (this.dockExpanded() ? DOCK_MAX_WIDTH : this.dockWidth()));
   /** Index of the active workflow dock tab in {@link dockTabs}. */
   protected readonly activeDockTabIndex = computed(() =>
     this.dockTabs.findIndex((tab) => tab.value === this.activeDockTab())
@@ -1108,7 +1112,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
    * must not change the fit padding or re-frame the canvas, or the graph would
    * shift upward while the user runs a workflow.
    */
-  readonly canvasFitPadding = computed<[number, number, number, number]>(() => [24, 24, 88, 24]);
+  readonly canvasFitPadding = computed<[number, number, number, number]>(() => [88, 24, 88, 24]);
 
   readonly diagramConfig = computed(() => ({
     zoom: { zoomToFit: { onInit: true, padding: this.canvasFitPadding() } },
@@ -1271,11 +1275,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Entry rows visible on the `category` surface, filtered by the query. */
   readonly paletteCategoryEntries = computed<GraphPaletteEntry[]>(() =>
-    graphPaletteCategoryEntriesOf(
-      this.paletteEntries(),
-      this.paletteView().categoryId ?? '',
-      this.paletteQuery()
-    )
+    graphPaletteCategoryEntriesOf(this.paletteEntries(), this.paletteView().categoryId ?? '', this.paletteQuery())
   );
 
   /** Whether the keyboard shortcuts dropdown is open beside the palette header button. */
@@ -1347,10 +1347,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       {
         id: 'add-node',
         label: this.paletteText('command_add_node', 'Add a node'),
-        description: this.paletteText(
-          'command_add_node_description',
-          'Open the node list to add a step'
-        ),
+        description: this.paletteText('command_add_node_description', 'Open the node list to add a step'),
         icon: 'plus',
         keywords: 'create insert palette node n',
         run: () => this.openPaletteNextView(),
@@ -1366,10 +1363,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       {
         id: 'tab-parameters',
         label: this.paletteText('command_parameters', 'Show workflow parameters'),
-        description: this.paletteText(
-          'command_parameters_description',
-          'Edit the workflow inputs'
-        ),
+        description: this.paletteText('command_parameters_description', 'Edit the workflow inputs'),
         icon: 'adjustments-horizontal',
         keywords: 'inputs parameters dock inspector',
         run: () => this.runDockCommand('parameters'),
@@ -1377,10 +1371,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       {
         id: 'tab-settings',
         label: this.paletteText('command_settings', 'Show workflow settings'),
-        description: this.paletteText(
-          'command_settings_description',
-          'Open validation and workflow settings'
-        ),
+        description: this.paletteText('command_settings_description', 'Open validation and workflow settings'),
         icon: 'settings',
         keywords: 'validation settings dock inspector',
         run: () => this.runDockCommand('settings'),
@@ -1388,10 +1379,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       {
         id: 'tab-docs',
         label: this.paletteText('command_docs', 'Show workflow documentation'),
-        description: this.paletteText(
-          'command_docs_description',
-          'Read the workflow documentation'
-        ),
+        description: this.paletteText('command_docs_description', 'Read the workflow documentation'),
         icon: 'file-text',
         keywords: 'docs documentation help dock inspector',
         run: () => this.runDockCommand('docs'),
@@ -1399,10 +1387,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       {
         id: 'tab-output',
         label: this.paletteText('command_output', 'Show run output'),
-        description: this.paletteText(
-          'command_output_description',
-          'Inspect the latest run output'
-        ),
+        description: this.paletteText('command_output_description', 'Inspect the latest run output'),
         icon: 'terminal-2',
         keywords: 'output result run dock inspector',
         run: () => this.runDockCommand('output'),
@@ -1410,10 +1395,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       {
         id: 'shortcuts',
         label: this.paletteText('command_shortcuts', 'Keyboard shortcuts'),
-        description: this.paletteText(
-          'command_shortcuts_description',
-          'Show the keyboard shortcuts'
-        ),
+        description: this.paletteText('command_shortcuts_description', 'Show the keyboard shortcuts'),
         icon: 'keyboard',
         keywords: 'shortcuts keys help cheat sheet question mark',
         run: () => this.showShortcuts(),
@@ -1423,10 +1405,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       commands.push({
         id: 'retry-catalogue',
         label: this.paletteText('command_retry', 'Retry node catalogue'),
-        description: this.paletteText(
-          'command_retry_description',
-          'Load the node catalogue again'
-        ),
+        description: this.paletteText('command_retry_description', 'Load the node catalogue again'),
         icon: 'refresh',
         keywords: 'retry reload catalogue backend',
         run: () => {
@@ -2332,9 +2311,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
       const pendingAdd = ghostNodeStore.pendingAddSource() !== null || ghostNodeStore.pendingParentId() !== null;
       const firstRun = !pendingAdd && this.graphEmpty();
       this.paletteQuery.set('');
-      this.paletteView.set(
-        graphPaletteViewFrom(graphPaletteInitialView('nodes', firstRun), this.paletteView())
-      );
+      this.paletteView.set(graphPaletteViewFrom(graphPaletteInitialView('nodes', firstRun), this.paletteView()));
     }
     this.queuePaletteSearchFocus();
   }
@@ -2683,9 +2660,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
   private focusPaletteSearch(): void {
     const element = this.paletteSearchEl?.nativeElement;
     if (!element) return;
-    const target = element.matches('input, textarea')
-      ? element
-      : element.querySelector<HTMLElement>('input, textarea');
+    const target = element.matches('input, textarea') ? element : element.querySelector<HTMLElement>('input, textarea');
     target?.focus();
   }
 
@@ -3407,10 +3382,7 @@ export class GraphRendererComponent implements AfterViewInit, OnDestroy {
 
   /** Localized accessible name of a note resize handle. */
   protected resizeNoteLabel(direction: GraphAnnotationResizeDirection): string {
-    return this.i18n.key(
-      `graph.editor.annotations.resize.${direction}`,
-      GRAPH_ANNOTATION_RESIZE_FALLBACKS[direction]
-    );
+    return this.i18n.key(`graph.editor.annotations.resize.${direction}`, GRAPH_ANNOTATION_RESIZE_FALLBACKS[direction]);
   }
 
   /**

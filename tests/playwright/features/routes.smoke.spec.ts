@@ -13,7 +13,7 @@ test.setTimeout(180_000);
 const ROUTES = [
   { name: 'dashboard', path: '/dashboard', ready: 'ngx-decaf-layout' },
   { name: 'dashboard-builder', path: '/builders/dashboard', ready: '[data-testid="decaf-page"]' },
-  { name: 'graph', path: '/features/graph', ready: '.graph-page' },
+  { name: 'graph', path: '/features/graph', ready: '[data-testid="graph-page"]' },
   { name: 'kanban', path: '/features/kanban', ready: 'ngx-decaf-kanban-board' },
   { name: 'scrum', path: '/features/scrum', ready: 'ngx-decaf-scrum-backlog' },
   { name: 'gantt', path: '/features/gantt', ready: 'ngx-decaf-gantt' },

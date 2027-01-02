@@ -239,9 +239,9 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelectorAll('.graph-renderer__dock')).toHaveLength(1);
-      const inactiveTabs = Array.from(host.querySelectorAll<HTMLButtonElement>('.graph-renderer__dock [role="tab"]')).filter(
-        (tab) => tab.textContent?.trim() !== 'Parameters'
-      );
+      const inactiveTabs = Array.from(
+        host.querySelectorAll<HTMLButtonElement>('.graph-renderer__dock [role="tab"]')
+      ).filter((tab) => tab.textContent?.trim() !== 'Parameters');
       expect(inactiveTabs.length).toBeGreaterThan(0);
       for (const tab of inactiveTabs) expect(tab.getAttribute('tabindex')).toBe('-1');
 
@@ -288,15 +288,15 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
     it('keeps the fit padding constant while the run console opens and collapses', () => {
       const { fixture, component } = render();
 
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([88, 24, 88, 24]);
 
       graphRunLog.setOpen(true);
       fixture.detectChanges();
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([88, 24, 88, 24]);
 
       graphRunLog.setCollapsed(true);
       fixture.detectChanges();
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([88, 24, 88, 24]);
     });
 
     it('opens the collapsed inspector dock when a node is opened for inspection and keeps the manual toggle working', () => {

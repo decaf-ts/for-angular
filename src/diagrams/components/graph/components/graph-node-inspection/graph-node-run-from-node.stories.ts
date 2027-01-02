@@ -179,7 +179,8 @@ export const runFromNode: Story = {
       expect(DEBUG_CALLS.some((call) => call.mode === 'from-node' && call.nodeId === NODE_ID)).toBe(true)
     );
 
-    const testStep = canvas.getByRole('button', { name: /test step/i });
+    // Both the inspector header icon and the footer button expose the Test step action.
+    const testStep = canvas.getAllByRole('button', { name: /test step/i })[0];
     await userEvent.click(testStep);
     await waitFor(() => expect(DEBUG_CALLS.some((call) => call.mode === 'test' && call.nodeId === NODE_ID)).toBe(true));
   },

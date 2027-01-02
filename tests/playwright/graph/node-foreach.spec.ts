@@ -10,6 +10,7 @@ import {
   getEdgeCount,
   emptyCanvasPoint,
   addPaletteNode,
+  choosePaletteNode,
 } from './helpers';
 
 /**
@@ -131,7 +132,7 @@ test.describe('GraphForeachLoopNode — single loop discipline (G4-R2)', () => {
 
     await page.locator('.graph-ghost-node').first().click();
     await expect(page.locator('.graph-renderer__palette-list')).toBeVisible({ timeout: 10000 });
-    await page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first().click();
+    await choosePaletteNode(page, 'Flow Log');
     await page.waitForTimeout(1200);
 
     // The ghost is the affordance of an EMPTY loop: the first body node
@@ -175,7 +176,7 @@ test.describe('GraphForeachLoopNode — R2-3(5) ghost affordance lifecycle', () 
     // Add a real loop body through the ghost's own add-node anchor.
     await page.locator('.graph-ghost-node').first().click();
     await expect(page.locator('.graph-renderer__palette-list')).toBeVisible({ timeout: 10000 });
-    await page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first().click();
+    await choosePaletteNode(page, 'Flow Log');
     await page.waitForTimeout(1200);
 
     // A populated loop renders the canonical body chain, not a faded ghost
@@ -184,6 +185,8 @@ test.describe('GraphForeachLoopNode — R2-3(5) ghost affordance lifecycle', () 
     // graph-ghost-node-template.component.spec.ts, which exercises it directly
     // because this canvas path can no longer reach it.
     await expect(page.locator('article.graph-ghost-node')).toHaveCount(0);
-    await expect.poll(() => page.locator('.ng-diagram-default-edge-label').allTextContents()).toContain('loop');
+    await expect
+      .poll(async () => (await page.locator('.ng-diagram-default-edge-label').allTextContents()).map((l) => l.trim()))
+      .toContain('loop');
   });
 });

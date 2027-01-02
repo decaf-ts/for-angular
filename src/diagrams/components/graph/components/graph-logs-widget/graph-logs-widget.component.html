@@ -60,6 +60,7 @@
           @for (option of levelOptions; track option) {
             <ngx-decaf-button
               size="small"
+              className="max-[640px]:min-h-(--gx-touch-target) max-[640px]:min-w-(--gx-touch-target) pointer-coarse:min-h-(--gx-touch-target) pointer-coarse:min-w-(--gx-touch-target)"
               [color]="store.filter() === option ? 'primary' : 'light'"
               [fill]="store.filter() === option ? 'light' : 'clear'"
               [ariaPressed]="store.filter() === option"
@@ -75,6 +76,7 @@
           size="small"
           color="light"
           fill="clear"
+          className="max-[640px]:min-h-(--gx-touch-target) max-[640px]:min-w-(--gx-touch-target) pointer-coarse:min-h-(--gx-touch-target) pointer-coarse:min-w-(--gx-touch-target)"
           title="Clear log"
           (clickEvent)="clearLogs()"
           data-testid="graph-logs-clear"
@@ -101,6 +103,7 @@
           size="small"
           color="light"
           fill="light"
+          className="max-[640px]:min-h-(--gx-touch-target) max-[640px]:min-w-(--gx-touch-target) pointer-coarse:min-h-(--gx-touch-target) pointer-coarse:min-w-(--gx-touch-target)"
           title="Open run log"
           ariaLabel="Open run log"
           (clickEvent)="openLogs()"

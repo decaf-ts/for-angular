@@ -17,7 +17,7 @@
  * the Jest lane and only runs under `npm run playwright`.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { gotoGraph } from './helpers';
+import { gotoGraph, openInspectorDock } from './helpers';
 
 const VIEWPORT = { width: 1440, height: 900 } as const;
 const NARROW_VIEWPORT = { width: 1100, height: 900 } as const;
@@ -38,21 +38,33 @@ async function boxOf(page: Page, selector: string): Promise<Box> {
 /** Document positions of the named editor controls (the tab-order source). */
 async function controlOrder(page: Page): Promise<{ key: string; index: number }[]> {
   return page.evaluate(() => {
-    const named: [string, string][] = [
-      ['undo', 'button[aria-label="Undo"]'],
-      ['redo', 'button[aria-label="Redo"]'],
-      ['arrange', 'button.graph-float-btn--arrange'],
-      ['save', 'button.graph-float-btn--save'],
-      ['save-options', 'button.graph-float-btn--save-menu'],
-      ['run', 'button.graph-float-btn--run'],
-      ['tab-parameters', '#graph-dock-tab-parameters'],
-      ['tab-settings', '#graph-dock-tab-settings'],
-      ['tab-docs', '#graph-dock-tab-docs'],
-      ['tab-output', '#graph-dock-tab-output'],
+    const toolbarButton = (label: string) =>
+      Array.from(document.querySelectorAll('.graph-float-controls button')).find(
+        (button) => (button.textContent || '').trim() === label
+      ) ?? null;
+    const dockTab = (label: string) =>
+      Array.from(document.querySelectorAll('[data-testid="graph-dock"] [role="tab"]')).find(
+        (tab) => (tab.textContent || '').trim() === label
+      ) ?? null;
+    const named: [string, () => Element | null][] = [
+      [
+        'save',
+        () =>
+          Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || '').trim() === 'Save') ?? null,
+      ],
+      ['save-options', () => document.querySelector('button[aria-label="Save options"]')],
+      ['undo', () => document.querySelector('button[aria-label="Undo"]')],
+      ['redo', () => document.querySelector('button[aria-label="Redo"]')],
+      ['arrange', () => toolbarButton('Arrange')],
+      ['run', () => toolbarButton('Start')],
+      ['tab-parameters', () => dockTab('Parameters')],
+      ['tab-settings', () => dockTab('Settings')],
+      ['tab-output', () => dockTab('Output')],
+      ['tab-docs', () => dockTab('Docs')],
     ];
     const all = Array.from(document.querySelectorAll('button, input, textarea, select, a[href]'));
-    return named.map(([key, selector]) => {
-      const element = document.querySelector(selector);
+    return named.map(([key, resolve]) => {
+      const element = resolve();
       return { key, index: element ? all.indexOf(element) : -1 };
     });
   });
@@ -63,6 +75,7 @@ test.describe('single inspector dock at 1440x900', () => {
 
   test('canvas keeps >=70% of the viewport width and the dock is full height', async ({ page }) => {
     await gotoGraph(page);
+    await openInspectorDock(page);
 
     await expect(page.locator('.graph-renderer__dock')).toHaveCount(1);
     await expect(page.locator('.graph-renderer__side')).toHaveCount(0);
@@ -80,12 +93,20 @@ test.describe('single inspector dock at 1440x900', () => {
       canvas.width / renderer.width,
       `canvas width ${canvas.width}px must be >=70% of the editor width ${renderer.width}px`
     ).toBeGreaterThanOrEqual(0.7);
-    expect(canvas.height, 'canvas fills the editor height').toBeGreaterThanOrEqual(renderer.height - 2);
+    // The canvas and the docked run-console bar stack in the editor column: the console sits
+    // below the canvas and the column ends at the renderer bottom (no dead gap), canvas taking the rest.
+    const consoleBox = await boxOf(page, '[data-testid="graph-logs-widget"]');
+    expect(consoleBox.y, 'run console sits below the canvas').toBeGreaterThanOrEqual(canvas.y + canvas.height - 1);
+    expect(consoleBox.y + consoleBox.height, 'canvas + run console reach the editor bottom').toBeGreaterThanOrEqual(
+      renderer.y + renderer.height - 2
+    );
+    expect(canvas.height, 'canvas is the dominant editor surface').toBeGreaterThan(consoleBox.height);
     expect(dock.height, 'dock is full editor height').toBeGreaterThanOrEqual(renderer.height - 2);
   });
 
-  test('tab order is canvas controls -> save -> run -> dock tabs with no removed controls', async ({ page }) => {
+  test('tab order is save -> canvas controls -> run -> dock tabs with no removed controls', async ({ page }) => {
     await gotoGraph(page);
+    await openInspectorDock(page);
 
     const order = await controlOrder(page);
     for (const control of order) {
@@ -108,6 +129,7 @@ test.describe('narrow editor stacks the dock below the canvas', () => {
 
   test('dock becomes a full-width bottom sheet below the canvas at <=1100px', async ({ page }) => {
     await gotoGraph(page);
+    await openInspectorDock(page);
 
     await expect(page.locator('.graph-renderer')).toHaveCSS('flex-direction', 'column');
 

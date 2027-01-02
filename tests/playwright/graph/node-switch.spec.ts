@@ -10,7 +10,7 @@
  *
  * RUN REQUIREMENTS: `npm run start` (dev server on :8110); backend mocked.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import {
   gotoGraph,
   getNodePorts,
@@ -19,17 +19,15 @@ import {
   closeModal,
   getModalTitle,
   getNodeArticle,
+  addPaletteNode,
 } from './helpers';
 
 /** Palette-added switch instance id (GraphNodePaletteFactory seed + label infix). */
 const SWITCH = 'core-flow-switch-Switch';
 
 /** Adds a Switch node through the manifest-driven palette (no constructors). */
-async function addSwitchNode(page: Page): Promise<void> {
-  await page.locator('button.graph-renderer__palette-btn').click();
-  const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Switch' }).first();
-  await expect(entry).toBeVisible();
-  await entry.click();
+async function addSwitchNode(page: import('@playwright/test').Page): Promise<void> {
+  await addPaletteNode(page, 'Switch');
   await expect(getNodeArticle(page, SWITCH)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);
 }
@@ -94,9 +92,9 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
     await expect(page.locator('ion-modal')).toBeVisible({ timeout: 20_000 });
     // A fresh palette switch carries an empty cases list — create one condition
     // first so the reorder machinery (drag handle per condition row) renders.
-    await page.locator('ion-modal ion-button').filter({ hasText: 'Add' }).first().click();
+    await page.locator('ion-modal button').filter({ hasText: 'Add' }).first().click();
     await page.waitForTimeout(400);
-    const dragHandles = page.locator('ion-modal .condition-drag-handle, ion-modal [draggable="true"]');
+    const dragHandles = page.locator('ion-modal [draggable="true"]');
     expect(await dragHandles.count()).toBeGreaterThan(0);
     await closeModal(page, 'cancel');
   });
@@ -104,7 +102,7 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
   test('switch edit modal has a default toggle', async ({ page }) => {
     await openNodeEditor(page, SWITCH);
     await expect(page.locator('ion-modal')).toBeVisible({ timeout: 20_000 });
-    const toggle = page.locator('ion-modal ion-toggle, ion-modal [type="checkbox"]');
+    const toggle = page.locator('ion-modal input[role="switch"], ion-modal input[type="checkbox"]');
     expect(await toggle.count()).toBeGreaterThan(0);
     await closeModal(page, 'cancel');
   });
@@ -118,9 +116,9 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
     // Toggle default through the modal (writes parameters['hasDefault']).
     await openNodeEditor(page, SWITCH);
     await expect(page.locator('ion-modal')).toBeVisible({ timeout: 20_000 });
-    const toggle = page.locator('ion-modal ion-toggle').first();
-    const isCheckedBefore = await toggle.evaluate((el) => (el as HTMLElement & { checked?: boolean }).checked);
-    await toggle.click();
+    const toggle = page.locator('ion-modal input[role="switch"]').first();
+    const isCheckedBefore = await toggle.isChecked();
+    await toggle.click({ force: true });
     await page.waitForTimeout(500);
     await closeModal(page, 'save');
     await page.waitForTimeout(2000);
@@ -132,10 +130,10 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
     // Toggle back — the default port visibility restores.
     await openNodeEditor(page, SWITCH);
     await expect(page.locator('ion-modal')).toBeVisible({ timeout: 20_000 });
-    const toggle2 = page.locator('ion-modal ion-toggle').first();
-    const isCheckedAfter = await toggle2.evaluate((el) => (el as HTMLElement & { checked?: boolean }).checked);
+    const toggle2 = page.locator('ion-modal input[role="switch"]').first();
+    const isCheckedAfter = await toggle2.isChecked();
     expect(isCheckedAfter).toBe(!isCheckedBefore);
-    await toggle2.click();
+    await toggle2.click({ force: true });
     await page.waitForTimeout(1000);
     await closeModal(page, 'save');
     await page.waitForTimeout(2000);

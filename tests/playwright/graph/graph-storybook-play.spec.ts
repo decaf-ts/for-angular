@@ -176,7 +176,7 @@ test.describe('graph Storybook Play', () => {
   test('pin/unpin Play completes the round-trip', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.pinUnpin);
     // The play toggles pin then unpin, so the final state is unpinned.
-    const toggle = page.locator('button[data-node-pin-toggle]');
+    const toggle = page.locator('[data-node-pin-toggle] button');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('[data-node-pin-state="pinned"]')).toHaveCount(0);
     await page.screenshot({ path: path.join(OUTPUT_DIR, 'pin-unpin-play.png'), fullPage: true });
@@ -185,7 +185,7 @@ test.describe('graph Storybook Play', () => {
 
   test('pinning-unsupported Play leaves no pin control', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.pinningUnsupported);
-    await expect(page.locator('button[data-node-pin-toggle]')).toHaveCount(0);
+    await expect(page.locator('[data-node-pin-toggle]')).toHaveCount(0);
     await page.screenshot({
       path: path.join(OUTPUT_DIR, 'pinning-unsupported-play.png'),
       fullPage: true,

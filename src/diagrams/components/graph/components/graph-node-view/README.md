@@ -153,3 +153,5 @@ nodes, meta, inline-save patch and debug inputs) lives in
   pending and failed fetches, an error payload, a debug failure alert in the Output column,
   trigger, code, boundary and loop nodes, validation issues, the Docs pane and dark mode.
 - Run with `npm run test:fast -- --include='diagrams/components/graph/components/graph-node-view/**/*.spec.ts' --include='diagrams/components/graph/components/graph-node-shared/**/*.spec.ts'`.
+
+- The debug action button (`data-node-test-step`) carries the touch-target floor (`max-[640px]:min-h/min-w-(--gx-touch-target)` and `pointer-coarse:`) so the kit `small` size stays at least 42px on narrow/touch viewports.

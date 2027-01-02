@@ -62,11 +62,11 @@ export const DEMO_EDGE_LABELS = [
 
 /**
  * Navigates to the demo graph editor and waits for the canvas to settle.
- * Moves the pointer off (0,0) so the desktop collapsed rail's hover-expansion
- * (`ion-menu` with `IMENU_HOVER_OPEN_DELAY`) does not open its fixed overlay over
- * the canvas; on desktop viewports (`>= 1200`) waits for `ion-menu.dcf-collapsed`.
- * Mobile viewports (`< 1200`) render the page as a closed drawer with no
- * collapsed class and are left to settle as before.
+ * The graph route sets `showMenu: false`, so no `ion-menu` renders there; on desktop
+ * viewports (`>= 1200`) waits for the shell's `ion-split-pane` to settle in its pinned
+ * (`dcf-fixed`) or collapsed (`dcf-collapsed`) layout state before measuring the canvas.
+ * Moves the pointer off (0,0) so no rail hover state can affect the canvas.
+ * Mobile viewports (`< 1200`) render the page as a closed drawer and are left to settle as before.
  */
 export async function gotoGraph(page: Page): Promise<void> {
   await page.goto(GRAPH_URL, { waitUntil: 'networkidle', timeout: 60000 });
@@ -76,7 +76,10 @@ export async function gotoGraph(page: Page): Promise<void> {
   if (viewport) {
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
     if (viewport.width >= 1200) {
-      await page.locator('ion-menu.dcf-collapsed').waitFor({ state: 'attached', timeout: 10000 });
+      await page
+        .locator('ion-split-pane.dcf-fixed, ion-split-pane.dcf-collapsed')
+        .first()
+        .waitFor({ state: 'attached', timeout: 10000 });
     }
   }
   await page.waitForTimeout(3000);
@@ -188,13 +191,13 @@ export async function openNodeEditor(page: Page, nodeId: string): Promise<void> 
 
 export async function closeModal(page: Page, action: 'save' | 'cancel' = 'cancel'): Promise<void> {
   const btnText = action === 'save' ? 'Save' : 'Cancel';
-  const btn = page.locator('ion-modal ion-button').filter({ hasText: btnText });
+  const btn = page.locator('ion-modal button').filter({ hasText: btnText });
   await btn.click();
   await page.waitForTimeout(1000);
 }
 
 export async function getModalTitle(page: Page): Promise<string> {
-  return (await page.locator('ion-modal ion-title').textContent()) || '';
+  return (await page.locator('ion-modal h2').first().textContent()) || '';
 }
 
 export async function selectNode(page: Page, nodeId: string): Promise<void> {
@@ -283,7 +286,7 @@ export interface NodeFace {
 export async function getNodeFace(page: Page, nodeId: string): Promise<NodeFace> {
   return getNodeArticle(page, nodeId).evaluate((el) => {
     const article = el as HTMLElement;
-    const use = article.querySelector('svg.graph-node__icon-svg use');
+    const use = article.querySelector('svg.tabler-icon use');
     const img = article.querySelector('img.graph-node__icon-img') as HTMLImageElement | null;
     return {
       name: article.querySelector('.graph-node__name')?.textContent?.trim() ?? '',
@@ -298,15 +301,116 @@ export async function getNodeFace(page: Page, nodeId: string): Promise<NodeFace>
 }
 
 /**
- * Adds a node through the manifest-driven palette (the P7 cutover's only
- * node-creation path) and returns once its canvas host is visible.
+ * Picks one node entry from an already open palette (the P7 cutover's only
+ * node-creation path). The palette opens as a right-side offcanvas: its first
+ * step lists categories, then the category lists the nodes. Searching narrows
+ * both steps, so when the query lands on a category row the helper opens it
+ * before picking the node entry.
  */
-export async function addPaletteNode(page: Page, title: string): Promise<void> {
-  await page.locator('button.graph-renderer__palette-btn').click();
-  const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: title }).first();
-  await expect(entry).toBeVisible();
+export async function choosePaletteNode(page: Page, title: string): Promise<void> {
+  const search = page.locator('.graph-renderer__palette-searchbar input');
+  await expect(search).toBeVisible({ timeout: 10_000 });
+  await search.fill(title);
+  await expect(page.locator('.graph-renderer__palette-item').first()).toBeVisible({ timeout: 10_000 });
+  let entry = page.locator('.graph-renderer__palette-item').filter({ hasText: title }).first();
+  if (!(await entry.count())) {
+    const category = page.locator('.graph-renderer__palette-item').first();
+    await category.click();
+    entry = page.locator('.graph-renderer__palette-item').filter({ hasText: title }).first();
+  }
+  await expect(entry).toBeVisible({ timeout: 10_000 });
   await entry.click();
   await page.waitForTimeout(1000);
+}
+
+/** Opens the palette from the canvas rail and adds one node through it. */
+export async function addPaletteNode(page: Page, title: string): Promise<void> {
+  await page.getByRole('button', { name: 'Add node', exact: true }).click();
+  await choosePaletteNode(page, title);
+}
+
+/** Resolved `--dcf-color-success` token (rgb string) for state-colour assertions. */
+export async function successColor(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.color = 'var(--dcf-color-success)';
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+}
+
+/** Edges carrying the succeeded stroke (`--edge-stroke: var(--dcf-color-success)`). */
+export const EDGE_SUCCEEDED = 'ng-diagram-base-edge[class*="--edge-stroke:var(--dcf-color-success)"]';
+
+/** Edges carrying the blocked stroke (`--edge-stroke: var(--dcf-color-warning)`). */
+export const EDGE_BLOCKED = 'ng-diagram-base-edge[class*="--edge-stroke:var(--dcf-color-warning)"]';
+
+/** Floating toolbar's Start (run) affordance: the only primary Start button on the canvas. */
+export function runButton(page: Page): Locator {
+  return page.locator('.graph-float-controls button').filter({ hasText: 'Start' });
+}
+
+/** Floating toolbar's Cancel affordance shown while a run is in flight. */
+export function cancelButton(page: Page): Locator {
+  return page.locator('.graph-float-controls button').filter({ hasText: 'Cancel' });
+}
+
+/** Floating toolbar's Back to edit mode affordance shown after a run. */
+export function editButton(page: Page): Locator {
+  return page.locator('.graph-float-controls button').filter({ hasText: 'Edit' });
+}
+
+/** Floating toolbar's Auto-arrange control. */
+export function arrangeButton(page: Page): Locator {
+  return page.locator('.graph-float-controls button').filter({ hasText: 'Arrange' });
+}
+
+/** Floating toolbar's invalid-graph status chip (`Invalid (n)`). */
+export function invalidChip(page: Page): Locator {
+  return page.locator('.graph-float-controls [role="status"]').filter({ hasText: /^Invalid \(/ });
+}
+
+/** Page top-row Save button (`Save` / `Saving…`). */
+export function saveButton(page: Page): Locator {
+  return page.getByRole('button', { name: /^Save(ing…)?$/ });
+}
+
+/** Page top-row Save options chevron. */
+export function saveOptionsButton(page: Page): Locator {
+  return page.getByRole('button', { name: 'Save options' });
+}
+
+/** Opens the add-node palette offcanvas from the canvas rail. */
+export async function openPalette(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Add node', exact: true }).click();
+  await expect(page.locator('.graph-renderer__palette-body')).toBeVisible({ timeout: 10_000 });
+}
+
+/** Palette search input (kit searchbar inside the palette offcanvas). */
+export function paletteSearchInput(page: Page): Locator {
+  return page.locator('.graph-renderer__palette-searchbar input');
+}
+
+/** Inspector dock panel element; present only while the dock is open. */
+export function dockPanel(page: Page): Locator {
+  return page.locator('[data-testid="graph-dock"]');
+}
+
+/** Opens the inspector dock through the canvas rail when it is collapsed. */
+export async function openInspectorDock(page: Page): Promise<void> {
+  if ((await dockPanel(page).count()) === 0) {
+    await page.getByRole('button', { name: 'Toggle inspector', exact: true }).click();
+  }
+  await expect(dockPanel(page)).toBeAttached({ timeout: 10_000 });
+  // Let the dock width/fade transition (~320ms) settle before geometry assertions.
+  await page.waitForTimeout(450);
+}
+
+/** Run console widget root. */
+export function logsWidget(page: Page): Locator {
+  return page.locator('[data-testid="graph-logs-widget"]');
 }
 
 /** Viewport centre of one node port handle (in/out), for drag gestures. */

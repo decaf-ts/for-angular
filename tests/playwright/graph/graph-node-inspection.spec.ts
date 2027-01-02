@@ -26,7 +26,7 @@
  * SSE transport, stored-result read), so the assertions are deterministic.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { gotoGraph, getNodeArticle, openNodeEditor } from './helpers';
+import { gotoGraph, getNodeArticle, openNodeEditor, runButton } from './helpers';
 
 const RUN_ID = 'run-d3-1';
 const WORKFLOW_ID = 'text-pipeline-workflow';
@@ -158,7 +158,7 @@ async function mockBackend(page: Page, backend: D3Backend): Promise<void> {
 }
 
 async function startRun(page: Page): Promise<void> {
-  const run = page.locator('button.graph-float-btn--run');
+  const run = runButton(page);
   await expect(run).toBeVisible();
   await expect(run).toBeEnabled();
   await run.click();
@@ -228,9 +228,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(crud.locator('app-graph-node-inline-editor')).toBeVisible();
   });
 
-  test('ran node dock populates the Output viewers and keeps the CRUD tab (NOTHING APPEARS pin)', async ({
-    page,
-  }) => {
+  test('ran node dock populates the Output viewers and keeps the CRUD tab (NOTHING APPEARS pin)', async ({ page }) => {
     const backend: D3Backend = {
       serveResult: true,
       runCreateBodies: [],
@@ -251,14 +249,14 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     // LEFT column viewer: the populated "Run inputs" payload.
     const inputsViewer = inputs;
     await expect(inputsViewer).toBeVisible();
-    await expect(inputsViewer.locator('.graph-io__json')).toContainText('Hello');
-    expect((await inputsViewer.locator('.graph-io__json').textContent())?.trim().length).toBeGreaterThan(0);
+    await expect(inputsViewer.getByTestId('graph-io-json')).toContainText('Hello');
+    expect((await inputsViewer.getByTestId('graph-io-json').textContent())?.trim().length).toBeGreaterThan(0);
 
     // RIGHT column viewer: the populated "Run outputs" payload.
     const outputsViewer = outputs;
     await expect(outputsViewer).toBeVisible();
-    await expect(outputsViewer.locator('.graph-io__json')).toContainText('5');
-    expect((await outputsViewer.locator('.graph-io__json').textContent())?.trim().length).toBeGreaterThan(0);
+    await expect(outputsViewer.getByTestId('graph-io-json')).toContainText('5');
+    expect((await outputsViewer.getByTestId('graph-io-json').textContent())?.trim().length).toBeGreaterThan(0);
 
     // No column renders the explicit empty state on a populated run.
     await expect(inspection.locator('[data-column="input"]')).not.toContainText('No input data');
@@ -298,14 +296,12 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     // The backend now serves the stored result; retry populates the viewers.
     backend.serveResult = true;
     await retry.first().click();
-    await expect(inputs.locator('.graph-io__json')).toContainText('Hello');
-    await expect(outputs.locator('.graph-io__json')).toContainText('5');
+    await expect(inputs.getByTestId('graph-io-json')).toContainText('Hello');
+    await expect(outputs.getByTestId('graph-io-json')).toContainText('5');
     await expect(inspection.locator('[data-column="input"]')).not.toContainText('No input data');
   });
 
-  test('workflow-input boundary double-click opens editable CRUD bound to the run form (G3-13)', async ({
-    page,
-  }) => {
+  test('workflow-input boundary double-click opens editable CRUD bound to the run form (G3-13)', async ({ page }) => {
     const backend: D3Backend = {
       serveResult: true,
       runCreateBodies: [],
@@ -354,12 +350,17 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     // Output boundaries render the read-only run value, never an editable form.
     const readOnlyEditor = crud.locator('app-graph-workflow-input-editor');
     await expect(readOnlyEditor).toBeVisible();
-    await expect(readOnlyEditor.locator('input').first()).not.toBeEditable();
+    await expect(readOnlyEditor.locator('input, textarea, select')).toHaveCount(0);
+    await expect(readOnlyEditor).toContainText('No value yet');
 
     // The other demo input boundary stays editable.
     await panes(page).close.click();
     await openNodeEditor(page, INPUT_TEXT);
     await expect(panes(page).crud.locator('app-graph-workflow-input-editor')).toBeVisible();
-    await expect(panes(page).crud.locator('app-graph-workflow-input-editor input').first()).toBeEditable();
+    await expect(
+      panes(page)
+        .crud.locator('app-graph-workflow-input-editor input, app-graph-workflow-input-editor textarea')
+        .first()
+    ).toBeEditable();
   });
 });

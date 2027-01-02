@@ -257,9 +257,10 @@ describe('DcfButtonComponent', () => {
         expect(classes.contains(className), `round slot token "${className}"`).toBe(true);
       }
       for (const className of buttonTheme.size[size].split(' ').filter((token) => token && !roundTokens.has(token))) {
-        expect(classes.contains(className), `size "${size}" class "${className}" must not apply to a round button`).toBe(
-          false
-        );
+        expect(
+          classes.contains(className),
+          `size "${size}" class "${className}" must not apply to a round button`
+        ).toBe(false);
       }
     }
   });
@@ -520,6 +521,18 @@ describe('DcfButtonComponent', () => {
       expect(fixture.nativeElement.querySelector('a').getAttribute('aria-label')).toBe('Close dialog');
     });
 
+    it('keeps the raw ariaLabel when the translation resolves empty', () => {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', { 'test.button.save': 'Save it', 'Close dialog': '' }, true);
+      fixture.componentRef.setInput('ariaLabel', 'Close dialog');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button').getAttribute('aria-label')).toBe('Close dialog');
+
+      fixture.componentRef.setInput('href', '/somewhere');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('a').getAttribute('aria-label')).toBe('Close dialog');
+    });
+
     it('renders no aria-label attribute when neither aria-label nor label is set', () => {
       expect(fixture.nativeElement.querySelector('button').hasAttribute('aria-label')).toBe(false);
 
@@ -565,7 +578,8 @@ describe('DcfButtonComponent', () => {
       const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
       expect(fixture.nativeElement.querySelector('a')).toBeNull();
       expect(button.hasAttribute('tabindex')).toBe(false);
-      for (const token of buttonTheme.base.split(/\s+/).filter(Boolean)) expect(button.classList.contains(token)).toBe(true);
+      for (const token of buttonTheme.base.split(/\s+/).filter(Boolean))
+        expect(button.classList.contains(token)).toBe(true);
       expect(button.type).toBe('button');
     });
   });
@@ -603,4 +617,4 @@ describe('DcfButtonComponent', () => {
   it('DcfButtonComponent theme input overrides every theme slot', () => {
     expectThemeOverrideRendered(fixture);
   });
-})
+});

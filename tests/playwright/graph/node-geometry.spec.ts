@@ -94,9 +94,9 @@ test.describe('Graph node geometry — manifest-authoritative (D1/G3-01..03)', (
     expect(base).toEqual({ width: 120, height: 140 });
 
     await openSwitchEditor(page);
-    await page.locator('ion-modal ion-button').filter({ hasText: 'Add' }).first().click();
+    await page.locator('ion-modal button').filter({ hasText: 'Add' }).first().click();
     await page.waitForTimeout(400);
-    await page.locator('ion-modal ion-button').filter({ hasText: 'Save' }).click();
+    await page.locator('ion-modal button').filter({ hasText: 'Save' }).click();
     await page.waitForTimeout(1500);
 
     const grown = await getNodeComputedSize(page, SWITCH);

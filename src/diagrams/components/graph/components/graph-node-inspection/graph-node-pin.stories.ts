@@ -187,13 +187,13 @@ export const pinUnpin: Story = {
   args: { runState: 'ready', pinning: 'SUPPORTED' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const toggle = await canvas.findByRole('button', { name: /^pin$/i });
+    const toggle = await canvas.findByRole('button', { name: /^pin\b/i });
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
 
     await userEvent.click(toggle);
     await waitFor(() => expect(PIN_CALLS.some((call) => call.op === 'pin' && call.runId === RUN_ID)).toBe(true));
     await waitFor(() => expect(canvasElement.querySelector('[data-node-pin-state="pinned"]')).not.toBeNull());
-    const unpin = await canvas.findByRole('button', { name: /^unpin$/i });
+    const unpin = await canvas.findByRole('button', { name: /^unpin\b/i });
     expect(unpin.getAttribute('aria-pressed')).toBe('true');
 
     await userEvent.click(unpin);

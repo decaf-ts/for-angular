@@ -33,7 +33,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { getNodeArticle, gotoGraph, selectNode } from './helpers';
+import { getNodeArticle, gotoGraph, selectNode, openPalette, runButton, openInspectorDock } from './helpers';
 
 /** Phone viewports under test (OD11 narrow/coarse-pointer breakpoints). */
 const PHONE_VIEWPORTS = [
@@ -97,8 +97,9 @@ async function expectTouchTargets(
     }
     const unit = layout ? 'layout' : 'visual';
     console.log(`[touch] ${selector}[${index}] ${unit} ${Math.round(width)}x${Math.round(height)}`);
-    expect(width, `${selector}[${index}] ${unit} width`).toBeGreaterThanOrEqual(TOUCH_MIN);
-    expect(height, `${selector}[${index}] ${unit} height`).toBeGreaterThanOrEqual(TOUCH_MIN);
+    // Subpixel layout can report a 42px box as 41.99999; allow 0.01px of rounding noise.
+    expect(width, `${selector}[${index}] ${unit} width`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.01);
+    expect(height, `${selector}[${index}] ${unit} height`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.01);
     checked += 1;
   }
   if (checked === 0) {
@@ -225,6 +226,7 @@ for (const viewport of PHONE_VIEWPORTS) {
 
     test('inspector dock is a full-width bottom sheet below the canvas', async ({ page }) => {
       await gotoGraph(page);
+      await openInspectorDock(page);
 
       await expect(page.locator('.graph-renderer')).toHaveCSS('flex-direction', 'column');
 
@@ -249,18 +251,23 @@ for (const viewport of PHONE_VIEWPORTS) {
       await gotoGraph(page);
 
       // Overlay chrome outside the canvas transform: screen-box measurement.
-      for (const selector of ['button.graph-float-btn', '.graph-renderer__palette-btn', '.graph-renderer__note-btn']) {
+      for (const selector of ['.graph-float-controls button', 'app-graph-canvas-rail button']) {
         await expectTouchTargets(page, selector);
       }
 
       // Run console, collapsed: toggle + its "Run log" handle.
-      await expectTouchTargets(page, '.graph-logs__toggle');
-      await expectTouchTargets(page, '.graph-logs__handle');
+      await expectTouchTargets(page, '[data-testid="graph-logs-toggle"] button');
+      await expectTouchTargets(page, '[data-testid="graph-logs-handle"] button');
 
       // Run console, expanded: filter chips and icon buttons.
-      await page.locator('.graph-logs__handle').click();
-      await expect(page.locator('.graph-logs__filter').first()).toBeVisible();
-      for (const selector of ['.graph-logs__filter', '.graph-logs__icon-btn', '.graph-logs__toggle']) {
+      await page.locator('[data-testid="graph-logs-handle"] button').click();
+      await expect(page.locator('[data-testid^="graph-logs-filter-"] button').first()).toBeVisible();
+      for (const selector of [
+        '[data-testid^="graph-logs-filter-"] button',
+        '[data-testid="graph-logs-clear"] button',
+        '[data-testid="graph-logs-dismiss"] button',
+        '[data-testid="graph-logs-toggle"] button',
+      ]) {
         await expectTouchTargets(page, selector);
       }
 
@@ -286,7 +293,7 @@ for (const viewport of PHONE_VIEWPORTS) {
           `[touch] button.graph-node__btn[${index}] visual ${Math.round(box.width)}x${Math.round(box.height)} ` +
             `(layout ${layout.width}x${layout.height})`
         );
-        if (box.width < TOUCH_MIN || box.height < TOUCH_MIN) {
+        if (box.width < TOUCH_MIN - 0.01 || box.height < TOUCH_MIN - 0.01) {
           undersized.push(
             `button.graph-node__btn[${index}] rendered ${Math.round(box.width)}x${Math.round(box.height)} ` +
               `(layout ${layout.width}x${layout.height})`
@@ -374,7 +381,7 @@ for (const viewport of PHONE_VIEWPORTS) {
       // fixed floating chrome even when its centre hits itself. Record every
       // positive intersection so a 320-only overlap is visible in the log.
       const chromeBoxes: { selector: string; box: Box }[] = [];
-      for (const selector of ['button.graph-float-btn', '.graph-renderer__palette-btn', '.graph-renderer__note-btn']) {
+      for (const selector of ['.graph-float-controls button', 'app-graph-canvas-rail button']) {
         const locator = page.locator(selector);
         for (let index = 0; index < (await locator.count()); index += 1) {
           if (!(await locator.nth(index).isVisible())) continue;
@@ -422,62 +429,47 @@ for (const viewport of PHONE_VIEWPORTS) {
       await testInfo.attach(`selected-node-${viewport.width}`, { path: shot, contentType: 'image/png' });
     });
 
-    test('add-node palette popup stays inside the canvas', async ({ page }, testInfo) => {
+    test('add-node palette offcanvas stays inside the viewport', async ({ page }, testInfo) => {
       await gotoGraph(page);
 
-      await page.locator('.graph-renderer__palette-btn').click();
-      const popup = page.locator('.graph-renderer__palette-popup');
+      await openPalette(page);
+      const popup = page.locator('ngx-decaf-offcanvas.graph-renderer__palette [role="dialog"]');
       await expect(popup).toBeVisible();
       await page.waitForTimeout(500);
 
       const canvas = await boxOf(page, '.graph-renderer__canvas');
-      const popupBox = await boxOf(page, '.graph-renderer__palette-popup');
-      const popupBottom = popupBox.y + popupBox.height;
-      // OD11 criterion is "stays inside the canvas" (the canvas clips the
-      // popup). The page itself scrolls vertically on a short phone, so the
-      // canvas may extend below the fold; only canvas containment is required.
-      const consoleBox = await page
-        .locator('.graph-logs-dock')
-        .first()
-        .boundingBox({ timeout: 3000 })
-        .catch(() => null);
-      const popupBottomHit = await page.evaluate(
-        (point) => {
-          const el = document.elementFromPoint(point.x, point.y) as HTMLElement | null;
-          return el ? `${el.tagName.toLowerCase()}.${el.className}` : 'none';
-        },
-        { x: popupBox.x + popupBox.width / 2, y: popupBottom - 10 }
+      const popupBox = await boxOf(page, 'ngx-decaf-offcanvas.graph-renderer__palette [role="dialog"]');
+      // The add-node palette is a right-side offcanvas (22rem, capped to the viewport). On a phone it
+      // must stay fully inside the viewport with no horizontal overflow, and stay clear of the
+      // app header above the editor.
+      expect(popupBox.x, 'palette left edge inside the viewport').toBeGreaterThanOrEqual(-1);
+      expect(popupBox.x + popupBox.width, 'palette right edge inside the viewport').toBeLessThanOrEqual(
+        viewport.width + 1
       );
+      expect(popupBox.y + popupBox.height, 'palette bottom inside the viewport').toBeLessThanOrEqual(
+        viewport.height + 1
+      );
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(metrics.scrollWidth, 'palette must not cause horizontal scroll').toBeLessThanOrEqual(metrics.clientWidth);
       console.log(
-        `[palette] popup (${Math.round(popupBox.x)},${Math.round(popupBox.y)} ` +
-          `${Math.round(popupBox.width)}x${Math.round(popupBox.height)}) bottom ${Math.round(popupBottom)}; ` +
-          `canvas bottom ${Math.round(canvas.y + canvas.height)}; viewport ${viewport.height}; ` +
-          `run console ${
-            consoleBox
-              ? `(${Math.round(consoleBox.x)},${Math.round(consoleBox.y)} ` +
-                `${Math.round(consoleBox.width)}x${Math.round(consoleBox.height)})`
-              : 'absent'
-          }; topmost near popup bottom = ${popupBottomHit}`
+        `[palette] offcanvas (${Math.round(popupBox.x)},${Math.round(popupBox.y)} ` +
+          `${Math.round(popupBox.width)}x${Math.round(popupBox.height)}); viewport ${viewport.width}x${viewport.height}; ` +
+          `canvas bottom ${Math.round(canvas.y + canvas.height)}`
       );
-      expect(
-        popupBottom,
-        `palette popup bottom ${Math.round(popupBottom)} must stay inside the canvas bottom ${Math.round(
-          canvas.y + canvas.height
-        )}`
-      ).toBeLessThanOrEqual(canvas.y + canvas.height + 1);
 
       const shot = `/tmp/saa-2922-${viewport.width}-palette-popup.png`;
       await page.screenshot({ path: shot });
       await testInfo.attach(`palette-popup-${viewport.width}`, { path: shot, contentType: 'image/png' });
     });
 
-    test('Enter on a focused canvas node opens the node inspector; inspector chrome is 44x44', async ({
-      page,
-    }) => {
+    test('Enter on a focused canvas node opens the node inspector; inspector chrome is 44x44', async ({ page }) => {
       await mockRanNodeBackend(page);
       await gotoGraph(page);
 
-      const run = page.locator('button.graph-float-btn--run');
+      const run = runButton(page);
       await expect(run).toBeVisible();
       await expect(run).toBeEnabled({ timeout: 30_000 });
       await run.click();

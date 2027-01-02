@@ -16,6 +16,7 @@ import {
   getNodeHost,
   dragPortToEmptyCanvas,
   emptyCanvasPoint,
+  choosePaletteNode,
   isPortConnected,
 } from './helpers';
 
@@ -48,13 +49,12 @@ test.describe('Graph — add node on empty canvas (G4-R5)', () => {
     const drop = await emptyCanvasPoint(page);
     await dragPortToEmptyCanvas(page, 'SplitTextCodeNode', 'result', drop);
 
-    const logEntry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first();
-    await expect(logEntry).toBeVisible({ timeout: 10_000 });
-    await logEntry.click();
+    await expect(page.locator('.graph-renderer__palette-list')).toBeVisible({ timeout: 10_000 });
+    await choosePaletteNode(page, 'Flow Log');
     await page.waitForTimeout(1200);
 
     const ids = await getAllNodeIds(page);
-    const added = ids.find((id) => id.includes('core-utility-log'));
+    const added = ids.find((id) => id.includes('core-flow-log'));
     expect(added, 'the selected node is inserted on the canvas').toBeTruthy();
     // Exactly one new edge: the drag source output into the new node's first
     // available input port (`value`).
