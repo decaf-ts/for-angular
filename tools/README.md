@@ -50,6 +50,47 @@ not exist in the Tabler sprite is reported and the command exits with code 1 wit
 Serve the generated file at `assets/icons-sprites.svg` (for example through the `assets` glob of `angular.json`) so
 the default `spritePath` resolves.
 
+### UI skill generator (`ui-skill`)
+
+`build-tools` also copies `bin/build-ui-skill.mjs` to `tools/ui-skill/build-ui-skill.mjs` in the package, so a
+consumer (the harness) can generate its own component skill from the same generator. The generator runs with
+no configuration exactly as the library's own `npm run build:ui-skill`, and accepts `--config <file>` to
+override what is fixed for the library:
+
+```json
+{
+  "rootDir": "../../../..",
+  "skillDir": "workdocs/ai/skills/harness-ui",
+  "tsconfig": "src/frontend/tsconfig.json",
+  "entries": [
+    { "name": "core", "file": "plugins/core/src/ui/public-api.ts", "package": "@decaf-ts/harness-core/ui" }
+  ],
+  "exclude": ["plugins/*/src/ui/undrawn/**", "plugins/dummy/**"],
+  "guides": {
+    "form": "readme",
+    "selectors": ["ngx-decaf-harness-modal"],
+    "start": "<!-- api:start -->",
+    "end": "<!-- api:end -->",
+    "heading": "## API"
+  },
+  "blocks": { "dir": "blocks", "file": "block.md" },
+  "requiredBlocks": [],
+  "indexTitle": "harness-ui index"
+}
+```
+
+- `rootDir` resolves against the configuration file's folder; `skillDir` against `rootDir`.
+- `entries` lists the entry files to read (`name`, `file`, optional `root` and `package`); without it the
+  library's `src/lib/public-apis.ts` plus each `src/<entry>/public-api.ts` are used.
+- `tsconfig` is the TypeScript configuration that resolves the entry imports.
+- `exclude` holds glob patterns of component source files left out of `api.json`.
+- `guides.form` is `frontmatter` (the library's `components/*.md` with YAML front matter) or `readme` (each
+  selector of `guides.selectors` uses its component README as the guide, with the generated table between the
+  markers). `heading` is used when a guide has no markers yet.
+- `requiredBlocks` lists the block slugs a skill must ship; `blocks.dir`/`blocks.file` locate them.
+- With no configuration file the output is byte for byte the library's current `api.json`, `INDEX.md` and
+  API sections.
+
 ### Available Schematics
 
 - `component` (alias `c`), `directive` (alias `d`), `service` (alias `s`), `pipe` (alias `p`), `storybook`, `page`.
