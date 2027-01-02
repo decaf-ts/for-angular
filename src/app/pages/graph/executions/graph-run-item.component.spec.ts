@@ -73,14 +73,14 @@ describe('GraphRunItemComponent — execution row (SAA-68 D2)', () => {
     expect(row.getAttribute('role')).toBe('listitem');
 
     const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll('.graph-run-item__actions ion-button')
+      fixture.nativeElement.querySelectorAll('.graph-run-item__actions ngx-decaf-button')
     ) as HTMLElement[];
     expect(buttons).toHaveLength(1);
 
     const replayLabel = TestBed.inject(TranslateService).instant('graph.executions.replay');
     expect(replayLabel.trim()).not.toBe('');
     const replayHost = buttons[0];
-    const replay = replayHost.shadowRoot?.querySelector('button.button-native') as HTMLElement;
+    const replay = replayHost.querySelector('button') as HTMLElement;
     expect(replay.getAttribute('aria-label')).toBe(replayLabel);
 
     const icon = replayHost.querySelector('ngx-decaf-icon svg') as HTMLElement;

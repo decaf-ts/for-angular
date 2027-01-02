@@ -74,10 +74,11 @@ run and open.
 
 ### Gotchas (do not regress)
 
-- Deferred to the pending spec round: `graph-workflow-item.component.spec.ts` and
-  `workflow-list.page.spec.ts` still query `ion-button` inside
-  `.graph-workflow-item__actions` and read `run.shadowRoot`, and the page spec still
-  overrides the removed `AppCardTitleComponent`.
+- The specs query `ngx-decaf-button` inside `.graph-workflow-item__actions` and read
+  its native `button` (aria-label, `disabled`); the row is no longer an Ionic
+  `ion-button`, so `shadowRoot`, `aria-disabled` and `button-disabled` no longer exist.
+  The page spec swaps `AppCardTitleComponent` for a test host through
+  `TestBed.overrideComponent`.
 - In Storybook (zoneless page shell) the page stories can render the empty state because
   the list refresh runs before the `[data]` binding propagates; the routed app (zone)
   renders the rows. Unrelated to this restyle; the page logic was not changed.

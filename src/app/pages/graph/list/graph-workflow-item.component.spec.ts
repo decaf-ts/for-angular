@@ -130,7 +130,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
     expect(row.getAttribute('role')).toBe('listitem');
 
     const actionLabels = Array.from(
-      fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button')
+      fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ngx-decaf-button button')
     ).map((button) => (button as HTMLElement).getAttribute('aria-label'));
     expect(actionLabels).toHaveLength(3);
     for (const label of actionLabels) {
@@ -194,12 +194,11 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
     it('disables the run affordance when the engine blocks running (SAA-905)', async () => {
       canRunWorkflow.mockReturnValue(false);
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ngx-decaf-button');
       const run = actions[1] as HTMLElement;
-      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
+      const runButton = run.querySelector('button') as HTMLButtonElement;
 
-      expect(run.hasAttribute('disabled')).toBe(true);
-      expect(run.classList.contains('button-disabled')).toBe(true);
+      expect(runButton.disabled).toBe(true);
       const blockedLabel = TestBed.inject(TranslateService).instant('graph.workflows.runBlocked');
       expect(runButton.getAttribute('aria-label')).toBe(blockedLabel);
       expect(blockedLabel.trim()).not.toBe('');
@@ -207,11 +206,11 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
 
     it('keeps the run affordance enabled and named when the engine allows running (SAA-905)', async () => {
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ngx-decaf-button');
       const run = actions[1] as HTMLElement;
-      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
+      const runButton = run.querySelector('button') as HTMLButtonElement;
 
-      expect(run.hasAttribute('disabled')).toBe(false);
+      expect(runButton.disabled).toBe(false);
       const runLabel = TestBed.inject(TranslateService).instant('graph.workflows.run');
       expect(runButton.getAttribute('aria-label')).toBe(runLabel);
       expect(runLabel.trim()).not.toBe('');
@@ -223,13 +222,14 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
         name: 'Seeded doc',
         runnable: false,
       });
-      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ngx-decaf-button');
       const run = actions[1] as HTMLElement;
-      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
+      const runButton = run.querySelector('button') as HTMLButtonElement;
 
       expect(canRunListedWorkflow).toHaveBeenCalledWith(
         expect.objectContaining({ workflowId: 'seeded-doc', runnable: false })
       );
+      expect(runButton.disabled).toBe(true);
       expect(runButton.getAttribute('aria-label')).toBe('graph.workflows.runBlockedReadOnly');
       expect(run.getAttribute('title')).toBe('graph.workflows.runBlockedReadOnly');
       expect(runButton.getAttribute('aria-label')).not.toBe('graph.workflows.runBlocked');
@@ -255,11 +255,11 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
         name: 'Deployed job',
         runnable: true,
       });
-      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ngx-decaf-button');
       const run = actions[1] as HTMLElement;
-      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
+      const runButton = run.querySelector('button') as HTMLButtonElement;
 
-      expect(run.hasAttribute('disabled')).toBe(false);
+      expect(runButton.disabled).toBe(false);
       expect(runButton.getAttribute('aria-label')).toBe('graph.workflows.run');
       expect(run.getAttribute('title')).toBe('graph.workflows.run');
     });

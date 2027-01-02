@@ -375,9 +375,8 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
   /**
    * Waits for the dynamically rendered row whose visible text carries the
    * catalogue name. The list renders items through the component renderer, whose
-   * child `ngOnInit` is async, and Ionic hydrates the row's `ion-button` a tick
-   * after the first paint, so both the label and the `aria-disabled` reflection
-   * have to settle before the row is asserted.
+   * child `ngOnInit` is async, so the row and its named Run button have to settle
+   * before the row is asserted.
    */
   async function renderedRow(name: string): Promise<HTMLElement> {
     try {
@@ -387,12 +386,8 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
           const rows = Array.from(fixture.nativeElement.querySelectorAll('.graph-workflow-item')) as HTMLElement[];
           const row = rows.find((candidate) => candidate.textContent?.includes(name));
           expect(row).toBeTruthy();
-          const run = runButton(row!);
-          const disabled = (run as unknown as { disabled?: unknown }).disabled === true;
-          const ariaDisabled = run.getAttribute('aria-disabled');
-          const labelled = !!run.shadowRoot?.querySelector('button.button-native')?.getAttribute('aria-label');
-          expect(labelled).toBe(true);
-          expect(disabled ? ariaDisabled === 'true' : ariaDisabled !== 'true').toBe(true);
+          const runControl = runButton(row!).querySelector('button');
+          expect(runControl?.getAttribute('aria-label')?.trim()).toBeTruthy();
           return row!;
         },
         { timeout: 2000, interval: 10 }
@@ -409,7 +404,7 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
 
   /** The row's Run control (second action button: runs, run, edit). */
   function runButton(row: HTMLElement): HTMLElement {
-    return row.querySelectorAll('.graph-workflow-item__actions ion-button')[1] as HTMLElement;
+    return row.querySelectorAll('.graph-workflow-item__actions ngx-decaf-button')[1] as HTMLElement;
   }
 
   afterEach(() => {
@@ -428,9 +423,8 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
     const translate = TestBed.inject(TranslateService);
     const seededRow = await renderedRow('Seeded fixture');
     const run = runButton(seededRow);
-    const runControl = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
-    expect(run.hasAttribute('disabled')).toBe(true);
-    expect(run.getAttribute('aria-disabled')).toBe('true');
+    const runControl = run.querySelector('button') as HTMLButtonElement;
+    expect(runControl.disabled).toBe(true);
     expect(runControl.getAttribute('aria-label')).toBe(translate.instant('graph.workflows.runBlockedReadOnly'));
     expect(run.getAttribute('title')).toBe(translate.instant('graph.workflows.runBlockedReadOnly'));
     expect(runControl.getAttribute('aria-label')).not.toBe(translate.instant('graph.workflows.runBlocked'));
@@ -442,10 +436,9 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
     await renderPage(catalogueRows);
     const translate = TestBed.inject(TranslateService);
     const run = runButton(await renderedRow('Deployed job'));
-    const runControl = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
+    const runControl = run.querySelector('button') as HTMLButtonElement;
 
-    expect(run.hasAttribute('disabled')).toBe(false);
-    expect(run.getAttribute('aria-disabled')).not.toBe('true');
+    expect(runControl.disabled).toBe(false);
     expect(runControl.getAttribute('aria-label')).toBe(translate.instant('graph.workflows.run'));
   });
 
@@ -453,8 +446,9 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
     const page = await renderPage(catalogueRows);
     const navigate = vi.spyOn(TestBed.inject(Router) as unknown as { navigate: Mock }, 'navigate');
     const run = runButton(await renderedRow('Seeded fixture'));
+    const runControl = run.querySelector('button') as HTMLButtonElement;
 
-    run.click();
+    runControl.click();
 
     expect(navigate).not.toHaveBeenCalledWith(['/features/graph/read/fixture-manual-log'], {
       queryParams: expect.objectContaining({ autorun: '1' }),

@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   Injector,
@@ -79,10 +80,14 @@ export class GraphBreadcrumbsComponent {
   /** Injector required to schedule the post-render focus outside a constructor. */
   private readonly injector = inject(Injector);
 
+  /** Change detector notified when the plain rename state changes under OnPush. */
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
   startRename(): void {
     if (!this.renamable()) return;
     this.draftName = this.workflowName();
     this.editing = true;
+    this.changeDetector.markForCheck();
     this.focusRenameInput();
   }
 
@@ -90,12 +95,14 @@ export class GraphBreadcrumbsComponent {
     if (!this.editing) return;
     const nextName = this.draftName.trim();
     this.editing = false;
+    this.changeDetector.markForCheck();
     if (!nextName || nextName === this.workflowName()) return;
     this.renameEvent.emit(nextName);
   }
 
   cancelRename(): void {
     this.editing = false;
+    this.changeDetector.markForCheck();
   }
 
   /**

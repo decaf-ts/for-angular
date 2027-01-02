@@ -71,9 +71,10 @@ status), small created-at metadata and round `ngx-decaf-button` replay/delete ac
 
 ### Gotchas (do not regress)
 
-- Deferred to the pending spec round: `graph-run-item.component.spec.ts` still queries
-  `ion-button` inside `.graph-run-item__actions` and reads its `shadowRoot`; the replay
-  glyph assertion now finds the `ngx-decaf-icon` inside the kit button instead.
+- `graph-run-item.component.spec.ts` queries `ngx-decaf-button` inside
+  `.graph-run-item__actions` and reads its native `button` (aria-label); the replay
+  glyph assertion finds the `ngx-decaf-icon` inside the kit button. The row is no
+  longer an Ionic `ion-button`, so `shadowRoot` and `button-native` no longer exist.
 - In Storybook (zoneless page shell) the page stories can render the empty state because
   the list refresh runs before the `[data]` binding propagates; the routed app (zone)
   renders the rows. Unrelated to this restyle; the page logic was not changed.
